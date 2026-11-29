@@ -29,12 +29,24 @@ test.describe('every screen at 390×844', () => {
       const errors = collectErrors(page)
       await page.goto(path)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      // Measure the final layout: text reflows when the web fonts arrive.
+      await page.evaluate(() => document.fonts.ready)
 
       await expectNoHorizontalOverflow(page)
       await expectTouchTargets(page)
       expect(errors).toEqual([])
     })
   }
+
+  test('headings never overflow sideways, even before the web fonts load', async ({ page }) => {
+    // Fallback fonts are wider than Big Shoulders Display: simulate a slow or failed font load.
+    await page.route('**/*.woff2', (route) => route.abort())
+    for (const path of SCREENS) {
+      await page.goto(path)
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      await expectNoHorizontalOverflow(page)
+    }
+  })
 
   test('the open SOS sheet has 44 px touch targets', async ({ page }) => {
     await page.goto('/')

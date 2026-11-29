@@ -71,6 +71,9 @@ h1[tabindex='-1']:focus {
   font-family: var(--f-display);
   text-transform: uppercase;
   text-wrap: balance;
+  /* A word that can't fit (fallback font while loading, long Latvian words) breaks instead of
+     being clipped. Words that fit are never broken. */
+  overflow-wrap: break-word;
 }
 
 .h-xl {
