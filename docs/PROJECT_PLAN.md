@@ -1,0 +1,106 @@
+# RoadKin: project plan
+
+## 1. Vision
+A riders' app that makes every free day a good ride and no rider truly alone: plan or join a ride in a few taps, turn rides into quests with friends, and get help fast when something goes wrong.
+
+**Primary users:** daily riders (short after-work rides), touring bikers (multi-day, cross-border), riding groups, new riders. **Secondary:** trusted persons (family), business partners (garages, roadhouses, guesthouses), RoadKin moderators.
+
+**Business model (R3):** free core app + a 2-week Premium pass for €5–7 (RK-018) + partner listings and featured places.
+
+## 2. Scope and releases
+Full backlog with IDs: `FEATURES.md`.
+
+| Release | Theme | Stories | Goal |
+|---|---|---|---|
+| R1 Core | Accounts, ride-outs, quests, map, SOS, community safety | 46 | A real group of testers can sign up, post and join rides, do quests and use SOS |
+| R2 Touring | Route planning, country rules, weather, trip prep, trusted-person check-ins, history | 61 | A touring biker can plan and ride a multi-day, multi-country trip |
+| R3 Business | Payments, Premium pass, partner profiles, discounts, bookings | 10 | First revenue |
+| Native | Capacitor build: background GPS, crash detection, turn-by-turn voice, offline maps | 4 | App-store release |
+| Later | "Could" stories | 32 | Parked |
+
+## 3. Release 1 milestones
+Each milestone ends with working, deployed software. Do them in order. One Claude Code session per task is a good size.
+
+### M0. Foundations
+Tasks:
+1. Scaffold Vite + React + TS; ESLint, Prettier, Vitest, Playwright.
+2. Port design tokens and fonts from `prototype/index.html` into `src/styles/tokens.css` (see `DESIGN.md`).
+3. App shell: phone layout, bottom tab bar (Home, Quest, Ride out, Map, Adventure), floating SOS button, routing with back history, toast, bottom sheet.
+4. i18next with EN + LV; language switch persisted.
+5. PWA manifest, icons from `prototype/img/logo.png`, offline shell.
+6. GitHub Actions: lint + test on PR; build + deploy to GitHub Pages on `main`.
+
+Done when: the empty shell is live on GitHub Pages, installable on a phone, switching EN/LV.
+
+### M1. Supabase and accounts (RK-021…027, RK-029, RK-032)
+1. Create Supabase project; `supabase init`, link, first migration with `profiles` (+ PostGIS extension).
+2. Auth: email + password, magic link, Google OAuth; password reset; sign out everywhere.
+3. Onboarding intro (3 screens) on first launch.
+4. Profile: name, photo (Storage), bike model, fuel range, location visibility setting.
+5. Delete account (Edge Function that removes auth user + data) and export my data (JSON).
+
+Done when: a new user can sign up with Google, edit profile with photo, sign out, reset password, delete the account.
+
+### M2. Ride-outs (RK-133…135, RK-146, RK-147, RK-100…102)
+1. Tables `ride_outs`, `ride_members`; RLS by visibility (kin / nearby / everyone).
+2. Post a ride-out: destination, meeting point (map pick), day + time, pace, group size, learner-friendly, note.
+3. Feed "Ride-outs near you" (PostGIS distance query), join / leave, leader accepts or declines requests.
+4. Realtime: members list and status update live.
+5. Share card + caption to WhatsApp / Telegram / X (prototype already has the UI).
+6. Group live location during a ride (opt-in, auto-expires).
+
+Done when: two phones can post, find and join each other's ride and see the member list update live.
+
+### M3. Map and places (RK-005, RK-073, RK-076, RK-015)
+1. MapLibre map with OSM-based tiles; user position; clustering.
+2. `places` table (fuel, food, stay, garage, viewpoint) seeded for Latvia; filters; place sheet.
+3. Rider reports on road sections (gravel, roadworks) with expiry and "still there / cleared" voting.
+4. Ratings and comments on places.
+
+### M4. Quests and challenges (RK-137…152 except RK-141)
+1. Tables `quests`, `quest_steps` (PostGIS point + radius), `quest_progress`, `checkins`.
+2. Accept quest; quest list; detail with steps and distance to each.
+3. GPS check-in via RPC `check_in(step_id, lat, lng, accuracy)` that validates `ST_DWithin(… , 200)` server-side and rejects poor accuracy; stamp photo upload.
+4. Challenges: invite Kin, deadline, stake (no speed-based rewards), accept/decline, live leaderboard.
+5. Progress visibility setting; beginner-friendly flag.
+
+### M5. Safety and SOS (RK-003, RK-087, RK-088, RK-089, RK-104, RK-013, RK-014)
+1. Trusted persons (name, phone, email) on profile.
+2. SOS: hold-to-send, location as coordinates + Plus Code (+ what3words if licensed), sent to trusted persons (SMS/email via Edge Function + provider) and to verified riders within X km (push / in-app).
+3. "Call 112" button always visible (tel: link on device).
+4. Rider verification: phone number (SMS OTP) first; driving-licence check later.
+5. "I'm OK, cancel SOS" flow; SOS event log.
+
+### M6. Community safety and notifications (RK-105, RK-106, RK-108, RK-122, RK-123)
+1. 1:1 messages between verified riders.
+2. Block and report; moderator queue (role-based, simple admin page).
+3. Notification settings, "riding mode" mute for non-urgent notifications.
+4. Web push (PWA) for ride-out requests, challenge invites and SOS.
+
+### M7. Weather and polish
+1. Weather screen with a real forecast API (choose provider; LVĢMC or Open-Meteo to evaluate).
+2. FAQ + contact support (RK-131, RK-132).
+3. Accessibility pass, performance budget, error states, empty states.
+
+### M8. Beta
+1. Seed real Latvian quests and places; privacy policy and terms.
+2. Invite 20–50 testers; collect feedback in GitHub Issues.
+
+## 4. Open decisions
+| # | Question | Default if not decided |
+|---|---|---|
+| D1 | Languages: backlog says LV, LT, ET, EN; prototype had RU | Start EN + LV, add others when copy is ready |
+| D2 | Public or private GitHub repo | Public (free GitHub Pages) |
+| D3 | Map tiles provider | Free OSM-based provider, evaluate in M3 |
+| D4 | SMS provider for SOS and phone verification | Decide in M5 (costs per SMS) |
+| D5 | what3words licence | Plus Code + coordinates in R1; what3words if budget allows |
+| D6 | Weather data source | Open-Meteo for build; check LVĢMC terms |
+| D7 | App name: RoadKin vs RideKin | RoadKin |
+| D8 | When to move Supabase to Pro ($25/mo, no pausing) | Before beta (M8) |
+
+## 5. Definition of done (every task)
+- Works at 390×844 and on desktop; EN and LV strings present.
+- RLS policies cover every new table; tested with a second user.
+- Unit tests for logic; one Playwright test for each new user flow.
+- No console errors; Lighthouse PWA and accessibility checks pass.
+- Feature IDs referenced in the commit.

@@ -1,0 +1,127 @@
+# RoadKin: architecture
+
+## 1. Overview
+```
+Phone browser / installed PWA (React + TS)
+   │  supabase-js (HTTPS + WebSocket)
+   ▼
+Supabase project
+   ├─ Auth (email, magic link, Google)
+   ├─ Postgres + PostGIS  ← all data, Row Level Security
+   ├─ Realtime            ← ride members, challenges, SOS
+   ├─ Storage             ← avatars, bike photos, quest stamps
+   └─ Edge Functions      ← SOS fan-out, account deletion, notifications
+GitHub
+   ├─ repo (code, docs, migrations)
+   └─ Actions → GitHub Pages (static front end)
+```
+No custom server. Business logic that must be trusted runs in Postgres functions (RPC) or Edge Functions, never only in the browser.
+
+## 2. Repository layout
+```
+/
+├─ CLAUDE.md
+├─ docs/                    plan, architecture, design, features
+├─ prototype/               clickable HTML prototype (design reference)
+├─ public/                  icons, manifest assets
+├─ src/
+│  ├─ app/                  routes, layout, providers
+│  ├─ components/           UI building blocks (Button, Chip, Sheet, Toast, TabBar…)
+│  ├─ features/             auth, rideouts, quests, map, sos, weather, garage
+│  ├─ lib/
+│  │  ├─ supabase.ts        client
+│  │  ├─ api/               data access per feature
+│  │  ├─ geo.ts             distance, Plus Code, formatting
+│  │  └─ database.types.ts  generated
+│  ├─ i18n/                 en.json, lv.json
+│  └─ styles/               tokens.css, global.css
+├─ supabase/
+│  ├─ migrations/           SQL, one file per change
+│  ├─ functions/            Edge Functions (Deno)
+│  └─ seed.sql              demo quests and places
+└─ .github/workflows/       ci.yml, deploy.yml
+```
+
+## 3. Environment and secrets
+| Name | Where | Public? |
+|---|---|---|
+| `VITE_SUPABASE_URL` | `.env.local`, GitHub Actions variable | Yes |
+| `VITE_SUPABASE_ANON_KEY` | `.env.local`, GitHub Actions variable | Yes, safe only because RLS is on |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase function secrets only | **Never** in the front end or the repo |
+| `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` | GitHub Actions secrets (for `db push` in CI) | No |
+| SMS / push / maps keys | Supabase function secrets | No |
+
+## 4. Data model (draft for R1)
+All tables: `id uuid primary key default gen_random_uuid()`, `created_at timestamptz default now()`. Geography columns use `geography(Point, 4326)`.
+
+**profiles**: 1:1 with `auth.users` (`id` = user id)
+- `display_name text`, `avatar_url text`, `bike_model text`, `fuel_range_km int`
+- `language text default 'en'`, `units text default 'km'`
+- `location_visibility text check in ('nobody','kin','verified','everyone') default 'kin'`
+- `quest_progress_visibility text` (same values)
+- `phone_verified bool default false`, `is_verified_rider bool default false`, `role text default 'rider'` (`rider`, `moderator`, `partner`)
+- `last_location geography`, `last_location_at timestamptz` (only when the user shares)
+
+**trusted_contacts**: `owner_id → profiles`, `name`, `phone`, `email`
+
+**kin_links**: rider connections. `requester_id`, `addressee_id`, `status ('pending','accepted','blocked')`
+
+**ride_outs**
+- `leader_id`, `destination_name`, `destination geography`, `meeting_name`, `meeting_point geography`
+- `departs_at timestamptz`, `pace ('chill','steady','spirited')`, `max_riders int`, `learners_welcome bool`, `note text`
+- `visibility ('kin','nearby','everyone')`, `route_id → routes null`, `status ('open','full','started','done','cancelled')`
+
+**ride_members**: `ride_out_id`, `user_id`, `status ('requested','joined','declined','left')`, unique(ride_out_id, user_id)
+
+**places**: `kind ('fuel','food','stay','garage','viewpoint')`, `name`, `location geography`, `opening_hours jsonb`, `partner_id null`, `discount text null`
+
+**road_reports**: `reporter_id`, `kind ('gravel','roadworks','accident','police','other')`, `location`, `note`, `expires_at`, votes in `road_report_votes(report_id, user_id, still_there bool)`
+
+**quests**: `title`, `description`, `difficulty ('easy','medium','hard')`, `beginner_friendly bool`, `xp int`, `reward text`, `cover_url`, `created_by`, `is_published bool`
+
+**quest_steps**: `quest_id`, `position int`, `name`, `location geography`, `radius_m int default 200`, `kind ('checkin','auto')`
+
+**quest_progress**: `quest_id`, `user_id`, `accepted_at`, `completed_at`; unique(quest_id, user_id)
+
+**checkins**: `step_id`, `user_id`, `location geography`, `accuracy_m numeric`, `photo_url`, `created_at`; unique(step_id, user_id)
+
+**challenges**: `quest_id`, `created_by`, `ends_at`, `stake ('bragging','coffee','xp200')`; **challenge_members**: `challenge_id`, `user_id`, `status ('invited','accepted','declined')`
+
+**sos_events**: `user_id`, `location`, `accuracy_m`, `plus_code`, `status ('active','resolved','cancelled')`, `resolved_at`; **sos_responses**: `sos_id`, `responder_id`, `eta_min`, `note`
+
+**messages**: `sender_id`, `recipient_id`, `body`, `read_at`
+**reports**: `reporter_id`, `target_user_id null`, `target_type`, `target_id`, `reason`, `status`
+**xp_events**: `user_id`, `amount`, `reason`, `ref_id`. Level = derived from sum (450 XP per level, as in the prototype).
+
+## 5. Security rules (RLS) to implement
+- `profiles`: anyone signed in can read public fields (name, avatar, bike, verified badge); only the owner can update; `last_location` readable only per `location_visibility` (via a view or security-definer function).
+- `ride_outs`: readable if `visibility='everyone'`, or `kin` and the reader is accepted Kin of the leader, or `nearby` and the reader is verified. Only the leader updates.
+- `ride_members`: a user can insert their own request; the leader updates status.
+- `checkins`: **no direct insert**. Only through RPC `check_in(step_id, lat, lng, accuracy)` (security definer) that:
+  1. checks the user accepted the quest,
+  2. rejects `accuracy > 50 m`,
+  3. checks `ST_DWithin(step.location, ST_MakePoint(lng,lat)::geography, step.radius_m)`,
+  4. inserts the check-in and the XP event, and returns progress.
+- `sos_events`: owner inserts; trusted contacts and responders read only active events that notified them.
+- `reports`: insert by any signed-in user; read and update by moderators only.
+
+## 6. Key flows
+**SOS**: client gets GPS → computes Plus Code → `insert sos_events` → database trigger calls Edge Function `sos-dispatch` → finds verified riders within 15 km with notifications on, plus trusted contacts → sends push / SMS / email → responders appear in realtime on the SOS screen. "Call 112" is a native `tel:` link and always visible.
+
+**Ride-out feed**: RPC `nearby_ride_outs(lat, lng, radius_km)` returns open ride-outs ordered by departure, filtered by RLS.
+
+**Account deletion**: Edge Function `delete-account` (service role) deletes storage objects, rows and the auth user; front end signs out.
+
+## 7. Hosting and deploy
+- `main` branch → Action builds with Vite (`base` set to the repo name for Pages) → deploys to GitHub Pages.
+- Use hash routing or a `404.html` copy of `index.html` so deep links work on Pages.
+- Supabase Auth redirect URLs must include the Pages URL and `http://localhost:5173`.
+- Migrations: run `supabase db push` manually during R1; automate in CI later.
+
+## 8. Testing
+- Vitest: geo helpers (distance, Plus Code: test against official vectors, e.g. 47.365590, 8.524997 → `8FVC9G8F+6X`), XP/level maths, i18n completeness.
+- Playwright (iPhone 13 viewport): sign up → post ride-out → second user joins; quest check-in with mocked geolocation inside and outside 200 m.
+- SQL: pgTAP or simple SQL tests for RLS (user A cannot read user B's hidden location).
+
+## 9. Later: native build
+Capacitor wraps the same React build for iOS/Android when we need background location, reliable push, crash detection (accelerometer), turn-by-turn voice and offline maps (story IDs tagged **Native** in `FEATURES.md`).
