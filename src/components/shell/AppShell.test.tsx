@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { createMemoryRouter, type InitialEntry } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -13,6 +13,13 @@ function renderAt(entries: InitialEntry[], initialIndex = entries.length - 1) {
   untrack = trackNavDirection(router, () => null)
   render(<RouterProvider router={router} />)
   return router
+}
+
+/** The sheet dialog, once it has actually opened (its history entry is in place). */
+async function openDialog(name: string) {
+  const dialog = screen.getByRole('dialog', { name, hidden: true })
+  await waitFor(() => expect(dialog).toHaveClass('is-open'))
+  return dialog
 }
 
 const screenFrame = () => document.querySelector('.screen')
@@ -135,7 +142,7 @@ describe('AppShell', () => {
     await h1('Home')
     fireEvent.click(sos())
 
-    const dialog = await screen.findByRole('dialog', { name: 'SOS' })
+    const dialog = await openDialog('SOS')
     expect(within(dialog).getByRole('link', { name: 'Call 112' })).toHaveAttribute(
       'href',
       'tel:112',
@@ -146,6 +153,38 @@ describe('AppShell', () => {
 
     fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
     expect(behind).not.toHaveAttribute('inert')
+  })
+
+  it('gives an open sheet its own history entry, so Back closes it and stays on the screen', async () => {
+    const router = renderAt(['/', '/quest'])
+    await h1('Quest')
+    const screenKey = router.state.location.key
+
+    fireEvent.click(sos())
+    const dialog = await openDialog('SOS')
+    expect(router.state.historyAction).toBe('PUSH')
+    expect(router.state.location.pathname).toBe('/quest')
+
+    // The browser back button / Android back gesture.
+    await act(() => router.navigate(-1))
+
+    await waitFor(() => expect(dialog).not.toHaveClass('is-open'))
+    expect(router.state.location.key).toBe(screenKey)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Quest')
+  })
+
+  it('closing the sheet with its controls removes its history entry', async () => {
+    const router = renderAt(['/', '/quest'])
+    await h1('Quest')
+    const screenKey = router.state.location.key
+
+    fireEvent.click(sos())
+    const dialog = await openDialog('SOS')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
+
+    await waitFor(() => expect(router.state.location.key).toBe(screenKey))
+    expect(router.state.historyAction).toBe('POP')
+    expect(dialog).not.toHaveClass('is-open')
   })
 
   it('sends unknown addresses Home', async () => {

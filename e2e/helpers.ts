@@ -67,6 +67,21 @@ export async function expectTouchTargets(page: Page) {
   expect(failures).toEqual([])
 }
 
+/**
+ * Waits until the current history entry is no longer an open sheet's entry
+ * (React Router keeps our location state in history.state.usr).
+ */
+export async function expectOffSheetEntry(page: Page) {
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const state = window.history.state as { usr?: { sheet?: string } | null } | null
+        return state?.usr?.sheet ?? null
+      }),
+    )
+    .toBeNull()
+}
+
 /** Drags the bottom sheet's handle down by `dy` px with a mouse pointer. */
 export async function dragSheetHandle(page: Page, dy: number, { release = true } = {}) {
   const box = await page.locator('.sheet__handle').boundingBox()

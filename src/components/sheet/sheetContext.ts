@@ -6,8 +6,13 @@ export interface OpenSheetOptions {
 }
 
 export interface SheetApi {
-  /** Opens the bottom sheet with this content (replacing any open sheet). */
+  /**
+   * Opens the bottom sheet with this content (replacing the content of an open sheet).
+   * The sheet gets its own history entry, so Back closes it. To leave the screen from inside
+   * a sheet, navigate with `{ replace: true }`: the new screen takes the sheet's place in history.
+   */
   open: (content: ReactNode, options: OpenSheetOptions) => void
+  /** Closes the sheet and removes its history entry. */
   close: () => void
 }
 

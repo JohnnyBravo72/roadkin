@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test'
-import { dragSheetHandle, sosButton, tabBar } from './helpers'
+import { expect, test, type Page } from '@playwright/test'
+import { currentScreen, dragSheetHandle, expectOffSheetEntry, sosButton, tabBar } from './helpers'
 
 test.describe('SOS bottom sheet (390×844)', () => {
   test('SOS opens a modal sheet that always shows Call 112', async ({ page }) => {
@@ -80,18 +80,96 @@ test.describe('SOS bottom sheet (390×844)', () => {
     await page.mouse.up()
     await expect(sheet).not.toHaveClass(/is-open/)
   })
+})
 
-  test('leaving the screen closes the sheet', async ({ page }) => {
+test.describe('Back with a sheet open (390×844)', () => {
+  /** Home → Quest, then open the SOS sheet on Quest. */
+  async function openSheetOnQuest(page: Page) {
     await page.goto('/')
     await tabBar(page).getByRole('link', { name: 'Quest' }).click()
     await expect(page).toHaveURL('/quest')
     await sosButton(page).click()
-    await expect(page.locator('.sheet')).toHaveClass(/is-open/)
+    await expect(page.locator('.sheet')).toHaveCSS('transform', 'none') // fully open
+  }
+
+  test('the back button (and Android back gesture) closes the sheet and stays on the screen', async ({
+    page,
+  }) => {
+    await openSheetOnQuest(page)
+    const sheet = page.locator('.sheet')
+
+    // page.goBack() is the browser back button; the Android back gesture is the same
+    // history step in Chrome and in the installed PWA.
+    await page.goBack()
+
+    await expect(sheet).not.toHaveClass(/is-open/)
+    await expect(page).toHaveURL('/quest')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Quest')
+    await expect(page.locator('.sheet-host')).not.toHaveAttribute('inert')
+    await expect(sosButton(page)).toBeFocused()
+
+    // The next back leaves the screen as usual, sliding back.
+    await page.goBack()
+    await expect(page).toHaveURL('/')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Home')
+    await expect(currentScreen(page)).toHaveAttribute('data-dir', 'back')
+  })
+
+  for (const how of ['Escape', 'close button', 'backdrop', 'drag'] as const) {
+    test(`closing with ${how} leaves no extra back step`, async ({ page }) => {
+      await openSheetOnQuest(page)
+      const sheet = page.locator('.sheet')
+
+      if (how === 'Escape') await page.keyboard.press('Escape')
+      if (how === 'close button') {
+        await page
+          .getByRole('dialog', { name: 'SOS' })
+          .getByRole('button', { name: 'Close' })
+          .click()
+      }
+      if (how === 'backdrop') {
+        await page.locator('.sheet-backdrop').click({ position: { x: 195, y: 60 } })
+      }
+      if (how === 'drag') await dragSheetHandle(page, 140)
+
+      await expect(sheet).not.toHaveClass(/is-open/)
+      await expect(page).toHaveURL('/quest')
+      await expectOffSheetEntry(page)
+
+      // One back step leaves Quest: the sheet's history entry is gone.
+      await page.goBack()
+      await expect(page).toHaveURL('/')
+    })
+  }
+
+  test('after a reload with the sheet open, one back step still leaves the screen', async ({
+    page,
+  }) => {
+    await openSheetOnQuest(page)
+    await page.reload()
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Quest')
+    await expect(page.locator('.sheet')).not.toHaveClass(/is-open/)
+    await expectOffSheetEntry(page)
 
     await page.goBack()
     await expect(page).toHaveURL('/')
-    await expect(page.locator('.sheet')).not.toHaveClass(/is-open/)
-    await expect(page.locator('.sheet-host')).not.toHaveAttribute('inert')
+  })
+
+  test('forward after closing does not reopen the sheet or trap Back', async ({ page }) => {
+    await openSheetOnQuest(page)
+    const sheet = page.locator('.sheet')
+    await page.goBack()
+    await expect(sheet).not.toHaveClass(/is-open/)
+    await expect(page.locator('.sheet__body')).toBeEmpty() // content unmounted after sliding away
+
+    await page.goForward()
+    await expect(sheet).not.toHaveClass(/is-open/)
+    await expect(page).toHaveURL('/quest')
+    await expectOffSheetEntry(page)
+
+    await page.goBack()
+    await expect(page).toHaveURL('/')
   })
 })
 

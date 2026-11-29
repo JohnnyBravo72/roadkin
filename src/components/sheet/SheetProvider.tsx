@@ -1,38 +1,81 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react'
-import { useLocation } from 'react-router'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useLocation, useNavigate } from 'react-router'
 import { BottomSheet } from './BottomSheet'
 import { SheetContext, type OpenSheetOptions } from './sheetContext'
+import { sheetIdOf, withSheetId } from './sheetHistory'
 
 interface SheetState {
+  /** Marks the sheet's history entry; null when no sheet is mounted. */
+  id: string | null
   content: ReactNode
   label: string
-  /** The screen the sheet was opened on, or null when closed. Leaving that screen closes it. */
+  /** The screen the sheet was opened on, or null once it is closing. */
   openOn: string | null
 }
+
+const NO_SHEET: SheetState = { id: null, content: null, label: '', openOn: null }
 
 /**
  * One shared bottom sheet for the whole app, like the prototype. While it is open,
  * everything else (screen, tab bar, SOS) is inert: no focus, no taps, hidden from screen readers.
+ *
+ * An open sheet has its own history entry at the same address, so the browser back button and
+ * the Android back gesture close the sheet and stay on the screen. Closing it any other way
+ * steps back off that entry, so the next Back leaves the screen as usual.
  */
 export function SheetProvider({ children }: { children: ReactNode }) {
-  const { pathname } = useLocation()
-  const [sheet, setSheet] = useState<SheetState>({ content: null, label: '', openOn: null })
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [sheet, setSheet] = useState<SheetState>(NO_SHEET)
+  const count = useRef(0)
+
+  const entryId = sheetIdOf(location.state)
+  // Open only on its own screen and its own history entry: Back (or leaving) closes it.
+  const isOpen = sheet.id !== null && sheet.openOn === location.pathname && entryId === sheet.id
+
+  // Step back off the current (sheet) history entry, at most once per entry.
+  const leftEntry = useRef<string | null>(null)
+  const leaveEntry = useCallback(() => {
+    if (leftEntry.current === location.key) return
+    leftEntry.current = location.key
+    void navigate(-1)
+  }, [location.key, navigate])
 
   const open = useCallback(
     (content: ReactNode, options: OpenSheetOptions) => {
-      setSheet({ content, label: options.label, openOn: pathname })
+      if (isOpen) {
+        // Swap the content of the open sheet; it keeps its history entry.
+        setSheet((s) => ({ ...s, content, label: options.label }))
+        return
+      }
+      count.current += 1
+      const id = `${Date.now().toString(36)}-${count.current}`
+      setSheet({ id, content, label: options.label, openOn: location.pathname })
+      void navigate(
+        { pathname: location.pathname, search: location.search, hash: location.hash },
+        { state: withSheetId(location.state, id) },
+      )
     },
-    [pathname],
+    [isOpen, location, navigate],
   )
+
   const close = useCallback(() => {
-    setSheet((s) => (s.openOn === null ? s : { ...s, openOn: null }))
-  }, [])
+    if (!isOpen) return
+    setSheet((s) => ({ ...s, openOn: null }))
+    leaveEntry()
+  }, [isOpen, leaveEntry])
+
   // After the slide-down animation: unmount the content so it can't keep timers running.
   const clear = useCallback(() => {
-    setSheet((s) => ({ ...s, content: null, openOn: null }))
+    setSheet((s) => ({ ...NO_SHEET, label: s.label }))
   }, [])
 
-  const isOpen = sheet.openOn !== null && sheet.openOn === pathname
+  // A sheet entry without a sheet (after a reload, or Forward onto a closed sheet):
+  // step back off it, so Back never needs an extra press.
+  useEffect(() => {
+    if (entryId !== undefined && sheet.id === null) leaveEntry()
+  }, [entryId, sheet.id, leaveEntry])
+
   const api = useMemo(() => ({ open, close }), [open, close])
 
   return (
