@@ -1,0 +1,219 @@
+/* Global base styles and primitives ported from prototype/index.html. Colours come from tokens.css only. */
+@import './fonts.css';
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(1200px 600px at 80% -10%, var(--glow-accent), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, var(--glow-visor), transparent 60%), var(--night);
+  color: var(--paper);
+  font-family: var(--f-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--visor);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* ---------- type ---------- */
+.eyebrow {
+  font-family: var(--f-mono);
+  font-size: var(--fs-eyebrow);
+  font-weight: 500;
+  letter-spacing: var(--ls-eyebrow);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.h-xl,
+.h-l,
+.h-m {
+  margin: 0;
+  font-family: var(--f-display);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.h-xl {
+  font-weight: 900;
+  font-size: var(--fs-display-xl);
+  line-height: 0.86;
+  letter-spacing: 0.005em;
+}
+
+.h-l {
+  font-weight: 800;
+  font-size: var(--fs-display-l);
+  line-height: 0.9;
+}
+
+.h-m {
+  font-weight: 800;
+  font-size: var(--fs-display-m);
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+
+.num {
+  font-family: var(--f-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/*
+ * Touch target helper: grows the tappable area to --touch-min (44 px) vertically
+ * without changing the visual size. The element must be position: relative.
+ */
+.hit::after {
+  content: '';
+  position: absolute;
+  inset: min(0px, calc((100% - var(--touch-min)) / 2)) 0;
+}
+
+/* ---------- buttons ---------- */
+.btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: var(--btn-h);
+  border-radius: var(--r-md);
+  font-weight: 700;
+  font-size: var(--fs-body-l);
+  letter-spacing: 0.01em;
+  transition:
+    transform 0.15s,
+    background 0.2s,
+    box-shadow 0.2s;
+}
+
+.btn:active {
+  transform: scale(var(--press-scale));
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-accent);
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.btn-ghost {
+  background: var(--paper-a08);
+  border: 1px solid var(--paper-a25);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.btn-ghost:hover {
+  background: var(--paper-a14);
+}
+
+.btn-sm {
+  height: var(--btn-h-sm);
+  border-radius: var(--r-sm);
+  font-size: 14px;
+}
+
+/* ---------- chips ---------- */
+.chips {
+  display: flex;
+  /* Row gap > 8 px so wrapped rows keep separate 44 px touch targets (36 px chip + 2 × 4 px hit area). */
+  gap: 10px 8px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--chip-h);
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  font-size: var(--fs-body-s);
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s,
+    transform 0.15s;
+}
+
+.chip:active {
+  transform: scale(var(--press-scale));
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--paper);
+  color: var(--night);
+  border-color: var(--paper);
+}
+
+/* ---------- cards ---------- */
+.card {
+  background: var(--night-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+}
+
+/* ---------- layout ---------- */
+.wrap {
+  padding-left: var(--gut-l);
+  padding-right: var(--gut-r);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

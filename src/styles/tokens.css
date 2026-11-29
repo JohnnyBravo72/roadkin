@@ -1,0 +1,81 @@
+/*
+ * RoadKin design tokens, ported from prototype/index.html (see docs/DESIGN.md).
+ * This is the only file allowed to contain raw colour values.
+ * Rules: orange = action, cyan = live, gold = reward, green = success, red = emergency only.
+ */
+:root {
+  color-scheme: dark;
+
+  /* ---------- colour: base ---------- */
+  --night: #0f0d0c; /* app background, warm asphalt black */
+  --night-2: #1a1715; /* cards, sheets */
+  --night-3: #28231f; /* inputs, pressed, tracks */
+  --line: rgba(244, 235, 221, 0.12);
+  --paper: #f4ebdd; /* primary text */
+  --paper-soft: #ddd2c6; /* hero copy, text on photos */
+  --muted: #ada197; /* secondary text */
+
+  /* ---------- colour: roles ---------- */
+  --accent: #f65a0a; /* RoadKin orange: primary actions only (prototype: --crimson) */
+  --accent-hover: #ff6c1f;
+  --on-accent: #160b05; /* text/icons on orange */
+  --sos: #e0283f; /* SOS and destructive only */
+  --on-sos: #ffffff;
+  --sos-text: #ff6e80; /* red text on dark */
+  --visor: #62e4ea; /* live things: GPS, routes, riders, focus ring */
+  --sun: #f7c245; /* XP, rewards, weather sun */
+  --moss: #86cf84; /* success, verified, check-ins done */
+
+  /* ---------- colour: translucent paper (ghost surfaces) ---------- */
+  --paper-a08: rgba(244, 235, 221, 0.08);
+  --paper-a14: rgba(244, 235, 221, 0.14);
+  --paper-a25: rgba(244, 235, 221, 0.25);
+  --paper-a35: rgba(244, 235, 221, 0.35);
+
+  /* ---------- colour: glows and shadows ---------- */
+  --glow-accent: rgba(246, 90, 10, 0.28);
+  --glow-visor: rgba(98, 228, 234, 0.1);
+  --shadow-accent: 0 10px 30px -10px rgba(246, 90, 10, 0.8);
+
+  /* ---------- type: families ---------- */
+  --f-display:
+    'Big Shoulders Display Variable', 'Oswald Variable', 'Arial Narrow', Impact, sans-serif;
+  --f-body:
+    'Instrument Sans Variable', 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto,
+    sans-serif;
+  --f-mono: 'JetBrains Mono Variable', ui-monospace, Menlo, Consolas, monospace;
+
+  /* ---------- type: scale ---------- */
+  --fs-display-xl: 58px;
+  --fs-display-l: 38px;
+  --fs-display-m: 24px;
+  --fs-body-l: 16px;
+  --fs-body: 15px;
+  --fs-body-s: 13px;
+  --fs-body-xs: 12px;
+  --fs-eyebrow: 11px;
+  --ls-eyebrow: 0.14em;
+  --lh-body: 1.45;
+
+  /* ---------- shape ---------- */
+  --r-sm: 12px; /* small buttons */
+  --r-md: 16px; /* buttons, fields */
+  --r-card: 20px;
+  --r-lg: 24px; /* tab bar, large cards */
+  --r-pill: 999px;
+
+  /* ---------- sizing + layout ---------- */
+  --btn-h: 54px;
+  --btn-h-sm: 42px;
+  --chip-h: 36px;
+  --touch-min: 44px;
+  --gutter: 18px;
+  --gut-l: max(var(--gutter), env(safe-area-inset-left, 0px));
+  --gut-r: max(var(--gutter), env(safe-area-inset-right, 0px));
+  --page-max: 430px;
+
+  /* ---------- motion ---------- */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-screen: 380ms;
+  --press-scale: 0.97;
+}

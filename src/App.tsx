@@ -1,11 +1,8 @@
-// Placeholder screen for the M0 scaffold.
-// TODO(M0 task 4): move this text into i18next (src/i18n/{en,lv}.json).
+import StyleCheck from './pages/StyleCheck'
+
+// The app shell and routing arrive in M0 task 3. For now the root shows the style check page.
 function App() {
-  return (
-    <main>
-      <h1>RoadKin</h1>
-    </main>
-  )
+  return <StyleCheck />
 }
 
 export default App

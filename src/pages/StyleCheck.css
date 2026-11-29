@@ -1,0 +1,76 @@
+/* Layout for the temporary style check page. Tokens only, no raw colours. */
+.style-check {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding-top: max(28px, env(safe-area-inset-top, 0px));
+  padding-bottom: max(40px, env(safe-area-inset-bottom, 0px));
+}
+
+.sc-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.sc-section p {
+  margin: 0;
+}
+
+.sc-body-l {
+  font-size: var(--fs-body-l);
+}
+
+.sc-body-s {
+  font-size: var(--fs-body-s);
+}
+
+.sc-body-xs {
+  font-size: var(--fs-body-xs);
+}
+
+.sc-mono {
+  font-size: var(--fs-body-s);
+  color: var(--sun);
+}
+
+.sc-btn-sm {
+  width: auto;
+  align-self: flex-start;
+  padding: 0 22px;
+}
+
+.sc-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+}
+
+.sc-swatches {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sc-swatches li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sc-swatch {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+
+.sc-swatch-name {
+  font-size: var(--fs-body-xs);
+  color: var(--muted);
+}
