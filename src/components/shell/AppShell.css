@@ -1,0 +1,75 @@
+/* Ported from prototype/index.html (.phone, .screen, .tabfade and the polish-pass animations). */
+.app-shell {
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--night);
+}
+
+/* On wider screens the shell is a centred phone-width column. */
+@media (min-width: 500px) {
+  .app-shell {
+    border-inline: 1px solid var(--line);
+  }
+}
+
+.shell-main {
+  position: absolute;
+  inset: 0;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.screen::-webkit-scrollbar {
+  display: none;
+}
+
+/* Forward slides in from the right, back from the left (26 px + fade, 380 ms). */
+.screen[data-dir='forward'] {
+  animation: screen-in-forward var(--dur-screen) var(--ease-out);
+}
+
+.screen[data-dir='back'] {
+  animation: screen-in-back var(--dur-screen) var(--ease-out);
+}
+
+@keyframes screen-in-forward {
+  from {
+    opacity: 0;
+    transform: translateX(var(--slide-distance));
+  }
+}
+
+@keyframes screen-in-back {
+  from {
+    opacity: 0;
+    transform: translateX(calc(-1 * var(--slide-distance)));
+  }
+}
+
+/* Content fades out under the floating tab bar. */
+.tabfade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 118px;
+  z-index: var(--z-tabfade);
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--night-a0), var(--night-a92) 62%, var(--night));
+  transition: opacity 0.3s;
+}
+
+.app-shell--bare .tabfade {
+  opacity: 0;
+}

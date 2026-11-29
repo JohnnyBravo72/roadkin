@@ -1,0 +1,54 @@
+import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
+import { AppShell } from '../components/shell/AppShell'
+import { AdventureScreen } from '../screens/AdventureScreen'
+import { GarageScreen } from '../screens/GarageScreen'
+import { HomeScreen } from '../screens/HomeScreen'
+import { MapScreen } from '../screens/MapScreen'
+import { QuestScreen } from '../screens/QuestScreen'
+import { RideOutScreen } from '../screens/RideOutScreen'
+import { SignInScreen } from '../screens/SignInScreen'
+import StyleCheck from '../screens/StyleCheck'
+import { WeatherScreen } from '../screens/WeatherScreen'
+import { trackNavDirection, type NavDirectionState } from './navDirection'
+import { paths } from './paths'
+import type { RouteHandle } from './routeHandle'
+
+export const routes: RouteObject[] = [
+  // Design reference from M0 task 2, outside the shell. Remove once real screens exist.
+  { path: paths.styleCheck, element: <StyleCheck /> },
+  {
+    element: <AppShell />,
+    children: [
+      { index: true, element: <HomeScreen /> },
+      { path: paths.quest, element: <QuestScreen /> },
+      { path: paths.rideOut, element: <RideOutScreen /> },
+      { path: paths.map, element: <MapScreen /> },
+      { path: paths.adventure, element: <AdventureScreen /> },
+      { path: paths.weather, element: <WeatherScreen /> },
+      { path: paths.garage, element: <GarageScreen /> },
+      {
+        path: paths.signIn,
+        element: <SignInScreen />,
+        handle: { chrome: false } satisfies RouteHandle,
+      },
+      // Unknown addresses go Home, like the prototype (no slide: it's where the app starts).
+      {
+        path: '*',
+        element: (
+          <Navigate
+            to={paths.home}
+            replace
+            state={{ navDirection: 'none' } satisfies NavDirectionState}
+          />
+        ),
+      },
+    ],
+  },
+]
+
+export function createAppRouter() {
+  // BASE_URL is '/' locally and the repository path on GitHub Pages (set in M0 task 6).
+  const router = createBrowserRouter(routes, { basename: import.meta.env.BASE_URL })
+  trackNavDirection(router)
+  return router
+}

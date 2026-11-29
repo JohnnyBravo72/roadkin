@@ -1,0 +1,94 @@
+/* Ported from prototype/index.html (.tabbar, final polish pass: SOS docked on the right). */
+.tabbar {
+  position: absolute;
+  left: var(--tabbar-inset);
+  right: calc(var(--tabbar-inset) + var(--sos-size) + 12px);
+  bottom: var(--bottom-safe);
+  z-index: var(--z-tabbar);
+  height: var(--tabbar-h);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  border-radius: var(--r-lg);
+  background: var(--night-2-a86);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--shadow-tabbar);
+  transition:
+    transform var(--dur-chrome) var(--ease-out),
+    opacity 0.3s;
+}
+
+.tabbar.is-hidden {
+  transform: translateY(120px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.tab .i {
+  transition: transform 0.15s;
+}
+
+.tab:active .i {
+  transform: scale(0.88);
+}
+
+.tab[aria-current='page'] {
+  color: var(--paper);
+}
+
+/* Orange bar above the current tab. */
+.tab[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  width: 22px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+.tab__label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Ride out: raised orange button in the middle. */
+.tab--center {
+  color: var(--paper);
+}
+
+.tab--center[aria-current='page']::before {
+  display: none;
+}
+
+.tab__bub {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-top: -26px;
+  border-radius: var(--r-md);
+  border: 3px solid var(--night);
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-accent-bub);
+}

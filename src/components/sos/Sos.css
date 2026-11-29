@@ -1,0 +1,88 @@
+/* Ported from prototype/index.html (.sos, final polish pass: round, docked right of the tab bar). */
+.sos {
+  position: absolute;
+  right: var(--tabbar-inset);
+  bottom: calc(var(--bottom-safe) + 6px);
+  z-index: var(--z-sos);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sos-size);
+  height: var(--sos-size);
+  border-radius: 50%;
+  background: var(--sos);
+  color: var(--on-sos);
+  font-family: var(--f-display);
+  font-weight: 900;
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  box-shadow: var(--shadow-sos);
+  transition:
+    transform var(--dur-chrome) var(--ease-out),
+    opacity 0.3s;
+}
+
+/* Pulsing ring. */
+.sos::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--sos-ring);
+  pointer-events: none;
+  animation: sos-ring 2.4s infinite;
+}
+
+@keyframes sos-ring {
+  0% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+
+.sos:active {
+  transform: scale(var(--press-scale));
+}
+
+.sos.is-hidden {
+  transform: translateY(160px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- SOS sheet ---------- */
+.sos-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sos-sheet p {
+  margin: 0;
+}
+
+.sos-sheet__eyebrow {
+  color: var(--accent);
+}
+
+.sos-sheet__text {
+  color: var(--paper-soft);
+}
+
+/* Prototype .note: gold-tinted callout (in the sheet its text is paper-soft). */
+.sos-sheet__note {
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--sun-a25);
+  background: var(--sun-a08);
+  font-size: var(--fs-body-xs);
+  color: var(--paper-soft);
+}
+
+.sos-sheet__note strong {
+  color: var(--paper);
+}

@@ -1,0 +1,97 @@
+/* Ported from prototype/index.html (.backdrop, .sheet, .grab). */
+.sheet-host {
+  position: absolute;
+  inset: 0;
+}
+
+.sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-backdrop);
+  background: var(--scrim);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.sheet-backdrop.is-on {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-sheet);
+  max-height: 88%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  background: var(--night-2);
+  border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  border-top: 1px solid var(--line);
+  padding-bottom: max(24px, env(safe-area-inset-bottom, 0px));
+  transform: translateY(105%);
+  transition: transform var(--dur-sheet) var(--ease-out);
+}
+
+.sheet::-webkit-scrollbar {
+  display: none;
+}
+
+.sheet.is-open {
+  transform: none;
+}
+
+.sheet.is-dragging {
+  transition: none;
+}
+
+/* The dialog itself takes focus when it opens; its controls show their own focus ring. */
+.sheet:focus {
+  outline: none;
+}
+
+/*
+ * Drag handle: a full-width, 44 px tall grab area (touch-target minimum) with the visual
+ * 48 × 5 pill at the prototype's position. The negative margin keeps the content where the
+ * prototype puts it.
+ */
+.sheet__handle {
+  position: relative;
+  z-index: 1;
+  height: var(--touch-min);
+  margin-bottom: -29px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.sheet__handle::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: 48px;
+  height: 5px;
+  margin-left: -24px;
+  border-radius: 9px;
+  background: var(--night-3);
+}
+
+.sheet.is-dragging .sheet__handle {
+  cursor: grabbing;
+}
+
+.sheet__close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  background: var(--night-a70);
+}
+
+.sheet__body {
+  padding-top: 16px;
+}

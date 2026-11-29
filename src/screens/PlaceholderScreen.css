@@ -1,0 +1,19 @@
+.placeholder__head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.placeholder__body {
+  margin: 0;
+  max-width: 34ch;
+  color: var(--muted);
+}
+
+.placeholder__extra {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 28px;
+}

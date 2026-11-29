@@ -1,0 +1,211 @@
+import { expect, test } from '@playwright/test'
+import { collectErrors, currentScreen, sosButton, tabBar } from './helpers'
+
+const heading = (page: import('@playwright/test').Page) => page.getByRole('heading', { level: 1 })
+
+test.describe('app shell (390×844)', () => {
+  test('opens on Home with the tab bar and the SOS button', async ({ page }) => {
+    const errors = collectErrors(page)
+    await page.goto('/')
+
+    await expect(heading(page)).toHaveText('Home')
+    await expect(page).toHaveTitle('Home · RoadKin')
+    await expect(tabBar(page).getByRole('link')).toHaveText([
+      'Home',
+      'Quest',
+      'Ride out',
+      'Map',
+      'Adventure',
+    ])
+    await expect(tabBar(page).getByRole('link', { name: 'Home' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    await expect(tabBar(page)).toBeInViewport()
+    await expect(sosButton(page)).toBeInViewport()
+    // First load does not slide.
+    await expect(currentScreen(page)).toHaveAttribute('data-dir', 'none')
+    expect(errors).toEqual([])
+  })
+
+  test('tabs switch screens, mark the current tab and slide forward', async ({ page }) => {
+    await page.goto('/')
+    const visits = [
+      ['Quest', '/quest'],
+      ['Ride out', '/ride-out'],
+      ['Map', '/map'],
+      ['Adventure', '/adventure'],
+      ['Home', '/'],
+    ] as const
+
+    for (const [name, path] of visits) {
+      await tabBar(page).getByRole('link', { name }).click()
+      await expect(page).toHaveURL(path)
+      await expect(heading(page)).toHaveText(name)
+      await expect(tabBar(page).getByRole('link', { name })).toHaveAttribute('aria-current', 'page')
+      await expect(tabBar(page).locator('[aria-current="page"]')).toHaveCount(1)
+      await expect(currentScreen(page)).toHaveAttribute('data-dir', 'forward')
+    }
+  })
+
+  test('the back button returns to the previous screen and slides the other way', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    await page.getByRole('link', { name: /Riding weather/ }).click()
+    await expect(page).toHaveURL('/weather')
+    await expect(currentScreen(page)).toHaveAttribute('data-dir', 'forward')
+
+    await page.getByRole('button', { name: 'Back' }).click()
+    await expect(page).toHaveURL('/')
+    await expect(heading(page)).toHaveText('Home')
+    await expect(currentScreen(page)).toHaveAttribute('data-dir', 'back')
+  })
+
+  test('keyboard focus lands on the new heading when the focused control leaves', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    await page.getByRole('link', { name: /Riding weather/ }).focus()
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL('/weather')
+    await expect(heading(page)).toBeFocused()
+
+    await page.getByRole('button', { name: 'Back' }).focus()
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL('/')
+    await expect(heading(page)).toBeFocused()
+
+    // A tab bar link survives the navigation, so it keeps focus.
+    await tabBar(page).getByRole('link', { name: 'Map' }).focus()
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL('/map')
+    await expect(tabBar(page).getByRole('link', { name: 'Map' })).toBeFocused()
+  })
+
+  test('slide direction stays right after a reload', async ({ page }) => {
+    await page.goto('/')
+    await tabBar(page).getByRole('link', { name: 'Quest' }).click()
+    await expect(page).toHaveURL('/quest')
+    await tabBar(page).getByRole('link', { name: 'Map' }).click()
+    await expect(page).toHaveURL('/map')
+    await page.goBack()
+    await expect(page).toHaveURL('/quest')
+
+    await page.reload()
+    await expect(heading(page)).toHaveText('Quest')
+    await expect(currentScreen(page)).toHaveAttribute('data-dir', 'none')
+
+    // Map was visited before the reload: going there is still forward.
+    await page.goForward()
+    await expect(page).toHaveURL('/map')
+    await expect(currentScreen(page)).toHaveAttribute('data-dir', 'forward')
+
+    await page.goBack()
+    await expect(page).toHaveURL('/quest')
+    await expect(currentScreen(page)).toHaveAttribute('data-dir', 'back')
+
+    // The in-app back button still knows Home is behind Quest.
+    const length = await page.evaluate(() => history.length)
+    await page.getByRole('button', { name: 'Back' }).click()
+    await expect(page).toHaveURL('/')
+    await expect(currentScreen(page)).toHaveAttribute('data-dir', 'back')
+    expect(await page.evaluate(() => history.length)).toBe(length)
+  })
+
+  test('browser back and forward slide the matching way', async ({ page }) => {
+    await page.goto('/')
+    await tabBar(page).getByRole('link', { name: 'Quest' }).click()
+    await expect(page).toHaveURL('/quest')
+    await tabBar(page).getByRole('link', { name: 'Map' }).click()
+    await expect(page).toHaveURL('/map')
+
+    await page.goBack()
+    await expect(page).toHaveURL('/quest')
+    await expect(currentScreen(page)).toHaveAttribute('data-dir', 'back')
+
+    await page.goBack()
+    await expect(page).toHaveURL('/')
+    await expect(currentScreen(page)).toHaveAttribute('data-dir', 'back')
+
+    await page.goForward()
+    await expect(page).toHaveURL('/quest')
+    await expect(currentScreen(page)).toHaveAttribute('data-dir', 'forward')
+  })
+
+  test('back on a screen opened directly goes Home, sliding back, without new history', async ({
+    page,
+  }) => {
+    await page.goto('/garage')
+    await expect(heading(page)).toHaveText('Garage')
+    const length = await page.evaluate(() => history.length)
+
+    await page.getByRole('button', { name: 'Back' }).click()
+    await expect(page).toHaveURL('/')
+    await expect(currentScreen(page)).toHaveAttribute('data-dir', 'back')
+    expect(await page.evaluate(() => history.length)).toBe(length)
+  })
+
+  for (const [name, path] of [
+    ['Home', '/'],
+    ['Quest', '/quest'],
+    ['Ride out', '/ride-out'],
+  ] as const) {
+    test(`tapping the current tab (${name}) scrolls to the top without a history entry`, async ({
+      page,
+    }) => {
+      await page.goto(path)
+      await expect(heading(page)).toHaveText(name)
+      const length = await page.evaluate(() => history.length)
+
+      // Placeholder screens are short: make this one tall, mark it, and scroll down.
+      await currentScreen(page).evaluate((el) => {
+        ;(el.firstElementChild as HTMLElement).style.minHeight = '3000px'
+        el.dataset.marker = 'same-screen'
+        el.scrollTop = 1200
+      })
+      await expect.poll(() => currentScreen(page).evaluate((el) => el.scrollTop)).toBe(1200)
+
+      await tabBar(page).getByRole('link', { name }).click()
+
+      await expect.poll(() => currentScreen(page).evaluate((el) => el.scrollTop)).toBe(0)
+      await expect(page).toHaveURL(path)
+      expect(await page.evaluate(() => history.length)).toBe(length)
+      // Same screen element: it was not re-mounted.
+      await expect(currentScreen(page)).toHaveAttribute('data-marker', 'same-screen')
+    })
+  }
+
+  test('Sign in hides the tab bar and SOS; Continue brings them back', async ({ page }) => {
+    await page.goto('/sign-in')
+    await expect(page).toHaveTitle('Sign in · RoadKin')
+    const nav = page.locator('nav.tabbar')
+    const sos = page.locator('button.sos')
+
+    await expect(nav).toHaveAttribute('inert', '')
+    await expect(sos).toHaveAttribute('inert', '')
+    await expect(nav).not.toBeInViewport()
+    await expect(sos).not.toBeInViewport()
+
+    // Keyboard users can't reach them either.
+    for (let i = 0; i < 4; i++) {
+      await page.keyboard.press('Tab')
+      expect(await page.evaluate(() => !!document.activeElement?.closest('.tabbar, .sos'))).toBe(
+        false,
+      )
+    }
+
+    await page.getByRole('button', { name: 'Continue' }).click()
+    await expect(page).toHaveURL('/')
+    await expect(nav).not.toHaveAttribute('inert')
+    await expect(nav).toBeInViewport()
+    await expect(sos).toBeInViewport()
+  })
+
+  test('unknown addresses go Home without a slide', async ({ page }) => {
+    await page.goto('/no-such-screen')
+    await expect(page).toHaveURL('/')
+    await expect(heading(page)).toHaveText('Home')
+    await expect(currentScreen(page)).toHaveAttribute('data-dir', 'none')
+  })
+})

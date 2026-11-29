@@ -1,0 +1,156 @@
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { createMemoryRouter, type InitialEntry } from 'react-router'
+import { RouterProvider } from 'react-router/dom'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { trackNavDirection } from '../../app/navDirection'
+import { routes } from '../../app/router'
+
+let untrack: (() => void) | undefined
+
+function renderAt(entries: InitialEntry[], initialIndex = entries.length - 1) {
+  const router = createMemoryRouter(routes, { initialEntries: entries, initialIndex })
+  // Memory routers have no history index: pops count as back, pushes as forward.
+  untrack = trackNavDirection(router, () => null)
+  render(<RouterProvider router={router} />)
+  return router
+}
+
+const screenFrame = () => document.querySelector('.screen')
+const nav = () => screen.getByRole('navigation', { name: 'Main', hidden: true })
+const tab = (name: string) => within(nav()).getByRole('link', { name, hidden: true })
+const sos = () => screen.getByRole('button', { name: 'SOS, get help', hidden: true })
+const h1 = (name: string) => screen.findByRole('heading', { level: 1, name })
+
+describe('AppShell', () => {
+  const originalScrollTo = Element.prototype.scrollTo
+  let scrollTo: ReturnType<typeof vi.fn>
+
+  beforeEach(() => {
+    // jsdom has no scrolling; record calls instead.
+    scrollTo = vi.fn()
+    Element.prototype.scrollTo = scrollTo as unknown as typeof Element.prototype.scrollTo
+  })
+  afterEach(() => {
+    Element.prototype.scrollTo = originalScrollTo
+    untrack?.()
+  })
+
+  it('slides forward to a new screen and back to the previous one', async () => {
+    renderAt(['/'])
+    await h1('Home')
+    expect(screenFrame()).toHaveAttribute('data-dir', 'none')
+
+    fireEvent.click(tab('Quest'))
+    await h1('Quest')
+    expect(screenFrame()).toHaveAttribute('data-dir', 'forward')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    await h1('Home')
+    expect(screenFrame()).toHaveAttribute('data-dir', 'back')
+  })
+
+  it('moves focus to the new heading when the focused control left with the old screen', async () => {
+    renderAt(['/', '/weather'])
+    await h1('Weather')
+    const back = screen.getByRole('button', { name: 'Back' })
+    back.focus()
+    fireEvent.click(back)
+
+    expect(await h1('Home')).toHaveFocus()
+  })
+
+  it('keeps focus on the tab bar when switching tabs', async () => {
+    renderAt(['/'])
+    await h1('Home')
+    tab('Map').focus()
+    fireEvent.click(tab('Map'))
+    await h1('Map')
+
+    expect(tab('Map')).toHaveFocus()
+  })
+
+  it('shows the five tabs in order and marks the current one', async () => {
+    renderAt(['/quest'])
+    await h1('Quest')
+    const names = within(nav())
+      .getAllByRole('link')
+      .map((link) => link.textContent)
+    expect(names).toEqual(['Home', 'Quest', 'Ride out', 'Map', 'Adventure'])
+    expect(tab('Quest')).toHaveAttribute('aria-current', 'page')
+    expect(tab('Home')).not.toHaveAttribute('aria-current')
+  })
+
+  it('switches screens from the tab bar', async () => {
+    const router = renderAt(['/'])
+    fireEvent.click(tab('Map'))
+    await h1('Map')
+    expect(router.state.location.pathname).toBe('/map')
+    expect(router.state.historyAction).toBe('PUSH')
+    expect(tab('Map')).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('tapping the current tab scrolls to the top and does not navigate', async () => {
+    const router = renderAt(['/', '/quest'])
+    await h1('Quest')
+    const before = router.state.location.key
+
+    fireEvent.click(tab('Quest'))
+
+    expect(router.state.location.key).toBe(before)
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' })
+  })
+
+  it('back returns to the previous screen', async () => {
+    const router = renderAt(['/', '/weather'])
+    await h1('Weather')
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    await h1('Home')
+    expect(router.state.historyAction).toBe('POP')
+  })
+
+  it('back on a screen opened directly goes Home without adding history', async () => {
+    const router = renderAt(['/garage'])
+    await h1('Garage')
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    await h1('Home')
+    expect(router.state.historyAction).toBe('REPLACE')
+    expect(router.state.location.state).toEqual({ navDirection: 'back' })
+  })
+
+  it('hides the tab bar and SOS on Sign in, and brings them back after Continue', async () => {
+    renderAt(['/sign-in'])
+    await screen.findByRole('button', { name: 'Continue' })
+    expect(nav()).toHaveAttribute('inert')
+    expect(nav()).toHaveClass('is-hidden')
+    expect(sos()).toHaveAttribute('inert')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
+    await h1('Home')
+    expect(nav()).not.toHaveAttribute('inert')
+    expect(sos()).not.toHaveAttribute('inert')
+  })
+
+  it('SOS opens a modal sheet with Call 112 and makes the app behind it inert', async () => {
+    renderAt(['/'])
+    await h1('Home')
+    fireEvent.click(sos())
+
+    const dialog = await screen.findByRole('dialog', { name: 'SOS' })
+    expect(within(dialog).getByRole('link', { name: 'Call 112' })).toHaveAttribute(
+      'href',
+      'tel:112',
+    )
+    expect(dialog).toHaveTextContent('never replaces emergency services')
+    const behind = document.querySelector('.sheet-host')
+    expect(behind).toHaveAttribute('inert')
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
+    expect(behind).not.toHaveAttribute('inert')
+  })
+
+  it('sends unknown addresses Home', async () => {
+    const router = renderAt(['/no-such-screen'])
+    await h1('Home')
+    expect(router.state.location.pathname).toBe('/')
+  })
+})

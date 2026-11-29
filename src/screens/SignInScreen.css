@@ -1,0 +1,53 @@
+/* Ported from prototype/index.html (#login .content, .brand, .login-hero). */
+.signin {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding-top: calc(var(--top) + 6px);
+  padding-bottom: max(28px, env(safe-area-inset-bottom, 0px));
+}
+
+.signin__brand {
+  margin: 0;
+  font-family: var(--f-display);
+  font-weight: 900;
+  font-size: 26px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.signin__brand span {
+  color: var(--accent);
+}
+
+.signin__hero {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: auto;
+  padding-bottom: 22px;
+}
+
+.signin__eyebrow {
+  color: var(--paper-soft);
+}
+
+.signin__hero em {
+  font-style: normal;
+  color: var(--accent);
+  text-shadow: var(--glow-accent-text);
+}
+
+.signin__body {
+  margin: 0;
+  max-width: 30ch;
+  color: var(--paper-soft);
+}
+
+.signin__fine {
+  margin: 14px 0 0;
+  font-size: var(--fs-body-xs);
+  line-height: 1.5;
+  color: var(--muted);
+  text-align: center;
+}

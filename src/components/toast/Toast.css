@@ -1,0 +1,39 @@
+/* Ported from prototype/index.html (.toast). */
+.toast-region {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0;
+  z-index: var(--z-toast);
+}
+
+.toast {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--top) + 8px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 11px 16px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--toast-border);
+  background: var(--paper);
+  color: var(--night);
+  font-weight: 600;
+  font-size: 14px;
+  box-shadow: var(--shadow-toast);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -140%);
+  transition: transform 0.45s var(--ease-out);
+}
+
+.toast.is-on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.toast .i {
+  color: var(--accent);
+}

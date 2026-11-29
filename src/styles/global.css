@@ -49,6 +49,11 @@ button {
   border-radius: 6px;
 }
 
+/* Headings only take focus programmatically (after navigation); they are not controls. */
+h1[tabindex='-1']:focus {
+  outline: none;
+}
+
 /* ---------- type ---------- */
 .eyebrow {
   font-family: var(--f-mono);
@@ -194,17 +199,83 @@ button {
   border-color: var(--paper);
 }
 
+.btn-sos {
+  background: var(--sos);
+  color: var(--on-sos);
+  box-shadow: var(--shadow-sos);
+  text-decoration: none;
+}
+
+/* ---------- icons ---------- */
+/* Stroke icons from the sprite (src/components/icons/icons.svg), sized by --icon. */
+.i {
+  width: var(--icon);
+  height: var(--icon);
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.iconbtn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--iconbtn);
+  height: var(--iconbtn);
+  border-radius: var(--r-icon);
+  background: var(--night-2);
+  border: 1px solid var(--line);
+  color: var(--paper);
+  transition:
+    transform 0.15s,
+    border-color 0.2s;
+}
+
+.iconbtn:hover {
+  border-color: var(--paper-a35);
+}
+
+.iconbtn:active {
+  transform: scale(var(--press-scale));
+}
+
 /* ---------- cards ---------- */
 .card {
   background: var(--night-2);
   border: 1px solid var(--line);
   border-radius: var(--r-card);
+  box-shadow: var(--card-highlight);
 }
 
 /* ---------- layout ---------- */
 .wrap {
   padding-left: var(--gut-l);
   padding-right: var(--gut-r);
+}
+
+/* Screen content inside the app shell: clears the status area and the floating tab bar. */
+.inner {
+  padding-top: calc(var(--top) + 14px);
+  padding-bottom: var(--chrome-clearance);
+}
+
+.backbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 6px;
+}
+
+button,
+.chip,
+.tabbar {
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

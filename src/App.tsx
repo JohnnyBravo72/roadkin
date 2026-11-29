@@ -1,8 +1,16 @@
-import StyleCheck from './pages/StyleCheck'
+import { RouterProvider } from 'react-router/dom'
+import { createAppRouter } from './app/router'
+import { IconSprite } from './components/icons/IconSprite'
 
-// The app shell and routing arrive in M0 task 3. For now the root shows the style check page.
+const router = createAppRouter()
+
 function App() {
-  return <StyleCheck />
+  return (
+    <>
+      <IconSprite />
+      <RouterProvider router={router} />
+    </>
+  )
 }
 
 export default App

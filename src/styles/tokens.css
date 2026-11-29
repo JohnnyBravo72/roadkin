@@ -32,10 +32,29 @@
   --paper-a25: rgba(244, 235, 221, 0.25);
   --paper-a35: rgba(244, 235, 221, 0.35);
 
+  /* ---------- colour: translucent night (chrome over content) ---------- */
+  --night-a0: rgba(15, 13, 12, 0);
+  --night-a70: rgba(15, 13, 12, 0.7); /* icon buttons over photos / sheets */
+  --night-a92: rgba(15, 13, 12, 0.92); /* tab bar fade */
+  --night-2-a86: rgba(26, 23, 21, 0.86); /* floating tab bar */
+  --scrim: rgba(5, 3, 4, 0.6); /* backdrop behind sheets */
+  --toast-border: rgba(15, 13, 12, 0.08);
+
   /* ---------- colour: glows and shadows ---------- */
   --glow-accent: rgba(246, 90, 10, 0.28);
+  --glow-accent-text: 0 0 28px rgba(246, 90, 10, 0.55);
   --glow-visor: rgba(98, 228, 234, 0.1);
   --shadow-accent: 0 10px 30px -10px rgba(246, 90, 10, 0.8);
+  --shadow-accent-bub: 0 8px 22px -6px rgba(246, 90, 10, 0.9); /* raised Ride out tab */
+  --shadow-sos: 0 10px 26px -6px rgba(224, 40, 63, 0.8);
+  --sos-ring: rgba(224, 40, 63, 0.6);
+  --shadow-tabbar: 0 14px 34px -12px rgba(0, 0, 0, 0.85);
+  --shadow-toast: 0 14px 40px -10px rgba(0, 0, 0, 0.7);
+  --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+
+  /* ---------- colour: gold tint (notes, e.g. the SOS "Call 112" note) ---------- */
+  --sun-a08: rgba(247, 194, 69, 0.08);
+  --sun-a25: rgba(247, 194, 69, 0.25);
 
   /* ---------- type: families ---------- */
   --f-display:
@@ -61,7 +80,9 @@
   --r-sm: 12px; /* small buttons */
   --r-md: 16px; /* buttons, fields */
   --r-card: 20px;
+  --r-icon: 14px; /* icon buttons */
   --r-lg: 24px; /* tab bar, large cards */
+  --r-sheet: 28px; /* bottom sheet top corners */
   --r-pill: 999px;
 
   /* ---------- sizing + layout ---------- */
@@ -69,13 +90,36 @@
   --btn-h-sm: 42px;
   --chip-h: 36px;
   --touch-min: 44px;
+  --iconbtn: 44px; /* prototype: 42 px; raised to the 44 px touch minimum */
+  --icon: 20px;
   --gutter: 18px;
   --gut-l: max(var(--gutter), env(safe-area-inset-left, 0px));
   --gut-r: max(var(--gutter), env(safe-area-inset-right, 0px));
   --page-max: 430px;
 
+  /* ---------- app shell ---------- */
+  --top: max(14px, env(safe-area-inset-top, 0px)); /* space above screen content */
+  --bottom-safe: max(12px, env(safe-area-inset-bottom, 0px)); /* gap under the tab bar */
+  --tabbar-h: 66px;
+  --tabbar-inset: 12px;
+  --sos-size: 54px;
+  --chrome-clearance: calc(
+    var(--tabbar-h) + var(--bottom-safe) + 42px
+  ); /* content padding above the tab bar */
+
+  /* ---------- layers ---------- */
+  --z-tabfade: 29;
+  --z-tabbar: 30;
+  --z-sos: 31;
+  --z-backdrop: 50;
+  --z-sheet: 51;
+  --z-toast: 60;
+
   /* ---------- motion ---------- */
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --dur-screen: 380ms;
+  --slide-distance: 26px;
+  --dur-sheet: 450ms;
+  --dur-chrome: 400ms; /* tab bar and SOS hide/show */
   --press-scale: 0.97;
 }

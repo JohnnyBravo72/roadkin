@@ -12,7 +12,7 @@ test.describe('style check page (390×844)', () => {
       if (!req.url().startsWith('http://localhost')) external.push(req.url())
     })
 
-    await page.goto('/')
+    await page.goto('/style-check')
     await expect(page).toHaveTitle('RoadKin')
     await expect(page.getByRole('heading', { level: 1, name: 'Ride out tonight' })).toBeVisible()
     await page.waitForLoadState('networkidle')
@@ -23,7 +23,7 @@ test.describe('style check page (390×844)', () => {
   })
 
   test('self-hosted fonts load, including Cyrillic fallbacks', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/style-check')
     const loaded = await page.evaluate(async () => {
       await document.fonts.ready
       const families = new Set<string>()
@@ -46,7 +46,7 @@ test.describe('style check page (390×844)', () => {
   })
 
   test('display heading uses the display font at 58 px', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/style-check')
     const h1 = page.getByRole('heading', { level: 1 })
     await expect(h1).toHaveCSS('font-size', '58px')
     await expect(h1).toHaveCSS('font-weight', '900')
@@ -57,7 +57,7 @@ test.describe('style check page (390×844)', () => {
   })
 
   test('no horizontal overflow at phone width', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/style-check')
     const { scrollWidth, clientWidth } = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
       clientWidth: document.documentElement.clientWidth,
@@ -66,7 +66,7 @@ test.describe('style check page (390×844)', () => {
   })
 
   test('every button has a touch target of at least 44 px', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/style-check')
     const buttons = page.getByRole('button')
     const count = await buttons.count()
     expect(count).toBeGreaterThan(0)
@@ -96,7 +96,7 @@ test.describe('style check page (390×844)', () => {
   })
 
   test('chip press toggles the pressed style', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/style-check')
     const chip = page.getByRole('button', { name: 'Chill' })
     await chip.tap()
     await expect(chip).toHaveAttribute('aria-pressed', 'true')
@@ -104,7 +104,7 @@ test.describe('style check page (390×844)', () => {
   })
 
   test('full-page screenshot for comparison with the prototype', async ({ page }, testInfo) => {
-    await page.goto('/')
+    await page.goto('/style-check')
     await page.evaluate(() => document.fonts.ready)
     await page.screenshot({ path: testInfo.outputPath('style-check.png'), fullPage: true })
   })
