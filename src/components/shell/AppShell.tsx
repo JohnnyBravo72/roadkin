@@ -3,6 +3,9 @@ import { Outlet, useLocation, useMatches } from 'react-router'
 import { getNavDirection } from '../../app/navDirection'
 import type { RouteHandle } from '../../app/routeHandle'
 import { prefersReducedMotion } from '../../lib/motion'
+import { OfflineNotice } from '../../pwa/OfflineNotice'
+import { PwaUpdatePrompt } from '../../pwa/PwaUpdatePrompt'
+import { useOnline } from '../../pwa/useOnline'
 import { SheetProvider } from '../sheet/SheetProvider'
 import { SosButton } from '../sos/SosButton'
 import { ToastProvider } from '../toast/ToastProvider'
@@ -12,12 +15,14 @@ import './AppShell.css'
 
 /**
  * The phone-shaped app shell (prototype .phone): one scrolling screen at a time, the floating
- * tab bar with the SOS button docked beside it, and the shared toast and bottom sheet.
+ * tab bar with the SOS button docked beside it, the shared toast and bottom sheet, the offline
+ * bar and the "new version" prompt.
  */
 export function AppShell() {
   const { pathname } = useLocation()
   const matches = useMatches()
   const chrome = !matches.some((m) => (m.handle as RouteHandle | undefined)?.chrome === false)
+  const online = useOnline()
   const screenRef = useRef<HTMLDivElement>(null)
 
   const scrollToTop = useCallback(() => {
@@ -40,8 +45,12 @@ export function AppShell() {
     heading.focus({ preventScroll: true })
   }, [pathname])
 
+  const classes = ['app-shell', !chrome && 'app-shell--bare', !online && 'is-offline']
+
   return (
-    <div className={chrome ? 'app-shell' : 'app-shell app-shell--bare'}>
+    <div className={classes.filter(Boolean).join(' ')}>
+      {/* Outside the sheet's inert area: stays visible and announced above an open sheet. */}
+      <OfflineNotice offline={!online} />
       <ToastProvider>
         <SheetProvider>
           <main className="shell-main">
@@ -53,6 +62,7 @@ export function AppShell() {
           <div className="tabfade" aria-hidden="true" />
           <TabBar hidden={!chrome} onReselect={scrollToTop} />
           <SosButton hidden={!chrome} />
+          <PwaUpdatePrompt />
         </SheetProvider>
       </ToastProvider>
     </div>

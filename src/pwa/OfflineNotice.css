@@ -1,0 +1,32 @@
+/* Height comes from --offline-bar, set on .app-shell (0 while online). */
+.offline-bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: var(--z-offline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: var(--offline-bar);
+  padding-top: env(safe-area-inset-top, 0px);
+  overflow: hidden;
+  background: var(--night-3);
+  border-bottom: 1px solid var(--line);
+  color: var(--paper);
+  font-family: var(--f-mono);
+  font-size: var(--fs-eyebrow);
+  font-weight: 500;
+  letter-spacing: var(--ls-eyebrow);
+  text-transform: uppercase;
+}
+
+.app-shell:not(.is-offline) .offline-bar {
+  border-bottom: 0;
+}
+
+.offline-bar__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+}

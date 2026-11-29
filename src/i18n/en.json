@@ -85,5 +85,12 @@
       "continue": "Continue",
       "fine": "Accounts arrive in M1. For now, Continue opens the app."
     }
+  },
+  "pwa": {
+    "offline": "You're offline",
+    "updateLabel": "App update",
+    "updateReady": "A new version of RoadKin is ready.",
+    "reload": "Reload",
+    "later": "Later"
   }
 }

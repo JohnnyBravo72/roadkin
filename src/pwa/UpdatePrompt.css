@@ -1,0 +1,32 @@
+/* Above the tab bar, clear of the SOS button; at the bottom on screens without the tab bar. */
+.update-prompt {
+  position: absolute;
+  left: var(--tabbar-inset);
+  right: var(--tabbar-inset);
+  bottom: calc(var(--bottom-safe) + var(--tabbar-h) + 12px);
+  z-index: var(--z-update);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+}
+
+.app-shell--bare .update-prompt {
+  bottom: var(--bottom-safe);
+}
+
+.update-prompt__text {
+  margin: 0;
+  font-weight: 600;
+}
+
+.update-prompt__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.update-prompt__actions .btn {
+  width: auto;
+  padding: 0 18px;
+}

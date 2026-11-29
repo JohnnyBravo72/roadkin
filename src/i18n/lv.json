@@ -85,5 +85,12 @@
       "continue": "Turpināt",
       "fine": "Konti būs pieejami M1. Pagaidām “Turpināt” atver lietotni."
     }
+  },
+  "pwa": {
+    "offline": "Tu esi bezsaistē",
+    "updateLabel": "Lietotnes atjauninājums",
+    "updateReady": "Ir pieejama jauna RoadKin versija.",
+    "reload": "Pārlādēt",
+    "later": "Vēlāk"
   }
 }

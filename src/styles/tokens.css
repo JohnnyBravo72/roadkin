@@ -112,8 +112,10 @@
   --z-tabfade: 29;
   --z-tabbar: 30;
   --z-sos: 31;
+  --z-update: 32; /* "new version" card above the tab bar */
   --z-backdrop: 50;
   --z-sheet: 51;
+  --z-offline: 55; /* offline bar stays visible above an open sheet */
   --z-toast: 60;
 
   /* ---------- motion ---------- */

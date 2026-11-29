@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { LANGUAGE_STORAGE_KEY, sosButton, startInLanguage } from './helpers'
+import { LANGUAGE_STORAGE_KEY, sosButton, startInLanguage, toastRegion } from './helpers'
 
 const heading = (page: Page) => page.getByRole('heading', { level: 1 })
 const html = (page: Page) => page.locator('html')
@@ -31,7 +31,7 @@ test.describe('languages (390×844)', () => {
     await expect(html(page)).toHaveAttribute('lang', 'lv')
     await expect(heading(page)).toContainText('Atrodi savu ceļu.')
     await expect(page).toHaveTitle('Pieteikties · RoadKin')
-    await expect(page.getByRole('status')).toHaveText('Valoda: latviešu')
+    await expect(toastRegion(page)).toHaveText('Valoda: latviešu')
     expect(await savedLanguage(page)).toBe('lv')
 
     await page.getByRole('button', { name: 'Turpināt' }).click()
@@ -63,7 +63,7 @@ test.describe('languages (390×844)', () => {
 
     await expect(html(page)).toHaveAttribute('lang', 'en')
     await expect(heading(page)).toHaveText('Garage')
-    await expect(page.getByRole('status')).toHaveText('Language: English')
+    await expect(toastRegion(page)).toHaveText('Language: English')
     await expect(page.getByRole('group', { name: 'Language' })).toBeVisible()
     expect(await savedLanguage(page)).toBe('en')
 

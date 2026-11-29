@@ -7,6 +7,17 @@
   margin: 0 auto;
   overflow: hidden;
   background: var(--night);
+  /* Height of the offline bar: 0 while online. */
+  --offline-bar: 0px;
+}
+
+/*
+ * Offline: the bar takes the top (including the phone's status-bar area) and the screen starts
+ * below it, so nothing is covered. Screens then need only the normal top gap.
+ */
+.app-shell.is-offline {
+  --offline-bar: calc(env(safe-area-inset-top, 0px) + 30px);
+  --top: 14px;
 }
 
 /* On wider screens the shell is a centred phone-width column. */
@@ -18,7 +29,7 @@
 
 .shell-main {
   position: absolute;
-  inset: 0;
+  inset: var(--offline-bar) 0 0;
 }
 
 .screen {

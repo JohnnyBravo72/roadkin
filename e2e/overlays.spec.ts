@@ -1,5 +1,12 @@
 import { expect, test, type Page } from '@playwright/test'
-import { currentScreen, dragSheetHandle, expectOffSheetEntry, sosButton, tabBar } from './helpers'
+import {
+  currentScreen,
+  dragSheetHandle,
+  expectOffSheetEntry,
+  sosButton,
+  tabBar,
+  toastRegion,
+} from './helpers'
 
 test.describe('SOS bottom sheet (390×844)', () => {
   test('SOS opens a modal sheet that always shows Call 112', async ({ page }) => {
@@ -182,7 +189,7 @@ test.describe('toast (390×844)', () => {
 
     const toast = page.locator('.toast')
     await expect(toast).toHaveClass(/is-on/)
-    await expect(page.getByRole('status')).toHaveText('Toasts appear here for 2.4 seconds.')
+    await expect(toastRegion(page)).toHaveText('Toasts appear here for 2.4 seconds.')
     await expect(toast).toBeInViewport()
     const box = await toast.boundingBox()
     expect(box!.y).toBeLessThan(100) // top of the screen
@@ -190,6 +197,6 @@ test.describe('toast (390×844)', () => {
     await expect(toast).not.toHaveClass(/is-on/, { timeout: 6000 })
     expect(Date.now() - clickedAt).toBeGreaterThanOrEqual(2300)
     // The old message is removed for screen readers too.
-    await expect(page.getByRole('status')).toHaveText('')
+    await expect(toastRegion(page)).toHaveText('')
   })
 })

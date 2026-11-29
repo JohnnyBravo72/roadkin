@@ -1,7 +1,7 @@
 /* Ported from prototype/index.html (.toast). */
 .toast-region {
   position: absolute;
-  inset: 0 0 auto;
+  inset: var(--offline-bar, 0px) 0 auto;
   height: 0;
   z-index: var(--z-toast);
 }

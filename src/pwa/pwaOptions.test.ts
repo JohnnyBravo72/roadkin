@@ -1,0 +1,50 @@
+import { describe, expect, it } from 'vitest'
+import indexHtml from '../../index.html?raw'
+import tokens from '../styles/tokens.css?raw'
+import { pwaOptions, THEME_COLOR } from './pwaOptions'
+
+describe('PWA set-up', () => {
+  it('has the manifest we specified', () => {
+    expect(pwaOptions.manifest).toMatchObject({
+      name: 'RoadKin',
+      short_name: 'RoadKin',
+      background_color: '#0F0D0C',
+      theme_color: '#0F0D0C',
+      display: 'standalone',
+      orientation: 'portrait',
+    })
+  })
+
+  it('keeps the theme colour equal to --night (manifest and <meta name="theme-color">)', () => {
+    const night = /--night:\s*(#[0-9a-f]{6})/i.exec(tokens)?.[1]
+    expect(night?.toLowerCase()).toBe(THEME_COLOR.toLowerCase())
+    expect(indexHtml).toContain(`<meta name="theme-color" content="${THEME_COLOR}" />`)
+  })
+
+  it('offers 192 and 512 icons and a maskable 512 icon', () => {
+    const icons = pwaOptions.manifest ? pwaOptions.manifest.icons : []
+    expect(icons).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ sizes: '192x192', src: 'pwa-192x192.png' }),
+        expect.objectContaining({ sizes: '512x512', src: 'pwa-512x512.png' }),
+        expect.objectContaining({ sizes: '512x512', purpose: 'maskable' }),
+      ]),
+    )
+  })
+
+  it('asks before updating instead of reloading by itself', () => {
+    expect(pwaOptions.registerType).toBe('prompt')
+  })
+
+  it('caches nothing at runtime: no Supabase or other API responses', () => {
+    expect(pwaOptions.workbox?.runtimeCaching ?? []).toEqual([])
+  })
+
+  it('serves the app shell for any address offline', () => {
+    expect(pwaOptions.workbox?.navigateFallback).toBe('index.html')
+  })
+
+  it('has no service worker in development', () => {
+    expect(pwaOptions.devOptions?.enabled).toBe(false)
+  })
+})

@@ -47,6 +47,8 @@ export function collectErrors(page: Page): string[] {
 }
 
 export const tabBar = (page: Page) => page.getByRole('navigation', { name: 'Main' })
+/** The toast's live region (the offline bar is a second status region). */
+export const toastRegion = (page: Page) => page.locator('.toast-region')
 export const currentScreen = (page: Page) => page.locator('.screen')
 export const sosButton = (page: Page) => page.getByRole('button', { name: 'SOS, get help' })
 
