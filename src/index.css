@@ -1,0 +1,11 @@
+/* Minimal reset. Design tokens and fonts arrive in M0 task 2 (src/styles/tokens.css). */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}

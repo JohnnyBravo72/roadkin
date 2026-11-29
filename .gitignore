@@ -7,3 +7,7 @@ dist/
 supabase/.temp/
 playwright-report/
 test-results/
+coverage/
+blob-report/
+playwright/.cache/
+*.tsbuildinfo

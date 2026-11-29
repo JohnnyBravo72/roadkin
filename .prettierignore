@@ -1,0 +1,11 @@
+# Hand-written docs and the design prototype are not reformatted.
+docs/
+prototype/
+CLAUDE.md
+README.md
+
+dist/
+coverage/
+playwright-report/
+test-results/
+package-lock.json
