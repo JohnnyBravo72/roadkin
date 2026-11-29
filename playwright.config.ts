@@ -1,8 +1,10 @@
 import { defineConfig, devices } from '@playwright/test'
 
 const DEV_PORT = 5173
-// The PWA (service worker, offline shell) only exists in production builds.
+// The PWA (service worker, offline shell) only exists in production builds. They are tested
+// exactly as GitHub Pages serves them: built and served under /roadkin/.
 const PREVIEW_PORT = 4173
+const PAGES_BASE = '/roadkin/'
 
 const phone = {
   ...devices['Desktop Chrome'],
@@ -29,10 +31,11 @@ export default defineConfig({
       use: { ...phone, baseURL: `http://localhost:${DEV_PORT}` },
     },
     {
-      // Installability, offline shell and precache: against a production build.
+      // Installability, offline shell, precache and the /roadkin/ base path: against the
+      // GitHub Pages build. Tests use relative URLs ('quest', not '/quest').
       name: 'pwa',
       testMatch: /pwa\.spec\.ts/,
-      use: { ...phone, baseURL: `http://localhost:${PREVIEW_PORT}` },
+      use: { ...phone, baseURL: `http://localhost:${PREVIEW_PORT}${PAGES_BASE}` },
     },
   ],
   webServer: [
@@ -43,8 +46,8 @@ export default defineConfig({
     },
     {
       // Always a fresh build, so the service worker matches the code under test.
-      command: `npm run build && npm run preview -- --port ${PREVIEW_PORT} --strictPort`,
-      url: `http://localhost:${PREVIEW_PORT}`,
+      command: `npm run build:pages && npm run preview:pages -- --port ${PREVIEW_PORT} --strictPort`,
+      url: `http://localhost:${PREVIEW_PORT}${PAGES_BASE}`,
       reuseExistingServer: false,
       timeout: 180_000,
     },

@@ -1,16 +1,39 @@
 import react from '@vitejs/plugin-react'
+import { copyFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import type { Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 import { pwaOptions } from './src/pwa/pwaOptions.ts'
 
+/**
+ * GitHub Pages has no SPA fallback: it serves 404.html for unknown paths. Shipping a copy of
+ * index.html as 404.html makes deep links like /roadkin/quest open the app (the router then
+ * shows the right screen). Kept out of the precache in pwaOptions.
+ */
+function spaFallback404(): Plugin {
+  let outDir = 'dist'
+  return {
+    name: 'roadkin:spa-fallback-404',
+    apply: 'build',
+    configResolved(config) {
+      outDir = resolve(config.root, config.build.outDir)
+    },
+    closeBundle() {
+      copyFileSync(resolve(outDir, 'index.html'), resolve(outDir, '404.html'))
+    },
+  }
+}
+
 // https://vite.dev/config/
+// The base path is '/' here; GitHub Pages builds pass --base=/roadkin/ (npm run build:pages).
 export default defineConfig({
-  plugins: [react(), VitePWA(pwaOptions)],
+  plugins: [react(), VitePWA(pwaOptions), spaFallback404()],
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
-    include: ['src/**/*.test.{ts,tsx}'],
+    include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts'],
     // Vitest blanks CSS files by default; tokens.css is read as text by pwaOptions.test.ts.
     css: { include: [/src\/styles\/tokens\.css/] },
     alias: {

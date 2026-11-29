@@ -1,10 +1,13 @@
 import { expect, test, type Page } from '@playwright/test'
 
 /**
- * Runs against a production build (`vite build` + `vite preview`, project "pwa"):
- * the service worker and offline shell don't exist on the dev server.
+ * Runs against the GitHub Pages build (`npm run build:pages` + `npm run preview:pages`, project
+ * "pwa"), served under /roadkin/ exactly like https://johnnybravo72.github.io/roadkin/.
+ * The service worker and offline shell don't exist on the dev server.
+ * URLs here are relative ('quest', './') so they stay under the base path.
  */
 
+const BASE = '/roadkin/'
 const heading = (page: Page) => page.getByRole('heading', { level: 1 })
 const offlineBar = (page: Page) => page.locator('.offline-bar')
 
@@ -20,9 +23,40 @@ function pngSize(png: Buffer): string {
   return `${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`
 }
 
-test.describe('installable PWA (production build, 390×844)', () => {
+test.describe('installable PWA under /roadkin/ (GitHub Pages build, 390×844)', () => {
+  test('lives entirely under /roadkin/: router, manifest, service worker and deep links', async ({
+    page,
+    request,
+  }) => {
+    await page.goto('./')
+    await expect(heading(page)).toHaveText('Home')
+    expect(new URL(page.url()).pathname).toBe(BASE)
+
+    // Router: links carry the base path, and deep links open the right screen.
+    const tabs = page.getByRole('navigation', { name: 'Main' })
+    await expect(tabs.getByRole('link', { name: 'Quest' })).toHaveAttribute('href', `${BASE}quest`)
+    await tabs.getByRole('link', { name: 'Quest' }).click()
+    await expect(page).toHaveURL(new RegExp(`${BASE}quest$`))
+    await page.goto('garage')
+    await expect(heading(page)).toHaveText('Garage')
+
+    // Manifest and service worker are scoped to the base path.
+    const manifestHref = await page.locator('link[rel="manifest"]').getAttribute('href')
+    expect(manifestHref).toBe(`${BASE}manifest.webmanifest`)
+    const manifest = await (await request.get(manifestHref!)).json()
+    expect(manifest).toMatchObject({ start_url: BASE, scope: BASE })
+    const scope = await page.evaluate(async () => (await navigator.serviceWorker.ready).scope)
+    expect(new URL(scope).pathname).toBe(BASE)
+
+    // GitHub Pages serves 404.html for unknown paths: it must be the app itself.
+    const index = await (await request.get(`${BASE}index.html`)).text()
+    const notFound = await request.get(`${BASE}404.html`)
+    expect(notFound.status()).toBe(200)
+    expect(await notFound.text()).toBe(index)
+  })
+
   test('serves the manifest, icons, theme colour and favicon', async ({ page, request }) => {
-    await page.goto('/')
+    await page.goto('./')
     const manifestHref = await page.locator('link[rel="manifest"]').getAttribute('href')
     const manifestUrl = new URL(manifestHref!, page.url())
     const manifest = await (await request.get(manifestUrl.href)).json()
@@ -41,7 +75,9 @@ test.describe('installable PWA (production build, 390×844)', () => {
     expect(icons.some((icon) => icon.sizes === '512x512' && !icon.purpose)).toBe(true)
     expect(icons.some((icon) => icon.sizes === '512x512' && icon.purpose === 'maskable')).toBe(true)
     for (const icon of icons) {
-      const response = await request.get(new URL(icon.src, manifestUrl).href)
+      const url = new URL(icon.src, manifestUrl)
+      expect(url.pathname.startsWith(BASE), icon.src).toBe(true)
+      const response = await request.get(url.href)
       expect(response.status(), icon.src).toBe(200)
       expect(response.headers()['content-type']).toContain('image/png')
       expect(pngSize(await response.body()), icon.src).toBe(icon.sizes)
@@ -49,16 +85,18 @@ test.describe('installable PWA (production build, 390×844)', () => {
 
     await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#0F0D0C')
     const appleHref = await page.locator('link[rel="apple-touch-icon"]').getAttribute('href')
+    expect(appleHref).toBe(`${BASE}apple-touch-icon-180x180.png`)
     const apple = await request.get(new URL(appleHref!, page.url()).href)
     expect(pngSize(await apple.body())).toBe('180x180')
     const faviconHref = await page.locator('link[rel="icon"]').getAttribute('href')
+    expect(faviconHref).toBe(`${BASE}favicon.ico`)
     expect((await request.get(new URL(faviconHref!, page.url()).href)).status()).toBe(200)
   })
 
   test('precaches the app and only the Latin, Latin-ext and Cyrillic fonts it renders', async ({
     page,
   }) => {
-    await page.goto('/')
+    await page.goto('./')
     await serviceWorkerReady(page)
 
     const { cacheNames, paths } = await page.evaluate(async () => {
@@ -92,8 +130,14 @@ test.describe('installable PWA (production build, 390×844)', () => {
       'oswald-cyrillic',
     ])
     expect(paths).toEqual(
-      expect.arrayContaining(['/index.html', '/manifest.webmanifest', '/favicon.ico']),
+      expect.arrayContaining([
+        `${BASE}index.html`,
+        `${BASE}manifest.webmanifest`,
+        `${BASE}favicon.ico`,
+      ]),
     )
+    expect(paths.every((path) => path.startsWith(BASE))).toBe(true)
+    expect(paths).not.toContain(`${BASE}404.html`)
     expect(paths.some((path) => /\/assets\/index-.*\.js$/.test(path))).toBe(true)
     expect(paths.some((path) => /\/assets\/index-.*\.css$/.test(path))).toBe(true)
   })
@@ -102,7 +146,7 @@ test.describe('installable PWA (production build, 390×844)', () => {
     page,
     context,
   }) => {
-    await page.goto('/')
+    await page.goto('./')
     await serviceWorkerReady(page)
     await expect(offlineBar(page)).toBeEmpty()
 
@@ -116,7 +160,7 @@ test.describe('installable PWA (production build, 390×844)', () => {
     expect(main.y).toBeGreaterThanOrEqual(bar.y + bar.height - 1)
 
     // Any address opens offline, and the language switch works without a network.
-    await page.goto('/garage')
+    await page.goto('garage')
     await expect(heading(page)).toHaveText('Garage')
     await page.getByRole('button', { name: 'LV Latviešu' }).click()
     await expect(offlineBar(page)).toHaveText('Tu esi bezsaistē')
@@ -128,7 +172,7 @@ test.describe('installable PWA (production build, 390×844)', () => {
   })
 
   test('the SOS sheet and Call 112 still open offline', async ({ page, context }) => {
-    await page.goto('/')
+    await page.goto('./')
     await serviceWorkerReady(page)
     await context.setOffline(true)
     await page.reload()

@@ -1,0 +1,15 @@
+# Always LF in the repository and in working copies, on every OS.
+* text=auto eol=lf
+
+# Binary files: never touch line endings.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.webp binary
+*.gif binary
+*.woff binary
+*.woff2 binary
+*.mp4 binary
+*.pdf binary
+*.xlsx binary

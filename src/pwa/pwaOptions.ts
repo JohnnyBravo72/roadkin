@@ -45,6 +45,8 @@ export const pwaOptions: Partial<VitePWAOptions> = {
   },
   workbox: {
     globPatterns: ['**/*.{js,css,html,ico,png,svg}', ...PRECACHED_FONTS],
+    // 404.html is a copy of index.html for GitHub Pages deep links; don't cache it twice.
+    globIgnores: ['**/404.html'],
     // Offline, any address opens the app shell (e.g. /quest).
     navigateFallback: 'index.html',
     cleanupOutdatedCaches: true,
