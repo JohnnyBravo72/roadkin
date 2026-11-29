@@ -2,8 +2,11 @@ import { expect, test } from '@playwright/test'
 import {
   collectErrors,
   expectNoHorizontalOverflow,
+  expectTabLabelsFit,
   expectTouchTargets,
+  LANGUAGE_CODES,
   sosButton,
+  startInLanguage,
   tabBar,
 } from './helpers'
 
@@ -18,43 +21,51 @@ const SCREENS = [
   '/sign-in',
 ]
 
-test.describe('every screen at 390×844', () => {
-  // Skip slide/transition timing so hit-testing sees final positions.
-  test.use({ reducedMotion: 'reduce' })
-
-  for (const path of SCREENS) {
-    test(`${path}: no console errors, no sideways scroll, 44 px touch targets`, async ({
-      page,
-    }) => {
-      const errors = collectErrors(page)
-      await page.goto(path)
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-      // Measure the final layout: text reflows when the web fonts arrive.
-      await page.evaluate(() => document.fonts.ready)
-
-      await expectNoHorizontalOverflow(page)
-      await expectTouchTargets(page)
-      expect(errors).toEqual([])
+// Runs in every language the app ships (one per src/i18n/<code>.json).
+for (const lang of LANGUAGE_CODES) {
+  test.describe(`every screen at 390×844 (${lang})`, () => {
+    // Skip slide/transition timing so hit-testing sees final positions.
+    test.use({ reducedMotion: 'reduce' })
+    test.beforeEach(async ({ page }) => {
+      await startInLanguage(page, lang)
     })
-  }
 
-  test('headings never overflow sideways, even before the web fonts load', async ({ page }) => {
-    // Fallback fonts are wider than Big Shoulders Display: simulate a slow or failed font load.
-    await page.route('**/*.woff2', (route) => route.abort())
     for (const path of SCREENS) {
-      await page.goto(path)
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-      await expectNoHorizontalOverflow(page)
-    }
-  })
+      test(`${path}: no console errors, no sideways scroll, 44 px touch targets, labels fit`, async ({
+        page,
+      }) => {
+        const errors = collectErrors(page)
+        await page.goto(path)
+        await expect(page.locator('html')).toHaveAttribute('lang', lang)
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+        // Measure the final layout: text reflows when the web fonts arrive.
+        await page.evaluate(() => document.fonts.ready)
 
-  test('the open SOS sheet has 44 px touch targets', async ({ page }) => {
-    await page.goto('/')
-    await sosButton(page).click()
-    await expect(page.locator('.sheet')).toHaveClass(/is-open/)
-    await expectTouchTargets(page)
+        await expectNoHorizontalOverflow(page)
+        await expectTouchTargets(page)
+        await expectTabLabelsFit(page)
+        expect(errors).toEqual([])
+      })
+    }
+
+    test('headings never overflow sideways, even before the web fonts load', async ({ page }) => {
+      // Fallback fonts are wider than Big Shoulders Display: simulate a slow or failed font load.
+      await page.route('**/*.woff2', (route) => route.abort())
+      for (const path of SCREENS) {
+        await page.goto(path)
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+        await expectNoHorizontalOverflow(page)
+      }
+    })
+
+    test('the open SOS sheet has 44 px touch targets', async ({ page }) => {
+      await page.goto('/')
+      await page.locator('button.sos').click()
+      await expect(page.locator('.sheet')).toHaveClass(/is-open/)
+      await expectTouchTargets(page)
+    })
   })
-})
+}
 
 test('screenshots for comparison with the prototype', async ({ page }, testInfo) => {
   const shot = (name: string) =>
@@ -75,4 +86,21 @@ test('screenshots for comparison with the prototype', async ({ page }, testInfo)
   await page.goto('/sign-in')
   await page.evaluate(() => document.fonts.ready)
   await shot('sign-in')
+})
+
+test('screenshots in Latvian', async ({ page }, testInfo) => {
+  const shot = (name: string) =>
+    page.screenshot({ path: testInfo.outputPath(`${name}.png`), animations: 'disabled' })
+  await startInLanguage(page, 'lv')
+
+  for (const [path, name] of [
+    ['/sign-in', 'sign-in-lv'],
+    ['/', 'home-lv'],
+    ['/garage', 'garage-lv'],
+  ] as const) {
+    await page.goto(path)
+    await expect(page.locator('html')).toHaveAttribute('lang', 'lv')
+    await page.evaluate(() => document.fonts.ready)
+    await shot(name)
+  }
 })

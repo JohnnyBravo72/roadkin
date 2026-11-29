@@ -1,7 +1,13 @@
-import { strings } from '../i18n/strings'
+import { useTranslation } from 'react-i18next'
 import { PlaceholderScreen } from './PlaceholderScreen'
 
 export function AdventureScreen() {
-  const t = strings.screens.adventure
-  return <PlaceholderScreen title={t.title} eyebrow={t.eyebrow} body={t.body} />
+  const { t } = useTranslation()
+  return (
+    <PlaceholderScreen
+      title={t('screens.adventure.title')}
+      eyebrow={t('screens.adventure.eyebrow')}
+      body={t('screens.adventure.body')}
+    />
+  )
 }

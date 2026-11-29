@@ -1,0 +1,31 @@
+/* Ported from prototype/index.html (.lang, lines 450-452), with 44 px touch targets. */
+.lang {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--night-a60);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.lang__option {
+  position: relative;
+  min-width: var(--touch-min);
+  padding: 6px 10px;
+  border-radius: var(--r-pill);
+  color: var(--muted);
+  font-family: var(--f-mono);
+  font-size: var(--fs-eyebrow);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+.lang__option[aria-pressed='true'] {
+  background: var(--paper);
+  color: var(--night);
+}

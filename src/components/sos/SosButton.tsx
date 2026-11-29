@@ -1,4 +1,4 @@
-import { strings } from '../../i18n/strings'
+import { useTranslation } from 'react-i18next'
 import { useSheet } from '../sheet/sheetContext'
 import { SosSheet } from './SosSheet'
 import './Sos.css'
@@ -10,18 +10,19 @@ interface SosButtonProps {
 
 /** Round red SOS button docked beside the tab bar. Opens the SOS sheet (placeholder until M5). */
 export function SosButton({ hidden }: SosButtonProps) {
+  const { t } = useTranslation()
   const sheet = useSheet()
 
   return (
     <button
       type="button"
       className={hidden ? 'sos is-hidden' : 'sos'}
-      aria-label={strings.sos.buttonLabel}
+      aria-label={t('sos.buttonLabel')}
       aria-haspopup="dialog"
       inert={hidden}
-      onClick={() => sheet.open(<SosSheet />, { label: strings.sos.sheetLabel })}
+      onClick={() => sheet.open(<SosSheet />, { label: t('sos.sheetLabel') })}
     >
-      {strings.sos.button}
+      {t('sos.button')}
     </button>
   )
 }

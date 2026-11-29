@@ -96,6 +96,17 @@ h1[tabindex='-1']:focus {
   letter-spacing: 0.01em;
 }
 
+/*
+ * The prototype's tight line height suits English capitals, which have no marks. Latvian,
+ * Lithuanian, Estonian … capitals do (Ā Ē Š Ž above, Ļ Ņ Ģ Ķ Ą Ę below): at 0.86 a comma
+ * under Ļ runs into the line below ("CEĻU." over "ATRODI" read as "ATŖODI"). 1.15 keeps the
+ * marks clearly apart (checked with Ļ Ņ Ģ Ķ stacked over Ā Ē Š Ž at 58 px).
+ */
+.h-xl:not(:lang(en)),
+.h-l:not(:lang(en)) {
+  line-height: 1.15;
+}
+
 .num {
   font-family: var(--f-mono);
   font-variant-numeric: tabular-nums;

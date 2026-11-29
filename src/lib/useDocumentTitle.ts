@@ -1,9 +1,12 @@
 import { useEffect } from 'react'
-import { strings } from '../i18n/strings'
+import { useTranslation } from 'react-i18next'
 
 /** Sets the browser tab title, e.g. "Quest · RoadKin" (also what history menus show). */
 export function useDocumentTitle(title: string) {
+  const { t } = useTranslation()
+  const suffix = t('app.titleSuffix')
+
   useEffect(() => {
-    document.title = `${title}${strings.app.titleSuffix}`
-  }, [title])
+    document.title = `${title}${suffix}`
+  }, [title, suffix])
 }

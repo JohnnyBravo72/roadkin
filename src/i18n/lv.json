@@ -1,0 +1,89 @@
+{
+  "language": {
+    "name": "Latviešu",
+    "label": "Valoda",
+    "changed": "Valoda: latviešu"
+  },
+  "app": {
+    "brandRoad": "Road",
+    "brandKin": "Kin",
+    "titleSuffix": " · RoadKin"
+  },
+  "nav": {
+    "label": "Galvenā",
+    "home": "Sākums",
+    "quest": "Misijas",
+    "rideOut": "Izbrauciens",
+    "map": "Karte",
+    "adventure": "Ceļojumi",
+    "back": "Atpakaļ"
+  },
+  "sos": {
+    "button": "SOS",
+    "buttonLabel": "SOS, saņemt palīdzību",
+    "sheetLabel": "SOS",
+    "eyebrow": "Saņemt palīdzību",
+    "title": "SOS",
+    "placeholder": "Turot pogu, varēsi nosūtīt SOS: to saņems tavas uzticības personas un apstiprināti braucēji tuvumā. Tas būs pieejams M5. Pagaidām šī poga nevienu nebrīdina.",
+    "call112": "Zvanīt 112",
+    "noteStrong": "Apdraudēta dzīvība? Zvani uzreiz 112.",
+    "note": "RoadKin piesaista palīdzību no braucējiem un servisiem, bet nekad neaizstāj glābšanas dienestus."
+  },
+  "sheet": {
+    "close": "Aizvērt"
+  },
+  "screens": {
+    "home": {
+      "title": "Sākums",
+      "eyebrow": "Drīzumā · M2",
+      "body": "Izbraucieni tuvumā, tava nākamā misija un šodienas labākais laiks braukšanai.",
+      "weather": "Laikapstākļi braukšanai",
+      "weatherHint": "Reģiona prognoze",
+      "garage": "Tava garāža",
+      "garageHint": "Profils, mocis un iestatījumi",
+      "toastButton": "Parādīt paziņojumu",
+      "toastMessage": "Paziņojumi te redzami 2,4 sekundes."
+    },
+    "quest": {
+      "title": "Misijas",
+      "eyebrow": "Drīzumā · M4",
+      "body": "Ar GPS apstiprinātas misijas un draudzīgi Kin izaicinājumi."
+    },
+    "rideOut": {
+      "title": "Izbrauciens",
+      "eyebrow": "Drīzumā · M2",
+      "body": "Publicē izbraucienu ar galamērķi un izbraukšanas laiku, lai citi var pievienoties."
+    },
+    "map": {
+      "title": "Karte",
+      "eyebrow": "Drīzumā · M3",
+      "body": "Braucējiem draudzīgas pieturas, servisi un citu braucēju ziņas par ceļiem."
+    },
+    "adventure": {
+      "title": "Ceļojumi",
+      "eyebrow": "Drīzumā · R2",
+      "body": "Plāno garāku braucienu vai vairāku dienu ceļojumu pāri robežām."
+    },
+    "weather": {
+      "title": "Laikapstākļi",
+      "eyebrow": "Drīzumā · M7",
+      "body": "Reģiona laikapstākļi, lai katra brīvā diena kļūtu par labu braucienu."
+    },
+    "garage": {
+      "title": "Garāža",
+      "eyebrow": "Drīzumā · M1",
+      "body": "Tavs braucēja profils, mocis, privātuma iestatījumi un uzticības personas.",
+      "signOut": "Izrakstīties"
+    },
+    "signIn": {
+      "title": "Pieteikties",
+      "eyebrow": "Radīts motobraucējiem",
+      "heroLine1": "Atrodi savu ceļu.",
+      "heroLine2": "Atrodi savējos —",
+      "heroAccent": "kin.",
+      "body": "Publicē, kurp brauc un kad izbrauc. Redzi, kurš tuvumā dodas ceļā, un pievienojies.",
+      "continue": "Turpināt",
+      "fine": "Konti būs pieejami M1. Pagaidām “Turpināt” atver lietotni."
+    }
+  }
+}

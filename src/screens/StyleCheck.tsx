@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import './StyleCheck.css'
 
-// Temporary design-system check page (M0 task 2), used to compare against prototype/index.html.
-// TODO(M0 task 4): move these strings into i18next (src/i18n/{en,lv}.json).
+// Developer page (M0 task 2) for comparing the design system with prototype/index.html.
+// Unlinked, outside the app shell, and deliberately NOT translated: the text below is sample
+// copy for checking fonts (including the Latvian and Cyrillic glyph lines), not app UI.
+// It is the one exception to "all user-facing text goes through i18next" (agreed in M0.4).
 const TEXT = {
   eyebrow: 'Style check · M0.2',
   displayXl: 'Ride out tonight',

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
-import { strings } from '../../i18n/strings'
+import { useTranslation } from 'react-i18next'
 import { Icon } from '../icons/Icon'
 import './BottomSheet.css'
 
@@ -22,6 +22,7 @@ interface BottomSheetProps {
  * The parent makes the rest of the app inert while it is open (see SheetProvider).
  */
 export function BottomSheet({ open, label, onClose, onClosed, children }: BottomSheetProps) {
+  const { t } = useTranslation()
   const sheetRef = useRef<HTMLDivElement>(null)
   // The one pointer dragging the handle (a second finger is ignored).
   const drag = useRef<{ pointerId: number; startY: number; dy: number } | null>(null)
@@ -107,7 +108,7 @@ export function BottomSheet({ open, label, onClose, onClosed, children }: Bottom
         <button
           type="button"
           className="iconbtn sheet__close"
-          aria-label={strings.sheet.close}
+          aria-label={t('sheet.close')}
           onClick={onClose}
         >
           <Icon name="x" />

@@ -1,25 +1,26 @@
+import type { ParseKeys } from 'i18next'
 import type { MouseEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { NavLink, useLocation } from 'react-router'
 import { paths } from '../../app/paths'
-import { strings } from '../../i18n/strings'
 import { Icon } from '../icons/Icon'
 import type { IconName } from '../icons/iconNames'
 import './TabBar.css'
 
 interface Tab {
   to: string
-  label: string
+  label: ParseKeys
   icon: IconName
   /** The raised orange Ride out button in the middle. */
   center?: boolean
 }
 
 const TABS: Tab[] = [
-  { to: paths.home, label: strings.nav.home, icon: 'home' },
-  { to: paths.quest, label: strings.nav.quest, icon: 'flag' },
-  { to: paths.rideOut, label: strings.nav.rideOut, icon: 'moto', center: true },
-  { to: paths.map, label: strings.nav.map, icon: 'pin' },
-  { to: paths.adventure, label: strings.nav.adventure, icon: 'compass' },
+  { to: paths.home, label: 'nav.home', icon: 'home' },
+  { to: paths.quest, label: 'nav.quest', icon: 'flag' },
+  { to: paths.rideOut, label: 'nav.rideOut', icon: 'moto', center: true },
+  { to: paths.map, label: 'nav.map', icon: 'pin' },
+  { to: paths.adventure, label: 'nav.adventure', icon: 'compass' },
 ]
 
 /** '/quest/' and '/quest' are the same screen. */
@@ -39,6 +40,7 @@ interface TabBarProps {
 }
 
 export function TabBar({ hidden, onReselect }: TabBarProps) {
+  const { t } = useTranslation()
   const { pathname } = useLocation()
 
   function onTabClick(event: MouseEvent<HTMLAnchorElement>, to: string) {
@@ -52,7 +54,7 @@ export function TabBar({ hidden, onReselect }: TabBarProps) {
   return (
     <nav
       className={hidden ? 'tabbar is-hidden' : 'tabbar'}
-      aria-label={strings.nav.label}
+      aria-label={t('nav.label')}
       inert={hidden}
     >
       {TABS.map((tab) => (
@@ -70,7 +72,7 @@ export function TabBar({ hidden, onReselect }: TabBarProps) {
           ) : (
             <Icon name={tab.icon} />
           )}
-          <span className="tab__label">{tab.label}</span>
+          <span className="tab__label">{t(tab.label)}</span>
         </NavLink>
       ))}
     </nav>

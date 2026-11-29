@@ -7,6 +7,15 @@
   padding-bottom: max(28px, env(safe-area-inset-bottom, 0px));
 }
 
+/* Logo row: wordmark left, language switch right (prototype .brand); wraps if it ever must. */
+.signin__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
 .signin__brand {
   margin: 0;
   font-family: var(--f-display);

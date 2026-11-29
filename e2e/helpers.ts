@@ -1,4 +1,40 @@
 import { expect, type Page } from '@playwright/test'
+import { readdirSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+
+/** Every language the app ships: one per src/i18n/<code>.json, English first. */
+export const LANGUAGE_CODES: string[] = readdirSync(
+  fileURLToPath(new URL('../src/i18n/', import.meta.url)),
+)
+  .filter((file) => /^[a-z]{2,3}(-[A-Za-z0-9]+)*\.json$/.test(file))
+  .map((file) => file.replace(/\.json$/, ''))
+  .sort((a, b) => (a === 'en' ? -1 : b === 'en' ? 1 : a.localeCompare(b)))
+
+/** The localStorage key the app keeps the language choice under (src/i18n/language.ts). */
+export const LANGUAGE_STORAGE_KEY = 'roadkin.language'
+
+/**
+ * Starts the app in this language, as if the rider had chosen it earlier.
+ * Only seeds the choice once, so switching in the app and reloading still works.
+ */
+export async function startInLanguage(page: Page, code: string) {
+  await page.addInitScript(
+    ([key, value]) => {
+      if (localStorage.getItem(key) === null) localStorage.setItem(key, value)
+    },
+    [LANGUAGE_STORAGE_KEY, code] as const,
+  )
+}
+
+/** No tab bar label is cut off (labels stay at 10 px: a word that doesn't fit needs rewording). */
+export async function expectTabLabelsFit(page: Page) {
+  const cut = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('.tab__label')]
+      .filter((label) => label.scrollWidth > label.clientWidth)
+      .map((label) => `${label.textContent} (${label.scrollWidth}/${label.clientWidth} px)`),
+  )
+  expect(cut).toEqual([])
+}
 
 /** Records page errors and console errors for the rest of the test. */
 export function collectErrors(page: Page): string[] {
