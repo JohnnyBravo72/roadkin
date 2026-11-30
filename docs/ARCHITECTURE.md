@@ -54,13 +54,14 @@ No custom server. Business logic that must be trusted runs in Postgres functions
 ## 4. Data model (draft for R1)
 All tables: `id uuid primary key default gen_random_uuid()`, `created_at timestamptz default now()`. Geography columns use `geography(Point, 4326)`.
 
-**profiles**: 1:1 with `auth.users` (`id` = user id)
-- `display_name text`, `avatar_url text`, `bike_model text`, `fuel_range_km int`
-- `language text default 'en'`, `units text default 'km'`
+**profiles**: 1:1 with `auth.users` (`id` = user id). Created by the sign-up trigger `private.handle_new_user()`, deleted with the account (`on delete cascade`). Migration: `supabase/migrations/*_profiles.sql`.
+- Public fields: `display_name text` (1–60 chars, tidy), `avatar_url text` (https), `bike_model text`, `is_verified_rider bool default false`, `role text default 'rider'` (`rider`, `moderator`, `partner`)
+- Private fields: `fuel_range_km int`, `language text default 'en'`, `units text default 'km'`, `phone_verified bool default false`
+- `profile_visibility text check in ('public','private') default 'private'`: who sees the public fields
 - `location_visibility text check in ('nobody','kin','verified','everyone') default 'kin'`
 - `quest_progress_visibility text` (same values)
-- `phone_verified bool default false`, `is_verified_rider bool default false`, `role text default 'rider'` (`rider`, `moderator`, `partner`)
-- `last_location geography`, `last_location_at timestamptz` (only when the user shares)
+- `last_location geography`, `last_location_at timestamptz` (only when the user shares; always set together)
+- The sign-up trigger never blocks a sign-up: the name from the sign-up metadata is tidied, cut to 60 characters or dropped, never rejected.
 
 **trusted_contacts**: `owner_id → profiles`, `name`, `phone`, `email`
 
@@ -94,7 +95,13 @@ All tables: `id uuid primary key default gen_random_uuid()`, `created_at timesta
 **xp_events**: `user_id`, `amount`, `reason`, `ref_id`. Level = derived from sum (450 XP per level, as in the prototype).
 
 ## 5. Security rules (RLS) to implement
-- `profiles`: anyone signed in can read public fields (name, avatar, bike, verified badge); only the owner can update; `last_location` readable only per `location_visibility` (via a view or security-definer function).
+- `profiles` (done in M1.1): RLS for rows, column privileges for fields.
+  - Not signed in: nothing.
+  - Signed in: the public fields (`id`, `display_name`, `avatar_url`, `bike_model`, `is_verified_rider`, `role`, `created_at`) of profiles with `profile_visibility = 'public'`, and of their own. Read them with explicit column lists: `select *` on the table is refused.
+  - Private profiles: only the owner until Kin links exist; the Kin migration extends the read policy to accepted Kin.
+  - The owner reads the whole profile through `public.my_profile()` (security definer) and can update only `display_name`, `avatar_url`, `bike_model`, `fuel_range_km`, `language`, `units` and the three visibility settings. Never the verified flags, `role` or the location; no direct insert or delete.
+  - `last_location` is readable by nobody else yet; sharing per `location_visibility` comes with Kin and the map (via a security-definer function).
+  - Helper functions live in the `private` schema, which the Data API doesn't expose.
 - `ride_outs`: readable if `visibility='everyone'`, or `kin` and the reader is accepted Kin of the leader, or `nearby` and the reader is verified. Only the leader updates.
 - `ride_members`: a user can insert their own request; the leader updates status.
 - `checkins`: **no direct insert**. Only through RPC `check_in(step_id, lat, lng, accuracy)` (security definer) that:
@@ -121,7 +128,7 @@ All tables: `id uuid primary key default gen_random_uuid()`, `created_at timesta
 ## 8. Testing
 - Vitest: geo helpers (distance, Plus Code: test against official vectors, e.g. 47.365590, 8.524997 → `8FVC9G8F+6X`), XP/level maths, i18n completeness.
 - Playwright (iPhone 13 viewport): sign up → post ride-out → second user joins; quest check-in with mocked geolocation inside and outside 200 m.
-- SQL: pgTAP or simple SQL tests for RLS (user A cannot read user B's hidden location).
+- SQL: pgTAP tests for RLS and triggers in `supabase/tests/` (user A cannot read user B's hidden location). CI's "Database tests" job applies the migrations to a throwaway Postgres on the runner and runs them on every push; locally `npm run test:db` (needs Docker and `npx supabase db start`).
 
 ## 9. Later: native build
 Capacitor wraps the same React build for iOS/Android when we need background location, reliable push, crash detection (accelerometer), turn-by-turn voice and offline maps (story IDs tagged **Native** in `FEATURES.md`).

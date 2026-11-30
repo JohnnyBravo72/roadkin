@@ -4,6 +4,9 @@ prototype/
 CLAUDE.md
 README.md
 
+# Written by the Supabase CLI (supabase init); kept as generated.
+supabase/config.jsonc
+
 dist/
 coverage/
 playwright-report/

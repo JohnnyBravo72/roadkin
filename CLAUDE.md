@@ -25,6 +25,7 @@ RoadKin is a motorcycle riders' app: post a ride-out (destination + departure ti
 - `npm run test`: unit tests
 - `npm run e2e`: Playwright tests
 - `npx supabase start`: local Supabase (needs Docker)
+- `npm run test:db`: pgTAP database tests in `supabase/tests/` (needs Docker locally; CI runs them on every push)
 - `npx supabase db push`: apply migrations to the linked project
 - `npx supabase gen types typescript --linked > src/lib/database.types.ts`: regenerate DB types
 

@@ -1,4 +1,5 @@
-# CI on every push and pull request; deploy to GitHub Pages from main only, after CI passes.
+# CI on every push and pull request (app checks, and database tests on a throwaway Postgres);
+# deploy to GitHub Pages from main only, after both pass.
 # Site: https://johnnybravo72.github.io/roadkin/
 name: CI
 
@@ -88,9 +89,45 @@ jobs:
         with:
           path: dist
 
+  database:
+    # Applies supabase/migrations to a throwaway local Postgres (Docker on the runner) and runs
+    # the pgTAP tests in supabase/tests. Never touches the hosted project.
+    name: Database tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Start a local database with the migrations
+        run: npx supabase db start
+
+      - name: Database tests (pgTAP)
+        shell: bash
+        run: |
+          status=0
+          npm run test:db 2>&1 | tee pgtap.log || status=$?
+          # The result as an annotation too (readable without the log): the summary, or the
+          # failing tests with their diagnostics.
+          summary=$(grep -E '^(Files=|Result:|All tests|not ok|# )' pgtap.log | head -60 \
+            | sed -e 's/%/%25/g' | sed -e ':a;N;$!ba;s/\n/%0A/g')
+          if [ "$status" -eq 0 ]; then
+            echo "::notice title=Database tests::${summary}"
+          else
+            echo "::error title=Database tests failed::${summary}"
+          fi
+          exit "$status"
+
   deploy:
     name: Deploy to GitHub Pages
-    needs: ci
+    needs: [ci, database]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
