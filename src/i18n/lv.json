@@ -21,10 +21,15 @@
   "sos": {
     "button": "SOS",
     "buttonLabel": "SOS, saņemt palīdzību",
+    "holdHint": "Turi nospiestu, lai sauktu pēc palīdzības",
     "sheetLabel": "SOS",
+    "confirmTitle": "Atvērt SOS?",
+    "confirmText": "Tiks atvērts SOS, kur vari arī zvanīt 112.",
+    "confirm": "Atvērt SOS",
+    "cancel": "Atcelt",
     "eyebrow": "Saņemt palīdzību",
     "title": "SOS",
-    "placeholder": "Turot pogu, varēsi nosūtīt SOS: to saņems tavas uzticības personas un apstiprināti braucēji tuvumā. Tas būs pieejams M5. Pagaidām šī poga nevienu nebrīdina.",
+    "placeholder": "Brīdinājumi tavām uzticības personām un apstiprinātiem braucējiem tuvumā būs pieejami M5. Pagaidām SOS nevienu nebrīdina.",
     "call112": "Zvanīt 112",
     "noteStrong": "Apdraudēta dzīvība? Zvani uzreiz 112.",
     "note": "RoadKin piesaista palīdzību no braucējiem un servisiem, bet nekad neaizstāj glābšanas dienestus."

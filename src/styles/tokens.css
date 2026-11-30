@@ -99,11 +99,15 @@
   --page-max: 430px;
 
   /* ---------- app shell ---------- */
-  --top: max(14px, env(safe-area-inset-top, 0px)); /* space above screen content */
+  /* Space above screen content. Inside the app shell the top bar already clears the status bar. */
+  --top: max(14px, env(safe-area-inset-top, 0px));
   --bottom-safe: max(12px, env(safe-area-inset-bottom, 0px)); /* gap under the tab bar */
+  --topbar-h: 56px; /* slim top bar under the status bar, holding the SOS pill */
   --tabbar-h: 66px;
   --tabbar-inset: 12px;
-  --sos-size: 54px;
+  /* SOS pill. The hold ring in SosButton.tsx is drawn for exactly this size. */
+  --sos-pill-w: 96px;
+  --sos-pill-h: 44px; /* the touch minimum */
   --chrome-clearance: calc(
     var(--tabbar-h) + var(--bottom-safe) + 42px
   ); /* content padding above the tab bar */
@@ -111,7 +115,7 @@
   /* ---------- layers ---------- */
   --z-tabfade: 29;
   --z-tabbar: 30;
-  --z-sos: 31;
+  --z-topbar: 31;
   --z-update: 32; /* "new version" card above the tab bar */
   --z-backdrop: 50;
   --z-sheet: 51;
@@ -123,6 +127,6 @@
   --dur-screen: 380ms;
   --slide-distance: 26px;
   --dur-sheet: 450ms;
-  --dur-chrome: 400ms; /* tab bar and SOS hide/show */
+  --dur-chrome: 400ms; /* tab bar hide/show */
   --press-scale: 0.97;
 }

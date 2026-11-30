@@ -1,0 +1,16 @@
+/*
+ * Slim top bar (DESIGN.md §4): --topbar-h under the status-bar inset (notch, Android status
+ * bar), so the SOS pill is always clear of it. Screens start below it (.shell-main).
+ */
+.topbar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: var(--z-topbar);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: var(--topbar);
+  padding: env(safe-area-inset-top, 0px) var(--gut-r) 0 var(--gut-l);
+  background: var(--night);
+  border-bottom: 1px solid var(--line);
+}

@@ -28,6 +28,17 @@ const tab = (name: string) => within(nav()).getByRole('link', { name, hidden: tr
 const sos = () => screen.getByRole('button', { name: 'SOS, get help', hidden: true })
 const h1 = (name: string) => screen.findByRole('heading', { level: 1, name })
 
+/**
+ * Opens the SOS sheet the keyboard way: activating SOS without a press asks to confirm first.
+ * (The 2-second hold is tested in SosButton.test.tsx.)
+ */
+async function openSosSheet() {
+  fireEvent.click(sos())
+  const confirm = await openDialog('Open SOS?')
+  fireEvent.click(within(confirm).getByRole('button', { name: 'Open SOS' }))
+  return openDialog('SOS')
+}
+
 describe('AppShell', () => {
   const originalScrollTo = Element.prototype.scrollTo
   let scrollTo: ReturnType<typeof vi.fn>
@@ -124,25 +135,24 @@ describe('AppShell', () => {
     expect(router.state.location.state).toEqual({ navDirection: 'back' })
   })
 
-  it('hides the tab bar and SOS on Sign in, and brings them back after Continue', async () => {
+  it('hides the tab bar on Sign in and brings it back after Continue; SOS stays', async () => {
     renderAt(['/sign-in'])
     await screen.findByRole('button', { name: 'Continue' })
     expect(nav()).toHaveAttribute('inert')
     expect(nav()).toHaveClass('is-hidden')
-    expect(sos()).toHaveAttribute('inert')
+    expect(sos().closest('[inert]')).toBeNull()
 
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
     await h1('Home')
     expect(nav()).not.toHaveAttribute('inert')
-    expect(sos()).not.toHaveAttribute('inert')
+    expect(sos().closest('[inert]')).toBeNull()
   })
 
   it('SOS opens a modal sheet with Call 112 and makes the app behind it inert', async () => {
     renderAt(['/'])
     await h1('Home')
-    fireEvent.click(sos())
 
-    const dialog = await openDialog('SOS')
+    const dialog = await openSosSheet()
     expect(within(dialog).getByRole('link', { name: 'Call 112' })).toHaveAttribute(
       'href',
       'tel:112',
@@ -160,8 +170,7 @@ describe('AppShell', () => {
     await h1('Quest')
     const screenKey = router.state.location.key
 
-    fireEvent.click(sos())
-    const dialog = await openDialog('SOS')
+    const dialog = await openSosSheet()
     expect(router.state.historyAction).toBe('PUSH')
     expect(router.state.location.pathname).toBe('/quest')
 
@@ -178,8 +187,7 @@ describe('AppShell', () => {
     await h1('Quest')
     const screenKey = router.state.location.key
 
-    fireEvent.click(sos())
-    const dialog = await openDialog('SOS')
+    const dialog = await openSosSheet()
     fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
 
     await waitFor(() => expect(router.state.location.key).toBe(screenKey))

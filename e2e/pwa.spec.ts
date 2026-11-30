@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { openSosByHolding, sosButton } from './helpers'
 
 /**
  * Runs against the GitHub Pages build (`npm run build:pages` + `npm run preview:pages`, project
@@ -149,13 +150,18 @@ test.describe('installable PWA under /roadkin/ (GitHub Pages build, 390×844)', 
     await page.goto('./')
     await serviceWorkerReady(page)
     await expect(offlineBar(page)).toBeEmpty()
+    const sosOnline = await sosButton(page).boundingBox()
 
     await context.setOffline(true)
     await page.reload()
     await expect(heading(page)).toHaveText('Home')
     await expect(offlineBar(page)).toHaveText("You're offline")
-    // The bar pushes the screen down instead of covering it.
+    // The bar slides in under the top bar, so the SOS pill stays put...
+    expect(await sosButton(page).boundingBox()).toEqual(sosOnline)
+    const topBar = (await page.locator('.topbar').boundingBox())!
     const bar = (await offlineBar(page).boundingBox())!
+    expect(bar.y).toBe(topBar.y + topBar.height)
+    // ...and pushes the screen down instead of covering it.
     const main = (await page.locator('.shell-main').boundingBox())!
     expect(main.y).toBeGreaterThanOrEqual(bar.y + bar.height - 1)
 
@@ -171,13 +177,13 @@ test.describe('installable PWA under /roadkin/ (GitHub Pages build, 390×844)', 
     await expect(offlineBar(page)).toBeEmpty()
   })
 
-  test('the SOS sheet and Call 112 still open offline', async ({ page, context }) => {
+  test('holding SOS opens the sheet with Call 112 offline too', async ({ page, context }) => {
     await page.goto('./')
     await serviceWorkerReady(page)
     await context.setOffline(true)
     await page.reload()
 
-    await page.getByRole('button', { name: 'SOS, get help' }).click()
+    await openSosByHolding(page)
     const sheet = page.getByRole('dialog', { name: 'SOS' })
     await expect(sheet.getByRole('link', { name: 'Call 112' })).toHaveAttribute('href', 'tel:112')
     // The offline bar stays visible above the open sheet.

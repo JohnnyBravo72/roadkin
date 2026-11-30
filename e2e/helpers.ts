@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 import { readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
@@ -51,6 +51,22 @@ export const tabBar = (page: Page) => page.getByRole('navigation', { name: 'Main
 export const toastRegion = (page: Page) => page.locator('.toast-region')
 export const currentScreen = (page: Page) => page.locator('.screen')
 export const sosButton = (page: Page) => page.getByRole('button', { name: 'SOS, get help' })
+
+/** How long SOS must be held (src/components/sos/useHoldToActivate.ts). */
+export const SOS_HOLD_MS = 2000
+
+/**
+ * Opens SOS the way a rider does: holds the pill with the mouse until the SOS sheet opens
+ * (2 s), then lets go. Pass the pill when its label isn't English.
+ */
+export async function openSosByHolding(page: Page, pill: Locator = sosButton(page)) {
+  const box = await pill.boundingBox()
+  if (!box) throw new Error('The SOS pill is not visible')
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await expect(page.locator('.sheet')).toHaveClass(/is-open/, { timeout: SOS_HOLD_MS + 3000 })
+  await page.mouse.up()
+}
 
 /** Nothing on the page or inside the current screen scrolls sideways. */
 export async function expectNoHorizontalOverflow(page: Page) {

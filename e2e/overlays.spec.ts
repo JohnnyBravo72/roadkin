@@ -3,6 +3,7 @@ import {
   currentScreen,
   dragSheetHandle,
   expectOffSheetEntry,
+  openSosByHolding,
   sosButton,
   tabBar,
   toastRegion,
@@ -11,7 +12,7 @@ import {
 test.describe('SOS bottom sheet (390×844)', () => {
   test('SOS opens a modal sheet that always shows Call 112', async ({ page }) => {
     await page.goto('/')
-    await sosButton(page).click()
+    await openSosByHolding(page)
 
     const sheet = page.getByRole('dialog', { name: 'SOS' })
     await expect(sheet).toBeInViewport()
@@ -26,7 +27,7 @@ test.describe('SOS bottom sheet (390×844)', () => {
 
   test('a short drag on the handle snaps back; a long drag closes the sheet', async ({ page }) => {
     await page.goto('/')
-    await sosButton(page).click()
+    await openSosByHolding(page)
     const sheet = page.locator('.sheet')
     await expect(sheet).toHaveCSS('transform', 'none') // fully open
 
@@ -52,18 +53,18 @@ test.describe('SOS bottom sheet (390×844)', () => {
     await page.goto('/')
     const sheet = page.locator('.sheet')
 
-    await sosButton(page).click()
+    await openSosByHolding(page)
     await expect(sheet).toHaveClass(/is-open/)
     await page.keyboard.press('Escape')
     await expect(sheet).not.toHaveClass(/is-open/)
     await expect(sosButton(page)).toBeFocused()
 
-    await sosButton(page).click()
+    await openSosByHolding(page)
     await expect(sheet).toHaveCSS('transform', 'none')
     await page.locator('.sheet-backdrop').click({ position: { x: 195, y: 60 } })
     await expect(sheet).not.toHaveClass(/is-open/)
 
-    await sosButton(page).click()
+    await openSosByHolding(page)
     await expect(sheet).toHaveCSS('transform', 'none')
     await page.getByRole('dialog', { name: 'SOS' }).getByRole('button', { name: 'Close' }).click()
     await expect(sheet).not.toHaveClass(/is-open/)
@@ -73,7 +74,7 @@ test.describe('SOS bottom sheet (390×844)', () => {
     page,
   }) => {
     await page.goto('/')
-    await sosButton(page).click()
+    await openSosByHolding(page)
     const sheet = page.locator('.sheet')
     await expect(sheet).toHaveCSS('transform', 'none')
 
@@ -95,7 +96,7 @@ test.describe('Back with a sheet open (390×844)', () => {
     await page.goto('/')
     await tabBar(page).getByRole('link', { name: 'Quest' }).click()
     await expect(page).toHaveURL('/quest')
-    await sosButton(page).click()
+    await openSosByHolding(page)
     await expect(page.locator('.sheet')).toHaveCSS('transform', 'none') // fully open
   }
 

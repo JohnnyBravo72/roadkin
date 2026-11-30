@@ -25,7 +25,7 @@ Each milestone ends with working, deployed software. Do them in order. One Claud
 Tasks:
 1. Scaffold Vite + React + TS; ESLint, Prettier, Vitest, Playwright.
 2. Port design tokens and fonts from `prototype/index.html` into `src/styles/tokens.css` (see `DESIGN.md`).
-3. App shell: phone layout, bottom tab bar (Home, Quest, Ride out, Map, Adventure), floating SOS button, routing with back history, toast, bottom sheet.
+3. App shell: phone layout, bottom tab bar (Home, Quest, Ride out, Map, Adventure), red SOS pill in the top-right corner of a slim top bar (hold 2 s to open), routing with back history, toast, bottom sheet.
 4. i18next with EN + LV; language switch persisted.
 5. PWA manifest, icons from `prototype/img/logo.png`, offline shell.
 6. GitHub Actions: lint + test on PR; build + deploy to GitHub Pages on `main`.

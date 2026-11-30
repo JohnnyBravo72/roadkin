@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
+import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { BottomSheet } from './BottomSheet'
 
@@ -54,8 +55,30 @@ describe('BottomSheet', () => {
 
   it('closes when the backdrop is tapped', () => {
     const { onClose, container } = renderSheet(true)
-    fireEvent.click(container.querySelector('.sheet-backdrop')!)
+    const backdrop = container.querySelector('.sheet-backdrop')!
+    fireEvent.pointerDown(backdrop)
+    fireEvent.click(backdrop)
     expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('stays open when a press that began elsewhere ends on the backdrop', () => {
+    // E.g. the finger that opened SOS by holding the pill lifts over the backdrop.
+    const { onClose, container } = renderSheet(true)
+    fireEvent.click(container.querySelector('.sheet-backdrop')!)
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it('focuses the content’s data-autofocus control, and new content when it is swapped in', () => {
+    const ui = (content: ReactNode, key: string) => (
+      <BottomSheet open label="Test sheet" contentKey={key} onClose={vi.fn()}>
+        {content}
+      </BottomSheet>
+    )
+    const { rerender } = render(ui(<button data-autofocus>Confirm</button>, 'a'))
+    expect(screen.getByRole('button', { name: 'Confirm' })).toHaveFocus()
+
+    rerender(ui(<p>Next step</p>, 'b'))
+    expect(dialog()).toHaveFocus()
   })
 
   it('gives focus back to the opener when it closes', () => {

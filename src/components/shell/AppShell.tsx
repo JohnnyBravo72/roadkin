@@ -7,16 +7,16 @@ import { OfflineNotice } from '../../pwa/OfflineNotice'
 import { PwaUpdatePrompt } from '../../pwa/PwaUpdatePrompt'
 import { useOnline } from '../../pwa/useOnline'
 import { SheetProvider } from '../sheet/SheetProvider'
-import { SosButton } from '../sos/SosButton'
 import { ToastProvider } from '../toast/ToastProvider'
 import { ScreenFrame } from './ScreenFrame'
 import { TabBar } from './TabBar'
+import { TopBar } from './TopBar'
 import './AppShell.css'
 
 /**
- * The phone-shaped app shell (prototype .phone): one scrolling screen at a time, the floating
- * tab bar with the SOS button docked beside it, the shared toast and bottom sheet, the offline
- * bar and the "new version" prompt.
+ * The phone-shaped app shell (prototype .phone): the slim top bar with the SOS pill (on every
+ * screen), one scrolling screen at a time, the floating tab bar (hidden on Sign in), the shared
+ * toast and bottom sheet, the offline bar and the "new version" prompt.
  */
 export function AppShell() {
   const { pathname } = useLocation()
@@ -53,6 +53,7 @@ export function AppShell() {
       <OfflineNotice offline={!online} />
       <ToastProvider>
         <SheetProvider>
+          <TopBar />
           <main className="shell-main">
             {/* Keyed by path: each screen mounts fresh (top of page, slide-in animation). */}
             <ScreenFrame key={pathname} ref={screenRef}>
@@ -61,7 +62,6 @@ export function AppShell() {
           </main>
           <div className="tabfade" aria-hidden="true" />
           <TabBar hidden={!chrome} onReselect={scrollToTop} />
-          <SosButton hidden={!chrome} />
           <PwaUpdatePrompt />
         </SheetProvider>
       </ToastProvider>

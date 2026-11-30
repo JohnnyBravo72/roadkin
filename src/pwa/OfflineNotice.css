@@ -1,14 +1,18 @@
-/* Height comes from --offline-bar, set on .app-shell (0 while online). */
+/*
+ * Directly under the top bar, so the SOS pill stays put when the phone goes offline.
+ * Height comes from --offline-bar, set on .app-shell (0 while online).
+ */
 .offline-bar {
   position: absolute;
-  inset: 0 0 auto;
+  top: var(--topbar);
+  left: 0;
+  right: 0;
   z-index: var(--z-offline);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   height: var(--offline-bar);
-  padding-top: env(safe-area-inset-top, 0px);
   overflow: hidden;
   background: var(--night-3);
   border-bottom: 1px solid var(--line);

@@ -1,4 +1,4 @@
-/* Above the tab bar, clear of the SOS button; at the bottom on screens without the tab bar. */
+/* Above the tab bar; at the bottom on screens without the tab bar. */
 .update-prompt {
   position: absolute;
   left: var(--tabbar-inset);

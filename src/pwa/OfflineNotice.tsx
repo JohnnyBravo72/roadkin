@@ -6,8 +6,8 @@ interface OfflineNoticeProps {
 }
 
 /**
- * A slim bar at the top while the phone is offline (the shell makes room for it, so it never
- * covers anything). The live region is always present, so screen readers hear the change.
+ * A slim bar under the top bar while the phone is offline (the shell makes room for it, so it
+ * never covers anything). The live region is always present, so screen readers hear the change.
  */
 export function OfflineNotice({ offline }: OfflineNoticeProps) {
   const { t } = useTranslation()

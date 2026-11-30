@@ -4,7 +4,7 @@ import { collectErrors, currentScreen, sosButton, tabBar } from './helpers'
 const heading = (page: import('@playwright/test').Page) => page.getByRole('heading', { level: 1 })
 
 test.describe('app shell (390×844)', () => {
-  test('opens on Home with the tab bar and the SOS button', async ({ page }) => {
+  test('opens on Home with the tab bar and the SOS pill', async ({ page }) => {
     const errors = collectErrors(page)
     await page.goto('/')
 
@@ -115,10 +115,12 @@ test.describe('app shell (390×844)', () => {
 
   test('browser back and forward slide the matching way', async ({ page }) => {
     await page.goto('/')
+    // Wait for each screen, not just its address: going back before Map has rendered would
+    // leave the Quest screen in place (no slide), which is not what this test is about.
     await tabBar(page).getByRole('link', { name: 'Quest' }).click()
-    await expect(page).toHaveURL('/quest')
+    await expect(heading(page)).toHaveText('Quest')
     await tabBar(page).getByRole('link', { name: 'Map' }).click()
-    await expect(page).toHaveURL('/map')
+    await expect(heading(page)).toHaveText('Map')
 
     await page.goBack()
     await expect(page).toHaveURL('/quest')
@@ -176,30 +178,35 @@ test.describe('app shell (390×844)', () => {
     })
   }
 
-  test('Sign in hides the tab bar and SOS; Continue brings them back', async ({ page }) => {
+  test('Sign in hides the tab bar but keeps SOS in its place; Continue brings the tab bar back', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    const sos = sosButton(page)
+    const onHome = await sos.boundingBox()
+
     await page.goto('/sign-in')
     await expect(page).toHaveTitle('Sign in · RoadKin')
     const nav = page.locator('nav.tabbar')
-    const sos = page.locator('button.sos')
 
     await expect(nav).toHaveAttribute('inert', '')
-    await expect(sos).toHaveAttribute('inert', '')
     await expect(nav).not.toBeInViewport()
-    await expect(sos).not.toBeInViewport()
+    await expect(sos).toBeInViewport()
+    expect(await sos.boundingBox()).toEqual(onHome)
 
-    // Keyboard users can't reach them either.
+    // Keyboard users can't reach the hidden tab bar; SOS is the first stop.
+    await page.keyboard.press('Tab')
+    await expect(sos).toBeFocused()
     for (let i = 0; i < 4; i++) {
       await page.keyboard.press('Tab')
-      expect(await page.evaluate(() => !!document.activeElement?.closest('.tabbar, .sos'))).toBe(
-        false,
-      )
+      expect(await page.evaluate(() => !!document.activeElement?.closest('.tabbar'))).toBe(false)
     }
 
     await page.getByRole('button', { name: 'Continue' }).click()
     await expect(page).toHaveURL('/')
     await expect(nav).not.toHaveAttribute('inert')
     await expect(nav).toBeInViewport()
-    await expect(sos).toBeInViewport()
+    expect(await sos.boundingBox()).toEqual(onHome)
   })
 
   test('unknown addresses go Home without a slide', async ({ page }) => {

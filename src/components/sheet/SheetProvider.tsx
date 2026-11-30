@@ -8,12 +8,14 @@ interface SheetState {
   /** Marks the sheet's history entry; null when no sheet is mounted. */
   id: string | null
   content: ReactNode
+  /** How often the content of this open sheet was replaced (e.g. SOS confirm → SOS). */
+  swaps: number
   label: string
   /** The screen the sheet was opened on, or null once it is closing. */
   openOn: string | null
 }
 
-const NO_SHEET: SheetState = { id: null, content: null, label: '', openOn: null }
+const NO_SHEET: SheetState = { id: null, content: null, swaps: 0, label: '', openOn: null }
 
 /**
  * One shared bottom sheet for the whole app, like the prototype. While it is open,
@@ -45,12 +47,12 @@ export function SheetProvider({ children }: { children: ReactNode }) {
     (content: ReactNode, options: OpenSheetOptions) => {
       if (isOpen) {
         // Swap the content of the open sheet; it keeps its history entry.
-        setSheet((s) => ({ ...s, content, label: options.label }))
+        setSheet((s) => ({ ...s, content, swaps: s.swaps + 1, label: options.label }))
         return
       }
       count.current += 1
       const id = `${Date.now().toString(36)}-${count.current}`
-      setSheet({ id, content, label: options.label, openOn: location.pathname })
+      setSheet({ id, content, swaps: 0, label: options.label, openOn: location.pathname })
       void navigate(
         { pathname: location.pathname, search: location.search, hash: location.hash },
         { state: withSheetId(location.state, id) },
@@ -83,7 +85,13 @@ export function SheetProvider({ children }: { children: ReactNode }) {
       <div className="sheet-host" inert={isOpen}>
         {children}
       </div>
-      <BottomSheet open={isOpen} label={sheet.label} onClose={close} onClosed={clear}>
+      <BottomSheet
+        open={isOpen}
+        label={sheet.label}
+        contentKey={`${sheet.id}:${sheet.swaps}`}
+        onClose={close}
+        onClosed={clear}
+      >
         {sheet.content}
       </BottomSheet>
     </SheetContext>

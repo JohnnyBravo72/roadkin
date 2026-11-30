@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Icon } from '../icons/Icon'
-import { ToastContext } from './toastContext'
+import type { IconName } from '../icons/iconNames'
+import { ToastContext, type ToastOptions } from './toastContext'
 import './Toast.css'
 
 /** How long a toast stays on screen (prototype: 2.4 s). */
@@ -9,14 +10,20 @@ export const TOAST_MS = 2400
 interface ToastState {
   id: number
   message: string
+  icon: IconName
   visible: boolean
 }
 
 export function ToastProvider({ children }: { children: ReactNode }) {
-  const [toast, setToast] = useState<ToastState>({ id: 0, message: '', visible: false })
+  const [toast, setToast] = useState<ToastState>({
+    id: 0,
+    message: '',
+    icon: 'check',
+    visible: false,
+  })
 
-  const show = useCallback((message: string) => {
-    setToast((t) => ({ id: t.id + 1, message, visible: true }))
+  const show = useCallback((message: string, options?: ToastOptions) => {
+    setToast((t) => ({ id: t.id + 1, message, icon: options?.icon ?? 'check', visible: true }))
   }, [])
 
   // Each new toast restarts the timer; the previous timer is cleared by the effect cleanup.
@@ -37,7 +44,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {/* The live region is always present so screen readers announce each new message. */}
       <div className="toast-region" role="status" aria-live="polite" aria-atomic="true">
         <div className={toast.visible ? 'toast is-on' : 'toast'}>
-          <Icon name="check" />
+          <Icon name={toast.icon} />
           {/* Keyed by id so the same message twice is announced twice. */}
           <span key={toast.id}>{toast.message}</span>
         </div>

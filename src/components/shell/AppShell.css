@@ -7,17 +7,19 @@
   margin: 0 auto;
   overflow: hidden;
   background: var(--night);
-  /* Height of the offline bar: 0 while online. */
+  /*
+   * Top chrome, from the top: the top bar (including the phone's status-bar area), then the
+   * offline bar while offline (0 while online). The SOS pill in the top bar never moves.
+   */
+  --topbar: calc(env(safe-area-inset-top, 0px) + var(--topbar-h));
   --offline-bar: 0px;
+  --chrome-top: calc(var(--topbar) + var(--offline-bar));
+  /* Screens start below the top chrome, which already clears the status bar. */
+  --top: 0px;
 }
 
-/*
- * Offline: the bar takes the top (including the phone's status-bar area) and the screen starts
- * below it, so nothing is covered. Screens then need only the normal top gap.
- */
 .app-shell.is-offline {
-  --offline-bar: calc(env(safe-area-inset-top, 0px) + 30px);
-  --top: 14px;
+  --offline-bar: 30px;
 }
 
 /* On wider screens the shell is a centred phone-width column. */
@@ -29,7 +31,7 @@
 
 .shell-main {
   position: absolute;
-  inset: var(--offline-bar) 0 0;
+  inset: var(--chrome-top) 0 0;
 }
 
 .screen {

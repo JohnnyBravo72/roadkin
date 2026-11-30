@@ -1,8 +1,8 @@
-/* Ported from prototype/index.html (.tabbar, final polish pass: SOS docked on the right). */
+/* Ported from prototype/index.html (.tabbar). Full width: SOS lives in the top bar (DESIGN.md §4). */
 .tabbar {
   position: absolute;
   left: var(--tabbar-inset);
-  right: calc(var(--tabbar-inset) + var(--sos-size) + 12px);
+  right: var(--tabbar-inset);
   bottom: var(--bottom-safe);
   z-index: var(--z-tabbar);
   height: var(--tabbar-h);

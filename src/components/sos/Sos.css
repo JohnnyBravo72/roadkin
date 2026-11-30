@@ -1,60 +1,76 @@
-/* Ported from prototype/index.html (.sos, final polish pass: round, docked right of the tab bar). */
+/*
+ * SOS pill in the top bar (DESIGN.md §4), after the prototype's pill-shaped .sos (icon + "SOS").
+ * No pulsing ring: the hold ring below replaces it.
+ */
 .sos {
-  position: absolute;
-  right: var(--tabbar-inset);
-  bottom: calc(var(--bottom-safe) + 6px);
-  z-index: var(--z-sos);
+  position: relative;
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: var(--sos-size);
-  height: var(--sos-size);
-  border-radius: 50%;
+  gap: 6px;
+  width: var(--sos-pill-w);
+  height: var(--sos-pill-h);
+  border-radius: var(--r-pill);
   background: var(--sos);
   color: var(--on-sos);
   font-family: var(--f-display);
   font-weight: 900;
-  font-size: 16px;
-  letter-spacing: 0.04em;
+  font-size: 18px;
+  letter-spacing: 0.06em;
   box-shadow: var(--shadow-sos);
-  transition:
-    transform var(--dur-chrome) var(--ease-out),
-    opacity 0.3s;
+  /* A long press must not scroll, pull to refresh, select text or open the iOS callout. */
+  touch-action: none;
+  -webkit-touch-callout: none;
+  transition: transform 0.15s var(--ease-out);
 }
 
-/* Pulsing ring. */
-.sos::before {
-  content: '';
-  position: absolute;
-  inset: -4px;
-  border-radius: 50%;
-  border: 2px solid var(--sos-ring);
-  pointer-events: none;
-  animation: sos-ring 2.4s infinite;
+.sos .i {
+  --icon: 18px;
 }
 
-@keyframes sos-ring {
-  0% {
-    opacity: 0.9;
-    transform: scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.25);
-  }
-}
-
-.sos:active {
+.sos.is-holding {
   transform: scale(var(--press-scale));
 }
 
-.sos.is-hidden {
-  transform: translateY(160px);
-  opacity: 0;
+/* Hold ring: just outside the pill, shown while it is pressed. */
+.sos__ring {
+  position: absolute;
+  inset: -5px;
+  width: calc(100% + 10px);
+  height: calc(100% + 10px);
+  overflow: visible;
   pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
 }
 
-/* ---------- SOS sheet ---------- */
+.sos.is-holding .sos__ring {
+  opacity: 1;
+}
+
+.sos__ring path {
+  fill: none;
+  stroke-width: 3;
+}
+
+.sos__ring-track {
+  stroke: var(--sos-ring);
+}
+
+/* Filled by useHoldToActivate (stroke-dashoffset 100 → 0); empties smoothly when let go. */
+.sos__ring-fill {
+  stroke: var(--paper);
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transition: stroke-dashoffset 0.25s var(--ease-out);
+}
+
+.sos.is-holding .sos__ring-fill {
+  transition: none;
+}
+
+/* ---------- SOS sheet and its confirm step ---------- */
 .sos-sheet {
   display: flex;
   flex-direction: column;

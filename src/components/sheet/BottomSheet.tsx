@@ -10,6 +10,8 @@ interface BottomSheetProps {
   open: boolean
   /** Accessible name of the dialog. */
   label: string
+  /** Changes when new content replaces the content of the open sheet: focus moves to it. */
+  contentKey?: string
   onClose: () => void
   /** Called when the close animation has finished, so the content can be unmounted. */
   onClosed?: () => void
@@ -20,13 +22,24 @@ interface BottomSheetProps {
  * Modal bottom sheet ported from the prototype: slides up over a backdrop, closes with the
  * close button, the backdrop, Escape, or by dragging the handle down.
  * The parent makes the rest of the app inert while it is open (see SheetProvider).
+ * Focus goes to the content's `data-autofocus` control if it has one, otherwise to the dialog.
  */
-export function BottomSheet({ open, label, onClose, onClosed, children }: BottomSheetProps) {
+export function BottomSheet({
+  open,
+  label,
+  contentKey,
+  onClose,
+  onClosed,
+  children,
+}: BottomSheetProps) {
   const { t } = useTranslation()
   const sheetRef = useRef<HTMLDivElement>(null)
   // The one pointer dragging the handle (a second finger is ignored).
   const drag = useRef<{ pointerId: number; startY: number; dy: number } | null>(null)
   const [dragY, setDragY] = useState<number | null>(null)
+  // Only a press that starts on the backdrop closes the sheet. A finger that opened the sheet
+  // by holding SOS lifts over the backdrop: that tap must not close it again.
+  const backdropPressed = useRef(false)
 
   useEffect(() => {
     if (!open) return
@@ -37,13 +50,21 @@ export function BottomSheet({ open, label, onClose, onClosed, children }: Bottom
     return () => document.removeEventListener('keydown', onKeyDown)
   }, [open, onClose])
 
-  // Focus moves into the sheet when it opens and back to what opened it when it closes.
+  // Focus goes back to what opened the sheet when it closes...
   useEffect(() => {
     if (!open) return
+    backdropPressed.current = false
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    sheetRef.current?.focus()
     return () => opener?.focus()
   }, [open])
+
+  // ...and into the sheet when it opens or gets new content (the old focused control is gone).
+  useEffect(() => {
+    if (!open) return
+    const sheet = sheetRef.current
+    const target = sheet?.querySelector<HTMLElement>('.sheet__body [data-autofocus]') ?? sheet
+    target?.focus({ preventScroll: true })
+  }, [open, contentKey])
 
   function onPointerDown(event: PointerEvent<HTMLDivElement>) {
     if (!open || event.button !== 0 || drag.current) return
@@ -79,7 +100,13 @@ export function BottomSheet({ open, label, onClose, onClosed, children }: Bottom
       <div
         className={open ? 'sheet-backdrop is-on' : 'sheet-backdrop'}
         aria-hidden="true"
-        onClick={onClose}
+        onPointerDown={() => {
+          backdropPressed.current = true
+        }}
+        onClick={() => {
+          if (backdropPressed.current) onClose()
+          backdropPressed.current = false
+        }}
       />
       <div
         ref={sheetRef}

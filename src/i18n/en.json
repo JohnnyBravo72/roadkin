@@ -21,10 +21,15 @@
   "sos": {
     "button": "SOS",
     "buttonLabel": "SOS, get help",
+    "holdHint": "Hold to call for help",
     "sheetLabel": "SOS",
+    "confirmTitle": "Open SOS?",
+    "confirmText": "This opens SOS, where you can also call 112.",
+    "confirm": "Open SOS",
+    "cancel": "Cancel",
     "eyebrow": "Get help",
     "title": "SOS",
-    "placeholder": "Hold-to-send SOS, which alerts your trusted contacts and verified riders nearby, arrives in M5. For now this button does not alert anyone.",
+    "placeholder": "Alerts to your trusted contacts and verified riders nearby arrive in M5. For now SOS does not alert anyone.",
     "call112": "Call 112",
     "noteStrong": "Life in danger? Call 112 directly.",
     "note": "RoadKin adds help from riders and garages. It never replaces emergency services."

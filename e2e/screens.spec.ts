@@ -5,6 +5,8 @@ import {
   expectTabLabelsFit,
   expectTouchTargets,
   LANGUAGE_CODES,
+  openSosByHolding,
+  SOS_HOLD_MS,
   sosButton,
   startInLanguage,
   tabBar,
@@ -58,9 +60,14 @@ for (const lang of LANGUAGE_CODES) {
       }
     })
 
-    test('the open SOS sheet has 44 px touch targets', async ({ page }) => {
+    test('the SOS sheet and its confirm step have 44 px touch targets', async ({ page }) => {
       await page.goto('/')
-      await page.locator('button.sos').click()
+      await openSosByHolding(page, page.locator('button.sos'))
+      await expectTouchTargets(page)
+
+      await page.keyboard.press('Escape')
+      await expect(page.locator('.sheet')).not.toHaveClass(/is-open/)
+      await page.locator('button.sos').press('Enter')
       await expect(page.locator('.sheet')).toHaveClass(/is-open/)
       await expectTouchTargets(page)
     })
@@ -79,9 +86,21 @@ test('screenshots for comparison with the prototype', async ({ page }, testInfo)
   await expect(page).toHaveURL('/quest')
   await shot('quest')
 
-  await sosButton(page).click()
+  // Mid-hold: the ring half full.
+  const pill = (await sosButton(page).boundingBox())!
+  await page.mouse.move(pill.x + pill.width / 2, pill.y + pill.height / 2)
+  await page.mouse.down()
+  await page.waitForTimeout(SOS_HOLD_MS / 2)
+  await shot('sos-hold')
+  await expect(page.locator('.sheet')).toHaveClass(/is-open/, { timeout: SOS_HOLD_MS + 3000 })
+  await page.mouse.up()
   await expect(page.locator('.sheet')).toHaveCSS('transform', 'none')
   await shot('sos-sheet')
+
+  await page.keyboard.press('Escape')
+  await sosButton(page).press('Enter')
+  await expect(page.locator('.sheet')).toHaveCSS('transform', 'none')
+  await shot('sos-confirm')
 
   await page.goto('/sign-in')
   await page.evaluate(() => document.fonts.ready)

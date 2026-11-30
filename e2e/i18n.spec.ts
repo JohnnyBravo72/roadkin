@@ -1,5 +1,11 @@
 import { expect, test, type Page } from '@playwright/test'
-import { LANGUAGE_STORAGE_KEY, sosButton, startInLanguage, toastRegion } from './helpers'
+import {
+  LANGUAGE_STORAGE_KEY,
+  openSosByHolding,
+  sosButton,
+  startInLanguage,
+  toastRegion,
+} from './helpers'
 
 const heading = (page: Page) => page.getByRole('heading', { level: 1 })
 const html = (page: Page) => page.locator('html')
@@ -75,8 +81,14 @@ test.describe('languages (390×844)', () => {
     await startInLanguage(page, 'lv')
     await page.goto('/')
     await expect(sosButton(page)).toHaveCount(0) // no English label left behind
-    await page.getByRole('button', { name: 'SOS, saņemt palīdzību' }).click()
+    const pill = page.getByRole('button', { name: 'SOS, saņemt palīdzību' })
 
+    // A quick tap explains the hold, in Latvian.
+    await pill.click()
+    await expect(toastRegion(page)).toHaveText('Turi nospiestu, lai sauktu pēc palīdzības')
+    await expect(page.locator('.sheet')).not.toHaveClass(/is-open/)
+
+    await openSosByHolding(page, pill)
     const sheet = page.getByRole('dialog', { name: 'SOS' })
     await expect(sheet.getByRole('link', { name: 'Zvanīt 112' })).toHaveAttribute('href', 'tel:112')
     await expect(sheet).toContainText('Apdraudēta dzīvība? Zvani uzreiz 112.')

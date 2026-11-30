@@ -1,6 +1,6 @@
 # RoadKin: design system
 
-Source of truth for look and feel: `prototype/index.html` (open it in a browser; it is fully clickable). Port its tokens and patterns; do not redesign without reason.
+Source of truth for look and feel: `prototype/index.html` (open it in a browser; it is fully clickable). Port its tokens and patterns; do not redesign without reason. Where this file and the prototype differ, this file wins: the SOS pill in the top bar (§4) replaces the prototype's round SOS button beside the tab bar.
 
 ## 1. Direction
 Night-ride, dark-first UI with a warm asphalt base and one strong accent (RoadKin orange from the logo). Big condensed display type for headings, calm body text, real photography (no painted illustrations except Mārtiņš persona art in the prototype).
@@ -33,18 +33,24 @@ Rules: orange = action, cyan = live, gold = reward, green = success, red = emerg
 
 ## 4. Layout and components (all exist in the prototype)
 - Phone-first, 18 px side gutter, safe-area insets respected.
-- **Tab bar** (floating, rounded 24 px): Home, Quest, *Ride out* (raised orange centre), Map, Adventure. **SOS** round red button docked to its right, always visible after sign-in.
+- **Top bar**: slim (56 px) under the status bar / notch, night background with a hairline. Holds the **SOS** pill in the top-right corner, in the same place on every screen, Sign in included. Screens start below it; the offline notice slides in under it, so SOS never moves.
+- **SOS pill**: red, 96 × 44 px (never under 44 px tall), SOS icon + "SOS".
+  - **Hold 2 seconds** to open SOS: a ring fills around the pill and the phone gives a haptic tick where supported (Android; iPhone has none).
+  - **Quick tap**: only the hint toast "Hold to call for help".
+  - **Confirm step** ("Open SOS?" with Open SOS / Cancel) instead of the hold for Enter or Space, a screen reader's activation, or a second tap within 3 s of the hint (riders who can't hold).
+  - Never inside the SOS sheet; dimmed under any open sheet. The SOS sheet always offers "Call 112".
+- **Tab bar** (floating, rounded 24 px, full width with 12 px insets): Home, Quest, *Ride out* (raised orange centre), Map, Adventure. Hidden on Sign in.
 - **Bottom sheet** with drag handle (drag down to close) for details, share, account, SOS.
 - **Cards**: night-2, 1 px line border, 20–24 px radius; feature cards use photo + dark gradient.
 - **Chips**: pill, ≥ 36 px tall, pressed = paper background with night text.
 - **Buttons**: primary orange (54 px), ghost (translucent), small (42 px). Press = scale .97.
-- **Toast** top centre, 2.4 s. **Level-up** overlay with confetti for milestones.
+- **Toast** top centre, just below the top bar, 2.4 s. **Level-up** overlay with confetti for milestones.
 - **Tachometer** XP gauge in the Home header.
 - **Map pins**: teardrop with icon by kind; riders as round initials with a cyan pulse; your ride-out as an orange pin with departure time.
 - Icons: 24 px stroke icons, 1.8 stroke, biker set (helmet, moto, checkered flag, tyre, gauge, binoculars, wrench, beacon). Use one icon library (e.g. Lucide) plus custom biker icons from the prototype's `<symbol>` set.
 
 ## 5. Motion
-Screen change: slide 26 px + fade, 380 ms, `cubic-bezier(.2,.8,.2,1)`; back navigation slides the other way. Respect `prefers-reduced-motion`.
+Screen change: slide 26 px + fade, 380 ms, `cubic-bezier(.2,.8,.2,1)`; back navigation slides the other way. Respect `prefers-reduced-motion`. Exception: the SOS hold ring still fills over 2 s with reduced motion on, because it shows progress, not decoration.
 
 ## 6. Content and tone
 Short, plain sentences, rider vocabulary ("ride-out", "Kin", "check in"). Safety copy is calm and direct: "Life in danger? Call 112." Never promise RoadKin replaces emergency services.
