@@ -1,11 +1,12 @@
 /*
- * Ported from prototype/index.html (.toast). Drops in just below the top bar (and the offline
- * bar). The region clips at its top edge, so the toast slides out from under the bar instead of
- * across the SOS pill; it is tall enough for a two-line toast and its shadow. Taps go through.
+ * Ported from prototype/index.html (.toast). Drops in just below the first row, so it never
+ * covers the SOS pill. The region clips at its top edge, so the toast slides in from the first
+ * row's edge instead of across the pill; it is tall enough for a two-line toast and its shadow.
+ * Taps go through.
  */
 .toast-region {
   position: absolute;
-  inset: var(--chrome-top, 0px) 0 auto;
+  inset: calc(var(--offline-bar, 0px) + var(--first-row) + var(--sos-pill-h)) 0 auto;
   height: 160px;
   overflow: hidden;
   pointer-events: none;
@@ -15,7 +16,7 @@
 .toast {
   position: absolute;
   left: 50%;
-  top: calc(var(--top) + 8px);
+  top: 8px;
   display: flex;
   align-items: center;
   gap: 10px;

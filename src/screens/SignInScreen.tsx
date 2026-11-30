@@ -13,7 +13,8 @@ export function SignInScreen() {
 
   return (
     <div className="wrap signin">
-      <div className="signin__top">
+      {/* First row, level with the SOS pill: wordmark, then the language switch beside SOS. */}
+      <div className="first-row signin__top">
         <p className="signin__brand">
           {t('app.brandRoad')}
           <span>{t('app.brandKin')}</span>

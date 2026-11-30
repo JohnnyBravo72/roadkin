@@ -195,6 +195,40 @@ describe('AppShell', () => {
     expect(dialog).not.toHaveClass('is-open')
   })
 
+  it('shows the strip behind SOS only while the screen is scrolled, and not on a new screen', async () => {
+    renderAt(['/'])
+    await h1('Home')
+    const scrim = document.querySelector('.top-scrim')
+    const scrollTo = (top: number) => {
+      const frame = screenFrame()!
+      frame.scrollTop = top
+      fireEvent.scroll(frame)
+    }
+    expect(scrim).not.toHaveClass('is-on')
+
+    scrollTo(120)
+    expect(scrim).toHaveClass('is-on')
+    scrollTo(0)
+    expect(scrim).not.toHaveClass('is-on')
+
+    scrollTo(120)
+    fireEvent.click(tab('Map'))
+    await h1('Map')
+    expect(scrim).not.toHaveClass('is-on')
+  })
+
+  it('keeps the right of every first row free for SOS; Home puts its eyebrow there', async () => {
+    renderAt(['/'])
+    await h1('Home')
+    const homeRow = document.querySelector('.screen .first-row')
+    expect(homeRow).toHaveTextContent('Placeholder · M2')
+
+    fireEvent.click(tab('Quest'))
+    await h1('Quest')
+    const questRow = document.querySelector('.screen .first-row')!
+    expect(within(questRow as HTMLElement).getByRole('button', { name: 'Back' })).toBeVisible()
+  })
+
   it('sends unknown addresses Home', async () => {
     const router = renderAt(['/no-such-screen'])
     await h1('Home')

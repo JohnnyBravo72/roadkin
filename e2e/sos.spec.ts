@@ -1,16 +1,20 @@
 import { expect, test, type Page } from '@playwright/test'
 import {
   collectErrors,
+  currentScreen,
   expectOffSheetEntry,
+  LANGUAGE_CODES,
   SOS_HOLD_MS,
   sosButton,
+  startInLanguage,
   tabBar,
   toastRegion,
 } from './helpers'
 
 /**
- * The SOS pill in the top bar (DESIGN.md §4): the same place on every screen, 2-second hold to
- * open SOS, a hint on a quick tap, and a confirm step for keyboard and screen-reader users.
+ * The SOS pill (DESIGN.md §4): level with every screen's first row, top right, the same place on
+ * every screen; 2-second hold to open SOS, a hint on a quick tap, and a confirm step for
+ * keyboard and screen-reader users.
  */
 
 const SCREENS = [
@@ -25,10 +29,100 @@ const SCREENS = [
 ]
 const VIEWPORT_WIDTH = 390
 const GUTTER = 18
-const TOPBAR_H = 56
+const NOTCH = 47
 const HINT = 'Hold to call for help'
 
+type Box = { x: number; y: number; width: number; height: number }
+const centreY = (box: Box) => box.y + box.height / 2
+
+/** The pill in any language. */
+const sosPill = (page: Page) => page.locator('button.sos')
 const sheet = (page: Page) => page.locator('.sheet')
+
+/** Insets the top like an iPhone notch (Android's status bar works the same way). */
+async function simulateNotch(page: Page) {
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: NOTCH, bottom: 34 } })
+}
+
+/** The pill is centred on the screen's 44 px first row, and on Back where the screen has it. */
+async function expectLevelWithFirstRow(page: Page, label: string) {
+  const pill = (await sosPill(page).boundingBox())!
+  const row = (await page.locator('.screen .first-row').boundingBox())!
+  expect(row.height, label).toBeCloseTo(44, 0)
+  expect(Math.abs(centreY(pill) - centreY(row)), label).toBeLessThanOrEqual(0.5)
+  const back = page.locator('.screen .first-row > .iconbtn')
+  if (await back.count()) {
+    const box = (await back.boundingBox())!
+    expect(Math.abs(centreY(pill) - centreY(box)), label).toBeLessThanOrEqual(0.5)
+  }
+}
+
+/** Text and controls of the current screen that overlap the pill (there should be none). */
+function thingsUnderPill(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const pill = document.querySelector('.sos')!.getBoundingClientRect()
+    const overlaps = (r: DOMRect) =>
+      r.width > 0 &&
+      r.height > 0 &&
+      r.right > pill.left &&
+      r.left < pill.right &&
+      r.bottom > pill.top &&
+      r.top < pill.bottom
+    const screen = document.querySelector('.screen')!
+    const hits: string[] = []
+    const walker = document.createTreeWalker(screen, NodeFilter.SHOW_TEXT)
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const text = node.textContent?.trim()
+      if (!text) continue
+      const range = document.createRange()
+      range.selectNodeContents(node)
+      if ([...range.getClientRects()].some(overlaps)) hits.push(`text "${text}"`)
+    }
+    for (const el of screen.querySelectorAll<HTMLElement>('button, a[href], .lang')) {
+      if (overlaps(el.getBoundingClientRect())) {
+        hits.push(
+          `${el.tagName.toLowerCase()} "${el.getAttribute('aria-label') ?? el.textContent}"`,
+        )
+      }
+    }
+    return hits
+  })
+}
+
+/** A tap anywhere on the pill (centre and near each corner) lands on it: nothing covers it. */
+function pillIsOnTop(page: Page): Promise<boolean> {
+  return page.evaluate(() => {
+    const pill = document.querySelector('.sos')!
+    const r = pill.getBoundingClientRect()
+    const points = [
+      [r.left + r.width / 2, r.top + r.height / 2],
+      [r.left + 8, r.top + 8],
+      [r.right - 8, r.top + 8],
+      [r.left + 8, r.bottom - 8],
+      [r.right - 8, r.bottom - 8],
+    ]
+    return points.every(([x, y]) => {
+      const hit = document.elementFromPoint(x, y)
+      return hit !== null && pill.contains(hit)
+    })
+  })
+}
+
+/** Class of whatever a tap at (x, y) would hit. */
+const topElementAt = (page: Page, x: number, y: number) =>
+  page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.getAttribute('class') ?? null, [
+    x,
+    y,
+  ] as const)
+
+/** Makes the current screen tall enough to scroll, then scrolls it. */
+async function makeTallAndScroll(page: Page, top: number) {
+  await currentScreen(page).evaluate((el, top) => {
+    ;(el.firstElementChild as HTMLElement).style.minHeight = '3000px'
+    el.scrollTop = top
+  }, top)
+}
 const ringOffset = (page: Page) =>
   page
     .locator('.sos__ring-fill')
@@ -56,43 +150,130 @@ async function pillCentre(page: Page) {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
 }
 
-test.describe('SOS pill in the top bar (390×844)', () => {
-  test('sits top right, at least 44 px tall, in the same place on every screen', async ({
+for (const lang of LANGUAGE_CODES) {
+  for (const notch of [false, true]) {
+    const variant = `${lang}${notch ? ', 47 px notch' : ''}`
+
+    test.describe(`SOS pill in the first row (390×844, ${variant})`, () => {
+      // Final positions only: no slide or fade while measuring.
+      test.use({ reducedMotion: 'reduce' })
+      test.beforeEach(async ({ page }) => {
+        await startInLanguage(page, lang)
+        if (notch) await simulateNotch(page)
+      })
+
+      test('level with every first row, top right, in the same place; nothing runs under it', async ({
+        page,
+      }) => {
+        const errors = collectErrors(page)
+        let first: Box | null = null
+
+        for (const path of SCREENS) {
+          await page.goto(path)
+          await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+          await page.evaluate(() => document.fonts.ready)
+
+          // Compact: 64 × 44, red, just "SOS".
+          const pill = (await sosPill(page).boundingBox())!
+          expect(pill.width, path).toBeCloseTo(64, 0)
+          expect(pill.height, path).toBeCloseTo(44, 0)
+          await expect(sosPill(page)).toHaveText('SOS')
+          await expect(sosPill(page).locator('.i')).toHaveCount(0)
+
+          // Top right with the 18 px margin, clear of the notch, the same on every screen.
+          expect(VIEWPORT_WIDTH - (pill.x + pill.width), path).toBeCloseTo(GUTTER, 0)
+          if (notch) expect(pill.y, path).toBeGreaterThanOrEqual(NOTCH)
+          first ??= pill
+          expect(pill, path).toEqual(first)
+
+          await expectLevelWithFirstRow(page, path)
+          expect(await thingsUnderPill(page), path).toEqual([])
+          // Online, the offline bar takes no room, notch or not.
+          expect((await page.locator('.offline-bar').boundingBox())?.height ?? 0, path).toBe(0)
+        }
+        expect(errors).toEqual([])
+      })
+
+      test('offline: the bar takes the top; the pill moves down with the first row, never covered', async ({
+        page,
+        context,
+      }) => {
+        for (const path of SCREENS) {
+          await page.goto(path)
+          await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+          await page.evaluate(() => document.fonts.ready)
+          const online = (await sosPill(page).boundingBox())!
+
+          await context.setOffline(true)
+          await expect(page.locator('.offline-bar')).not.toBeEmpty()
+          // The bar covers the status-bar area plus 30 px. (Right after a page load, Chromium's
+          // simulated notch can take a frame to reach layout: wait for the bar to settle.)
+          await expect
+            .poll(async () => (await page.locator('.offline-bar').boundingBox())?.height, {
+              message: path,
+            })
+            .toBe((notch ? NOTCH : 0) + 30)
+          const bar = (await page.locator('.offline-bar').boundingBox())!
+          const pill = (await sosPill(page).boundingBox())!
+          expect(bar.y, path).toBe(0)
+          // ...and the pill moves down with the screen: 28 px below the bar (the screen's top
+          // gap plus 14 px), staying level with the first row.
+          expect(pill.y, path).toBe(bar.y + bar.height + 28)
+          expect(pill.y, path).toBeGreaterThan(online.y)
+          await expectLevelWithFirstRow(page, path)
+          // Never covered: below the bar, and on top wherever it is hit.
+          expect(pill.y, path).toBeGreaterThanOrEqual(bar.y + bar.height)
+          expect(await pillIsOnTop(page), path).toBe(true)
+
+          // Back online: the bar goes and the pill returns to its place.
+          await context.setOffline(false)
+          await expect(page.locator('.offline-bar')).toBeEmpty()
+          await expect.poll(() => sosPill(page).boundingBox(), { message: path }).toEqual(online)
+        }
+      })
+    })
+  }
+}
+
+test.describe('SOS pill while scrolling (390×844)', () => {
+  test.use({ reducedMotion: 'reduce' })
+
+  test('stays put; a night strip shows behind it while the screen is scrolled', async ({
     page,
   }) => {
-    const errors = collectErrors(page)
-    let first: { x: number; y: number; width: number; height: number } | null = null
-
-    for (const path of SCREENS) {
-      await page.goto(path)
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-      const box = (await sosButton(page).boundingBox())!
-      expect(box.height, path).toBeGreaterThanOrEqual(44)
-      expect(VIEWPORT_WIDTH - (box.x + box.width), path).toBeCloseTo(GUTTER, 0)
-      expect(box.y + box.height, path).toBeLessThanOrEqual(TOPBAR_H)
-      first ??= box
-      expect(box, path).toEqual(first)
-      await expect(sosButton(page)).toHaveText('SOS')
-
-      // The screen starts below the top bar: nothing scrolls under it.
-      const main = (await page.locator('.shell-main').boundingBox())!
-      expect(main.y, path).toBe(TOPBAR_H)
-    }
-    expect(errors).toEqual([])
-  })
-
-  test('clears the iPhone notch / Android status bar', async ({ page }) => {
-    const cdp = await page.context().newCDPSession(page)
-    await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 47, bottom: 34 } })
-    await page.goto('/')
-
-    const topBar = (await page.locator('.topbar').boundingBox())!
+    await page.goto('/garage')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Garage')
+    const scrim = page.locator('.top-scrim')
     const pill = (await sosButton(page).boundingBox())!
-    expect(topBar.y).toBe(0)
-    expect(topBar.height).toBe(47 + TOPBAR_H)
-    expect(pill.y).toBeGreaterThanOrEqual(47)
-    expect(pill.y + pill.height).toBeLessThanOrEqual(topBar.height)
-    expect((await page.locator('.shell-main').boundingBox())!.y).toBe(47 + TOPBAR_H)
+    await expect(scrim).not.toHaveClass(/is-on/)
+
+    await makeTallAndScroll(page, 150)
+    await expect(scrim).toHaveClass(/is-on/)
+    await expect(scrim).toHaveCSS('opacity', '1')
+    expect(await sosButton(page).boundingBox()).toEqual(pill)
+    // Beside the pill and above it, only the strip shows: no text through it.
+    const y = pill.y + pill.height / 2
+    expect(await topElementAt(page, 40, y)).toBe('top-scrim is-on')
+    expect(await topElementAt(page, 200, 4)).toBe('top-scrim is-on')
+    expect(await pillIsOnTop(page)).toBe(true)
+
+    // Back at the top: gone.
+    await currentScreen(page).evaluate((el) => (el.scrollTop = 0))
+    await expect(scrim).not.toHaveClass(/is-on/)
+    await expect(scrim).toHaveCSS('opacity', '0')
+
+    // A new screen starts at the top: no strip.
+    await makeTallAndScroll(page, 150)
+    await expect(scrim).toHaveClass(/is-on/)
+    await tabBar(page).getByRole('link', { name: 'Map' }).click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Map')
+    await expect(scrim).not.toHaveClass(/is-on/)
+
+    // Tapping the current tab scrolls up: the strip goes too.
+    await makeTallAndScroll(page, 150)
+    await expect(scrim).toHaveClass(/is-on/)
+    await tabBar(page).getByRole('link', { name: 'Map' }).click()
+    await expect(scrim).not.toHaveClass(/is-on/)
   })
 
   test('the tab bar uses the full width', async ({ page }) => {
@@ -167,10 +348,12 @@ test.describe('holding SOS (390×844)', () => {
     await page.touchscreen.tap(x, y)
 
     await expect(toastRegion(page)).toHaveText(HINT)
-    // The hint slides out from under the top bar and settles below it, clear of the pill.
+    // The hint settles just below the first row, so it never covers the pill.
+    const pill = (await sosButton(page).boundingBox())!
     await expect
       .poll(async () => (await page.locator('.toast').boundingBox())!.y)
-      .toBeGreaterThanOrEqual(TOPBAR_H)
+      .toBeGreaterThanOrEqual(pill.y + pill.height)
+    expect(await pillIsOnTop(page)).toBe(true)
     await page.waitForTimeout(SOS_HOLD_MS)
     await expect(sheet(page)).not.toHaveClass(/is-open/)
     expect(await page.evaluate(() => history.length)).toBe(length)

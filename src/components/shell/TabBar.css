@@ -1,4 +1,4 @@
-/* Ported from prototype/index.html (.tabbar). Full width: SOS lives in the top bar (DESIGN.md §4). */
+/* Ported from prototype/index.html (.tabbar). Full width: SOS sits top right (DESIGN.md §4). */
 .tabbar {
   position: absolute;
   left: var(--tabbar-inset);

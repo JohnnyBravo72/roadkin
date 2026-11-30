@@ -3,16 +3,16 @@
   display: flex;
   flex-direction: column;
   min-height: 100%;
-  padding-top: calc(var(--top) + 6px);
+  padding-top: var(--first-row);
   padding-bottom: max(28px, env(safe-area-inset-bottom, 0px));
 }
 
-/* Logo row: wordmark left, language switch right (prototype .brand); wraps if it ever must. */
+/*
+ * Logo row (prototype .brand), the first row: wordmark left, language switch right, just left of
+ * the space kept for the SOS pill. Wraps if more languages ever make it too wide.
+ */
 .signin__top {
-  display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
   gap: 10px;
 }
 

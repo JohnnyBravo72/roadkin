@@ -273,16 +273,26 @@ h1[tabindex='-1']:focus {
 
 /* Screen content inside the app shell: clears the status area and the floating tab bar. */
 .inner {
-  padding-top: calc(var(--top) + 14px);
+  padding-top: var(--first-row);
   padding-bottom: var(--chrome-clearance);
 }
 
-.backbar {
+/*
+ * Every screen's first row (DESIGN.md §4): 44 px tall at --first-row, level with the SOS pill,
+ * which the shell draws over its right end. That end stays free, so no label runs under it.
+ */
+.first-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-bottom: 6px;
+  min-height: var(--touch-min);
+  padding-right: var(--sos-reserve);
+}
+
+/* The row itself stays 44 px (level with the pill); the gap below is outside it. */
+.backbar {
+  margin-bottom: 6px;
 }
 
 button,

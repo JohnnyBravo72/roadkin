@@ -1,16 +1,20 @@
 /*
- * SOS pill in the top bar (DESIGN.md §4), after the prototype's pill-shaped .sos (icon + "SOS").
- * No pulsing ring: the hold ring below replaces it.
+ * SOS pill (DESIGN.md §4): compact, text only, level with every screen's first row, top right.
+ * The shell draws it once, so it never slides with screen changes and stays put while the
+ * screen scrolls. No pulsing ring: the hold ring below replaces it.
  */
 .sos {
-  position: relative;
-  flex: none;
+  position: absolute;
+  top: calc(var(--offline-bar) + var(--first-row));
+  right: var(--gut-r);
+  z-index: var(--z-sos);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
   width: var(--sos-pill-w);
   height: var(--sos-pill-h);
+  /* Balances the letter-spacing after the last letter, so "SOS" is truly centred. */
+  padding-left: 0.06em;
   border-radius: var(--r-pill);
   background: var(--sos);
   color: var(--on-sos);
@@ -18,15 +22,11 @@
   font-weight: 900;
   font-size: 18px;
   letter-spacing: 0.06em;
-  box-shadow: var(--shadow-sos);
+  box-shadow: var(--shadow-sos-pill);
   /* A long press must not scroll, pull to refresh, select text or open the iOS callout. */
   touch-action: none;
   -webkit-touch-callout: none;
   transition: transform 0.15s var(--ease-out);
-}
-
-.sos .i {
-  --icon: 18px;
 }
 
 .sos.is-holding {

@@ -1,12 +1,10 @@
 /*
- * Directly under the top bar, so the SOS pill stays put when the phone goes offline.
- * Height comes from --offline-bar, set on .app-shell (0 while online).
+ * At the very top, including the status-bar area. Height comes from --offline-bar, set on
+ * .app-shell (0 while online); the screen and the SOS pill move down by it.
  */
 .offline-bar {
   position: absolute;
-  top: var(--topbar);
-  left: 0;
-  right: 0;
+  inset: 0 0 auto;
   z-index: var(--z-offline);
   display: flex;
   align-items: center;
@@ -22,6 +20,11 @@
   font-weight: 500;
   letter-spacing: var(--ls-eyebrow);
   text-transform: uppercase;
+}
+
+/* Only while offline: online, the bar must take no room at all (also under a notch). */
+.app-shell.is-offline .offline-bar {
+  padding-top: env(safe-area-inset-top, 0px);
 }
 
 .app-shell:not(.is-offline) .offline-bar {

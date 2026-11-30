@@ -47,7 +47,8 @@
   --glow-visor: rgba(98, 228, 234, 0.1);
   --shadow-accent: 0 10px 30px -10px rgba(246, 90, 10, 0.8);
   --shadow-accent-bub: 0 8px 22px -6px rgba(246, 90, 10, 0.9); /* raised Ride out tab */
-  --shadow-sos: 0 10px 26px -6px rgba(224, 40, 63, 0.8);
+  --shadow-sos: 0 10px 26px -6px rgba(224, 40, 63, 0.8); /* red buttons in sheets */
+  --shadow-sos-pill: 0 4px 12px -4px rgba(224, 40, 63, 0.5); /* subtler: always on screen */
   --sos-ring: rgba(224, 40, 63, 0.6);
   --shadow-tabbar: 0 14px 34px -12px rgba(0, 0, 0, 0.85);
   --shadow-toast: 0 14px 40px -10px rgba(0, 0, 0, 0.7);
@@ -99,23 +100,26 @@
   --page-max: 430px;
 
   /* ---------- app shell ---------- */
-  /* Space above screen content. Inside the app shell the top bar already clears the status bar. */
-  --top: max(14px, env(safe-area-inset-top, 0px));
+  --top: max(14px, env(safe-area-inset-top, 0px)); /* space above screen content */
+  /* Where every screen's first row starts (Back, or the eyebrow / wordmark): the SOS pill's row.
+     Declared again on .app-shell, so it follows the shell's own --top. */
+  --first-row: calc(var(--top) + 14px);
   --bottom-safe: max(12px, env(safe-area-inset-bottom, 0px)); /* gap under the tab bar */
-  --topbar-h: 56px; /* slim top bar under the status bar, holding the SOS pill */
   --tabbar-h: 66px;
   --tabbar-inset: 12px;
   /* SOS pill. The hold ring in SosButton.tsx is drawn for exactly this size. */
-  --sos-pill-w: 96px;
+  --sos-pill-w: 64px;
   --sos-pill-h: 44px; /* the touch minimum */
+  --sos-reserve: calc(var(--sos-pill-w) + 12px); /* kept free on the right of every first row */
   --chrome-clearance: calc(
     var(--tabbar-h) + var(--bottom-safe) + 42px
   ); /* content padding above the tab bar */
 
   /* ---------- layers ---------- */
   --z-tabfade: 29;
+  --z-topscrim: 29; /* night strip behind the SOS pill while the screen is scrolled */
   --z-tabbar: 30;
-  --z-topbar: 31;
+  --z-sos: 31;
   --z-update: 32; /* "new version" card above the tab bar */
   --z-backdrop: 50;
   --z-sheet: 51;

@@ -156,14 +156,17 @@ test.describe('installable PWA under /roadkin/ (GitHub Pages build, 390×844)', 
     await page.reload()
     await expect(heading(page)).toHaveText('Home')
     await expect(offlineBar(page)).toHaveText("You're offline")
-    // The bar slides in under the top bar, so the SOS pill stays put...
-    expect(await sosButton(page).boundingBox()).toEqual(sosOnline)
-    const topBar = (await page.locator('.topbar').boundingBox())!
+    // The bar takes the top and pushes the screen down instead of covering it...
     const bar = (await offlineBar(page).boundingBox())!
-    expect(bar.y).toBe(topBar.y + topBar.height)
-    // ...and pushes the screen down instead of covering it.
+    expect(bar.y).toBe(0)
     const main = (await page.locator('.shell-main').boundingBox())!
     expect(main.y).toBeGreaterThanOrEqual(bar.y + bar.height - 1)
+    // ...and the SOS pill moves down with the first row, clear of the bar.
+    const sos = (await sosButton(page).boundingBox())!
+    expect(sos.y).toBeGreaterThan(sosOnline!.y)
+    expect(sos.y).toBeGreaterThanOrEqual(bar.y + bar.height)
+    const row = (await page.locator('.screen .first-row').boundingBox())!
+    expect(Math.abs(sos.y + sos.height / 2 - (row.y + row.height / 2))).toBeLessThanOrEqual(0.5)
 
     // Any address opens offline, and the language switch works without a network.
     await page.goto('garage')

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation, useMatches } from 'react-router'
 import { getNavDirection } from '../../app/navDirection'
 import type { RouteHandle } from '../../app/routeHandle'
@@ -7,16 +7,16 @@ import { OfflineNotice } from '../../pwa/OfflineNotice'
 import { PwaUpdatePrompt } from '../../pwa/PwaUpdatePrompt'
 import { useOnline } from '../../pwa/useOnline'
 import { SheetProvider } from '../sheet/SheetProvider'
+import { SosButton } from '../sos/SosButton'
 import { ToastProvider } from '../toast/ToastProvider'
 import { ScreenFrame } from './ScreenFrame'
 import { TabBar } from './TabBar'
-import { TopBar } from './TopBar'
 import './AppShell.css'
 
 /**
- * The phone-shaped app shell (prototype .phone): the slim top bar with the SOS pill (on every
- * screen), one scrolling screen at a time, the floating tab bar (hidden on Sign in), the shared
- * toast and bottom sheet, the offline bar and the "new version" prompt.
+ * The phone-shaped app shell (prototype .phone): the SOS pill level with every screen's first
+ * row (on every screen), one scrolling screen at a time, the floating tab bar (hidden on
+ * Sign in), the shared toast and bottom sheet, the offline bar and the "new version" prompt.
  */
 export function AppShell() {
   const { pathname } = useLocation()
@@ -28,6 +28,19 @@ export function AppShell() {
   const scrollToTop = useCallback(() => {
     screenRef.current?.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
   }, [])
+
+  // Whether the current screen is scrolled away from the top: then a night strip shows behind
+  // the SOS pill. Kept per screen, so a new screen (which starts at the top) never inherits it.
+  const [scroll, setScroll] = useState({ path: pathname, scrolled: false })
+  const scrolled = scroll.path === pathname && scroll.scrolled
+  const onScrolled = useCallback(
+    (value: boolean) => {
+      setScroll((s) =>
+        s.path === pathname && s.scrolled === value ? s : { path: pathname, scrolled: value },
+      )
+    },
+    [pathname],
+  )
 
   // When a navigation removed the focused control with the old screen (Back, a link on the
   // screen, Continue), move focus to the new screen's heading so keyboard and screen-reader
@@ -53,10 +66,12 @@ export function AppShell() {
       <OfflineNotice offline={!online} />
       <ToastProvider>
         <SheetProvider>
-          <TopBar />
+          {/* First in the tab order on every screen; drawn over the screen's first row. */}
+          <SosButton />
+          <div className={scrolled ? 'top-scrim is-on' : 'top-scrim'} aria-hidden="true" />
           <main className="shell-main">
             {/* Keyed by path: each screen mounts fresh (top of page, slide-in animation). */}
-            <ScreenFrame key={pathname} ref={screenRef}>
+            <ScreenFrame key={pathname} ref={screenRef} onScrolled={onScrolled}>
               <Outlet />
             </ScreenFrame>
           </main>

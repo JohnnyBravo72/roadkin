@@ -7,19 +7,20 @@
   margin: 0 auto;
   overflow: hidden;
   background: var(--night);
-  /*
-   * Top chrome, from the top: the top bar (including the phone's status-bar area), then the
-   * offline bar while offline (0 while online). The SOS pill in the top bar never moves.
-   */
-  --topbar: calc(env(safe-area-inset-top, 0px) + var(--topbar-h));
+  /* Height of the offline bar: 0 while online. */
   --offline-bar: 0px;
-  --chrome-top: calc(var(--topbar) + var(--offline-bar));
-  /* Screens start below the top chrome, which already clears the status bar. */
-  --top: 0px;
+  /* Recomputed here (see tokens.css) so it follows --top when offline. */
+  --first-row: calc(var(--top) + 14px);
 }
 
+/*
+ * Offline: the bar takes the top (including the phone's status-bar area) and the screen starts
+ * below it, so nothing is covered. Screens then need only the normal top gap. The SOS pill moves
+ * down with the screen's first row, so it stays level with it and clear of the bar.
+ */
 .app-shell.is-offline {
-  --offline-bar: 30px;
+  --offline-bar: calc(env(safe-area-inset-top, 0px) + 30px);
+  --top: 14px;
 }
 
 /* On wider screens the shell is a centred phone-width column. */
@@ -31,7 +32,41 @@
 
 .shell-main {
   position: absolute;
-  inset: var(--chrome-top) 0 0;
+  inset: var(--offline-bar) 0 0;
+}
+
+/*
+ * While the screen is scrolled: a night strip from the top edge to just below the SOS pill,
+ * ending in a short fade, so text never shows behind or around the pill (or under the notch).
+ * It takes taps while shown: what it hides can't be tapped by accident.
+ */
+.top-scrim {
+  position: absolute;
+  top: var(--offline-bar);
+  left: 0;
+  right: 0;
+  height: calc(var(--first-row) + var(--sos-pill-h) + 8px);
+  z-index: var(--z-topscrim);
+  background: var(--night);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.top-scrim::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 16px;
+  background: linear-gradient(180deg, var(--night), var(--night-a0));
+  pointer-events: none;
+}
+
+.top-scrim.is-on {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .screen {
