@@ -87,15 +87,20 @@ export async function expectNoHorizontalOverflow(page: Page) {
  * (this counts invisible hit areas such as .hit::after). Inert UI is skipped.
  */
 export async function expectTouchTargets(page: Page) {
-  const failures = await page.evaluate(() => {
+  const failures = await page.evaluate(async () => {
     const MIN = 44
     const half = MIN / 2 - 0.5
     const out: string[] = []
+    const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve))
     const controls = [...document.querySelectorAll<HTMLElement>('button, a[href]')].filter(
       (el) => !el.closest('[inert]') && el.checkVisibility(),
     )
     for (const el of controls) {
       el.scrollIntoView({ block: 'center', inline: 'center' })
+      // Let the screen react to the scroll first (the night strip behind SOS appears or goes
+      // a frame later), so the check sees what a finger would find.
+      await nextFrame()
+      await nextFrame()
       const r = el.getBoundingClientRect()
       const cx = r.left + r.width / 2
       const cy = r.top + r.height / 2
