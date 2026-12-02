@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../icons/Icon'
 import './BottomSheet.css'
@@ -41,7 +41,10 @@ export function BottomSheet({
   // by holding SOS lifts over the backdrop: that tap must not close it again.
   const backdropPressed = useRef(false)
 
-  useEffect(() => {
+  // Layout effects, not effects: the sheet answers Escape and holds focus from the very frame it
+  // appears. (A sheet opened by a history change renders as a transition, whose plain effects
+  // can run well after it is already on screen.)
+  useLayoutEffect(() => {
     if (!open) return
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') onClose()
@@ -50,16 +53,22 @@ export function BottomSheet({
     return () => document.removeEventListener('keydown', onKeyDown)
   }, [open, onClose])
 
-  // Focus goes back to what opened the sheet when it closes...
-  useEffect(() => {
-    if (!open) return
-    backdropPressed.current = false
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    return () => opener?.focus()
+  // Focus goes back to what opened the sheet when it closes... (In the effect itself, not a
+  // cleanup: cleanups run inside React's commit, which then restores the old focus.)
+  const opener = useRef<HTMLElement | null>(null)
+  useLayoutEffect(() => {
+    if (open) {
+      backdropPressed.current = false
+      opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+      return
+    }
+    const target = opener.current
+    opener.current = null
+    target?.focus()
   }, [open])
 
   // ...and into the sheet when it opens or gets new content (the old focused control is gone).
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return
     const sheet = sheetRef.current
     const target = sheet?.querySelector<HTMLElement>('.sheet__body [data-autofocus]') ?? sheet

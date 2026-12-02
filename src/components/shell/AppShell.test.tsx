@@ -229,6 +229,24 @@ describe('AppShell', () => {
     expect(within(questRow as HTMLElement).getByRole('button', { name: 'Back' })).toBeVisible()
   })
 
+  it('a sheet opened straight after closing one still opens, with a single history entry', async () => {
+    const router = renderAt(['/', '/quest'])
+    await h1('Quest')
+    const screenKey = router.state.location.key
+
+    fireEvent.click(sos())
+    const dialog = await openDialog('Open SOS?')
+    // Close, and open again before the close has stepped back off the sheet's entry.
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+    fireEvent.click(sos())
+
+    await openDialog('Open SOS?')
+    // One Back step closes it and stays on Quest: no entry was left behind.
+    await act(() => router.navigate(-1))
+    await waitFor(() => expect(dialog).not.toHaveClass('is-open'))
+    expect(router.state.location.key).toBe(screenKey)
+  })
+
   it('sends unknown addresses Home', async () => {
     const router = renderAt(['/no-such-screen'])
     await h1('Home')

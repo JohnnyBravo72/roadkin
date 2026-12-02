@@ -393,11 +393,37 @@ test.describe('holding SOS (390×844)', () => {
 })
 
 test.describe('SOS without holding: keyboard and screen readers (390×844)', () => {
+  test('SOS opens again straight after closing (no waiting for history)', async ({ page }) => {
+    await page.goto('/')
+    await sosButton(page).focus()
+
+    // Escape then Enter (and Enter then Escape) as fast as possible, five times. The reopen
+    // must neither be undone by the close's step back off the sheet's history entry nor wiped
+    // by its slide-out, and a sheet answers Escape from the moment it shows.
+    for (let i = 0; i < 5; i++) {
+      await page.keyboard.press('Enter')
+      await expect(sheet(page)).toHaveClass(/is-open/)
+      await page.keyboard.press('Escape')
+      await page.keyboard.press('Enter')
+      await expect(sheet(page), `round ${i + 1}`).toHaveClass(/is-open/)
+      await expect(page.getByRole('dialog', { name: 'Open SOS?' })).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(sheet(page)).not.toHaveClass(/is-open/)
+      await expectOffSheetEntry(page)
+    }
+
+    // No sheet entries left behind Home: one Back step leaves the app, as before.
+    await expect(page).toHaveURL('/')
+    await page.goBack()
+    expect(page.url()).toBe('about:blank')
+  })
+
   test('Enter asks to confirm, Enter again opens SOS, Escape returns to the pill', async ({
     page,
   }) => {
     await page.goto('/')
-    // SOS is the first stop for the keyboard.
+    // SOS is the first stop for the keyboard (once the app has rendered).
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await page.keyboard.press('Tab')
     await expect(sosButton(page)).toBeFocused()
 

@@ -43,11 +43,24 @@ export function SheetProvider({ children }: { children: ReactNode }) {
     void navigate(-1)
   }, [location.key, navigate])
 
+  // A sheet opened while a close is still stepping back off the old sheet's history entry
+  // would be undone by that step (its entry is the one that step leaves). It waits for the
+  // step to land instead, then opens. Waiting is state, not a ref: setting it re-renders, so
+  // the check below always runs again with the current location.
+  const [pendingOpen, setPendingOpen] = useState<{
+    content: ReactNode
+    options: OpenSheetOptions
+  } | null>(null)
+
   const open = useCallback(
     (content: ReactNode, options: OpenSheetOptions) => {
       if (isOpen) {
         // Swap the content of the open sheet; it keeps its history entry.
         setSheet((s) => ({ ...s, content, swaps: s.swaps + 1, label: options.label }))
+        return
+      }
+      if (leftEntry.current === location.key) {
+        setPendingOpen({ content, options })
         return
       }
       count.current += 1
@@ -67,9 +80,17 @@ export function SheetProvider({ children }: { children: ReactNode }) {
     leaveEntry()
   }, [isOpen, leaveEntry])
 
+  // The sheet most recently shown. After the slide-down animation only that one is cleared
+  // (however it closed: close(), Back or leaving the screen), never a sheet opened in the
+  // meantime whose history entry hasn't landed yet, so it doesn't count as open.
+  const shownId = useRef<string | null>(null)
+  useEffect(() => {
+    if (isOpen) shownId.current = sheet.id
+  }, [isOpen, sheet.id])
+
   // After the slide-down animation: unmount the content so it can't keep timers running.
   const clear = useCallback(() => {
-    setSheet((s) => ({ ...NO_SHEET, label: s.label }))
+    setSheet((s) => (s.id === shownId.current ? { ...NO_SHEET, label: s.label } : s))
   }, [])
 
   // A sheet entry without a sheet (after a reload, or Forward onto a closed sheet):
@@ -77,6 +98,13 @@ export function SheetProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (entryId !== undefined && sheet.id === null) leaveEntry()
   }, [entryId, sheet.id, leaveEntry])
+
+  // The step back has landed: open the sheet that was waiting for it.
+  useEffect(() => {
+    if (!pendingOpen || leftEntry.current === location.key) return
+    setPendingOpen(null)
+    open(pendingOpen.content, pendingOpen.options)
+  }, [pendingOpen, location.key, open])
 
   const api = useMemo(() => ({ open, close }), [open, close])
 
