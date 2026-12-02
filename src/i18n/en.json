@@ -37,6 +37,76 @@
   "sheet": {
     "close": "Close"
   },
+  "auth": {
+    "google": "Continue with Google",
+    "or": "or",
+    "email": "Email",
+    "password": "Password",
+    "newPassword": "New password (at least 8 characters)",
+    "show": "Show",
+    "hide": "Hide",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "code": "Code from the email",
+    "signIn": "Sign in & ride",
+    "forgot": "Forgot password?",
+    "useCode": "Email me a sign-in code instead",
+    "newRider": "New rider?",
+    "createAccount": "Create an account",
+    "haveAccount": "Already have an account?",
+    "signInLink": "Sign in",
+    "back": "Back to sign in",
+    "guest": "Continue as guest",
+    "guestNote": "Guests can look around. Posting ride-outs and doing quests needs an account.",
+    "offline": "Signing in needs a connection. You can continue as a guest.",
+    "signUpTitle": "Create your account",
+    "signUpButton": "Create account",
+    "codeRequestTitle": "Sign in with a code",
+    "codeRequestIntro": "We'll email you a code. No password needed.",
+    "sendCode": "Send code",
+    "codeTitle": "Check your email",
+    "codeSent": "We sent a code to {{email}}. Enter it here.",
+    "confirm": "Confirm",
+    "resend": "Send a new code",
+    "resendIn": "New code in {{seconds}} s",
+    "codeSentAgain": "New code sent.",
+    "otherEmail": "Use a different email",
+    "noCode": "No code? Check your spam folder. If you already have an account, sign in instead.",
+    "resetTitle": "Reset your password",
+    "resetIntro": "We'll email you a code to choose a new password.",
+    "resetCodeIntro": "We sent a code to {{email}}. Enter it and choose a new password.",
+    "resetButton": "Save and sign in",
+    "passwordChanged": "Password changed. Welcome back.",
+    "errors": {
+      "enterEmail": "Enter your email address.",
+      "enterPassword": "Enter your password.",
+      "passwordTooShort": "Use at least 8 characters.",
+      "enterCode": "Enter the numbers from the email.",
+      "invalidCredentials": "Wrong email or password.",
+      "emailNotConfirmed": "Confirm your email first: we sent you a new code.",
+      "invalidCode": "That code is wrong or has expired. Ask for a new one.",
+      "tooManyRequests": "Too many tries. Wait a little and try again.",
+      "weakPassword": "Choose a stronger password.",
+      "samePassword": "That's your current password. Choose a new one.",
+      "emailNotAllowed": "We can't email this address yet: RoadKin is still in testing.",
+      "invalidEmail": "Check the email address.",
+      "unavailable": "This way of signing in isn't available right now.",
+      "network": "No connection. Check your internet and try again.",
+      "unknown": "Something went wrong. Try again.",
+      "google": "Signing in with Google didn't finish. Try again."
+    },
+    "account": {
+      "signedInAs": "Signed in as {{email}}",
+      "signedIn": "Signed in",
+      "guest": "You're looking around as a guest.",
+      "signIn": "Sign in or create account",
+      "signOut": "Sign out",
+      "signOutEverywhere": "Sign out on all devices",
+      "everywhereNote": "Other devices are signed out within an hour.",
+      "signedOut": "Signed out.",
+      "signedOutEverywhere": "Signed out on all devices."
+    }
+  },
   "screens": {
     "home": {
       "title": "Home",
@@ -77,8 +147,7 @@
     "garage": {
       "title": "Garage",
       "eyebrow": "Placeholder · M1",
-      "body": "Your rider profile, bike, privacy settings and trusted contacts.",
-      "signOut": "Sign out"
+      "body": "Your rider profile, bike, privacy settings and trusted contacts."
     },
     "signIn": {
       "title": "Sign in",
@@ -86,9 +155,7 @@
       "heroLine1": "Find your road.",
       "heroLine2": "Find your",
       "heroAccent": "kin.",
-      "body": "Post where you're riding and when you leave. See who's heading out nearby and join them.",
-      "continue": "Continue",
-      "fine": "Accounts arrive in M1. For now, Continue opens the app."
+      "body": "Post where you're riding and when you leave. See who's heading out nearby and join them."
     }
   },
   "pwa": {

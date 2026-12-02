@@ -34,6 +34,12 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts'],
+    // A made-up Supabase address: unit tests never reach a real project (sign-in calls are
+    // mocked; with no saved session the client makes no requests).
+    env: {
+      VITE_SUPABASE_URL: 'https://supabase.test',
+      VITE_SUPABASE_ANON_KEY: 'unit-test-anon-key',
+    },
     // Vitest blanks CSS files by default; tokens.css is read as text by pwaOptions.test.ts.
     css: { include: [/src\/styles\/tokens\.css/] },
     alias: {

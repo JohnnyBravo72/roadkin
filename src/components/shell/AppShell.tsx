@@ -6,6 +6,7 @@ import { prefersReducedMotion } from '../../lib/motion'
 import { OfflineNotice } from '../../pwa/OfflineNotice'
 import { PwaUpdatePrompt } from '../../pwa/PwaUpdatePrompt'
 import { useOnline } from '../../pwa/useOnline'
+import { AuthProvider } from '../../features/auth/AuthProvider'
 import { SheetProvider } from '../sheet/SheetProvider'
 import { SosButton } from '../sos/SosButton'
 import { ToastProvider } from '../toast/ToastProvider'
@@ -64,22 +65,24 @@ export function AppShell() {
     <div className={classes.filter(Boolean).join(' ')}>
       {/* Outside the sheet's inert area: stays visible and announced above an open sheet. */}
       <OfflineNotice offline={!online} />
-      <ToastProvider>
-        <SheetProvider>
-          {/* First in the tab order on every screen; drawn over the screen's first row. */}
-          <SosButton />
-          <div className={scrolled ? 'top-scrim is-on' : 'top-scrim'} aria-hidden="true" />
-          <main className="shell-main">
-            {/* Keyed by path: each screen mounts fresh (top of page, slide-in animation). */}
-            <ScreenFrame key={pathname} ref={screenRef} onScrolled={onScrolled}>
-              <Outlet />
-            </ScreenFrame>
-          </main>
-          <div className="tabfade" aria-hidden="true" />
-          <TabBar hidden={!chrome} onReselect={scrollToTop} />
-          <PwaUpdatePrompt />
-        </SheetProvider>
-      </ToastProvider>
+      <AuthProvider>
+        <ToastProvider>
+          <SheetProvider>
+            {/* First in the tab order on every screen; drawn over the screen's first row. */}
+            <SosButton />
+            <div className={scrolled ? 'top-scrim is-on' : 'top-scrim'} aria-hidden="true" />
+            <main className="shell-main">
+              {/* Keyed by path: each screen mounts fresh (top of page, slide-in animation). */}
+              <ScreenFrame key={pathname} ref={screenRef} onScrolled={onScrolled}>
+                <Outlet />
+              </ScreenFrame>
+            </main>
+            <div className="tabfade" aria-hidden="true" />
+            <TabBar hidden={!chrome} onReselect={scrollToTop} />
+            <PwaUpdatePrompt />
+          </SheetProvider>
+        </ToastProvider>
+      </AuthProvider>
     </div>
   )
 }

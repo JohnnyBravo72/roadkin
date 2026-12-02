@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
 import { AppShell } from '../components/shell/AppShell'
+import { StartGate } from '../features/auth/StartGate'
 import { AdventureScreen } from '../screens/AdventureScreen'
 import { GarageScreen } from '../screens/GarageScreen'
 import { HomeScreen } from '../screens/HomeScreen'
@@ -19,7 +20,15 @@ export const routes: RouteObject[] = [
   {
     element: <AppShell />,
     children: [
-      { index: true, element: <HomeScreen /> },
+      {
+        // The start screen: Sign in first for someone neither signed in nor a guest yet.
+        index: true,
+        element: (
+          <StartGate>
+            <HomeScreen />
+          </StartGate>
+        ),
+      },
       { path: paths.quest, element: <QuestScreen /> },
       { path: paths.rideOut, element: <RideOutScreen /> },
       { path: paths.map, element: <MapScreen /> },

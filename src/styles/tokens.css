@@ -38,6 +38,8 @@
   --night-a70: rgba(15, 13, 12, 0.7); /* icon buttons over photos / sheets */
   --night-a92: rgba(15, 13, 12, 0.92); /* tab bar fade */
   --night-2-a86: rgba(26, 23, 21, 0.86); /* floating tab bar */
+  --night-2-a78: rgba(26, 23, 21, 0.78); /* form fields */
+  --visor-a14: rgba(98, 228, 234, 0.14); /* focus glow around a field */
   --scrim: rgba(5, 3, 4, 0.6); /* backdrop behind sheets */
   --toast-border: rgba(15, 13, 12, 0.08);
 

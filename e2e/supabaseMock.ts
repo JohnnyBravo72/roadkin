@@ -1,0 +1,146 @@
+import type { Page, Route } from '@playwright/test'
+import { FAKE_SUPABASE_URL } from './fakeSupabase'
+
+/**
+ * Answers the app's Supabase Auth requests inside the test, like the real server would, and
+ * records them. Default answers are the happy path; a test changes one with `answer()`.
+ */
+
+export const RIDER = { id: '00000000-0000-4000-8000-0000000000a1', email: 'rider@road.lv' }
+
+/** e.g. 'token:password', 'token:pkce', 'signup', 'otp', 'verify', 'recover', 'user', 'logout' */
+export type Endpoint = string
+
+export interface RecordedRequest {
+  method: string
+  endpoint: Endpoint
+  query: Record<string, string>
+  body: Record<string, unknown> | null
+}
+
+export interface Answer {
+  status: number
+  body?: unknown
+  headers?: Record<string, string>
+}
+
+/** A fixed answer, or a function deciding per request (undefined: answer as usual). */
+export type Override = Answer | ((request: RecordedRequest) => Answer | undefined)
+
+export interface AuthMock {
+  requests: RecordedRequest[]
+  /** Requests to one endpoint, oldest first. */
+  calls: (endpoint: Endpoint) => RecordedRequest[]
+  answer: (endpoint: Endpoint, answer: Override) => void
+}
+
+/** A Supabase-style error response. */
+export function authError(status: number, code: string, message = code): Answer {
+  return { status, body: { error_code: code, code, msg: message, message } }
+}
+
+function base64url(value: object): string {
+  return Buffer.from(JSON.stringify(value)).toString('base64url')
+}
+
+function authUser(confirmed = true) {
+  const at = '2026-12-01T10:00:00Z'
+  return {
+    id: RIDER.id,
+    aud: 'authenticated',
+    role: 'authenticated',
+    email: RIDER.email,
+    email_confirmed_at: confirmed ? at : null,
+    confirmation_sent_at: at,
+    app_metadata: { provider: 'email', providers: ['email'] },
+    user_metadata: {},
+    identities: [],
+    created_at: at,
+    updated_at: at,
+  }
+}
+
+function session() {
+  const exp = Math.floor(Date.now() / 1000) + 3600
+  const claims = {
+    sub: RIDER.id,
+    email: RIDER.email,
+    role: 'authenticated',
+    aud: 'authenticated',
+    exp,
+  }
+  return {
+    access_token: `${base64url({ alg: 'HS256', typ: 'JWT' })}.${base64url(claims)}.e2e-signature`,
+    token_type: 'bearer',
+    expires_in: 3600,
+    expires_at: exp,
+    refresh_token: 'e2e-refresh-token',
+    user: authUser(),
+  }
+}
+
+function defaultAnswer(request: RecordedRequest): Answer {
+  switch (request.endpoint) {
+    case 'token:password':
+    case 'token:pkce':
+    case 'token:refresh_token':
+    case 'verify':
+      return { status: 200, body: session() }
+    case 'signup':
+      // Email confirmation is on: an account, but no session until the code is confirmed.
+      return { status: 200, body: authUser(false) }
+    case 'otp':
+    case 'recover':
+    case 'resend':
+      return { status: 200, body: {} }
+    case 'user':
+      return { status: 200, body: authUser() }
+    case 'logout':
+      return { status: 204 }
+    case 'authorize': {
+      // Google said yes: back to the app with a one-time code.
+      const back = new URL(request.query.redirect_to)
+      back.searchParams.set('code', 'e2e-oauth-code')
+      return { status: 302, headers: { location: back.toString() } }
+    }
+    default:
+      return { status: 404, body: { msg: `not mocked: ${request.endpoint}` } }
+  }
+}
+
+export async function mockSupabaseAuth(page: Page): Promise<AuthMock> {
+  const requests: RecordedRequest[] = []
+  const answers = new Map<Endpoint, Override>()
+
+  await page.route(`${FAKE_SUPABASE_URL}/**`, async (route: Route) => {
+    const request = route.request()
+    const url = new URL(request.url())
+    const path = url.pathname.replace(/^\/auth\/v1\//, '')
+    const query = Object.fromEntries(url.searchParams)
+    const endpoint = path === 'token' ? `token:${query.grant_type}` : path
+    let body: Record<string, unknown> | null
+    try {
+      body = request.postDataJSON() as Record<string, unknown> | null
+    } catch {
+      body = null // not JSON
+    }
+    const recorded: RecordedRequest = { method: request.method(), endpoint, query, body }
+    requests.push(recorded)
+
+    const override = answers.get(endpoint)
+    const answer =
+      (typeof override === 'function' ? override(recorded) : override) ?? defaultAnswer(recorded)
+    await route.fulfill({
+      status: answer.status,
+      headers: { 'access-control-allow-origin': '*', ...answer.headers },
+      contentType: answer.body === undefined ? undefined : 'application/json',
+      body: answer.body === undefined ? undefined : JSON.stringify(answer.body),
+    })
+  })
+
+  return {
+    requests,
+    calls: (endpoint) => requests.filter((request) => request.endpoint === endpoint),
+    answer: (endpoint, answer) => answers.set(endpoint, answer),
+  }
+}

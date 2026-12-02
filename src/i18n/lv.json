@@ -37,6 +37,76 @@
   "sheet": {
     "close": "Aizvērt"
   },
+  "auth": {
+    "google": "Turpināt ar Google",
+    "or": "vai",
+    "email": "E-pasts",
+    "password": "Parole",
+    "newPassword": "Jauna parole (vismaz 8 rakstzīmes)",
+    "show": "Rādīt",
+    "hide": "Slēpt",
+    "showPassword": "Rādīt paroli",
+    "hidePassword": "Slēpt paroli",
+    "code": "Kods no e-pasta",
+    "signIn": "Pieteikties un braukt",
+    "forgot": "Aizmirsi paroli?",
+    "useCode": "Sūtīt pieteikšanās kodu uz e-pastu",
+    "newRider": "Jauns braucējs?",
+    "createAccount": "Izveidot kontu",
+    "haveAccount": "Jau ir konts?",
+    "signInLink": "Pieteikties",
+    "back": "Atpakaļ uz pieteikšanos",
+    "guest": "Turpināt kā viesis",
+    "guestNote": "Viesi var paskatīties apkārt. Lai publicētu izbraucienus un pildītu misijas, vajag kontu.",
+    "offline": "Pieteikšanās prasa savienojumu. Vari turpināt kā viesis.",
+    "signUpTitle": "Izveido savu kontu",
+    "signUpButton": "Izveidot kontu",
+    "codeRequestTitle": "Pieteikties ar kodu",
+    "codeRequestIntro": "Nosūtīsim kodu uz e-pastu. Parole nav vajadzīga.",
+    "sendCode": "Sūtīt kodu",
+    "codeTitle": "Pārbaudi e-pastu",
+    "codeSent": "Nosūtījām kodu uz {{email}}. Ievadi to šeit.",
+    "confirm": "Apstiprināt",
+    "resend": "Sūtīt jaunu kodu",
+    "resendIn": "Jauns kods pēc {{seconds}} s",
+    "codeSentAgain": "Jauns kods nosūtīts.",
+    "otherEmail": "Izmantot citu e-pastu",
+    "noCode": "Nav koda? Pārbaudi mēstuļu mapi. Ja tev jau ir konts, piesakies.",
+    "resetTitle": "Atjauno paroli",
+    "resetIntro": "Nosūtīsim uz e-pastu kodu, ar kuru varēsi izvēlēties jaunu paroli.",
+    "resetCodeIntro": "Nosūtījām kodu uz {{email}}. Ievadi to un izvēlies jaunu paroli.",
+    "resetButton": "Saglabāt un pieteikties",
+    "passwordChanged": "Parole nomainīta. Laipni lūgts atpakaļ.",
+    "errors": {
+      "enterEmail": "Ievadi savu e-pasta adresi.",
+      "enterPassword": "Ievadi paroli.",
+      "passwordTooShort": "Izmanto vismaz 8 rakstzīmes.",
+      "enterCode": "Ievadi ciparus no e-pasta.",
+      "invalidCredentials": "Nepareizs e-pasts vai parole.",
+      "emailNotConfirmed": "Vispirms apstiprini e-pastu: nosūtījām tev jaunu kodu.",
+      "invalidCode": "Kods ir nepareizs vai vairs nav derīgs. Pieprasi jaunu.",
+      "tooManyRequests": "Pārāk daudz mēģinājumu. Mazliet uzgaidi un mēģini vēlreiz.",
+      "weakPassword": "Izvēlies drošāku paroli.",
+      "samePassword": "Šī ir tava pašreizējā parole. Izvēlies jaunu.",
+      "emailNotAllowed": "Uz šo adresi vēl nevaram sūtīt e-pastu: RoadKin vēl tiek testēts.",
+      "invalidEmail": "Pārbaudi e-pasta adresi.",
+      "unavailable": "Šis pieteikšanās veids pašlaik nav pieejams.",
+      "network": "Nav savienojuma. Pārbaudi internetu un mēģini vēlreiz.",
+      "unknown": "Kaut kas nogāja greizi. Mēģini vēlreiz.",
+      "google": "Pieteikšanās ar Google netika pabeigta. Mēģini vēlreiz."
+    },
+    "account": {
+      "signedInAs": "Pieteicies kā {{email}}",
+      "signedIn": "Pieteicies",
+      "guest": "Tu skaties apkārt kā viesis.",
+      "signIn": "Pieteikties vai izveidot kontu",
+      "signOut": "Izrakstīties",
+      "signOutEverywhere": "Izrakstīties visās ierīcēs",
+      "everywhereNote": "Citās ierīcēs izrakstīšanās notiks stundas laikā.",
+      "signedOut": "Tu esi izrakstījies.",
+      "signedOutEverywhere": "Izrakstījies visās ierīcēs."
+    }
+  },
   "screens": {
     "home": {
       "title": "Sākums",
@@ -77,8 +147,7 @@
     "garage": {
       "title": "Garāža",
       "eyebrow": "Drīzumā · M1",
-      "body": "Tavs braucēja profils, mocis, privātuma iestatījumi un uzticības personas.",
-      "signOut": "Izrakstīties"
+      "body": "Tavs braucēja profils, mocis, privātuma iestatījumi un uzticības personas."
     },
     "signIn": {
       "title": "Pieteikties",
@@ -86,9 +155,7 @@
       "heroLine1": "Atrodi savu ceļu.",
       "heroLine2": "Atrodi savējos —",
       "heroAccent": "kin.",
-      "body": "Publicē, kurp brauc un kad izbrauc. Redzi, kurš tuvumā dodas ceļā, un pievienojies.",
-      "continue": "Turpināt",
-      "fine": "Konti būs pieejami M1. Pagaidām “Turpināt” atver lietotni."
+      "body": "Publicē, kurp brauc un kad izbrauc. Redzi, kurš tuvumā dodas ceļā, un pievienojies."
     }
   },
   "pwa": {

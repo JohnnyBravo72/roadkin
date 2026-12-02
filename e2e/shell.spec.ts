@@ -178,7 +178,7 @@ test.describe('app shell (390×844)', () => {
     })
   }
 
-  test('Sign in hides the tab bar but keeps SOS in its place; Continue brings the tab bar back', async ({
+  test('Sign in hides the tab bar but keeps SOS in its place; Continue as guest brings the tab bar back', async ({
     page,
   }) => {
     await page.goto('/')
@@ -202,7 +202,7 @@ test.describe('app shell (390×844)', () => {
       expect(await page.evaluate(() => !!document.activeElement?.closest('.tabbar'))).toBe(false)
     }
 
-    await page.getByRole('button', { name: 'Continue' }).click()
+    await page.getByRole('button', { name: 'Continue as guest' }).click()
     await expect(page).toHaveURL('/')
     await expect(nav).not.toHaveAttribute('inert')
     await expect(nav).toBeInViewport()

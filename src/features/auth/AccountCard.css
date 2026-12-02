@@ -1,0 +1,18 @@
+.account {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+}
+
+.account__who {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.account__note {
+  margin: 0;
+  font-size: var(--fs-body-xs);
+  color: var(--muted);
+}

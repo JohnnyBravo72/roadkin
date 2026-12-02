@@ -1,0 +1,24 @@
+import { useEffect, useState, type ReactNode } from 'react'
+import { onAuthChange } from '../../lib/api/auth'
+import { hasSupabaseConfig } from '../../lib/supabase'
+import { AuthContext, type AuthState } from './authContext'
+import { setGuest } from './guest'
+
+/** Follows the Supabase session: signed in, signed out, or still reading it at start-up. */
+export function AuthProvider({ children }: { children: ReactNode }) {
+  // Without Supabase settings (never in a real build) the app still works for guests.
+  const [state, setState] = useState<AuthState>(() =>
+    hasSupabaseConfig() ? { status: 'loading', user: null } : { status: 'signedOut', user: null },
+  )
+
+  useEffect(() => {
+    if (!hasSupabaseConfig()) return
+    return onAuthChange((user) => {
+      // A signed-in rider is no longer a guest.
+      if (user) setGuest(false)
+      setState(user ? { status: 'signedIn', user } : { status: 'signedOut', user: null })
+    })
+  }, [])
+
+  return <AuthContext value={state}>{children}</AuthContext>
+}

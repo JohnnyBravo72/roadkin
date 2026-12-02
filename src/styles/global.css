@@ -149,6 +149,13 @@ h1[tabindex='-1']:focus {
   transform: scale(var(--press-scale));
 }
 
+/* Unavailable (offline, or while a request runs): dimmed, no press. */
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+  transform: none;
+}
+
 .btn-primary {
   background: var(--accent);
   color: var(--on-accent);
@@ -263,6 +270,128 @@ h1[tabindex='-1']:focus {
   border: 1px solid var(--line);
   border-radius: var(--r-card);
   box-shadow: var(--card-highlight);
+}
+
+/* ---------- forms (prototype .form, .field, .or) ---------- */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* A 54 px field: icon, input, and an optional small button (e.g. Show). */
+.field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: var(--btn-h);
+  padding: 0 14px;
+  border-radius: var(--r-md);
+  background: var(--night-2-a78);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.field:focus-within {
+  border-color: var(--visor);
+  box-shadow: 0 0 0 3px var(--visor-a14);
+}
+
+.field .i {
+  color: var(--muted);
+}
+
+/* 16 px stops iOS from zooming in on focus. The field draws the focus ring. */
+.field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: none;
+  border: 0;
+  outline: none;
+  font-size: 16px;
+}
+
+.field input::placeholder {
+  color: var(--muted);
+}
+
+/* A code from an email: spaced digits, easy to check against the email. */
+.field--code input {
+  font-family: var(--f-mono);
+  letter-spacing: 0.3em;
+}
+
+.field--code input::placeholder {
+  font-family: var(--f-body);
+  letter-spacing: normal;
+}
+
+.field__peek {
+  position: relative;
+  min-width: var(--touch-min);
+  color: var(--muted);
+  font-size: var(--fs-body-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* "or" with a line either side. */
+.or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0;
+  color: var(--muted);
+  font-size: var(--fs-body-xs);
+}
+
+.or::before,
+.or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+/* A text button inside a form (Forgot password?, Send a new code): 44 px tall to tap. */
+.link-btn {
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  color: var(--paper);
+  font-size: var(--fs-body-s);
+  font-weight: 600;
+  text-align: left;
+}
+
+.link-btn:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+/* Form messages: errors in SOS text red would break "red = emergency only", so they use paper
+   with a warning icon; confirmations use moss. */
+.form-msg {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--fs-body-s);
+  color: var(--paper);
+}
+
+.form-msg .i {
+  flex: none;
+  margin-top: 1px;
+  color: var(--sun);
+}
+
+.form-msg--ok .i {
+  color: var(--moss);
 }
 
 /* ---------- layout ---------- */

@@ -1,0 +1,323 @@
+import { expect, test, type Page } from '@playwright/test'
+import { GUEST_STORAGE_KEY } from './fakeSupabase'
+import {
+  collectErrors,
+  expectNoHorizontalOverflow,
+  expectTouchTargets,
+  startInLanguage,
+  tabBar,
+  toastRegion,
+} from './helpers'
+import { authError, mockSupabaseAuth, RIDER, type AuthMock } from './supabaseMock'
+
+/**
+ * Sign-in against a fake Supabase (e2e/supabaseMock.ts): nothing here reaches the real project.
+ * These tests start like a first visit: no account, no guest choice.
+ */
+test.use({ storageState: { cookies: [], origins: [] } })
+
+const title = (page: Page, name: string | RegExp) => page.getByRole('heading', { level: 1, name })
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
+const field = (page: Page, name: string) => page.getByRole('textbox', { name, exact: true })
+const passwordField = (page: Page, name = 'Password') => page.getByLabel(name, { exact: true })
+
+let auth: AuthMock
+
+test.beforeEach(async ({ page }) => {
+  auth = await mockSupabaseAuth(page)
+})
+
+async function signInWithPassword(page: Page) {
+  await field(page, 'Email').fill(RIDER.email)
+  await passwordField(page).fill('right-password')
+  await button(page, 'Sign in & ride').click()
+  await expect(title(page, 'Home')).toBeVisible()
+}
+
+test.describe('where the app opens (390×844)', () => {
+  test('first launch opens Sign in; Continue as guest opens Home and is remembered', async ({
+    page,
+  }) => {
+    const errors = collectErrors(page)
+    await page.goto('/')
+    await expect(title(page, /Find your road/)).toBeVisible()
+    await expect(page).toHaveURL('/sign-in')
+
+    await button(page, 'Continue as guest').click()
+    await expect(title(page, 'Home')).toBeVisible()
+    await expect(tabBar(page)).toBeInViewport()
+
+    await page.reload()
+    await expect(title(page, 'Home')).toBeVisible()
+    expect(await page.evaluate((key) => localStorage.getItem(key), GUEST_STORAGE_KEY)).toBe('1')
+    expect(errors).toEqual([])
+  })
+
+  test('a link to a screen opens it directly, even on first launch', async ({ page }) => {
+    await page.goto('/quest')
+    await expect(title(page, 'Quest')).toBeVisible()
+  })
+})
+
+test.describe('signing in (390×844)', () => {
+  test('email and password: a wrong password says so; the right one signs in and stays signed in', async ({
+    page,
+  }) => {
+    const errors = collectErrors(page)
+    // Only the right password gets a session.
+    auth.answer('token:password', (request) =>
+      request.body?.password === 'right-password'
+        ? undefined
+        : authError(400, 'invalid_credentials', 'Invalid login credentials'),
+    )
+    await page.goto('/sign-in')
+    await field(page, 'Email').fill(RIDER.email)
+    await passwordField(page).fill('wrong-password')
+    await button(page, 'Sign in & ride').click()
+    await expect(page.getByRole('alert')).toHaveText('Wrong email or password.')
+
+    await passwordField(page).fill('right-password')
+    await button(page, 'Sign in & ride').click()
+    await expect(title(page, 'Home')).toBeVisible()
+    expect(auth.calls('token:password').at(-1)?.body).toMatchObject({
+      email: RIDER.email,
+      password: 'right-password',
+    })
+
+    // The session is kept on the phone.
+    await page.goto('/garage')
+    await expect(page.getByText(`Signed in as ${RIDER.email}`)).toBeVisible()
+    await page.reload()
+    await expect(page.getByText(`Signed in as ${RIDER.email}`)).toBeVisible()
+    // The browser logs the deliberately refused request as a failed load.
+    expect(errors.filter((error) => !error.includes('400'))).toEqual([])
+  })
+
+  test('a new account is confirmed with the code from the email', async ({ page }) => {
+    await page.goto('/sign-in')
+    await button(page, 'Create an account').click()
+    await expect(title(page, 'Create your account')).toBeFocused()
+
+    await field(page, 'Email').fill(RIDER.email)
+    await passwordField(page, 'New password (at least 8 characters)').fill('long-enough')
+    await button(page, 'Create account').click()
+
+    await expect(title(page, 'Check your email')).toBeVisible()
+    await expect(page.getByText(`We sent a code to ${RIDER.email}. Enter it here.`)).toBeVisible()
+    await expect(page.getByRole('button', { name: /New code in \d+ s/ })).toBeDisabled()
+    expect(auth.calls('signup')[0].body).toMatchObject({
+      email: RIDER.email,
+      password: 'long-enough',
+    })
+
+    await field(page, 'Code from the email').fill('123 456')
+    await button(page, 'Confirm').click()
+    await expect(title(page, 'Home')).toBeVisible()
+    expect(auth.calls('verify')[0].body).toMatchObject({
+      email: RIDER.email,
+      token: '123456',
+      type: 'email',
+    })
+  })
+
+  test('passwordless: an emailed code signs in', async ({ page }) => {
+    await page.goto('/sign-in')
+    await button(page, 'Email me a sign-in code instead').click()
+    await expect(title(page, 'Sign in with a code')).toBeVisible()
+    await field(page, 'Email').fill(RIDER.email)
+    await button(page, 'Send code').click()
+
+    await expect(title(page, 'Check your email')).toBeVisible()
+    expect(auth.calls('otp')[0].body).toMatchObject({ email: RIDER.email, create_user: true })
+    await field(page, 'Code from the email').fill('654321')
+    await button(page, 'Confirm').click()
+    await expect(title(page, 'Home')).toBeVisible()
+    expect(auth.calls('verify')[0].body).toMatchObject({ token: '654321', type: 'email' })
+  })
+
+  test('a forgotten password is reset with a code, then the rider is signed in', async ({
+    page,
+  }) => {
+    await page.goto('/sign-in')
+    await button(page, 'Forgot password?').click()
+    await expect(title(page, 'Reset your password')).toBeVisible()
+    await field(page, 'Email').fill(RIDER.email)
+    await button(page, 'Send code').click()
+
+    await expect(
+      page.getByText(`We sent a code to ${RIDER.email}. Enter it and choose a new password.`),
+    ).toBeVisible()
+    expect(auth.calls('recover')[0].body).toMatchObject({ email: RIDER.email })
+
+    await field(page, 'Code from the email').fill('777888')
+    await passwordField(page, 'New password (at least 8 characters)').fill('brand-new-pass')
+    await button(page, 'Save and sign in').click()
+
+    await expect(title(page, 'Home')).toBeVisible()
+    await expect(toastRegion(page)).toHaveText('Password changed. Welcome back.')
+    expect(auth.calls('verify')[0].body).toMatchObject({ token: '777888', type: 'recovery' })
+    const update = auth.calls('user').find((request) => request.method === 'PUT')
+    expect(update?.body).toMatchObject({ password: 'brand-new-pass' })
+  })
+
+  test('Google: out to Google and back, signed in', async ({ page }) => {
+    await page.goto('/sign-in')
+    await button(page, 'Continue with Google').click()
+
+    await expect(title(page, 'Home')).toBeVisible()
+    const authorize = auth.calls('authorize')[0]
+    expect(authorize.query.provider).toBe('google')
+    expect(new URL(authorize.query.redirect_to).pathname).toBe('/sign-in')
+    expect(auth.calls('token:pkce')[0].body).toMatchObject({ auth_code: 'e2e-oauth-code' })
+    // The one-time code doesn't stay in the address.
+    expect(new URL(page.url()).searchParams.has('code')).toBe(false)
+  })
+
+  test('Google: cancelled sign-in comes back with an explanation', async ({ page }) => {
+    auth.answer('authorize', (request) => {
+      const back = new URL(request.query.redirect_to)
+      back.searchParams.set('error', 'access_denied')
+      back.searchParams.set('error_description', 'The user cancelled')
+      return { status: 302, headers: { location: back.toString() } }
+    })
+    await page.goto('/sign-in')
+    await button(page, 'Continue with Google').click()
+
+    await expect(page.getByRole('alert')).toHaveText(
+      "Signing in with Google didn't finish. Try again.",
+    )
+    await expect(title(page, /Find your road/)).toBeVisible()
+  })
+
+  test('limits and testing-only email are explained', async ({ page }) => {
+    auth.answer('otp', authError(429, 'over_email_send_rate_limit'))
+    auth.answer('signup', authError(400, 'email_address_not_authorized'))
+    await page.goto('/sign-in')
+
+    await button(page, 'Email me a sign-in code instead').click()
+    await field(page, 'Email').fill(RIDER.email)
+    await button(page, 'Send code').click()
+    await expect(page.getByRole('alert')).toHaveText('Too many tries. Wait a little and try again.')
+
+    await button(page, 'Back to sign in').click()
+    await button(page, 'Create an account').click()
+    await field(page, 'Email').fill('friend@example.com')
+    await passwordField(page, 'New password (at least 8 characters)').fill('long-enough')
+    await button(page, 'Create account').click()
+    await expect(page.getByRole('alert')).toHaveText(
+      "We can't email this address yet: RoadKin is still in testing.",
+    )
+  })
+
+  test('offline: signing in waits for a connection; guest still works', async ({
+    page,
+    context,
+  }) => {
+    await page.goto('/sign-in')
+    await expect(title(page, /Find your road/)).toBeVisible()
+    await context.setOffline(true)
+
+    await expect(
+      page.getByText('Signing in needs a connection. You can continue as a guest.'),
+    ).toBeVisible()
+    await expect(button(page, 'Continue with Google')).toBeDisabled()
+    await expect(button(page, 'Sign in & ride')).toBeDisabled()
+    await button(page, 'Continue as guest').click()
+    await expect(title(page, 'Home')).toBeVisible()
+    await context.setOffline(false)
+  })
+
+  test('in Latvian', async ({ page }) => {
+    await startInLanguage(page, 'lv')
+    auth.answer('token:password', authError(400, 'invalid_credentials'))
+    await page.goto('/sign-in')
+    await expect(button(page, 'Turpināt ar Google')).toBeVisible()
+    await field(page, 'E-pasts').fill(RIDER.email)
+    await passwordField(page, 'Parole').fill('wrong-password')
+    await button(page, 'Pieteikties un braukt').click()
+    await expect(page.getByRole('alert')).toHaveText('Nepareizs e-pasts vai parole.')
+  })
+})
+
+test.describe('signing out (390×844)', () => {
+  test('Sign out ends this device only and returns to Sign in; the next launch opens Sign in', async ({
+    page,
+  }) => {
+    await page.goto('/sign-in')
+    await signInWithPassword(page)
+    await page.goto('/garage')
+    await button(page, 'Sign out').click()
+
+    await expect(title(page, /Find your road/)).toBeVisible()
+    await expect(toastRegion(page)).toHaveText('Signed out.')
+    expect(auth.calls('logout')[0].query.scope).toBe('local')
+
+    await page.goto('/')
+    await expect(page).toHaveURL('/sign-in')
+  })
+
+  test('Sign out on all devices asks the server to end every session', async ({ page }) => {
+    await page.goto('/sign-in')
+    await signInWithPassword(page)
+    await page.goto('/garage')
+    await button(page, 'Sign out on all devices').click()
+
+    await expect(title(page, /Find your road/)).toBeVisible()
+    await expect(toastRegion(page)).toHaveText('Signed out on all devices.')
+    expect(auth.calls('logout')[0].query.scope).toBe('global')
+  })
+})
+
+test.describe('Sign in steps at 390×844', () => {
+  test.use({ reducedMotion: 'reduce' })
+
+  for (const lang of ['en', 'lv']) {
+    test(`every step fits, with 44 px touch targets (${lang})`, async ({ page }) => {
+      await startInLanguage(page, lang)
+      await page.goto('/sign-in')
+      await page.evaluate(() => document.fonts.ready)
+      const check = async () => {
+        await expectNoHorizontalOverflow(page)
+        await expectTouchTargets(page)
+      }
+      await check()
+
+      const steps =
+        lang === 'en'
+          ? {
+              create: 'Create an account',
+              back: 'Back to sign in',
+              code: 'Email me a sign-in code instead',
+              forgot: 'Forgot password?',
+            }
+          : {
+              create: 'Izveidot kontu',
+              back: 'Atpakaļ uz pieteikšanos',
+              code: 'Sūtīt pieteikšanās kodu uz e-pastu',
+              forgot: 'Aizmirsi paroli?',
+            }
+
+      await button(page, steps.create).click()
+      await check()
+      await button(page, steps.back).click()
+      await button(page, steps.code).click()
+      await check()
+      await field(page, lang === 'en' ? 'Email' : 'E-pasts').fill(RIDER.email)
+      await page.getByRole('button', { name: lang === 'en' ? 'Send code' : 'Sūtīt kodu' }).click()
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+        lang === 'en' ? 'Check your email' : 'Pārbaudi e-pastu',
+      )
+      await check()
+      await button(page, steps.back).click()
+      await button(page, steps.forgot).click()
+      await field(page, lang === 'en' ? 'Email' : 'E-pasts').fill(RIDER.email)
+      await page.getByRole('button', { name: lang === 'en' ? 'Send code' : 'Sūtīt kodu' }).click()
+      await expect(
+        page.getByRole('textbox', {
+          name: lang === 'en' ? 'Code from the email' : 'Kods no e-pasta',
+        }),
+      ).toBeVisible()
+      await check()
+    })
+  }
+})

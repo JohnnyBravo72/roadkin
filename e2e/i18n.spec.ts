@@ -40,7 +40,7 @@ test.describe('languages (390×844)', () => {
     await expect(toastRegion(page)).toHaveText('Valoda: latviešu')
     expect(await savedLanguage(page)).toBe('lv')
 
-    await page.getByRole('button', { name: 'Turpināt' }).click()
+    await page.getByRole('button', { name: 'Turpināt kā viesis' }).click()
     await expect(heading(page)).toHaveText('Sākums')
     await expect(page.getByRole('navigation', { name: 'Galvenā' }).getByRole('link')).toHaveText([
       'Sākums',

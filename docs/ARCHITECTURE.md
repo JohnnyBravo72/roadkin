@@ -114,6 +114,14 @@ All tables: `id uuid primary key default gen_random_uuid()`, `created_at timesta
 - `reports`: insert by any signed-in user; read and update by moderators only.
 
 ## 6. Key flows
+**Sign-in** (M1.2; `src/lib/api/auth.ts`, `src/features/auth/`, Sign in screen):
+- Email and password, or passwordless. Every email carries a **code typed into the app**, never a link: sign-up confirmation (`verifyOtp` type `email`), sign-in code (`signInWithOtp`, type `email`) and password reset (`resetPasswordForEmail`, then `verifyOtp` type `recovery` and `updateUser`). A link would only complete in the browser that asked for it, which breaks the installed iPhone app.
+- Email templates (Supabase dashboard): "Confirm sign up", "Magic link or OTP" and "Reset password" contain `{{ .Token }}` in English and Latvian, and no `{{ .ConfirmationURL }}`.
+- Google: PKCE redirect; Google returns to `/sign-in` (with `?code=`, which supabase-js exchanges and removes, or `?error=`, which the screen explains).
+- Landing rule: the start screen shows Sign in to someone neither signed in nor a guest; "Continue as guest" is remembered (`roadkin.guest`); other addresses open directly; signing out returns to Sign in.
+- Sign out: `scope: 'local'` (this device, works offline) or `'global'` (all devices; others end within the access-token lifetime, 1 hour).
+- Tests never reach the real project: unit tests mock `src/lib/api/auth.ts`; e2e runs against a made-up Supabase address whose Auth API Playwright answers (`e2e/supabaseMock.ts`).
+
 **SOS**: client gets GPS → computes Plus Code → `insert sos_events` → database trigger calls Edge Function `sos-dispatch` → finds verified riders within 15 km with notifications on, plus trusted contacts → sends push / SMS / email → responders appear in realtime on the SOS screen. "Call 112" is a native `tel:` link and always visible.
 
 **Ride-out feed**: RPC `nearby_ride_outs(lat, lng, radius_km)` returns open ride-outs ordered by departure, filtered by RLS.
@@ -123,7 +131,8 @@ All tables: `id uuid primary key default gen_random_uuid()`, `created_at timesta
 ## 7. Hosting and deploy
 - `main` branch → Action builds with Vite (`base` set to the repo name for Pages) → deploys to GitHub Pages.
 - Use hash routing or a `404.html` copy of `index.html` so deep links work on Pages.
-- Supabase Auth redirect URLs must include the Pages URL and `http://localhost:5173`.
+- Supabase Auth: Site URL `https://johnnybravo72.github.io/roadkin/`; redirect URLs `https://johnnybravo72.github.io/roadkin/**` and `http://localhost:5173/**` (only Google redirects; email uses codes). Google Cloud OAuth client: JavaScript origins `https://johnnybravo72.github.io` and `http://localhost:5173`, redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`.
+- Email: Supabase's built-in sender until decision D9 (PROJECT_PLAN.md).
 - Migrations: run `npx supabase db push --remote` manually during R1 (Supabase CLI 3 targets the local database without `--remote`), after CI's database tests pass; automate in CI later.
 
 ## 8. Testing

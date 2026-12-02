@@ -45,6 +45,7 @@ Rules: orange = action, cyan = live, gold = reward, green = success, red = emerg
 - **Bottom sheet** with drag handle (drag down to close) for details, share, account, SOS.
 - **Cards**: night-2, 1 px line border, 20–24 px radius; feature cards use photo + dark gradient.
 - **Chips**: pill, ≥ 36 px tall, pressed = paper background with night text.
+- **Form fields** (prototype `.field`): 54 px, icon on the left, a cyan ring while focused; passwords have a **Show / Hide** button; email codes are typed into a field with spaced digits. Errors are paper text with a gold warning icon, confirmations a green check (not red: red is for emergencies only). Unavailable buttons (offline, busy) are dimmed.
 - **Buttons**: primary orange (54 px), ghost (translucent), small (42 px). Press = scale .97.
 - **Toast** top centre, just below the first row (never over the SOS pill), 2.4 s. **Level-up** overlay with confetti for milestones.
 - **Tachometer** XP gauge in the Home header.
