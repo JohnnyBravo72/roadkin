@@ -26,8 +26,11 @@ RoadKin is a motorcycle riders' app: post a ride-out (destination + departure ti
 - `npm run e2e`: Playwright tests
 - `npx supabase start`: local Supabase (needs Docker)
 - `npm run test:db`: pgTAP database tests in `supabase/tests/` (needs Docker locally; CI runs them on every push)
-- `npx supabase db push`: apply migrations to the linked project
-- `npx supabase gen types typescript --linked > src/lib/database.types.ts`: regenerate DB types
+- Supabase CLI 3 targets the local database unless you pass `--remote` (the linked project, RoadKin):
+  - `npx supabase migration list --remote`: which migrations the hosted project has
+  - `npx supabase db push --remote`: apply migrations to the hosted project (the user runs it; it may ask for the database password)
+  - `npx supabase gen types typescript --remote > src/lib/database.types.ts`: regenerate DB types after a push
+  - `npx supabase db query --remote --read-only "<sql>"`: read-only checks against the hosted project
 
 ## How to work in this repo
 - Work one milestone task at a time (see `docs/PROJECT_PLAN.md`). Before coding, restate the task and its acceptance criteria; after coding, run tests and show what changed.

@@ -4,8 +4,9 @@ prototype/
 CLAUDE.md
 README.md
 
-# Written by the Supabase CLI (supabase init); kept as generated.
+# Written by the Supabase CLI; kept as generated (regenerated on every schema change).
 supabase/config.jsonc
+src/lib/database.types.ts
 
 dist/
 coverage/

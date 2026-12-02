@@ -100,6 +100,7 @@ All tables: `id uuid primary key default gen_random_uuid()`, `created_at timesta
   - Signed in: the public fields (`id`, `display_name`, `avatar_url`, `bike_model`, `is_verified_rider`, `role`, `created_at`) of profiles with `profile_visibility = 'public'`, and of their own. Read them with explicit column lists: `select *` on the table is refused.
   - Private profiles: only the owner until Kin links exist; the Kin migration extends the read policy to accepted Kin.
   - The owner reads the whole profile through `public.my_profile()` (security definer) and can update only `display_name`, `avatar_url`, `bike_model`, `fuel_range_km`, `language`, `units` and the three visibility settings. Never the verified flags, `role` or the location; no direct insert or delete.
+  - Supabase's advisor warns that signed-in users can execute `my_profile()`, a security-definer function (lint 0029). That is intended: it returns only the caller's own row (`id = auth.uid()`), which the pgTAP tests check.
   - `last_location` is readable by nobody else yet; sharing per `location_visibility` comes with Kin and the map (via a security-definer function).
   - Helper functions live in the `private` schema, which the Data API doesn't expose.
 - `ride_outs`: readable if `visibility='everyone'`, or `kin` and the reader is accepted Kin of the leader, or `nearby` and the reader is verified. Only the leader updates.
@@ -123,7 +124,7 @@ All tables: `id uuid primary key default gen_random_uuid()`, `created_at timesta
 - `main` branch → Action builds with Vite (`base` set to the repo name for Pages) → deploys to GitHub Pages.
 - Use hash routing or a `404.html` copy of `index.html` so deep links work on Pages.
 - Supabase Auth redirect URLs must include the Pages URL and `http://localhost:5173`.
-- Migrations: run `supabase db push` manually during R1; automate in CI later.
+- Migrations: run `npx supabase db push --remote` manually during R1 (Supabase CLI 3 targets the local database without `--remote`), after CI's database tests pass; automate in CI later.
 
 ## 8. Testing
 - Vitest: geo helpers (distance, Plus Code: test against official vectors, e.g. 47.365590, 8.524997 → `8FVC9G8F+6X`), XP/level maths, i18n completeness.
