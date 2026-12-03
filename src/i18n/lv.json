@@ -71,7 +71,9 @@
     "resendIn": "Jauns kods pēc {{seconds}} s",
     "codeSentAgain": "Jauns kods nosūtīts.",
     "otherEmail": "Izmantot citu e-pastu",
-    "noCode": "Nav koda? Pārbaudi mēstuļu mapi. Ja tev jau ir konts, piesakies.",
+    "noCode": "Nav koda pēc dažām minūtēm? Pārbaudi mēstuļu mapi.",
+    "noCodeSignUp": "Nav koda pēc dažām minūtēm? Pārbaudi mēstuļu mapi. Ja šim e-pastam jau ir RoadKin konts (piemēram, caur Google), kodu nesūtām: piesakies.",
+    "signInInstead": "Tā vietā pieteikties",
     "resetTitle": "Atjauno paroli",
     "resetIntro": "Nosūtīsim uz e-pastu kodu, ar kuru varēsi izvēlēties jaunu paroli.",
     "resetCodeIntro": "Nosūtījām kodu uz {{email}}. Ievadi to un izvēlies jaunu paroli.",
@@ -82,7 +84,7 @@
       "enterPassword": "Ievadi paroli.",
       "passwordTooShort": "Izmanto vismaz 8 rakstzīmes.",
       "enterCode": "Ievadi ciparus no e-pasta.",
-      "invalidCredentials": "Nepareizs e-pasts vai parole.",
+      "invalidCredentials": "Nepareizs e-pasts vai parole. Konts veidots ar Google? Tad turpini ar Google.",
       "emailNotConfirmed": "Vispirms apstiprini e-pastu: nosūtījām tev jaunu kodu.",
       "invalidCode": "Kods ir nepareizs vai vairs nav derīgs. Pieprasi jaunu.",
       "tooManyRequests": "Pārāk daudz mēģinājumu. Mazliet uzgaidi un mēģini vēlreiz.",
@@ -93,7 +95,8 @@
       "unavailable": "Šis pieteikšanās veids pašlaik nav pieejams.",
       "network": "Nav savienojuma. Pārbaudi internetu un mēģini vēlreiz.",
       "unknown": "Kaut kas nogāja greizi. Mēģini vēlreiz.",
-      "google": "Pieteikšanās ar Google netika pabeigta. Mēģini vēlreiz."
+      "google": "Pieteikšanās ar Google netika pabeigta. Mēģini vēlreiz.",
+      "googleExpired": "Šī Google pieteikšanās bija novecojusi vai jau izmantota. Mēģini vēlreiz."
     },
     "account": {
       "signedInAs": "Pieteicies kā {{email}}",

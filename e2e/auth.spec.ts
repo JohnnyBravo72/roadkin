@@ -21,6 +21,10 @@ const button = (page: Page, name: string) => page.getByRole('button', { name, ex
 const field = (page: Page, name: string) => page.getByRole('textbox', { name, exact: true })
 const passwordField = (page: Page, name = 'Password') => page.getByLabel(name, { exact: true })
 
+/** Supabase Auth's error for a Google page whose one-time state was already used. */
+const REUSED_GOOGLE_STATE =
+  'error=invalid_request&error_code=bad_oauth_state&error_description=OAuth+state+not+found+or+expired'
+
 let auth: AuthMock
 
 test.beforeEach(async ({ page }) => {
@@ -74,7 +78,9 @@ test.describe('signing in (390×844)', () => {
     await field(page, 'Email').fill(RIDER.email)
     await passwordField(page).fill('wrong-password')
     await button(page, 'Sign in & ride').click()
-    await expect(page.getByRole('alert')).toHaveText('Wrong email or password.')
+    await expect(page.getByRole('alert')).toHaveText(
+      'Wrong email or password. Signed up with Google? Continue with Google instead.',
+    )
 
     await passwordField(page).fill('right-password')
     await button(page, 'Sign in & ride').click()
@@ -118,6 +124,44 @@ test.describe('signing in (390×844)', () => {
       token: '123456',
       type: 'email',
     })
+  })
+
+  test('signing up with an email that already has an account looks the same, and points to signing in', async ({
+    page,
+  }) => {
+    // Supabase's answer for an existing account: like a new one (no session, no identities),
+    // but no email goes out.
+    auth.answer('signup', (request) => ({
+      status: 200,
+      body: {
+        id: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+        aud: 'authenticated',
+        role: '',
+        email: request.body?.email,
+        confirmation_sent_at: '2026-12-02T18:31:00Z',
+        app_metadata: { provider: 'email', providers: ['email'] },
+        user_metadata: {},
+        identities: [],
+        created_at: '2026-12-02T18:31:00Z',
+        updated_at: '2026-12-02T18:31:00Z',
+      },
+    }))
+    await page.goto('/sign-in')
+    await button(page, 'Create an account').click()
+    await field(page, 'Email').fill(RIDER.email)
+    await passwordField(page, 'New password (at least 8 characters)').fill('long-enough')
+    await button(page, 'Create account').click()
+
+    await expect(title(page, 'Check your email')).toBeVisible()
+    await expect(page.getByText(`We sent a code to ${RIDER.email}. Enter it here.`)).toBeVisible()
+    await expect(
+      page.getByText(
+        "No code after a few minutes? Check your spam folder. If this email already has a RoadKin account (for example through Google), we don't send a code: sign in instead.",
+      ),
+    ).toBeVisible()
+    await button(page, 'Sign in instead').click()
+    await expect(title(page, /Find your road/)).toBeVisible()
+    await expect(field(page, 'Email')).toHaveValue(RIDER.email)
   })
 
   test('passwordless: an emailed code signs in', async ({ page }) => {
@@ -189,6 +233,34 @@ test.describe('signing in (390×844)', () => {
     await expect(title(page, /Find your road/)).toBeVisible()
   })
 
+  test('Google: a used Google page reached again with Back is explained on Sign in', async ({
+    page,
+  }) => {
+    const errors = collectErrors(page)
+    // Supabase refuses the reused one-time state and, not knowing where the attempt started,
+    // sends the browser to the Site URL (Home) with the error in the query and after the #.
+    await page.goto(`/?${REUSED_GOOGLE_STATE}#${REUSED_GOOGLE_STATE}&sb=`)
+
+    await expect(page.getByRole('alert')).toHaveText(
+      'That Google sign-in had expired or was already used. Try again.',
+    )
+    await expect(title(page, /Find your road/)).toBeVisible()
+    // Nothing of Supabase's error stays in the address, so a reload doesn't repeat it.
+    const { pathname, search, hash } = new URL(page.url())
+    expect(pathname + search + hash).toBe('/sign-in?google=expired')
+    expect(errors).toEqual([])
+  })
+
+  test('Google: the same while signed in changes nothing: Home, no message', async ({ page }) => {
+    await page.goto('/sign-in')
+    await signInWithPassword(page)
+
+    await page.goto(`/?${REUSED_GOOGLE_STATE}#${REUSED_GOOGLE_STATE}&sb=`)
+    await expect(title(page, 'Home')).toBeVisible()
+    await expect(page).toHaveURL('/')
+    await expect(page.getByRole('alert')).toHaveCount(0)
+  })
+
   test('limits and testing-only email are explained', async ({ page }) => {
     auth.answer('otp', authError(429, 'over_email_send_rate_limit'))
     auth.answer('signup', authError(400, 'email_address_not_authorized'))
@@ -235,7 +307,9 @@ test.describe('signing in (390×844)', () => {
     await field(page, 'E-pasts').fill(RIDER.email)
     await passwordField(page, 'Parole').fill('wrong-password')
     await button(page, 'Pieteikties un braukt').click()
-    await expect(page.getByRole('alert')).toHaveText('Nepareizs e-pasts vai parole.')
+    await expect(page.getByRole('alert')).toHaveText(
+      'Nepareizs e-pasts vai parole. Konts veidots ar Google? Tad turpini ar Google.',
+    )
   })
 })
 
@@ -286,18 +360,30 @@ test.describe('Sign in steps at 390×844', () => {
         lang === 'en'
           ? {
               create: 'Create an account',
+              newPassword: 'New password (at least 8 characters)',
+              createButton: 'Create account',
+              signInInstead: 'Sign in instead',
               back: 'Back to sign in',
               code: 'Email me a sign-in code instead',
               forgot: 'Forgot password?',
             }
           : {
               create: 'Izveidot kontu',
+              newPassword: 'Jauna parole (vismaz 8 rakstzīmes)',
+              createButton: 'Izveidot kontu',
+              signInInstead: 'Tā vietā pieteikties',
               back: 'Atpakaļ uz pieteikšanos',
               code: 'Sūtīt pieteikšanās kodu uz e-pastu',
               forgot: 'Aizmirsi paroli?',
             }
 
       await button(page, steps.create).click()
+      await check()
+      // The code step after a sign-up, with its hint and "Sign in instead".
+      await field(page, lang === 'en' ? 'Email' : 'E-pasts').fill(RIDER.email)
+      await passwordField(page, steps.newPassword).fill('long-enough')
+      await button(page, steps.createButton).click()
+      await expect(button(page, steps.signInInstead)).toBeVisible()
       await check()
       await button(page, steps.back).click()
       await button(page, steps.code).click()

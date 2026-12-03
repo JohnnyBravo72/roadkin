@@ -71,7 +71,9 @@
     "resendIn": "New code in {{seconds}} s",
     "codeSentAgain": "New code sent.",
     "otherEmail": "Use a different email",
-    "noCode": "No code? Check your spam folder. If you already have an account, sign in instead.",
+    "noCode": "No code after a few minutes? Check your spam folder.",
+    "noCodeSignUp": "No code after a few minutes? Check your spam folder. If this email already has a RoadKin account (for example through Google), we don't send a code: sign in instead.",
+    "signInInstead": "Sign in instead",
     "resetTitle": "Reset your password",
     "resetIntro": "We'll email you a code to choose a new password.",
     "resetCodeIntro": "We sent a code to {{email}}. Enter it and choose a new password.",
@@ -82,7 +84,7 @@
       "enterPassword": "Enter your password.",
       "passwordTooShort": "Use at least 8 characters.",
       "enterCode": "Enter the numbers from the email.",
-      "invalidCredentials": "Wrong email or password.",
+      "invalidCredentials": "Wrong email or password. Signed up with Google? Continue with Google instead.",
       "emailNotConfirmed": "Confirm your email first: we sent you a new code.",
       "invalidCode": "That code is wrong or has expired. Ask for a new one.",
       "tooManyRequests": "Too many tries. Wait a little and try again.",
@@ -93,7 +95,8 @@
       "unavailable": "This way of signing in isn't available right now.",
       "network": "No connection. Check your internet and try again.",
       "unknown": "Something went wrong. Try again.",
-      "google": "Signing in with Google didn't finish. Try again."
+      "google": "Signing in with Google didn't finish. Try again.",
+      "googleExpired": "That Google sign-in had expired or was already used. Try again."
     },
     "account": {
       "signedInAs": "Signed in as {{email}}",

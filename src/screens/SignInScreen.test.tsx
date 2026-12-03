@@ -9,6 +9,8 @@ import type { AuthUser } from '../lib/api/auth'
 // The auth API, faked: tests decide every answer and when the rider is signed in.
 const fake = vi.hoisted(() => ({
   user: null as AuthUser | null,
+  /** The saved session is still being read: listeners hear nothing until setSignedIn(). */
+  loading: false,
   listeners: new Set<(user: AuthUser | null) => void>(),
 }))
 const api = vi.hoisted(() => ({
@@ -27,7 +29,7 @@ vi.mock('../lib/api/auth', async (importOriginal) => ({
   ...api,
   onAuthChange: (listener: (user: AuthUser | null) => void) => {
     fake.listeners.add(listener)
-    listener(fake.user)
+    if (!fake.loading) listener(fake.user)
     return () => fake.listeners.delete(listener)
   },
 }))
@@ -57,6 +59,7 @@ const toast = () => document.querySelector('.toast-region')
 
 beforeEach(() => {
   fake.user = null
+  fake.loading = false
   fake.listeners.clear()
   for (const fn of Object.values(api)) fn.mockReset().mockResolvedValue(OK)
 })
@@ -122,7 +125,10 @@ describe('Sign in screen', () => {
     type('Email', ' rider@road.lv ')
     type('Password', 'wrong-one')
     fireEvent.click(button('Sign in & ride'))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Wrong email or password.')
+    // The same words whether or not the email has an account; Google accounts have no password.
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Wrong email or password. Signed up with Google? Continue with Google instead.',
+    )
     expect(api.signInWithPassword).toHaveBeenCalledWith('rider@road.lv', 'wrong-one')
   })
 
@@ -183,6 +189,28 @@ describe('Sign in screen', () => {
     await titled('Home')
   })
 
+  it('after any sign-up, points to signing in in case the email already has an account', async () => {
+    // Supabase answers a sign-up for an existing account like a new one, but sends no code.
+    await openSignIn()
+    fireEvent.click(button('Create an account'))
+    await titled('Create your account')
+    type('Email', 'rider@road.lv')
+    type('New password (at least 8 characters)', 'long-enough')
+    fireEvent.click(button('Create account'))
+    await titled('Check your email')
+
+    expect(screen.getByText('We sent a code to rider@road.lv. Enter it here.')).toBeVisible()
+    expect(
+      screen.getByText(
+        "No code after a few minutes? Check your spam folder. If this email already has a RoadKin account (for example through Google), we don't send a code: sign in instead.",
+      ),
+    ).toBeVisible()
+    fireEvent.click(button('Sign in instead'))
+    await titled(/Find your road/)
+    // The email is kept, ready for Google, a password, a sign-in code or a reset.
+    expect(screen.getByLabelText('Email')).toHaveValue('rider@road.lv')
+  })
+
   it('signs in with an emailed code instead of a password', async () => {
     await openSignIn()
     fireEvent.click(button('Email me a sign-in code instead'))
@@ -191,6 +219,9 @@ describe('Sign in screen', () => {
     fireEvent.click(button('Send code'))
     await screen.findByRole('heading', { level: 1, name: 'Check your email' })
     expect(api.sendSignInCode).toHaveBeenCalledWith('rider@road.lv')
+    // A sign-in code is sent for any email, so only the spam folder needs mentioning.
+    expect(screen.getByText('No code after a few minutes? Check your spam folder.')).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Sign in instead' })).toBeNull()
 
     // A different email goes back to the step that asks for it.
     fireEvent.click(button('Use a different email'))
@@ -229,8 +260,43 @@ describe('Sign in screen', () => {
     await waitFor(() => expect(api.signInWithGoogle).toHaveBeenCalled())
   })
 
-  it('shows the Google error from the return address', async () => {
-    renderAt('/sign-in?error=access_denied&error_description=cancelled')
+  it('explains a Google return that failed (marked by src/features/auth/authRedirect.ts)', async () => {
+    renderAt('/sign-in?google=failed')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "Signing in with Google didn't finish. Try again.",
+    )
+  })
+
+  it('explains an expired or already used Google sign-in', async () => {
+    renderAt('/sign-in?google=expired')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'That Google sign-in had expired or was already used. Try again.',
+    )
+  })
+
+  it('a rider who is signed in after all goes Home without a message', async () => {
+    fake.user = RIDER
+    renderAt('/sign-in?google=expired')
+    await titled('Home')
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('back from Google, shows nothing until the session is read', async () => {
+    fake.loading = true
+    renderAt('/sign-in?code=one-time-code')
+    // Give the screen time to render: it should stay empty, not flash the form.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)))
+    expect(screen.queryByRole('heading', { level: 1 })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Continue with Google' })).toBeNull()
+
+    setSignedIn(RIDER)
+    await titled('Home')
+  })
+
+  it('back from Google with a code that could not be used: explains it', async () => {
+    fake.loading = true
+    renderAt('/sign-in?code=one-time-code')
+    setSignedIn(null)
     expect(await screen.findByRole('alert')).toHaveTextContent(
       "Signing in with Google didn't finish. Try again.",
     )

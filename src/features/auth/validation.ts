@@ -2,7 +2,13 @@ import type { AuthErrorKey } from '../../lib/api/auth'
 
 /** Every message a sign-in form can show (keys under auth.errors in the language files). */
 export type FormErrorKey =
-  AuthErrorKey | 'enterEmail' | 'enterPassword' | 'passwordTooShort' | 'enterCode' | 'google'
+  | AuthErrorKey
+  | 'enterEmail'
+  | 'enterPassword'
+  | 'passwordTooShort'
+  | 'enterCode'
+  | 'google'
+  | 'googleExpired'
 
 export const MIN_PASSWORD_LENGTH = 8
 

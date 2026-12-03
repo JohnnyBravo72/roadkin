@@ -214,12 +214,19 @@ function ResendButton({ online, resend }: { online: boolean; resend: () => Promi
   )
 }
 
-/** Enter the code from a sign-up or sign-in email. Success signs the rider in. */
+/**
+ * Enter the code from a sign-up or sign-in email. Success signs the rider in.
+ *
+ * Signing up with an email that already has an account sends no code, while Supabase answers
+ * exactly as for a new account (so nobody learns which emails have one). Every sign-up therefore
+ * gets the same hint and a way back to signing in.
+ */
 export function CodeForm({
   email,
   online,
   purpose,
   notice = null,
+  onSignIn,
   onOtherEmail,
 }: {
   email: string
@@ -227,6 +234,8 @@ export function CodeForm({
   purpose: 'signUp' | 'signIn'
   /** Why we're here, e.g. the email needed confirming first. */
   notice?: FormErrorKey | null
+  /** Back to signing in, keeping the email (offered after a sign-up). */
+  onSignIn: () => void
   onOtherEmail: () => void
 }) {
   const { t } = useTranslation()
@@ -255,7 +264,16 @@ export function CodeForm({
         online={online}
         resend={() => (purpose === 'signUp' ? resendSignUpCode(email) : sendSignInCode(email))}
       />
-      <p className="signin__hint">{t('auth.noCode')}</p>
+      {purpose === 'signUp' ? (
+        <>
+          <p className="signin__hint">{t('auth.noCodeSignUp')}</p>
+          <button type="button" className="link-btn" onClick={onSignIn}>
+            {t('auth.signInInstead')}
+          </button>
+        </>
+      ) : (
+        <p className="signin__hint">{t('auth.noCode')}</p>
+      )}
       <button type="button" className="link-btn" onClick={onOtherEmail}>
         {t('auth.otherEmail')}
       </button>

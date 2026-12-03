@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
 import { AppShell } from '../components/shell/AppShell'
+import { takeAuthRedirectError } from '../features/auth/authRedirect'
 import { StartGate } from '../features/auth/StartGate'
 import { AdventureScreen } from '../screens/AdventureScreen'
 import { GarageScreen } from '../screens/GarageScreen'
@@ -56,6 +57,8 @@ export const routes: RouteObject[] = [
 ]
 
 export function createAppRouter() {
+  // Supabase's report of a failed Google return becomes Sign in before anything reads it.
+  takeAuthRedirectError()
   // BASE_URL is '/' locally and the repository path on GitHub Pages (set in M0 task 6).
   const router = createBrowserRouter(routes, { basename: import.meta.env.BASE_URL })
   trackNavDirection(router)

@@ -6,6 +6,7 @@ import { Icon } from '../components/icons/Icon'
 import { LanguageSwitch } from '../components/LanguageSwitch'
 import { useToast } from '../components/toast/toastContext'
 import { useAuth } from '../features/auth/authContext'
+import { GOOGLE_RETURN_PARAM } from '../features/auth/authRedirect'
 import type { FormErrorKey } from '../features/auth/validation'
 import {
   CodeForm,
@@ -62,10 +63,19 @@ export function SignInScreen() {
     return <Navigate to={paths.home} replace />
   }
 
-  // Google sends the rider back here with ?error=… when sign-in didn't finish.
-  const googleError: FormErrorKey | null = new URLSearchParams(search).has('error')
-    ? 'google'
-    : null
+  // Back from Google: with ?code=… (supabase-js turns it into a session) or with the marker for
+  // a failed return (src/features/auth/authRedirect.ts). Until the session is read, show nothing
+  // rather than a form that may go away at once.
+  const params = new URLSearchParams(search)
+  const backFromGoogle = params.has('code') || params.has(GOOGLE_RETURN_PARAM)
+  if (status === 'loading' && backFromGoogle) return null
+
+  // Still signed out after that: explain it under the Google button.
+  const googleError: FormErrorKey | null = !backFromGoogle
+    ? null
+    : params.get(GOOGLE_RETURN_PARAM) === 'expired'
+      ? 'googleExpired'
+      : 'google'
   const toSignIn = () => setStep({ kind: 'signIn' })
 
   function continueAsGuest() {
@@ -189,6 +199,7 @@ export function SignInScreen() {
             online={online}
             purpose={step.purpose}
             notice={step.notice}
+            onSignIn={toSignIn}
             onOtherEmail={() =>
               setStep(step.purpose === 'signUp' ? { kind: 'signUp' } : { kind: 'codeRequest' })
             }
