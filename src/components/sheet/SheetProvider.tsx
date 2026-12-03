@@ -89,8 +89,12 @@ export function SheetProvider({ children }: { children: ReactNode }) {
   }, [isOpen, sheet.id])
 
   // After the slide-down animation: unmount the content so it can't keep timers running.
+  // Which sheet slid down is read when the animation ends, not inside the update: React may run
+  // the update only after a sheet opened since has shown (it doesn't interrupt the router's
+  // render for it), and by then that new sheet is the one most recently shown.
   const clear = useCallback(() => {
-    setSheet((s) => (s.id === shownId.current ? { ...NO_SHEET, label: s.label } : s))
+    const slidDown = shownId.current
+    setSheet((s) => (s.id === slidDown ? { ...NO_SHEET, label: s.label } : s))
   }, [])
 
   // A sheet entry without a sheet (after a reload, or Forward onto a closed sheet):

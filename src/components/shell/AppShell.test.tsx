@@ -1,9 +1,11 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { startTransition } from 'react'
 import { createMemoryRouter, type InitialEntry } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { trackNavDirection } from '../../app/navDirection'
 import { routes } from '../../app/router'
+import { sheetIdOf } from '../sheet/sheetHistory'
 
 let untrack: (() => void) | undefined
 
@@ -20,6 +22,13 @@ async function openDialog(name: string) {
   const dialog = screen.getByRole('dialog', { name, hidden: true })
   await waitFor(() => expect(dialog).toHaveClass('is-open'))
   return dialog
+}
+
+/** The end of the sheet's slide (jsdom runs no CSS transitions). */
+function endSlide(dialog: HTMLElement) {
+  const event = new Event('transitionend', { bubbles: true })
+  Object.defineProperty(event, 'propertyName', { value: 'transform' })
+  fireEvent(dialog, event)
 }
 
 const screenFrame = () => document.querySelector('.screen')
@@ -245,6 +254,31 @@ describe('AppShell', () => {
     await act(() => router.navigate(-1))
     await waitFor(() => expect(dialog).not.toHaveClass('is-open'))
     expect(router.state.location.key).toBe(screenKey)
+  })
+
+  it('a sheet opened while the closed one slides down stays open when that slide-down ends', async () => {
+    // Under load, React may handle the end of the old sheet's slide-down only after the new
+    // sheet has shown (it doesn't interrupt the router's render for it). Same order here: the
+    // router's updates go first (no transitions), the end of the slide-down last (a transition).
+    const router = createMemoryRouter(routes, { initialEntries: ['/'] })
+    untrack = trackNavDirection(router, () => null)
+    render(<RouterProvider router={router} useTransitions={false} />)
+    await h1('Home')
+
+    fireEvent.click(sos())
+    const dialog = await openDialog('Open SOS?')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+    await waitFor(() => expect(sheetIdOf(router.state.location.state)).toBeUndefined())
+
+    await act(async () => {
+      fireEvent.click(sos())
+      startTransition(() => endSlide(dialog))
+    })
+
+    await openDialog('Open SOS?')
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)))
+    expect(dialog).toHaveClass('is-open')
+    expect(sheetIdOf(router.state.location.state)).toBeDefined()
   })
 
   it('sends unknown addresses Home', async () => {
