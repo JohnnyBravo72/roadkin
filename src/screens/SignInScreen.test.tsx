@@ -329,6 +329,51 @@ describe('Sign in screen', () => {
     expect(button('Sign in & ride')).toBeDisabled()
     expect(button('Continue as guest')).toBeEnabled()
   })
+
+  it('has no SOS pill; every step ends with "Emergency? Call 112", which dials 112', async () => {
+    const dials112 = () =>
+      expect(screen.getByRole('link', { name: 'Emergency? Call 112' })).toHaveAttribute(
+        'href',
+        'tel:112',
+      )
+    await openSignIn()
+    expect(screen.queryByRole('button', { name: 'SOS, get help', hidden: true })).toBeNull()
+    dials112()
+
+    for (const [open, title] of [
+      ['Create an account', 'Create your account'],
+      ['Email me a sign-in code instead', 'Sign in with a code'],
+      ['Forgot password?', 'Reset your password'],
+    ] as const) {
+      fireEvent.click(button(open))
+      await titled(title)
+      dials112()
+      if (open !== 'Forgot password?') {
+        fireEvent.click(button('Back to sign in'))
+        await titled(/Find your road/)
+      }
+    }
+
+    // The step after the reset code is sent (code and new password).
+    type('Email', 'rider@road.lv')
+    fireEvent.click(button('Send code'))
+    await screen.findByText('We sent a code to rider@road.lv. Enter it and choose a new password.')
+    dials112()
+    expect(screen.queryByRole('button', { name: 'SOS, get help', hidden: true })).toBeNull()
+  })
+
+  it('the code step ends with "Emergency? Call 112" too', async () => {
+    await openSignIn()
+    fireEvent.click(button('Email me a sign-in code instead'))
+    await titled('Sign in with a code')
+    type('Email', 'rider@road.lv')
+    fireEvent.click(button('Send code'))
+    await titled('Check your email')
+    expect(screen.getByRole('link', { name: 'Emergency? Call 112' })).toHaveAttribute(
+      'href',
+      'tel:112',
+    )
+  })
 })
 
 describe('Garage account card', () => {
@@ -342,13 +387,17 @@ describe('Garage account card', () => {
   it('shows the signed-in email; Sign out ends this device only and returns to Sign in', async () => {
     setGuest(false)
     fake.user = RIDER
+    // Like supabase-js: the session ends (and listeners hear it) before signOut() resolves.
+    api.signOut.mockImplementation(async () => {
+      setSignedIn(null)
+      return OK
+    })
     renderAt('/garage')
     expect(await screen.findByText('Signed in as rider@road.lv')).toBeVisible()
 
     fireEvent.click(button('Sign out'))
-    await waitFor(() => expect(api.signOut).toHaveBeenCalledWith('local'))
-    setSignedIn(null)
     await titled(/Find your road/)
+    expect(api.signOut).toHaveBeenCalledWith('local')
     expect(toast()).toHaveTextContent('Signed out.')
     expect(isGuest()).toBe(false)
   })

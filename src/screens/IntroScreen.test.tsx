@@ -34,7 +34,8 @@ describe('Intro (first launch)', () => {
   it('shows three slides, then Get started opens Sign in and marks the intro seen', async () => {
     const router = renderAt('/')
     await titled('Ride together')
-    expect(document.title).toBe('Welcome · RoadKin')
+    // The title is set in an effect, which can run a moment after the heading appears.
+    await waitFor(() => expect(document.title).toBe('Welcome · RoadKin'))
     expect(dot(1)).toHaveAttribute('aria-current', 'step')
 
     fireEvent.click(button('Next'))
@@ -64,10 +65,10 @@ describe('Intro (first launch)', () => {
     expect(hasSeenIntro()).toBe(true)
   })
 
-  it('keeps the SOS pill and hides the tab bar', async () => {
+  it('has no SOS pill and no tab bar: the rider is not in the app yet', async () => {
     renderAt('/welcome')
     await titled('Ride together')
-    expect(button('SOS, get help').closest('[inert]')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'SOS, get help', hidden: true })).toBeNull()
     // The tab bar slides away and is inert (hidden from screen readers and the keyboard).
     const tabBar = screen.getByRole('navigation', { name: 'Main', hidden: true })
     expect(tabBar).toHaveAttribute('inert')

@@ -102,6 +102,7 @@
     "resetCodeIntro": "We sent a code to {{email}}. Enter it and choose a new password.",
     "resetButton": "Save and sign in",
     "passwordChanged": "Password changed. Welcome back.",
+    "emergency": "Emergency? Call 112",
     "errors": {
       "enterEmail": "Enter your email address.",
       "enterPassword": "Enter your password.",

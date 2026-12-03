@@ -229,6 +229,13 @@ export function SignInScreen() {
           <p className="signin__fine">{t('auth.guestNote')}</p>
         </div>
       )}
+
+      {/* No SOS pill before the rider is in the app: 112 stays one tap away on every step. */}
+      <p className="signin__emergency">
+        <a className="hit" href="tel:112">
+          {t('auth.emergency')}
+        </a>
+      </p>
     </div>
   )
 }

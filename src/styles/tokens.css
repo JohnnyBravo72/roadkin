@@ -112,7 +112,8 @@
   /* SOS pill. The hold ring in SosButton.tsx is drawn for exactly this size. */
   --sos-pill-w: 64px;
   --sos-pill-h: 44px; /* the touch minimum */
-  --sos-reserve: calc(var(--sos-pill-w) + 12px); /* kept free on the right of every first row */
+  /* Kept free on the right of every app screen's first row. */
+  --sos-reserve: calc(var(--sos-pill-w) + 12px);
   --chrome-clearance: calc(
     var(--tabbar-h) + var(--bottom-safe) + 42px
   ); /* content padding above the tab bar */

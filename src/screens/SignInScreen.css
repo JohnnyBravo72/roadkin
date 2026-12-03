@@ -85,6 +85,24 @@
   color: var(--paper-soft);
 }
 
+/*
+ * "Emergency? Call 112" (tel:112), quiet and last: Sign in has no SOS pill. Pushed to the bottom
+ * when the step is short; the link's tap area is 44 px tall.
+ */
+.signin__emergency {
+  margin: auto 0 0;
+  padding-top: 26px;
+  font-size: var(--fs-body-xs);
+  text-align: center;
+}
+
+.signin__emergency a {
+  position: relative;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .signin__fine {
   margin: 14px 0 0;
   font-size: var(--fs-body-xs);

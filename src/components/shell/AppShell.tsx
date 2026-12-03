@@ -16,8 +16,9 @@ import './AppShell.css'
 
 /**
  * The phone-shaped app shell (prototype .phone): the SOS pill level with every screen's first
- * row (on every screen), one scrolling screen at a time, the floating tab bar (hidden on
- * Sign in), the shared toast and bottom sheet, the offline bar and the "new version" prompt.
+ * row, one scrolling screen at a time, the floating tab bar, the shared toast and bottom sheet,
+ * the offline bar and the "new version" prompt. Before the rider is in the app (intro, Sign in:
+ * routes with `chrome: false`) there is no tab bar and no SOS pill.
  */
 export function AppShell() {
   const { pathname } = useLocation()
@@ -68,8 +69,8 @@ export function AppShell() {
       <AuthProvider>
         <ToastProvider>
           <SheetProvider>
-            {/* First in the tab order on every screen; drawn over the screen's first row. */}
-            <SosButton />
+            {/* First in the tab order on every app screen; drawn over the screen's first row. */}
+            {chrome && <SosButton />}
             <div className={scrolled ? 'top-scrim is-on' : 'top-scrim'} aria-hidden="true" />
             <main className="shell-main">
               {/* Keyed by path: each screen mounts fresh (top of page, slide-in animation). */}

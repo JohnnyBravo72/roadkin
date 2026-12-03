@@ -13,21 +13,13 @@ import {
 
 /**
  * The SOS pill (DESIGN.md §4): level with every screen's first row, top right, the same place on
- * every screen; 2-second hold to open SOS, a hint on a quick tap, and a confirm step for
- * keyboard and screen-reader users.
+ * every screen of the app; 2-second hold to open SOS, a hint on a quick tap, and a confirm step
+ * for keyboard and screen-reader users. Not on the intro or Sign in, before the rider is in the
+ * app (Sign in offers "Emergency? Call 112" instead: auth.spec.ts).
  */
 
-const SCREENS = [
-  '/',
-  '/quest',
-  '/ride-out',
-  '/map',
-  '/adventure',
-  '/weather',
-  '/garage',
-  '/welcome',
-  '/sign-in',
-]
+/** The screens of the app, where the pill shows. */
+const SCREENS = ['/', '/quest', '/ride-out', '/map', '/adventure', '/weather', '/garage']
 const VIEWPORT_WIDTH = 390
 const GUTTER = 18
 const NOTCH = 47
@@ -235,6 +227,25 @@ for (const lang of LANGUAGE_CODES) {
     })
   }
 }
+
+test.describe('no SOS pill before the rider is in the app (390×844)', () => {
+  test.use({ reducedMotion: 'reduce' })
+
+  for (const path of ['/welcome', '/sign-in']) {
+    test(`${path}: no pill; the language switch takes the right end of the first row`, async ({
+      page,
+    }) => {
+      const errors = collectErrors(page)
+      await page.goto(path)
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      await expect(sosPill(page)).toHaveCount(0)
+      // No space kept for a pill: the language switch ends at the 18 px margin.
+      const languages = (await page.getByRole('group', { name: 'Language' }).boundingBox())!
+      expect(VIEWPORT_WIDTH - (languages.x + languages.width)).toBeCloseTo(GUTTER, 0)
+      expect(errors).toEqual([])
+    })
+  }
+})
 
 test.describe('SOS pill while scrolling (390×844)', () => {
   test.use({ reducedMotion: 'reduce' })

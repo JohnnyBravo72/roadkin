@@ -1,5 +1,5 @@
 /*
- * SOS pill (DESIGN.md §4): compact, text only, level with every screen's first row, top right.
+ * SOS pill (DESIGN.md §4): compact, text only, level with every app screen's first row, top right.
  * The shell draws it once, so it never slides with screen changes and stays put while the
  * screen scrolls. No pulsing ring: the hold ring below replaces it.
  */

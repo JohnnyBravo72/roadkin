@@ -1,7 +1,12 @@
-/* Ported from prototype/index.html (.brand). Wraps if more languages ever make it too wide. */
-.brand-row {
+/*
+ * Ported from prototype/index.html (.brand). These screens have no SOS pill, so the row keeps no
+ * space for it: the language switch sits at the right end. Wraps if more languages ever make it
+ * too wide.
+ */
+.first-row.brand-row {
   flex-wrap: wrap;
   gap: 10px;
+  padding-right: 0;
 }
 
 .brand-row__wordmark {

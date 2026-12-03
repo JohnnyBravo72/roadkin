@@ -343,13 +343,22 @@ test.describe('Sign in steps at 390×844', () => {
   test.use({ reducedMotion: 'reduce' })
 
   for (const lang of ['en', 'lv']) {
-    test(`every step fits, with 44 px touch targets (${lang})`, async ({ page }) => {
+    test(`every step fits, with 44 px touch targets, no SOS pill and "Call 112" (${lang})`, async ({
+      page,
+    }) => {
       await startInLanguage(page, lang)
       await page.goto('/sign-in')
       await page.evaluate(() => document.fonts.ready)
+      const emergency = page.getByRole('link', {
+        name: lang === 'en' ? 'Emergency? Call 112' : 'Ārkārtas situācija? Zvani 112',
+      })
       const check = async () => {
         await expectNoHorizontalOverflow(page)
         await expectTouchTargets(page)
+        // Not in the app yet: no pill, but 112 is one tap away, with the number in the text.
+        await expect(page.locator('button.sos')).toHaveCount(0)
+        await expect(emergency).toBeVisible()
+        await expect(emergency).toHaveAttribute('href', 'tel:112')
       }
       await check()
 
@@ -393,6 +402,7 @@ test.describe('Sign in steps at 390×844', () => {
       await check()
       await button(page, steps.back).click()
       await button(page, steps.forgot).click()
+      await check()
       await field(page, lang === 'en' ? 'Email' : 'E-pasts').fill(RIDER.email)
       await page.getByRole('button', { name: lang === 'en' ? 'Send code' : 'Sūtīt kodu' }).click()
       await expect(

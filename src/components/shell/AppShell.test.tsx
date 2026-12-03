@@ -144,12 +144,12 @@ describe('AppShell', () => {
     expect(router.state.location.state).toEqual({ navDirection: 'back' })
   })
 
-  it('hides the tab bar on Sign in and brings it back after Continue as guest; SOS stays', async () => {
+  it('Sign in has no tab bar and no SOS pill; Continue as guest brings both', async () => {
     renderAt(['/sign-in'])
     await screen.findByRole('button', { name: 'Continue as guest' })
     expect(nav()).toHaveAttribute('inert')
     expect(nav()).toHaveClass('is-hidden')
-    expect(sos().closest('[inert]')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'SOS, get help', hidden: true })).toBeNull()
 
     fireEvent.click(screen.getByRole('button', { name: 'Continue as guest' }))
     await h1('Home')

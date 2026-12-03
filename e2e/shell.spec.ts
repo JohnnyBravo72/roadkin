@@ -178,7 +178,7 @@ test.describe('app shell (390×844)', () => {
     })
   }
 
-  test('Sign in hides the tab bar but keeps SOS in its place; Continue as guest brings the tab bar back', async ({
+  test('Sign in has no tab bar and no SOS pill; Continue as guest brings both back', async ({
     page,
   }) => {
     await page.goto('/')
@@ -191,21 +191,22 @@ test.describe('app shell (390×844)', () => {
 
     await expect(nav).toHaveAttribute('inert', '')
     await expect(nav).not.toBeInViewport()
-    await expect(sos).toBeInViewport()
-    expect(await sos.boundingBox()).toEqual(onHome)
+    await expect(sos).toHaveCount(0)
 
-    // Keyboard users can't reach the hidden tab bar; SOS is the first stop.
+    // Keyboard users can't reach the hidden tab bar; the language switch is the first stop.
     await page.keyboard.press('Tab')
-    await expect(sos).toBeFocused()
+    await expect(page.getByRole('button', { name: 'EN English' })).toBeFocused()
     for (let i = 0; i < 4; i++) {
       await page.keyboard.press('Tab')
       expect(await page.evaluate(() => !!document.activeElement?.closest('.tabbar'))).toBe(false)
     }
 
+    // In the app as a guest: the tab bar, and the pill in its usual place.
     await page.getByRole('button', { name: 'Continue as guest' }).click()
     await expect(page).toHaveURL('/')
     await expect(nav).not.toHaveAttribute('inert')
     await expect(nav).toBeInViewport()
+    await expect(sos).toBeInViewport()
     expect(await sos.boundingBox()).toEqual(onHome)
   })
 

@@ -48,9 +48,9 @@ test.describe('first launch (390×844)', () => {
     await page.goto('/')
     await expect(page).toHaveURL('/welcome')
     await expect(title(page)).toHaveText('Ride together')
-    // No tab bar yet; SOS is there from the very first screen.
+    // Not in the app yet: no tab bar and no SOS pill.
     await expect(tabBar(page)).not.toBeInViewport()
-    await expect(sosButton(page)).toBeVisible()
+    await expect(sosButton(page)).toHaveCount(0)
 
     await button(page, 'Next').click()
     await expect(title(page)).toHaveText('Turn rides into quests')

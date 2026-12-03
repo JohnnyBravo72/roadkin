@@ -68,7 +68,7 @@ Release assignment is a first proposal made from the group and priority columns.
 
 | ID | Release | Priority | As a… | I want to… | So that… | JTBD |
 |---|---|---|---|---|---|---|
-| RK-003 | R1 | Must | Touring biker | send an SOS alert with my location to verified riders nearby from the SOS pill in the top-right corner of every screen (hold 2 s to open) | I get help fast after a breakdown or accident | 7. Modify (7.5 ★) |
+| RK-003 | R1 | Must | Touring biker | send an SOS alert with my location to verified riders nearby from the SOS pill in the top-right corner of every app screen (hold 2 s to open; before I'm in the app, Sign in offers "Emergency? Call 112" instead) | I get help fast after a breakdown or accident | 7. Modify (7.5 ★) |
 | RK-004 | R2 | Must | Touring biker | share my itinerary with a trusted person and set check-in times | someone raises the alarm if I don't arrive | 3. Prepare (3.7 ★) |
 | RK-005 | R1 | Must | Touring biker | see the nearest motorcycle repair shops when I have a problem on the road | I can fix my bike and continue my trip | 2. Locate (2.6 ★) |
 | RK-011 | R2 | Should | Touring biker | get rest break reminders and a quick fatigue check | I stop before tiredness affects my riding | 6. Monitor (6.5 ★) |

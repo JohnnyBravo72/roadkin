@@ -226,10 +226,13 @@ describe('SOS pill', () => {
     expect(fireEvent.contextMenu(sos())).toBe(false)
   })
 
-  it('is on Sign in too, where the tab bar is hidden', async () => {
-    await renderAt('/sign-in')
-    expect(sos()).not.toHaveAttribute('inert')
-    expect(sos().closest('[inert]')).toBeNull()
-    expect(screen.getByRole('navigation', { name: 'Main', hidden: true })).toHaveAttribute('inert')
-  })
+  for (const path of ['/welcome', '/sign-in']) {
+    it(`is not on ${path}, like the tab bar: the rider is not in the app yet`, async () => {
+      await renderAt(path)
+      expect(screen.queryByRole('button', { name: 'SOS, get help', hidden: true })).toBeNull()
+      expect(screen.getByRole('navigation', { name: 'Main', hidden: true })).toHaveAttribute(
+        'inert',
+      )
+    })
+  }
 })

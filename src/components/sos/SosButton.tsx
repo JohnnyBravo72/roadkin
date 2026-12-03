@@ -13,8 +13,9 @@ import './Sos.css'
 const RING_PATH = 'M37 2H47A25 25 0 0 1 47 52H27A25 25 0 0 1 27 2Z'
 
 /**
- * The red SOS pill, level with every screen's first row, top right (DESIGN.md §4). The shell
- * draws it once; screens keep the right of their first row free for it. Hold it for 2 s to
+ * The red SOS pill, level with every app screen's first row, top right (DESIGN.md §4); not on the
+ * intro or Sign in. The shell draws it once; screens keep the right of their first row free for
+ * it. Hold it for 2 s to
  * open SOS: a ring fills
  * around it and the phone gives a haptic tick. A quick tap only shows "Hold to call for help";
  * a second tap soon after, Enter or Space, or a screen reader's activation opens a confirm step.

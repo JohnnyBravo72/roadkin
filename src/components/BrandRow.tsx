@@ -3,8 +3,8 @@ import { LanguageSwitch } from './LanguageSwitch'
 import './BrandRow.css'
 
 /**
- * The first row of the screens before the app proper (intro, Sign in), level with the SOS pill:
- * the wordmark (prototype .brand), then the language switch just left of the space kept for SOS.
+ * The first row of the screens before the rider is in the app (intro, Sign in): the wordmark
+ * (prototype .brand), and the language switch at the right end (no SOS pill on these screens).
  */
 export function BrandRow() {
   const { t } = useTranslation()

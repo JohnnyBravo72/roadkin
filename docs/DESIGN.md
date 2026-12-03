@@ -1,6 +1,6 @@
 # RoadKin: design system
 
-Source of truth for look and feel: `prototype/index.html` (open it in a browser; it is fully clickable). Port its tokens and patterns; do not redesign without reason. Where this file and the prototype differ, this file wins: the compact SOS pill in each screen's first row (§4) replaces the prototype's round SOS button beside the tab bar.
+Source of truth for look and feel: `prototype/index.html` (open it in a browser; it is fully clickable). Port its tokens and patterns; do not redesign without reason. Where this file and the prototype differ, this file wins: the compact SOS pill in each app screen's first row (§4) replaces the prototype's round SOS button beside the tab bar.
 
 ## 1. Direction
 Night-ride, dark-first UI with a warm asphalt base and one strong accent (RoadKin orange from the logo). Big condensed display type for headings, calm body text, real photography (no painted illustrations except Mārtiņš persona art in the prototype).
@@ -33,15 +33,15 @@ Rules: orange = action, cyan = live, gold = reward, green = success, red = emerg
 
 ## 4. Layout and components (all exist in the prototype)
 - Phone-first, 18 px side gutter, safe-area insets respected.
-- **First row**: every screen starts with a 44 px row, 14 px below the status bar / notch (`--first-row`). It holds the Back button, or on screens without one the eyebrow (Home) or the wordmark and language switch (intro, Sign in). Its right end (`--sos-reserve`, 76 px) stays free for the SOS pill, so no label or title runs under it.
-- **SOS pill**: red, 64 × 44 px (never under 44 px tall), just the text "SOS" in the display font, with a subtle glow (`--shadow-sos-pill`). Level with the first row (centred on Back where there is one), top right with the 18 px margin, in the same place on every screen, Sign in included. The shell draws it once, so it never slides with screen changes and stays put while the screen scrolls.
+- **First row**: every screen starts with a 44 px row, 14 px below the status bar / notch (`--first-row`). It holds the Back button, or on screens without one the eyebrow (Home) or the wordmark and language switch (intro, Sign in). In the app its right end (`--sos-reserve`, 76 px) stays free for the SOS pill, so no label or title runs under it; on the intro and Sign in there is no pill and the language switch sits at the right end.
+- **SOS pill**: red, 64 × 44 px (never under 44 px tall), just the text "SOS" in the display font, with a subtle glow (`--shadow-sos-pill`). Level with the first row (centred on Back where there is one), top right with the 18 px margin, in the same place on every screen once the rider is in the app (signed in or as a guest). Not on the intro or Sign in (every step: create account, code, password reset): instead, Sign in ends with a small, quiet muted link "Emergency? Call 112" that opens the phone dialer (`tel:112`), with the number shown as text. The shell draws the pill once, so it never slides with screen changes and stays put while the screen scrolls.
   - **While scrolled**: a night strip fades in from the top edge to just below the pill, ending in a short fade, so text never shows behind or around it. It disappears at the top and on every new screen.
   - **Offline**: the offline bar takes the very top (status-bar area + 30 px) and pushes the screen down; the pill moves down with the first row, so it stays level with it and is never covered.
   - **Hold 2 seconds** to open SOS: a ring fills around the pill and the phone gives a haptic tick where supported (Android; iPhone has none).
   - **Quick tap**: only the hint toast "Hold to call for help".
   - **Confirm step** ("Open SOS?" with Open SOS / Cancel) instead of the hold for Enter or Space, a screen reader's activation, or a second tap within 3 s of the hint (riders who can't hold).
   - Never inside the SOS sheet; dimmed under any open sheet. The SOS sheet always offers "Call 112".
-- **Tab bar** (floating, rounded 24 px, full width with 12 px insets): Home, Quest, *Ride out* (raised orange centre), Map, Adventure. Hidden on the intro and Sign in.
+- **Tab bar** (floating, rounded 24 px, full width with 12 px insets): Home, Quest, *Ride out* (raised orange centre), Map, Adventure. Hidden on the intro and Sign in, like the SOS pill.
 - **Intro** (first launch, RK-029): three slides, each a real photo under a night shade (as on Sign in) with an eyebrow, a display heading and one or two sentences. Dots (44 px targets, the current one a longer bar) go straight to a slide, and so does a sideways swipe; Skip and Next, then Get started. The new slide slides in from its side; focus stays on the button and screen readers hear the new slide.
 - **Bottom sheet** with drag handle (drag down to close) for details, share, account, SOS.
 - **Cards**: night-2, 1 px line border, 20–24 px radius; feature cards use photo + dark gradient.
