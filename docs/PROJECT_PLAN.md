@@ -97,7 +97,7 @@ Done when: two phones can post, find and join each other's ride and see the memb
 | D6 | Weather data source | Open-Meteo for build; check LVĢMC terms |
 | D7 | App name: RoadKin vs RideKin | RoadKin |
 | D8 | When to move Supabase to Pro ($25/mo, no pausing) | Before beta (M8) |
-| D9 | Email provider (custom SMTP) and a sending domain: Supabase's built-in email only reaches the project team, 2 emails/hour | Built-in for M1 development; before inviting testers, a domain (about €10–20/year) plus Brevo or Resend on their free tier |
+| D9 | Email provider (custom SMTP) and a sending domain: Supabase's built-in email only reaches the project team, 2 emails/hour, and locks the email templates | **Interim (since M1.2): Gmail SMTP** from a dedicated project Gmail account (`smtp.gmail.com:465`, app password stored only in Supabase). Replace with our own domain (about €10–20/year) plus Brevo or Resend on their free tier **before inviting testers** |
 
 ## 5. Definition of done (every task)
 - Works at 390×844 and on desktop; EN and LV strings present.

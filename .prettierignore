@@ -4,6 +4,9 @@ prototype/
 CLAUDE.md
 README.md
 
+# Copies of the hosted project's email templates, kept exactly as pasted on the dashboard.
+supabase/templates/
+
 # Written by the Supabase CLI; kept as generated (regenerated on every schema change).
 supabase/config.jsonc
 src/lib/database.types.ts

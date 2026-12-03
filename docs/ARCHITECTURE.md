@@ -116,7 +116,7 @@ All tables: `id uuid primary key default gen_random_uuid()`, `created_at timesta
 ## 6. Key flows
 **Sign-in** (M1.2; `src/lib/api/auth.ts`, `src/features/auth/`, Sign in screen):
 - Email and password, or passwordless. Every email carries a **code typed into the app**, never a link: sign-up confirmation (`verifyOtp` type `email`), sign-in code (`signInWithOtp`, type `email`) and password reset (`resetPasswordForEmail`, then `verifyOtp` type `recovery` and `updateUser`). A link would only complete in the browser that asked for it, which breaks the installed iPhone app.
-- Email templates (Supabase dashboard): "Confirm sign up", "Magic link or OTP" and "Reset password" contain `{{ .Token }}` in English and Latvian, and no `{{ .ConfirmationURL }}`.
+- Email templates (Supabase dashboard): "Confirm sign up", "Magic link or OTP" and "Reset password" contain `{{ .Token }}` in English and Latvian, and no `{{ .ConfirmationURL }}`. Copies with their subjects live in `supabase/templates/` (the local stack uses them); keep both in step.
 - Google: PKCE redirect; Google returns to `/sign-in` (with `?code=`, which supabase-js exchanges and removes, or `?error=`, which the screen explains).
 - Landing rule: the start screen shows Sign in to someone neither signed in nor a guest; "Continue as guest" is remembered (`roadkin.guest`); other addresses open directly; signing out returns to Sign in.
 - Sign out: `scope: 'local'` (this device, works offline) or `'global'` (all devices; others end within the access-token lifetime, 1 hour).
@@ -132,7 +132,7 @@ All tables: `id uuid primary key default gen_random_uuid()`, `created_at timesta
 - `main` branch → Action builds with Vite (`base` set to the repo name for Pages) → deploys to GitHub Pages.
 - Use hash routing or a `404.html` copy of `index.html` so deep links work on Pages.
 - Supabase Auth: Site URL `https://johnnybravo72.github.io/roadkin/`; redirect URLs `https://johnnybravo72.github.io/roadkin/**` and `http://localhost:5173/**` (only Google redirects; email uses codes). Google Cloud OAuth client: JavaScript origins `https://johnnybravo72.github.io` and `http://localhost:5173`, redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`.
-- Email: Supabase's built-in sender until decision D9 (PROJECT_PLAN.md).
+- Email: custom SMTP through a dedicated project Gmail account (interim, decision D9 in PROJECT_PLAN.md; the app password is stored only in Supabase). Replace with our own domain and Brevo or Resend before inviting testers.
 - Migrations: run `npx supabase db push --remote` manually during R1 (Supabase CLI 3 targets the local database without `--remote`), after CI's database tests pass; automate in CI later.
 
 ## 8. Testing

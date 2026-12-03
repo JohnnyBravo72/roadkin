@@ -282,13 +282,21 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // RoadKin: the same templates as the hosted project's dashboard (see supabase/templates/README.md).
+      "template": {
+        "confirmation": {
+          "subject": "Confirm your RoadKin email · Apstiprini RoadKin e-pastu",
+          "content_path": "./supabase/templates/confirmation.html"
+        },
+        "magic_link": {
+          "subject": "Your RoadKin sign-in code · Tavs RoadKin pieteikšanās kods",
+          "content_path": "./supabase/templates/magic_link.html"
+        },
+        "recovery": {
+          "subject": "Reset your RoadKin password · Atjauno RoadKin paroli",
+          "content_path": "./supabase/templates/recovery.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {
