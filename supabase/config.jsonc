@@ -473,6 +473,14 @@
     // },
   },
 
+  // Edge Functions (supabase/functions). delete-account checks the rider's session itself, so
+  // the gateway's own token check is off for it.
+  "functions": {
+    "delete-account": {
+      "verify_jwt": false
+    }
+  },
+
   "analytics": {
     "enabled": true,
     "port": 54327,

@@ -39,6 +39,19 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Typecheck Edge Functions (Deno)
+        # Each function as Supabase runs it: Deno, with the imports in its own deno.json.
+        shell: bash
+        run: |
+          for entry in supabase/functions/*/index.ts; do
+            echo "deno check $entry"
+            (cd "$(dirname "$entry")" && deno check index.ts)
+          done
+
       - name: Unit tests
         run: npm test
 

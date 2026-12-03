@@ -33,7 +33,12 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
-    include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts'],
+    include: [
+      'src/**/*.test.{ts,tsx}',
+      'scripts/**/*.test.ts',
+      // Edge Functions: their logic, with a fake Supabase (entry files need Deno).
+      'supabase/functions/**/*.test.ts',
+    ],
     // A made-up Supabase address: unit tests never reach a real project (sign-in calls are
     // mocked; with no saved session the client makes no requests).
     env: {
