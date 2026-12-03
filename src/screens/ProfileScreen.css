@@ -149,16 +149,3 @@
   flex-direction: column;
   gap: 12px;
 }
-
-/* ---------- not signed in ---------- */
-.profile-signin {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 16px;
-}
-
-.profile-signin__text {
-  margin: 0;
-  font-weight: 600;
-}

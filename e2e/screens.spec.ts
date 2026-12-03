@@ -21,6 +21,7 @@ const SCREENS = [
   '/weather',
   '/garage',
   '/garage/profile',
+  '/garage/delete-account',
   '/welcome',
   '/sign-in',
 ]

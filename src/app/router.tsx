@@ -3,6 +3,7 @@ import { AppShell } from '../components/shell/AppShell'
 import { takeAuthRedirectError } from '../features/auth/authRedirect'
 import { StartGate } from '../features/auth/StartGate'
 import { AdventureScreen } from '../screens/AdventureScreen'
+import { DeleteAccountScreen } from '../screens/DeleteAccountScreen'
 import { GarageScreen } from '../screens/GarageScreen'
 import { HomeScreen } from '../screens/HomeScreen'
 import { IntroScreen } from '../screens/IntroScreen'
@@ -40,6 +41,7 @@ export const routes: RouteObject[] = [
       { path: paths.weather, element: <WeatherScreen /> },
       { path: paths.garage, element: <GarageScreen /> },
       { path: paths.profile, element: <ProfileScreen /> },
+      { path: paths.deleteAccount, element: <DeleteAccountScreen /> },
       {
         path: paths.intro,
         element: <IntroScreen />,

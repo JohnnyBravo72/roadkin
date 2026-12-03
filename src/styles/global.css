@@ -227,6 +227,12 @@ h1[tabindex='-1']:focus {
   text-decoration: none;
 }
 
+/* The one button that deletes for good (Delete my account): SOS red, without the SOS glow. */
+.btn-danger {
+  background: var(--sos);
+  color: var(--on-sos);
+}
+
 /* ---------- icons ---------- */
 /* Stroke icons from the sprite (src/components/icons/icons.svg), sized by --icon. */
 .i {

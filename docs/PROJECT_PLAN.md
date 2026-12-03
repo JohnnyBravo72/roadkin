@@ -37,7 +37,7 @@ Done when: the empty shell is live on GitHub Pages, installable on a phone, swit
 2. Auth: email + password, magic link, Google OAuth; password reset; sign out everywhere.
 3. Onboarding intro (3 screens) on first launch.
 4. Profile: name, photo (Storage), bike model, fuel range, location visibility setting.
-5. Delete account (Edge Function that removes auth user + data) and export my data (JSON).
+5. Delete account (RK-027): from the Garage, confirmed by typing a word; the Edge Function `delete-account` removes the rider's Storage files, the auth user and, with it, the profile. Export of my data is a separate, later line (see Later below).
 6. Contract step for profile photos: once the app from task 4 is live (deployed from `main`), a migration drops `profiles.avatar_url`, unused since `avatar_path` replaced it. Update the pgTAP test that checks it still exists (`supabase/tests/avatars.test.sql`), the column lists in ARCHITECTURE.md §4 and §5, and regenerate `src/lib/database.types.ts`.
 
 Done when: a new user can sign up with Google, edit profile with photo, sign out, reset password, delete the account.
@@ -85,8 +85,11 @@ Done when: two phones can post, find and join each other's ride and see the memb
 3. Accessibility pass, performance budget, error states, empty states.
 
 ### M8. Beta
-1. Seed real Latvian quests and places; privacy policy and terms.
+1. Seed real Latvian quests and places; privacy policy and terms. The policy says what stays after an account is deleted: Supabase's own logs and backups, until they expire (ARCHITECTURE.md §6).
 2. Invite 20–50 testers; collect feedback in GitHub Issues.
+
+### Later (not scheduled)
+- Export my data (RK-028, Could): a JSON download of everything RoadKin holds about the rider (profile, photo, and later rides, quests and contacts). It can reuse the "every file of a rider" list from account deletion.
 
 ## 4. Open decisions
 | # | Question | Default if not decided |

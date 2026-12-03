@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router'
 import { paths } from '../app/paths'
 import { useGoBack } from '../app/useGoBack'
 import { BackButton } from '../components/BackButton'
 import { useAuth } from '../features/auth/authContext'
+import { SignInFirst } from '../features/auth/SignInFirst'
 import { ProfileForm } from '../features/profile/ProfileForm'
 import { ProfileMessage } from '../features/profile/ProfileMessage'
 import { useMyProfile } from '../features/profile/useMyProfile'
@@ -28,7 +28,7 @@ export function ProfileScreen() {
       {status === 'signedIn' && user ? (
         <ProfileEditor riderId={user.id} />
       ) : status === 'signedOut' ? (
-        <SignInFirst />
+        <SignInFirst text={t('profile.signInFirst')} />
       ) : null}
     </div>
   )
@@ -57,17 +57,4 @@ function ProfileEditor({ riderId }: { riderId: string }) {
     )
   }
   return <ProfileForm profile={state.profile} onSaved={goBack} />
-}
-
-function SignInFirst() {
-  const { t } = useTranslation()
-  const navigate = useNavigate()
-  return (
-    <div className="card profile-signin">
-      <p className="profile-signin__text">{t('profile.signInFirst')}</p>
-      <button type="button" className="btn btn-primary" onClick={() => void navigate(paths.signIn)}>
-        {t('auth.account.signIn')}
-      </button>
-    </div>
-  )
 }

@@ -131,7 +131,8 @@
       "signOutEverywhere": "Izrakstīties visās ierīcēs",
       "everywhereNote": "Citās ierīcēs izrakstīšanās notiks stundas laikā.",
       "signedOut": "Tu esi izrakstījies.",
-      "signedOutEverywhere": "Izrakstījies visās ierīcēs."
+      "signedOutEverywhere": "Izrakstījies visās ierīcēs.",
+      "deleteAccount": "Dzēst kontu"
     }
   },
   "profile": {
@@ -195,6 +196,30 @@
       "loadFailed": "Tavs profils neielādējās.",
       "network": "Nav savienojuma. Pārbaudi internetu un mēģini vēlreiz.",
       "unknown": "Kaut kas nogāja greizi. Mēģini vēlreiz."
+    }
+  },
+  "deleteAccount": {
+    "title": "Dzēst kontu",
+    "eyebrow": "Tava garāža",
+    "intro": "Tiks izdzēsts tavs RoadKin konts un viss, kas tajā ir:",
+    "itemProfile": "tavs profils: vārds, motocikls, nobraukums ar pilnu bāku un iestatījumi",
+    "itemPhoto": "tavs profila foto",
+    "itemSignIn": "tava pieteikšanās: e-pasts un parole vai saite ar Google (pats Google konts paliek)",
+    "itemEverything": "viss pārējais, ko esi pievienojis RoadKin",
+    "final": "To nevar atsaukt. Vēlāk vari izveidot jaunu kontu, bet nekas neatgriezīsies.",
+    "word": "DZĒST",
+    "typeWord": "Lai apstiprinātu, ieraksti {{word}}",
+    "wordHint": "Lielie burti un garumzīmes nav svarīgi.",
+    "submit": "Dzēst manu kontu",
+    "deleting": "Dzēš…",
+    "keep": "Paturēt kontu",
+    "offline": "Dzēšanai vajag interneta savienojumu.",
+    "deleted": "Tavs konts ir izdzēsts.",
+    "sessionEnded": "Tu esi izrakstījies. Ja konts vēl pastāv, piesakies un mēģini vēlreiz.",
+    "signInFirst": "Piesakies, lai dzēstu savu kontu.",
+    "errors": {
+      "network": "Nav savienojuma. Tavs konts joprojām ir šeit. Pārbaudi internetu un mēģini vēlreiz.",
+      "unknown": "Konts netika izdzēsts. Mēģini vēlreiz."
     }
   },
   "screens": {

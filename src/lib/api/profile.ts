@@ -210,3 +210,8 @@ function forgetAvatar(path: string) {
     if (loaded) URL.revokeObjectURL(loaded)
   })
 }
+
+/** Drops every photo kept for this visit (after the account is deleted). */
+export function forgetAllAvatars() {
+  ;[...avatarUrls.keys()].forEach(forgetAvatar)
+}

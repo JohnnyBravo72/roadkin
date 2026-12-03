@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { paths } from '../../app/paths'
 import { Icon } from '../../components/icons/Icon'
 import { useToast } from '../../components/toast/toastContext'
@@ -13,8 +13,9 @@ import { setGuest } from './guest'
 import './AccountCard.css'
 
 /**
- * Garage: who is signed in, with Sign out (this device, works offline) and Sign out on all
- * devices (needs a connection); or, for a guest, the way to sign in.
+ * Garage: who is signed in, with Sign out (this device, works offline), Sign out on all
+ * devices (needs a connection) and the way to Delete account; or, for a guest, the way to sign
+ * in.
  */
 export function AccountCard() {
   const { t } = useTranslation()
@@ -83,6 +84,9 @@ export function AccountCard() {
       </button>
       <p className="account__note">{t('auth.account.everywhereNote')}</p>
       <FormMessage error={error} />
+      <Link to={paths.deleteAccount} className="btn btn-ghost account__delete">
+        {t('auth.account.deleteAccount')}
+      </Link>
     </div>
   )
 }

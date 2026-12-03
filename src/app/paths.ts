@@ -8,6 +8,7 @@ export const paths = {
   weather: '/weather',
   garage: '/garage',
   profile: '/garage/profile',
+  deleteAccount: '/garage/delete-account',
   intro: '/welcome',
   signIn: '/sign-in',
   styleCheck: '/style-check',

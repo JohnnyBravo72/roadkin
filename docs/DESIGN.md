@@ -23,7 +23,7 @@ Night-ride, dark-first UI with a warm asphalt base and one strong accent (RoadKi
   --moss:    #86CF84;  /* success, verified, check-ins done */
 }
 ```
-Rules: orange = action, cyan = live, gold = reward, green = success, red = emergency only. Never use red for decoration. Light mode is a "Could" (RK-031); keep everything on tokens so it can be added.
+Rules: orange = action, cyan = live, gold = reward, green = success, red = emergency only (plus the one button that deletes an account for good). Never use red for decoration. Light mode is a "Could" (RK-031); keep everything on tokens so it can be added.
 
 ## 3. Typography
 - Display: **Big Shoulders Display** 800–900, uppercase, tight line height (headings, tile titles, big numbers). Cyrillic fallback: Oswald.
@@ -46,11 +46,12 @@ Rules: orange = action, cyan = live, gold = reward, green = success, red = emerg
 - **Rider photo** (prototype .avatar): rounded square with a 2 px orange edge on night-3, 58 px (`--r-md`) in cards, 96 px (`--r-lg`) in Edit profile; a muted helmet while there is none or it loads.
 - **Garage profile card** (signed in): photo, name in the display font, motorcycle and who sees the profile (small muted lines with icons), then Edit profile. A new profile adds one line inviting the rider to fill it in.
 - **Edit profile** (`/garage/profile`, Back to Garage): a visible label above every field (placeholders only give examples), a short muted note under fields that need one, and choices as full-width radio rows (54 px, label plus muted hint; the chosen one has a brighter edge and an orange dot). Photo: preview beside Choose / Change photo and a Remove photo text button. Save is the one primary button, at the end.
+- **Delete account** (`/garage/delete-account`, from a ghost button at the end of the Garage account card, below the sign-out options): a card listing what goes and "This can't be undone" in bold; a labelled field for the word (DELETE / DZĒST, shown in capitals in the mono font, with a muted "capitals don't matter" note); then the red **Delete my account** button and a ghost **Keep my account**. The red button is dimmed until the word is typed and while offline. This is the only red button outside SOS: `--sos` without the SOS glow (`.btn-danger`).
 - **Bottom sheet** with drag handle (drag down to close) for details, share, account, SOS.
 - **Cards**: night-2, 1 px line border, 20–24 px radius; feature cards use photo + dark gradient.
 - **Chips**: pill, ≥ 36 px tall, pressed = paper background with night text.
 - **Form fields** (prototype `.field`): 54 px, icon on the left, a cyan ring while focused; passwords have a **Show / Hide** button; email codes are typed into a field with spaced digits. Errors are paper text with a gold warning icon, confirmations a green check (not red: red is for emergencies only). Unavailable buttons (offline, busy) are dimmed.
-- **Buttons**: primary orange (54 px), ghost (translucent), small (42 px). Press = scale .97.
+- **Buttons**: primary orange (54 px), ghost (translucent), small (42 px), danger red (54 px, only for deleting for good). Press = scale .97.
 - **Toast** top centre, just below the first row (never over the SOS pill), 2.4 s. **Level-up** overlay with confetti for milestones.
 - **Tachometer** XP gauge in the Home header.
 - **Map pins**: teardrop with icon by kind; riders as round initials with a cyan pulse; your ride-out as an orange pin with departure time.

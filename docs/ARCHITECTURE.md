@@ -47,12 +47,14 @@ No custom server. Business logic that must be trusted runs in Postgres functions
 |---|---|---|
 | `VITE_SUPABASE_URL` | `.env.local`, GitHub Actions variable | Yes |
 | `VITE_SUPABASE_ANON_KEY` | `.env.local`, GitHub Actions variable | Yes, safe only because RLS is on |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase function secrets only | **Never** in the front end or the repo |
+| `SUPABASE_SERVICE_ROLE_KEY` | Given to every Edge Function by Supabase (nobody sets or copies it) | **Never** in the front end or the repo |
 | `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` | GitHub Actions secrets (for `db push` in CI) | No |
 | SMS / push / maps keys | Supabase function secrets | No |
 
 ## 4. Data model (draft for R1)
 All tables: `id uuid primary key default gen_random_uuid()`, `created_at timestamptz default now()`. Geography columns use `geography(Point, 4326)`.
+
+Every reference to `auth.users` or `profiles` is `on delete cascade` (or `set null` for shared records), so deleting an account leaves nothing of the rider (§6, Account deletion; checked by pgTAP).
 
 **profiles**: 1:1 with `auth.users` (`id` = user id). Created by the sign-up trigger `private.handle_new_user()`, deleted with the account (`on delete cascade`). Migration: `supabase/migrations/*_profiles.sql`.
 - Public fields: `display_name text` (1–60 chars, tidy), `avatar_path text` (the photo in the private `avatars` bucket: `<id>/avatar-<milliseconds>.webp` or `.jpg`, never another rider's folder), `bike_model text`, `is_verified_rider bool default false`, `role text default 'rider'` (`rider`, `moderator`, `partner`)
@@ -107,7 +109,8 @@ All tables: `id uuid primary key default gen_random_uuid()`, `created_at timesta
 - Storage bucket `avatars` (M1.4; migration `*_profile_photos.sql`, tests `supabase/tests/avatars.test.sql`): private, 512 KB at most, `image/webp` and `image/jpeg` only.
   - Not signed in: nothing.
   - Signed in: read the photos of the profiles they can see. The rule asks the profiles read rule, so `profile_visibility` (and later Kin) decides.
-  - The owner adds files only as `<own id>/avatar-<number>.webp|.jpg`, at most two at a time (the photo and the one it replaces), and deletes only their own. No update rule: files are never changed, moved or overwritten.
+  - The owner adds files only as `<own id>/avatar-<number>.webp|.jpg`, at most two at a time (the photo and the one it replaces), and only while their profile exists (M1.5: a deleted account's last token can't upload); deletes only their own. No update rule: files are never changed, moved or overwritten.
+- `public.rider_storage_objects(rider)` (M1.5): every Storage file of a rider, for the `delete-account` Edge Function. Execute for `service_role` only; riders and visitors get "permission denied".
 - `ride_outs`: readable if `visibility='everyone'`, or `kin` and the reader is accepted Kin of the leader, or `nearby` and the reader is verified. Only the leader updates.
 - `ride_members`: a user can insert their own request; the leader updates status.
 - `checkins`: **no direct insert**. Only through RPC `check_in(step_id, lat, lng, accuracy)` (security definer) that:
@@ -142,7 +145,19 @@ All tables: `id uuid primary key default gen_random_uuid()`, `created_at timesta
 
 **Ride-out feed**: RPC `nearby_ride_outs(lat, lng, radius_km)` returns open ride-outs ordered by departure, filtered by RLS.
 
-**Account deletion**: Edge Function `delete-account` (service role) deletes storage objects, rows and the auth user; front end signs out.
+**Account deletion** (M1.5, RK-027; Edge Function `supabase/functions/delete-account/`, migration `*_account_deletion.sql`, `src/lib/api/account.ts`, Garage › Delete account):
+- The rider confirms by typing a word (EN `DELETE`, LV `DZĒST`; capitals and accents don't matter), not by signing in again: Google riders have no password. The red button works only once the word is typed and the phone is online.
+- The app calls the function with the rider's session token and `{"confirm": "delete my account"}`. The function takes the rider from the token (`auth.getUser`), never from the request, so only the signed-in rider can delete, and only themselves. Gateway JWT checking is off for this function (`supabase/config.jsonc`, deploy with `--no-verify-jwt`) because it checks the session itself. Only the app's own sites pass CORS (GitHub Pages, `localhost:5173` and `:4173`).
+- With the service role key Supabase gives every Edge Function (`SUPABASE_SERVICE_ROLE_KEY`, never in the repo or the app), it:
+  1. lists every Storage file of the rider in every bucket (`public.rider_storage_objects(rider)`: owner or `<rider id>/` folder; service role only) and deletes them through the Storage API in batches of 100. Deleting the rows in SQL would leave the stored bytes behind. If this fails, it stops: the account stays and the rider can try again;
+  2. deletes the auth user, which takes their sessions and identities and, through `on delete cascade`, the profile;
+  3. lists and deletes the rider's files once more, for one added in the meantime.
+- Rule for every table: a reference to `auth.users` or `profiles` is `on delete cascade` (or `set null` where a shared record stays without the rider). The pgTAP test `supabase/tests/account_deletion.test.sql` fails CI otherwise.
+- After deletion the rider's last access token works until it expires (up to an hour), but finds nothing: no profile row, and the photo upload rule also needs the profile.
+- The app then signs out locally, forgets the photos it kept and opens Sign in. If the function says the session is no longer valid (401: for example the account was deleted but the answer was lost), the app signs out too.
+- Logs hold error codes only, never the rider's id, token or file names. A file left by a failed final sweep sits in a folder whose id no account has; such folders can be found by comparing with `auth.users`.
+- What stays: Supabase's own logs (API, auth) and backups, until they expire under Supabase's retention. The auth audit log isn't written to the database on this project. The privacy policy (M8) must say so.
+- Tests: Vitest runs the handler with a fake client (`handler.test.ts`); `deno check` in CI checks the Deno entry; e2e answers the function in Playwright (`e2e/deleteAccountMock.ts`).
 
 ## 7. Hosting and deploy
 - `main` branch → Action builds with Vite (`base` set to the repo name for Pages) → deploys to GitHub Pages.

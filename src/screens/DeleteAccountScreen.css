@@ -1,0 +1,73 @@
+.delete-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 8px 0 24px;
+}
+
+.delete-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ---------- what goes ---------- */
+.delete-what {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+}
+
+.delete-what p {
+  margin: 0;
+}
+
+.delete-what__intro {
+  font-weight: 600;
+}
+
+.delete-what__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding-left: 20px;
+  font-size: var(--fs-body-s);
+  color: var(--paper-soft);
+}
+
+.delete-what__final {
+  font-size: var(--fs-body-s);
+  font-weight: 700;
+}
+
+/* ---------- the word ---------- */
+.delete-form__label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+/* Shown in capitals, like the word; what counts is the letters (confirmWord.ts). */
+.delete-form__word input {
+  font-family: var(--f-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.delete-form__note {
+  margin: 8px 0 0;
+  font-size: var(--fs-body-xs);
+  color: var(--muted);
+}
+
+.delete-form__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.delete-form__actions .delete-form__note {
+  margin: 0;
+}

@@ -131,7 +131,8 @@
       "signOutEverywhere": "Sign out on all devices",
       "everywhereNote": "Other devices are signed out within an hour.",
       "signedOut": "Signed out.",
-      "signedOutEverywhere": "Signed out on all devices."
+      "signedOutEverywhere": "Signed out on all devices.",
+      "deleteAccount": "Delete account"
     }
   },
   "profile": {
@@ -195,6 +196,30 @@
       "loadFailed": "Your profile didn't load.",
       "network": "No connection. Check your internet and try again.",
       "unknown": "Something went wrong. Try again."
+    }
+  },
+  "deleteAccount": {
+    "title": "Delete account",
+    "eyebrow": "Your garage",
+    "intro": "This deletes your RoadKin account and everything in it:",
+    "itemProfile": "your profile: name, motorcycle, fuel range and settings",
+    "itemPhoto": "your profile photo",
+    "itemSignIn": "your sign-in: email and password, or the link to Google (your Google account itself stays)",
+    "itemEverything": "anything else you've added to RoadKin",
+    "final": "This can't be undone. You can make a new account later, but nothing comes back.",
+    "word": "DELETE",
+    "typeWord": "Type {{word}} to confirm",
+    "wordHint": "Capitals don't matter.",
+    "submit": "Delete my account",
+    "deleting": "Deleting…",
+    "keep": "Keep my account",
+    "offline": "Deleting needs a connection.",
+    "deleted": "Your account has been deleted.",
+    "sessionEnded": "Signed out. If your account still exists, sign in and try again.",
+    "signInFirst": "Sign in to delete your account.",
+    "errors": {
+      "network": "No connection. Your account is still here. Check your internet and try again.",
+      "unknown": "Your account wasn't deleted. Try again."
     }
   },
   "screens": {
