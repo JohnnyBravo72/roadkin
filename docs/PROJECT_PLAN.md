@@ -38,6 +38,7 @@ Done when: the empty shell is live on GitHub Pages, installable on a phone, swit
 3. Onboarding intro (3 screens) on first launch.
 4. Profile: name, photo (Storage), bike model, fuel range, location visibility setting.
 5. Delete account (Edge Function that removes auth user + data) and export my data (JSON).
+6. Contract step for profile photos: once the app from task 4 is live (deployed from `main`), a migration drops `profiles.avatar_url`, unused since `avatar_path` replaced it. Update the pgTAP test that checks it still exists (`supabase/tests/avatars.test.sql`), the column lists in ARCHITECTURE.md §4 and §5, and regenerate `src/lib/database.types.ts`.
 
 Done when: a new user can sign up with Google, edit profile with photo, sign out, reset password, delete the account.
 

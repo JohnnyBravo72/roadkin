@@ -4,6 +4,12 @@ import { afterEach, beforeEach } from 'vitest'
 import { setGuest } from '../features/auth/guest'
 import i18n from '../i18n'
 
+// Photos are shown from object URLs, which jsdom lacks (and Node's version wants Node blobs):
+// stand-ins with unique, recognisable addresses.
+let objectUrls = 0
+URL.createObjectURL = () => `blob:test/${++objectUrls}`
+URL.revokeObjectURL = () => {}
+
 beforeEach(() => {
   // Tests start as a returning guest, so the app opens on Home (the first-launch rule, which
   // shows Sign in, is tested on its own).

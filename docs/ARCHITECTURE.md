@@ -55,7 +55,8 @@ No custom server. Business logic that must be trusted runs in Postgres functions
 All tables: `id uuid primary key default gen_random_uuid()`, `created_at timestamptz default now()`. Geography columns use `geography(Point, 4326)`.
 
 **profiles**: 1:1 with `auth.users` (`id` = user id). Created by the sign-up trigger `private.handle_new_user()`, deleted with the account (`on delete cascade`). Migration: `supabase/migrations/*_profiles.sql`.
-- Public fields: `display_name text` (1–60 chars, tidy), `avatar_url text` (https), `bike_model text`, `is_verified_rider bool default false`, `role text default 'rider'` (`rider`, `moderator`, `partner`)
+- Public fields: `display_name text` (1–60 chars, tidy), `avatar_path text` (the photo in the private `avatars` bucket: `<id>/avatar-<milliseconds>.webp` or `.jpg`, never another rider's folder), `bike_model text`, `is_verified_rider bool default false`, `role text default 'rider'` (`rider`, `moderator`, `partner`)
+- `avatar_url text`: unused, replaced by `avatar_path` (expand and contract); dropped once the app that uses `avatar_path` is live (PROJECT_PLAN.md, M1 task 6)
 - Private fields: `fuel_range_km int`, `language text default 'en'`, `units text default 'km'`, `phone_verified bool default false`
 - `profile_visibility text check in ('public','private') default 'private'`: who sees the public fields
 - `location_visibility text check in ('nobody','kin','verified','everyone') default 'kin'`
@@ -97,12 +98,16 @@ All tables: `id uuid primary key default gen_random_uuid()`, `created_at timesta
 ## 5. Security rules (RLS) to implement
 - `profiles` (done in M1.1): RLS for rows, column privileges for fields.
   - Not signed in: nothing.
-  - Signed in: the public fields (`id`, `display_name`, `avatar_url`, `bike_model`, `is_verified_rider`, `role`, `created_at`) of profiles with `profile_visibility = 'public'`, and of their own. Read them with explicit column lists: `select *` on the table is refused.
+  - Signed in: the public fields (`id`, `display_name`, `avatar_path`, `avatar_url`, `bike_model`, `is_verified_rider`, `role`, `created_at`) of profiles with `profile_visibility = 'public'`, and of their own. Read them with explicit column lists: `select *` on the table is refused.
   - Private profiles: only the owner until Kin links exist; the Kin migration extends the read policy to accepted Kin.
-  - The owner reads the whole profile through `public.my_profile()` (security definer) and can update only `display_name`, `avatar_url`, `bike_model`, `fuel_range_km`, `language`, `units` and the three visibility settings. Never the verified flags, `role` or the location; no direct insert or delete.
+  - The owner reads the whole profile through `public.my_profile()` (security definer) and can update only `display_name`, `avatar_path`, `avatar_url`, `bike_model`, `fuel_range_km`, `language`, `units` and the three visibility settings. Never the verified flags, `role` or the location; no direct insert or delete.
   - Supabase's advisor warns that signed-in users can execute `my_profile()`, a security-definer function (lint 0029). That is intended: it returns only the caller's own row (`id = auth.uid()`), which the pgTAP tests check.
   - `last_location` is readable by nobody else yet; sharing per `location_visibility` comes with Kin and the map (via a security-definer function).
-  - Helper functions live in the `private` schema, which the Data API doesn't expose.
+  - Helper functions live in the `private` schema, which the Data API doesn't expose. Signed-in riders may use the schema (Storage rules call `private.my_avatar_file_count()`), but execute on every function there is revoked from public, now and by default: riders run only the helpers granted to them.
+- Storage bucket `avatars` (M1.4; migration `*_profile_photos.sql`, tests `supabase/tests/avatars.test.sql`): private, 512 KB at most, `image/webp` and `image/jpeg` only.
+  - Not signed in: nothing.
+  - Signed in: read the photos of the profiles they can see. The rule asks the profiles read rule, so `profile_visibility` (and later Kin) decides.
+  - The owner adds files only as `<own id>/avatar-<number>.webp|.jpg`, at most two at a time (the photo and the one it replaces), and deletes only their own. No update rule: files are never changed, moved or overwritten.
 - `ride_outs`: readable if `visibility='everyone'`, or `kin` and the reader is accepted Kin of the leader, or `nearby` and the reader is verified. Only the leader updates.
 - `ride_members`: a user can insert their own request; the leader updates status.
 - `checkins`: **no direct insert**. Only through RPC `check_in(step_id, lat, lng, accuracy)` (security definer) that:
@@ -125,6 +130,13 @@ All tables: `id uuid primary key default gen_random_uuid()`, `created_at timesta
 - Landing rule: the start screen shows someone neither signed in nor a guest the intro (`/welcome`, RK-029) on this device's first launch, and Sign in after that. Skip or Get started marks the intro seen (`roadkin.introSeen`, on the device only: it comes before there is an account) and replaces it with Sign in. "Continue as guest" is remembered (`roadkin.guest`); other addresses open directly; signing out returns to Sign in.
 - Sign out: `scope: 'local'` (this device, works offline) or `'global'` (all devices; others end within the access-token lifetime, 1 hour).
 - Tests never reach the real project: unit tests mock `src/lib/api/auth.ts`; e2e runs against a made-up Supabase address whose Auth API Playwright answers (`e2e/supabaseMock.ts`).
+
+**Profile** (M1.4; `src/lib/api/profile.ts`, `src/lib/image/avatarImage.ts`, `src/features/profile/`, Garage › Edit profile):
+- The rider chooses a JPEG, PNG, WebP or HEIC photo (where the browser can open it) of up to 20 MB. The app turns it the right way up (EXIF orientation), centre-crops it, makes it 512 × 512 and saves it again as WebP, or JPEG where the browser can't make WebP (Safari). Saving again keeps only the pixels: no EXIF, GPS or camera details leave the phone. Storage enforces size and type; only the app removes metadata, so a hand-made upload could keep it, but only in that rider's own photo.
+- Save: delete leftovers in the rider's folder (except the current photo), upload the new photo under a new name (`avatar-<milliseconds>`, kept in caches for a year), point `avatar_path` at it, then delete the old file. If the profile save fails, the new file is deleted again. Remove photo empties `avatar_path`, then deletes the file.
+- Photos load with the rider's session (`download`), never as signed links that anyone holding them could open; each name is loaded once per visit.
+- Fuel range is private (owner only, through `my_profile()`). The location setting is stored now and applied when location sharing arrives (ride-outs, map); SOS always sends the location to the people it alerts.
+- E2E tests answer REST and Storage with the same rules (`e2e/profileMock.ts`) and check the uploaded bytes: 512 × 512, right way up, no EXIF or GPS.
 
 **SOS**: client gets GPS → computes Plus Code → `insert sos_events` → database trigger calls Edge Function `sos-dispatch` → finds verified riders within 15 km with notifications on, plus trusted contacts → sends push / SMS / email → responders appear in realtime on the SOS screen. "Call 112" is a native `tel:` link and always visible.
 

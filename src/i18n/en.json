@@ -134,6 +134,69 @@
       "signedOutEverywhere": "Signed out on all devices."
     }
   },
+  "profile": {
+    "title": "Edit profile",
+    "eyebrow": "Your garage",
+    "edit": "Edit profile",
+    "loading": "Loading your profile…",
+    "retry": "Try again",
+    "noName": "No name yet",
+    "addDetails": "Add your name, photo and motorcycle so other riders know who you are.",
+    "seenByYou": "Only you see your profile",
+    "seenByRiders": "Signed-in riders see your profile",
+    "signInFirst": "Sign in to make your rider profile.",
+    "photo": "Photo",
+    "yourPhoto": "Your photo",
+    "noPhoto": "No photo yet",
+    "choosePhoto": "Choose photo",
+    "changePhoto": "Change photo",
+    "removePhoto": "Remove photo",
+    "photoNote": "Before it leaves your phone, we make it a 512 × 512 square and remove its location and camera details.",
+    "name": "Name",
+    "bike": "Motorcycle",
+    "bikePlaceholder": "For example: adventure tourer 1250",
+    "fuelRange": "Range on a full tank",
+    "km": "km",
+    "fuelRangeNote": "Only you see this. Later the app uses it to warn you before long stretches without fuel.",
+    "profileVisibility": "Who sees my profile",
+    "profilePrivate": "Only me",
+    "profilePrivateHint": "Your Kin will see it too, once Kin arrives.",
+    "profilePublic": "Signed-in riders",
+    "profilePublicHint": "Riders who are signed in see your name, photo and motorcycle.",
+    "locationVisibility": "Who sees my location",
+    "location": {
+      "nobody": {
+        "label": "Nobody",
+        "hint": "Only you"
+      },
+      "kin": {
+        "label": "My Kin",
+        "hint": "Riders you've added as Kin"
+      },
+      "verified": {
+        "label": "Verified riders",
+        "hint": "Riders RoadKin has verified"
+      },
+      "everyone": {
+        "label": "All riders",
+        "hint": "Everyone signed in to RoadKin"
+      }
+    },
+    "locationNote": "RoadKin doesn't share your location yet. When ride-outs and the map arrive, this decides who sees it. SOS is separate: when it alerts people, they always get your location.",
+    "save": "Save",
+    "saved": "Profile saved.",
+    "offline": "Saving needs a connection.",
+    "errors": {
+      "fuelRange": "Enter a range from 1 to 2000 km, or leave it empty.",
+      "photoType": "Choose a JPEG, PNG, WebP or HEIC photo.",
+      "photoTooLarge": "That photo is over 20 MB. Choose a smaller one.",
+      "photoUnreadable": "We couldn't open that photo. Choose another one, or save it as JPEG first.",
+      "photoRefused": "The photo couldn't be saved. Try again, or choose another one.",
+      "loadFailed": "Your profile didn't load.",
+      "network": "No connection. Check your internet and try again.",
+      "unknown": "Something went wrong. Try again."
+    }
+  },
   "screens": {
     "home": {
       "title": "Home",

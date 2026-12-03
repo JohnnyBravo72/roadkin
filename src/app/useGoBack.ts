@@ -6,9 +6,10 @@ import { paths } from './paths'
 /**
  * In-app back: the previous screen, exactly like the phone's back gesture.
  * When there is no app screen behind this one (the app was opened directly here),
- * go Home instead, still sliding backwards, without adding history.
+ * go to `fallback` instead (Home unless the screen has a parent, e.g. Garage), still sliding
+ * backwards, without adding history.
  */
-export function useGoBack() {
+export function useGoBack(fallback: string = paths.home) {
   const navigate = useNavigate()
   const { key } = useLocation()
 
@@ -22,7 +23,7 @@ export function useGoBack() {
       void navigate(-1)
     } else {
       const state: NavDirectionState = { navDirection: 'back' }
-      void navigate(paths.home, { replace: true, state })
+      void navigate(fallback, { replace: true, state })
     }
-  }, [key, navigate])
+  }, [fallback, key, navigate])
 }

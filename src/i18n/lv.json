@@ -134,6 +134,69 @@
       "signedOutEverywhere": "Izrakstījies visās ierīcēs."
     }
   },
+  "profile": {
+    "title": "Rediģēt profilu",
+    "eyebrow": "Tava garāža",
+    "edit": "Rediģēt profilu",
+    "loading": "Ielādē tavu profilu…",
+    "retry": "Mēģināt vēlreiz",
+    "noName": "Vārds vēl nav pievienots",
+    "addDetails": "Pievieno savu vārdu, foto un motociklu, lai citi braucēji zinātu, kas tu esi.",
+    "seenByYou": "Tavu profilu redzi tikai tu",
+    "seenByRiders": "Tavu profilu redz pieteikušies braucēji",
+    "signInFirst": "Piesakies, lai izveidotu savu braucēja profilu.",
+    "photo": "Foto",
+    "yourPhoto": "Tavs foto",
+    "noPhoto": "Foto vēl nav",
+    "choosePhoto": "Izvēlēties foto",
+    "changePhoto": "Mainīt foto",
+    "removePhoto": "Noņemt foto",
+    "photoNote": "Pirms foto atstāj tavu tālruni, mēs to apgriežam par kvadrātu 512 × 512 un izņemam atrašanās vietas un kameras datus.",
+    "name": "Vārds",
+    "bike": "Motocikls",
+    "bikePlaceholder": "Piemēram: piedzīvojumu tūrists 1250",
+    "fuelRange": "Nobraukums ar pilnu bāku",
+    "km": "km",
+    "fuelRangeNote": "To redzi tikai tu. Vēlāk lietotne to izmantos, lai brīdinātu tevi pirms gariem posmiem bez degvielas uzpildes.",
+    "profileVisibility": "Kas redz manu profilu",
+    "profilePrivate": "Tikai es",
+    "profilePrivateHint": "Kad parādīsies Kin, to redzēs arī tavi Kin.",
+    "profilePublic": "Pieteikušies braucēji",
+    "profilePublicHint": "Braucēji, kas ir pieteikušies, redz tavu vārdu, foto un motociklu.",
+    "locationVisibility": "Kas redz manu atrašanās vietu",
+    "location": {
+      "nobody": {
+        "label": "Neviens",
+        "hint": "Tikai tu"
+      },
+      "kin": {
+        "label": "Mani Kin",
+        "hint": "Braucēji, kurus esi pievienojis kā Kin"
+      },
+      "verified": {
+        "label": "Verificēti braucēji",
+        "hint": "Braucēji, kurus RoadKin ir pārbaudījis"
+      },
+      "everyone": {
+        "label": "Visi braucēji",
+        "hint": "Visi, kas pieteikušies RoadKin"
+      }
+    },
+    "locationNote": "RoadKin vēl nekopīgo tavu atrašanās vietu. Kad parādīsies izbraucieni un karte, šis iestatījums noteiks, kas to redz. SOS ir atsevišķs: kad tas brīdina cilvēkus, viņi vienmēr saņem tavu atrašanās vietu.",
+    "save": "Saglabāt",
+    "saved": "Profils saglabāts.",
+    "offline": "Saglabāšanai vajag interneta savienojumu.",
+    "errors": {
+      "fuelRange": "Ievadi nobraukumu no 1 līdz 2000 km vai atstāj tukšu.",
+      "photoType": "Izvēlies JPEG, PNG, WebP vai HEIC foto.",
+      "photoTooLarge": "Šis foto ir lielāks par 20 MB. Izvēlies mazāku.",
+      "photoUnreadable": "Šo foto neizdevās atvērt. Izvēlies citu vai vispirms saglabā to kā JPEG.",
+      "photoRefused": "Foto neizdevās saglabāt. Mēģini vēlreiz vai izvēlies citu.",
+      "loadFailed": "Tavs profils neielādējās.",
+      "network": "Nav savienojuma. Pārbaudi internetu un mēģini vēlreiz.",
+      "unknown": "Kaut kas nogāja greizi. Mēģini vēlreiz."
+    }
+  },
   "screens": {
     "home": {
       "title": "Sākums",

@@ -41,6 +41,7 @@ export type Database = {
     Tables: {
       profiles: {
         Row: {
+          avatar_path: string | null
           avatar_url: string | null
           bike_model: string | null
           created_at: string
@@ -61,6 +62,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          avatar_path?: string | null
           avatar_url?: string | null
           bike_model?: string | null
           created_at?: string
@@ -80,6 +82,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          avatar_path?: string | null
           avatar_url?: string | null
           bike_model?: string | null
           created_at?: string
@@ -108,6 +111,7 @@ export type Database = {
       my_profile: {
         Args: Record<PropertyKey, never>
         Returns: {
+          avatar_path: string | null
           avatar_url: string | null
           bike_model: string | null
           created_at: string

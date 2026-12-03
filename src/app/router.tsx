@@ -7,6 +7,7 @@ import { GarageScreen } from '../screens/GarageScreen'
 import { HomeScreen } from '../screens/HomeScreen'
 import { IntroScreen } from '../screens/IntroScreen'
 import { MapScreen } from '../screens/MapScreen'
+import { ProfileScreen } from '../screens/ProfileScreen'
 import { QuestScreen } from '../screens/QuestScreen'
 import { RideOutScreen } from '../screens/RideOutScreen'
 import { SignInScreen } from '../screens/SignInScreen'
@@ -38,6 +39,7 @@ export const routes: RouteObject[] = [
       { path: paths.adventure, element: <AdventureScreen /> },
       { path: paths.weather, element: <WeatherScreen /> },
       { path: paths.garage, element: <GarageScreen /> },
+      { path: paths.profile, element: <ProfileScreen /> },
       {
         path: paths.intro,
         element: <IntroScreen />,

@@ -1,0 +1,164 @@
+.profile-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 8px 0 24px;
+}
+
+.profile-form {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+/* A field's or group's name, above it. */
+.profile-label {
+  display: block;
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 700;
+}
+
+/* A short explanation under a field or group. */
+.profile-note {
+  margin: 8px 0 0;
+  font-size: var(--fs-body-xs);
+  color: var(--muted);
+}
+
+/* "km" after the fuel range. */
+.field__unit {
+  color: var(--muted);
+  font-size: var(--fs-body-s);
+}
+
+.field:has(input[aria-invalid='true']) {
+  border-color: var(--sun);
+}
+
+/* ---------- photo ---------- */
+.photo-picker__row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.photo-picker__actions {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.photo-picker__actions .link-btn {
+  position: relative;
+  padding: 0 2px;
+}
+
+/* ---------- choices (radio rows) ---------- */
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--btn-h);
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--night-2);
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+
+.choice:has(input:checked) {
+  border-color: var(--paper-a35);
+  background: var(--paper-a08);
+}
+
+.choice:has(input:focus-visible) {
+  outline: 2px solid var(--visor);
+  outline-offset: 2px;
+}
+
+.choices:disabled .choice {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* The radio itself: a ring that fills orange when chosen. */
+.choice input {
+  appearance: none;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border-radius: 50%;
+  border: 2px solid var(--muted);
+}
+
+.choice input:checked {
+  border-color: var(--accent);
+}
+
+.choice input:checked::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.choice input:focus-visible {
+  outline: none;
+}
+
+.choice__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.choice__label {
+  font-weight: 600;
+}
+
+.choice__hint {
+  font-size: var(--fs-body-xs);
+  color: var(--muted);
+}
+
+/* ---------- save ---------- */
+.profile-form__save {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ---------- not signed in ---------- */
+.profile-signin {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+
+.profile-signin__text {
+  margin: 0;
+  font-weight: 600;
+}

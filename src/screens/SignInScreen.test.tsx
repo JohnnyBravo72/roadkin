@@ -35,6 +35,24 @@ vi.mock('../lib/api/auth', async (importOriginal) => ({
   },
 }))
 
+// A signed-in Garage also shows the profile card (tested in ProfileScreen.test.tsx): a saved
+// profile with no photo, so it asks nothing of the network.
+vi.mock('../lib/api/profile', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../lib/api/profile')>()),
+  getMyProfile: async () => ({
+    ok: true,
+    value: {
+      id: 'u1',
+      displayName: 'Rider',
+      bikeModel: null,
+      fuelRangeKm: null,
+      avatarPath: null,
+      profileVisibility: 'private',
+      locationVisibility: 'kin',
+    },
+  }),
+}))
+
 const RIDER: AuthUser = { id: 'u1', email: 'rider@road.lv' }
 const OK = { ok: true }
 

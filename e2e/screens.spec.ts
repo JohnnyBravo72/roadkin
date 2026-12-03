@@ -20,6 +20,7 @@ const SCREENS = [
   '/adventure',
   '/weather',
   '/garage',
+  '/garage/profile',
   '/welcome',
   '/sign-in',
 ]

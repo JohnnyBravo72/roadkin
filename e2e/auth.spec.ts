@@ -8,6 +8,7 @@ import {
   tabBar,
   toastRegion,
 } from './helpers'
+import { mockProfileServer } from './profileMock'
 import { authError, mockSupabaseAuth, RIDER, type AuthMock } from './supabaseMock'
 
 /**
@@ -30,6 +31,8 @@ let auth: AuthMock
 
 test.beforeEach(async ({ page }) => {
   auth = await mockSupabaseAuth(page)
+  // A signed-in Garage also loads the rider's profile.
+  await mockProfileServer(page)
   await page.addInitScript((key) => localStorage.setItem(key, '1'), INTRO_SEEN_STORAGE_KEY)
 })
 

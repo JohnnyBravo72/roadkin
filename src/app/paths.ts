@@ -7,6 +7,7 @@ export const paths = {
   adventure: '/adventure',
   weather: '/weather',
   garage: '/garage',
+  profile: '/garage/profile',
   intro: '/welcome',
   signIn: '/sign-in',
   styleCheck: '/style-check',

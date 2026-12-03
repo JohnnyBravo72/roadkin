@@ -1,0 +1,29 @@
+/* A rider's photo (prototype .avatar): rounded square with an orange edge. */
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  overflow: hidden;
+  width: 58px;
+  height: 58px;
+  border-radius: var(--r-md);
+  border: 2px solid var(--accent);
+  background: var(--night-3);
+  color: var(--muted);
+}
+
+.avatar--l {
+  width: 96px;
+  height: 96px;
+  border-radius: var(--r-lg);
+}
+
+.avatar--l .i {
+  --icon: 34px;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

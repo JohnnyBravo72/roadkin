@@ -43,6 +43,9 @@ Rules: orange = action, cyan = live, gold = reward, green = success, red = emerg
   - Never inside the SOS sheet; dimmed under any open sheet. The SOS sheet always offers "Call 112".
 - **Tab bar** (floating, rounded 24 px, full width with 12 px insets): Home, Quest, *Ride out* (raised orange centre), Map, Adventure. Hidden on the intro and Sign in, like the SOS pill.
 - **Intro** (first launch, RK-029): three slides, each a real photo under a night shade (as on Sign in) with an eyebrow, a display heading and one or two sentences. Dots (44 px targets, the current one a longer bar) go straight to a slide, and so does a sideways swipe; Skip and Next, then Get started. The new slide slides in from its side; focus stays on the button and screen readers hear the new slide.
+- **Rider photo** (prototype .avatar): rounded square with a 2 px orange edge on night-3, 58 px (`--r-md`) in cards, 96 px (`--r-lg`) in Edit profile; a muted helmet while there is none or it loads.
+- **Garage profile card** (signed in): photo, name in the display font, motorcycle and who sees the profile (small muted lines with icons), then Edit profile. A new profile adds one line inviting the rider to fill it in.
+- **Edit profile** (`/garage/profile`, Back to Garage): a visible label above every field (placeholders only give examples), a short muted note under fields that need one, and choices as full-width radio rows (54 px, label plus muted hint; the chosen one has a brighter edge and an orange dot). Photo: preview beside Choose / Change photo and a Remove photo text button. Save is the one primary button, at the end.
 - **Bottom sheet** with drag handle (drag down to close) for details, share, account, SOS.
 - **Cards**: night-2, 1 px line border, 20–24 px radius; feature cards use photo + dark gradient.
 - **Chips**: pill, ≥ 36 px tall, pressed = paper background with night text.
