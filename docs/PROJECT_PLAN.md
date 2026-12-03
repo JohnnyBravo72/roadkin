@@ -70,6 +70,7 @@ Done when: two phones can post, find and join each other's ride and see the memb
 3. "Call 112" button always visible (tel: link on device).
 4. Rider verification: phone number (SMS OTP) first; driving-licence check later.
 5. "I'm OK, cancel SOS" flow; SOS event log.
+6. Intro slide 3 (`intro.ridePrepared` in `src/i18n/en.json` and `lv.json`): once SOS really alerts people, switch to "Never ride alone" / "Nekad nebrauc viens": "Hold SOS for 2 seconds to alert your trusted contacts and riders nearby. Life in danger? Call 112 first." / "Turi SOS 2 sekundes, lai brīdinātu savas uzticības personas un braucējus tuvumā. Apdraudēta dzīvība? Vispirms zvani 112." Until then it promises no alerts.
 
 ### M6. Community safety and notifications (RK-105, RK-106, RK-108, RK-122, RK-123)
 1. 1:1 messages between verified riders.

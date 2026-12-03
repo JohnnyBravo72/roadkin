@@ -1,0 +1,18 @@
+/* Ported from prototype/index.html (.brand). Wraps if more languages ever make it too wide. */
+.brand-row {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.brand-row__wordmark {
+  margin: 0;
+  font-family: var(--f-display);
+  font-weight: 900;
+  font-size: 26px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.brand-row__wordmark span {
+  color: var(--accent);
+}

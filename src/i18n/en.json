@@ -37,6 +37,29 @@
   "sheet": {
     "close": "Close"
   },
+  "intro": {
+    "title": "Welcome",
+    "steps": "Intro steps",
+    "step": "Step {{n}} of {{total}}",
+    "skip": "Skip",
+    "next": "Next",
+    "start": "Get started",
+    "rideTogether": {
+      "eyebrow": "Ride-outs",
+      "title": "Ride together",
+      "body": "Post where you're heading and when you leave. Riders nearby can ask to join."
+    },
+    "quests": {
+      "eyebrow": "Quests",
+      "title": "Turn rides into quests",
+      "body": "Check in at real places with GPS, earn XP and challenge your Kin. Never for speed."
+    },
+    "ridePrepared": {
+      "eyebrow": "Ride safe",
+      "title": "Ride prepared",
+      "body": "Rider-friendly stops, garages and riding weather. Hold SOS for 2 seconds to reach Call 112 fast."
+    }
+  },
   "auth": {
     "google": "Continue with Google",
     "or": "or",

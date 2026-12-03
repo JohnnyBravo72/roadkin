@@ -4,6 +4,7 @@ import { RouterProvider } from 'react-router/dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { routes } from '../app/router'
 import { GUEST_STORAGE_KEY, isGuest, setGuest } from '../features/auth/guest'
+import { setIntroSeen } from '../features/onboarding/introSeen'
 import type { AuthUser } from '../lib/api/auth'
 
 // The auth API, faked: tests decide every answer and when the rider is signed in.
@@ -69,10 +70,25 @@ afterEach(() => {
 })
 
 describe('where the app opens', () => {
-  it('first launch (not signed in, not a guest yet) opens Sign in', async () => {
+  it('first launch (not signed in, not a guest yet) opens the intro', async () => {
     setGuest(false)
+    const router = renderAt('/')
+    await titled('Ride together')
+    expect(router.state.location.pathname).toBe('/welcome')
+  })
+
+  it('once the intro was seen on this device, the app opens on Sign in', async () => {
+    setGuest(false)
+    setIntroSeen()
     renderAt('/')
     await titled(/Find your road/)
+  })
+
+  it('a signed-in rider opens on Home without the intro, even on a first launch', async () => {
+    setGuest(false)
+    fake.user = RIDER
+    renderAt('/')
+    await titled('Home')
   })
 
   it('a guest opens on Home', async () => {
@@ -95,6 +111,7 @@ describe('where the app opens', () => {
 
   it('Continue as guest opens Home and is remembered', async () => {
     setGuest(false)
+    setIntroSeen()
     renderAt('/')
     await h1()
     fireEvent.click(button('Continue as guest'))

@@ -25,6 +25,7 @@ const SCREENS = [
   '/adventure',
   '/weather',
   '/garage',
+  '/welcome',
   '/sign-in',
 ]
 const VIEWPORT_WIDTH = 390

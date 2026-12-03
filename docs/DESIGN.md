@@ -33,7 +33,7 @@ Rules: orange = action, cyan = live, gold = reward, green = success, red = emerg
 
 ## 4. Layout and components (all exist in the prototype)
 - Phone-first, 18 px side gutter, safe-area insets respected.
-- **First row**: every screen starts with a 44 px row, 14 px below the status bar / notch (`--first-row`). It holds the Back button, or on screens without one the eyebrow (Home) or the wordmark and language switch (Sign in). Its right end (`--sos-reserve`, 76 px) stays free for the SOS pill, so no label or title runs under it.
+- **First row**: every screen starts with a 44 px row, 14 px below the status bar / notch (`--first-row`). It holds the Back button, or on screens without one the eyebrow (Home) or the wordmark and language switch (intro, Sign in). Its right end (`--sos-reserve`, 76 px) stays free for the SOS pill, so no label or title runs under it.
 - **SOS pill**: red, 64 × 44 px (never under 44 px tall), just the text "SOS" in the display font, with a subtle glow (`--shadow-sos-pill`). Level with the first row (centred on Back where there is one), top right with the 18 px margin, in the same place on every screen, Sign in included. The shell draws it once, so it never slides with screen changes and stays put while the screen scrolls.
   - **While scrolled**: a night strip fades in from the top edge to just below the pill, ending in a short fade, so text never shows behind or around it. It disappears at the top and on every new screen.
   - **Offline**: the offline bar takes the very top (status-bar area + 30 px) and pushes the screen down; the pill moves down with the first row, so it stays level with it and is never covered.
@@ -41,7 +41,8 @@ Rules: orange = action, cyan = live, gold = reward, green = success, red = emerg
   - **Quick tap**: only the hint toast "Hold to call for help".
   - **Confirm step** ("Open SOS?" with Open SOS / Cancel) instead of the hold for Enter or Space, a screen reader's activation, or a second tap within 3 s of the hint (riders who can't hold).
   - Never inside the SOS sheet; dimmed under any open sheet. The SOS sheet always offers "Call 112".
-- **Tab bar** (floating, rounded 24 px, full width with 12 px insets): Home, Quest, *Ride out* (raised orange centre), Map, Adventure. Hidden on Sign in.
+- **Tab bar** (floating, rounded 24 px, full width with 12 px insets): Home, Quest, *Ride out* (raised orange centre), Map, Adventure. Hidden on the intro and Sign in.
+- **Intro** (first launch, RK-029): three slides, each a real photo under a night shade (as on Sign in) with an eyebrow, a display heading and one or two sentences. Dots (44 px targets, the current one a longer bar) go straight to a slide, and so does a sideways swipe; Skip and Next, then Get started. The new slide slides in from its side; focus stays on the button and screen readers hear the new slide.
 - **Bottom sheet** with drag handle (drag down to close) for details, share, account, SOS.
 - **Cards**: night-2, 1 px line border, 20–24 px radius; feature cards use photo + dark gradient.
 - **Chips**: pill, ≥ 36 px tall, pressed = paper background with night text.
@@ -60,6 +61,6 @@ Short, plain sentences, rider vocabulary ("ride-out", "Kin", "check in"). Safety
 
 ## 7. Assets in `prototype/`
 - `img/logo.png`: app icon (use for PWA icons and splash)
-- `img/photo-*.jpg`: Unsplash photos (free licence; credit maks_d, Adrian Dascal, DM David, Nick van der Vegt)
+- `img/photo-*.jpg`: Unsplash photos (free licence; credit maks_d, Adrian Dascal, DM David, Nick van der Vegt). The intro uses `photo-quest`, `photo-map` and `photo-adventure` as 780 px wide WebP copies in `src/assets/intro/`.
 - `img/martins-*.jpg`, `img/rider-oldtown.jpg`, `img/roadside-help.jpg`, `img/sunset-riders.jpg`, `img/coast-road.jpg`, `img/map-table.jpg`, `img/helmet-phone.jpg`: from the team's deck (persona art)
 - `bg.mp4`: sign-in background video. Third-party clip with a creator watermark: replace with your own footage before any public release.

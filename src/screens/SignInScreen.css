@@ -7,28 +7,6 @@
   padding-bottom: max(28px, env(safe-area-inset-bottom, 0px));
 }
 
-/*
- * Logo row (prototype .brand), the first row: wordmark left, language switch right, just left of
- * the space kept for the SOS pill. Wraps if more languages ever make it too wide.
- */
-.signin__top {
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.signin__brand {
-  margin: 0;
-  font-family: var(--f-display);
-  font-weight: 900;
-  font-size: 26px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.signin__brand span {
-  color: var(--accent);
-}
-
 .signin__hero {
   display: flex;
   flex-direction: column;

@@ -44,7 +44,8 @@ export const pwaOptions: Partial<VitePWAOptions> = {
     icons: ICONS,
   },
   workbox: {
-    globPatterns: ['**/*.{js,css,html,ico,png,svg}', ...PRECACHED_FONTS],
+    // webp: the intro's photos, so the first launch looks right offline too.
+    globPatterns: ['**/*.{js,css,html,ico,png,svg,webp}', ...PRECACHED_FONTS],
     // 404.html is a copy of index.html for GitHub Pages deep links; don't cache it twice.
     globIgnores: ['**/404.html'],
     // Offline, any address opens the app shell (e.g. /quest).

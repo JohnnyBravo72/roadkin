@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import { paths } from '../app/paths'
+import { BrandRow } from '../components/BrandRow'
 import { Icon } from '../components/icons/Icon'
-import { LanguageSwitch } from '../components/LanguageSwitch'
 import { useToast } from '../components/toast/toastContext'
 import { useAuth } from '../features/auth/authContext'
 import { GOOGLE_RETURN_PARAM } from '../features/auth/authRedirect'
@@ -99,14 +99,7 @@ export function SignInScreen() {
 
   return (
     <div className="wrap signin">
-      {/* First row, level with the SOS pill: wordmark, then the language switch beside SOS. */}
-      <div className="first-row signin__top">
-        <p className="signin__brand">
-          {t('app.brandRoad')}
-          <span>{t('app.brandKin')}</span>
-        </p>
-        <LanguageSwitch />
-      </div>
+      <BrandRow />
 
       {step.kind === 'signIn' ? (
         <div className="signin__hero">

@@ -5,6 +5,7 @@ import { StartGate } from '../features/auth/StartGate'
 import { AdventureScreen } from '../screens/AdventureScreen'
 import { GarageScreen } from '../screens/GarageScreen'
 import { HomeScreen } from '../screens/HomeScreen'
+import { IntroScreen } from '../screens/IntroScreen'
 import { MapScreen } from '../screens/MapScreen'
 import { QuestScreen } from '../screens/QuestScreen'
 import { RideOutScreen } from '../screens/RideOutScreen'
@@ -22,7 +23,8 @@ export const routes: RouteObject[] = [
     element: <AppShell />,
     children: [
       {
-        // The start screen: Sign in first for someone neither signed in nor a guest yet.
+        // The start screen. Someone neither signed in nor a guest yet sees the intro on first
+        // launch, then Sign in.
         index: true,
         element: (
           <StartGate>
@@ -36,6 +38,11 @@ export const routes: RouteObject[] = [
       { path: paths.adventure, element: <AdventureScreen /> },
       { path: paths.weather, element: <WeatherScreen /> },
       { path: paths.garage, element: <GarageScreen /> },
+      {
+        path: paths.intro,
+        element: <IntroScreen />,
+        handle: { chrome: false } satisfies RouteHandle,
+      },
       {
         path: paths.signIn,
         element: <SignInScreen />,

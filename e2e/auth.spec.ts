@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { GUEST_STORAGE_KEY } from './fakeSupabase'
+import { GUEST_STORAGE_KEY, INTRO_SEEN_STORAGE_KEY } from './fakeSupabase'
 import {
   collectErrors,
   expectNoHorizontalOverflow,
@@ -12,7 +12,8 @@ import { authError, mockSupabaseAuth, RIDER, type AuthMock } from './supabaseMoc
 
 /**
  * Sign-in against a fake Supabase (e2e/supabaseMock.ts): nothing here reaches the real project.
- * These tests start like a first visit: no account, no guest choice.
+ * These tests start like a visitor who has seen the intro (intro.spec.ts tests the very first
+ * launch): no account, no guest choice.
  */
 test.use({ storageState: { cookies: [], origins: [] } })
 
@@ -29,6 +30,7 @@ let auth: AuthMock
 
 test.beforeEach(async ({ page }) => {
   auth = await mockSupabaseAuth(page)
+  await page.addInitScript((key) => localStorage.setItem(key, '1'), INTRO_SEEN_STORAGE_KEY)
 })
 
 async function signInWithPassword(page: Page) {
@@ -39,7 +41,7 @@ async function signInWithPassword(page: Page) {
 }
 
 test.describe('where the app opens (390×844)', () => {
-  test('first launch opens Sign in; Continue as guest opens Home and is remembered', async ({
+  test('after the intro the app opens on Sign in; Continue as guest opens Home and is remembered', async ({
     page,
   }) => {
     const errors = collectErrors(page)
@@ -55,11 +57,6 @@ test.describe('where the app opens (390×844)', () => {
     await expect(title(page, 'Home')).toBeVisible()
     expect(await page.evaluate((key) => localStorage.getItem(key), GUEST_STORAGE_KEY)).toBe('1')
     expect(errors).toEqual([])
-  })
-
-  test('a link to a screen opens it directly, even on first launch', async ({ page }) => {
-    await page.goto('/quest')
-    await expect(title(page, 'Quest')).toBeVisible()
   })
 })
 

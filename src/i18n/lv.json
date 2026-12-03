@@ -37,6 +37,29 @@
   "sheet": {
     "close": "Aizvērt"
   },
+  "intro": {
+    "title": "Sveicināti",
+    "steps": "Ievada soļi",
+    "step": "{{n}}. solis no {{total}}",
+    "skip": "Izlaist",
+    "next": "Tālāk",
+    "start": "Sākt",
+    "rideTogether": {
+      "eyebrow": "Izbraucieni",
+      "title": "Brauc kopā",
+      "body": "Publicē, kurp dodies un kad izbrauc. Braucēji tuvumā var lūgt pievienoties."
+    },
+    "quests": {
+      "eyebrow": "Misijas",
+      "title": "Pārvērt braucienus misijās",
+      "body": "Atzīmējies īstās vietās ar GPS, krāj XP un izaicini savus Kin. Nekad uz ātrumu."
+    },
+    "ridePrepared": {
+      "eyebrow": "Droši ceļā",
+      "title": "Brauc sagatavojies",
+      "body": "Braucējiem draudzīgas pieturas, servisi un laikapstākļi braukšanai. Turi SOS 2 sekundes, lai ātri zvanītu 112."
+    }
+  },
   "auth": {
     "google": "Turpināt ar Google",
     "or": "vai",

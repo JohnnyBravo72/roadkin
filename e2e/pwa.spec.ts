@@ -141,6 +141,8 @@ test.describe('installable PWA under /roadkin/ (GitHub Pages build, 390×844)', 
     expect(paths).not.toContain(`${BASE}404.html`)
     expect(paths.some((path) => /\/assets\/index-.*\.js$/.test(path))).toBe(true)
     expect(paths.some((path) => /\/assets\/index-.*\.css$/.test(path))).toBe(true)
+    // The intro's three photos, so a first launch looks right offline too.
+    expect(paths.filter((path) => path.endsWith('.webp'))).toHaveLength(3)
   })
 
   test('opens offline after the first visit, with a notice in the current language', async ({

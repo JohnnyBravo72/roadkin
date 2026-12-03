@@ -20,6 +20,7 @@ const SCREENS = [
   '/adventure',
   '/weather',
   '/garage',
+  '/welcome',
   '/sign-in',
 ]
 
@@ -105,6 +106,14 @@ test('screenshots for comparison with the prototype', async ({ page }, testInfo)
   await page.goto('/sign-in')
   await page.evaluate(() => document.fonts.ready)
   await shot('sign-in')
+
+  await page.goto('/welcome')
+  await page.evaluate(() => document.fonts.ready)
+  for (const slide of [1, 2, 3]) {
+    if (slide > 1) await page.getByRole('button', { name: 'Next' }).click()
+    await page.locator('.intro__photo.is-on').evaluate((img: HTMLImageElement) => img.decode())
+    await shot(`intro-${slide}`)
+  }
 })
 
 test('screenshots in Latvian', async ({ page }, testInfo) => {
@@ -113,6 +122,7 @@ test('screenshots in Latvian', async ({ page }, testInfo) => {
   await startInLanguage(page, 'lv')
 
   for (const [path, name] of [
+    ['/welcome', 'intro-lv'],
     ['/sign-in', 'sign-in-lv'],
     ['/', 'home-lv'],
     ['/garage', 'garage-lv'],
