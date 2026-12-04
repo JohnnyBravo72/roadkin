@@ -34,7 +34,6 @@ const ROW = {
   bike_model: 'Adventure tourer',
   fuel_range_km: 420,
   avatar_path: OLD_PHOTO,
-  avatar_url: null,
   profile_visibility: 'public',
   location_visibility: 'verified',
 }

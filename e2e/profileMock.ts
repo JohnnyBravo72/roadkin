@@ -15,7 +15,6 @@ export interface ProfileRow {
   bike_model: string | null
   fuel_range_km: number | null
   avatar_path: string | null
-  avatar_url: string | null
   profile_visibility: string
   location_visibility: string
 }
@@ -94,7 +93,6 @@ export async function mockProfileServer(
       bike_model: null,
       fuel_range_km: null,
       avatar_path: null,
-      avatar_url: null,
       profile_visibility: 'private',
       location_visibility: 'kin',
       ...initial,

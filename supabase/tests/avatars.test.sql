@@ -40,9 +40,9 @@ select is(
   'Storage accepts only WebP and JPEG photos'
 );
 select has_column('public', 'profiles', 'avatar_path', 'Profiles point at their photo');
-select has_column(
+select hasnt_column(
   'public', 'profiles', 'avatar_url',
-  'avatar_url stays until the new app is live (expand and contract)'
+  'avatar_url is gone: avatar_path replaced it (expand and contract, M1 task 6)'
 );
 
 -- ---------- A and B add their photos ----------

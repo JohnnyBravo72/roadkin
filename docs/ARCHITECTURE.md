@@ -58,7 +58,7 @@ Every reference to `auth.users` or `profiles` is `on delete cascade` (or `set nu
 
 **profiles**: 1:1 with `auth.users` (`id` = user id). Created by the sign-up trigger `private.handle_new_user()`, deleted with the account (`on delete cascade`). Migration: `supabase/migrations/*_profiles.sql`.
 - Public fields: `display_name text` (1–60 chars, tidy), `avatar_path text` (the photo in the private `avatars` bucket: `<id>/avatar-<milliseconds>.webp` or `.jpg`, never another rider's folder), `bike_model text`, `is_verified_rider bool default false`, `role text default 'rider'` (`rider`, `moderator`, `partner`)
-- `avatar_url text`: unused, replaced by `avatar_path` (expand and contract); dropped once the app that uses `avatar_path` is live (PROJECT_PLAN.md, M1 task 6)
+- `avatar_path` replaced the first migration's `avatar_url` (expand and contract); `*_drop_profile_avatar_url.sql` dropped it once the app that uses `avatar_path` was live (M1 task 6)
 - Private fields: `fuel_range_km int`, `language text default 'en'`, `units text default 'km'`, `phone_verified bool default false`
 - `profile_visibility text check in ('public','private') default 'private'`: who sees the public fields
 - `location_visibility text check in ('nobody','kin','verified','everyone') default 'kin'`
@@ -100,9 +100,9 @@ Every reference to `auth.users` or `profiles` is `on delete cascade` (or `set nu
 ## 5. Security rules (RLS) to implement
 - `profiles` (done in M1.1): RLS for rows, column privileges for fields.
   - Not signed in: nothing.
-  - Signed in: the public fields (`id`, `display_name`, `avatar_path`, `avatar_url`, `bike_model`, `is_verified_rider`, `role`, `created_at`) of profiles with `profile_visibility = 'public'`, and of their own. Read them with explicit column lists: `select *` on the table is refused.
+  - Signed in: the public fields (`id`, `display_name`, `avatar_path`, `bike_model`, `is_verified_rider`, `role`, `created_at`) of profiles with `profile_visibility = 'public'`, and of their own. Read them with explicit column lists: `select *` on the table is refused.
   - Private profiles: only the owner until Kin links exist; the Kin migration extends the read policy to accepted Kin.
-  - The owner reads the whole profile through `public.my_profile()` (security definer) and can update only `display_name`, `avatar_path`, `avatar_url`, `bike_model`, `fuel_range_km`, `language`, `units` and the three visibility settings. Never the verified flags, `role` or the location; no direct insert or delete.
+  - The owner reads the whole profile through `public.my_profile()` (security definer) and can update only `display_name`, `avatar_path`, `bike_model`, `fuel_range_km`, `language`, `units` and the three visibility settings. Never the verified flags, `role` or the location; no direct insert or delete.
   - Supabase's advisor warns that signed-in users can execute `my_profile()`, a security-definer function (lint 0029). That is intended: it returns only the caller's own row (`id = auth.uid()`), which the pgTAP tests check.
   - `last_location` is readable by nobody else yet; sharing per `location_visibility` comes with Kin and the map (via a security-definer function).
   - Helper functions live in the `private` schema, which the Data API doesn't expose. Signed-in riders may use the schema (Storage rules call `private.my_avatar_file_count()`), but execute on every function there is revoked from public, now and by default: riders run only the helpers granted to them.
