@@ -12,10 +12,10 @@ Full backlog with IDs: `FEATURES.md`.
 
 | Release | Theme | Stories | Goal |
 |---|---|---|---|
-| R1 Core | Accounts, ride-outs, quests, map, SOS, community safety | 47 | A real group of testers can sign up, post and join rides, do quests and use SOS |
-| R2 Touring | Route planning, country rules, weather, trip prep, trusted-person check-ins, history | 61 | A touring biker can plan and ride a multi-day, multi-country trip |
+| R1 Core | Accounts, ride-outs, quests, map, SOS, community safety | 46 | A real group of testers can sign up, post and join rides, do quests and use SOS |
+| R2 Touring | Route planning, country rules, weather, trip prep, trusted-person check-ins, history | 62 | A touring biker can plan and ride a multi-day, multi-country trip |
 | R3 Business | Payments, Premium pass, partner profiles, discounts, bookings | 10 | First revenue |
-| Native | Capacitor build: background GPS, crash detection, turn-by-turn voice, offline maps | 4 | App-store release |
+| Native | Capacitor build: background GPS, group live location, crash detection, turn-by-turn voice, offline maps | 5 | App-store release |
 | Later | "Could" stories | 32 | Parked |
 
 ## 3. Release 1 milestones
@@ -48,18 +48,41 @@ Done when: the empty shell is live on GitHub Pages, installable on a phone, swit
 
 Done when: a new user can sign up with Google, edit profile with photo, sign out, reset password, delete the account, and finish a sign-up they abandoned.
 
-### M2. Ride-outs (RK-133…135, RK-146, RK-147, RK-100…102)
-1. Tables `ride_outs`, `ride_members`; RLS by visibility (kin / nearby / everyone).
-2. Post a ride-out: destination, meeting point (map pick), day + time, pace, group size, learner-friendly, note.
-3. Feed "Ride-outs near you" (PostGIS distance query), join / leave, leader accepts or declines requests.
-4. Realtime: members list and status update live.
-5. Share card + caption to WhatsApp / Telegram / X (prototype already has the UI).
-6. Group live location during a ride (opt-in, auto-expires).
+### M2. Ride-outs (RK-155, RK-133, RK-135, RK-146, RK-147, RK-100, RK-102)
+Planned 4 Dec 2026. RK-147's "send them a message first" comes with messages (RK-105, M6); RK-146's link to quests comes with M4. Moved out: RK-101 group live location (to Native) and RK-134 suggested loop (to R2). **No live location tracking in M2.** Data model and rules: ARCHITECTURE.md §4–§6.
+
+Decisions (4 Dec 2026):
+- **A. Kin in M2, minimal**: invite links and codes only (task 1); "Add as Kin" from a ride and blocking come later (blocking: M6).
+- **B, C.** RK-101 → Native, RK-134 → R2 (see above).
+- **D. "Nearby" = any signed-in rider** in M2, not only verified riders. When verification arrives (M5), decide whether joining non-Kin rides needs it.
+- **E. Joining**: Kin join a Kin ride instantly; on `nearby` and `everyone` rides a rider requests and the leader accepts or declines.
+- **F. Exact meeting point**: only the leader and joined riders, whatever the visibility (Kin too: they get it with one tap).
+- **G. Approximate area**: the meeting point snapped to a grid of about 2 km; distances to non-members in whole km, measured from the area.
+- **H. Public link preview**: only `everyone` rides, only by link (never listed); a signed-out visitor sees the approximate card and the leader's **first name only** (no photo, no bike), and signs in to join.
+- **I.** Riders who can see a ride-out see its leader's name, photo and bike even if the leader's profile is private; the form says so.
+- **J. Joined riders before you join** (RK-147): those with public profiles by name, the rest as "+N riders". Members see all members.
+- **K. Maps**: MapLibre GL JS with **OpenFreeMap** tiles (free, no account, no key), brought forward from M3 for the meeting point picker (settles D3). **Every map shows the OpenStreetMap attribution** ("© OpenStreetMap contributors", linking to the copyright page), as the ODbL requires, plus OpenFreeMap's credit.
+- **L.** No "My location" meeting point preset; a pin within about 300 m of the phone's current position gets a "meet at a public place" hint (checked on the phone, not stored).
+- **M. Old ride-outs**: out of the feed 30 min after departure (cancelled: at once); members see them until 12 h after departure; a nightly job deletes them 30 days after departure or cancellation.
+- **N. Limits**: up to 3 upcoming ride-outs per leader; departure within 14 days; 2–15 riders including the leader; note up to 280 characters.
+- **Links that leave the app** (ride-out shares, Kin invites) must answer HTTP 200 on GitHub Pages, where deep links like `/roadkin/ride-out/<id>` come from `404.html` with status 404 and link previews may fail. They point at the app's root with a parameter: `/roadkin/?ride=<id>` and `/roadkin/#kin=<code>` (ARCHITECTURE.md §6, Links that leave the app).
+
+Tasks:
+1. **Kin links (minimal, RK-155).** `kin_links`, `kin_invites`; invite by link or code, see who sent it, accept, list, remove; accepted Kin read each other's profiles. Looking at an invite and accepting one both need sign-in, and their failed tries share one limit of 10 an hour, so neither can be used to guess codes.
+2. **Ride-out tables and read rules.** `ride_outs`, `ride_meeting_points`, `ride_members`, the visibility helper, RLS, the read functions (feed, detail, mine, public preview); pgTAP for every row of the visibility table.
+3. **Write rules.** Functions to post, edit, cancel, request, leave, accept or decline; limits, capacity under concurrent joins, instant Kin joins, no re-request after a decline; direct writes refused.
+4. **Map point picker.** MapLibre + OpenFreeMap, loaded only when opened; tap or drag a pin; attribution; the "near you now" hint. M3 reuses it.
+5. **Post, edit and cancel a ride-out** (RK-133): the prototype's form with preview; who-sees-it notice; Home "Your ride-out is live"; "Ride again" (RK-135).
+6. **Feed, ride page, joining** (RK-146, RK-147): Home "Ride-outs near you" (Kin rides first, then within 50 km, by departure); "≈ N km away"; pick an area on the map if location is denied; join / request / leave / full.
+7. **Leader and member views** (RK-100, RK-102): accept or decline; meeting name and point plus a Directions link to the phone's maps app; "Plan changed" until "Got it"; who has confirmed; "Move meeting point" until 12 h after departure.
+8. **Realtime.** Requests, joins, leaves, cancellations and meeting point changes arrive live with in-app toasts (push: M6). Then the live two-phone test.
+9. **Share card** (prototype UI): story and post formats, EN/LV caption, WhatsApp / Telegram / X and the system share sheet; "Hide exact meeting point" on by default; only `everyone` rides carry a link (`/roadkin/?ride=<id>`), which a signed-out visitor opens as the public preview.
+10. **Cleanup and docs.** Nightly deletion job with pgTAP; ARCHITECTURE.md updated to what was built; note for the M8 privacy policy.
 
 Done when: two phones can post, find and join each other's ride and see the member list update live.
 
 ### M3. Map and places (RK-005, RK-073, RK-076, RK-015)
-1. MapLibre map with OSM-based tiles; user position; clustering.
+1. MapLibre map with OpenFreeMap tiles (the M2 picker's setup and attribution); user position; clustering.
 2. `places` table (fuel, food, stay, garage, viewpoint) seeded for Latvia; filters; place sheet.
 3. Rider reports on road sections (gravel, roadworks) with expiry and "still there / cleared" voting.
 4. Ratings and comments on places.
@@ -91,7 +114,7 @@ Done when: two phones can post, find and join each other's ride and see the memb
 3. Accessibility pass, performance budget, error states, empty states.
 
 ### M8. Beta
-1. Seed real Latvian quests and places; privacy policy and terms. The policy says what stays after an account is deleted: Supabase's own logs and backups, until they expire (ARCHITECTURE.md §6). It also says that an email sign-up never confirmed and never signed in is deleted, with its empty profile, 7 days after the latest sign-up (nightly job, M1 task 7); signing up again later starts a new account.
+1. Seed real Latvian quests and places; privacy policy and terms. The policy says what stays after an account is deleted: Supabase's own logs and backups, until they expire (ARCHITECTURE.md §6). It also says that an email sign-up never confirmed and never signed in is deleted, with its empty profile, 7 days after the latest sign-up (nightly job, M1 task 7); signing up again later starts a new account. And for ride-outs (M2): the rider's location is never stored, only the meeting point the leader picks; non-members see a 2 km area; ride-outs are deleted 30 days after departure or cancellation; Kin invites expire after 7 days.
 2. Invite 20–50 testers; collect feedback in GitHub Issues.
 
 ### Later (not scheduled)
@@ -102,7 +125,7 @@ Done when: two phones can post, find and join each other's ride and see the memb
 |---|---|---|
 | D1 | Languages: backlog says LV, LT, ET, EN; prototype had RU | Start EN + LV, add others when copy is ready |
 | D2 | Public or private GitHub repo | Public (free GitHub Pages) |
-| D3 | Map tiles provider | Free OSM-based provider, evaluate in M3 |
+| D3 | Map tiles provider | **Decided 4 Dec 2026: OpenFreeMap** (free, no account or key) with MapLibre GL JS, from M2; OpenStreetMap attribution on every map |
 | D4 | SMS provider for SOS and phone verification | Decide in M5 (costs per SMS) |
 | D5 | what3words licence | Plus Code + coordinates in R1; what3words if budget allows |
 | D6 | Weather data source | Open-Meteo for build; check LVĢMC terms |

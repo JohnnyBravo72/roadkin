@@ -68,14 +68,21 @@ Every reference to `auth.users` or `profiles` is `on delete cascade` (or `set nu
 
 **trusted_contacts**: `owner_id → profiles`, `name`, `phone`, `email`
 
-**kin_links**: rider connections. `requester_id`, `addressee_id`, `status ('pending','accepted','blocked')`
+**kin_links** (M2.1): rider connections. `requester_id`, `addressee_id` (both → profiles, cascade), `status ('pending','accepted','blocked')`, `accepted_at`; one row per pair (unique on the ordered pair), never a rider with themselves. M2 writes only `accepted` (an invite is the inviter's consent, accepting it is the other rider's); `pending` is for "Add as Kin" later, `blocked` for M6.
 
-**ride_outs**
-- `leader_id`, `destination_name`, `destination geography`, `meeting_name`, `meeting_point geography`
-- `departs_at timestamptz`, `pace ('chill','steady','spirited')`, `max_riders int`, `learners_welcome bool`, `note text`
-- `visibility ('kin','nearby','everyone')`, `route_id → routes null`, `status ('open','full','started','done','cancelled')`
+**kin_invites** (M2.1): `inviter_id → profiles` (cascade), `code_hash bytea unique` (SHA-256 of the code; the code itself is never stored), `expires_at` (7 days). Deleted when accepted; expired ones by a nightly job. At most 5 open invites per rider.
 
-**ride_members**: `ride_out_id`, `user_id`, `status ('requested','joined','declined','left')`, unique(ride_out_id, user_id)
+**ride_outs** (M2.2; decisions in PROJECT_PLAN.md M2)
+- `leader_id → profiles` (cascade), `destination_name text` (1–80), `destination geography null` (unused until routes, R2)
+- `meeting_area geography`: the meeting point snapped to a grid of about 2 km, computed by the database, never sent by the app. Everything non-members get (distance, radius filter, order) uses this column
+- `departs_at timestamptz` (now … 14 days ahead), `pace ('chill','steady','spirited')`, `max_riders smallint` (2–15, leader included), `learners_welcome bool`, `note text null` (≤ 280)
+- `visibility ('kin','nearby','everyone') default 'nearby'`, `status ('open','cancelled')`, `cancelled_at`; full, started and past are derived from the member count and the time, never stored
+- `plan_changed_at timestamptz`: set when `departs_at` or the meeting point changes (RK-100)
+- `route_id → routes null` arrives with routes (R2)
+
+**ride_meeting_points** (M2.2): the exact meeting point, in its own table so plain RLS guards it. `ride_out_id` (primary key → ride_outs, cascade), `meeting_name text` (1–80), `meeting_point geography`, `updated_at`.
+
+**ride_members** (M2.2): `ride_out_id → ride_outs` (cascade), `user_id → profiles` (cascade), `status ('requested','joined','declined','left')`, `decided_at`, `plan_confirmed_at` (the rider tapped "Got it" after the last plan change); unique(ride_out_id, user_id). The leader never has a row.
 
 **places**: `kind ('fuel','food','stay','garage','viewpoint')`, `name`, `location geography`, `opening_hours jsonb`, `partner_id null`, `discount text null`
 
@@ -111,8 +118,14 @@ Every reference to `auth.users` or `profiles` is `on delete cascade` (or `set nu
   - Signed in: read the photos of the profiles they can see. The rule asks the profiles read rule, so `profile_visibility` (and later Kin) decides.
   - The owner adds files only as `<own id>/avatar-<number>.webp|.jpg`, at most two at a time (the photo and the one it replaces), and only while their profile exists (M1.5: a deleted account's last token can't upload); deletes only their own. No update rule: files are never changed, moved or overwritten.
 - `public.rider_storage_objects(rider)` (M1.5): every Storage file of a rider, for the `delete-account` Edge Function. Execute for `service_role` only; riders and visitors get "permission denied".
-- `ride_outs`: readable if `visibility='everyone'`, or `kin` and the reader is accepted Kin of the leader, or `nearby` and the reader is verified. Only the leader updates.
-- `ride_members`: a user can insert their own request; the leader updates status.
+- `kin_links`, `kin_invites` (M2.1, RK-155): each rider reads their own links and invites; everything else goes through security-definer functions for signed-in riders only (create an invite, look at one, accept a code, remove a Kin, list my Kin). Looking (`peek_kin_invite`) and accepting check the code's hash and expiry and refuse the rider's own code. Their failed tries count toward **one shared limit of 10 an hour per rider**, so looking can't be used to guess codes; at the limit both refuse even a valid code. The `profiles` read policy is extended to accepted Kin.
+- Ride-outs (M2.2–3). One helper, `private.can_see_ride_out(ride_out_id)`, decides visibility for the RLS policies and for every function, so they can't disagree:
+  - `kin`: the leader's accepted Kin. `nearby` and `everyone`: any signed-in rider (decision D; "nearby" limits the feed, not access, since the searching rider's position can't be trusted). The leader and riders with a member row always see their ride.
+  - `ride_outs` select: signed-in riders who can see the ride. Signed-out visitors read nothing; `public_ride_out(id)` returns one `everyone` ride's approximate card with the leader's **first name only** (first word of `display_name`), and never lists rides.
+  - `ride_meeting_points` select: the leader and joined riders only, whatever the visibility (Kin too).
+  - `ride_members` select: own rows; the leader sees all rows of their ride; anyone who can see the ride sees the joined rows.
+  - `profiles` read policy extended: a ride's leader to whoever can see the ride (name, photo, bike, even if private; the form says so); requesters and joined riders to the leader; joined riders to each other.
+  - No direct insert, update or delete on these tables: only the functions `post_ride_out`, `update_ride_out`, `cancel_ride_out`, `request_to_join`, `leave_ride_out` and `answer_request`. They enforce the limits (3 upcoming per leader, 14 days, 2–15 riders, 280-character note), capacity with a row lock, instant joins for Kin on Kin rides, no request after a decline, no leader joining their own ride, and the time limits (edits until departure; the meeting point until 12 h after).
 - `checkins`: **no direct insert**. Only through RPC `check_in(step_id, lat, lng, accuracy)` (security definer) that:
   1. checks the user accepted the quest,
   2. rejects `accuracy > 50 m`,
@@ -159,7 +172,20 @@ Every reference to `auth.users` or `profiles` is `on delete cascade` (or `set nu
 
 **SOS**: client gets GPS → computes Plus Code → `insert sos_events` → database trigger calls Edge Function `sos-dispatch` → finds verified riders within 15 km with notifications on, plus trusted contacts → sends push / SMS / email → responders appear in realtime on the SOS screen. "Call 112" is a native `tel:` link and always visible.
 
-**Ride-out feed**: RPC `nearby_ride_outs(lat, lng, radius_km)` returns open ride-outs ordered by departure, filtered by RLS.
+**Ride-outs** (M2; planned, decisions in PROJECT_PLAN.md M2):
+- No rider location is stored and nothing is tracked. The meeting point is a pin the leader drops on the map picker; the app offers no "my location" preset, and a pin within about 300 m of the phone's current position gets a "meet at a public place" hint (checked on the phone only).
+- Feed: `nearby_ride_outs(lat, lng, radius_km)` (radius ≤ 100 km, default 50) returns open ride-outs that depart in the future or left under 30 min ago: the reader's Kin rides first, then others whose `meeting_area` is in the radius, by departure. The app rounds its position to about 1 km and sends it in the request body (supabase-js `rpc` posts), so it never appears in logged request addresses; the server doesn't store it.
+- Non-members see destination, time, pace, size, learner tag, note, leader and "≈ N km away" measured from `meeting_area` in whole km; never `meeting_name` or the point, through any function. Measuring from the exact point would let anyone find it by searching from several made-up positions. The note field warns not to put the address there.
+- Members get the meeting name and point and a Directions link that opens the phone's maps app with the coordinates (no API key). A plan change (time or meeting point) shows "Plan changed" until the rider taps "Got it"; the leader sees who has.
+- Realtime (`postgres_changes`, which applies RLS per subscriber) carries member rows, ride status and meeting point changes. Push notifications come in M6.
+- Lifecycle: out of the feed 30 min after departure, at once when cancelled; members see it until 12 h after departure; a nightly `pg_cron` job deletes ride-outs (members and meeting point with them) 30 days after departure or cancellation. Deleting the leader's account deletes their ride-outs.
+
+**Links that leave the app** (ride-out shares, Kin invites; M2):
+- GitHub Pages has no SPA fallback, so a deep link like `/roadkin/ride-out/<id>` is served from `404.html` with HTTP status 404. The app opens, but WhatsApp, Telegram and X may show no preview or treat the link as broken. Shared links therefore point at the app's root, which answers 200: `https://johnnybravo72.github.io/roadkin/?ride=<id>` and `https://johnnybravo72.github.io/roadkin/#kin=<code>`.
+- The Kin code goes after `#` because it is a secret: browsers never send the fragment, so it doesn't reach GitHub's servers or the preview bots that fetch the link. The ride id isn't a secret (only `everyone` rides carry a link), so a query parameter is fine.
+- At start-up the app reads `ride` / `kin`, keeps it in `sessionStorage` through intro and sign-in (Google's redirect returns to the same tab), removes it from the address and then opens the ride or the "Accept Kin" step. `authRedirect.ts` must leave `#kin=` alone (it only rewrites Supabase's `error` parameters).
+- Previews are the same for every link: `index.html` carries generic Open Graph tags (title, description, logo image as an absolute URL). Per-ride previews would need a server that renders HTML; GitHub Pages is static, and Supabase Edge Functions don't serve HTML pages on the project's own domain. Generic previews also tell the preview services nothing about the ride.
+- An installed iPhone app doesn't open links (they open in Safari), so every Kin invite also shows its code (8 characters from an alphabet without look-alikes, shown as `K7QM-4XPA`) to type in Garage › Kin.
 
 **Account deletion** (M1.5, RK-027; Edge Function `supabase/functions/delete-account/`, migration `*_account_deletion.sql`, `src/lib/api/account.ts`, Garage › Delete account):
 - The rider confirms by typing a word (EN `DELETE`, LV `DZĒST`; capitals and accents don't matter), not by signing in again: Google riders have no password. The red button works only once the word is typed and the phone is online.
@@ -191,7 +217,8 @@ Every reference to `auth.users` or `profiles` is `on delete cascade` (or `set nu
 
 ## 7. Hosting and deploy
 - `main` branch → Action builds with Vite (`base` set to the repo name for Pages) → deploys to GitHub Pages.
-- Use hash routing or a `404.html` copy of `index.html` so deep links work on Pages.
+- Deep links work on Pages through a `404.html` copy of `index.html` (`vite.config.ts`), but they answer HTTP 404. Links meant to leave the app (shares, invites) use the root with a parameter instead (§6, Links that leave the app).
+- Maps (from M2): MapLibre GL JS with OpenFreeMap tiles (free, no account, no key). Every map shows "© OpenStreetMap contributors" linking to https://www.openstreetmap.org/copyright (ODbL) and OpenFreeMap's credit; MapLibre's attribution control stays on and may not be hidden.
 - Supabase Auth: Site URL `https://johnnybravo72.github.io/roadkin/`; redirect URLs `https://johnnybravo72.github.io/roadkin/**` and `http://localhost:5173/**` (only Google redirects; email uses codes). Google Cloud OAuth client: JavaScript origins `https://johnnybravo72.github.io` and `http://localhost:5173`, redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`.
 - Email: custom SMTP through a dedicated project Gmail account (interim, decision D9 in PROJECT_PLAN.md; the app password is stored only in Supabase). Replace with our own domain and Brevo or Resend before inviting testers.
 - Migrations: run `npx supabase db push --remote` manually during R1 (Supabase CLI 3 targets the local database without `--remote`), after CI's database tests pass; automate in CI later.

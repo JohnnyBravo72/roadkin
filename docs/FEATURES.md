@@ -12,14 +12,16 @@ Source: `RoadKin_update.xlsx` (153 user stories, RK-001…RK-153); stories found
 
 Release assignment is a first proposal made from the group and priority columns. Move stories freely; keep the ID.
 
+Moves so far (decided 4 Dec 2026, M2 planning): RK-101 group live location R1 → Native (it needs background GPS, and M2 has no live location tracking); RK-134 suggested loop ride R1 → R2 (it needs route planning). Added: RK-155 Kin links (Must, because "Kin" in RK-032's visibility settings and in ride-out visibility needs them).
+
 ## Summary
 
 | Release | Must | Should | Could | Total |
 |---|---|---|---|---|
-| R1 | 22 | 25 | 0 | 47 |
-| R2 | 22 | 39 | 0 | 61 |
+| R1 | 23 | 23 | 0 | 46 |
+| R2 | 22 | 40 | 0 | 62 |
 | R3 | 4 | 6 | 0 | 10 |
-| Native | 2 | 1 | 1 | 4 |
+| Native | 2 | 2 | 1 | 5 |
 | Later | 0 | 0 | 32 | 32 |
 
 ## Account and profile
@@ -61,6 +63,7 @@ Release assignment is a first proposal made from the group and priority columns.
 | RK-015 | R1 | Should | Touring biker | rate road sections and stops and read other riders' comments | riders warn each other about difficult roads and good places | 8. Conclude (8.6) |
 | RK-104 | R1 | Must | Verified biker | get an alert when a rider nearby sends an SOS | I can help them | 7. Modify (7.5 ★) |
 | RK-105 | R1 | Should | Touring biker | send a message to another verified rider | we can arrange help or a ride | 7. Modify (7.5 ★) |
+| RK-155 | R1 | Must | Rider | add riders I know as Kin with an invite link or code | I can share rides, and later my location and quest progress, only with them | Foundation |
 | RK-106 | R1 | Must | Touring biker | block or report a rider | I feel safe in the community | Foundation |
 | RK-107 | Later | Could | Touring biker | share a route link with a friend through WhatsApp | I can invite others to ride it | 8. Conclude (8.6) |
 | RK-108 | R1 | Must | RoadKin moderator | review reported riders and comments | the community stays safe | Foundation |
@@ -112,7 +115,7 @@ Release assignment is a first proposal made from the group and priority columns.
 | ID | Release | Priority | As a… | I want to… | So that… | JTBD |
 |---|---|---|---|---|---|---|
 | RK-133 | R1 | Must | Daily rider | plan a daily ride in a few taps | I can set off quickly | 1. Define |
-| RK-134 | R1 | Should | Daily rider | get a suggested loop ride based on my free time | I can ride without planning the route myself | 2. Locate |
+| RK-134 | R2 | Should | Daily rider | get a suggested loop ride based on my free time | I can ride without planning the route myself | 2. Locate |
 | RK-135 | R1 | Should | Daily rider | repeat a saved ride in one tap | I don't set it up again | 5. Execute |
 
 ## Group riding
@@ -122,7 +125,7 @@ Release assignment is a first proposal made from the group and priority columns.
 | RK-098 | R2 | Should | Riding companion | join a trip plan that a friend invited me to | we plan the trip together | 1. Define (1.4) |
 | RK-099 | Later | Could | Riding companion | agree on riding rules for the trip, such as rain or night riding | we know what each of us accepts | 1. Define (1.7 ★) |
 | RK-100 | R1 | Should | Riding companion | confirm meeting arrangements before departure | everyone knows where and when to meet | 4. Confirm (4.5) |
-| RK-101 | R1 | Should | Riding companion | share my live location with my group | we can find each other | 5. Execute (5.6 ★) |
+| RK-101 | Native | Should | Riding companion | share my live location with my group | we can find each other | 5. Execute (5.6 ★) |
 | RK-102 | R1 | Should | Riding companion | set a new meeting point when we get separated | we meet again quickly | 5. Execute (5.6 ★) |
 | RK-103 | Later | Could | Riding companion | see when companions reach the meeting point | I know everyone is safe | 6. Monitor (6.7) |
 

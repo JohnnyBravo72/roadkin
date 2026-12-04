@@ -8,7 +8,7 @@ RoadKin is a motorcycle riders' app: post a ride-out (destination + departure ti
 - Product plan and milestones: `docs/PROJECT_PLAN.md`
 - Architecture, data model, security: `docs/ARCHITECTURE.md`
 - Visual design system: `docs/DESIGN.md`
-- Feature backlog with stable IDs (RK-001…RK-154): `docs/FEATURES.md`
+- Feature backlog with stable IDs (RK-001…RK-155): `docs/FEATURES.md`
 - Clickable prototype (single HTML file, the design reference): `prototype/index.html`
 
 ## Stack (decided)
