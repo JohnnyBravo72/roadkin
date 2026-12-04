@@ -176,6 +176,142 @@ export type Database = {
         }
         Relationships: []
       }
+      ride_meeting_points: {
+        Row: {
+          meeting_name: string
+          meeting_point: unknown
+          ride_out_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          meeting_name: string
+          meeting_point: unknown
+          ride_out_id: string
+          updated_at?: string
+        }
+        Update: {
+          meeting_name?: string
+          meeting_point?: unknown
+          ride_out_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ride_meeting_points_ride_out_id_fkey"
+            columns: ["ride_out_id"]
+            isOneToOne: true
+            referencedRelation: "ride_outs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ride_members: {
+        Row: {
+          created_at: string
+          decided_at: string | null
+          plan_confirmed_at: string | null
+          ride_out_id: string
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          decided_at?: string | null
+          plan_confirmed_at?: string | null
+          ride_out_id: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          decided_at?: string | null
+          plan_confirmed_at?: string | null
+          ride_out_id?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ride_members_ride_out_id_fkey"
+            columns: ["ride_out_id"]
+            isOneToOne: false
+            referencedRelation: "ride_outs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ride_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ride_outs: {
+        Row: {
+          cancelled_at: string | null
+          created_at: string
+          departs_at: string
+          destination: unknown
+          destination_name: string
+          id: string
+          leader_id: string
+          learners_welcome: boolean
+          max_riders: number
+          meeting_area: unknown
+          note: string | null
+          pace: string
+          plan_changed_at: string | null
+          status: string
+          visibility: string
+        }
+        ComputedFields: never
+        Insert: {
+          cancelled_at?: string | null
+          created_at?: string
+          departs_at: string
+          destination?: unknown
+          destination_name: string
+          id?: string
+          leader_id: string
+          learners_welcome?: boolean
+          max_riders?: number
+          meeting_area?: unknown
+          note?: string | null
+          pace?: string
+          plan_changed_at?: string | null
+          status?: string
+          visibility?: string
+        }
+        Update: {
+          cancelled_at?: string | null
+          created_at?: string
+          departs_at?: string
+          destination?: unknown
+          destination_name?: string
+          id?: string
+          leader_id?: string
+          learners_welcome?: boolean
+          max_riders?: number
+          meeting_area?: unknown
+          note?: string | null
+          pace?: string
+          plan_changed_at?: string | null
+          status?: string
+          visibility?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ride_outs_leader_id_fkey"
+            columns: ["leader_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -235,6 +371,26 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      my_ride_outs: {
+        Args: Record<PropertyKey, never>
+        Returns: Database["public"]["CompositeTypes"]["ride_out_card"][]
+        SetofOptions: {
+          from: "*"
+          to: "ride_out_card"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      nearby_ride_outs: {
+        Args: { lat: number; lng: number; radius_km?: number }
+        Returns: Database["public"]["CompositeTypes"]["ride_out_card"][]
+        SetofOptions: {
+          from: "*"
+          to: "ride_out_card"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       peek_kin_invite: {
         Args: { code: string }
         Returns: {
@@ -244,7 +400,46 @@ export type Database = {
           rider_id: string
         }[]
       }
+      public_ride_out: {
+        Args: { ride_id: string }
+        Returns: {
+          area_lat: number
+          area_lng: number
+          departs_at: string
+          destination_name: string
+          id: string
+          leader_first_name: string
+          learners_welcome: boolean
+          max_riders: number
+          note: string
+          pace: string
+          rider_count: number
+        }[]
+      }
       remove_kin: { Args: { rider: string }; Returns: boolean }
+      ride_out: {
+        Args: { lat?: number; lng?: number; ride_id: string }
+        Returns: Database["public"]["CompositeTypes"]["ride_out_card"]
+        SetofOptions: {
+          from: "*"
+          to: "ride_out_card"
+          isOneToOne: true
+          isSetofReturn: true
+        }
+      }
+      ride_out_members: {
+        Args: { ride_id: string }
+        Returns: {
+          avatar_path: string
+          bike_model: string
+          decided_at: string
+          display_name: string
+          plan_confirmed_at: string
+          requested_at: string
+          rider_id: string
+          status: string
+        }[]
+      }
       rider_storage_objects: {
         Args: { rider: string }
         Returns: {
@@ -257,7 +452,33 @@ export type Database = {
       [_ in never]: never
     }
     CompositeTypes: {
-      [_ in never]: never
+      ride_out_card: {
+        id: string | null
+        leader_id: string | null
+        leader_name: string | null
+        leader_avatar_path: string | null
+        leader_bike_model: string | null
+        leader_is_kin: boolean | null
+        destination_name: string | null
+        departs_at: string | null
+        pace: string | null
+        max_riders: number | null
+        rider_count: number | null
+        learners_welcome: boolean | null
+        note: string | null
+        visibility: string | null
+        status: string | null
+        cancelled_at: string | null
+        plan_changed_at: string | null
+        area_lat: number | null
+        area_lng: number | null
+        distance_km: number | null
+        my_role: string | null
+        my_plan_confirmed_at: string | null
+        meeting_name: string | null
+        meeting_lat: number | null
+        meeting_lng: number | null
+      }
     }
   }
 }
