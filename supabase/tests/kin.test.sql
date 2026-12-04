@@ -378,8 +378,12 @@ select ok(
   set_config('kin.first', (select code from public.create_kin_invite()), true) is not null,
   'A makes another invite'
 );
+-- The subquery refers to g, so Postgres calls the function once per row (an uncorrelated
+-- function call may be run once and its answer reused).
 select is(
-  (select count(*)::int from generate_series(1, 5) g, lateral public.create_kin_invite() i),
+  (select count(distinct i.code)::int
+   from generate_series(1, 5) g,
+   lateral (select c.code from public.create_kin_invite() c where g.g > 0) i),
   5,
   '...and 5 more'
 );
