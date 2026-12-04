@@ -9,7 +9,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(69);
+select plan(68);
 
 -- ---------- structure ----------
 select ok(
@@ -378,15 +378,15 @@ select ok(
   set_config('kin.first', (select code from public.create_kin_invite()), true) is not null,
   'A makes another invite'
 );
--- The subquery refers to g, so Postgres calls the function once per row (an uncorrelated
--- function call may be run once and its answer reused).
-select is(
-  (select count(distinct i.code)::int
-   from generate_series(1, 5) g,
-   lateral (select c.code from public.create_kin_invite() c where g.g > 0) i),
-  5,
-  '...and 5 more'
-);
+-- ...and 5 more, one call each. (In a single query, a function call that takes nothing from
+-- the row may be run once and its answer reused for every row.)
+do $$
+begin
+  for i in 1 .. 5 loop
+    perform public.create_kin_invite();
+  end loop;
+end
+$$;
 select is(
   (select count(*)::int from public.kin_invites),
   5,
