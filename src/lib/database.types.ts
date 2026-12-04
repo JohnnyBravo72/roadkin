@@ -47,6 +47,7 @@ export type Database = {
           id: string
           inviter_id: string
         }
+        ComputedFields: never
         Insert: {
           code_hash: string
           created_at?: string
@@ -80,6 +81,7 @@ export type Database = {
           requester_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           addressee_id: string
