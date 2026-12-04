@@ -74,9 +74,9 @@ Every reference to `auth.users` or `profiles` is `on delete cascade` (or `set nu
 
 **private.kin_code_failures** (M2.1): `rider_id → profiles` (cascade), `failed_at`. One row per failed look or accept; only the last hour counts; the nightly job deletes rows older than a day. Not exposed to riders.
 
-**ride_outs** (M2.2; decisions in PROJECT_PLAN.md M2)
+**ride_outs** (M2.2; migration `*_ride_outs.sql`, tests `supabase/tests/ride_outs.test.sql`; decisions in PROJECT_PLAN.md M2)
 - `leader_id → profiles` (cascade), `destination_name text` (1–80), `destination geography null` (unused until routes, R2)
-- `meeting_area geography`: the meeting point snapped to a grid of about 2 km, computed by the database, never sent by the app. Everything non-members get (distance, radius filter, order) uses this column
+- `meeting_area geography`: the meeting point snapped to the centre of its grid cell (`private.meeting_area`: cells 0.018° of latitude high and about 2 km wide at their latitude, so the centre is at most about 1.42 km from the point). Set by a trigger whenever `ride_meeting_points` changes, never sent by the app; null until the ride has a meeting point. Everything non-members get (distance, radius filter, order) uses this column
 - `departs_at timestamptz` (now … 14 days ahead), `pace ('chill','steady','spirited')`, `max_riders smallint` (2–15, leader included), `learners_welcome bool`, `note text null` (≤ 280)
 - `visibility ('kin','nearby','everyone') default 'nearby'`, `status ('open','cancelled')`, `cancelled_at`; full, started and past are derived from the member count and the time, never stored
 - `plan_changed_at timestamptz`: set when `departs_at` or the meeting point changes (RK-100)
@@ -84,7 +84,7 @@ Every reference to `auth.users` or `profiles` is `on delete cascade` (or `set nu
 
 **ride_meeting_points** (M2.2): the exact meeting point, in its own table so plain RLS guards it. `ride_out_id` (primary key → ride_outs, cascade), `meeting_name text` (1–80), `meeting_point geography`, `updated_at`.
 
-**ride_members** (M2.2): `ride_out_id → ride_outs` (cascade), `user_id → profiles` (cascade), `status ('requested','joined','declined','left')`, `decided_at`, `plan_confirmed_at` (the rider tapped "Got it" after the last plan change); unique(ride_out_id, user_id). The leader never has a row.
+**ride_members** (M2.2): `ride_out_id → ride_outs` (cascade), `user_id → profiles` (cascade), `created_at` (when they asked), `status ('requested','joined','declined','left')`, `decided_at`, `plan_confirmed_at` (the rider tapped "Got it" after the last plan change); primary key (ride_out_id, user_id). The leader never has a row (a trigger refuses it).
 
 **places**: `kind ('fuel','food','stay','garage','viewpoint')`, `name`, `location geography`, `opening_hours jsonb`, `partner_id null`, `discount text null`
 
@@ -126,11 +126,11 @@ Every reference to `auth.users` or `profiles` is `on delete cascade` (or `set nu
   - `peek_kin_invite` shows the inviter's name and motorcycle, not the photo: a private profile's photo stays hidden until they are Kin.
   - A deleted account's last token gets "permission denied" from every Kin function (no profile, no Kin).
 - Ride-outs (M2.2–3). One helper, `private.can_see_ride_out(ride_out_id)`, decides visibility for the RLS policies and for every function, so they can't disagree:
-  - `kin`: the leader's accepted Kin. `nearby` and `everyone`: any signed-in rider (decision D; "nearby" limits the feed, not access, since the searching rider's position can't be trusted). The leader and riders with a member row always see their ride.
+  - The leader always (until the nightly cleanup). Riders with a member row (requested, joined, declined, left) until 12 h after departure, cancelled or not. While a ride is open and until 30 min after departure: for `kin`, the leader's accepted Kin; for `nearby` and `everyone`, any signed-in rider who still has a profile (decision D; "nearby" limits the feed, not access, since the searching rider's position can't be trusted).
   - `ride_outs` select: signed-in riders who can see the ride. Signed-out visitors read nothing; `public_ride_out(id)` returns one `everyone` ride's approximate card with the leader's **first name only** (first word of `display_name`), and never lists rides.
-  - `ride_meeting_points` select: the leader and joined riders only, whatever the visibility (Kin too).
-  - `ride_members` select: own rows; the leader sees all rows of their ride; anyone who can see the ride sees the joined rows.
-  - `profiles` read policy extended: a ride's leader to whoever can see the ride (name, photo, bike, even if private; the form says so); requesters and joined riders to the leader; joined riders to each other.
+  - `ride_meeting_points` select: the leader, and joined riders until 12 h after departure, whatever the visibility (Kin too).
+  - `ride_members` select: own rows; the leader sees all rows of their ride; joined riders see every joined row. Anyone else who can see the ride sees only the joined rows of riders whose profiles they may see anyway (public, their Kin): private-profile members have no row or id for them and count only toward `rider_count` ("+N riders", decision J).
+  - `profiles` read policy extended (`private.ride_shows_profile`): a ride's leader to whoever can see the ride (name, photo, bike, even if private; the form says so); everyone with a member row to the leader; joined riders to each other while they see the ride.
   - No direct insert, update or delete on these tables: only the functions `post_ride_out`, `update_ride_out`, `cancel_ride_out`, `request_to_join`, `leave_ride_out` and `answer_request`. They enforce the limits (3 upcoming per leader, 14 days, 2–15 riders, 280-character note), capacity with a row lock, instant joins for Kin on Kin rides, no request after a decline, no leader joining their own ride, and the time limits (edits until departure; the meeting point until 12 h after).
 - `checkins`: **no direct insert**. Only through RPC `check_in(step_id, lat, lng, accuracy)` (security definer) that:
   1. checks the user accepted the quest,
@@ -186,9 +186,15 @@ Every reference to `auth.users` or `profiles` is `on delete cascade` (or `set nu
 - My Kin: photo, name, motorcycle, "Kin since"; Remove needs a second tap and ends the link for both.
 - Tests: `src/features/kin/*.test.ts`, `src/lib/api/kin.test.ts`, `src/screens/KinScreen.test.tsx`, `e2e/kin.spec.ts` (with `e2e/kinMock.ts`; it also checks that no code is ever in an address sent to Supabase).
 
-**Ride-outs** (M2; planned, decisions in PROJECT_PLAN.md M2):
+**Ride-outs** (M2; tables and reads built in M2.2, the rest planned; decisions in PROJECT_PLAN.md M2):
 - No rider location is stored and nothing is tracked. The meeting point is a pin the leader drops on the map picker; the app offers no "my location" preset, and a pin within about 300 m of the phone's current position gets a "meet at a public place" hint (checked on the phone only).
-- Feed: `nearby_ride_outs(lat, lng, radius_km)` (radius ≤ 100 km, default 50) returns open ride-outs that depart in the future or left under 30 min ago: the reader's Kin rides first, then others whose `meeting_area` is in the radius, by departure. The app rounds its position to about 1 km and sends it in the request body (supabase-js `rpc` posts), so it never appears in logged request addresses; the server doesn't store it.
+- Reads (M2.2). All but the preview run with the reader's own rights, so the read rules in §5 decide what they return; each ride comes as a `public.ride_out_card` (leader's name, photo and bike, destination, time, pace, `max_riders`, `rider_count` = joined riders + the leader, note, visibility, status, approximate area, `distance_km`, `my_role`, and the meeting name and point, null unless the reader leads or has joined):
+  - `nearby_ride_outs(lat, lng, radius_km)`: the feed (below).
+  - `ride_out(ride_id, lat?, lng?)`: one ride's page; no row when the reader can't see it.
+  - `my_ride_outs()`: rides the reader leads (past and cancelled too, for "Ride again") and rides they asked to join.
+  - `ride_out_members(ride_id)`: the member rows the reader may see (§5), with name, photo and bike. "+N riders" is `rider_count` − 1 − the joined rows shown.
+  - `public_ride_out(ride_id)`: for signed-out visitors (§5).
+- Feed: `nearby_ride_outs(lat, lng, radius_km)` (radius 1–100 km, default 50) returns open ride-outs that depart in the future or left under 30 min ago, not the reader's own: rides led by the reader's Kin first (wherever they meet), then others whose `meeting_area` is in the radius, by departure; at most 100. The app rounds its position to about 1 km and sends it in the request body (supabase-js `rpc` posts), so it never appears in logged request addresses; the server doesn't store it.
 - Non-members see destination, time, pace, size, learner tag, note, leader and "≈ N km away" measured from `meeting_area` in whole km; never `meeting_name` or the point, through any function. Measuring from the exact point would let anyone find it by searching from several made-up positions. The note field warns not to put the address there.
 - Members get the meeting name and point and a Directions link that opens the phone's maps app with the coordinates (no API key). A plan change (time or meeting point) shows "Plan changed" until the rider taps "Got it"; the leader sees who has.
 - Realtime (`postgres_changes`, which applies RLS per subscriber) carries member rows, ride status and meeting point changes. Push notifications come in M6.

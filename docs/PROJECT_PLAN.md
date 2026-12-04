@@ -60,7 +60,7 @@ Decisions (4 Dec 2026):
 - **G. Approximate area**: the meeting point snapped to a grid of about 2 km; distances to non-members in whole km, measured from the area.
 - **H. Public link preview**: only `everyone` rides, only by link (never listed); a signed-out visitor sees the approximate card and the leader's **first name only** (no photo, no bike), and signs in to join.
 - **I.** Riders who can see a ride-out see its leader's name, photo and bike even if the leader's profile is private; the form says so.
-- **J. Joined riders before you join** (RK-147): those with public profiles by name, the rest as "+N riders". Members see all members.
+- **J. Joined riders before you join** (RK-147): those with public profiles by name, the rest as "+N riders". Members see all members. In the database (4 Dec 2026): riders who haven't joined get the joined count and only the rows of joined riders whose profiles they may see anyway (public, or their Kin); a private-profile member's row and id are never exposed to them.
 - **K. Maps**: MapLibre GL JS with **OpenFreeMap** tiles (free, no account, no key), brought forward from M3 for the meeting point picker (settles D3). **Every map shows the OpenStreetMap attribution** ("© OpenStreetMap contributors", linking to the copyright page), as the ODbL requires, plus OpenFreeMap's credit.
 - **L.** No "My location" meeting point preset; a pin within about 300 m of the phone's current position gets a "meet at a public place" hint (checked on the phone, not stored).
 - **M. Old ride-outs**: out of the feed 30 min after departure (cancelled: at once); members see them until 12 h after departure; a nightly job deletes them 30 days after departure or cancellation.
@@ -68,8 +68,8 @@ Decisions (4 Dec 2026):
 - **Links that leave the app** (ride-out shares, Kin invites) must answer HTTP 200 on GitHub Pages, where deep links like `/roadkin/ride-out/<id>` come from `404.html` with status 404 and link previews may fail. They point at the app's root with a parameter: `/roadkin/?ride=<id>` and `/roadkin/#kin=<code>` (ARCHITECTURE.md §6, Links that leave the app).
 
 Tasks:
-1. **Kin links (minimal, RK-155).** `kin_links`, `kin_invites`; invite by link or code, see who sent it, accept, list, remove; accepted Kin read each other's profiles. Looking at an invite and accepting one both need sign-in, and their failed tries share one limit of 10 an hour, so neither can be used to guess codes.
-2. **Ride-out tables and read rules.** `ride_outs`, `ride_meeting_points`, `ride_members`, the visibility helper, RLS, the read functions (feed, detail, mine, public preview); pgTAP for every row of the visibility table.
+1. **Kin links (minimal, RK-155).** `kin_links`, `kin_invites`; invite by link or code, see who sent it, accept, list, remove; accepted Kin read each other's profiles. Looking at an invite and accepting one both need sign-in, and their failed tries share one limit of 10 an hour, so neither can be used to guess codes. **Done 4 Dec 2026** (live two-account test passed).
+2. **Ride-out tables and read rules.** `ride_outs`, `ride_meeting_points`, `ride_members`, the visibility helper, RLS, the read functions (feed, detail, mine, members, public preview); pgTAP for every row of the visibility table and for decision J's member rows.
 3. **Write rules.** Functions to post, edit, cancel, request, leave, accept or decline; limits, capacity under concurrent joins, instant Kin joins, no re-request after a decline; direct writes refused.
 4. **Map point picker.** MapLibre + OpenFreeMap, loaded only when opened; tap or drag a pin; attribution; the "near you now" hint. M3 reuses it.
 5. **Post, edit and cancel a ride-out** (RK-133): the prototype's form with preview; who-sees-it notice; Home "Your ride-out is live"; "Ride again" (RK-135).
