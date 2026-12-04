@@ -145,7 +145,7 @@
     "retry": "Mēģināt vēlreiz",
     "noName": "Vārds vēl nav pievienots",
     "addDetails": "Pievieno savu vārdu, foto un motociklu, lai citi braucēji zinātu, kas tu esi.",
-    "seenByYou": "Tavu profilu redzi tikai tu",
+    "seenByYou": "Tavu profilu redzi tikai tu un tavi Kin",
     "seenByRiders": "Tavu profilu redz pieteikušies braucēji",
     "signInFirst": "Piesakies, lai izveidotu savu braucēja profilu.",
     "photo": "Foto",
@@ -162,8 +162,8 @@
     "km": "km",
     "fuelRangeNote": "To redzi tikai tu. Vēlāk lietotne to izmantos, lai brīdinātu tevi pirms gariem posmiem bez degvielas uzpildes.",
     "profileVisibility": "Kas redz manu profilu",
-    "profilePrivate": "Tikai es",
-    "profilePrivateHint": "Kad parādīsies Kin, to redzēs arī tavi Kin.",
+    "profilePrivate": "Es un mani Kin",
+    "profilePrivateHint": "Braucēji, kurus esi pievienojis kā Kin, redz tavu vārdu, foto un motociklu.",
     "profilePublic": "Pieteikušies braucēji",
     "profilePublicHint": "Braucēji, kas ir pieteikušies, redz tavu vārdu, foto un motociklu.",
     "locationVisibility": "Kas redz manu atrašanās vietu",
@@ -222,6 +222,70 @@
     "errors": {
       "network": "Nav savienojuma. Tavs konts joprojām ir šeit. Pārbaudi internetu un mēģini vēlreiz.",
       "unknown": "Konts netika izdzēsts. Mēģini vēlreiz."
+    }
+  },
+  "kin": {
+    "title": "Kin",
+    "eyebrow": "Tava garāža",
+    "garageHint": "Braucēji, kurus pazīsti: uzaicini, pieņem, noņem",
+    "intro": "Kin ir braucēji, kurus pazīsti. Jūs redzat viens otra vārdu, foto un motociklu, arī ja profils ir privāts. Vēlāk tu izvēlēsies, ko vēl Kin redz: izbraucienus tikai Kin, tavu atrašanās vietu, tavu misiju progresu.",
+    "signInFirst": "Piesakies, lai pievienotu pazīstamus braucējus kā Kin.",
+    "signInToAccept": "Piesakies, lai atbildētu uz atvērto Kin uzaicinājumu. Tas tevi šeit sagaidīs.",
+    "aRider": "Kāds braucējs",
+    "offline": "Tam vajag interneta savienojumu.",
+    "invite": {
+      "title": "Uzaicini braucēju",
+      "intro": "Nosūti uzaicinājumu braucējam, kuru pazīsti. Braucējs atver saiti vai ieraksta kodu sadaļā Garāža › Kin.",
+      "create": "Izveidot uzaicinājumu",
+      "creating": "Veido…",
+      "codeLabel": "Uzaicinājuma kods",
+      "expires": "Derīgs vienu reizi, līdz {{date}}.",
+      "warning": "Ikviens ar šo saiti vai kodu var kļūt par tavu Kin. Sūti to tikai tam braucējam, kuram tas domāts.",
+      "share": "Dalīties ar uzaicinājumu",
+      "copy": "Kopēt saiti",
+      "copied": "Uzaicinājuma saite nokopēta.",
+      "copyFailed": "Saiti neizdevās nokopēt. Nosūti kodu.",
+      "another": "Izveidot vēl vienu uzaicinājumu",
+      "shareText": "Kļūsti par manu Kin lietotnē RoadKin: {{link}}\nVai ieraksti šo kodu sadaļā Garāža › Kin: {{code}}"
+    },
+    "code": {
+      "title": "Tev ir kods?",
+      "label": "Uzaicinājuma kods",
+      "placeholder": "Piemēram, K7QM-4XPA",
+      "submit": "Pārbaudīt",
+      "badShape": "Uzaicinājuma kodā ir 8 burti un cipari, piemēram, K7QM-4XPA."
+    },
+    "accept": {
+      "eyebrow": "Kin uzaicinājums",
+      "checking": "Pārbauda uzaicinājumu…",
+      "invitedYou": "{{name}} aicina tevi kļūt par Kin",
+      "explain": "Jūs redzēsiet viens otra vārdu, foto un motociklu.",
+      "accept": "Pievienot kā Kin",
+      "accepting": "Pievieno…",
+      "notNow": "Ne tagad",
+      "done": "Labi",
+      "accepted": "{{name}} tagad ir tavs Kin.",
+      "alreadyKin": "Tu un {{name}} jau esat Kin.",
+      "own": "Tas ir tavs paša uzaicinājums. Nosūti to braucējam, kuru vēlies pievienot.",
+      "invalid": "Šis uzaicinājums nedarbojas. Iespējams, tas jau izmantots vai beidzies: uzaicinājumi derīgi 7 dienas. Palūdz jaunu.",
+      "tooManyTries": "Pārāk daudz kodu, kas nedarbojās. Pagaidi stundu un mēģini vēlreiz."
+    },
+    "list": {
+      "title": "Tavi Kin",
+      "loading": "Ielādē tavus Kin…",
+      "empty": "Tev vēl nav Kin. Uzaicini braucēju, kuru pazīsti.",
+      "since": "Kin kopš {{date}}",
+      "remove": "Noņemt",
+      "removeConfirm": "Pieskaries vēlreiz, lai noņemtu",
+      "removeLabel": "Noņemt {{name}} no taviem Kin",
+      "removeConfirmLabel": "Pieskaries vēlreiz, lai noņemtu {{name}} no taviem Kin",
+      "removed": "{{name}} vairs nav tavs Kin."
+    },
+    "retry": "Mēģināt vēlreiz",
+    "errors": {
+      "loadFailed": "Tavi Kin neielādējās.",
+      "network": "Nav savienojuma. Pārbaudi internetu un mēģini vēlreiz.",
+      "unknown": "Kaut kas nogāja greizi. Mēģini vēlreiz."
     }
   },
   "screens": {

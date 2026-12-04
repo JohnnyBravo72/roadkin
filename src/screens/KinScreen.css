@@ -1,0 +1,134 @@
+.kin-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 8px 0 24px;
+}
+
+.kin-head__intro {
+  margin: 0;
+  color: var(--muted);
+}
+
+.kin-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.kin-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+
+.kin-note {
+  margin: 0;
+  font-size: var(--fs-body-s);
+  color: var(--muted);
+}
+
+/* ---------- the invite code ---------- */
+.kin-code {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 12px;
+  border-radius: var(--r-md);
+  border: 1px dashed var(--paper-a25);
+  background: var(--night-2);
+  text-align: center;
+}
+
+.kin-code__value {
+  font-family: var(--f-mono);
+  font-size: var(--fs-display-m);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  user-select: all;
+}
+
+/* ---------- an invite to answer ---------- */
+.kin-accept {
+  border-color: var(--accent);
+}
+
+.kin-accept__who,
+.kin-row__who {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.kin-accept__text,
+.kin-row__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.kin-accept__why {
+  margin: 0;
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+
+/* ---------- my Kin ---------- */
+.kin-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.kin-list__items {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kin-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 12px 16px;
+}
+
+.kin-row__bike,
+.kin-row__since {
+  font-size: var(--fs-body-s);
+  color: var(--muted);
+}
+
+.kin-row__bike {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--paper-soft);
+}
+
+.kin-row__bike .i {
+  --icon: 15px;
+}
+
+.kin-row__remove {
+  text-align: right;
+}
+
+.kin-row__remove.is-armed {
+  color: var(--sun);
+}
+
+.kin-row .form-msg {
+  flex-basis: 100%;
+}

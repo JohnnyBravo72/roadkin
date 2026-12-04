@@ -89,7 +89,7 @@ describe('Garage', () => {
     const router = renderAt('/garage')
     expect(await screen.findByRole('heading', { level: 2, name: 'Mārtiņš' })).toBeVisible()
     expect(screen.getByText('Adventure tourer')).toBeVisible()
-    expect(screen.getByText('Only you see your profile')).toBeVisible()
+    expect(screen.getByText('Only you and your Kin see your profile')).toBeVisible()
     await waitFor(() =>
       expect(document.querySelector('.profile-card img')).toHaveAttribute(
         'src',
@@ -140,7 +140,7 @@ describe('Edit profile', () => {
     expect(field('Motorcycle')).toHaveValue('Adventure tourer')
     expect(field('Range on a full tank')).toHaveValue('420')
     const profileGroup = screen.getByRole('group', { name: 'Who sees my profile' })
-    expect(within(profileGroup).getByRole('radio', { name: /Only me/ })).toBeChecked()
+    expect(within(profileGroup).getByRole('radio', { name: /Me and my Kin/ })).toBeChecked()
     const locationGroup = screen.getByRole('group', { name: 'Who sees my location' })
     expect(within(locationGroup).getByRole('radio', { name: /My Kin/ })).toBeChecked()
     expect(within(locationGroup).getAllByRole('radio')).toHaveLength(4)

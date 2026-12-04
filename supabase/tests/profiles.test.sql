@@ -136,7 +136,7 @@ select results_eq(
 );
 select is_empty(
   $$ select 1 from public.profiles where id = '00000000-0000-4000-8000-00000000000b' $$,
-  'A private profile is hidden from other riders (until Kin links exist)'
+  'A private profile is hidden from riders who are not Kin'
 );
 select throws_ok(
   $$ select last_location from public.profiles where id = '00000000-0000-4000-8000-00000000000a' $$,

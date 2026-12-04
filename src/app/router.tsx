@@ -2,11 +2,13 @@ import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
 import { AppShell } from '../components/shell/AppShell'
 import { takeAuthRedirectError } from '../features/auth/authRedirect'
 import { StartGate } from '../features/auth/StartGate'
+import { takeKinLinkFromAddress } from '../features/kin/pendingKin'
 import { AdventureScreen } from '../screens/AdventureScreen'
 import { DeleteAccountScreen } from '../screens/DeleteAccountScreen'
 import { GarageScreen } from '../screens/GarageScreen'
 import { HomeScreen } from '../screens/HomeScreen'
 import { IntroScreen } from '../screens/IntroScreen'
+import { KinScreen } from '../screens/KinScreen'
 import { MapScreen } from '../screens/MapScreen'
 import { ProfileScreen } from '../screens/ProfileScreen'
 import { QuestScreen } from '../screens/QuestScreen'
@@ -42,6 +44,7 @@ export const routes: RouteObject[] = [
       { path: paths.garage, element: <GarageScreen /> },
       { path: paths.profile, element: <ProfileScreen /> },
       { path: paths.deleteAccount, element: <DeleteAccountScreen /> },
+      { path: paths.kin, element: <KinScreen /> },
       {
         path: paths.intro,
         element: <IntroScreen />,
@@ -68,6 +71,8 @@ export const routes: RouteObject[] = [
 ]
 
 export function createAppRouter() {
+  // A Kin invite link (/#kin=<code>) is kept for later and leaves the address.
+  takeKinLinkFromAddress()
   // Supabase's report of a failed Google return becomes Sign in before anything reads it.
   takeAuthRedirectError()
   // BASE_URL is '/' locally and the repository path on GitHub Pages (set in M0 task 6).

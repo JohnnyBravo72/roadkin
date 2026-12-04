@@ -7,6 +7,7 @@ import { OfflineNotice } from '../../pwa/OfflineNotice'
 import { PwaUpdatePrompt } from '../../pwa/PwaUpdatePrompt'
 import { useOnline } from '../../pwa/useOnline'
 import { AuthProvider } from '../../features/auth/AuthProvider'
+import { PendingKinRedirect } from '../../features/kin/PendingKinRedirect'
 import { SheetProvider } from '../sheet/SheetProvider'
 import { SosButton } from '../sos/SosButton'
 import { ToastProvider } from '../toast/ToastProvider'
@@ -69,6 +70,7 @@ export function AppShell() {
       <AuthProvider>
         <ToastProvider>
           <SheetProvider>
+            <PendingKinRedirect />
             {/* First in the tab order on every app screen; drawn over the screen's first row. */}
             {chrome && <SosButton />}
             <div className={scrolled ? 'top-scrim is-on' : 'top-scrim'} aria-hidden="true" />

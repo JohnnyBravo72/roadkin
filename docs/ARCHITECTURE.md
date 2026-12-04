@@ -68,9 +68,11 @@ Every reference to `auth.users` or `profiles` is `on delete cascade` (or `set nu
 
 **trusted_contacts**: `owner_id → profiles`, `name`, `phone`, `email`
 
-**kin_links** (M2.1): rider connections. `requester_id`, `addressee_id` (both → profiles, cascade), `status ('pending','accepted','blocked')`, `accepted_at`; one row per pair (unique on the ordered pair), never a rider with themselves. M2 writes only `accepted` (an invite is the inviter's consent, accepting it is the other rider's); `pending` is for "Add as Kin" later, `blocked` for M6.
+**kin_links** (M2.1, RK-155; migration `*_kin_links.sql`, tests `supabase/tests/kin.test.sql`): rider connections. `requester_id`, `addressee_id` (both → profiles, cascade), `status ('pending','accepted','blocked')`, `accepted_at`; one row per pair (unique on the ordered pair), never a rider with themselves. M2 writes only `accepted` (an invite is the inviter's consent, accepting it is the other rider's); `pending` is for "Add as Kin" later, `blocked` for M6.
 
-**kin_invites** (M2.1): `inviter_id → profiles` (cascade), `code_hash bytea unique` (SHA-256 of the code; the code itself is never stored), `expires_at` (7 days). Deleted when accepted; expired ones by a nightly job. At most 5 open invites per rider.
+**kin_invites** (M2.1): `inviter_id → profiles` (cascade), `code_hash bytea unique` (SHA-256 of the code; the code itself is never stored, and riders can't read the hash: 31^8 codes are few enough to try against it), `expires_at` (7 days). Deleted when accepted; expired ones by the nightly job `delete-expired-kin-invites` (03:27 UTC, `private.delete_expired_kin_invites()`). At most 5 open invites per rider: a sixth replaces the oldest.
+
+**private.kin_code_failures** (M2.1): `rider_id → profiles` (cascade), `failed_at`. One row per failed look or accept; only the last hour counts; the nightly job deletes rows older than a day. Not exposed to riders.
 
 **ride_outs** (M2.2; decisions in PROJECT_PLAN.md M2)
 - `leader_id → profiles` (cascade), `destination_name text` (1–80), `destination geography null` (unused until routes, R2)
@@ -108,8 +110,9 @@ Every reference to `auth.users` or `profiles` is `on delete cascade` (or `set nu
 - `profiles` (done in M1.1): RLS for rows, column privileges for fields.
   - Not signed in: nothing.
   - Signed in: the public fields (`id`, `display_name`, `avatar_path`, `bike_model`, `is_verified_rider`, `role`, `created_at`) of profiles with `profile_visibility = 'public'`, and of their own. Read them with explicit column lists: `select *` on the table is refused.
-  - Private profiles: only the owner until Kin links exist; the Kin migration extends the read policy to accepted Kin.
+  - Private profiles: the owner and accepted Kin (see below).
   - The owner reads the whole profile through `public.my_profile()` (security definer) and can update only `display_name`, `avatar_path`, `bike_model`, `fuel_range_km`, `language`, `units` and the three visibility settings. Never the verified flags, `role` or the location; no direct insert or delete.
+  - Accepted Kin (M2.1) read each other's public fields, also of a private profile, and so each other's photos (the Storage rule asks the profiles read rule).
   - Supabase's advisor warns that signed-in users can execute `my_profile()`, a security-definer function (lint 0029). That is intended: it returns only the caller's own row (`id = auth.uid()`), which the pgTAP tests check.
   - `last_location` is readable by nobody else yet; sharing per `location_visibility` comes with Kin and the map (via a security-definer function).
   - Helper functions live in the `private` schema, which the Data API doesn't expose. Signed-in riders may use the schema (Storage rules call `private.my_avatar_file_count()`), but execute on every function there is revoked from public, now and by default: riders run only the helpers granted to them.
@@ -119,6 +122,9 @@ Every reference to `auth.users` or `profiles` is `on delete cascade` (or `set nu
   - The owner adds files only as `<own id>/avatar-<number>.webp|.jpg`, at most two at a time (the photo and the one it replaces), and only while their profile exists (M1.5: a deleted account's last token can't upload); deletes only their own. No update rule: files are never changed, moved or overwritten.
 - `public.rider_storage_objects(rider)` (M1.5): every Storage file of a rider, for the `delete-account` Edge Function. Execute for `service_role` only; riders and visitors get "permission denied".
 - `kin_links`, `kin_invites` (M2.1, RK-155): each rider reads their own links and invites; everything else goes through security-definer functions for signed-in riders only (create an invite, look at one, accept a code, remove a Kin, list my Kin). Looking (`peek_kin_invite`) and accepting check the code's hash and expiry and refuse the rider's own code. Their failed tries count toward **one shared limit of 10 an hour per rider**, so looking can't be used to guess codes; at the limit both refuse even a valid code. The `profiles` read policy is extended to accepted Kin.
+  - Answers (`result`): `ok`, `already_kin` (the invite stays usable), `own` (the rider's own code), `invalid` (unknown, expired, wrong shape, used, or the inviter blocked the rider: one answer for all) and `too_many_tries`. Only `invalid` counts as a failed try. The functions answer instead of raising an error, so the recorded try isn't rolled back; tries are serialised per rider (advisory lock), so parallel requests can't get past the limit.
+  - `peek_kin_invite` shows the inviter's name and motorcycle, not the photo: a private profile's photo stays hidden until they are Kin.
+  - A deleted account's last token gets "permission denied" from every Kin function (no profile, no Kin).
 - Ride-outs (M2.2–3). One helper, `private.can_see_ride_out(ride_out_id)`, decides visibility for the RLS policies and for every function, so they can't disagree:
   - `kin`: the leader's accepted Kin. `nearby` and `everyone`: any signed-in rider (decision D; "nearby" limits the feed, not access, since the searching rider's position can't be trusted). The leader and riders with a member row always see their ride.
   - `ride_outs` select: signed-in riders who can see the ride. Signed-out visitors read nothing; `public_ride_out(id)` returns one `everyone` ride's approximate card with the leader's **first name only** (first word of `display_name`), and never lists rides.
@@ -171,6 +177,14 @@ Every reference to `auth.users` or `profiles` is `on delete cascade` (or `set nu
 - E2E tests answer REST and Storage with the same rules (`e2e/profileMock.ts`) and check the uploaded bytes: 512 × 512, right way up, no EXIF or GPS.
 
 **SOS**: client gets GPS → computes Plus Code → `insert sos_events` → database trigger calls Edge Function `sos-dispatch` → finds verified riders within 15 km with notifications on, plus trusted contacts → sends push / SMS / email → responders appear in realtime on the SOS screen. "Call 112" is a native `tel:` link and always visible.
+
+**Kin** (M2.1, RK-155; `src/lib/api/kin.ts`, `src/features/kin/`, Garage › Kin at `/garage/kin`):
+- Invite a rider: "Create an invite" shows the code once (`K7QM-4XPA`), when it expires and a warning that anyone with it can become Kin; Share invite (the phone's share sheet, with the link and the code) and Copy link. The link is `<app root>#kin=<code>` (Links that leave the app, below).
+- Got a code? The field takes any case, dashes and spaces; a code of the wrong shape is caught in the app and never sent (it would use up a try).
+- Answering: the app looks the code up once (`peek_kin_invite`; never twice, even when React runs effects twice in development) and shows "<name> invited you to be Kin" with Add as Kin and Not now, or why the code doesn't work.
+- An opened link (`src/features/kin/pendingKin.ts`): the code is taken from the address before the router starts and kept in `sessionStorage` (`roadkin.pendingKin`); `PendingKinRedirect` (in the shell) sends the rider to Garage › Kin once signed in (after Sign in has sent them Home), and a guest once to be asked to sign in. Once per code and state, so the rest of the app stays usable. Answering, Not now or OK forgets the code.
+- My Kin: photo, name, motorcycle, "Kin since"; Remove needs a second tap and ends the link for both.
+- Tests: `src/features/kin/*.test.ts`, `src/lib/api/kin.test.ts`, `src/screens/KinScreen.test.tsx`, `e2e/kin.spec.ts` (with `e2e/kinMock.ts`; it also checks that no code is ever in an address sent to Supabase).
 
 **Ride-outs** (M2; planned, decisions in PROJECT_PLAN.md M2):
 - No rider location is stored and nothing is tracked. The meeting point is a pin the leader drops on the map picker; the app offers no "my location" preset, and a pin within about 300 m of the phone's current position gets a "meet at a public place" hint (checked on the phone only).

@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next'
+import { paths } from '../app/paths'
 import { LanguageSwitch } from '../components/LanguageSwitch'
+import { NavCard } from '../components/NavCard'
 import { AccountCard } from '../features/auth/AccountCard'
 import { useAuth } from '../features/auth/authContext'
 import { ProfileCard } from '../features/profile/ProfileCard'
@@ -17,6 +19,7 @@ export function GarageScreen() {
       body={t('screens.garage.body')}
     >
       {status === 'signedIn' && user ? <ProfileCard riderId={user.id} /> : null}
+      <NavCard to={paths.kin} icon="users" title={t('kin.title')} hint={t('kin.garageHint')} />
       <AccountCard />
       <div className="card setting-row">
         <span id="garage-language" className="setting-row__label">

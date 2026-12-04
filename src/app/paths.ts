@@ -9,6 +9,7 @@ export const paths = {
   garage: '/garage',
   profile: '/garage/profile',
   deleteAccount: '/garage/delete-account',
+  kin: '/garage/kin',
   intro: '/welcome',
   signIn: '/sign-in',
   styleCheck: '/style-check',

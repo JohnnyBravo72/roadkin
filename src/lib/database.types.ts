@@ -39,6 +39,80 @@ export type Database = {
   }
   public: {
     Tables: {
+      kin_invites: {
+        Row: {
+          code_hash: string
+          created_at: string
+          expires_at: string
+          id: string
+          inviter_id: string
+        }
+        Insert: {
+          code_hash: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          inviter_id: string
+        }
+        Update: {
+          code_hash?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          inviter_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kin_invites_inviter_id_fkey"
+            columns: ["inviter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      kin_links: {
+        Row: {
+          accepted_at: string | null
+          addressee_id: string
+          created_at: string
+          id: string
+          requester_id: string
+          status: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          addressee_id: string
+          created_at?: string
+          id?: string
+          requester_id: string
+          status?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          addressee_id?: string
+          created_at?: string
+          id?: string
+          requester_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kin_links_addressee_id_fkey"
+            columns: ["addressee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "kin_links_requester_id_fkey"
+            columns: ["requester_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_path: string | null
@@ -105,6 +179,32 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_kin_invite: {
+        Args: { code: string }
+        Returns: {
+          bike_model: string
+          display_name: string
+          result: string
+          rider_id: string
+        }[]
+      }
+      create_kin_invite: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          code: string
+          expires_at: string
+        }[]
+      }
+      my_kin: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          avatar_path: string
+          bike_model: string
+          display_name: string
+          kin_since: string
+          rider_id: string
+        }[]
+      }
       my_profile: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -133,6 +233,16 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      peek_kin_invite: {
+        Args: { code: string }
+        Returns: {
+          bike_model: string
+          display_name: string
+          result: string
+          rider_id: string
+        }[]
+      }
+      remove_kin: { Args: { rider: string }; Returns: boolean }
       rider_storage_objects: {
         Args: { rider: string }
         Returns: {

@@ -145,7 +145,7 @@
     "retry": "Try again",
     "noName": "No name yet",
     "addDetails": "Add your name, photo and motorcycle so other riders know who you are.",
-    "seenByYou": "Only you see your profile",
+    "seenByYou": "Only you and your Kin see your profile",
     "seenByRiders": "Signed-in riders see your profile",
     "signInFirst": "Sign in to make your rider profile.",
     "photo": "Photo",
@@ -162,8 +162,8 @@
     "km": "km",
     "fuelRangeNote": "Only you see this. Later the app uses it to warn you before long stretches without fuel.",
     "profileVisibility": "Who sees my profile",
-    "profilePrivate": "Only me",
-    "profilePrivateHint": "Your Kin will see it too, once Kin arrives.",
+    "profilePrivate": "Me and my Kin",
+    "profilePrivateHint": "Riders you've added as Kin see your name, photo and motorcycle.",
     "profilePublic": "Signed-in riders",
     "profilePublicHint": "Riders who are signed in see your name, photo and motorcycle.",
     "locationVisibility": "Who sees my location",
@@ -222,6 +222,70 @@
     "errors": {
       "network": "No connection. Your account is still here. Check your internet and try again.",
       "unknown": "Your account wasn't deleted. Try again."
+    }
+  },
+  "kin": {
+    "title": "Kin",
+    "eyebrow": "Your garage",
+    "garageHint": "Riders you know: invite, accept, remove",
+    "intro": "Kin are riders you know. You see each other's name, photo and motorcycle, even when a profile is private. Later you choose what else Kin see: Kin-only ride-outs, your location, your quest progress.",
+    "signInFirst": "Sign in to add riders you know as Kin.",
+    "signInToAccept": "Sign in to answer the Kin invite you opened. It waits here until you do.",
+    "aRider": "A rider",
+    "offline": "This needs a connection.",
+    "invite": {
+      "title": "Invite a rider",
+      "intro": "Send an invite to a rider you know. They open the link, or type the code in Garage › Kin.",
+      "create": "Create an invite",
+      "creating": "Creating…",
+      "codeLabel": "Invite code",
+      "expires": "Works once, until {{date}}.",
+      "warning": "Anyone with this link or code can become your Kin. Send it only to the rider you mean.",
+      "share": "Share invite",
+      "copy": "Copy link",
+      "copied": "Invite link copied.",
+      "copyFailed": "Couldn't copy the link. Send the code instead.",
+      "another": "Make another invite",
+      "shareText": "Be my Kin on RoadKin: {{link}}\nOr type this code in Garage › Kin: {{code}}"
+    },
+    "code": {
+      "title": "Got a code?",
+      "label": "Invite code",
+      "placeholder": "For example K7QM-4XPA",
+      "submit": "Look it up",
+      "badShape": "An invite code has 8 letters and numbers, like K7QM-4XPA."
+    },
+    "accept": {
+      "eyebrow": "Kin invite",
+      "checking": "Checking the invite…",
+      "invitedYou": "{{name}} invited you to be Kin",
+      "explain": "You'll see each other's name, photo and motorcycle.",
+      "accept": "Add as Kin",
+      "accepting": "Adding…",
+      "notNow": "Not now",
+      "done": "OK",
+      "accepted": "{{name}} is now your Kin.",
+      "alreadyKin": "You and {{name}} are already Kin.",
+      "own": "That's your own invite. Send it to the rider you want to add.",
+      "invalid": "This invite doesn't work. It may have been used already or expired: invites last 7 days. Ask for a new one.",
+      "tooManyTries": "Too many codes that didn't work. Wait an hour, then try again."
+    },
+    "list": {
+      "title": "Your Kin",
+      "loading": "Loading your Kin…",
+      "empty": "No Kin yet. Invite a rider you know.",
+      "since": "Kin since {{date}}",
+      "remove": "Remove",
+      "removeConfirm": "Tap again to remove",
+      "removeLabel": "Remove {{name}} from your Kin",
+      "removeConfirmLabel": "Tap again to remove {{name}} from your Kin",
+      "removed": "{{name}} is no longer your Kin."
+    },
+    "retry": "Try again",
+    "errors": {
+      "loadFailed": "Your Kin didn't load.",
+      "network": "No connection. Check your internet and try again.",
+      "unknown": "Something went wrong. Try again."
     }
   },
   "screens": {
