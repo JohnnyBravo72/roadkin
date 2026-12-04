@@ -133,6 +133,13 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      rider_storage_objects: {
+        Args: { rider: string }
+        Returns: {
+          bucket_id: string
+          name: string
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never
