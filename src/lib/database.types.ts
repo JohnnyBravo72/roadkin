@@ -326,12 +326,28 @@ export type Database = {
           rider_id: string
         }[]
       }
+      answer_request: {
+        Args: { accept: boolean; ride_id: string; rider_id: string }
+        Returns: string
+      }
+      cancel_ride_out: { Args: { ride_id: string }; Returns: undefined }
+      confirm_plan: { Args: { ride_id: string }; Returns: boolean }
       create_kin_invite: {
         Args: Record<PropertyKey, never>
         Returns: {
           code: string
           expires_at: string
         }[]
+      }
+      leave_ride_out: { Args: { ride_id: string }; Returns: boolean }
+      move_meeting_point: {
+        Args: {
+          meeting_lat: number
+          meeting_lng: number
+          meeting_name: string
+          ride_id: string
+        }
+        Returns: undefined
       }
       my_kin: {
         Args: Record<PropertyKey, never>
@@ -400,6 +416,21 @@ export type Database = {
           rider_id: string
         }[]
       }
+      post_ride_out: {
+        Args: {
+          departs_at: string
+          destination_name: string
+          learners_welcome?: boolean
+          max_riders?: number
+          meeting_lat: number
+          meeting_lng: number
+          meeting_name: string
+          note?: string
+          pace?: string
+          visibility?: string
+        }
+        Returns: string
+      }
       public_ride_out: {
         Args: { ride_id: string }
         Returns: {
@@ -417,6 +448,11 @@ export type Database = {
         }[]
       }
       remove_kin: { Args: { rider: string }; Returns: boolean }
+      remove_rider: {
+        Args: { ride_id: string; rider_id: string }
+        Returns: boolean
+      }
+      request_to_join: { Args: { ride_id: string }; Returns: string }
       ride_out: {
         Args: { lat?: number; lng?: number; ride_id: string }
         Returns: Database["public"]["CompositeTypes"]["ride_out_card"]
@@ -446,6 +482,19 @@ export type Database = {
           bucket_id: string
           name: string
         }[]
+      }
+      update_ride_out: {
+        Args: {
+          departs_at: string
+          destination_name: string
+          learners_welcome: boolean
+          max_riders: number
+          note: string
+          pace: string
+          ride_id: string
+          visibility: string
+        }
+        Returns: undefined
       }
     }
     Enums: {
