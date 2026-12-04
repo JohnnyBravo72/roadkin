@@ -39,6 +39,18 @@ export function authError(status: number, code: string, message = code): Answer 
   return { status, body: { error_code: code, code, msg: message, message } }
 }
 
+/** Supabase's refusal for an address it emailed less than a minute ago. */
+export const emailWait = (seconds: number) =>
+  authError(
+    429,
+    'over_email_send_rate_limit',
+    `For security purposes, you can only request this after ${seconds} seconds.`,
+  )
+
+/** Supabase's refusal while the project's hourly email limit is used up. */
+export const emailLimitReached = () =>
+  authError(429, 'over_email_send_rate_limit', 'email rate limit exceeded')
+
 function base64url(value: object): string {
   return Buffer.from(JSON.stringify(value)).toString('base64url')
 }

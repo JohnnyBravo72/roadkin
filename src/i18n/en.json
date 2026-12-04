@@ -101,6 +101,7 @@
     "resetIntro": "We'll email you a code to choose a new password.",
     "resetCodeIntro": "We sent a code to {{email}}. Enter it and choose a new password.",
     "resetButton": "Save and sign in",
+    "noCodeReset": "No code after a few minutes? Check your spam folder and the address, or try again later. We only send a code to an email that has a RoadKin account.",
     "passwordChanged": "Password changed. Welcome back.",
     "passwordNotSaved": "Your new password wasn't saved. You can set it with a password reset.",
     "emergency": "Emergency? Call 112",

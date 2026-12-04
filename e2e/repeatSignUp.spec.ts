@@ -8,7 +8,14 @@ import {
   toastRegion,
 } from './helpers'
 import { mockProfileServer } from './profileMock'
-import { authError, mockSupabaseAuth, RIDER, type Answer, type AuthMock } from './supabaseMock'
+import {
+  authError,
+  emailWait,
+  mockSupabaseAuth,
+  RIDER,
+  type Answer,
+  type AuthMock,
+} from './supabaseMock'
 
 /**
  * Finishing an abandoned sign-up (RK-154), against a fake Supabase that answers like Supabase
@@ -66,14 +73,6 @@ function madeUpAccount(): Answer {
     },
   }
 }
-
-/** This address had a code less than a minute ago. */
-const waitAnswer = (seconds: number) =>
-  authError(
-    429,
-    'over_email_send_rate_limit',
-    `For security purposes, you can only request this after ${seconds} seconds.`,
-  )
 
 /** The password saves the app sent (Supabase: PUT /user). */
 const passwordSaves = (auth: AuthMock) =>
@@ -135,7 +134,7 @@ test.describe('finishing an abandoned sign-up (390×844)', () => {
     page,
   }) => {
     const errors = collectErrors(page)
-    auth.answer('signup', waitAnswer(42))
+    auth.answer('signup', emailWait(42))
     await signUp(page, 'second-pass')
 
     await expect(countdown(page)).toBeDisabled()
@@ -179,7 +178,7 @@ test.describe('finishing an abandoned sign-up (390×844)', () => {
     const newAccount = await screenAfterSignUp(undefined)
     const confirmed = await screenAfterSignUp(madeUpAccount())
     const unconfirmed = await screenAfterSignUp(unconfirmedAccount())
-    const unconfirmedWithinMinute = await screenAfterSignUp(waitAnswer(42))
+    const unconfirmedWithinMinute = await screenAfterSignUp(emailWait(42))
 
     expect(confirmed).toEqual(newAccount)
     expect(unconfirmed).toEqual(confirmed)

@@ -368,6 +368,13 @@ describe('Sign in screen', () => {
     fireEvent.click(button('Send code'))
     await screen.findByText('We sent a code to rider@road.lv. Enter it and choose a new password.')
     expect(api.sendPasswordResetCode).toHaveBeenCalledWith('rider@road.lv')
+    // The same for every address, as is the whole step (e2e/resetPrivacy.spec.ts).
+    expect(
+      screen.getByText(
+        'No code after a few minutes? Check your spam folder and the address, or try again later. We only send a code to an email that has a RoadKin account.',
+      ),
+    ).toBeVisible()
+    expect(button(/New code in \d+ s/)).toBeDisabled()
 
     type('Code from the email', '654321')
     type('New password (at least 8 characters)', 'brand-new-pass')

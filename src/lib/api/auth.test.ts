@@ -245,6 +245,37 @@ describe('auth API', () => {
     })
   })
 
+  describe('asking for a password-reset code', () => {
+    it('answers alike whether or not the address has an account', async () => {
+      // Supabase refuses these only for an address it is really emailing.
+      for (const refusal of [waitError(42), hourlyLimit]) {
+        auth.resetPasswordForEmail.mockResolvedValue({ data: {}, error: refusal })
+        expect(await api.sendPasswordResetCode('a@b.lv')).toEqual({ ok: true })
+      }
+      auth.resetPasswordForEmail.mockResolvedValue(ok)
+      expect(await api.sendPasswordResetCode('a@b.lv')).toEqual({ ok: true })
+      expect(auth.resetPasswordForEmail).toHaveBeenCalledWith('a@b.lv')
+    })
+
+    it('still reports what any address would get: a bad address, the request limit, no network', async () => {
+      auth.resetPasswordForEmail.mockResolvedValue({
+        data: {},
+        error: new AuthApiError('x', 400, 'email_address_invalid'),
+      })
+      expect(await api.sendPasswordResetCode('a@b')).toEqual({ ok: false, error: 'invalidEmail' })
+      auth.resetPasswordForEmail.mockResolvedValue({
+        data: {},
+        error: new AuthApiError('x', 429, 'over_request_rate_limit'),
+      })
+      expect(await api.sendPasswordResetCode('a@b.lv')).toEqual({
+        ok: false,
+        error: 'tooManyRequests',
+      })
+      auth.resetPasswordForEmail.mockRejectedValue(new TypeError('Failed to fetch'))
+      expect(await api.sendPasswordResetCode('a@b.lv')).toEqual({ ok: false, error: 'network' })
+    })
+  })
+
   it('resets a password with the recovery code, then saves the new password', async () => {
     auth.verifyOtp.mockResolvedValue(ok)
     auth.updateUser.mockResolvedValue(ok)

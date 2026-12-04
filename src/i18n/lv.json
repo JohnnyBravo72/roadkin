@@ -101,6 +101,7 @@
     "resetIntro": "Nosūtīsim uz e-pastu kodu, ar kuru varēsi izvēlēties jaunu paroli.",
     "resetCodeIntro": "Nosūtījām kodu uz {{email}}. Ievadi to un izvēlies jaunu paroli.",
     "resetButton": "Saglabāt un pieteikties",
+    "noCodeReset": "Nav koda pēc dažām minūtēm? Pārbaudi mēstuļu mapi un adresi vai mēģini vēlāk. Kodu sūtām tikai uz e-pastu, kuram ir RoadKin konts.",
     "passwordChanged": "Parole nomainīta. Laipni lūgts atpakaļ.",
     "passwordNotSaved": "Jaunā parole netika saglabāta. To vari iestatīt, atjaunojot paroli.",
     "emergency": "Ārkārtas situācija? Zvani 112",

@@ -138,6 +138,13 @@ Every reference to `auth.users` or `profiles` is `on delete cascade` (or `set nu
   - Saving the password needs the hosted project's "require current password" setting to stay off; with it on, the save is refused and the rider sees the toast.
   - Tests: `src/lib/api/auth.test.ts`, `src/screens/SignInScreen.test.tsx` and `e2e/repeatSignUp.spec.ts`, which checks that the whole screen after "Create account" is identical, digits aside, for a new, a confirmed and an unconfirmed address.
   - Unconfirmed sign-ups left for 7 days are to be removed by a nightly job (M1 task 7, PROJECT_PLAN.md).
+- Forgot password never reveals an account either (RK-023). Supabase answers an address with no account with OK and sends nothing. It refuses (429 `over_email_send_rate_limit`) only an address it is really emailing: one emailed under a minute ago, or any while the project's hourly email limit is used up (both are checked while sending).
+  - `sendPasswordResetCode` answers both refusals like a sent code: the reset step opens with the full 60-second countdown, never Supabase's number, and "Send a new code" says "New code sent.". Within the minute the last code still works.
+  - The step's hint says a code goes only to an email with an account and suggests trying again later; that also covers a rider whose code the hourly limit held back.
+  - Failures that come before Supabase looks up the address (an invalid address, the per-IP request limit, no connection) are the same for every address and are shown.
+  - Supabase's own API still answers differently; no app can change that.
+  - "Use a code" needs none of this: Supabase emails a code to every address (creating the account if needed), so its limits apply alike, apart from an address someone else emailed in the last minute.
+  - `e2e/resetPrivacy.spec.ts` compares the whole reset step for an address with no account and for both refusals.
 - Landing rule: the start screen shows someone neither signed in nor a guest the intro (`/welcome`, RK-029) on this device's first launch, and Sign in after that. Skip or Get started marks the intro seen (`roadkin.introSeen`, on the device only: it comes before there is an account) and replaces it with Sign in. "Continue as guest" is remembered (`roadkin.guest`); other addresses open directly; signing out returns to Sign in.
 - Sign out: `scope: 'local'` (this device, works offline) or `'global'` (all devices; others end within the access-token lifetime, 1 hour).
 - Tests never reach the real project: unit tests mock `src/lib/api/auth.ts`; e2e runs against a made-up Supabase address whose Auth API Playwright answers (`e2e/supabaseMock.ts`).

@@ -364,6 +364,8 @@ export function ResetForm({
         {t('auth.resetButton')}
       </button>
       <ResendButton online={online} resend={() => sendPasswordResetCode(email)} />
+      {/* The same for every address: nobody learns from this step whether an account exists. */}
+      <p className="signin__hint">{t('auth.noCodeReset')}</p>
       <button type="button" className="link-btn" onClick={onOtherEmail}>
         {t('auth.otherEmail')}
       </button>

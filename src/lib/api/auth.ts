@@ -192,8 +192,22 @@ export async function verifySignUpCode(
     : { ok: true, passwordNotSaved: true }
 }
 
-export function sendPasswordResetCode(email: string): Promise<AuthResult> {
-  return run(() => supabase().auth.resetPasswordForEmail(email))
+/**
+ * Emails a password-reset code. Supabase answers an address with no account as if it had sent
+ * one, but refuses with `over_email_send_rate_limit` only an address it is really emailing:
+ * within a minute of its last email, or while the project's hourly email limit is used up. That
+ * refusal is answered here like a sent code (within the minute, the last code still works), so
+ * the reset step looks the same for every address and never reveals an account.
+ */
+export async function sendPasswordResetCode(email: string): Promise<AuthResult> {
+  try {
+    const { error } = await supabase().auth.resetPasswordForEmail(email)
+    const { code } = (error ?? {}) as Partial<Pick<AuthError, 'code'>>
+    if (!error || code === 'over_email_send_rate_limit') return { ok: true }
+    return { ok: false, error: authErrorKey(error) }
+  } catch (error) {
+    return { ok: false, error: authErrorKey(error) }
+  }
 }
 
 /** Checks the reset code (which signs in) and sets the new password. */
