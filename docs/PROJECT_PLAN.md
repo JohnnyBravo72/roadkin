@@ -12,7 +12,7 @@ Full backlog with IDs: `FEATURES.md`.
 
 | Release | Theme | Stories | Goal |
 |---|---|---|---|
-| R1 Core | Accounts, ride-outs, quests, map, SOS, community safety | 46 | A real group of testers can sign up, post and join rides, do quests and use SOS |
+| R1 Core | Accounts, ride-outs, quests, map, SOS, community safety | 47 | A real group of testers can sign up, post and join rides, do quests and use SOS |
 | R2 Touring | Route planning, country rules, weather, trip prep, trusted-person check-ins, history | 61 | A touring biker can plan and ride a multi-day, multi-country trip |
 | R3 Business | Payments, Premium pass, partner profiles, discounts, bookings | 10 | First revenue |
 | Native | Capacitor build: background GPS, crash detection, turn-by-turn voice, offline maps | 4 | App-store release |
@@ -32,15 +32,17 @@ Tasks:
 
 Done when: the empty shell is live on GitHub Pages, installable on a phone, switching EN/LV.
 
-### M1. Supabase and accounts (RK-021…027, RK-029, RK-032)
+### M1. Supabase and accounts (RK-021…027, RK-029, RK-032, RK-154)
 1. Create Supabase project; `supabase init`, link, first migration with `profiles` (+ PostGIS extension).
 2. Auth: email + password, magic link, Google OAuth; password reset; sign out everywhere.
 3. Onboarding intro (3 screens) on first launch.
 4. Profile: name, photo (Storage), bike model, fuel range, location visibility setting.
 5. Delete account (RK-027): from the Garage, confirmed by typing a word; the Edge Function `delete-account` removes the rider's Storage files, the auth user and, with it, the profile. Export of my data is a separate, later line (see Later below).
 6. Contract step for profile photos: once the app from task 4 is live (deployed from `main`), a migration drops `profiles.avatar_url`, unused since `avatar_path` replaced it. Update the pgTAP test that checks it still exists (`supabase/tests/avatars.test.sql`), the column lists in ARCHITECTURE.md §4 and §5, and regenerate `src/lib/database.types.ts`.
+7. Nightly cleanup of abandoned sign-ups: a `pg_cron` job (built into Supabase, no extra cost) deletes accounts that were never confirmed and never signed in, 7 days after sign-up; their empty profile goes with them (they can't have uploaded files). Google accounts and anyone who has ever signed in are never touched. Migration with pgTAP tests; the privacy policy (M8) mentions it. Signing up again later simply starts a new account.
+8. Finish an abandoned sign-up (RK-154): signing up again with an address whose account was never confirmed sends a new code and opens the code step, also within Supabase's one-minute wait between emails (the code step then counts down instead of showing an error). The password chosen this time is the one that works after confirming. A confirmed address still gets exactly the same answer as a new one, so the app never reveals that an account exists.
 
-Done when: a new user can sign up with Google, edit profile with photo, sign out, reset password, delete the account.
+Done when: a new user can sign up with Google, edit profile with photo, sign out, reset password, delete the account, and finish a sign-up they abandoned.
 
 ### M2. Ride-outs (RK-133…135, RK-146, RK-147, RK-100…102)
 1. Tables `ride_outs`, `ride_members`; RLS by visibility (kin / nearby / everyone).

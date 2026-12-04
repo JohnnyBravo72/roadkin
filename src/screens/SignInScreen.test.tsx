@@ -20,6 +20,7 @@ const api = vi.hoisted(() => ({
   resendSignUpCode: vi.fn(),
   sendSignInCode: vi.fn(),
   verifyEmailCode: vi.fn(),
+  verifySignUpCode: vi.fn(),
   sendPasswordResetCode: vi.fn(),
   resetPassword: vi.fn(),
   signInWithGoogle: vi.fn(),
@@ -188,6 +189,24 @@ describe('Sign in screen', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Confirm your email first')
   })
 
+  it('an unconfirmed email whose last code went out moments ago: the code step waits', async () => {
+    api.signInWithPassword.mockResolvedValue({ ok: false, error: 'emailNotConfirmed' })
+    api.resendSignUpCode.mockResolvedValue({ ok: true, waitSeconds: 25 })
+    await openSignIn()
+    type('Email', 'rider@road.lv')
+    type('Password', 'right-password')
+    fireEvent.click(button('Sign in & ride'))
+    await titled('Check your email')
+    expect(button('New code in 25 s')).toBeDisabled()
+
+    // The password they signed in with is the account's own: nothing to save.
+    type('Code from the email', '123456')
+    fireEvent.click(button('Confirm'))
+    await waitFor(() =>
+      expect(api.verifySignUpCode).toHaveBeenCalledWith('rider@road.lv', '123456', null),
+    )
+  })
+
   it('creates an account and confirms it with the emailed code', async () => {
     await openSignIn()
     fireEvent.click(button('Create an account'))
@@ -212,16 +231,86 @@ describe('Sign in screen', () => {
     fireEvent.click(button('Confirm'))
     expect(screen.getByRole('alert')).toHaveTextContent('Enter the numbers from the email.')
 
-    api.verifyEmailCode.mockResolvedValueOnce({ ok: false, error: 'invalidCode' })
+    api.verifySignUpCode.mockResolvedValueOnce({ ok: false, error: 'invalidCode' })
     type('Code from the email', '12 34 56')
     fireEvent.click(button('Confirm'))
     expect(await screen.findByRole('alert')).toHaveTextContent('That code is wrong or has expired')
-    expect(api.verifyEmailCode).toHaveBeenCalledWith('rider@road.lv', '123456')
+    // A new account already has this password: nothing to save after confirming.
+    expect(api.verifySignUpCode).toHaveBeenCalledWith('rider@road.lv', '123456', null)
 
     fireEvent.click(button('Confirm'))
-    await waitFor(() => expect(api.verifyEmailCode).toHaveBeenCalledTimes(2))
+    await waitFor(() => expect(api.verifySignUpCode).toHaveBeenCalledTimes(2))
     setSignedIn(RIDER)
     await titled('Home')
+    expect(api.verifyEmailCode).not.toHaveBeenCalled()
+  })
+
+  describe('signing up again with an email that was never confirmed (RK-154)', () => {
+    async function signUpAgain(password: string) {
+      await openSignIn()
+      fireEvent.click(button('Create an account'))
+      await titled('Create your account')
+      type('Email', 'rider@road.lv')
+      type('New password (at least 8 characters)', password)
+      fireEvent.click(button('Create account'))
+      await titled('Check your email')
+    }
+
+    it('gets a new code, and the password typed this time is saved after confirming', async () => {
+      api.signUp.mockResolvedValue({ ok: true, passwordMayDiffer: true })
+      await signUpAgain('second-pass')
+      expect(screen.getByText('We sent a code to rider@road.lv. Enter it here.')).toBeVisible()
+      expect(screen.queryByRole('alert')).toBeNull()
+
+      type('Code from the email', '123456')
+      fireEvent.click(button('Confirm'))
+      await waitFor(() =>
+        expect(api.verifySignUpCode).toHaveBeenCalledWith('rider@road.lv', '123456', 'second-pass'),
+      )
+      setSignedIn(RIDER)
+      await titled('Home')
+    })
+
+    it("within Supabase's minute: the code step counts down from the time left", async () => {
+      api.signUp.mockResolvedValue({ ok: true, waitSeconds: 42, passwordMayDiffer: true })
+      await signUpAgain('second-pass')
+      expect(button('New code in 42 s')).toBeDisabled()
+      expect(screen.queryByRole('alert')).toBeNull()
+    })
+
+    it('asking for a new code too soon counts down instead of failing', async () => {
+      api.signUp.mockResolvedValue({ ok: true, waitSeconds: 1, passwordMayDiffer: true })
+      api.resendSignUpCode.mockResolvedValue({ ok: true, waitSeconds: 30 })
+      await signUpAgain('second-pass')
+      const resend = await screen.findByRole(
+        'button',
+        { name: 'Send a new code' },
+        { timeout: 3000 },
+      )
+      fireEvent.click(resend)
+      expect(await screen.findByRole('button', { name: 'New code in 30 s' })).toBeDisabled()
+      expect(api.resendSignUpCode).toHaveBeenCalledWith('rider@road.lv')
+      // Nothing went out, so no "New code sent." and no error.
+      expect(screen.queryByText('New code sent.')).toBeNull()
+      expect(screen.queryByRole('alert')).toBeNull()
+    })
+
+    it('a password that could not be saved: signed in anyway, and told how to set it', async () => {
+      api.signUp.mockResolvedValue({ ok: true, passwordMayDiffer: true })
+      api.verifySignUpCode.mockImplementation(async () => {
+        setSignedIn(RIDER)
+        return { ok: true, passwordNotSaved: true }
+      })
+      await signUpAgain('second-pass')
+      type('Code from the email', '123456')
+      fireEvent.click(button('Confirm'))
+      await titled('Home')
+      await waitFor(() =>
+        expect(toast()).toHaveTextContent(
+          "Your new password wasn't saved. You can set it with a password reset.",
+        ),
+      )
+    })
   })
 
   it('after any sign-up, points to signing in in case the email already has an account', async () => {

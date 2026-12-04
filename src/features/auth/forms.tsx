@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useToast } from '../../components/toast/toastContext'
 import {
   resendSignUpCode,
   resetPassword,
@@ -9,25 +10,39 @@ import {
   signInWithPassword,
   signUp,
   verifyEmailCode,
+  verifySignUpCode,
   type AuthResult,
+  type CodeResult,
 } from '../../lib/api/auth'
 import { CodeField, EmailField, FormMessage, PasswordField } from './fields'
-import { useCooldown } from './useCooldown'
+import { RESEND_SECONDS, useCooldown } from './useCooldown'
 import { codeError, emailError, newPasswordError, type FormErrorKey } from './validation'
 
 /** Busy state and the message to show for one form's request. */
 function useAction(initialError: FormErrorKey | null = null) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<FormErrorKey | null>(initialError)
-  async function act(task: () => Promise<AuthResult>): Promise<AuthResult> {
+  async function act<R extends AuthResult>(task: () => Promise<R>): Promise<R> {
     setBusy(true)
     setError(null)
     const result = await task()
     setBusy(false)
-    if (!result.ok) setError(result.error)
+    const outcome: AuthResult = result
+    if (!outcome.ok) setError(outcome.error)
     return result
   }
   return { busy, error, setError, act }
+}
+
+/** A sign-up code is on its way: what the code step needs to know. */
+export interface CodeSent {
+  /** Seconds before another code: Supabase's wait when this address had one moments ago. */
+  waitSeconds?: number
+  /**
+   * The password to save once the code is confirmed, after a repeated sign-up (Supabase kept the
+   * first one), else null. Kept only in memory.
+   */
+  password: string | null
 }
 
 interface EmailProps {
@@ -72,8 +87,8 @@ export function SignInForm({
 }: EmailProps & {
   onForgot: () => void
   onUseCode: () => void
-  /** The account exists but its email isn't confirmed: a new code went out. */
-  onConfirmNeeded: () => void
+  /** The account exists but its email isn't confirmed: a new code went out (or did moments ago). */
+  onConfirmNeeded: (waitSeconds?: number) => void
 }) {
   const { t } = useTranslation()
   const [password, setPassword] = useState('')
@@ -88,8 +103,8 @@ export function SignInForm({
     }
     const result = await act(() => signInWithPassword(email.trim(), password))
     if (!result.ok && result.error === 'emailNotConfirmed') {
-      await resendSignUpCode(email.trim())
-      onConfirmNeeded()
+      const sent = await resendSignUpCode(email.trim())
+      onConfirmNeeded(sent.ok ? sent.waitSeconds : undefined)
     }
   }
 
@@ -116,7 +131,7 @@ export function SignUpForm({
   onEmail,
   online,
   onCodeSent,
-}: EmailProps & { onCodeSent: () => void }) {
+}: EmailProps & { onCodeSent: (sent: CodeSent) => void }) {
   const { t } = useTranslation()
   const [password, setPassword] = useState('')
   const { busy, error, setError, act } = useAction()
@@ -129,7 +144,12 @@ export function SignUpForm({
       return
     }
     const result = await act(() => signUp(email.trim(), password))
-    if (result.ok) onCodeSent()
+    if (result.ok) {
+      onCodeSent({
+        waitSeconds: result.waitSeconds,
+        password: result.passwordMayDiffer ? password : null,
+      })
+    }
   }
 
   return (
@@ -184,9 +204,18 @@ export function CodeRequestForm({
 }
 
 /** "Send a new code", waiting a minute between emails as Supabase requires. */
-function ResendButton({ online, resend }: { online: boolean; resend: () => Promise<AuthResult> }) {
+function ResendButton({
+  online,
+  resend,
+  firstWait = RESEND_SECONDS,
+}: {
+  online: boolean
+  resend: () => Promise<CodeResult>
+  /** Seconds before the first new code may be asked for (one was just sent). */
+  firstWait?: number
+}) {
   const { t } = useTranslation()
-  const { remaining, start } = useCooldown()
+  const { remaining, start } = useCooldown(RESEND_SECONDS, firstWait)
   const { busy, error, act } = useAction()
   const [sent, setSent] = useState(false)
 
@@ -194,8 +223,9 @@ function ResendButton({ online, resend }: { online: boolean; resend: () => Promi
     setSent(false)
     const result = await act(resend)
     if (result.ok) {
-      setSent(true)
-      start()
+      // Told to wait instead: the last code, sent moments ago, still works.
+      setSent(result.waitSeconds === undefined)
+      start(result.waitSeconds)
     }
   }
 
@@ -219,13 +249,16 @@ function ResendButton({ online, resend }: { online: boolean; resend: () => Promi
  *
  * Signing up with an email that already has an account sends no code, while Supabase answers
  * exactly as for a new account (so nobody learns which emails have one). Every sign-up therefore
- * gets the same hint and a way back to signing in.
+ * gets the same step, the same hint and a way back to signing in. Signing up again with an
+ * address never confirmed brings a new code (ARCHITECTURE.md §6), so that rider can finish here.
  */
 export function CodeForm({
   email,
   online,
   purpose,
   notice = null,
+  waitSeconds = RESEND_SECONDS,
+  newPassword = null,
   onSignIn,
   onOtherEmail,
 }: {
@@ -234,11 +267,16 @@ export function CodeForm({
   purpose: 'signUp' | 'signIn'
   /** Why we're here, e.g. the email needed confirming first. */
   notice?: FormErrorKey | null
+  /** Seconds before a new code may be asked for. */
+  waitSeconds?: number
+  /** After a repeated sign-up: the password to save once the code is confirmed. */
+  newPassword?: string | null
   /** Back to signing in, keeping the email (offered after a sign-up). */
   onSignIn: () => void
   onOtherEmail: () => void
 }) {
   const { t } = useTranslation()
+  const toast = useToast()
   const [code, setCode] = useState('')
   const { busy, error, setError, act } = useAction(notice)
 
@@ -249,7 +287,13 @@ export function CodeForm({
       setError(invalid)
       return
     }
-    await act(() => verifyEmailCode(email, code))
+    if (purpose === 'signIn') {
+      await act(() => verifyEmailCode(email, code))
+      return
+    }
+    const result = await act(() => verifySignUpCode(email, code, newPassword))
+    // Signed in all the same (the screen moves on to Home), so say so where it lands.
+    if (result.ok && result.passwordNotSaved) toast(t('auth.passwordNotSaved'), { icon: 'alert' })
   }
 
   return (
@@ -262,6 +306,7 @@ export function CodeForm({
       </button>
       <ResendButton
         online={online}
+        firstWait={waitSeconds}
         resend={() => (purpose === 'signUp' ? resendSignUpCode(email) : sendSignInCode(email))}
       />
       {purpose === 'signUp' ? (

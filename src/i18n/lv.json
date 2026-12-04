@@ -102,6 +102,7 @@
     "resetCodeIntro": "Nosūtījām kodu uz {{email}}. Ievadi to un izvēlies jaunu paroli.",
     "resetButton": "Saglabāt un pieteikties",
     "passwordChanged": "Parole nomainīta. Laipni lūgts atpakaļ.",
+    "passwordNotSaved": "Jaunā parole netika saglabāta. To vari iestatīt, atjaunojot paroli.",
     "emergency": "Ārkārtas situācija? Zvani 112",
     "errors": {
       "enterEmail": "Ievadi savu e-pasta adresi.",

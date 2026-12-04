@@ -1,6 +1,6 @@
 # RoadKin feature backlog
 
-Source: `RoadKin_update.xlsx` (153 user stories). IDs are stable: refer to them in commits, issues and Claude Code prompts (e.g. "implement RK-021").
+Source: `RoadKin_update.xlsx` (153 user stories, RK-001…RK-153); stories found during the build continue from RK-154. IDs are stable: refer to them in commits, issues and Claude Code prompts (e.g. "implement RK-021").
 
 **Release key**
 
@@ -16,7 +16,7 @@ Release assignment is a first proposal made from the group and priority columns.
 
 | Release | Must | Should | Could | Total |
 |---|---|---|---|---|
-| R1 | 21 | 25 | 0 | 46 |
+| R1 | 22 | 25 | 0 | 47 |
 | R2 | 22 | 39 | 0 | 61 |
 | R3 | 4 | 6 | 0 | 10 |
 | Native | 2 | 1 | 1 | 4 |
@@ -34,6 +34,7 @@ Release assignment is a first proposal made from the group and priority columns.
 | RK-026 | R1 | Should | Touring biker | add my motorcycle's fuel range | the app warns me before long stretches without fuel | 2. Locate (2.4) |
 | RK-027 | R1 | Must | Touring biker | delete my account and data | I control my personal data | Foundation |
 | RK-028 | Later | Could | Touring biker | download a copy of my personal data | I can keep it or move it to another app | Foundation |
+| RK-154 | R1 | Must | Touring biker | sign up again with my email and get a new code if I never entered the first one | an abandoned sign-up never locks me out of my own email | Foundation |
 
 ## Settings and payment
 

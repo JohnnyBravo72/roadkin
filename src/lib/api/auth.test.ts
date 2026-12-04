@@ -49,6 +49,43 @@ describe('authErrorKey', () => {
   })
 })
 
+/** Supabase's answer when this address had an email less than a minute ago. */
+const waitError = (seconds: number) =>
+  new AuthApiError(
+    `For security purposes, you can only request this after ${seconds} seconds.`,
+    429,
+    'over_email_send_rate_limit',
+  )
+/** The project-wide hourly email limit: no code went out. */
+const hourlyLimit = new AuthApiError('email rate limit exceeded', 429, 'over_email_send_rate_limit')
+
+describe('codeWaitSeconds', () => {
+  it("reads the address's wait from Supabase's message", () => {
+    expect(api.codeWaitSeconds(waitError(42))).toBe(42)
+    expect(
+      api.codeWaitSeconds(
+        new AuthApiError(
+          'you can only request this after 1 second.',
+          429,
+          'over_email_send_rate_limit',
+        ),
+      ),
+    ).toBe(1)
+    expect(api.codeWaitSeconds(waitError(0))).toBe(1)
+  })
+
+  it('is null for the hourly limit and for anything else', () => {
+    expect(api.codeWaitSeconds(hourlyLimit)).toBeNull()
+    expect(
+      api.codeWaitSeconds(
+        new AuthApiError('only after 42 seconds', 429, 'over_request_rate_limit'),
+      ),
+    ).toBeNull()
+    expect(api.codeWaitSeconds(new TypeError('Failed to fetch'))).toBeNull()
+    expect(api.codeWaitSeconds(null)).toBeNull()
+  })
+})
+
 describe('auth API', () => {
   beforeEach(() => {
     for (const fn of Object.values(auth)) fn.mockReset()
@@ -87,6 +124,125 @@ describe('auth API', () => {
       options: { shouldCreateUser: true },
     })
     expect(auth.resend).toHaveBeenCalledWith({ type: 'signup', email: 'a@b.lv' })
+  })
+
+  describe('signing up', () => {
+    /** The user in Supabase's sign-up answer, with the two times that tell a repeat apart. */
+    const answer = (createdAt: string, sentAt: string) => ({
+      data: {
+        user: { id: 'u1', created_at: createdAt, confirmation_sent_at: sentAt },
+        session: null,
+      },
+      error: null,
+    })
+    const failed = (error: unknown) => ({ data: { user: null, session: null }, error })
+
+    it('a new account: its code went out with it, nothing to save later', async () => {
+      auth.signUp.mockResolvedValue(answer('2026-12-04T08:00:00.000Z', '2026-12-04T08:00:00.120Z'))
+      expect(await api.signUp('a@b.lv', 'secret123')).toEqual({
+        ok: true,
+        passwordMayDiffer: false,
+      })
+      expect(auth.signUp).toHaveBeenCalledWith({ email: 'a@b.lv', password: 'secret123' })
+    })
+
+    it("a confirmed address: Supabase's made-up answer looks like a new account", async () => {
+      auth.signUp.mockResolvedValue(answer('2026-12-04T08:00:00Z', '2026-12-04T08:00:00Z'))
+      expect(await api.signUp('a@b.lv', 'secret123')).toEqual({
+        ok: true,
+        passwordMayDiffer: false,
+      })
+    })
+
+    it('an unconfirmed address signed up again: a new code, and this password to save', async () => {
+      auth.signUp.mockResolvedValue(answer('2026-12-01T19:30:00Z', '2026-12-04T08:00:00Z'))
+      expect(await api.signUp('a@b.lv', 'secret123')).toEqual({ ok: true, passwordMayDiffer: true })
+    })
+
+    it('again within the minute: the last code stands, with the time left', async () => {
+      auth.signUp.mockResolvedValue(failed(waitError(42)))
+      expect(await api.signUp('a@b.lv', 'secret123')).toEqual({
+        ok: true,
+        waitSeconds: 42,
+        passwordMayDiffer: true,
+      })
+    })
+
+    it('the hourly email limit and other failures stay errors', async () => {
+      auth.signUp.mockResolvedValue(failed(hourlyLimit))
+      expect(await api.signUp('a@b.lv', 'secret123')).toEqual({
+        ok: false,
+        error: 'tooManyRequests',
+      })
+      auth.signUp.mockRejectedValue(new TypeError('Failed to fetch'))
+      expect(await api.signUp('a@b.lv', 'secret123')).toEqual({ ok: false, error: 'network' })
+    })
+
+    it('a new sign-up code within the minute is a wait, not an error', async () => {
+      auth.resend.mockResolvedValue({ data: {}, error: waitError(17) })
+      expect(await api.resendSignUpCode('a@b.lv')).toEqual({ ok: true, waitSeconds: 17 })
+      auth.resend.mockResolvedValue({ data: {}, error: hourlyLimit })
+      expect(await api.resendSignUpCode('a@b.lv')).toEqual({ ok: false, error: 'tooManyRequests' })
+      auth.resend.mockRejectedValue(new TypeError('Failed to fetch'))
+      expect(await api.resendSignUpCode('a@b.lv')).toEqual({ ok: false, error: 'network' })
+    })
+  })
+
+  describe('confirming a sign-up code', () => {
+    beforeEach(() => auth.verifyOtp.mockResolvedValue(ok))
+
+    it('only confirms when there is no password to save', async () => {
+      expect(await api.verifySignUpCode('a@b.lv', '123456', null)).toEqual({ ok: true })
+      expect(auth.verifyOtp).toHaveBeenCalledWith({
+        email: 'a@b.lv',
+        token: '123456',
+        type: 'email',
+      })
+      expect(auth.updateUser).not.toHaveBeenCalled()
+    })
+
+    it("then saves a repeated sign-up's password; the same one as before is fine", async () => {
+      auth.updateUser.mockResolvedValue(ok)
+      expect(await api.verifySignUpCode('a@b.lv', '123456', 'second-pass')).toEqual({ ok: true })
+      expect(auth.updateUser).toHaveBeenCalledWith({ password: 'second-pass' })
+      expect(auth.verifyOtp.mock.invocationCallOrder[0]).toBeLessThan(
+        auth.updateUser.mock.invocationCallOrder[0],
+      )
+
+      auth.updateUser.mockResolvedValue({
+        data: {},
+        error: new AuthApiError('same', 422, 'same_password'),
+      })
+      expect(await api.verifySignUpCode('a@b.lv', '123456', 'first-pass')).toEqual({ ok: true })
+    })
+
+    it('stays signed in when the password cannot be saved, and says so', async () => {
+      auth.updateUser.mockResolvedValue({
+        data: {},
+        error: new AuthApiError('need it', 400, 'current_password_required'),
+      })
+      expect(await api.verifySignUpCode('a@b.lv', '123456', 'second-pass')).toEqual({
+        ok: true,
+        passwordNotSaved: true,
+      })
+      auth.updateUser.mockRejectedValue(new TypeError('Failed to fetch'))
+      expect(await api.verifySignUpCode('a@b.lv', '123456', 'second-pass')).toEqual({
+        ok: true,
+        passwordNotSaved: true,
+      })
+    })
+
+    it('saves nothing when the code is wrong', async () => {
+      auth.verifyOtp.mockResolvedValue({
+        data: {},
+        error: new AuthApiError('x', 403, 'otp_expired'),
+      })
+      expect(await api.verifySignUpCode('a@b.lv', '000000', 'second-pass')).toEqual({
+        ok: false,
+        error: 'invalidCode',
+      })
+      expect(auth.updateUser).not.toHaveBeenCalled()
+    })
   })
 
   it('resets a password with the recovery code, then saves the new password', async () => {

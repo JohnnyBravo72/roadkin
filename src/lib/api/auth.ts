@@ -2,6 +2,7 @@ import {
   isAuthRetryableFetchError,
   isAuthWeakPasswordError,
   type AuthError,
+  type User,
 } from '@supabase/supabase-js'
 import { supabase } from '../supabase'
 
@@ -25,7 +26,24 @@ export type AuthErrorKey =
   | 'network'
   | 'unknown'
 
-export type AuthResult = { ok: true } | { ok: false; error: AuthErrorKey }
+type Failed = { ok: false; error: AuthErrorKey }
+
+export type AuthResult = { ok: true } | Failed
+
+/**
+ * A code request that worked. `waitSeconds`: Supabase sends an address one email a minute, and
+ * this address had one moments ago. That code still works; the next may go out after this wait.
+ */
+export type CodeResult = { ok: true; waitSeconds?: number } | Failed
+
+/**
+ * `passwordMayDiffer`: the account already existed, unconfirmed, so Supabase kept the password
+ * from the first sign-up (verifySignUpCode saves this one).
+ */
+export type SignUpResult = { ok: true; waitSeconds?: number; passwordMayDiffer: boolean } | Failed
+
+/** `passwordNotSaved`: signed in, but the password from a repeated sign-up couldn't be saved. */
+export type VerifySignUpResult = { ok: true; passwordNotSaved?: boolean } | Failed
 
 export interface AuthUser {
   id: string
@@ -67,6 +85,31 @@ export function authErrorKey(error: unknown): AuthErrorKey {
   return 'unknown'
 }
 
+/**
+ * The seconds this address must wait for another email (Supabase: "For security purposes, you
+ * can only request this after 42 seconds."), else null. The project-wide hourly limit uses the
+ * same code with another message ("email rate limit exceeded"): no code went out then.
+ */
+export function codeWaitSeconds(error: unknown): number | null {
+  const { code, message } = (error ?? {}) as Partial<Pick<AuthError, 'code' | 'message'>>
+  if (code !== 'over_email_send_rate_limit' || typeof message !== 'string') return null
+  const seconds = /after (\d+) seconds?/i.exec(message)
+  return seconds ? Math.max(1, Number(seconds[1])) : null
+}
+
+/**
+ * Supabase answers a repeated sign-up of an unconfirmed address with that account: created
+ * earlier, its newest code sent now. A new account's code goes out within a second of it, and
+ * the made-up answer for a confirmed address (ARCHITECTURE.md §6) has both times equal.
+ */
+const REPEAT_AFTER_MS = 5000
+
+function isRepeatSignUp(user: User | null): boolean {
+  const created = Date.parse(user?.created_at ?? '')
+  const sent = Date.parse(user?.confirmation_sent_at ?? '')
+  return sent - created > REPEAT_AFTER_MS
+}
+
 /** An address inside the app, e.g. appUrl('sign-in') → https://…/roadkin/sign-in. */
 export function appUrl(path = ''): string {
   return new URL(`${import.meta.env.BASE_URL}${path}`, window.location.origin).toString()
@@ -85,14 +128,40 @@ export function signInWithPassword(email: string, password: string): Promise<Aut
   return run(() => supabase().auth.signInWithPassword({ email, password }))
 }
 
-/** Creates the account; the email brings a code that confirms it (verifyEmailCode). */
-export function signUp(email: string, password: string): Promise<AuthResult> {
-  return run(() => supabase().auth.signUp({ email, password }))
+/** Supabase's answer to a code request: the one-minute wait means the last code still stands. */
+function codeResult(error: unknown): CodeResult {
+  if (!error) return { ok: true }
+  const waitSeconds = codeWaitSeconds(error)
+  return waitSeconds === null
+    ? { ok: false, error: authErrorKey(error) }
+    : { ok: true, waitSeconds }
+}
+
+/**
+ * Creates the account; the email brings a code that confirms it (verifySignUpCode). Signing up
+ * again with an address that was never confirmed sends a new code for that same account.
+ */
+export async function signUp(email: string, password: string): Promise<SignUpResult> {
+  try {
+    const { data, error } = await supabase().auth.signUp({ email, password })
+    const sent = codeResult(error)
+    if (!sent.ok) return sent
+    // Only an existing account is made to wait, so a wait means a repeated sign-up too.
+    const repeat = sent.waitSeconds !== undefined || isRepeatSignUp(data.user)
+    return { ...sent, passwordMayDiffer: repeat }
+  } catch (error) {
+    return { ok: false, error: authErrorKey(error) }
+  }
 }
 
 /** Sends the sign-up code again (also after "email not confirmed" on sign-in). */
-export function resendSignUpCode(email: string): Promise<AuthResult> {
-  return run(() => supabase().auth.resend({ type: 'signup', email }))
+export async function resendSignUpCode(email: string): Promise<CodeResult> {
+  try {
+    const { error } = await supabase().auth.resend({ type: 'signup', email })
+    return codeResult(error)
+  } catch (error) {
+    return { ok: false, error: authErrorKey(error) }
+  }
 }
 
 /** Passwordless: emails a sign-in code, creating the account if the address is new. */
@@ -103,6 +172,24 @@ export function sendSignInCode(email: string): Promise<AuthResult> {
 /** Confirms a sign-up code or a sign-in code and signs in. */
 export function verifyEmailCode(email: string, code: string): Promise<AuthResult> {
   return run(() => supabase().auth.verifyOtp({ email, token: code, type: 'email' }))
+}
+
+/**
+ * Confirms a sign-up code and signs in. After a repeated sign-up Supabase kept the first
+ * sign-up's password, not knowing who typed it; now that the code proves the email is theirs,
+ * `newPassword` (the one typed this time) is saved. Being the same as before is fine.
+ */
+export async function verifySignUpCode(
+  email: string,
+  code: string,
+  newPassword: string | null,
+): Promise<VerifySignUpResult> {
+  const verified = await verifyEmailCode(email, code)
+  if (!verified.ok || newPassword === null) return verified
+  const saved = await run(() => supabase().auth.updateUser({ password: newPassword }))
+  return saved.ok || saved.error === 'samePassword'
+    ? { ok: true }
+    : { ok: true, passwordNotSaved: true }
 }
 
 export function sendPasswordResetCode(email: string): Promise<AuthResult> {

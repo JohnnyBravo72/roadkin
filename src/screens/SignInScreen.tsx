@@ -26,7 +26,15 @@ type Step =
   | { kind: 'signIn' }
   | { kind: 'signUp' }
   | { kind: 'codeRequest' }
-  | { kind: 'code'; purpose: 'signUp' | 'signIn'; notice?: FormErrorKey }
+  | {
+      kind: 'code'
+      purpose: 'signUp' | 'signIn'
+      notice?: FormErrorKey
+      /** Supabase's wait before another code (one went out moments ago). */
+      waitSeconds?: number
+      /** A repeated sign-up's password, saved once the code is confirmed (memory only). */
+      newPassword?: string | null
+    }
   | { kind: 'resetRequest' }
   | { kind: 'reset' }
 
@@ -141,8 +149,13 @@ export function SignInScreen() {
               online={online}
               onForgot={() => setStep({ kind: 'resetRequest' })}
               onUseCode={() => setStep({ kind: 'codeRequest' })}
-              onConfirmNeeded={() =>
-                setStep({ kind: 'code', purpose: 'signUp', notice: 'emailNotConfirmed' })
+              onConfirmNeeded={(waitSeconds) =>
+                setStep({
+                  kind: 'code',
+                  purpose: 'signUp',
+                  notice: 'emailNotConfirmed',
+                  waitSeconds,
+                })
               }
             />
             <p className="signin__switch">
@@ -164,7 +177,9 @@ export function SignInScreen() {
               email={email}
               onEmail={setEmail}
               online={online}
-              onCodeSent={() => setStep({ kind: 'code', purpose: 'signUp' })}
+              onCodeSent={({ waitSeconds, password }) =>
+                setStep({ kind: 'code', purpose: 'signUp', waitSeconds, newPassword: password })
+              }
             />
             <p className="signin__switch">
               {t('auth.haveAccount')}{' '}
@@ -192,6 +207,8 @@ export function SignInScreen() {
             online={online}
             purpose={step.purpose}
             notice={step.notice}
+            waitSeconds={step.waitSeconds}
+            newPassword={step.newPassword}
             onSignIn={toSignIn}
             onOtherEmail={() =>
               setStep(step.purpose === 'signUp' ? { kind: 'signUp' } : { kind: 'codeRequest' })
