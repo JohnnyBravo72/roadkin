@@ -22,6 +22,8 @@ Full backlog with IDs: `FEATURES.md`.
 Each milestone ends with working, deployed software. Do them in order. One Claude Code session per task is a good size.
 
 ### M0. Foundations
+**Done 30 Nov 2026.**
+
 Tasks:
 1. Scaffold Vite + React + TS; ESLint, Prettier, Vitest, Playwright.
 2. Port design tokens and fonts from `prototype/index.html` into `src/styles/tokens.css` (see `DESIGN.md`).
