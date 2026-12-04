@@ -33,6 +33,8 @@ Tasks:
 Done when: the empty shell is live on GitHub Pages, installable on a phone, switching EN/LV.
 
 ### M1. Supabase and accounts (RK-021…027, RK-029, RK-032, RK-154)
+**Done 4 Dec 2026** (git tag `m1`).
+
 1. Create Supabase project; `supabase init`, link, first migration with `profiles` (+ PostGIS extension).
 2. Auth: email + password, magic link, Google OAuth; password reset; sign out everywhere.
 3. Onboarding intro (3 screens) on first launch.
