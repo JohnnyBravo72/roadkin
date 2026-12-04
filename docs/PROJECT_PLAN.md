@@ -39,7 +39,7 @@ Done when: the empty shell is live on GitHub Pages, installable on a phone, swit
 4. Profile: name, photo (Storage), bike model, fuel range, location visibility setting.
 5. Delete account (RK-027): from the Garage, confirmed by typing a word; the Edge Function `delete-account` removes the rider's Storage files, the auth user and, with it, the profile. Export of my data is a separate, later line (see Later below).
 6. Contract step for profile photos: once the app from task 4 is live (deployed from `main`), a migration drops `profiles.avatar_url`, unused since `avatar_path` replaced it. Update the pgTAP test that checks it still exists (`supabase/tests/avatars.test.sql`), the column lists in ARCHITECTURE.md §4 and §5, and regenerate `src/lib/database.types.ts`.
-7. Nightly cleanup of abandoned sign-ups: a `pg_cron` job (built into Supabase, no extra cost) deletes accounts that were never confirmed and never signed in, 7 days after sign-up; their empty profile goes with them (they can't have uploaded files). Google accounts and anyone who has ever signed in are never touched. Migration with pgTAP tests; the privacy policy (M8) mentions it. Signing up again later simply starts a new account.
+7. Nightly cleanup of abandoned sign-ups: a `pg_cron` job (built into Supabase, no extra cost) deletes accounts that were never confirmed and never signed in, 7 days after the latest sign-up (signing up again restarts the 7 days); their empty profile goes with them (they can't have uploaded files). Google accounts, confirmed accounts and anyone who has ever signed in are never touched; nor are invited, SSO or anonymous accounts, or any that own a Storage file. A second job keeps 30 days of pg_cron's run history. Migration with pgTAP tests; the privacy policy (M8) mentions it. Signing up again later simply starts a new account.
 8. Finish an abandoned sign-up (RK-154): signing up again with an address whose account was never confirmed sends a new code and opens the code step, also within Supabase's one-minute wait between emails (the code step then counts down instead of showing an error). The password chosen this time is the one that works after confirming. A confirmed address still gets exactly the same answer as a new one, so the app never reveals that an account exists.
 
 Done when: a new user can sign up with Google, edit profile with photo, sign out, reset password, delete the account, and finish a sign-up they abandoned.
@@ -87,7 +87,7 @@ Done when: two phones can post, find and join each other's ride and see the memb
 3. Accessibility pass, performance budget, error states, empty states.
 
 ### M8. Beta
-1. Seed real Latvian quests and places; privacy policy and terms. The policy says what stays after an account is deleted: Supabase's own logs and backups, until they expire (ARCHITECTURE.md §6).
+1. Seed real Latvian quests and places; privacy policy and terms. The policy says what stays after an account is deleted: Supabase's own logs and backups, until they expire (ARCHITECTURE.md §6). It also says that an email sign-up never confirmed and never signed in is deleted, with its empty profile, 7 days after the latest sign-up (nightly job, M1 task 7); signing up again later starts a new account.
 2. Invite 20–50 testers; collect feedback in GitHub Issues.
 
 ### Later (not scheduled)

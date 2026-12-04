@@ -137,7 +137,7 @@ Every reference to `auth.users` or `profiles` is `on delete cascade` (or `set nu
   - Signing in with the first password gets "email not confirmed": the app asks for a new code (same one-minute rule) and opens the code step. "Use a code" for such an address works too, but Supabase deliberately clears the unconfirmed password there; afterwards the rider signs in with codes or sets a password with Forgot password.
   - Saving the password needs the hosted project's "require current password" setting to stay off; with it on, the save is refused and the rider sees the toast.
   - Tests: `src/lib/api/auth.test.ts`, `src/screens/SignInScreen.test.tsx` and `e2e/repeatSignUp.spec.ts`, which checks that the whole screen after "Create account" is identical, digits aside, for a new, a confirmed and an unconfirmed address.
-  - Unconfirmed sign-ups left for 7 days are to be removed by a nightly job (M1 task 7, PROJECT_PLAN.md).
+  - Unconfirmed sign-ups left for 7 days are deleted by a nightly job (see Abandoned sign-ups below).
 - Forgot password never reveals an account either (RK-023). Supabase answers an address with no account with OK and sends nothing. It refuses (429 `over_email_send_rate_limit`) only an address it is really emailing: one emailed under a minute ago, or any while the project's hourly email limit is used up (both are checked while sending).
   - `sendPasswordResetCode` answers both refusals like a sent code: the reset step opens with the full 60-second countdown, never Supabase's number, and "Send a new code" says "New code sent.". Within the minute the last code still works.
   - The step's hint says a code goes only to an email with an account and suggests trying again later; that also covers a rider whose code the hourly limit held back.
@@ -174,6 +174,20 @@ Every reference to `auth.users` or `profiles` is `on delete cascade` (or `set nu
 - Logs hold error codes only, never the rider's id, token or file names. A file left by a failed final sweep sits in a folder whose id no account has; such folders can be found by comparing with `auth.users`.
 - What stays: Supabase's own logs (API, auth) and backups, until they expire under Supabase's retention. The auth audit log isn't written to the database on this project. The privacy policy (M8) must say so.
 - Tests: Vitest runs the handler with a fake client (`handler.test.ts`); `deno check` in CI checks the Deno entry; e2e answers the function in Playwright (`e2e/deleteAccountMock.ts`).
+
+**Abandoned sign-ups** (M1.7, RK-154; migration `*_abandoned_sign_up_cleanup.sql`, tests `supabase/tests/abandoned_sign_ups.test.sql`):
+- Supabase's built-in `pg_cron` runs `private.delete_abandoned_sign_ups()` every night at 03:17 UTC (job `delete-abandoned-sign-ups`). It deletes an account only if all of these hold:
+  - its email was never confirmed and no phone was ever confirmed;
+  - it has never signed in;
+  - its latest sign-up is more than 7 days old (the later of `created_at` and `confirmation_sent_at`: signing up again reuses the account and restarts the 7 days, so nobody loses it while typing a fresh code);
+  - its only sign-in identity is email (never Google, or any provider added later);
+  - it isn't invited, SSO or anonymous;
+  - it owns no Storage file (`public.rider_storage_objects`; an unconfirmed account can't upload, so this is a safety net: deleting it in SQL would leave the stored bytes behind).
+- Deleting the auth user takes its identities, codes and empty profile with it (`on delete cascade`). Signing up again later starts a new account.
+- The function runs with its owner's rights (`postgres`, which owns the job); riders, visitors and the service role can't run it. Nothing personal is logged: pg_cron's run history keeps only the command and its status.
+- A second job, `trim-cron-history` (03:47 UTC), deletes pg_cron run history older than 30 days.
+- Check on the hosted project: `select jobname, schedule, active from cron.job` and `select status, return_message, start_time from cron.job_run_details order by start_time desc limit 5`.
+- The privacy policy (M8) must say so.
 
 ## 7. Hosting and deploy
 - `main` branch → Action builds with Vite (`base` set to the repo name for Pages) → deploys to GitHub Pages.
