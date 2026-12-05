@@ -17,13 +17,13 @@ GitHub
 ```
 No custom server. Business logic that must be trusted runs in Postgres functions (RPC) or Edge Functions, never only in the browser.
 
-Sections marked **Planned** describe the replan of 5 Dec 2026 (PROJECT_PLAN.md §2, team structure `docs/inputs/structure-2026-12-05.jpg`); each task rewrites its part as built. "Kin" is the code name of what the app calls Friends (decision D12).
+Sections marked **Planned** describe the replan of 5 Dec 2026 (PROJECT_PLAN.md §2 and §8, from the team's structure and Settings sketches, which are kept locally and not in the repo); each task rewrites its part as built. "Kin" is the code name of what the app calls Friends (decision D12).
 
 ## 2. Repository layout
 ```
 /
 ├─ CLAUDE.md
-├─ docs/                    plan, architecture, design, features; inputs/ (team sketches)
+├─ docs/                    plan, architecture, design, features (inputs/: team sketches, git-ignored)
 ├─ prototype/               clickable HTML prototype (design reference)
 ├─ public/                  icons, manifest assets, email logo
 ├─ src/
@@ -108,7 +108,16 @@ Texts that the admin writes (quest names, partner descriptions, badge names…) 
 
 New Storage buckets keep every rider-owned file under `<rider id>/`, so `public.rider_storage_objects` and the `delete-account` function find them with no change.
 
-**profiles, planned columns**: `find_me_asked_at timestamptz null` (M3: "Can riders find you by name?" was answered or closed; owner updates), `helps_nearby bool default false` (M6: "I can help riders nearby"; owner updates). Dropped: `bike_model`, `fuel_range_km` (M4), `role` (M8).
+**profiles, planned columns** (all private: the owner reads them through `my_profile()` and updates them directly; D38 sets the defaults):
+- `find_me_asked_at timestamptz null` (M3): "Can riders find you by name?" was answered or closed.
+- `bikes_visibility text check in ('nobody','kin','everyone') default 'nobody'` (M4, RK-209): Privacy › My bikes. `everyone` means whoever may see the profile (`can_see_profile`).
+- `rides_visibility text check in ('nobody','kin') default 'nobody'` (M7, RK-208): Privacy › My rides.
+- `hide_ride_ends bool default true` (M7, RK-207): Privacy › Hide ride start and end near home.
+- `helps_nearby bool default false` (M6, D20): Notifications › Safety › SOS from riders nearby.
+- `sos_to_contacts`, `sos_to_friends`, `sos_to_nearby bool default true` (M6, RK-210): SOS and emergency › Who receives my SOS.
+- Dropped: `bike_model`, `fuel_range_km` (M4), `role` (M8). `location_visibility` stays unused and hidden until live location (Native, RK-032; D39).
+
+**Kept only on the phone, never in the database** (D35): medical information (blood type, medical notes, RK-211) and the Ride and recording settings (RK-213). Medical info sits in the app's own storage on that phone, is cleared on sign-out and account deletion there, and is in no export, backup or log of ours.
 
 #### Garage (M4)
 **bikes**: `owner_id → profiles` (cascade), `manufacturer text null` (1–40), `model text` (1–60), `type text null` (`cruiser`, `sport`, `naked`, `adventure`, `touring`, `enduro`, `offroad`, `scooter`, `classic`, `other`; D16), `cc smallint null` (49–3000; empty for electric bikes), `created_at`. Manufacturer and type may be empty only on bikes made from the old `bike_model` text (D15); the app asks the rider to complete them. At most 10 bikes per rider.
@@ -120,7 +129,8 @@ New Storage buckets keep every rider-owned file under `<rider id>/`, so `public.
 
 #### Rides (M7)
 **rides**: `rider_id → profiles` (cascade), `bike_id → bikes` (set null), `kind ('free','short','long','random')`, `ride_out_id → ride_outs` (set null), `quest_run_id → quest_runs` (set null), `status ('recording','done','discarded')`, `started_at`, `ended_at`, `distance_m int`, `moving_s int`, `flags text[]`, `track geography(LineString) null`, `track_until timestamptz null` (30 days after the end; D23). **No speed column of any kind** (RK-150): the server neither stores nor returns speeds.
-- Owner only. Writes through `start_ride(bike, kind)`, `finish_ride(ride, points jsonb, moving_s)` and `discard_ride(ride)`. `finish_ride` takes the phone's simplified points (`[lng, lat, unix time]`, at most 20 000), drops jumps a motorcycle can't make (a segment implying more than 250 km/h, flagged `jump`), computes `distance_m` with PostGIS, and refuses a ride shorter than 500 m or longer than 24 h.
+- The owner reads their rides directly. Friends read them only through `rider_rides(rider)` when `rides_visibility = 'kin'` (never across a block): date, km, moving time, bike and, while it is kept, the track, which with `hide_ride_ends` on comes without its first and last 500 m (`ST_LineSubstring` by length; a ride shorter than 1.5 km shows no track). Nobody else reads them (RK-207, RK-208, D38).
+- Writes through `start_ride(bike, kind)`, `finish_ride(ride, points jsonb, moving_s)` and `discard_ride(ride)`. `finish_ride` takes the phone's simplified points (`[lng, lat, unix time]`, at most 20 000), drops jumps a motorcycle can't make (a segment implying more than 250 km/h, flagged `jump`), computes `distance_m` with PostGIS, and refuses a ride shorter than 500 m or longer than 24 h.
 - Nightly: `track` set to null after `track_until`; totals stay. Discarded rides are deleted.
 
 #### Admin (M8)
@@ -161,11 +171,16 @@ New Storage buckets keep every rider-owned file under `<rider id>/`, so `public.
 **road_report_votes**: `report_id → road_reports` (cascade), `rider_id → profiles` (cascade), `still_there bool`, `voted_at`; primary key (report_id, rider_id).
 
 #### SOS, helpers and notifications (M6)
-**trusted_contacts**: `owner_id → profiles` (cascade), `name text` (1–60), `phone text null` (E.164), `email text null`, `language ('en','lv','ru')`, `created_at`; a phone or an email; at most 5.
-**sos_events**: `rider_id → profiles` (cascade), `category ('accident','breakdown','out_of_fuel','other')`, `someone_hurt bool` (true for an accident), `urgent bool` (generated: accident or someone hurt), `notify_trusted bool` (always for urgent; the rider's tick otherwise, D19), `location geography`, `accuracy_m smallint`, `plus_code text`, `status ('active','resolved','cancelled')`, `created_at`, `ended_at`. One active event per rider; deleted 30 days after it ends.
-**sos_recipients**: `sos_id → sos_events` (cascade), `rider_id → profiles null` (cascade), `contact_id → trusted_contacts null` (set null), `reason ('friend','helper','trusted')`, `channel ('push','in_app','email')`, `notified_at`, `status ('notified','seen','coming','cant_help')`, `eta_min smallint null`, `answered_at`.
+**emergency_contacts** (RK-089; the Settings sketch's name for trusted contacts): `owner_id → profiles` (cascade), `name text` (1–60), `phone text null` (E.164), `email text null`, `language ('en','lv','ru')`, `created_at`; a phone or an email; at most 5. Only email reaches a contact automatically in R1 (D21).
+**sos_events**: `rider_id → profiles` (cascade), `category ('accident','breakdown','out_of_fuel','other')`, `someone_hurt bool` (true for an accident), `urgent bool` (generated: accident or someone hurt), `to_contacts`, `to_friends`, `to_nearby bool` (who this request goes to, fixed when it is sent: from Who receives my SOS; for a non-urgent request, contacts only if the rider ticked them, D19), `location geography`, `accuracy_m smallint`, `plus_code text`, `status ('active','resolved','cancelled')`, `created_at`, `ended_at`. One active event per rider; deleted 30 days after it ends. No medical information (D35).
+**sos_recipients**: `sos_id → sos_events` (cascade), `rider_id → profiles null` (cascade), `contact_id → emergency_contacts null` (set null), `reason ('friend','helper','contact')`, `channel ('push','in_app','email')`, `notified_at`, `status ('notified','seen','coming','cant_help')`, `eta_min smallint null`, `answered_at`.
 **helper_presence**: `rider_id` (primary key → profiles, cascade), `area geography` (the centre of a cell about 1 km wide, like ride-outs' `meeting_area` but finer), `seen_at`. Written by `i_am_here(lat, lng)` only while `helps_nearby` is on and the app is open (at most every 5 minutes); rows older than 2 hours are ignored and deleted hourly. No rider can read it.
-**push_subscriptions**: `rider_id → profiles` (cascade), `endpoint text unique`, `p256dh`, `auth`, `created_at`, `last_ok_at`. **notification_prefs**: `rider_id` (primary key → profiles, cascade), `kinds jsonb` (on or off per kind), `riding_mode_until timestamptz null`. Help requests to the rider's friends and helpers are always delivered (RK-123 mutes only non-urgent kinds).
+**push_subscriptions**: `rider_id → profiles` (cascade), `endpoint text unique`, `p256dh`, `auth`, `created_at`, `last_ok_at`.
+**notification_prefs**: `rider_id` (primary key → profiles, cascade), `kinds jsonb` (on or off per kind, grouped as in the Settings sketch: safety, social, quest and progress, garage and Apex; new quests and offers off by default), `only_safety_while_riding bool default true` (RK-123), `riding_until timestamptz null` (set by `start_ride` to 2 hours ahead and moved on while the ride uploads, cleared by `finish_ride` and `discard_ride`: "riding" means a recording is in progress). While riding, `notify` sends only safety kinds (help requests, SOS answers); the rest go to the inbox without a push. Help requests to the rider's friends and helpers are always delivered.
+**notifications** (the inbox behind the Home bell, RK-212): `rider_id → profiles` (cascade), `kind text`, `data jsonb` (ids and names to build the text in the rider's language; never a position), `created_at`, `read_at`. Written only by `notify` and security-definer functions; the owner reads and marks read; deleted after 30 days.
+
+#### Support (M12)
+**support_requests** (RK-131, RK-132, RK-214): `rider_id → profiles` (cascade: the rider's words go with the account), `kind ('question','problem')`, `message text` (1–2 000), `reply_email text` (the account's email when sent), `app_version`, `language`, `status ('open','answered','closed')`, `created_at`, `handled_by` (set null), `handled_at`. Sent through `contact_support(kind, message)` (5 a day); admins and moderators with MFA read and handle them; replies go by email from the support address; deleted 12 months after it is closed. Not a way to ask for help: the form says to press SOS or call 112.
 
 #### Reports and moderation (M8)
 **reports**: `reporter_id → profiles` (set null), `target_rider_id → profiles` (cascade), `context ('profile','ride_out','help_request','challenge')`, `context_id uuid null`, `reason ('spam','harassment','fake','unsafe','other')`, `note text null` (≤ 500), `status ('open','actioned','dismissed')`, `handled_by`, `handled_at`, `created_at`. Kept 12 months after it is handled.
@@ -226,10 +241,10 @@ New Storage buckets keep every rider-owned file under `<rider id>/`, so `public.
     - Rule failures raise SQLSTATE 22023 with the message `ride_out.<rule>` (`departs_at`, `max_riders`, `too_many_upcoming`, `max_riders_below_joined`, `destination`, `meeting_name`, `meeting_point`, `note`, `pace`, `visibility`) for the app to show; `ride_out.not_found` (P0002) when there is no such ride or the caller doesn't lead it; `ride_out.closed` (55000) for a cancelled ride or one that has left.
 
 ### Planned (replan 5 Dec 2026)
-General rules for every new table: RLS on in the same migration; riders write through security-definer functions that check the caller has a profile, unless a row is plainly the rider's own (bikes, trusted contacts, push subscriptions); rule failures raise 22023 with `<area>.<rule>` codes the app translates; blocks apply both ways wherever one rider meets another.
+General rules for every new table: RLS on in the same migration; riders write through security-definer functions that check the caller has a profile, unless a row is plainly the rider's own (bikes, emergency contacts, push subscriptions); rule failures raise 22023 with `<area>.<rule>` codes the app translates; blocks apply both ways wherever one rider meets another.
 
-- **Garage** (M4): `bikes` and `bike_photos` select: the owner, and riders who may see the owner's profile (`can_see_profile`); insert, update and delete: the owner (at most 10 bikes, 6 photos a bike). `bike_service` and `odometer_readings`: the owner only. Bucket `bike-photos`: private, 1 MB, WebP or JPEG; read like `bike_photos`; the owner adds files only under `<own id>/<own bike id>/` while their profile exists; no update.
-- **Rides** (M7): owner only, through the functions; no speed in any answer.
+- **Garage** (M4): `bikes` and `bike_photos` select: the owner, and others by the owner's `bikes_visibility` (`kin`: accepted friends; `everyone`: whoever may see the profile; never across a block). A ride-out shows the bike picked for that ride (label and type only, no photos) to whoever can see the ride, whatever the setting; the posting form says so (D38). Insert, update and delete: the owner (at most 10 bikes, 6 photos a bike). `bike_service` and `odometer_readings`: the owner only. Bucket `bike-photos`: private, 1 MB, WebP or JPEG; read like `bike_photos`; the owner adds files only under `<own id>/<own bike id>/` while their profile exists; no update.
+- **Rides** (M7): `rides` select: the owner only; friends get totals and the shortened track through `rider_rides` when the owner allows it (§4, Rides); writes through the functions; no speed in any answer. pgTAP: a friend gets the track without its first and last 500 m, a stranger and a blocked rider get nothing, and `hide_ride_ends` off gives the whole track.
 - **Admin** (M8): every admin-managed table has a select policy for riders (published rows only) and insert, update and delete policies `using (private.is_admin())`, so without MFA even an admin can't write. `private.staff` has no rider access; `admin_audit_log` select for admins only. The `/admin` route guard only hides screens; pgTAP checks each table with a rider, a moderator, an admin at `aal1` and an admin at `aal2`.
 - **Partners** (M8): published partners and their locations readable by everyone, signed out too (D32); bucket `partner-media` public read, admin write.
 - **Quests** (M8–M9): `quest_themes`, `quests`, `quest_checkpoints`: published (and available) rows to signed-in riders, everything to admins. `quest_runs` and `checkins` select: the owner, moderators (review), and riders allowed by the owner's `quest_progress_visibility` or a shared challenge; writes only through `start_quest`, `start_checkin`, `finish_checkin`, `abandon_quest` and the review functions (moderators, MFA).
@@ -237,8 +252,9 @@ General rules for every new table: RLS on in the same migration; riders write th
 - **Challenges** (M10): members read their challenges and each other's progress on that quest; friend challenges are created and answered through functions that check friendship and blocks; official ones are admin-managed.
 - **Points and badges** (M9–M10): `points_ledger` select: the owner only (balance and history); no write policy for anyone (functions only; triggers refuse update and delete). `badges` readable by everyone signed in; `rider_badges` select: the owner and riders allowed by `quest_progress_visibility`.
 - **Map reports** (M11): signed-in riders read active reports through column privileges that leave out `reporter_id` (moderators see it); writes through `report_road(kind, subtype, lat, lng, accuracy)` (accuracy ≤ 100 m, 10 an hour; the same subtype within 200 m counts as a "Still there" vote) and `vote_road_report`.
-- **SOS** (M6): `trusted_contacts`, `push_subscriptions`, `notification_prefs`: the owner only. `sos_events`: the owner; created by `request_help(category, someone_hurt, lat, lng, accuracy, notify_trusted)` (one active, 5 a day). A recipient rider reads an event only through `help_request(sos)` while it is active: friends get the exact point; helpers get the 1 km area until they answer "coming" (`answer_help_request`). `sos_recipients` select: the event's owner (who is coming) and the recipient's own row. `helper_presence`: no rider access; `sos-dispatch` reads it with the service role. Helper alerts need a sender account at least 7 days old with a photo (D20); friends and trusted contacts are always alerted.
+- **SOS** (M6): `emergency_contacts`, `push_subscriptions`, `notification_prefs`, `notifications`: the owner only. `sos_events`: the owner; created by `request_help(category, someone_hurt, lat, lng, accuracy, to_contacts)` (one active, 5 a day), which copies the rider's Who receives my SOS switches into the event (`to_contacts` asks for contacts on a non-urgent request; D19). A recipient rider reads an event only through `help_request(sos)` while it is active: friends get the exact point; helpers get the 1 km area until they answer "coming" (`answer_help_request`). `sos_recipients` select: the event's owner (who is coming) and the recipient's own row. `helper_presence`: no rider access; `sos-dispatch` reads it with the service role. Helper alerts need a sender account at least 7 days old with a photo (D20); friends and emergency contacts are alerted whenever the event says so.
 - **Reports** (M8): insert through `report_rider(...)` (10 a day); moderators with MFA read and handle them; the reporter only sees "Thanks".
+- **Support** (M12): `support_requests` insert through `contact_support`; the sender reads their own; moderators and admins with MFA read and update the rest.
 
 ## 6. Key flows
 **Sign-in** (M1.2; `src/lib/api/auth.ts`, `src/features/auth/`, Sign in screen):
@@ -293,8 +309,8 @@ General rules for every new table: RLS on in the same migration; riders write th
 - A rider profile screen (name, @handle, photo, bikes and badges as the rider's settings allow, the friend button, and Block and Report in a menu) opens from search, ride lists, requests, challenges and links.
 - Links: the personal link is `<app root>#rider=<token>` (in the fragment, like Kin codes), and the QR encodes it. Invite links stay `#kin=<code>` and open as an incoming request.
 - Scanning uses the camera in the app (getUserMedia), with a small QR library, since Safari has no BarcodeDetector. No phone contacts are ever read.
-- Ask once (D13): after the first sign-in, and once for every rider who has `find_me_asked_at` empty, a two-step card: "Pick your @handle", then "Can riders find you by name?" with **Yes, find me by name** and **Only by my @handle or QR** as equal buttons, nothing pre-selected. Yes sets `findable_by = 'everyone'`; the other button or closing the card keeps `link`. Either way `find_me_asked_at` is set. Settings › Who can find me changes it later.
-- Settings: "Pick your @handle" (a card until the generated one is changed) and "Who can find me"; Settings › Blocked riders, with Unblock.
+- Ask once (D13): after the first sign-in, and once for every rider who has `find_me_asked_at` empty, a two-step card: "Pick your @handle", then "Can riders find you by name?" with **Yes, find me by name** and **Only by my @handle or QR** as equal buttons, nothing pre-selected. Yes sets `findable_by = 'everyone'`; the other button or closing the card keeps `link`. Either way `find_me_asked_at` is set. Settings › Privacy › Who can find me changes it later.
+- Settings: "Pick your @handle" in Account and profile (a card until the generated one is changed); Privacy › Who can find me, and Privacy › Blocked users, with Unblock.
 - Realtime: incoming requests arrive live (`postgres_changes` on `kin_requests`, which the recipient's select rule allows). Push comes in M6.
 
 **Ride-outs** (M2; tables and reads built in M2.2, writes in M2.3, the app planned in M5 on the Ride tab; decisions in PROJECT_PLAN.md M2):
@@ -325,12 +341,12 @@ General rules for every new table: RLS on in the same migration; riders write th
 - The app calls the function with the rider's session token and `{"confirm": "delete my account"}`. The function takes the rider from the token (`auth.getUser`), never from the request, so only the signed-in rider can delete, and only themselves. Gateway JWT checking is off for this function (`supabase/config.jsonc`, deploy with `--no-verify-jwt`) because it checks the session itself. Only the app's own sites pass CORS (GitHub Pages, `localhost:5173` and `:4173`).
 - With the service role key Supabase gives every Edge Function (`SUPABASE_SERVICE_ROLE_KEY`, never in the repo or the app), it:
   1. lists every Storage file of the rider in every bucket (`public.rider_storage_objects(rider)`: owner or `<rider id>/` folder; service role only) and deletes them through the Storage API in batches of 100. Deleting the rows in SQL would leave the stored bytes behind. If this fails, it stops: the account stays and the rider can try again;
-  2. deletes the auth user, which takes their sessions and identities and, through `on delete cascade`, the profile and every row that hangs off it (bikes, rides, quest runs, check-ins, points, badges, trusted contacts, SOS events, push subscriptions);
+  2. deletes the auth user, which takes their sessions and identities and, through `on delete cascade`, the profile and every row that hangs off it (bikes, rides, quest runs, check-ins, points, badges, emergency contacts, SOS events, push subscriptions, notification settings and inbox, support requests);
   3. lists and deletes the rider's files once more, for one added in the meantime.
 - Rule for every table: a reference to `auth.users` or `profiles` is `on delete cascade` (or `set null` where a shared record stays without the rider: road reports, reports the rider filed, reward redemptions, audit log entries). The pgTAP test `supabase/tests/account_deletion.test.sql` fails CI otherwise.
 - The screen's list of what goes is updated as new data arrives (from M4 it names bikes and their photos instead of "motorcycle and fuel range").
 - After deletion the rider's last access token works until it expires (up to an hour), but finds nothing: no profile row, and the photo upload rule also needs the profile.
-- The app then signs out locally, forgets the photos it kept and opens Sign in. If the function says the session is no longer valid (401: for example the account was deleted but the answer was lost), the app signs out too.
+- The app then signs out locally, forgets the photos it kept (and, from M6, the medical info on this phone) and opens Sign in. If the function says the session is no longer valid (401: for example the account was deleted but the answer was lost), the app signs out too.
 - Logs hold error codes only, never the rider's id, token or file names. A file left by a failed final sweep sits in a folder whose id no account has; such folders can be found by comparing with `auth.users`.
 - What stays: Supabase's own logs (API, auth) and backups, until they expire under Supabase's retention. The auth audit log isn't written to the database on this project. The privacy policy (M12) must say so.
 - Tests: Vitest runs the handler with a fake client (`handler.test.ts`); `deno check` in CI checks the Deno entry; e2e answers the function in Playwright (`e2e/deleteAccountMock.ts`).
@@ -358,7 +374,9 @@ General rules for every new table: RLS on in the same migration; riders write th
 **Record** (planned, M7; D22, D23):
 - Record keeps the screen on (Screen Wake Lock; supported in installed iPhone apps since iOS 18.4) and reads `watchPosition` while the app is open. A phone that locks or switches app stops recording; the app says so on start ("Keep RoadKin open on your mount") and marks the gap. Background recording needs the Native build.
 - Points are kept on the phone (IndexedDB) while recording and simplified (about 25 m apart) before upload, so a dropped connection loses nothing. `finish_ride` computes the distance on the server.
-- The screen shows distance and time, never speed. The ride page shows the route for 30 days (owner only), then the totals.
+- The screen shows distance and time, never speed. The ride page shows the route for 30 days, then the totals; friends see it only as Privacy › My rides allows, without its first and last 500 m when Hide ride start and end is on (the default).
+- Settings › Ride and recording (RK-213), kept on the phone: auto-pause when stopped (on: no points are kept while the phone hasn't moved 20 m for a minute), stop recording (manually, or after 30 minutes without moving), keep screen on (on; off warns that recording stops when the screen locks), battery saving (off: a black screen with only distance and time, and fewer GPS reads where the browser allows it).
+- `start_ride` sets `notification_prefs.riding_until`; while it is set, only safety alerts push (RK-123) and road report alerts are checked in the app (Map reports, below).
 
 **Quest check-in** (planned, M9):
 1. The rider opens the checkpoint and taps Check in. The app opens the in-app camera (getUserMedia live viewfinder; no file input, so no gallery) with the checkpoint's photo rule on screen.
@@ -377,16 +395,19 @@ General rules for every new table: RLS on in the same migration; riders write th
 **Admin** (planned, M8): `/admin` is loaded only for staff (`my_staff_role()`). Signing in to it asks for the TOTP code (Supabase MFA, `aal2`); a staff member without a factor enrols one first. Screens: Quests (list, editor with map and GPX import, checkpoints, photo rules, points, publish, copy as new version), Themes, Partners, Badges, Official challenges, Review (flagged check-ins with photos side by side with their near-duplicates; reports), Points (adjust with a note), Audit log (filter by table and person). Desktop-friendly; works on a phone.
 
 **Map reports** (planned, M11): + Accident and + Observation are one tap each, then a subtype chip; the report uses the current position (accuracy ≤ 100 m) and is confirmed with a toast. An accident report also shows "Someone hurt? Call 112". Reports show as pins with their age; tapping one offers Still there / Gone. The reporter is never shown.
+- Alerts while riding (RK-215): while a recording is in progress and Notifications › Safety › Accidents and road reports is on, the app fetches active accident and hazard reports around the phone every few minutes (the position goes in the request body, rounded to about 1 km, and isn't stored) and shows a short banner with a sound for a new one within 5 km. No push and no server-side tracking: nothing runs when the app isn't recording. No radar or speed-camera kind exists to alert about (D30).
 
 **SOS** (planned, M6; replaces the old draft): the hold-to-open pill opens the SOS sheet.
 1. **Where**: the current position with its accuracy and Plus Code (Copy), refreshed while the sheet is open.
 2. **What happened**: Accident · Breakdown · Out of fuel · Other. Accident sets `someone_hurt`; Other asks "Is anyone hurt?".
 3. **Request help**:
-   - Urgent (accident or someone hurt): **Call 112** first and largest, then "Also alert my people" (trusted contacts, friends, helpers nearby, D19). Wording says emergency.
-   - Not urgent (breakdown, out of fuel, other): **Ask for help** (friends and helpers nearby; "Also tell my trusted contacts" unticked), plus "Nearest bike service" or fuel from the map (M11). Wording says help request, never emergency.
+   - Urgent (accident or someone hurt): **Call 112** first and largest, then "Also alert my people": every group switched on in Who receives my SOS (emergency contacts, friends, riders nearby; D19). Wording says emergency.
+   - Not urgent (breakdown, out of fuel, other): **Ask for help** (friends and riders nearby, as switched on; "Also tell my emergency contacts" unticked), plus "Nearest bike service" or fuel from the map (M11). Wording says help request, never emergency.
+   - Before sending, the sheet names who will get it ("Your 12 friends and riders nearby"); a group switched off is not listed.
    - Call 112 stays visible in every state, also after sending.
-- `request_help` stores the event; a database webhook calls the Edge Function `sos-dispatch`, which picks recipients (friends; helpers seen in the last 2 hours within 25 km, not blocked either way, at most 20 nearest, only for senders whose account is at least 7 days old and has a photo; trusted contacts when `notify_trusted`), sends web push and in-app alerts, emails trusted contacts in their language with a map link and the Plus Code, and writes `sos_recipients`.
-- "Text my contacts" opens the phone's own SMS app (`sms:` link) with the trusted contacts' numbers and a prefilled message with a map link; nothing goes through our servers.
+4. **For whoever helps you**: the medical info kept on this phone (blood type, notes; D35), the emergency contacts with a call button each, and a reminder that the phone's own Medical ID works on a locked screen. Read from the phone's storage only; never sent with the request.
+- `request_help` stores the event; a database webhook calls the Edge Function `sos-dispatch`, which picks recipients from the event's `to_*` flags (friends; helpers seen in the last 2 hours within 25 km, not blocked either way, at most 20 nearest, only for senders whose account is at least 7 days old and has a photo; emergency contacts), sends web push and in-app alerts, emails emergency contacts in their language with a map link and the Plus Code, and writes `sos_recipients`.
+- "Text my contacts" opens the phone's own SMS app (`sms:` link) with the emergency contacts' numbers and a prefilled message with a map link; nothing goes through our servers. A contact with only a phone number hears nothing unless the rider taps it (D21); the contact form says so.
 - The sender sees answers live ("Jānis is coming, about 15 min"). "I'm OK" ends the event and tells everyone alerted.
 - Helpers see the sender's name, photo and bike, the category and the distance; the exact point after "I can help". Block and Report sit on that screen.
 
