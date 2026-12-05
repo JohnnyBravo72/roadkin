@@ -174,7 +174,8 @@ Kin requests and Block (M2.4; team feedback 5 Dec 2026, decisions O–W in PROJE
 ## 6. Key flows
 **Sign-in** (M1.2; `src/lib/api/auth.ts`, `src/features/auth/`, Sign in screen):
 - Email and password, or passwordless. Every email carries a **code typed into the app**, never a link: sign-up confirmation (`verifyOtp` type `email`), sign-in code (`signInWithOtp`, type `email`) and password reset (`resetPasswordForEmail`, then `verifyOtp` type `recovery` and `updateUser`). A link would only complete in the browser that asked for it, which breaks the installed iPhone app.
-- Email templates (Supabase dashboard): "Confirm sign up", "Magic link or OTP" and "Reset password" contain `{{ .Token }}` in English and Latvian, and no `{{ .ConfirmationURL }}`. Copies with their subjects live in `supabase/templates/` (the local stack uses them); keep both in step.
+- Email templates (Supabase dashboard): "Confirm sign up", "Magic link or OTP" and "Reset password" contain `{{ .Token }}` and no `{{ .ConfirmationURL }}`. Copies with their subjects live in `supabase/templates/` (the local stack uses them); keep both in step.
+- Their language (M2.5, decision X): subject and body pick English, Latvian or Russian from the account's user metadata `language`; anything else gets all three. The app writes it (`src/features/auth/useAccountLanguage.ts`, `saveAccountLanguage` in `auth.ts`): new accounts get the app's language with sign-up (`signUp` and `signInWithOtp` send it as `data`, which Supabase saves before the first email); after signing in and on every switch, the app's language is saved when it differs, except on a device where the rider never chose a language, which follows the account instead. Supabase renders templates with Go's `html/template`, and a render error sends no email and rolls a sign-up back, so the templates only compare the value as text (`check_templates.go`, run in CI, renders them for ten kinds of metadata).
 - Google: PKCE redirect; Google returns to `/sign-in` with `?code=`, which supabase-js exchanges and removes. Sign in shows nothing until the session is read, so the form doesn't flash.
   - Failed returns carry Supabase's error in the address (`error`, `error_code`, `error_description`, in the query and after `#`). `src/features/auth/authRedirect.ts` turns any such address into `/sign-in?google=expired|failed` at start-up, before the router and supabase-js read it.
   - Signed in after all: on to Home, no message. Otherwise Sign in explains it.
@@ -285,8 +286,8 @@ Kin requests and Block (M2.4; team feedback 5 Dec 2026, decisions O–W in PROJE
 - Migrations: run `npx supabase db push --remote` manually during R1 (Supabase CLI 3 targets the local database without `--remote`), after CI's database tests pass; automate in CI later.
 
 ## 8. Testing
-- Vitest: geo helpers (distance, Plus Code: test against official vectors, e.g. 47.365590, 8.524997 → `8FVC9G8F+6X`), XP/level maths, i18n completeness.
-- Playwright (iPhone 13 viewport): sign up → post ride-out → second user joins; quest check-in with mocked geolocation inside and outside 200 m.
+- Vitest: geo helpers (distance, Plus Code: test against official vectors, e.g. 47.365590, 8.524997 → `8FVC9G8F+6X`), XP/level maths, i18n completeness (same keys, placeholders and plural forms in every language; `{{count}}` only in plural keys), and an offline font for every character of every language file (`src/styles/fonts.test.ts`).
+- Playwright (iPhone 13 viewport): sign up → post ride-out → second user joins; quest check-in with mocked geolocation inside and outside 200 m. Every screen, signed out (`screens.spec.ts`) and signed in (`signedInScreens.spec.ts`), in every language: no sideways scroll, every word of headings and buttons whole (`expectWordsFit`), 44 px touch targets, also before the web fonts load.
 - SQL: pgTAP tests for RLS and triggers in `supabase/tests/` (user A cannot read user B's hidden location). CI's "Database tests" job applies the migrations to a throwaway Postgres on the runner and runs them on every push; locally `npm run test:db` (needs Docker and `npx supabase db start`).
 
 ## 9. Later: native build
