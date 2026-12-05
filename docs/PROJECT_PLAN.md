@@ -351,9 +351,9 @@ Decided earlier:
 | D8 | When to move Supabase to Pro ($25/mo, no pausing, 100 GB storage) | Before beta (M12), earlier if photos fill the free 1 GB |
 | D9 | Email provider (custom SMTP) and a sending domain | **Interim: Gmail SMTP** from a project Gmail account. Own domain (about €10–20/year) plus Brevo or Resend on their free tier **in M6** (SOS emails need it). When switching, raise Supabase's hourly email limit (ARCHITECTURE.md §6, known limitation) |
 
-New (5 Dec 2026), each with a recommendation:
+New (5 Dec 2026). **All approved on 5 Dec 2026 as recommended.** For D21 the gap is accepted for the beta: an emergency contact with only a phone number hears from RoadKin only when the rider taps "Text my contacts"; no paid SMS in R1.
 
-| # | Needed by | Question | Recommendation |
+| # | Needed by | Question | Decision |
 |---|---|---|---|
 | D10 | now | Order after R1 | R2 Community, R3 Rewards and partners, R4 Touring (§3) |
 | D11 | now | First-release scope | As in §4 and §8. If time runs short, move to R2 in this order: Random ride, road report alerts while riding, battery saving, official challenges, Top › Friends, partner quests |
