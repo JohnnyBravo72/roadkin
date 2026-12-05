@@ -26,9 +26,10 @@ Night-ride, dark-first UI with a warm asphalt base and one strong accent (RoadKi
 Rules: orange = action, cyan = live, gold = reward, green = success, red = emergency only (plus the one button that deletes an account for good). Never use red for decoration. Light mode is a "Could" (RK-031); keep everything on tokens so it can be added.
 
 ## 3. Typography
-- Display: **Big Shoulders Display** 800–900, uppercase, tight line height (headings, tile titles, big numbers). Cyrillic fallback: Oswald.
+- Display: **Big Shoulders Display** 800–900, uppercase, tight line height (headings, tile titles, big numbers). Fallback: Oswald.
 - Body: **Instrument Sans** 400–700 (fallback Inter).
 - Mono: **JetBrains Mono** 500–700 for eyebrows, XP, coordinates, times.
+- Russian: Big Shoulders Display and Instrument Sans have no Cyrillic, so in Russian (`:lang(ru)`) headings use **Oswald** and body text **Inter** for every letter and digit, never two fonts in one line (PROJECT_PLAN.md M2, decision Y). JetBrains Mono has Cyrillic itself. Russian runs about a quarter longer than English: check headings and buttons at 390×844.
 - Scale: 58 / 38 / 24 display; 16 / 15 / 13 / 12 body; eyebrows 11 px, letter-spacing .14em, uppercase.
 
 ## 4. Layout and components (all exist in the prototype)

@@ -14,7 +14,7 @@ Release assignment is a first proposal made from the group and priority columns.
 
 Moves so far (decided 4 Dec 2026, M2 planning): RK-101 group live location R1 → Native (it needs background GPS, and M2 has no live location tracking); RK-134 suggested loop ride R1 → R2 (it needs route planning). Added: RK-155 Kin links (Must, because "Kin" in RK-032's visibility settings and in ride-out visibility needs them).
 
-Team feedback (5 Dec 2026): connecting with Kin must be as simple as on Facebook, Instagram or LinkedIn, so Kin becomes a mutual request model. Added RK-156…RK-162 (M2 tasks 4–5). RK-155 now means invite links for friends not on RoadKin yet, which start a normal request. RK-106's Block moves to M2; Report stays in M6. No phone-contact import (GDPR).
+Team feedback (5 Dec 2026): connecting with Kin must be as simple as on Facebook, Instagram or LinkedIn, so Kin becomes a mutual request model. Added RK-156…RK-162 (M2 tasks 4 and 6). RK-155 now means invite links for friends not on RoadKin yet, which start a normal request. RK-106's Block moves to M2; Report stays in M6. No phone-contact import (GDPR).
 
 ## Summary
 
@@ -44,7 +44,7 @@ Team feedback (5 Dec 2026): connecting with Kin must be as simple as on Facebook
 
 | ID | Release | Priority | As a… | I want to… | So that… | JTBD |
 |---|---|---|---|---|---|---|
-| RK-017 | R1 | Must | Touring biker | use the app in Latvian, Lithuanian, Estonian or English | I understand all rules and alerts clearly | Foundation |
+| RK-017 | R1 | Must | Touring biker | use the app in English, Latvian or Russian (Lithuanian and Estonian later) | I understand all rules and alerts clearly | Foundation |
 | RK-018 | R3 | Must | Touring biker | buy a 2-week Premium pass for €5–7 | I only pay when I travel and stay within my trip budget | 1. Define (1.3) |
 | RK-029 | R1 | Should | New rider | see a short intro to the main features on first launch | I understand what the app can do | Foundation |
 | RK-030 | Later | Could | Touring biker | choose kilometres or miles | distances look familiar to me | Foundation |

@@ -37,7 +37,8 @@ RoadKin is a motorcycle riders' app: connect with Kin (mutual requests by @handl
 - Reference feature IDs in commits and PRs: `feat(quests): GPS check-in (RK-145)`.
 - Database changes only through SQL migrations in `supabase/migrations/`. Never edit the live schema by hand.
 - Every new table gets Row Level Security enabled and explicit policies in the same migration.
-- All user-facing text goes through i18next (`src/i18n/{en,lv}.json`). No hard-coded UI strings.
+- All user-facing text goes through i18next, in English, Latvian and Russian (`src/i18n/{en,lv,ru}.json`). No hard-coded UI strings. Tests check that every language file has the same keys and `{{placeholders}}` as `en.json`, and every plural form its language needs.
+- Counts always use `{{count}}` and plural keys (`_one`, `_other`; Latvian adds `_zero`; Russian `_one`, `_few`, `_many`, `_other`), never one text for every number.
 - Product words that may be renamed (the app's name, "Kin") appear to users only through the i18n files; code and database identifiers (`kin_links`, `KinScreen`) may keep them. Database errors are codes (`kin.handle_taken`) that the app translates. Exceptions only where i18n can't reach: `index.html`, the PWA manifest, email templates.
 - Mobile first: design and test at 390×844. Touch targets ≥ 44 px.
 - Use the design tokens in `src/styles/tokens.css`; never hard-code colours.

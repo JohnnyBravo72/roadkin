@@ -33,7 +33,7 @@ No custom server. Business logic that must be trusted runs in Postgres functions
 │  │  ├─ api/               data access per feature
 │  │  ├─ geo.ts             distance, Plus Code, formatting
 │  │  └─ database.types.ts  generated
-│  ├─ i18n/                 en.json, lv.json
+│  ├─ i18n/                 en.json, lv.json, ru.json
 │  └─ styles/               tokens.css, global.css
 ├─ supabase/
 │  ├─ migrations/           SQL, one file per change
@@ -136,7 +136,7 @@ Kin requests and Block (M2.4; team feedback 5 Dec 2026, decisions O–W in PROJE
 - Kin requests and blocks (M2.4; decisions O–W in PROJECT_PLAN.md M2). Writes only through security-definer functions for signed-in riders with a profile; no direct insert, update or delete.
   - Blocks (decision R) are applied in three places, which everything else goes through: `private.can_see_profile` (the profiles rule above; the photo rule asks it), `private.can_see_ride_out` (false when the leader and the reader have blocked each other either way; the leader still sees their own ride) and a **restrictive** `ride_members` rule that hides the rows of members who blocked the reader (they still count toward "+N riders"). `request_to_join` checks blocks again once it holds the ride's lock, and `block_rider` locks the rides it changes, so a join can't slip past a block.
   - Who can reach a rider (decision O, `private.can_reach`): `everyone` riders always; `link` riders by their full @handle, their link token, a ride on which the caller can see them (`private.ride_shows_profile`), or a ride they rode together in the last 30 days; `nobody` riders never. Never across a block. A request to a rider out of reach, one who blocked the caller or one who doesn't exist gets one answer: `unavailable`.
-  - `kin_requests` select: the recipient sees their own `pending` rows less than 30 days old (for the badge, and Realtime in M2.5). Senders have no table rule: their outgoing list comes from `my_kin_requests()`, which lists a declined request like a waiting one, so a decline is never visible to the sender, through any function or answer.
+  - `kin_requests` select: the recipient sees their own `pending` rows less than 30 days old (for the badge, and Realtime in M2.6). Senders have no table rule: their outgoing list comes from `my_kin_requests()`, which lists a declined request like a waiting one, so a decline is never visible to the sender, through any function or answer.
   - `rider_blocks` select: the blocker sees their own rows. The blocked rider sees nothing. `private.rider_link_tokens` and `private.kin_searches`: no rider access.
   - A rider card (`public.rider_card`): `rider_id`, `handle`, `display_name` (always), `avatar_path` and `bike_model` (only when the reader may see the profile), `relationship` (`self`, `kin`, `asks_you`, `requested`: an open request, declined ones too, `blocked`: the reader blocked them, or `none`) and `can_request`.
   - Functions (answers in brackets; rule failures raise 22023 with `profile.<rule>` or `kin.<rule>`, like ride-outs):
@@ -147,7 +147,7 @@ Kin requests and Block (M2.4; team feedback 5 Dec 2026, decisions O–W in PROJE
     - `answer_kin_request(sender, accept)` (`kin`, `declined`, `not_pending`; null `accept` raises `kin.accept`); `withdraw_kin_request(rider)` (boolean; the 30 days still count from when it was sent); `my_kin_requests()` (`direction` incoming or outgoing, the other rider's card fields, `sent_at`, `expires_at`); `kin_suggestions()` (decision V, at most 20 cards, most recent ride first).
     - `block_rider(rider)` (all of decision R in one transaction; true when new; `kin.own`, `kin.not_found`), `unblock_rider(rider)` (Kin and ride places don't come back), `my_blocked_riders()`.
     - `my_rider_link()` (the caller's token, made on first use) and `reset_rider_link()` (a new one; the old link stops working).
-    - Invites: `open_kin_invite(code)` turns a valid invite into a pending request from the inviter to the caller, uses the invite up, and answers like `peek_kin_invite` plus `kin` (the caller had asked the inviter already) and the inviter's `handle`. The request counts toward the inviter's daily 20. `check_kin_code` reads blocks from `rider_blocks`. `accept_kin_invite` still makes Kin at once, for the app that is live until M2.5; a later migration drops it.
+    - Invites: `open_kin_invite(code)` turns a valid invite into a pending request from the inviter to the caller, uses the invite up, and answers like `peek_kin_invite` plus `kin` (the caller had asked the inviter already) and the inviter's `handle`. The request counts toward the inviter's daily 20. `check_kin_code` reads blocks from `rider_blocks`. `accept_kin_invite` still makes Kin at once, for the app that is live until M2.6; a later migration drops it.
   - Nightly: `private.delete_expired_kin_invites()` also deletes requests older than 30 days and searches older than a day.
 - Ride-outs (M2.2–3). One helper, `private.can_see_ride_out(ride_out_id)`, decides visibility for the RLS policies and for every function, so they can't disagree:
   - The leader always (until the nightly cleanup). Riders with a member row (requested, joined, declined, left) until 12 h after departure, cancelled or not. While a ride is open and until 30 min after departure: for `kin`, the leader's accepted Kin; for `nearby` and `everyone`, any signed-in rider who still has a profile (decision D; "nearby" limits the feed, not access, since the searching rider's position can't be trusted).
@@ -217,7 +217,7 @@ Kin requests and Block (M2.4; team feedback 5 Dec 2026, decisions O–W in PROJE
 - My Kin: photo, name, motorcycle, "Kin since"; Remove needs a second tap and ends the link for both.
 - Tests: `src/features/kin/*.test.ts`, `src/lib/api/kin.test.ts`, `src/screens/KinScreen.test.tsx`, `e2e/kin.spec.ts` (with `e2e/kinMock.ts`; it also checks that no code is ever in an address sent to Supabase).
 
-**Kin requests** (database built in M2.4, app planned in M2.5; team feedback 5 Dec 2026, decisions O–W in PROJECT_PLAN.md M2): mutual, like friends on Facebook or LinkedIn, not a one-way follow, because Kin see Kin-only rides.
+**Kin requests** (database built in M2.4, app planned in M2.6; team feedback 5 Dec 2026, decisions O–W in PROJECT_PLAN.md M2): mutual, like friends on Facebook or LinkedIn, not a one-way follow, because Kin see Kin-only rides.
 - Garage › Kin has four parts: **My Kin**, **Requests** (incoming with Accept / Decline, outgoing with Withdraw; a badge with the incoming count on the Garage entry and here), **Find** (search by @handle or name, and "Riders you've ridden with") and **My QR** (the rider's QR and @handle, Share my link, Scan a QR, Reset my link).
 - One tap sends a request from search, a rider's profile, a ride's rider list, a suggestion or a scanned QR. The button then reads "Requested"; for a rider who asked you it reads "Accept".
 - Decline is silent: the card just goes away. "Decline and block" sits next to it.
@@ -241,7 +241,7 @@ Kin requests and Block (M2.4; team feedback 5 Dec 2026, decisions O–W in PROJE
 - Realtime (`postgres_changes`, which applies RLS per subscriber) carries member rows, ride status and meeting point changes. Push notifications come in M6.
 - Lifecycle: out of the feed 30 min after departure, at once when cancelled; members see it until 12 h after departure; a nightly `pg_cron` job deletes ride-outs (members and meeting point with them) 30 days after departure or cancellation. Deleting the leader's account deletes their ride-outs.
 
-**Links that leave the app** (ride-out shares, Kin invites, personal rider links from M2.5; M2). A personal link (`#rider=<token>`) follows the same rules as `#kin=<code>`:
+**Links that leave the app** (ride-out shares, Kin invites, personal rider links from M2.6; M2). A personal link (`#rider=<token>`) follows the same rules as `#kin=<code>`:
 - GitHub Pages has no SPA fallback, so a deep link like `/roadkin/ride-out/<id>` is served from `404.html` with HTTP status 404. The app opens, but WhatsApp, Telegram and X may show no preview or treat the link as broken. Shared links therefore point at the app's root, which answers 200: `https://johnnybravo72.github.io/roadkin/?ride=<id>` and `https://johnnybravo72.github.io/roadkin/#kin=<code>`.
 - The Kin code goes after `#` because it is a secret: browsers never send the fragment, so it doesn't reach GitHub's servers or the preview bots that fetch the link. The ride id isn't a secret (only `everyone` rides carry a link), so a query parameter is fine.
 - At start-up the app reads `ride` / `kin`, keeps it in `sessionStorage` through intro and sign-in (Google's redirect returns to the same tab), removes it from the address and then opens the ride or the "Accept Kin" step. `authRedirect.ts` must leave `#kin=` alone (it only rewrites Supabase's `error` parameters).
