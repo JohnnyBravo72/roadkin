@@ -8,7 +8,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(41);
+select plan(43);
 
 -- ---------- structure ----------
 select has_extension('postgis', 'PostGIS is enabled');
@@ -103,8 +103,9 @@ select throws_ok(
   'A location always comes with its time'
 );
 
--- A makes their profile public (as the database owner, before the rider tests).
-update public.profiles set profile_visibility = 'public'
+-- A makes their profile public and findable by everyone (as the database owner, before the
+-- rider tests). A public profile is listed to every rider only with findable_by = 'everyone'.
+update public.profiles set profile_visibility = 'public', findable_by = 'everyone'
 where id = '00000000-0000-4000-8000-00000000000a';
 
 -- ---------- not signed in ----------
@@ -247,9 +248,21 @@ select lives_ok(
 );
 
 set local request.jwt.claims to '{"sub": "00000000-0000-4000-8000-00000000000c", "role": "authenticated"}';
+select is_empty(
+  $$ select 1 from public.profiles where id = '00000000-0000-4000-8000-00000000000b' $$,
+  'A public profile is not listed to strangers while only its link finds it (findable_by link, the default)'
+);
+
+set local request.jwt.claims to '{"sub": "00000000-0000-4000-8000-00000000000b", "role": "authenticated"}';
+select lives_ok(
+  $$ update public.profiles set findable_by = 'everyone' where id = '00000000-0000-4000-8000-00000000000b' $$,
+  'A rider can let everyone find them'
+);
+
+set local request.jwt.claims to '{"sub": "00000000-0000-4000-8000-00000000000c", "role": "authenticated"}';
 select isnt_empty(
   $$ select 1 from public.profiles where id = '00000000-0000-4000-8000-00000000000b' $$,
-  'A public profile is visible to other riders'
+  'A public profile findable by everyone is visible to other riders'
 );
 
 set local request.jwt.claims to '{"sub": "00000000-0000-4000-8000-00000000000b", "role": "authenticated"}';

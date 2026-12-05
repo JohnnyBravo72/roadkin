@@ -256,9 +256,9 @@ select ok(
 reset role;
 update public.kin_invites set expires_at = now() - interval '1 second'
 where code_hash = sha256(convert_to(current_setting('kin.a3'), 'UTF8'));
--- A block between A and C (written by M6 later; here by the database owner).
-insert into public.kin_links (requester_id, addressee_id, status)
-values ('00000000-0000-4000-8000-0000000001a1', '00000000-0000-4000-8000-0000000001c1', 'blocked');
+-- A blocks C (block_rider() in M2.4; here by the database owner).
+insert into public.rider_blocks (blocker_id, blocked_id)
+values ('00000000-0000-4000-8000-0000000001a1', '00000000-0000-4000-8000-0000000001c1');
 
 set local role authenticated;
 set local request.jwt.claims to '{"sub": "00000000-0000-4000-8000-0000000001c1", "role": "authenticated"}';
@@ -276,13 +276,19 @@ select is(
 
 reset role;
 
-select results_eq(
-  $$ select status from public.kin_links
-     where '00000000-0000-4000-8000-0000000001c1' in (requester_id, addressee_id) $$,
-  $$ values ('blocked'::text) $$,
-  '...and the block stays a block'
+select ok(
+  exists (
+    select 1 from public.rider_blocks
+    where blocker_id = '00000000-0000-4000-8000-0000000001a1'
+      and blocked_id = '00000000-0000-4000-8000-0000000001c1'
+  )
+  and not exists (
+    select 1 from public.kin_links
+    where '00000000-0000-4000-8000-0000000001c1' in (requester_id, addressee_id)
+  ),
+  '...and the block stays a block (no Kin link)'
 );
-delete from public.kin_links where status = 'blocked';
+delete from public.rider_blocks where blocked_id = '00000000-0000-4000-8000-0000000001c1';
 
 -- ---------- the shared limit: looking and accepting count together ----------
 set local role authenticated;

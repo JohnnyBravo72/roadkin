@@ -5,7 +5,8 @@
 --
 -- Riders (profiles private unless said):
 --   L  Laura Liepa, leads every ride below except M's      K  Kārlis, L's Kin
---   J  Jānis, joined L's rides                              Jp Pēteris, public profile, joined Kolka
+--   J  Jānis, joined L's rides                              Jp Pēteris, public (findable by
+--                                                            everyone), joined Kolka
 --   Jk Ilze, joined Kolka, Kin of S                         Rq Rūta, requested L's base rides
 --   De Dace, declined on them                               Le Edgars, left them
 --   S  Sandis, a stranger                                   M  Māris, leads two rides of his own
@@ -102,7 +103,8 @@ insert into auth.users (id, email, raw_user_meta_data) values
 
 update public.profiles set bike_model = 'Ténéré 700'
 where id = '00000000-0000-4000-8000-0000000002a1';
-update public.profiles set profile_visibility = 'public'
+-- Public and findable by everyone, so listed to every rider (M2.4).
+update public.profiles set profile_visibility = 'public', findable_by = 'everyone'
 where id = '00000000-0000-4000-8000-0000000002c2';
 
 insert into public.kin_links (requester_id, addressee_id, status, accepted_at) values

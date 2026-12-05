@@ -16,7 +16,8 @@ insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-0000000000b1', 'b@example.test'),
   ('00000000-0000-4000-8000-0000000000c1', 'c@example.test');
 
-update public.profiles set profile_visibility = 'public'
+-- Public and findable by everyone: listed to every rider (M2.4).
+update public.profiles set profile_visibility = 'public', findable_by = 'everyone'
 where id = '00000000-0000-4000-8000-0000000000a1';
 
 -- The Storage API deletes a file with SQL like this; Supabase blocks other direct deletes from
@@ -225,9 +226,9 @@ select lives_ok(
 -- ---------- B goes public, then private again ----------
 set local request.jwt.claims to '{"sub": "00000000-0000-4000-8000-0000000000b1", "role": "authenticated"}';
 select lives_ok(
-  $$ update public.profiles set profile_visibility = 'public'
+  $$ update public.profiles set profile_visibility = 'public', findable_by = 'everyone'
      where id = '00000000-0000-4000-8000-0000000000b1' $$,
-  'B makes their profile public'
+  'B makes their profile public and findable by everyone'
 );
 
 set local request.jwt.claims to '{"sub": "00000000-0000-4000-8000-0000000000c1", "role": "authenticated"}';
