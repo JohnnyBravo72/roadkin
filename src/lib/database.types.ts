@@ -115,13 +115,59 @@ export type Database = {
           },
         ]
       }
+      kin_requests: {
+        Row: {
+          answered_at: string | null
+          created_at: string
+          id: string
+          recipient_id: string
+          sender_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          answered_at?: string | null
+          created_at?: string
+          id?: string
+          recipient_id: string
+          sender_id: string
+          status?: string
+        }
+        Update: {
+          answered_at?: string | null
+          created_at?: string
+          id?: string
+          recipient_id?: string
+          sender_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kin_requests_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "kin_requests_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_path: string | null
           bike_model: string | null
           created_at: string
           display_name: string | null
+          findable_by: string
           fuel_range_km: number | null
+          handle: string
+          handle_changed_at: string | null
           id: string
           is_verified_rider: boolean
           language: string
@@ -141,7 +187,10 @@ export type Database = {
           bike_model?: string | null
           created_at?: string
           display_name?: string | null
+          findable_by?: string
           fuel_range_km?: number | null
+          handle: string
+          handle_changed_at?: string | null
           id: string
           is_verified_rider?: boolean
           language?: string
@@ -160,7 +209,10 @@ export type Database = {
           bike_model?: string | null
           created_at?: string
           display_name?: string | null
+          findable_by?: string
           fuel_range_km?: number | null
+          handle?: string
+          handle_changed_at?: string | null
           id?: string
           is_verified_rider?: boolean
           language?: string
@@ -312,6 +364,40 @@ export type Database = {
           },
         ]
       }
+      rider_blocks: {
+        Row: {
+          blocked_id: string
+          blocker_id: string
+          created_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          blocked_id: string
+          blocker_id: string
+          created_at?: string
+        }
+        Update: {
+          blocked_id?: string
+          blocker_id?: string
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rider_blocks_blocked_id_fkey"
+            columns: ["blocked_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rider_blocks_blocker_id_fkey"
+            columns: ["blocker_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -326,10 +412,15 @@ export type Database = {
           rider_id: string
         }[]
       }
+      answer_kin_request: {
+        Args: { accept: boolean; sender: string }
+        Returns: string
+      }
       answer_request: {
         Args: { accept: boolean; ride_id: string; rider_id: string }
         Returns: string
       }
+      block_rider: { Args: { rider: string }; Returns: boolean }
       cancel_ride_out: { Args: { ride_id: string }; Returns: undefined }
       confirm_plan: { Args: { ride_id: string }; Returns: boolean }
       create_kin_invite: {
@@ -338,6 +429,16 @@ export type Database = {
           code: string
           expires_at: string
         }[]
+      }
+      kin_suggestions: {
+        Args: Record<PropertyKey, never>
+        Returns: Database["public"]["CompositeTypes"]["rider_card"][]
+        SetofOptions: {
+          from: "*"
+          to: "rider_card"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       leave_ride_out: { Args: { ride_id: string }; Returns: boolean }
       move_meeting_point: {
@@ -349,6 +450,16 @@ export type Database = {
         }
         Returns: undefined
       }
+      my_blocked_riders: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          avatar_path: string
+          blocked_at: string
+          display_name: string
+          handle: string
+          rider_id: string
+        }[]
+      }
       my_kin: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -359,6 +470,19 @@ export type Database = {
           rider_id: string
         }[]
       }
+      my_kin_requests: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          avatar_path: string
+          bike_model: string
+          direction: string
+          display_name: string
+          expires_at: string
+          handle: string
+          rider_id: string
+          sent_at: string
+        }[]
+      }
       my_profile: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -366,7 +490,10 @@ export type Database = {
           bike_model: string | null
           created_at: string
           display_name: string | null
+          findable_by: string
           fuel_range_km: number | null
+          handle: string
+          handle_changed_at: string | null
           id: string
           is_verified_rider: boolean
           language: string
@@ -397,6 +524,7 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      my_rider_link: { Args: Record<PropertyKey, never>; Returns: string }
       nearby_ride_outs: {
         Args: { lat: number; lng: number; radius_km?: number }
         Returns: Database["public"]["CompositeTypes"]["ride_out_card"][]
@@ -406,6 +534,16 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
+      }
+      open_kin_invite: {
+        Args: { code: string }
+        Returns: {
+          bike_model: string
+          display_name: string
+          handle: string
+          result: string
+          rider_id: string
+        }[]
       }
       peek_kin_invite: {
         Args: { code: string }
@@ -453,6 +591,7 @@ export type Database = {
         Returns: boolean
       }
       request_to_join: { Args: { ride_id: string }; Returns: string }
+      reset_rider_link: { Args: Record<PropertyKey, never>; Returns: string }
       ride_out: {
         Args: { lat?: number; lng?: number; ride_id: string }
         Returns: Database["public"]["CompositeTypes"]["ride_out_card"]
@@ -476,6 +615,26 @@ export type Database = {
           status: string
         }[]
       }
+      rider_by_link: {
+        Args: { link_token: string }
+        Returns: Database["public"]["CompositeTypes"]["rider_card"][]
+        SetofOptions: {
+          from: "*"
+          to: "rider_card"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      rider_profile: {
+        Args: { found_with?: string; rider: string }
+        Returns: Database["public"]["CompositeTypes"]["rider_card"][]
+        SetofOptions: {
+          from: "*"
+          to: "rider_card"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       rider_storage_objects: {
         Args: { rider: string }
         Returns: {
@@ -483,6 +642,25 @@ export type Database = {
           name: string
         }[]
       }
+      search_riders: {
+        Args: { query: string }
+        Returns: Database["public"]["CompositeTypes"]["rider_card"][]
+        SetofOptions: {
+          from: "*"
+          to: "rider_card"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      send_kin_request: {
+        Args: { found_with?: string; rider: string }
+        Returns: {
+          ask_again_at: string
+          result: string
+        }[]
+      }
+      set_handle: { Args: { handle: string }; Returns: string }
+      unblock_rider: { Args: { rider: string }; Returns: boolean }
       update_ride_out: {
         Args: {
           departs_at: string
@@ -496,6 +674,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      withdraw_kin_request: { Args: { rider: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
@@ -527,6 +706,15 @@ export type Database = {
         meeting_name: string | null
         meeting_lat: number | null
         meeting_lng: number | null
+      }
+      rider_card: {
+        rider_id: string | null
+        handle: string | null
+        display_name: string | null
+        avatar_path: string | null
+        bike_model: string | null
+        relationship: string | null
+        can_request: boolean | null
       }
     }
   }
