@@ -27,10 +27,13 @@ function applyToDocument(code: string) {
 applyToDocument(i18n.resolvedLanguage ?? DEFAULT_LANGUAGE)
 i18n.on('languageChanged', applyToDocument)
 
-/** Switches the app's language and remembers the rider's choice. */
+/**
+ * Switches the app's language and remembers the rider's choice. Remembered first, so whatever
+ * reacts to the change already sees it as the rider's own choice (useAccountLanguage).
+ */
 export async function setLanguage(code: string): Promise<void> {
-  await i18n.changeLanguage(code)
   saveLanguage(code)
+  await i18n.changeLanguage(code)
 }
 
 export default i18n

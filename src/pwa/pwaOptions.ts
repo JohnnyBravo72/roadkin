@@ -9,12 +9,14 @@ import type { VitePWAOptions } from 'vite-plugin-pwa'
 export const THEME_COLOR = '#0F0D0C'
 
 /**
- * Fonts in the offline shell: only the Latin, Latin-ext and Cyrillic files that actually render
- * text. Oswald and Inter are only Cyrillic fallbacks, so their Latin files are left out, and so are
- * the Greek, Vietnamese and Cyrillic-ext subsets (fetched from the network if ever needed).
+ * Fonts in the offline shell: only the files that draw the app's own text in English, Latvian and
+ * Russian (src/styles/fonts.test.ts checks every character). Russian uses Oswald and Inter for
+ * all of its text, so their Latin files are in too. Left out, fetched from the network if ever
+ * needed: their Latin-ext files (riders' names, which only show online) and the Greek,
+ * Vietnamese and Cyrillic-ext subsets.
  */
 export const PRECACHED_FONTS = [
-  '**/{big-shoulders-display,instrument-sans,jetbrains-mono}-latin-wght-normal-*.woff2',
+  '**/{big-shoulders-display,instrument-sans,jetbrains-mono,oswald,inter}-latin-wght-normal-*.woff2',
   '**/{big-shoulders-display,instrument-sans,jetbrains-mono}-latin-ext-wght-normal-*.woff2',
   '**/{jetbrains-mono,oswald,inter}-cyrillic-wght-normal-*.woff2',
 ]

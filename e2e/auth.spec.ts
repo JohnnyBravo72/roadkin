@@ -200,7 +200,9 @@ test.describe('signing in (390×844)', () => {
     await expect(title(page, 'Home')).toBeVisible()
     await expect(toastRegion(page)).toHaveText('Password changed. Welcome back.')
     expect(auth.calls('verify')[0].body).toMatchObject({ token: '777888', type: 'recovery' })
-    const update = auth.calls('user').find((request) => request.method === 'PUT')
+    const update = auth
+      .calls('user')
+      .find((request) => request.method === 'PUT' && request.body?.password !== undefined)
     expect(update?.body).toMatchObject({ password: 'brand-new-pass' })
   })
 

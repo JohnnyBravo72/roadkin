@@ -10,7 +10,7 @@ interface LanguageSwitchProps {
 }
 
 /**
- * The prototype's language pill (EN | LV). Lists every language file automatically.
+ * The prototype's language pill (EN | LV | RU). Lists every language file automatically.
  * Each option is announced as e.g. "LV Latviešu", in its own language.
  */
 export function LanguageSwitch({ labelledBy }: LanguageSwitchProps) {

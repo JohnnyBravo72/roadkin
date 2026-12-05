@@ -3,6 +3,7 @@ import { onAuthChange } from '../../lib/api/auth'
 import { hasSupabaseConfig } from '../../lib/supabase'
 import { AuthContext, type AuthState } from './authContext'
 import { setGuest } from './guest'
+import { useAccountLanguage } from './useAccountLanguage'
 
 /** Follows the Supabase session: signed in, signed out, or still reading it at start-up. */
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -19,6 +20,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setState(user ? { status: 'signedIn', user } : { status: 'signedOut', user: null })
     })
   }, [])
+
+  // Auth emails come in the language saved on the account.
+  useAccountLanguage(state.user)
 
   return <AuthContext value={state}>{children}</AuthContext>
 }

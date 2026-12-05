@@ -45,8 +45,9 @@ export default defineConfig({
       VITE_SUPABASE_URL: 'https://supabase.test',
       VITE_SUPABASE_ANON_KEY: 'unit-test-anon-key',
     },
-    // Vitest blanks CSS files by default; tokens.css is read as text by pwaOptions.test.ts.
-    css: { include: [/src\/styles\/tokens\.css/] },
+    // Vitest blanks CSS files by default. Tests that read CSS as text (`?raw`: tokens.css,
+    // fonts.css and the font packages in fonts.test.ts) need the real file.
+    css: { include: [/src\/styles\/tokens\.css/, /\.css\?raw$/] },
     alias: {
       // The plugin's virtual module only exists in Vite builds; unit tests get a stand-in.
       'virtual:pwa-register/react': fileURLToPath(

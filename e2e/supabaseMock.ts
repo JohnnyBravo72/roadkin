@@ -65,7 +65,9 @@ function authUser(confirmed = true) {
     email_confirmed_at: confirmed ? at : null,
     confirmation_sent_at: at,
     app_metadata: { provider: 'email', providers: ['email'] },
-    user_metadata: {},
+    // The language saved on the account (auth emails use it). A test in another language sees
+    // the app save its own choice: PUT /user with { data: { language } }.
+    user_metadata: { language: 'en' },
     identities: [],
     created_at: at,
     updated_at: at,
@@ -118,6 +120,27 @@ function defaultAnswer(request: RecordedRequest): Answer {
     default:
       return { status: 404, body: { msg: `not mocked: ${request.endpoint}` } }
   }
+}
+
+/** Where supabase-js keeps the session: sb-<first part of the host>-auth-token. */
+export const SESSION_STORAGE_KEY = `sb-${new URL(FAKE_SUPABASE_URL).hostname.split('.')[0]}-auth-token`
+
+/**
+ * Starts the app signed in as RIDER, as if they had signed in on this device earlier (a valid
+ * session in storage: no sign-in form, in any language). Use with mockSupabaseAuth.
+ * `userMetadata` replaces the account's metadata, e.g. { language: 'lv' }.
+ */
+export async function startSignedIn(page: Page, userMetadata?: Record<string, unknown>) {
+  const stored = session()
+  const value = JSON.stringify(
+    userMetadata ? { ...stored, user: { ...stored.user, user_metadata: userMetadata } } : stored,
+  )
+  await page.addInitScript(
+    ([key, json]) => {
+      if (localStorage.getItem(key) === null) localStorage.setItem(key, json)
+    },
+    [SESSION_STORAGE_KEY, value] as const,
+  )
 }
 
 export async function mockSupabaseAuth(page: Page): Promise<AuthMock> {

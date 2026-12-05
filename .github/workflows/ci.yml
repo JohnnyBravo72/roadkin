@@ -55,6 +55,16 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      # Supabase renders auth emails with Go's html/template; a template that fails to render
+      # sends no email and rolls a sign-up back. Standard library only, so no Go modules.
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache: false
+
+      - name: Email templates render in every language
+        run: go run supabase/templates/check_templates.go
+
       - name: Playwright version
         id: playwright
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"

@@ -17,13 +17,21 @@ describe('LanguageSwitch', () => {
   it('offers every language by code and name, with the current one pressed', () => {
     renderSwitch()
     const group = screen.getByRole('group', { name: 'Language' })
+    expect(
+      within(group)
+        .getAllByRole('button')
+        .map((button) => button.textContent),
+    ).toEqual(['EN', 'LV', 'RU'])
     const en = within(group).getByRole('button', { name: 'EN English' })
     const lv = within(group).getByRole('button', { name: 'LV Latviešu' })
+    const ru = within(group).getByRole('button', { name: 'RU Русский' })
 
     expect(en).toHaveAttribute('aria-pressed', 'true')
     expect(lv).toHaveAttribute('aria-pressed', 'false')
+    expect(ru).toHaveAttribute('aria-pressed', 'false')
     // Each option is spoken in its own language.
     expect(lv).toHaveAttribute('lang', 'lv')
+    expect(ru).toHaveAttribute('lang', 'ru')
   })
 
   it('switches, remembers the choice and confirms in the new language', async () => {
@@ -39,6 +47,16 @@ describe('LanguageSwitch', () => {
       'aria-pressed',
       'true',
     )
+  })
+
+  it('switches to Russian and confirms in Russian', async () => {
+    renderSwitch()
+    fireEvent.click(screen.getByRole('button', { name: 'RU Русский' }))
+
+    await waitFor(() => expect(document.documentElement.lang).toBe('ru'))
+    expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('ru')
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Язык: русский'))
+    expect(screen.getByRole('group', { name: 'Язык' })).toBeInTheDocument()
   })
 
   it('can be labelled by a visible label', () => {

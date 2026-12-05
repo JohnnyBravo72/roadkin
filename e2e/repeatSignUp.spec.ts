@@ -74,9 +74,11 @@ function madeUpAccount(): Answer {
   }
 }
 
-/** The password saves the app sent (Supabase: PUT /user). */
+/** The password saves the app sent (Supabase: PUT /user with a password). */
 const passwordSaves = (auth: AuthMock) =>
-  auth.calls('user').filter((request) => request.method === 'PUT')
+  auth
+    .calls('user')
+    .filter((request) => request.method === 'PUT' && request.body?.password !== undefined)
 
 let auth: AuthMock
 

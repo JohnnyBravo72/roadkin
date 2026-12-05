@@ -94,7 +94,7 @@ test.describe('installable PWA under /roadkin/ (GitHub Pages build, 390×844)', 
     expect((await request.get(new URL(faviconHref!, page.url()).href)).status()).toBe(200)
   })
 
-  test('precaches the app and only the Latin, Latin-ext and Cyrillic fonts it renders', async ({
+  test('precaches the app and only the font files its own text uses (EN, LV, RU)', async ({
     page,
   }) => {
     await page.goto('./')
@@ -125,10 +125,12 @@ test.describe('installable PWA under /roadkin/ (GitHub Pages build, 390×844)', 
       'instrument-sans-latin',
       'instrument-sans-latin-ext',
       'inter-cyrillic',
+      'inter-latin',
       'jetbrains-mono-cyrillic',
       'jetbrains-mono-latin',
       'jetbrains-mono-latin-ext',
       'oswald-cyrillic',
+      'oswald-latin',
     ])
     expect(paths).toEqual(
       expect.arrayContaining([

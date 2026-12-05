@@ -1,5 +1,6 @@
 import { AuthApiError, AuthRetryableFetchError, AuthWeakPasswordError } from '@supabase/supabase-js'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import i18n from '../../i18n'
 
 // A fake Supabase client: records calls and answers with whatever the test sets.
 const auth = {
@@ -121,7 +122,7 @@ describe('auth API', () => {
     await api.resendSignUpCode('a@b.lv')
     expect(auth.signInWithOtp).toHaveBeenCalledWith({
       email: 'a@b.lv',
-      options: { shouldCreateUser: true },
+      options: { shouldCreateUser: true, data: { language: 'en' } },
     })
     expect(auth.resend).toHaveBeenCalledWith({ type: 'signup', email: 'a@b.lv' })
   })
@@ -143,7 +144,11 @@ describe('auth API', () => {
         ok: true,
         passwordMayDiffer: false,
       })
-      expect(auth.signUp).toHaveBeenCalledWith({ email: 'a@b.lv', password: 'secret123' })
+      expect(auth.signUp).toHaveBeenCalledWith({
+        email: 'a@b.lv',
+        password: 'secret123',
+        options: { data: { language: 'en' } },
+      })
     })
 
     it("a confirmed address: Supabase's made-up answer looks like a new account", async () => {
@@ -297,6 +302,29 @@ describe('auth API', () => {
     expect(auth.updateUser).not.toHaveBeenCalled()
   })
 
+  it('gives a new account the language the rider is using', async () => {
+    auth.signInWithOtp.mockResolvedValue(ok)
+    auth.signUp.mockResolvedValue({ data: { user: null, session: null }, error: null })
+    await i18n.changeLanguage('ru')
+    await api.sendSignInCode('a@b.lv')
+    await api.signUp('a@b.lv', 'secret123')
+    expect(auth.signInWithOtp).toHaveBeenCalledWith(
+      expect.objectContaining({ options: { shouldCreateUser: true, data: { language: 'ru' } } }),
+    )
+    expect(auth.signUp).toHaveBeenCalledWith(
+      expect.objectContaining({ options: { data: { language: 'ru' } } }),
+    )
+  })
+
+  it('saves the language on the account as user metadata', async () => {
+    auth.updateUser.mockResolvedValue(ok)
+    expect(await api.saveAccountLanguage('lv')).toEqual({ ok: true })
+    expect(auth.updateUser).toHaveBeenCalledWith({ data: { language: 'lv' } })
+
+    auth.updateUser.mockRejectedValue(new TypeError('Failed to fetch'))
+    expect(await api.saveAccountLanguage('ru')).toEqual({ ok: false, error: 'network' })
+  })
+
   it('sends Google back to the Sign in screen inside the app', async () => {
     auth.signInWithOAuth.mockResolvedValue(ok)
     await api.signInWithGoogle()
@@ -326,10 +354,19 @@ describe('auth API', () => {
 
     callback('SIGNED_IN', { user: { id: 'u1', email: 'a@b.lv' } })
     callback('SIGNED_OUT', null)
+    callback('SIGNED_IN', {
+      user: { id: 'u1', email: 'a@b.lv', user_metadata: { language: 'ru' } },
+    })
+    // Riders can edit their own metadata: only a text counts as a language.
+    callback('USER_UPDATED', {
+      user: { id: 'u1', email: 'a@b.lv', user_metadata: { language: 7 } },
+    })
     stop()
 
     expect(listener).toHaveBeenNthCalledWith(1, { id: 'u1', email: 'a@b.lv' })
     expect(listener).toHaveBeenNthCalledWith(2, null)
+    expect(listener).toHaveBeenNthCalledWith(3, { id: 'u1', email: 'a@b.lv', language: 'ru' })
+    expect(listener).toHaveBeenNthCalledWith(4, { id: 'u1', email: 'a@b.lv' })
     expect(unsubscribe).toHaveBeenCalled()
   })
 })

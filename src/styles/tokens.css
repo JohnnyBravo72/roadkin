@@ -137,3 +137,14 @@
   --dur-chrome: 400ms; /* tab bar hide/show */
   --press-scale: 0.97;
 }
+
+/*
+ * Russian: Big Shoulders Display and Instrument Sans have no Cyrillic. Rather than mix two fonts
+ * in one line (Latin letters and digits in one, Cyrillic in the other), Russian uses Oswald and
+ * Inter for every character (docs/DESIGN.md §3). fonts.test.ts checks that every character in
+ * each language file has an offline font in the stacks that language uses.
+ */
+:root:lang(ru) {
+  --f-display: 'Oswald Variable', 'Arial Narrow', Impact, sans-serif;
+  --f-body: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}

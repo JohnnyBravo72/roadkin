@@ -1,7 +1,21 @@
+{{/* RoadKin: one language from the account's user metadata (ru, lv, en); anything else gets all three. See README.md. */}}
+{{- define "en" }}<div lang="en">
 <p>Enter this code in RoadKin to sign in:</p>
 <p style="font-size:32px;font-weight:700;letter-spacing:6px;margin:16px 0">{{ .Token }}</p>
 <p>The code works for 1 hour. Never share it with anyone. If you didn't ask to sign in, you can ignore this email.</p>
-<hr>
+</div>{{ end }}
+{{- define "lv" }}<div lang="lv">
 <p>Ievadi šo kodu RoadKin, lai pieteiktos:</p>
 <p style="font-size:32px;font-weight:700;letter-spacing:6px;margin:16px 0">{{ .Token }}</p>
 <p>Kods ir derīgs 1 stundu. Nevienam to neizpaud. Ja tu nepieprasīji pieteikšanos, vari šo e-pastu ignorēt.</p>
+</div>{{ end }}
+{{- define "ru" }}<div lang="ru">
+<p>Введи этот код в RoadKin, чтобы войти:</p>
+<p style="font-size:32px;font-weight:700;letter-spacing:6px;margin:16px 0">{{ .Token }}</p>
+<p>Код действует 1 час. Никому его не сообщай. Если ты не пытаешься войти, просто не обращай внимания на это письмо.</p>
+</div>{{ end }}
+{{- $lang := printf "%v" .Data.language }}
+{{- if eq $lang "ru" }}{{ template "ru" . }}
+{{- else if eq $lang "lv" }}{{ template "lv" . }}
+{{- else if eq $lang "en" }}{{ template "en" . }}
+{{- else }}{{ template "en" . }}<hr>{{ template "lv" . }}<hr>{{ template "ru" . }}{{ end }}

@@ -2,8 +2,9 @@
  * Self-hosted variable fonts, bundled by Vite so they work offline in the PWA.
  * Each package declares one @font-face per subset with a unicode-range, so the
  * browser only downloads the subsets the page actually uses.
- * Display and body fonts have no Cyrillic, so Oswald and Inter are the fallbacks
- * (see the font stacks in tokens.css). JetBrains Mono covers Cyrillic itself.
+ * Display and body fonts have no Cyrillic: Oswald and Inter are their fallbacks, and in
+ * Russian they draw all of the text (tokens.css, :root:lang(ru)). JetBrains Mono covers
+ * Cyrillic itself. fonts.test.ts checks every character of every language file.
  */
 @import '@fontsource-variable/big-shoulders-display';
 @import '@fontsource-variable/instrument-sans';

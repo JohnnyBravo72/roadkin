@@ -4,6 +4,8 @@ import {
   type AuthError,
   type User,
 } from '@supabase/supabase-js'
+import i18n from '../../i18n'
+import { DEFAULT_LANGUAGE } from '../../i18n/languages'
 import { supabase } from '../supabase'
 
 /**
@@ -48,6 +50,19 @@ export type VerifySignUpResult = { ok: true; passwordNotSaved?: boolean } | Fail
 export interface AuthUser {
   id: string
   email: string | null
+  /**
+   * The language saved on the account (user metadata `language`), which the auth email
+   * templates read (PROJECT_PLAN.md M2, decision X). Missing until the app first saves it.
+   */
+  language?: string
+}
+
+/**
+ * The rider's language for a new account: Supabase saves it before rendering the first email,
+ * so the confirmation or sign-in code arrives in the language the rider is using.
+ */
+function newAccountData(): { language: string } {
+  return { language: i18n.resolvedLanguage ?? DEFAULT_LANGUAGE }
 }
 
 export type SignOutScope = 'local' | 'global'
@@ -143,7 +158,11 @@ function codeResult(error: unknown): CodeResult {
  */
 export async function signUp(email: string, password: string): Promise<SignUpResult> {
   try {
-    const { data, error } = await supabase().auth.signUp({ email, password })
+    const { data, error } = await supabase().auth.signUp({
+      email,
+      password,
+      options: { data: newAccountData() },
+    })
     const sent = codeResult(error)
     if (!sent.ok) return sent
     // Only an existing account is made to wait, so a wait means a repeated sign-up too.
@@ -164,9 +183,18 @@ export async function resendSignUpCode(email: string): Promise<CodeResult> {
   }
 }
 
-/** Passwordless: emails a sign-in code, creating the account if the address is new. */
+/**
+ * Passwordless: emails a sign-in code, creating the account if the address is new. A new
+ * account gets the rider's language at once; an existing one keeps its own (Supabase ignores
+ * `data` then).
+ */
 export function sendSignInCode(email: string): Promise<AuthResult> {
-  return run(() => supabase().auth.signInWithOtp({ email, options: { shouldCreateUser: true } }))
+  return run(() =>
+    supabase().auth.signInWithOtp({
+      email,
+      options: { shouldCreateUser: true, data: newAccountData() },
+    }),
+  )
 }
 
 /** Confirms a sign-up code or a sign-in code and signs in. */
@@ -241,10 +269,28 @@ export function signOut(scope: SignOutScope): Promise<AuthResult> {
   return run(() => supabase().auth.signOut({ scope }))
 }
 
+/**
+ * Saves the rider's language on the account (user metadata, merged with what is there), so
+ * later emails (sign-in codes, password resets) come in it.
+ */
+export function saveAccountLanguage(code: string): Promise<AuthResult> {
+  return run(() => supabase().auth.updateUser({ data: { language: code } }))
+}
+
 /** Calls the listener with the signed-in rider (or null) now and after every change. */
 export function onAuthChange(listener: (user: AuthUser | null) => void): () => void {
   const { data } = supabase().auth.onAuthStateChange((_event, session) => {
-    listener(session ? { id: session.user.id, email: session.user.email ?? null } : null)
+    if (!session) {
+      listener(null)
+      return
+    }
+    const { id, email, user_metadata: metadata } = session.user
+    const language: unknown = metadata?.language
+    listener({
+      id,
+      email: email ?? null,
+      ...(typeof language === 'string' ? { language } : {}),
+    })
   })
   return () => data.subscription.unsubscribe()
 }

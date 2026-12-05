@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test'
-import { readdirSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 /** Every language the app ships: one per src/i18n/<code>.json, English first. */
@@ -9,6 +9,21 @@ export const LANGUAGE_CODES: string[] = readdirSync(
   .filter((file) => /^[a-z]{2,3}(-[A-Za-z0-9]+)*\.json$/.test(file))
   .map((file) => file.replace(/\.json$/, ''))
   .sort((a, b) => (a === 'en' ? -1 : b === 'en' ? 1 : a.localeCompare(b)))
+
+type Texts = { [key: string]: string | Texts }
+
+/** A text from a language file, e.g. text('ru', 'kin.invite.create'), to find a control by name. */
+export function text(code: string, key: string): string {
+  const file = fileURLToPath(new URL(`../src/i18n/${code}.json`, import.meta.url))
+  const found = key
+    .split('.')
+    .reduce<string | Texts | undefined>(
+      (node, part) => (typeof node === 'object' ? node[part] : undefined),
+      JSON.parse(readFileSync(file, 'utf8')) as Texts,
+    )
+  if (typeof found !== 'string') throw new Error(`No text ${key} in ${code}.json`)
+  return found
+}
 
 /** The localStorage key the app keeps the language choice under (src/i18n/language.ts). */
 export const LANGUAGE_STORAGE_KEY = 'roadkin.language'
@@ -79,6 +94,56 @@ export async function expectNoHorizontalOverflow(page: Page) {
     }
   })
   expect(overflow).toEqual({ page: 0, screen: 0 })
+}
+
+/**
+ * Headings and buttons show every word whole: none cut off, and none broken in the middle just to
+ * fit (CSS may break a word that is too long, and Russian has many). Measured with word breaking
+ * switched off for a moment: every line of text must then stay inside the element's content box.
+ * Only text counts, so decorations drawn outside on purpose (the SOS ring) don't.
+ */
+export async function expectWordsFit(page: Page) {
+  const problems = await page.evaluate(() => {
+    const out: string[] = []
+    const elements = [
+      ...document.querySelectorAll<HTMLElement>('h1, h2, h3, button, a.btn, .tab__label'),
+    ].filter(
+      (el) =>
+        !el.closest('[inert]') && el.checkVisibility() && getComputedStyle(el).display !== 'inline',
+    )
+    for (const el of elements) {
+      const before = el.getAttribute('style')
+      el.style.overflowWrap = 'normal'
+      el.style.wordBreak = 'normal'
+      el.style.hyphens = 'manual'
+
+      const box = el.getBoundingClientRect()
+      const css = getComputedStyle(el)
+      const left = box.left + parseFloat(css.borderLeftWidth) + parseFloat(css.paddingLeft)
+      const right = box.right - parseFloat(css.borderRightWidth) - parseFloat(css.paddingRight)
+      let tooWide = 0
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (!node.textContent?.trim()) continue
+        const parent = node.parentElement
+        if (parent && parent !== el && getComputedStyle(parent).position === 'absolute') continue
+        const range = document.createRange()
+        range.selectNodeContents(node)
+        for (const line of range.getClientRects()) {
+          tooWide = Math.max(tooWide, line.right - right, left - line.left)
+        }
+      }
+
+      if (before === null) el.removeAttribute('style')
+      else el.setAttribute('style', before)
+      if (tooWide > 1) {
+        const text = (el.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 60)
+        out.push(`${el.tagName.toLowerCase()} "${text}" ${Math.round(tooWide)} px too wide`)
+      }
+    }
+    return out
+  })
+  expect(problems).toEqual([])
 }
 
 /**

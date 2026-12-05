@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { DEFAULT_LANGUAGE, resources } from './languages'
 
 /**
- * Every language file must match en.json key for key. Adding a language (lt.json, et.json,
- * ru.json …) runs all of these checks for it automatically.
+ * Every language file must match en.json key for key. Adding a language (lt.json, et.json …)
+ * runs all of these checks for it automatically.
  */
 
 type Tree = { [key: string]: string | Tree }
@@ -30,12 +30,36 @@ function placeholders(text: string): string[] {
     .sort()
 }
 
+/**
+ * Plural forms that cover more than one whole number, e.g. Russian "one" (1, 21, 31 …) or
+ * Latvian "zero" (0, 10–20, 30 …). Their texts must show {{count}}: "одна поездка" would be
+ * wrong for 21. English "one" is only 1, so "a ride" is fine there.
+ */
+function sharedPluralForms(code: string): Set<string> {
+  const rules = new Intl.PluralRules(code)
+  const numbers = new Map<string, number>()
+  for (let n = 0; n <= 200; n++) {
+    const category = rules.select(n)
+    numbers.set(category, (numbers.get(category) ?? 0) + 1)
+  }
+  return new Set([...numbers].filter(([, count]) => count > 1).map(([category]) => category))
+}
+
+/** Texts with {{count}} that are not plural keys: one text for every number. */
+function countOutsidePlural(tree: Tree): string[] {
+  return [...flatten(tree)]
+    .filter(([key, text]) => !PLURAL.test(key) && placeholders(text).includes('count'))
+    .map(([key]) => key)
+}
+
 interface LocaleProblems {
   missing: string[]
   extra: string[]
   empty: string[]
   placeholderMismatch: string[]
   missingPluralForms: string[]
+  countOutsidePlural: string[]
+  pluralWithoutCount: string[]
 }
 
 /** Compares a language file with the reference (English) file. */
@@ -62,12 +86,22 @@ function compareToReference(reference: Tree, other: Tree, code: string): LocaleP
     })
     .map(([key]) => key)
 
+  const shared = sharedPluralForms(code)
+  const pluralWithoutCount = [...lang.entries()]
+    .filter(([key, text]) => {
+      const category = PLURAL.exec(key)?.[1]
+      return category !== undefined && shared.has(category) && !placeholders(text).includes('count')
+    })
+    .map(([key]) => key)
+
   return {
     missing: [...refBases].filter((k) => !langBases.has(k)).sort(),
     extra: [...langBases].filter((k) => !refBases.has(k)).sort(),
     empty: [...lang.entries()].filter(([, text]) => text.trim() === '').map(([k]) => k),
     placeholderMismatch,
     missingPluralForms: missingPluralForms.sort(),
+    countOutsidePlural: countOutsidePlural(other),
+    pluralWithoutCount: pluralWithoutCount.sort(),
   }
 }
 
@@ -77,6 +111,8 @@ const NO_PROBLEMS: LocaleProblems = {
   empty: [],
   placeholderMismatch: [],
   missingPluralForms: [],
+  countOutsidePlural: [],
+  pluralWithoutCount: [],
 }
 
 describe('the locale check itself', () => {
@@ -135,6 +171,45 @@ describe('the locale check itself', () => {
       'rides_many',
     ])
   })
+
+  it('passes a complete Russian translation', () => {
+    const ru: Tree = {
+      nav: { home: 'Главная', back: 'Назад' },
+      greeting: 'Привет, {{name}}',
+      rides_one: '{{count}} поездка',
+      rides_few: '{{count}} поездки',
+      rides_many: '{{count}} поездок',
+      rides_other: '{{count}} поездки',
+    }
+    expect(compareToReference(reference, ru, 'ru')).toEqual(NO_PROBLEMS)
+  })
+
+  it('reports a count in a text that is not a plural key', () => {
+    const lv: Tree = {
+      nav: { home: 'Sākums', back: 'Atpakaļ' },
+      greeting: 'Sveiks, {{name}}',
+      rides_zero: '{{count}} braucienu',
+      rides_one: '{{count}} brauciens',
+      rides_other: '{{count}} braucieni',
+      waiting: 'Gaida: {{count}}',
+    }
+    expect(compareToReference(reference, lv, 'lv').countOutsidePlural).toEqual(['waiting'])
+  })
+
+  it('reports a plural form that also stands for other numbers but hides the count', () => {
+    // Russian "one" is also 21, 31 …; English "one" is only 1, so "a ride" is fine there.
+    const ru: Tree = {
+      nav: { home: 'Главная', back: 'Назад' },
+      greeting: 'Привет, {{name}}',
+      rides_one: 'одна поездка',
+      rides_few: '{{count}} поездки',
+      rides_many: '{{count}} поездок',
+      rides_other: '{{count}} поездки',
+    }
+    expect(compareToReference(reference, ru, 'ru').pluralWithoutCount).toEqual(['rides_one'])
+    const en: Tree = { ...reference, rides_one: 'a ride' }
+    expect(compareToReference(reference, en, 'en').pluralWithoutCount).toEqual([])
+  })
 })
 
 const reference = resources[DEFAULT_LANGUAGE].translation as unknown as Tree
@@ -144,6 +219,10 @@ describe('en.json (reference)', () => {
   it('has no empty texts', () => {
     const empty = [...flatten(reference)].filter(([, text]) => text.trim() === '')
     expect(empty).toEqual([])
+  })
+
+  it('puts every {{count}} in a plural key (_one, _other)', () => {
+    expect(countOutsidePlural(reference)).toEqual([])
   })
 })
 
@@ -172,6 +251,14 @@ describe.each(others)('%s.json', (code) => {
 
   it('has every plural form the language needs', () => {
     expect(problems.missingPluralForms).toEqual([])
+  })
+
+  it('puts every {{count}} in a plural key', () => {
+    expect(problems.countOutsidePlural).toEqual([])
+  })
+
+  it('shows {{count}} in every plural form that stands for more than one number', () => {
+    expect(problems.pluralWithoutCount).toEqual([])
   })
 })
 

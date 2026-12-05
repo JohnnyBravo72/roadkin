@@ -4,6 +4,7 @@ import {
   expectNoHorizontalOverflow,
   expectTabLabelsFit,
   expectTouchTargets,
+  expectWordsFit,
   LANGUAGE_CODES,
   openSosByHolding,
   SOS_HOLD_MS,
@@ -36,7 +37,7 @@ for (const lang of LANGUAGE_CODES) {
     })
 
     for (const path of SCREENS) {
-      test(`${path}: no console errors, no sideways scroll, 44 px touch targets, labels fit`, async ({
+      test(`${path}: no console errors, no sideways scroll, words fit, 44 px touch targets`, async ({
         page,
       }) => {
         const errors = collectErrors(page)
@@ -47,6 +48,7 @@ for (const lang of LANGUAGE_CODES) {
         await page.evaluate(() => document.fonts.ready)
 
         await expectNoHorizontalOverflow(page)
+        await expectWordsFit(page)
         await expectTouchTargets(page)
         await expectTabLabelsFit(page)
         expect(errors).toEqual([])
@@ -118,20 +120,17 @@ test('screenshots for comparison with the prototype', async ({ page }, testInfo)
   }
 })
 
-test('screenshots in Latvian', async ({ page }, testInfo) => {
-  const shot = (name: string) =>
-    page.screenshot({ path: testInfo.outputPath(`${name}.png`), animations: 'disabled' })
-  await startInLanguage(page, 'lv')
+for (const lang of LANGUAGE_CODES.filter((code) => code !== 'en')) {
+  test(`screenshots in ${lang}`, async ({ page }, testInfo) => {
+    const shot = (name: string) =>
+      page.screenshot({ path: testInfo.outputPath(`${name}.png`), animations: 'disabled' })
+    await startInLanguage(page, lang)
 
-  for (const [path, name] of [
-    ['/welcome', 'intro-lv'],
-    ['/sign-in', 'sign-in-lv'],
-    ['/', 'home-lv'],
-    ['/garage', 'garage-lv'],
-  ] as const) {
-    await page.goto(path)
-    await expect(page.locator('html')).toHaveAttribute('lang', 'lv')
-    await page.evaluate(() => document.fonts.ready)
-    await shot(name)
-  }
-})
+    for (const path of ['/welcome', '/sign-in', '/', '/garage', '/adventure']) {
+      await page.goto(path)
+      await expect(page.locator('html')).toHaveAttribute('lang', lang)
+      await page.evaluate(() => document.fonts.ready)
+      await shot(`${path.replace(/\W/g, '') || 'home'}-${lang}`)
+    }
+  })
+}
