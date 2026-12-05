@@ -1,6 +1,6 @@
 # RoadKin feature backlog
 
-Source: `RoadKin_update.xlsx` (153 user stories, RK-001…RK-153); stories found during the build continue from RK-154. IDs are stable: refer to them in commits, issues and Claude Code prompts (e.g. "implement RK-021").
+Source: `RoadKin_update.xlsx` (153 user stories, RK-001…RK-153); stories found during the build continue from RK-154 (now up to RK-162). IDs are stable: refer to them in commits, issues and Claude Code prompts (e.g. "implement RK-021").
 
 **Release key**
 
@@ -14,11 +14,13 @@ Release assignment is a first proposal made from the group and priority columns.
 
 Moves so far (decided 4 Dec 2026, M2 planning): RK-101 group live location R1 → Native (it needs background GPS, and M2 has no live location tracking); RK-134 suggested loop ride R1 → R2 (it needs route planning). Added: RK-155 Kin links (Must, because "Kin" in RK-032's visibility settings and in ride-out visibility needs them).
 
+Team feedback (5 Dec 2026): connecting with Kin must be as simple as on Facebook, Instagram or LinkedIn, so Kin becomes a mutual request model. Added RK-156…RK-162 (M2 tasks 4–5). RK-155 now means invite links for friends not on RoadKin yet, which start a normal request. RK-106's Block moves to M2; Report stays in M6. No phone-contact import (GDPR).
+
 ## Summary
 
 | Release | Must | Should | Could | Total |
 |---|---|---|---|---|
-| R1 | 23 | 23 | 0 | 46 |
+| R1 | 28 | 25 | 0 | 53 |
 | R2 | 22 | 40 | 0 | 62 |
 | R3 | 4 | 6 | 0 | 10 |
 | Native | 2 | 2 | 1 | 5 |
@@ -63,8 +65,15 @@ Moves so far (decided 4 Dec 2026, M2 planning): RK-101 group live location R1 �
 | RK-015 | R1 | Should | Touring biker | rate road sections and stops and read other riders' comments | riders warn each other about difficult roads and good places | 8. Conclude (8.6) |
 | RK-104 | R1 | Must | Verified biker | get an alert when a rider nearby sends an SOS | I can help them | 7. Modify (7.5 ★) |
 | RK-105 | R1 | Should | Touring biker | send a message to another verified rider | we can arrange help or a ride | 7. Modify (7.5 ★) |
-| RK-155 | R1 | Must | Rider | add riders I know as Kin with an invite link or code | I can share rides, and later my location and quest progress, only with them | Foundation |
-| RK-106 | R1 | Must | Touring biker | block or report a rider | I feel safe in the community | Foundation |
+| RK-155 | R1 | Must | Rider | invite friends who aren't on RoadKin yet with a link (or code) that brings them my Kin request | I can share rides, and later my location and quest progress, only with them | Foundation |
+| RK-156 | R1 | Must | Rider | pick a unique @handle that I can change | friends can find me and I can say who I am in one word | Foundation |
+| RK-157 | R1 | Must | Rider | choose who can find me: everyone, only people with my link or QR, or nobody | strangers can't find me unless I want them to | Foundation |
+| RK-158 | R1 | Must | Rider | send a Kin request in one tap from search (by @handle or name), a rider's profile or a ride's rider list | connecting is as easy as on other social apps | Foundation |
+| RK-159 | R1 | Should | Rider | show my personal QR code and scan another rider's | we can become Kin when we meet in person | Foundation |
+| RK-160 | R1 | Must | Rider | see incoming Kin requests with a badge, accept or decline them, and withdraw requests I sent | I decide who becomes my Kin, and declining is never awkward (the sender isn't told) | Foundation |
+| RK-161 | R1 | Should | Rider | see riders I've ridden with as Kin suggestions | I can stay in touch with people from a good ride | 8. Conclude |
+| RK-162 | R1 | Must | Rider | be protected from request spam by a daily limit and a waiting time before the same rider can ask again | requests stay welcome, not a nuisance | Foundation |
+| RK-106 | R1 | Must | Touring biker | block or report a rider (block: M2; report: M6) | I feel safe in the community | Foundation |
 | RK-107 | Later | Could | Touring biker | share a route link with a friend through WhatsApp | I can invite others to ride it | 8. Conclude (8.6) |
 | RK-108 | R1 | Must | RoadKin moderator | review reported riders and comments | the community stays safe | Foundation |
 

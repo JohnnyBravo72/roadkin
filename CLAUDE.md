@@ -3,12 +3,12 @@
 Read this first in every session. Keep it short; details live in `docs/`.
 
 ## What we are building
-RoadKin is a motorcycle riders' app: post a ride-out (destination + departure time) so others can join, GPS-verified quests with friendly Kin challenges, a map of rider-friendly stops and garages, regional riding weather, and an SOS that alerts trusted contacts and verified riders nearby. Later: multi-day touring, country rules, payments and business partners.
+RoadKin is a motorcycle riders' app: connect with Kin (mutual requests by @handle, QR or invite link), post a ride-out (destination + departure time) so others can join, GPS-verified quests with friendly Kin challenges, a map of rider-friendly stops and garages, regional riding weather, and an SOS that alerts trusted contacts and verified riders nearby. Later: multi-day touring, country rules, payments and business partners.
 
 - Product plan and milestones: `docs/PROJECT_PLAN.md`
 - Architecture, data model, security: `docs/ARCHITECTURE.md`
 - Visual design system: `docs/DESIGN.md`
-- Feature backlog with stable IDs (RK-001…RK-155): `docs/FEATURES.md`
+- Feature backlog with stable IDs (RK-001…RK-162): `docs/FEATURES.md`
 - Clickable prototype (single HTML file, the design reference): `prototype/index.html`
 
 ## Stack (decided)
@@ -38,6 +38,7 @@ RoadKin is a motorcycle riders' app: post a ride-out (destination + departure ti
 - Database changes only through SQL migrations in `supabase/migrations/`. Never edit the live schema by hand.
 - Every new table gets Row Level Security enabled and explicit policies in the same migration.
 - All user-facing text goes through i18next (`src/i18n/{en,lv}.json`). No hard-coded UI strings.
+- Product words that may be renamed (the app's name, "Kin") appear to users only through the i18n files; code and database identifiers (`kin_links`, `KinScreen`) may keep them. Database errors are codes (`kin.handle_taken`) that the app translates. Exceptions only where i18n can't reach: `index.html`, the PWA manifest, email templates.
 - Mobile first: design and test at 390×844. Touch targets ≥ 44 px.
 - Use the design tokens in `src/styles/tokens.css`; never hard-code colours.
 - Keep components small; data access lives in `src/lib/api/*`, not in components.
@@ -48,4 +49,6 @@ RoadKin is a motorcycle riders' app: post a ride-out (destination + departure ti
 - SOS must always show "Call 112" and never imply RoadKin replaces emergency services.
 - Quest check-ins are validated server-side (PostGIS, 200 m radius). Never trust a client-sent "done" flag.
 - Challenges must never reward speed or skipping rest (RK-150).
+- Blocks are enforced in the database (RLS and functions), everywhere: a blocked rider never finds, requests or sees the blocker or their rides. A declined Kin request is never shown to the sender, by any screen or API answer.
+- No phone-contact import (GDPR). Who can find a rider is their own choice ("Who can find me"); by default strangers can't search for them.
 - Ask before adding a new paid service or a new third-party API key.

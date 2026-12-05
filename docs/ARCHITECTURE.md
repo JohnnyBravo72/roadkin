@@ -63,6 +63,7 @@ Every reference to `auth.users` or `profiles` is `on delete cascade` (or `set nu
 - `profile_visibility text check in ('public','private') default 'private'`: who sees the public fields
 - `location_visibility text check in ('nobody','kin','verified','everyone') default 'kin'`
 - `quest_progress_visibility text` (same values)
+- Planned (M2.4, decisions O and U in PROJECT_PLAN.md M2): `handle text` (public field; 3–20 characters `a–z 0–9 _ .`, starting with a letter, stored lower case, unique; reserved names refused; generated as `rider_<6 characters>` for existing and new riders until they pick one), `handle_changed_at timestamptz` (changes at most once per 30 days), `findable_by text check in ('everyone','link','nobody') default 'link'` (private; the owner updates it)
 - `last_location geography`, `last_location_at timestamptz` (only when the user shares; always set together)
 - The sign-up trigger never blocks a sign-up: the name from the sign-up metadata is tidied, cut to 60 characters or dropped, never rejected.
 
@@ -73,6 +74,13 @@ Every reference to `auth.users` or `profiles` is `on delete cascade` (or `set nu
 **kin_invites** (M2.1): `inviter_id → profiles` (cascade), `code_hash bytea unique` (SHA-256 of the code; the code itself is never stored, and riders can't read the hash: 31^8 codes are few enough to try against it), `expires_at` (7 days). Deleted when accepted; expired ones by the nightly job `delete-expired-kin-invites` (03:27 UTC, `private.delete_expired_kin_invites()`). At most 5 open invites per rider: a sixth replaces the oldest.
 
 **private.kin_code_failures** (M2.1): `rider_id → profiles` (cascade), `failed_at`. One row per failed look or accept; only the last hour counts; the nightly job deletes rows older than a day. Not exposed to riders.
+
+Planned for M2.4 (Kin requests and Block; team feedback 5 Dec 2026, decisions O–W in PROJECT_PLAN.md M2). All references to `profiles` cascade. Existing rows are kept:
+- **kin_links** then holds accepted Kin only: the check narrows to `status = 'accepted'` (the hosted project has only accepted rows); requests move to `kin_requests`, blocks to `rider_blocks`.
+- **kin_requests**: `sender_id`, `recipient_id` (→ profiles), `created_at`, `status ('pending','declined','withdrawn','accepted')`, `answered_at`; primary key (sender_id, recipient_id), never a rider to themselves. A row lives 30 days from `created_at`, whatever its status, then the nightly job deletes it: that is both the expiry and the 30-day wait before asking the same rider again. Accepting makes the `kin_links` row and deletes the pair's requests.
+- **rider_blocks**: `blocker_id`, `blocked_id` (→ profiles), `created_at`; primary key (blocker_id, blocked_id). Kept until unblocked or an account is deleted.
+- **private.rider_link_tokens**: `rider_id` (primary key → profiles), `token text unique` (16 characters from the Kin code alphabet, about 80 bits), `created_at`. Behind the personal link and QR; reset makes a new one. Stored as is, since the QR must be shown again; it only lets someone find the rider and send a request.
+- **private.kin_searches**: `rider_id → profiles`, `searched_at`, for the search limit; the nightly job deletes rows older than a day.
 
 **ride_outs** (M2.2; migration `*_ride_outs.sql`, tests `supabase/tests/ride_outs.test.sql`; decisions in PROJECT_PLAN.md M2)
 - `leader_id → profiles` (cascade), `destination_name text` (1–80), `destination geography null` (unused until routes, R2)
@@ -125,6 +133,23 @@ Every reference to `auth.users` or `profiles` is `on delete cascade` (or `set nu
   - Answers (`result`): `ok`, `already_kin` (the invite stays usable), `own` (the rider's own code), `invalid` (unknown, expired, wrong shape, used, or the inviter blocked the rider: one answer for all) and `too_many_tries`. Only `invalid` counts as a failed try. The functions answer instead of raising an error, so the recorded try isn't rolled back; tries are serialised per rider (advisory lock), so parallel requests can't get past the limit.
   - `peek_kin_invite` shows the inviter's name and motorcycle, not the photo: a private profile's photo stays hidden until they are Kin.
   - A deleted account's last token gets "permission denied" from every Kin function (no profile, no Kin).
+- Kin requests and blocks (planned, M2.4; decisions O–W in PROJECT_PLAN.md M2). Writes only through security-definer functions for signed-in riders with a profile; no direct insert, update or delete.
+  - One helper, `private.has_blocked(blocker, rider)`, used by every rule below so they can't disagree.
+  - `profiles`: a **restrictive** select policy hides the profile of anyone who has blocked the reader, on top of every permissive rule (public, Kin, ride-outs). The photo rule follows, as it asks the profiles rule.
+  - `private.can_see_ride_out`: false when the leader has blocked the reader or the reader has blocked the leader. `ride_members`: a restrictive policy hides the rows of members who have blocked the reader (they count toward "+N riders").
+  - `kin_requests` select: the recipient sees their own `pending` rows (for the badge and Realtime). The sender has no table access: their outgoing list comes from `my_kin_requests()`, which shows `declined` as `pending`, so a decline is never visible to them, through any function or answer.
+  - `rider_blocks` select: the blocker sees their own rows. The blocked rider sees nothing.
+  - Reaching a rider (decision O): `everyone` riders by partial @handle or name search and everything below; `link` riders only by their full @handle, their token, a ride on which the caller can see them, or suggestions; `nobody` riders by no one. A request to a rider the caller can't reach, a rider who blocked them or doesn't exist gets one answer: `unavailable`.
+  - Functions (answers in brackets; rule failures raise 22023 `kin.<rule>` as for ride-outs):
+    - `set_handle(handle)` (`kin.handle_format`, `kin.handle_taken`, `kin.handle_reserved`, `kin.handle_too_soon`); `findable_by` is updated directly (column privilege).
+    - `search_riders(query)`: never the caller or a rider blocked either way. First the rider whose full @handle is the query (`everyone` and `link` riders), then `everyone` riders whose names or handles start with the query, accents ignored (`unaccent`); at least 2 characters; at most 20 results; 60 searches an hour (`kin.too_many_searches`).
+    - `rider_profile(rider)` and `rider_by_link(token)`: a rider card (name, @handle, photo, bike as `profile_visibility` allows, relationship: `kin`, `requested`, `asks_you`, `none`), or no row.
+    - `send_kin_request(rider, link_token default null)` (`requested`, `kin`: they had asked you, `already_kin`, `already_requested`, `wait` with the date you may ask again, `daily_limit`, `unavailable`). 20 a day per sender, under a per-sender advisory lock (race test).
+    - `answer_kin_request(sender, accept)` (`kin`, `declined`, `not_pending`); `withdraw_kin_request(rider)`; `my_kin_requests()` (incoming pending with the sender's card; outgoing open, declined shown as pending); `kin_suggestions()` (decision V).
+    - `block_rider(rider)` (does all of decision R in one transaction), `unblock_rider(rider)`, `my_blocked_riders()`.
+    - `my_rider_link()` and `reset_rider_link()`: the caller's token, made on first use.
+    - Invites: `open_kin_invite(code)` turns a valid invite into a pending request from the inviter to the caller (the invite is used up; it doesn't count toward the inviter's daily limit) and answers like `peek_kin_invite`. `check_kin_code` reads blocks from `rider_blocks`. `accept_kin_invite` stays until the app from M2.5 is live, then a migration drops it.
+  - Nightly: `private.delete_expired_kin_invites()` also deletes requests older than 30 days and search records older than a day.
 - Ride-outs (M2.2–3). One helper, `private.can_see_ride_out(ride_out_id)`, decides visibility for the RLS policies and for every function, so they can't disagree:
   - The leader always (until the nightly cleanup). Riders with a member row (requested, joined, declined, left) until 12 h after departure, cancelled or not. While a ride is open and until 30 min after departure: for `kin`, the leader's accepted Kin; for `nearby` and `everyone`, any signed-in rider who still has a profile (decision D; "nearby" limits the feed, not access, since the searching rider's position can't be trusted).
   - `ride_outs` select: signed-in riders who can see the ride. Signed-out visitors read nothing; `public_ride_out(id)` returns one `everyone` ride's approximate card with the leader's **first name only** (first word of `display_name`), and never lists rides.
@@ -193,6 +218,16 @@ Every reference to `auth.users` or `profiles` is `on delete cascade` (or `set nu
 - My Kin: photo, name, motorcycle, "Kin since"; Remove needs a second tap and ends the link for both.
 - Tests: `src/features/kin/*.test.ts`, `src/lib/api/kin.test.ts`, `src/screens/KinScreen.test.tsx`, `e2e/kin.spec.ts` (with `e2e/kinMock.ts`; it also checks that no code is ever in an address sent to Supabase).
 
+**Kin requests** (planned, M2.4–5; team feedback 5 Dec 2026, decisions O–W in PROJECT_PLAN.md M2): mutual, like friends on Facebook or LinkedIn, not a one-way follow, because Kin see Kin-only rides.
+- Garage › Kin has four parts: **My Kin**, **Requests** (incoming with Accept / Decline, outgoing with Withdraw; a badge with the incoming count on the Garage entry and here), **Find** (search by @handle or name, and "Riders you've ridden with") and **My QR** (the rider's QR and @handle, Share my link, Scan a QR, Reset my link).
+- One tap sends a request from search, a rider's profile, a ride's rider list, a suggestion or a scanned QR. The button then reads "Requested"; for a rider who asked you it reads "Accept".
+- Decline is silent: the card just goes away. "Decline and block" sits next to it.
+- A rider profile screen (name, @handle, photo, bike as `profile_visibility` allows, the Kin button, and Block in a menu) opens from search, ride lists, requests and links.
+- Links: the personal link is `<app root>#rider=<token>` (in the fragment, like Kin codes), and the QR encodes it. Invite links stay `#kin=<code>` and open as an incoming request. "Got a code?" stays for typed codes.
+- Scanning uses the camera in the app (getUserMedia), with a small QR library, since Safari has no BarcodeDetector. No phone contacts are ever read.
+- Settings: "Pick your @handle" (a card until the generated one is changed, with "Let riders find me by name") and "Who can find me" in Garage › Edit profile. Blocked riders in Garage › Blocked riders, with Unblock.
+- Realtime: incoming requests arrive live (`postgres_changes` on `kin_requests`, which the recipient's select rule allows). Push comes in M6.
+
 **Ride-outs** (M2; tables and reads built in M2.2, the rest planned; decisions in PROJECT_PLAN.md M2):
 - No rider location is stored and nothing is tracked. The meeting point is a pin the leader drops on the map picker; the app offers no "my location" preset, and a pin within about 300 m of the phone's current position gets a "meet at a public place" hint (checked on the phone only).
 - Reads (M2.2). All but the preview run with the reader's own rights, so the read rules in §5 decide what they return; each ride comes as a `public.ride_out_card` (leader's name, photo and bike, destination, time, pace, `max_riders`, `rider_count` = joined riders + the leader, note, visibility, status, approximate area, `distance_km`, `my_role`, and the meeting name and point, null unless the reader leads or has joined):
@@ -207,7 +242,7 @@ Every reference to `auth.users` or `profiles` is `on delete cascade` (or `set nu
 - Realtime (`postgres_changes`, which applies RLS per subscriber) carries member rows, ride status and meeting point changes. Push notifications come in M6.
 - Lifecycle: out of the feed 30 min after departure, at once when cancelled; members see it until 12 h after departure; a nightly `pg_cron` job deletes ride-outs (members and meeting point with them) 30 days after departure or cancellation. Deleting the leader's account deletes their ride-outs.
 
-**Links that leave the app** (ride-out shares, Kin invites; M2):
+**Links that leave the app** (ride-out shares, Kin invites, personal rider links from M2.5; M2). A personal link (`#rider=<token>`) follows the same rules as `#kin=<code>`:
 - GitHub Pages has no SPA fallback, so a deep link like `/roadkin/ride-out/<id>` is served from `404.html` with HTTP status 404. The app opens, but WhatsApp, Telegram and X may show no preview or treat the link as broken. Shared links therefore point at the app's root, which answers 200: `https://johnnybravo72.github.io/roadkin/?ride=<id>` and `https://johnnybravo72.github.io/roadkin/#kin=<code>`.
 - The Kin code goes after `#` because it is a secret: browsers never send the fragment, so it doesn't reach GitHub's servers or the preview bots that fetch the link. The ride id isn't a secret (only `everyone` rides carry a link), so a query parameter is fine.
 - At start-up the app reads `ride` / `kin`, keeps it in `sessionStorage` through intro and sign-in (Google's redirect returns to the same tab), removes it from the address and then opens the ride or the "Accept Kin" step. `authRedirect.ts` must leave `#kin=` alone (it only rewrites Supabase's `error` parameters).

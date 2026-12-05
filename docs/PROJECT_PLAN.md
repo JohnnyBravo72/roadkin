@@ -12,7 +12,7 @@ Full backlog with IDs: `FEATURES.md`.
 
 | Release | Theme | Stories | Goal |
 |---|---|---|---|
-| R1 Core | Accounts, ride-outs, quests, map, SOS, community safety | 46 | A real group of testers can sign up, post and join rides, do quests and use SOS |
+| R1 Core | Accounts, Kin, ride-outs, quests, map, SOS, community safety | 53 | A real group of testers can sign up, post and join rides, do quests and use SOS |
 | R2 Touring | Route planning, country rules, weather, trip prep, trusted-person check-ins, history | 62 | A touring biker can plan and ride a multi-day, multi-country trip |
 | R3 Business | Payments, Premium pass, partner profiles, discounts, bookings | 10 | First revenue |
 | Native | Capacitor build: background GPS, group live location, crash detection, turn-by-turn voice, offline maps | 5 | App-store release |
@@ -48,11 +48,13 @@ Done when: the empty shell is live on GitHub Pages, installable on a phone, swit
 
 Done when: a new user can sign up with Google, edit profile with photo, sign out, reset password, delete the account, and finish a sign-up they abandoned.
 
-### M2. Ride-outs (RK-155, RK-133, RK-135, RK-146, RK-147, RK-100, RK-102)
+### M2. Kin and ride-outs (RK-155…RK-162, RK-106 Block, RK-133, RK-135, RK-146, RK-147, RK-100, RK-102)
 Planned 4 Dec 2026. RK-147's "send them a message first" comes with messages (RK-105, M6); RK-146's link to quests comes with M4. Moved out: RK-101 group live location (to Native) and RK-134 suggested loop (to R2). **No live location tracking in M2.** Data model and rules: ARCHITECTURE.md §4–§6.
 
+**Team feedback (5 Dec 2026).** Connecting with Kin must be as simple as on Facebook, Instagram or LinkedIn: our audience is younger riders, and invite codes feel too complicated. Kin becomes a **mutual request** (send a request, the other rider accepts), not a one-way follow, because Kin see Kin-only rides. Added: @handles, a "Who can find me" setting, search, rider profiles, a personal QR code, "Riders you've ridden with" suggestions, incoming and outgoing requests, limits against request spam, and **Block, moved here from M6** (RK-106; Report stays in M6). Invite links stay for friends not on RoadKin yet and now start a normal request. Existing Kin links and open invites are kept. **No phone-contact import** (GDPR). The map picker (now task 6) was paused for this; tasks 4 and 5 below are new. Decisions O–W agreed 5 Dec 2026 (O with one change: typing a rider's full @handle finds `link` riders too). User-facing words such as the app's name and "Kin" live only in the i18n files, since both may be renamed.
+
 Decisions (4 Dec 2026):
-- **A. Kin in M2, minimal**: invite links and codes only (task 1); "Add as Kin" from a ride and blocking come later (blocking: M6).
+- **A. Kin in M2, minimal**: invite links and codes only (task 1). *Replaced on 5 Dec 2026 by the team feedback above and decisions O–W.*
 - **B, C.** RK-101 → Native, RK-134 → R2 (see above).
 - **D. "Nearby" = any signed-in rider** in M2, not only verified riders. When verification arrives (M5), decide whether joining non-Kin rides needs it.
 - **E. Joining**: Kin join a Kin ride instantly; on `nearby` and `everyone` rides a rider requests and the leader accepts or declines.
@@ -67,19 +69,32 @@ Decisions (4 Dec 2026):
 - **N. Limits**: up to 3 upcoming ride-outs per leader; departure within 14 days; 2–15 riders including the leader; note up to 280 characters.
 - **Links that leave the app** (ride-out shares, Kin invites) must answer HTTP 200 on GitHub Pages, where deep links like `/roadkin/ride-out/<id>` come from `404.html` with status 404 and link previews may fail. They point at the app's root with a parameter: `/roadkin/?ride=<id>` and `/roadkin/#kin=<code>` (ARCHITECTURE.md §6, Links that leave the app).
 
+Kin requests (decided 5 Dec 2026; details in ARCHITECTURE.md §4–§6):
+- **O. "Who can find me"** (`findable_by`): `everyone` (partial @handle and name search, plus everything below), `link` (typing my full @handle, my personal link or QR, riders I'm on a ride with, "Riders you've ridden with") or `nobody` (no one can find me or send me a request; I can still send requests and invite links). **Default `link`** for existing and new riders (privacy by default, GDPR Art. 25). The "Let riders find me by name" switch (`everyone`) sits on the "Pick your @handle" card.
+- **P. Silent decline**: the sender keeps seeing "Requested" until the request expires, 30 days after it was sent. One request to the same rider per 30 days, whether it was declined, withdrawn or expired, so nothing gives a decline away. A request to a rider who already asked you makes you Kin at once.
+- **Q. Limits**: 20 requests sent per rolling 24 hours; 60 searches an hour; at most 5 open invites (as now). @handle changes at most once per 30 days.
+- **R. Block** (asymmetric, silent): the blocked rider can't find the blocker, open their profile or link, request them or see their rides. The blocker can't request or join the blocked rider's rides and doesn't see them in the feed, but still sees the blocked rider in other leaders' member lists (to avoid them there); the blocked rider doesn't see the blocker there (they count toward "+N"). Blocking ends the Kin link, deletes requests both ways, removes the blocked rider from the blocker's upcoming rides (declined) and takes the blocker off the blocked rider's upcoming rides (left). Nobody is told. Unblocking doesn't bring Kin back. The signed-out public preview can't know who is looking (first name only, decision H).
+- **S. Personal QR and link**: a QR request, not instant Kin, so a QR posted online can't make strangers Kin. The link holds an unguessable token, `/roadkin/#rider=<token>`, which the rider can reset.
+- **T. Invite links** for friends not on RoadKin yet: opening one (after sign-in) turns it into an incoming request from the inviter, answered like any other. The typed code stays as a small "Got a code?" fallback, because an installed iPhone app opens links in Safari.
+- **U. @handles**: 3–20 characters, `a–z`, `0–9`, `_` and `.`, starting with a letter, case-insensitive and unique; reserved names (`roadkin`, `admin`, `support`, `sos`…) refused. Existing and new riders get a generated one (`rider_k7qm4x`) and a "Pick your @handle" card until they change it.
+- **V. Suggestions**: riders joined on the same ride as you (leader included) that departed in the last 30 days (rides are deleted after 30 days), not Kin, not blocked either way, `findable_by` not `nobody`.
+- **W. No phone-contact import** (GDPR). No "Kin in common" yet (it reveals who knows whom).
+
 Tasks:
 1. **Kin links (minimal, RK-155).** `kin_links`, `kin_invites`; invite by link or code, see who sent it, accept, list, remove; accepted Kin read each other's profiles. Looking at an invite and accepting one both need sign-in, and their failed tries share one limit of 10 an hour, so neither can be used to guess codes. **Done 4 Dec 2026** (live two-account test passed).
 2. **Ride-out tables and read rules.** `ride_outs`, `ride_meeting_points`, `ride_members`, the visibility helper, RLS, the read functions (feed, detail, mine, members, public preview); pgTAP for every row of the visibility table and for decision J's member rows.
 3. **Write rules.** Functions to post, edit, cancel, request, leave, accept or decline, and remove a rider (the leader; the rider becomes declined, loses the exact meeting point at once and can't ask again); limits, with the 3-upcoming limit under a per-leader lock; capacity under concurrent joins; instant Kin joins, no re-request after a decline; a new time or meeting point clears every member's "Got it"; direct writes refused. pgTAP races over two real connections (dblink, tests only) for the last place and for two posts at once.
-4. **Map point picker.** MapLibre + OpenFreeMap, loaded only when opened; tap or drag a pin; attribution; the "near you now" hint. M3 reuses it.
-5. **Post, edit and cancel a ride-out** (RK-133): the prototype's form with preview; who-sees-it notice; Home "Your ride-out is live"; "Ride again" (RK-135).
-6. **Feed, ride page, joining** (RK-146, RK-147): Home "Ride-outs near you" (Kin rides first, then within 50 km, by departure); "≈ N km away"; pick an area on the map if location is denied; join / request / leave / full.
-7. **Leader and member views** (RK-100, RK-102): accept or decline; meeting name and point plus a Directions link to the phone's maps app; "Plan changed" until "Got it"; who has confirmed; "Move meeting point" until 12 h after departure.
-8. **Realtime.** Requests, joins, leaves, cancellations and meeting point changes arrive live with in-app toasts (push: M6). Then the live two-phone test.
-9. **Share card** (prototype UI): story and post formats, EN/LV caption, WhatsApp / Telegram / X and the system share sheet; "Hide exact meeting point" on by default; only `everyone` rides carry a link (`/roadkin/?ride=<id>`), which a signed-out visitor opens as the public preview.
-10. **Cleanup and docs.** Nightly deletion job with pgTAP; ARCHITECTURE.md updated to what was built; note for the M8 privacy policy.
+4. **Kin requests and Block: database** (RK-155…RK-162, RK-106; added 5 Dec 2026, team feedback). One migration: @handles and `findable_by` on `profiles`; `kin_requests`, `rider_blocks`, the personal link token; search, requests, answers, withdraw, suggestions, block and unblock as functions; blocks honoured by the profiles, ride-out and member read rules; invites now open a request; the nightly job also clears old requests. Existing Kin links and open invites kept; the app on `main` keeps working after the push (old functions stay until task 5 ships). pgTAP for every rule, and a dblink race for the daily limit.
+5. **Kin requests and Block: app** (same IDs). Garage › Kin: My Kin, Requests (badge), Find (search and suggestions), My QR (show and scan); a rider profile screen; "Add as Kin" on ride member lists; Block and Garage › Blocked riders; "Pick your @handle" and "Who can find me". Requests arrive live (Realtime). Then a live two-phone test. A later migration drops the old `accept_kin_invite` (contract step).
+6. **Map point picker.** MapLibre + OpenFreeMap, loaded only when opened; tap or drag a pin; attribution; the "near you now" hint. M3 reuses it. *(Restated 5 Dec 2026, paused for tasks 4–5.)*
+7. **Post, edit and cancel a ride-out** (RK-133): the prototype's form with preview; who-sees-it notice; Home "Your ride-out is live"; "Ride again" (RK-135).
+8. **Feed, ride page, joining** (RK-146, RK-147): Home "Ride-outs near you" (Kin rides first, then within 50 km, by departure); "≈ N km away"; pick an area on the map if location is denied; join / request / leave / full; "Add as Kin" on the rider list.
+9. **Leader and member views** (RK-100, RK-102): accept or decline; meeting name and point plus a Directions link to the phone's maps app; "Plan changed" until "Got it"; who has confirmed; "Move meeting point" until 12 h after departure.
+10. **Realtime.** Requests, joins, leaves, cancellations and meeting point changes arrive live with in-app toasts (push: M6). Then the live two-phone test.
+11. **Share card** (prototype UI): story and post formats, EN/LV caption, WhatsApp / Telegram / X and the system share sheet; "Hide exact meeting point" on by default; only `everyone` rides carry a link (`/roadkin/?ride=<id>`), which a signed-out visitor opens as the public preview.
+12. **Cleanup and docs.** Nightly deletion job with pgTAP; ARCHITECTURE.md updated to what was built; note for the M8 privacy policy.
 
-Done when: two phones can post, find and join each other's ride and see the member list update live.
+Done when: two phones can find each other (by @handle or QR), become Kin by request, block, and post, find and join each other's ride and see the member list update live.
 
 ### M3. Map and places (RK-005, RK-073, RK-076, RK-015)
 1. MapLibre map with OpenFreeMap tiles (the M2 picker's setup and attribution); user position; clustering.
@@ -102,9 +117,9 @@ Done when: two phones can post, find and join each other's ride and see the memb
 5. "I'm OK, cancel SOS" flow; SOS event log.
 6. Intro slide 3 (`intro.ridePrepared` in `src/i18n/en.json` and `lv.json`): once SOS really alerts people, switch to "Never ride alone" / "Nekad nebrauc viens": "Hold SOS for 2 seconds to alert your trusted contacts and riders nearby. Life in danger? Call 112 first." / "Turi SOS 2 sekundes, lai brīdinātu savas uzticības personas un braucējus tuvumā. Apdraudēta dzīvība? Vispirms zvani 112." Until then it promises no alerts.
 
-### M6. Community safety and notifications (RK-105, RK-106, RK-108, RK-122, RK-123)
-1. 1:1 messages between verified riders.
-2. Block and report; moderator queue (role-based, simple admin page).
+### M6. Community safety and notifications (RK-105, RK-106 Report, RK-108, RK-122, RK-123)
+1. 1:1 messages between verified riders (honouring blocks from M2).
+2. Report; moderator queue (role-based, simple admin page). Block moved to M2 task 4–5 (team feedback, 5 Dec 2026).
 3. Notification settings, "riding mode" mute for non-urgent notifications.
 4. Web push (PWA) for ride-out requests, challenge invites and SOS.
 
@@ -114,8 +129,9 @@ Done when: two phones can post, find and join each other's ride and see the memb
 3. Accessibility pass, performance budget, error states, empty states.
 
 ### M8. Beta
-1. Seed real Latvian quests and places; privacy policy and terms. The policy says what stays after an account is deleted: Supabase's own logs and backups, until they expire (ARCHITECTURE.md §6). It also says that an email sign-up never confirmed and never signed in is deleted, with its empty profile, 7 days after the latest sign-up (nightly job, M1 task 7); signing up again later starts a new account. And for ride-outs (M2): the rider's location is never stored, only the meeting point the leader picks; non-members see a 2 km area; ride-outs are deleted 30 days after departure or cancellation; Kin invites expire after 7 days.
-2. Invite 20–50 testers; collect feedback in GitHub Issues.
+1. Seed real Latvian quests and places; privacy policy and terms. The policy says what stays after an account is deleted: Supabase's own logs and backups, until they expire (ARCHITECTURE.md §6). It also says that an email sign-up never confirmed and never signed in is deleted, with its empty profile, 7 days after the latest sign-up (nightly job, M1 task 7); signing up again later starts a new account. And for ride-outs (M2): the rider's location is never stored, only the meeting point the leader picks; non-members see a 2 km area; ride-outs are deleted 30 days after departure or cancellation; Kin invites expire after 7 days. And for Kin (M2 tasks 4–5): who can find a rider by @handle or name ("Who can find me", default: by their full @handle, link or QR only); Kin requests are kept 30 days, then deleted; blocks are kept until the rider unblocks or deletes the account; no phone contacts are read.
+2. Decide the minimum age (16+ proposed; Latvia's age of digital consent is 13) and state it in the terms and at sign-up.
+3. Invite 20–50 testers; collect feedback in GitHub Issues.
 
 ### Later (not scheduled)
 - Export my data (RK-028, Could): a JSON download of everything RoadKin holds about the rider (profile, photo, and later rides, quests and contacts). It can reuse the "every file of a rider" list from account deletion.
