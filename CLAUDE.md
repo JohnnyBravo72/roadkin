@@ -3,23 +3,23 @@
 Read this first in every session. Keep it short; details live in `docs/`.
 
 ## What we are building
-RoadKin is a motorcycle riders' app: connect with Kin (mutual requests by @handle, QR or invite link), post a ride-out (destination + departure time) so others can join, GPS-verified quests with friendly Kin challenges, a map of rider-friendly stops and garages, regional riding weather, and an SOS that alerts trusted contacts and verified riders nearby. Later: multi-day touring, country rules, payments and business partners.
+RoadKin is a motorcycle riders' app with five tabs (Home · Quest · Ride · Map · Apex) and SOS on every screen. Riders add friends (mutual requests by name, @handle, QR or invite link), keep their bikes in a Garage with service reminders, post ride-outs (short or long) and record rides, do quests along set routes with GPS- and photo-verified check-ins, challenge friends, earn points and badges (never for speed), find partners (moto schools, instructors, shops, rentals, bike services), share road reports, and ask for help by category (accident, breakdown, out of fuel). An admin area manages quests, challenges, badges and partners. Later: chat and groups, spending points on rewards, touring, native apps.
 
-- Product plan and milestones: `docs/PROJECT_PLAN.md`
+- Product plan, releases and milestones: `docs/PROJECT_PLAN.md` (replanned 5 Dec 2026)
 - Architecture, data model, security: `docs/ARCHITECTURE.md`
-- Visual design system: `docs/DESIGN.md`
-- Feature backlog with stable IDs (RK-001…RK-162): `docs/FEATURES.md`
-- Clickable prototype (single HTML file, the design reference): `prototype/index.html`
+- Visual design system and navigation: `docs/DESIGN.md`
+- Feature backlog with stable IDs (RK-001…RK-206): `docs/FEATURES.md`
+- Team structure sketch: `docs/inputs/structure-2026-12-05.jpg`; clickable prototype (the look): `prototype/index.html`
 
 ## Stack (decided)
 - Front end: React + TypeScript + Vite, installable PWA (`vite-plugin-pwa`), React Router, i18next.
-- Back end: Supabase (Postgres + PostGIS, Auth, Storage, Realtime, Edge Functions). No custom server.
-- Maps: MapLibre GL JS with OpenStreetMap-based vector tiles (provider chosen in M3).
-- Tests: Vitest (unit), Playwright (end-to-end, phone viewport).
+- Back end: Supabase (Postgres + PostGIS, Auth with TOTP MFA for staff, Storage, Realtime, Edge Functions, pg_cron). No custom server.
+- Maps: MapLibre GL JS with OpenFreeMap tiles (no key); OpenStreetMap attribution on every map.
+- Tests: Vitest (unit), Playwright (end-to-end, phone viewport), pgTAP (database).
 - Hosting: GitHub Pages via GitHub Actions (static build). Supabase hosts data.
 - Later: Capacitor wrap for App Store / Google Play (background GPS, push, crash detection).
 
-## Commands (once the app is scaffolded)
+## Commands
 - `npm run dev`: local dev server
 - `npm run build`: production build into `dist/`
 - `npm run test`: unit tests
@@ -34,22 +34,25 @@ RoadKin is a motorcycle riders' app: connect with Kin (mutual requests by @handl
 
 ## How to work in this repo
 - Work one milestone task at a time (see `docs/PROJECT_PLAN.md`). Before coding, restate the task and its acceptance criteria; after coding, run tests and show what changed.
-- Reference feature IDs in commits and PRs: `feat(quests): GPS check-in (RK-145)`.
-- Database changes only through SQL migrations in `supabase/migrations/`. Never edit the live schema by hand.
+- Reference feature IDs in commits and PRs: `feat(quests): GPS check-in (RK-176)`.
+- Database changes only through SQL migrations in `supabase/migrations/`. Never edit the live schema by hand. Removing a column is expand/contract: the app stops using it on `main` first, then a migration drops it.
 - Every new table gets Row Level Security enabled and explicit policies in the same migration.
 - All user-facing text goes through i18next, in English, Latvian and Russian (`src/i18n/{en,lv,ru}.json`). No hard-coded UI strings. Tests check that every language file has the same keys and `{{placeholders}}` as `en.json`, and every plural form its language needs.
 - Counts always use `{{count}}` and plural keys (`_one`, `_other`; Latvian adds `_zero`; Russian `_one`, `_few`, `_many`, `_other`), never one text for every number.
-- Product words that may be renamed (the app's name, "Kin") appear to users only through the i18n files; code and database identifiers (`kin_links`, `KinScreen`) may keep them. Database errors are codes (`kin.handle_taken`) that the app translates. Exceptions only where i18n can't reach: `index.html`, the PWA manifest, email templates.
+- Product words that may be renamed (the app's name, "Friends", "Apex") appear to users only through the i18n files; code and database identifiers (`kin_links`, `KinScreen`, `kin.*` error codes) keep the old name "Kin". Database errors are codes (`kin.handle_taken`) that the app translates. Exceptions only where i18n can't reach: `index.html`, the PWA manifest, email templates.
 - Mobile first: design and test at 390×844. Touch targets ≥ 44 px.
 - Use the design tokens in `src/styles/tokens.css`; never hard-code colours.
 - Keep components small; data access lives in `src/lib/api/*`, not in components.
 
 ## Guardrails
-- Never commit secrets. `.env.local` is git-ignored. Only `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` may reach the browser; the service-role key is used only in Edge Functions / CI secrets.
-- Location data is personal data (GDPR). Store the minimum, honour visibility settings in RLS, and support export and delete (RK-027, RK-028).
-- SOS must always show "Call 112" and never imply RoadKin replaces emergency services.
-- Quest check-ins are validated server-side (PostGIS, 200 m radius). Never trust a client-sent "done" flag.
-- Challenges must never reward speed or skipping rest (RK-150).
-- Blocks are enforced in the database (RLS and functions), everywhere: a blocked rider never finds, requests or sees the blocker or their rides. A declined Kin request is never shown to the sender, by any screen or API answer.
-- No phone-contact import (GDPR). Who can find a rider is their own choice ("Who can find me"); by default strangers can't search for them.
+- Never commit secrets. `.env.local` is git-ignored. Only `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and `VITE_VAPID_PUBLIC_KEY` may reach the browser; the service-role key is used only in Edge Functions / CI secrets.
+- Location data is personal data (GDPR). Store the minimum, honour visibility settings in RLS, and support export and delete (RK-027, RK-028). Check-ins store the distance to the checkpoint, not the rider's position; recorded tracks are kept 30 days, then only totals.
+- Every rider-owned Storage file sits under `<rider id>/` (account deletion relies on it), and photos are re-encoded on the phone so no EXIF or GPS leaves it.
+- SOS always shows "Call 112" and never implies RoadKin replaces emergency services. Call 112 comes first only for an accident or when someone may be hurt; breakdown and out-of-fuel requests ask friends and nearby helpers for help without emergency wording.
+- Quest check-ins are validated server-side (PostGIS, 200 m radius, accuracy ≤ 50 m) and need a photo taken in the app's own camera at the checkpoint (no gallery uploads). Never trust a client-sent "done" flag.
+- Nothing rewards or shows speed (RK-150): no speed in recorded rides, no timed challenges or rankings, no badges for km in one day or daily streaks, no radar or speed-camera warnings.
+- Points live in an append-only ledger written only by security-definer functions: no updates, no deletes (except the account-deletion cascade); corrections are new rows with a note.
+- Admin rights are enforced in the database: RLS through `private.is_admin()`, which also needs MFA (`aal2`). Staff roles are granted with SQL on the dashboard, never in a migration or anywhere in the repo. Every admin-managed table writes to the audit log.
+- Blocks are enforced in the database (RLS and functions), everywhere: a blocked rider never finds, requests or sees the blocker, their rides, challenges or help requests. A declined friend request is never shown to the sender, by any screen or API answer.
+- No phone-contact import (GDPR). Who can find a rider is their own choice ("Who can find me", asked once); by default strangers can't search for them.
 - Ask before adding a new paid service or a new third-party API key.
