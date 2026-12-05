@@ -8,8 +8,9 @@ RoadKin is a motorcycle riders' app with five tabs (Home · Quest · Ride · Map
 - Product plan, releases and milestones: `docs/PROJECT_PLAN.md` (replanned 5 Dec 2026)
 - Architecture, data model, security: `docs/ARCHITECTURE.md`
 - Visual design system and navigation: `docs/DESIGN.md`
-- Feature backlog with stable IDs (RK-001…RK-206): `docs/FEATURES.md`
-- Team structure sketch: `docs/inputs/structure-2026-12-05.jpg`; clickable prototype (the look): `prototype/index.html`
+- Feature backlog with stable IDs (RK-001…RK-219): `docs/FEATURES.md`
+- Clickable prototype (the look): `prototype/index.html`
+- Team sketches (app structure, Settings screens): `docs/inputs/`, local only and git-ignored. They are colleagues' work and the repo is public: never commit them or copy their images into the repo. If they're missing, ask the user; PROJECT_PLAN.md §2 and §8 describe them.
 
 ## Stack (decided)
 - Front end: React + TypeScript + Vite, installable PWA (`vite-plugin-pwa`), React Router, i18next.
@@ -46,9 +47,11 @@ RoadKin is a motorcycle riders' app with five tabs (Home · Quest · Ride · Map
 
 ## Guardrails
 - Never commit secrets. `.env.local` is git-ignored. Only `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and `VITE_VAPID_PUBLIC_KEY` may reach the browser; the service-role key is used only in Edge Functions / CI secrets.
-- Location data is personal data (GDPR). Store the minimum, honour visibility settings in RLS, and support export and delete (RK-027, RK-028). Check-ins store the distance to the checkpoint, not the rider's position; recorded tracks are kept 30 days, then only totals.
+- Location data is personal data (GDPR). Store the minimum, honour visibility settings in RLS, and support export and delete (RK-027, RK-028). Check-ins store the distance to the checkpoint, not the rider's position; recorded tracks are kept 30 days, then only totals. Anyone but the rider sees a track without its first and last 500 m unless the rider turns that off ("Hide ride start and end near home"); no home address is ever asked for or stored.
+- Medical info (blood type, medical notes) is GDPR special-category data: it stays on the rider's phone and never reaches Supabase, logs, analytics or exports. Emergency contacts are third parties' data: owner only, used only for SOS.
+- While a ride is being recorded, only safety alerts may interrupt (push or banner); everything else waits in the inbox.
 - Every rider-owned Storage file sits under `<rider id>/` (account deletion relies on it), and photos are re-encoded on the phone so no EXIF or GPS leaves it.
-- SOS always shows "Call 112" and never implies RoadKin replaces emergency services. Call 112 comes first only for an accident or when someone may be hurt; breakdown and out-of-fuel requests ask friends and nearby helpers for help without emergency wording.
+- SOS always shows "Call 112" and never implies RoadKin replaces emergency services. Call 112 comes first only for an accident or when someone may be hurt; breakdown and out-of-fuel requests ask friends and nearby helpers for help without emergency wording. An SOS goes only to the groups the rider allows in "Who receives my SOS", and the sheet says who before sending.
 - Quest check-ins are validated server-side (PostGIS, 200 m radius, accuracy ≤ 50 m) and need a photo taken in the app's own camera at the checkpoint (no gallery uploads). Never trust a client-sent "done" flag.
 - Nothing rewards or shows speed (RK-150): no speed in recorded rides, no timed challenges or rankings, no badges for km in one day or daily streaks, no radar or speed-camera warnings.
 - Points live in an append-only ledger written only by security-definer functions: no updates, no deletes (except the account-deletion cascade); corrections are new rows with a note.

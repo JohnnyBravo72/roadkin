@@ -8,7 +8,7 @@ A riders' app that makes every free day a good ride and no rider truly alone: pl
 **Business model (R3):** free core app; points spent on app options or traded for partner rewards; partner listings; a Premium pass (RK-018).
 
 ## 2. New direction (5 Dec 2026)
-The team's app structure, `docs/inputs/structure-2026-12-05.jpg`, replaces the old navigation and reorders the plan. In short:
+Two team sketches drive this plan: the app structure (`docs/inputs/structure-2026-12-05.jpg`), which replaces the old navigation and reorders the plan, and the Settings screens (`docs/inputs/settings-2026-12-05.jpg`, §8). They are colleagues' work and stay out of the public repo (`docs/inputs/` is git-ignored): ask the team for them. In short:
 - **Five tabs**: Home · Quest · **Ride** (centre) · Map · Apex, with SOS on every app screen. The Adventure tab becomes "Long ride" under Ride; ride-outs live under Ride.
 - **Quests** are set routes with checkpoints. A check-in needs server-checked GPS (200 m) **and a photo taken in the app** there. A finished quest makes a card from the rider's photos to share or download. Riders challenge friends to the same quest. Thematic and partner quests now; riders' own quests in R2.
 - **Points** (append-only ledger) for quests and challenges; **badges** for km milestones and achievements from rides recorded in the app. Earned from the first release, spent from R3. Never for speed (RK-150).
@@ -18,20 +18,21 @@ The team's app structure, `docs/inputs/structure-2026-12-05.jpg`, replaces the o
 - **Map**: road conditions and rider reports (accident, observation). **No radar or speed-camera warnings** (§7, D30).
 - **SOS with categories**: Where, What happened (accident, breakdown, out of fuel, other), Request help. Only an accident (or "someone is hurt") puts Call 112 first; Call 112 is always visible.
 - **Friends**: Kin is called "Friends" in the app (D12; `kin` stays in code and database). Name search stays off by default and is asked once at the start (D13). Groups and chat come in R2.
+- **Settings** (second sketch, §8): Account and profile, Privacy, SOS and emergency, Ride and recording, Notifications, Units and language, Help and support and About in R1; Map, Connected devices, Appearance and the AI assistant later. New requirements from it: **who receives my SOS**, **only safety alerts while riding**, **ride start and end hidden near home**. Medical info stays on the phone (D35); the sketch's radar settings are dropped (D30).
 
-Kept as built: accounts, profiles, account deletion, Kin requests and blocks (database), ride-outs (database), Russian, PWA, CI. What is reworked or removed: §8.
+Kept as built: accounts, profiles, account deletion, Kin requests and blocks (database), ride-outs (database), Russian, PWA, CI. What is reworked or removed: §9.
 
 ## 3. Releases
 Full backlog with IDs: `FEATURES.md`. Release labels changed on 5 Dec 2026: the old R2 Touring is now **R4**; the old R3 Business is now **R3 Rewards and partners**.
 
 | Release | Theme | Stories | Goal |
 |---|---|---|---|
-| R1 First release | Five tabs, friends, garage, ride-outs, recording, quests with photo check-ins, points and badges, admin, Apex, map reports, SOS | 86 | A closed beta of 20–50 riders in Latvia uses every tab for real |
-| R2 Community | Chat, groups, own quests, Top bikers and routes, comments, phone verification, weather and road feeds | 12 | Riders stay in touch and make the content themselves |
+| R1 First release | Five tabs, Settings, friends, garage, ride-outs, recording, quests with photo check-ins, points and badges, admin, Apex, map reports, SOS | 94 | A closed beta of 20–50 riders in Latvia uses every tab for real |
+| R2 Community | Chat, groups, own quests, Top bikers and routes, comments, phone verification and login, weather and road feeds | 13 | Riders stay in touch and make the content themselves |
 | R3 Rewards and partners | Spending points, partner rewards, Premium pass, payments, partner self-service | 16 | First revenue |
 | R4 Touring | Long-ride planner, country rules, trip preparation, trusted-person check-ins | 57 | A touring biker plans and rides a multi-day, multi-country trip |
-| Native | Capacitor build: background GPS, live location, crash detection, offline maps, voice navigation | 5 | App-store release |
-| Later | "Could" stories | 27 | Parked |
+| Native | Capacitor build: background GPS, live location, crash detection, offline maps, voice in the intercom | 6 | App-store release |
+| Later | "Could" stories (AI assistant, smartwatch, GPS unit, light mode, miles…) | 30 | Parked |
 | Won't, Removed | Speed-camera warnings; fuel range; a merged story | 3 | Kept so old references make sense |
 
 **Why the first release holds what it does:**
@@ -139,16 +140,16 @@ Tasks:
 4. **Kin requests and Block: database** (RK-155…RK-162, RK-106). One migration (`*_kin_requests.sql`): @handles and `findable_by` on `profiles`; `kin_requests`, `rider_blocks`, the personal link token; search, requests, answers, withdraw, suggestions, block and unblock as functions; blocks honoured by the profiles, ride-out and member read rules; invites now open a request; the nightly job also clears old requests. pgTAP for every rule, and a dblink race for the daily limit. **Done 5 Dec 2026** (pushed to the hosted project).
 5. **Russian as a third language** (RK-017, decisions D1, X–Z). `src/i18n/ru.json` with every key and Russian plural forms; the switch EN | LV | RU; every screen checked at 390×844 in all three languages; Russian text in Oswald and Inter, with a test that every character has an offline font; auth emails in the rider's language, redesigned as branded HTML emails whose subject starts with the code; `docs/RU_REVIEW.md`. **Built 5 Dec 2026 on `m2/russian`, CI green. Finish it before anything else:** merge to `main` (the email logo is served from `main`), paste the three templates and subjects on the dashboard (`supabase/templates/README.md`), then a live test of each email in EN, LV and RU.
 
-### M3. Five tabs, Settings and Friends (RK-163, RK-164, RK-155…RK-162; D12, D13, D14)
-1. **Five tabs.** Tab bar Home · Quest · **Ride** (raised orange centre) · Map · Apex (DESIGN.md §4). New paths `/ride`, `/apex`, `/friends`, `/settings`; old ones redirect (`/ride-out` and `/adventure` → `/ride`, `/garage/kin` → `/friends`, `/garage/profile` → `/settings/profile`, `/garage/delete-account` → `/settings/delete-account`). Home as in the sketch: Garage card (filled in M4), Friends (request badge), Progress and Awards (filled in M9), Settings; Groups and Chat appear only when they ship (R2), never as dead buttons. Quest, Ride, Map and Apex get their sketch layout with honest "coming" states. **Settings**: profile, Who can find me, language, account (sign out), Blocked riders (from task 3), Delete account; the Garage keeps only bikes (M4). The Adventure and Weather screens go (D14). Placeholder texts and code comments that name old milestones (the SOS sheet's "M5", intro slide 3) are updated. EN/LV/RU, screens e2e at 390×844.
+### M3. Five tabs, Settings and Friends (RK-163, RK-164, RK-155…RK-162; D12, D13, D14, D39)
+1. **Five tabs.** Tab bar Home · Quest · **Ride** (raised orange centre) · Map · Apex (DESIGN.md §4). New paths `/ride`, `/apex`, `/friends`, `/settings`; old ones redirect (`/ride-out` and `/adventure` → `/ride`, `/garage/kin` → `/friends`, `/garage/profile` → `/settings/profile`, `/garage/delete-account` → `/settings/delete-account`). Home as in the sketch: Garage card (filled in M4), Friends (request badge), Progress and Awards (filled in M9), Settings; Groups and Chat appear only when they ship (R2), never as dead buttons. Quest, Ride, Map and Apex get their sketch layout with honest "coming" states. **Settings** as in the second sketch (§8), with only the sections that work so far: Account and profile (name, @handle, photo; login by email or Google; password; log out; delete account), Privacy (My profile, My quests and badges, Who can find me, Blocked users from task 3), Units and language (language only), About (version, licences). Later sections join when their milestone ships; no "Later" rows (D39). The Garage keeps only bikes (M4). The Adventure and Weather screens go (D14). Placeholder texts and code comments that name old milestones (the SOS sheet's "M5", intro slide 3) are updated. EN/LV/RU, screens e2e at 390×844.
 2. **Friends wording** (D12): every "Kin" in the three language files becomes Friends / Draugi / Друзья; keys stay `kin.*`, database answers stay `kin.*` codes; the sign-in tagline keeps "kin" as wordplay on the app's name. `RU_REVIEW.md` updated.
 3. **Friends: app** (was M2.6; RK-158…RK-162, RK-106 Block). Friends from Home: My friends, Requests (badge), Find (search by name or @handle, "Riders you've ridden with", and "Got a code?" for invites), My QR (show, scan, share my link, reset); a rider profile screen; "Add friend" on ride member lists; Block in the profile menu, Settings › Blocked riders. Requests arrive live (Realtime).
 4. **Ask once** (RK-164, D13). After the first sign-in, and once for every existing rider: "Pick your @handle", then "Can riders find you by name?" with two equal buttons and nothing pre-selected; closing it keeps `link`. `profiles.find_me_asked_at` makes it once per account, not per device. Then the live two-phone test; a later migration drops `accept_kin_invite` (contract step).
 
 Done when: the five tabs are live; two phones become friends by name search (both said yes), by @handle and by QR; a rider who said no can't be found by name.
 
-### M4. Garage and bikes (RK-165…RK-171, RK-024 changed, RK-026 removed; D15, D16, D17)
-1. **Bikes: database.** `bikes` (manufacturer, model, type, cc), `bike_service` (owner only: last service date and km, interval in km and months), `odometer_readings`, Storage bucket `bike-photos` (`<rider id>/<bike id>/…`, so account deletion finds them). Read functions show a bike label instead of `profiles.bike_model` (`private.bike_label`: the bike picked for that ride, else D17's rule). Each profile's `bike_model` text becomes its first bike (the text as model; manufacturer and type empty until the rider completes them, D15). pgTAP, including visibility, blocks and account deletion.
+### M4. Garage and bikes (RK-165…RK-171, RK-209, RK-024 changed, RK-026 removed; D15, D16, D17, D38)
+1. **Bikes: database.** `bikes` (manufacturer, model, type, cc), `bike_service` (owner only: last service date and km, interval in km and months), `odometer_readings`, Storage bucket `bike-photos` (`<rider id>/<bike id>/…`, so account deletion finds them). Privacy › My bikes (RK-209, `profiles.bikes_visibility`): only me (default), friends, or everyone who can see my profile (D38); a ride-out still shows the bike for that ride to whoever sees the ride, and the form says so. Read functions show a bike label instead of `profiles.bike_model` (`private.bike_label`: the bike picked for that ride, else D17's rule). Each profile's `bike_model` text becomes its first bike (the text as model; manufacturer and type empty until the rider completes them, D15). pgTAP, including visibility, blocks and account deletion.
 2. **Bike-type icon set** (D16): one 24 px, 1.8-stroke icon per bike type in `icons.svg`, shown on StyleCheck; the team reviews them before task 3 ships.
 3. **Garage: app.** Garage list from Home; add and edit a bike (manufacturer, model, type picker with icons, cc, odometer, last service date and km, service interval), up to 6 photos per bike through the avatar pipeline (re-encoded, no EXIF or GPS), delete; Home Garage card as in the sketch (photo, bike, status, next service by date or km); the Ride button shows the bike type (D17); "Complete your bike" for migrated bikes.
 4. **Contract step.** With the app from task 3 on `main` (it no longer reads or writes them), a migration drops `profiles.bike_model` and `profiles.fuel_range_km` (RK-026). `my_profile()` returns the row type, so it follows; update the column grants, pgTAP, ARCHITECTURE.md §4–§5 and `database.types.ts`, as M1 task 6 did for `avatar_url`.
@@ -166,24 +167,25 @@ Done when: a rider adds two bikes with photos and sees the next service on Home;
 
 Done when: two phones post, find and join each other's ride (short and long), each with their bike for today, and see the member list update live.
 
-### M6. SOS and notifications (RK-003, RK-087, RK-088, RK-089, RK-104, RK-122, RK-123, RK-200…RK-203, RK-206; D9, D19, D20, D21)
+### M6. SOS and notifications (RK-003, RK-087, RK-088, RK-089, RK-104, RK-122, RK-123, RK-200…RK-203, RK-206, RK-210…RK-212; D9, D19, D20, D21, D35)
 Safety comes before the game: SOS is promised on every screen.
 1. **Own domain and email provider** (D9): Brevo or Resend on the free tier, auth emails moved over, Supabase's hourly email limit raised. SOS emails need it.
-2. **Trusted contacts** (RK-089): up to 5 (name, phone, email, language); owner only; Settings › Trusted contacts, with a note to tell them.
-3. **Web push** (RK-206, RK-122, RK-123): our own VAPID key pair (function secret), `push_subscriptions`, Edge Function `notify`; permission asked when it first matters; notification settings and riding-mode mute. First uses: friend requests, ride-out requests and plan changes.
-4. **SOS with categories** (RK-200, RK-088): the sketch's sheet: 1 Where (position, accuracy, Plus Code, Copy), 2 What happened (Accident · Breakdown · Out of fuel · Other), 3 Request help. Accident, or Other with "Someone is hurt", shows **Call 112** first and large; breakdown and out of fuel use help wording, never "emergency". Call 112 is visible in every state. `sos_events`, `sos_recipients`, `sos_responses`.
-5. **Dispatch** (RK-087, RK-201, RK-203, RK-104): Edge Function `sos-dispatch` per D19: friends (push and in-app), trusted contacts (email; "Text my contacts" opens the phone's own SMS app with the message and a map link, D21), helpers nearby (D20). Responders appear live ("I'm coming", ETA); "I'm OK" ends it for everyone. Intro slide 3 switches to "Never ride alone" (`intro.ridePrepared`).
-6. **Helping** (RK-202): "I can help riders nearby" in Settings (off by default); while the app is open, a 1 km area is kept for 2 hours; the help screen (name, photo, bike, distance; exact point after "I can help"); Block and Report from it.
+2. **Emergency contacts** (RK-089; the sketch's name for trusted contacts): up to 5 (name, phone, email, language); owner only; Settings › SOS and emergency, with "Tell them you added them". The form asks for an email as well as the phone, because in R1 only email reaches a contact automatically (D21).
+3. **Web push and the inbox** (RK-206, RK-122, RK-123, RK-212): our own VAPID key pair (function secret), `push_subscriptions`, Edge Function `notify`; permission asked when it first matters. Settings › Notifications grouped as in the sketch (Safety, Social, Quest and progress, Garage and Apex, While riding). **While riding: only safety alerts**, on by default: "riding" means a recording is in progress (the only time a web app knows); everything else waits in the inbox behind the Home bell. First uses: friend requests, ride-out requests and plan changes.
+4. **SOS with categories** (RK-200, RK-088, RK-210, RK-211): the sketch's sheet: 1 Where (position, accuracy, Plus Code, Copy), 2 What happened (Accident · Breakdown · Out of fuel · Other), 3 Request help. Accident, or Other with "Someone is hurt", shows **Call 112** first and large; breakdown and out of fuel use help wording, never "emergency". Call 112 is visible in every state. **Who receives my SOS** (Settings › SOS and emergency: emergency contacts, friends, riders nearby; all on by default, D19); the sheet shows who will get it before sending. **Medical info** (blood type, notes) is kept on this phone only and shown in the sheet under "For whoever helps you", next to a guide to the phone's own Medical ID (D35). `sos_events`, `sos_recipients` (who was alerted and how they answered).
+5. **Dispatch** (RK-087, RK-201, RK-203, RK-104): Edge Function `sos-dispatch` per D19: friends (push and in-app), emergency contacts (email; "Text my contacts" opens the phone's own SMS app with the message and a map link, D21), helpers nearby (D20). Responders appear live ("I'm coming", ETA); "I'm OK" ends it for everyone. Intro slide 3 switches to "Never ride alone" (`intro.ridePrepared`).
+6. **Helping** (RK-202): Settings › Notifications › Safety › "SOS from riders nearby" (off by default, offered once after the first recorded ride, D20); while it is on and the app is open, a 1 km area is kept for 2 hours; the help screen (name, photo, bike, distance; exact point after "I can help"); Block and Report from it.
 
-Done when: on two phones a breakdown request reaches a friend and an opted-in helper as a help request; an accident shows Call 112 first; trusted contacts get an email; "I'm OK" ends it for everyone.
+Done when: on two phones a breakdown request reaches a friend and an opted-in helper as a help request; an accident shows Call 112 first; emergency contacts get an email; switching a group off in "Who receives my SOS" leaves it out; the medical info shows in the sheet and exists nowhere on the server; "I'm OK" ends it for everyone.
 
-### M7. Record and service reminders (RK-109, RK-110, RK-172, RK-174, RK-168, RK-169; D22, D23)
+### M7. Record, ride privacy and service reminders (RK-109, RK-110, RK-172, RK-174, RK-168, RK-169, RK-207, RK-208, RK-213; D22, D23, D38)
 1. **Spike, done early** (any time before M7; it settles D22): a test page records GPS with a screen wake lock on an installed iPhone app and an Android phone on 30–60 min rides: gaps, battery, heat, what happens when the screen locks or a call comes in.
 2. **Rides: database.** `rides`; `finish_ride(ride, track)` computes the distance with PostGIS from the uploaded track (drops jumps, flags what is implausible), keeps the track 30 days for the owner only (D23), then only totals. pgTAP.
-3. **Record: app** (RK-172): the big Record button; bike for today; screen kept on; distance and time (no speed shown, no top speed stored); pause, finish, discard; saved on the phone if the network drops and uploaded later; ride history and ride page (RK-109, RK-110); Progress and challenges card: km this month and this season (RK-174).
+3. **Record: app** (RK-172, RK-213): the big Record button; bike for today; distance and time (no speed shown, no top speed stored); pause, finish, discard; saved on the phone if the network drops and uploaded later; ride history and ride page (RK-109, RK-110); Progress and challenges card: km this month and this season (RK-174). Settings › Ride and recording as in the sketch: auto-pause when stopped (on), stop recording (manually, or after 30 minutes without moving), keep screen on (on; turning it off warns that recording stops when the screen locks), battery saving (a black screen with only distance and time).
 4. **Service reminders** (RK-168, RK-169): estimated km per bike = latest odometer reading + km recorded on it since; "service soon" within 500 km or 30 days; Garage card and Garage show it; an odometer check after 30 days or 1 000 km since the last reading, and in bike for today; a push once a service is due.
+5. **Ride privacy** (RK-207, RK-208): Settings › Privacy › My rides (only me, the default, or friends; D38). Friends see date, km, bike and the route while it is kept. **Hide ride start and end near home** (on by default): everyone but the rider sees each route without its first and last 500 m, so no home address is ever asked for or stored. pgTAP: a friend gets the shortened track, a stranger nothing.
 
-Done when: a recorded ride on a real phone adds its km to the bike, the Garage card says "Service in about N km", and confirming the odometer corrects the estimate.
+Done when: a recorded ride on a real phone adds its km to the bike, the Garage card says "Service in about N km", and confirming the odometer corrects the estimate; a friend sees the ride without its first and last 500 m.
 
 ### M8. Admin and quest content (RK-187, RK-189, RK-190, RK-175, RK-178, RK-179, RK-106 Report, RK-108; D24, D25)
 1. **Admin foundations** (RK-190): `private.staff` (admin, moderator), granted only by SQL on the dashboard, never in a migration (the repo is public); `private.is_admin()` also requires MFA (TOTP, `aal2`); `admin_audit_log` written by triggers; the `/admin` area as a separate, lazy-loaded part of the app (its route guard is a convenience; RLS decides). `profiles.role` is dropped once nothing reads it.
@@ -211,19 +213,19 @@ Done when: on a real ride a rider completes a 3-checkpoint quest with photos, ge
 
 Done when: two riders accept a friend challenge, both finish on different days and both get the bonus; the 1 000 km badge appears after recorded rides.
 
-### M11. Apex and Map (RK-192…RK-194, RK-196, RK-197, RK-005, RK-071, RK-134; D30, D31, D32)
+### M11. Apex and Map (RK-192…RK-194, RK-196, RK-197, RK-215, RK-005, RK-071, RK-134; D30, D31, D32)
 1. **Apex** (RK-192…RK-194): Find (Moto schools, Instructors, Shops, Rent, Bike service) and a partner page (call, website, Directions, opening hours, its quests); Top: Quests (most completed in 30 days) and Friends (quests completed this month, only friends who let you see their progress); Top bikers and routes "coming" (R2). Readable signed out (D32).
 2. **Map tab**: full-screen map, my position, layers (rider reports, partners, quest checkpoints) and filters; from the breakdown help request, "Nearest bike service" (RK-005).
-3. **Rider reports** (RK-196, RK-197, RK-071): + Accident, + Observation (gravel, roadworks, oil, animals, pothole, water, obstacle, broken-down vehicle, poor visibility); no free text or photos in R1; expiry per type; Still there / Gone; the reporter is never shown; limits; an accident report says "Someone hurt? Call 112". No radar (D30).
+3. **Rider reports** (RK-196, RK-197, RK-071): + Accident, + Observation (gravel, roadworks, oil, animals, pothole, water, obstacle, broken-down vehicle, poor visibility); no free text or photos in R1; expiry per type; Still there / Gone; the reporter is never shown; limits; an accident report says "Someone hurt? Call 112". No radar (D30). While recording, the app alerts the rider to a fresh accident or hazard report within 5 km (RK-215; Settings › Notifications › Safety › "Accidents and road reports"): checked in the app, never by push, so nobody's position is tracked.
 4. **Random ride** (RK-134): pick a distance band and get a partner place or quest checkpoint you haven't visited; Directions, Record, or post it as a ride-out.
 
 Done when: a rider finds a moto school and calls it, reports gravel that a second phone sees and marks gone, and gets a random destination 40–80 km away.
 
 ### M12. Beta
 1. **Content**: 15–20 quests in Latvia (at least 3 themes, 2 partner quests), partners in every Apex category with their consent, the badge catalogue, one official challenge for May 2027.
-2. **Privacy policy and terms.** The policy says what stays after an account is deleted: Supabase's own logs and backups, until they expire (ARCHITECTURE.md §6). An email sign-up never confirmed and never signed in is deleted, with its empty profile, 7 days after the latest sign-up; signing up again later starts a new account. Ride-outs: the rider's location is never stored, only the meeting point the leader picks; non-members see a 2 km area; ride-outs are deleted 30 days after departure or cancellation; invites expire after 7 days. Friends: who can find a rider ("Who can find me", asked once, default: full @handle, link or QR only); requests kept 30 days; blocks kept until unblocked or the account is deleted; no phone contacts are read. New: bikes and their photos; recorded tracks (30 days, then totals); check-in photos (who sees them, kept until deleted); points (terms, D27); helper areas (2 hours); SOS events (30 days); trusted contacts' details (given by the rider, used only for SOS); the admin audit log; reports.
+2. **Privacy policy and terms.** The policy says what stays after an account is deleted: Supabase's own logs and backups, until they expire (ARCHITECTURE.md §6). An email sign-up never confirmed and never signed in is deleted, with its empty profile, 7 days after the latest sign-up; signing up again later starts a new account. Ride-outs: the rider's location is never stored, only the meeting point the leader picks; non-members see a 2 km area; ride-outs are deleted 30 days after departure or cancellation; invites expire after 7 days. Friends: who can find a rider ("Who can find me", asked once, default: full @handle, link or QR only); requests kept 30 days; blocks kept until unblocked or the account is deleted; no phone contacts are read. New: bikes and their photos; recorded tracks (30 days, then totals; friends see them only if the rider chooses, without the first and last 500 m); check-in photos (who sees them, kept until deleted); points (terms, D27); helper areas (2 hours); SOS events (30 days); emergency contacts' details (given by the rider, used only for SOS); medical info (stays on the rider's phone, never reaches RoadKin); the notifications inbox (30 days); support requests; the admin audit log; reports.
 3. **Minimum age**: 16+ proposed (Latvia's age of digital consent is 13), in the terms and at sign-up.
-4. FAQ and contact support (RK-131, RK-132); accessibility pass, error and empty states.
+4. **Help and support** as in the second sketch (RK-131, RK-132, RK-214): FAQ (short articles in EN/LV/RU), Contact support and Report a problem (a form that lands in the admin area; replies by email; errors in the base map link to OpenStreetMap's own reporting), and the box "Emergency? Don't use these forms. Press SOS or call 112." The AI assistant waits (D36). About: Terms of use and Privacy policy pages. Accessibility pass, error and empty states.
 5. Supabase Pro (D8) and a storage check (photos).
 6. Invite 20–50 testers; feedback in GitHub Issues.
 
@@ -231,10 +233,11 @@ Done when: a rider finds a moto school and calls it, reports gravel that a secon
 - Export my data (RK-028, Could): a JSON download of everything RoadKin holds about the rider. It can reuse the "every file of a rider" list from account deletion.
 
 ## 5. Later releases (outline)
-- **R2 Community**: chat between friends and for joined ride-out riders, groups with group ride-outs and chat (D33, with report and moderation tools); own quests (D34); Top bikers (opt-in) and Top routes from recorded rides; comments and ratings on road sections (RK-015); phone verification and a verified badge (RK-013, RK-014, D4); weather and official road conditions on the map (RK-199, D6, D14); maintenance log (RK-115); a places layer for fuel, food and stays (RK-076).
+- **R2 Community**: chat between friends and for joined ride-out riders, groups with group ride-outs and chat (D33, with report and moderation tools; their notification switches join Settings); own quests (D34); Top bikers (opt-in) and Top routes from recorded rides; comments and ratings on road sections (RK-015); phone verification, phone login and a verified badge (RK-013, RK-014, RK-217, D4, D37); weather and official road conditions on the map (RK-199, D6, D14); maintenance log (RK-115); a places layer for fuel, food and stays (RK-076).
 - **R3 Rewards and partners**: spending points on app options and partner rewards (RK-183…RK-185) with the stronger checks of §6; Premium pass and payments (RK-018, RK-117…RK-120); partner self-service, discounts and statistics (RK-019, RK-020, RK-078, RK-124, RK-125, RK-127, RK-129). Legal review of the points terms first.
 - **R4 Touring**: the long-ride planner behind Ride › Long (multi-day routes, stops, per-day distance), country rules, weather per day, trip preparation, trusted-person check-ins, offline-friendly trip cards. Needs a routing provider (cost decision).
-- **Native**: background GPS for Record and live location, crash detection, offline maps, voice navigation, reliable push, mock-location detection and device attestation.
+- **Native**: background GPS for Record and live location (with Privacy › My location, RK-032), crash detection, offline maps (Settings › Map › Download area, RK-007), voice navigation and alerts in an intercom or headset (RK-053), reliable push, mock-location detection and device attestation.
+- **Later**: the AI assistant in Help (RK-216, D36), smartwatch and GPS unit (RK-218, RK-219), light mode (RK-031), miles (RK-030).
 
 ## 6. Points: terms, anti-cheat and phasing
 **What earns points** (proposal, D26): a completed quest (points set per quest by the admin, 50–500, default 100); finishing a friend challenge in time (+50 for each rider who does, at most 3 a week); an official challenge (set by the admin); some badges (25–250). Nothing for km as such, speed, time, streaks or invites. At most 1 000 points a day.
@@ -264,15 +267,65 @@ The sketch has a Radars tab and "+ Radar" reports. Proposal (D30): **don't build
 - **Baltics**: no clear ban on such information found (Latvia's State Police publishes its fixed-camera map), but no legal check either.
 - **RK-150**: a radar layer exists to let riders go faster without a fine. That rewards speed, indirectly.
 
-Rider reports are therefore **Accident** and **Observation** (road hazards), with no police or radar category. Revisit only with legal advice per country.
+Rider reports are therefore **Accident** and **Observation** (road hazards), with no police or radar category. Revisit only with legal advice per country. The second sketch's Map › Radar warnings and the "radars" notification are dropped for the same reason.
 
-## 8. What changes for work already built
+## 8. Settings (second sketch)
+Settings opens from Home. The sketch's sections and rows, by release. A row that doesn't work yet is hidden, not shown as "Later" (D39), as with Groups and Chat on Home.
+
+| Section | Row | Release | Notes |
+|---|---|---|---|
+| Account and profile | Name, photo | R1 (built; moves here in M3) | Plus the @handle (built) |
+| | Login: email or phone | R1: email or Google | Phone login in R2 (RK-217, D37): it needs paid SMS codes |
+| | Password: Change | R1 (M3) | By an emailed code, like Forgot password; a Google-only rider can set one |
+| | Log out, Delete account | R1 (built) | This device or all devices; delete as built |
+| Privacy | My location | Native (RK-032) | Hidden until live location exists: nothing in R1 shows a rider's position to others, and SOS always sends it to the people it alerts |
+| | My rides | R1 (M7, RK-208) | Only me (default) or friends (D38) |
+| | My bikes | R1 (M4, RK-209) | Only me (default), friends, or everyone who can see my profile (D38) |
+| | Hide ride start and end near home | R1 (M7, RK-207) | On by default; 500 m off both ends of every route others see; no home address stored |
+| | Blocked users | R1 (M3; database built) | |
+| | Not in the sketch: My profile, My quests and badges, Who can find me | R1 (M3; built settings) | Existing settings that need a home; Privacy fits |
+| SOS and emergency | Emergency contacts | R1 (M6, RK-089) | Up to 5; phone and email (D21) |
+| | Medical information: blood type, notes | R1 (M6, RK-211) | On this phone only (D35, below) |
+| | Who receives my SOS: emergency contacts, friends, riders nearby | R1 (M6, RK-210) | All on by default; per-category rules in D19 |
+| Ride and recording | Auto-pause when stopped; Stop recording; Keep screen on; Battery saving | R1 (M7, RK-213) | Keep screen on is what lets the web app record (D22) |
+| Notifications | Safety: SOS from riders nearby | R1 (M6, RK-202) | The helper opt-in; off by default (D20) |
+| | Safety: Accidents, road, radars | R1 (M11, RK-215) as "Accidents and road reports" | No radars (D30); alerts in the app while recording, no push |
+| | Social: Chat messages | R2 | With chat |
+| | Social: Friend and group invites | R1 for friend requests; groups R2 | |
+| | Quest and progress: New quests; Challenges and awards | R1 (M8–M10) | New quests off by default |
+| | Garage and Apex: Maintenance reminders | R1 (M7) | |
+| | Garage and Apex: Top lists and offers | R3 | Offers are marketing: off unless the rider turns them on |
+| | While riding: Only safety alerts | R1 (M6, RK-123) | On by default; riding = a recording in progress; the rest waits in the inbox (RK-212) |
+| Units and language | Distance and speed | Later (RK-030) | km only in R1; the row will say "Distance": no speed anywhere (RK-150) |
+| | App language | R1 (built) | |
+| Map | Offline maps: Download area | Native (RK-007) | |
+| | Radar warnings, Warning sound | Won't (D30) | Removed |
+| Connected devices | Intercom or headset | Native (RK-053) | |
+| | Smartwatch, GPS unit | Later (RK-218, RK-219) | A GPS unit through GPX files first |
+| Appearance | Dark, Light, Automatic | Later (RK-031) | Dark only in R1 |
+| Help and support | Ask a question (AI assistant) | Later (RK-216, D36) | A new paid service |
+| | FAQ, Contact support, Report a problem | R1 (M12; RK-131, RK-132, RK-214) | With the emergency note |
+| About | App version, Terms of use, Privacy policy | R1 (version and licences in M3; terms and policy in M12) | Plus map data and font licences |
+
+The Home bell from the same sketch opens the notifications inbox: R1 (M6, RK-212).
+
+**Medical information (D35).** Blood type and medical notes are health data, a special category under GDPR Art. 9. Proposal: keep them **only on the rider's phone** (the app's own storage, never sent to Supabase), show them in the SOS sheet under "For whoever helps you", and guide the rider to also fill in the phone's own Medical ID (iPhone) or Emergency information (Android).
+- For: RoadKin never receives health data, so there is nothing of it to leak, back up, export or delete, and no special-category processing on our side to justify and document (to be confirmed in the M12 legal review). It works offline.
+- Against: it is lost with the phone or when the browser's storage is cleared, and doesn't move to a new phone. It is cleared on sign-out on that phone, which protects a shared phone but means typing it again. Above all, a web app can't show anything on a **locked** phone: a helper sees it only if the SOS sheet is open on an unlocked phone. The phone's own Medical ID shows on the lock screen and paramedics know to look for it, which is why the guide matters more than our copy.
+- The alternative, storing it on the server (encrypted) and sending it to helpers on SOS, would survive a new phone but needs explicit consent, probably a DPIA, and would hand health data to strangers. That is too much for what a blood-type note adds; medics test before acting anyway.
+
+**Emergency contacts, phone numbers and SMS (D21, D37).** Emergency contacts are third-party personal data: stored owner-only, used only for SOS, and the app asks the rider to tell them.
+- With D21 (no paid SMS in R1), a contact is reached automatically **only by email**. A phone number is used when the rider taps "Text my contacts", which opens their own SMS app with the message ready. A contact with only a phone number therefore hears nothing if the rider can't tap. The form asks for an email too and says plainly what reaches each contact. If the team finds that gap too big for the beta, the option is SMS for urgent SOS only (D21).
+- Phone login doesn't fit D21: it needs an SMS provider for every login code, and phone-code endpoints attract SMS-pumping fraud (bots requesting codes to premium numbers), which needs CAPTCHA and tight limits. It moves to R2 with phone verification (D4, D37); R1 logs in by email or Google.
+
+## 9. What changes for work already built
 Reused as built: sign-in and accounts, the profile (name, photo, @handle, Who can find me, visibility settings), account deletion (new buckets follow its `<rider id>/` folder rule), abandoned sign-up cleanup, the Kin database (requests, blocks, links, invites, search, suggestions) as Friends, the ride-out database (tables, reads, writes, limits, races), i18n with Russian, branded emails, PWA, CI, the shell (SOS pill, sheet, toast, tab bar).
 
 Reworked:
 - Tab bar and paths (M3): Ride in the centre, Apex instead of Adventure; Garage split into Garage (bikes) and Settings; the Kin screen folds into Friends.
 - UI words: Kin → Friends (D12); placeholders that name old milestones.
-- SOS sheet (M6): categories and the Call 112 rules.
+- SOS sheet (M6): categories, the Call 112 rules, who receives it, medical info; "trusted contacts" are called emergency contacts.
+- Settings (M3 onwards): the second sketch's sections replace the Garage's account card and language row.
 - `ride_outs` and `ride_members` (M5): `kind`, `returns_at`, the bike for the ride; additive columns, the read functions show the ride's bike.
 - Rider cards, ride-out cards, friend lists and invites (M4): the bike comes from `bikes`, not `profiles.bike_model`.
 
@@ -280,9 +333,10 @@ Removed:
 - `profiles.fuel_range_km` and RK-026 (expand/contract, M4); `profiles.bike_model` once bikes replace it (M4); `profiles.role`, replaced by `private.staff` (M8).
 - From the old draft data model: XP and levels (`xp_events`, the tachometer gauge, D29), challenge stakes, the `places` table (partners take its place in R1; a places layer comes in R2).
 - Adventure tab and Weather screen (M3; weather returns in R2).
-- Radar warnings (RK-198, Won't).
+- Radar warnings (RK-198, Won't), including the second sketch's radar settings.
+- The location setting moves out of R1 (RK-032 → Native): the stored `location_visibility` stays for live location.
 
-## 9. Open decisions
+## 10. Open decisions
 Decided earlier:
 
 | # | Question | Default if not decided |
@@ -302,7 +356,7 @@ New (5 Dec 2026), each with a recommendation:
 | # | Needed by | Question | Recommendation |
 |---|---|---|---|
 | D10 | now | Order after R1 | R2 Community, R3 Rewards and partners, R4 Touring (§3) |
-| D11 | now | First-release scope | As in §4. If time runs short, move to R2 in this order: Random ride, official challenges, Top › Friends, partner quests |
+| D11 | now | First-release scope | As in §4 and §8. If time runs short, move to R2 in this order: Random ride, road report alerts while riding, battery saving, official challenges, Top › Friends, partner quests |
 | D12 | M3 | Kin → Friends in the app? | Yes: Friends / Draugi / Друзья in every screen; RoadKin and the sign-in tagline "Find your kin." stay; code and database keep `kin` |
 | D13 | M3 | Default for name search | Keep `link` as the default (GDPR Art. 25); ask once, after the first sign-in, with two equal buttons and nothing pre-selected; changeable in Settings |
 | D14 | M3 | Weather (not in the sketch) | Remove the Weather screen now; riding weather returns in R2 as a Map layer and a Home card |
@@ -310,24 +364,29 @@ New (5 Dec 2026), each with a recommendation:
 | D16 | M4 | Bike types and icons | 10 types: cruiser/chopper, sport/superbike, naked, adventure, touring, enduro/dual-sport, off-road, scooter, classic/café racer, other; drawn in-house as SVG in the prototype's icon style, reviewed by the team |
 | D17 | M4 | Ride button icon with several bikes | The team's rule (latest added), but once a bike for today has been picked, show that one |
 | D18 | M5 | Long ride limits | Departure up to 60 days ahead (short: 14); return date optional, up to 14 days after departure; both count toward the 3 upcoming rides |
-| D19 | M6 | Who SOS alerts, per category | Accident or someone hurt: Call 112 first, then trusted contacts, friends and helpers nearby. Breakdown, out of fuel, other: friends and helpers nearby; trusted contacts only if the rider ticks it |
-| D20 | M6 | Helpers nearby in R1 (no phone verification yet) | Opt-in helpers only; senders need an account at least 7 days old with a photo; helpers see a 1 km area until they tap "I can help"; Block and Report on the help screen; verification in R2 |
-| D21 | M6 | SOS channels without paid SMS | Push and in-app for riders; email to trusted contacts; "Text my contacts" from the rider's own phone; paid SMS with D4 in R2 |
+| D19 | M6 | Who SOS alerts, per category | "Who receives my SOS" in Settings (emergency contacts, friends, riders nearby), all on by default; the sheet shows who will get it before sending. Accident or someone hurt: Call 112 first, then every group switched on. Breakdown, out of fuel, other: friends and riders nearby switched on; emergency contacts only if the rider ticks it for that request |
+| D20 | M6 | Helpers nearby in R1 (no phone verification yet) | "SOS from riders nearby" (Notifications › Safety) off by default, though the sketch shows it on, because it keeps the rider's area for 2 hours; offered once after the first recorded ride. Senders need an account at least 7 days old with a photo; helpers see a 1 km area until they tap "I can help"; Block and Report on the help screen; verification in R2 |
+| D21 | M6 | SOS channels without paid SMS | Keep it for the beta: push and in-app for riders; email to emergency contacts (the form asks for one); "Text my contacts" from the rider's own phone. A phone-only contact hears nothing if the rider can't tap (§8). If that is too big a gap: SMS for urgent SOS only, through the D9 provider (Brevo also sends SMS) with a monthly cap: a new paid service, your call. Otherwise paid SMS with D4 in R2 |
 | D22 | M7, spike early | Record in the web app | Record with the app open and the screen on (wake lock), after the spike passes on iPhone and Android; background recording with Native. If the spike fails, Record waits for Native and service estimates use the odometer only |
-| D23 | M7 | Keeping recorded tracks | Owner only, 30 days, then only date, km, time and bike; R2 lets a rider keep one as a route |
+| D23 | M7 | Keeping recorded tracks | 30 days, then only date, km, time and bike; the owner sees the whole track, friends only if the rider chooses (D38) and without its first and last 500 m; R2 lets a rider keep one as a route |
 | D24 | M8 | Admin security | Roles in `private.staff`, granted by SQL only; admin writes need MFA (TOTP); moderators review reports and flags but don't edit quests or points |
 | D25 | M8 | Quest text languages | EN and LV required, RU optional (falls back to EN) |
 | D26 | M9 | What earns points, how much | §6: quest 50–500 (default 100), friend challenge +50 (3 a week), official challenges and badges as set, 1 000 a day at most |
 | D27 | M9 | Points terms | §6: no cash value, not transferable, expire at the end of the next calendar year, end with the account |
 | D28 | M9 | Who sees check-in photos, for how long | The rider, admins, and friends allowed by "Who sees my quest progress"; kept until the rider deletes them or the account |
 | D29 | M9 | XP and levels from the prototype | Drop them; points and badges only |
-| D30 | M11 | Radar and speed cameras | Not built (§7) |
+| D30 | M11 | Radar and speed cameras | Not built (§7): no radar layer, report, notification or map setting |
 | D31 | M11 | Top lists in R1 | Top quests, and Top among friends; public Top bikers (opt-in) and Top routes in R2; never ranked by speed or km in a day |
 | D32 | M11 | Apex without signing in | Yes, published partners only |
 | D33 | R2 | Groups and chat | R2, together with report and moderation tools; blocks apply; messages kept 12 months |
 | D34 | R2 | Own quests | R2: private or friends-only and without points; published to everyone, with points, after an admin review |
+| D35 | M6 | Medical info (blood type, notes) | On the rider's phone only, never on the server; shown in the SOS sheet for whoever helps; plus a guide to the phone's own Medical ID, which works on a locked phone (§8) |
+| D36 | Later | "Ask a question: AI assistant" (a new paid service) | Not before R3 brings revenue; FAQ and contact support first. When built: answers only from our FAQ and docs, no personal data sent, a monthly cost cap, labelled as AI, and anything urgent points to SOS and 112 |
+| D37 | R2 | Phone login | R2 with phone verification (D4): both need paid SMS, and phone codes attract SMS-pumping fraud (CAPTCHA and limits). R1 logs in by email or Google |
+| D38 | M4, M7 | Privacy defaults for the new data | My rides: only me; My bikes: only me; hide ride start and end: on (500 m); profile private and quest progress friends, as built. The bike on a ride-out card stays visible to whoever sees that ride |
+| D39 | M3 | Settings rows that don't work yet | Hidden, not shown as "Later" (as Groups and Chat on Home). This also hides My location until live location (RK-032 → Native) |
 
-## 10. Definition of done (every task)
+## 11. Definition of done (every task)
 - Works at 390×844 and on desktop; EN, LV and RU strings present, with every plural form.
 - RLS policies cover every new table; tested with a second user, and admin-only writes tested with a rider and with an admin without MFA.
 - New Storage files sit under `<rider id>/`, so account deletion finds them; photos are re-encoded on the phone (no EXIF or GPS).
