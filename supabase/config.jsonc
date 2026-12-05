@@ -283,18 +283,19 @@
       // },
 
       // RoadKin: the same templates as the hosted project's dashboard (see supabase/templates/README.md).
-      // Subjects pick the language like the bodies do; check_templates.go renders them in CI.
+      // Subjects start with the code and pick the language like the bodies do; check_templates.go
+      // renders them in CI.
       "template": {
         "confirmation": {
-          "subject": "{{ $lang := printf \"%v\" .Data.language }}{{ if eq $lang \"ru\" }}Подтверди e-mail для RoadKin{{ else if eq $lang \"lv\" }}Apstiprini RoadKin e-pastu{{ else if eq $lang \"en\" }}Confirm your RoadKin email{{ else }}Confirm your RoadKin email · Apstiprini RoadKin e-pastu · Подтверди e-mail для RoadKin{{ end }}",
+          "subject": "{{ $lang := printf \"%v\" .Data.language }}{{ .Token }} {{ if eq $lang \"ru\" }}— твой код регистрации в RoadKin{{ else if eq $lang \"lv\" }}ir tavs RoadKin reģistrācijas kods{{ else }}is your RoadKin sign-up code{{ end }}",
           "content_path": "./supabase/templates/confirmation.html"
         },
         "magic_link": {
-          "subject": "{{ $lang := printf \"%v\" .Data.language }}{{ if eq $lang \"ru\" }}Твой код для входа в RoadKin{{ else if eq $lang \"lv\" }}Tavs RoadKin pieteikšanās kods{{ else if eq $lang \"en\" }}Your RoadKin sign-in code{{ else }}Your RoadKin sign-in code · Tavs RoadKin pieteikšanās kods · Твой код для входа в RoadKin{{ end }}",
+          "subject": "{{ $lang := printf \"%v\" .Data.language }}{{ .Token }} {{ if eq $lang \"ru\" }}— твой код для входа в RoadKin{{ else if eq $lang \"lv\" }}ir tavs RoadKin pieteikšanās kods{{ else }}is your RoadKin sign-in code{{ end }}",
           "content_path": "./supabase/templates/magic_link.html"
         },
         "recovery": {
-          "subject": "{{ $lang := printf \"%v\" .Data.language }}{{ if eq $lang \"ru\" }}Сброс пароля RoadKin{{ else if eq $lang \"lv\" }}Atjauno RoadKin paroli{{ else if eq $lang \"en\" }}Reset your RoadKin password{{ else }}Reset your RoadKin password · Atjauno RoadKin paroli · Сброс пароля RoadKin{{ end }}",
+          "subject": "{{ $lang := printf \"%v\" .Data.language }}{{ .Token }} {{ if eq $lang \"ru\" }}— твой код для сброса пароля RoadKin{{ else if eq $lang \"lv\" }}ir tavs RoadKin paroles atjaunošanas kods{{ else }}is your RoadKin password reset code{{ end }}",
           "content_path": "./supabase/templates/recovery.html"
         }
       },

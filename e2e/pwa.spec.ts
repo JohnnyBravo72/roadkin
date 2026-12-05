@@ -92,6 +92,11 @@ test.describe('installable PWA under /roadkin/ (GitHub Pages build, 390×844)', 
     const faviconHref = await page.locator('link[rel="icon"]').getAttribute('href')
     expect(faviconHref).toBe(`${BASE}favicon.ico`)
     expect((await request.get(new URL(faviconHref!, page.url()).href)).status()).toBe(200)
+
+    // The auth emails show the logo from the site (supabase/templates/check_templates.go).
+    const emailLogo = await request.get(`${BASE}email/roadkin-logo.png`)
+    expect(emailLogo.status()).toBe(200)
+    expect(emailLogo.headers()['content-type']).toContain('image/png')
   })
 
   test('precaches the app and only the font files its own text uses (EN, LV, RU)', async ({
@@ -141,6 +146,7 @@ test.describe('installable PWA under /roadkin/ (GitHub Pages build, 390×844)', 
     )
     expect(paths.every((path) => path.startsWith(BASE))).toBe(true)
     expect(paths).not.toContain(`${BASE}404.html`)
+    expect(paths.filter((path) => path.startsWith(`${BASE}email/`))).toEqual([])
     expect(paths.some((path) => /\/assets\/index-.*\.js$/.test(path))).toBe(true)
     expect(paths.some((path) => /\/assets\/index-.*\.css$/.test(path))).toBe(true)
     // The intro's three photos, so a first launch looks right offline too.

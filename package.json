@@ -18,6 +18,8 @@
     "test:db": "supabase test db",
     "e2e": "playwright test",
     "icons": "node scripts/generate-icons.ts",
+    "email-logo": "node scripts/generate-email-logo.ts",
+    "email-previews": "node scripts/email-previews.ts",
     "check:secrets": "node scripts/check-secrets.ts"
   },
   "dependencies": {

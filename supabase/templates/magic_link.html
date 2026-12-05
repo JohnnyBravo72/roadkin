@@ -1,21 +1,84 @@
-{{/* RoadKin: one language from the account's user metadata (ru, lv, en); anything else gets all three. See README.md. */}}
-{{- define "en" }}<div lang="en">
-<p>Enter this code in RoadKin to sign in:</p>
-<p style="font-size:32px;font-weight:700;letter-spacing:6px;margin:16px 0">{{ .Token }}</p>
-<p>The code works for 1 hour. Never share it with anyone. If you didn't ask to sign in, you can ignore this email.</p>
-</div>{{ end }}
-{{- define "lv" }}<div lang="lv">
-<p>Ievadi šo kodu RoadKin, lai pieteiktos:</p>
-<p style="font-size:32px;font-weight:700;letter-spacing:6px;margin:16px 0">{{ .Token }}</p>
-<p>Kods ir derīgs 1 stundu. Nevienam to neizpaud. Ja tu nepieprasīji pieteikšanos, vari šo e-pastu ignorēt.</p>
-</div>{{ end }}
-{{- define "ru" }}<div lang="ru">
-<p>Введи этот код в RoadKin, чтобы войти:</p>
-<p style="font-size:32px;font-weight:700;letter-spacing:6px;margin:16px 0">{{ .Token }}</p>
-<p>Код действует 1 час. Никому его не сообщай. Если ты не пытаешься войти, просто не обращай внимания на это письмо.</p>
-</div>{{ end }}
+{{/* RoadKin sign-in code (dashboard: Magic link or OTP). Texts first: English, replaced for ru or lv from the account's user metadata. The layout after them is the same in all three templates. See README.md. */}}
 {{- $lang := printf "%v" .Data.language }}
-{{- if eq $lang "ru" }}{{ template "ru" . }}
-{{- else if eq $lang "lv" }}{{ template "lv" . }}
-{{- else if eq $lang "en" }}{{ template "en" . }}
-{{- else }}{{ template "en" . }}<hr>{{ template "lv" . }}<hr>{{ template "ru" . }}{{ end }}
+{{- $htmlLang := "en" }}
+{{- $lead := "Enter this code in RoadKin to sign in:" }}
+{{- $expiry := "The code works for 1 hour. Never share it with anyone." }}
+{{- $ignore := "Didn't ask for this? Ignore this email." }}
+{{- $tagline := "Made for riders" }}
+{{- $why := "Sent automatically: this address was entered in RoadKin." }}
+{{- if eq $lang "lv" }}
+{{- $htmlLang = "lv" }}
+{{- $lead = "Ievadi šo kodu RoadKin, lai pieteiktos:" }}
+{{- $expiry = "Kods ir derīgs 1 stundu. Nevienam to neizpaud." }}
+{{- $ignore = "Neprasīji šo kodu? Ignorē šo e-pastu." }}
+{{- $tagline = "Radīts motobraucējiem" }}
+{{- $why = "Nosūtīts automātiski, jo šī adrese tika ievadīta RoadKin." }}
+{{- else if eq $lang "ru" }}
+{{- $htmlLang = "ru" }}
+{{- $lead = "Введи этот код в RoadKin, чтобы войти:" }}
+{{- $expiry = "Код действует 1 час. Никому его не сообщай." }}
+{{- $ignore = "Письмо пришло по ошибке? Просто не обращай на него внимания." }}
+{{- $tagline = "Создано для мотоциклистов" }}
+{{- $why = "Отправлено автоматически: этот адрес ввели в RoadKin." }}
+{{- end -}}
+<!DOCTYPE html>
+<html lang="{{ $htmlLang }}" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>RoadKin</title>
+<style>
+:root { color-scheme: light dark; supported-color-schemes: light dark; }
+@media (prefers-color-scheme: dark) {
+  .rk-page { background-color: #0f0d0c !important; }
+  .rk-card { background-color: #1a1715 !important; }
+  .rk-text { color: #f4ebdd !important; }
+  .rk-soft { color: #ada197 !important; }
+  .rk-codebox { border-color: #28231f !important; }
+}
+</style>
+</head>
+<body class="rk-page" style="margin:0;padding:0;background-color:#ddd2c6;">
+<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">{{ $expiry }}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
+<table role="presentation" class="rk-page" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#ddd2c6;">
+<tr>
+<td align="center" style="padding:24px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:480px;">
+<tr>
+<td bgcolor="#0f0d0c" style="background-color:#0f0d0c;border-radius:16px 16px 0 0;padding:20px 24px;">
+<img src="https://johnnybravo72.github.io/roadkin/email/roadkin-logo.png" width="171" height="48" alt="RoadKin" style="display:block;border:0;outline:none;text-decoration:none;color:#f4ebdd;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:26px;font-weight:800;line-height:48px;letter-spacing:1px;">
+</td>
+</tr>
+<tr>
+<td bgcolor="#f65a0a" height="4" style="background-color:#f65a0a;height:4px;font-size:0;line-height:0;">&nbsp;</td>
+</tr>
+<tr>
+<td class="rk-card" bgcolor="#f4ebdd" style="background-color:#f4ebdd;border-radius:0 0 16px 16px;padding:28px 24px;">
+<p class="rk-text" style="margin:0 0 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:17px;line-height:1.45;color:#0f0d0c;">{{ $lead }}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td class="rk-codebox" align="center" bgcolor="#0f0d0c" style="background-color:#0f0d0c;border:1px solid #0f0d0c;border-radius:12px;padding:18px 12px;">
+<span style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,'Roboto Mono','Liberation Mono','Courier New',monospace;font-size:36px;line-height:44px;font-weight:700;letter-spacing:8px;padding-left:8px;color:#f65a0a;">{{ .Token }}</span>
+</td>
+</tr>
+</table>
+<p class="rk-text" style="margin:20px 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45;color:#0f0d0c;">{{ $expiry }}</p>
+<p class="rk-soft" style="margin:12px 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.45;color:#28231f;">{{ $ignore }}</p>
+</td>
+</tr>
+<tr>
+<td class="rk-soft" align="center" style="padding:20px 24px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.5;color:#28231f;">
+<strong>RoadKin</strong> · {{ $tagline }}<br>
+{{ $why }}
+</td>
+</tr>
+</table>
+</td>
+</tr>
+</table>
+</body>
+</html>

@@ -49,7 +49,8 @@ export const pwaOptions: Partial<VitePWAOptions> = {
     // webp: the intro's photos, so the first launch looks right offline too.
     globPatterns: ['**/*.{js,css,html,ico,png,svg,webp}', ...PRECACHED_FONTS],
     // 404.html is a copy of index.html for GitHub Pages deep links; don't cache it twice.
-    globIgnores: ['**/404.html'],
+    // email/: the logo in the auth emails, which the app itself never shows.
+    globIgnores: ['**/404.html', '**/email/**'],
     // Offline, any address opens the app shell (e.g. /quest).
     navigateFallback: 'index.html',
     cleanupOutdatedCaches: true,

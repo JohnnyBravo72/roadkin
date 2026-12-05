@@ -55,9 +55,9 @@ The Russian was written by the developer, not a native speaker. Please check the
 | 32 | Offline bar | You're offline | Нет сети | | |
 | 33 | App update | A new version of RoadKin is ready. / Reload | Готова новая версия RoadKin. / Обновить | | |
 | 34 | Screen reader | Main (menu) / Intro steps | Основное меню / Шаги знакомства | | |
-| 35 | Email subjects | Confirm your RoadKin email / Your RoadKin sign-in code / Reset your RoadKin password | Подтверди e-mail для RoadKin / Твой код для входа в RoadKin / Сброс пароля RoadKin | | |
-| 36 | Email, sign-up code | If you didn't create a RoadKin account, you can ignore this email. | Если это письмо пришло по ошибке, просто не обращай на него внимания. | Gender-neutral on purpose | |
-| 37 | Email, sign-in code | If you didn't ask to sign in, you can ignore this email. | Если ты не пытаешься войти, просто не обращай внимания на это письмо. | | |
-| 38 | Email, password reset | If you didn't ask to reset your password, ignore this email: your password stays the same. | Если ты не хочешь менять пароль, просто не обращай внимания на это письмо: пароль останется прежним. | | |
+| 35 | Email subjects (123456 is the code) | 123456 is your RoadKin sign-up code / … sign-in code / … password reset code | 123456 — твой код регистрации в RoadKin / 123456 — твой код для входа в RoadKin / 123456 — твой код для сброса пароля RoadKin | The code must come first (Gmail then offers "Copy code"). Natural? | |
+| 36 | Email, every code | Didn't ask for this? Ignore this email. | Письмо пришло по ошибке? Просто не обращай на него внимания. | Gender-neutral on purpose («Не запрашивал код?» has gender) | |
+| 37 | Email, password reset | Didn't ask for this? Ignore this email: your password stays the same. | Письмо пришло по ошибке? Просто не обращай на него внимания: пароль останется прежним. | | |
+| 38 | Email footer | Made for riders / Sent automatically: this address was entered in RoadKin. | Создано для мотоциклистов / Отправлено автоматически: этот адрес ввели в RoadKin. | | |
 
-The email texts live in `supabase/templates/*.html` (the `ru` block of each file) and the subjects in `supabase/config.jsonc`. After a change there, the developer also updates the Supabase dashboard.
+The email texts live at the top of `supabase/templates/*.html` (the `ru` lines) and the subjects in `supabase/config.jsonc`; screenshots of every email are in `test-results/email-previews/` after `npm run email-previews` (see `supabase/templates/README.md`). After a change there, the developer also updates the Supabase dashboard.
