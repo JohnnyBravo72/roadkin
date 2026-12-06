@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import type { Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
+import { buildStamp } from './scripts/buildStamp.ts'
 import { pwaOptions } from './src/pwa/pwaOptions.ts'
 
 /**
@@ -32,10 +33,11 @@ const { version } = JSON.parse(readFileSync('package.json', 'utf8')) as { versio
 // The base path is '/' here; GitHub Pages builds pass --base=/roadkin/ (npm run build:pages).
 export default defineConfig({
   plugins: [react(), VitePWA(pwaOptions), spaFallback404()],
-  // Shown in Settings › About: the version, and in GitHub Actions the commit built.
+  // Shown in Settings › About: the version and, in GitHub Actions, the last commit that changed
+  // the app (scripts/buildStamp.ts), so a docs-only push builds the same app.
   define: {
     __APP_VERSION__: JSON.stringify(version),
-    __APP_BUILD__: JSON.stringify((process.env.GITHUB_SHA ?? '').slice(0, 7)),
+    __APP_BUILD__: JSON.stringify(process.env.GITHUB_ACTIONS === 'true' ? buildStamp() : ''),
   },
   test: {
     environment: 'jsdom',

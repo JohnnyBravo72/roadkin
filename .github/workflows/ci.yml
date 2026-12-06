@@ -22,6 +22,10 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+        with:
+          # The whole history: the build stamps the last commit that changed the app
+          # (scripts/buildStamp.ts), so docs-only pushes ship no "new version".
+          fetch-depth: 0
 
       - uses: actions/setup-node@v7
         with:

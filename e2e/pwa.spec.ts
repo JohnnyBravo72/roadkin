@@ -56,6 +56,35 @@ test.describe('installable PWA under /roadkin/ (GitHub Pages build, 390×844)', 
     expect(await notFound.text()).toBe(index)
   })
 
+  test('looks for a new version when the app comes back to the front (one-tap updates)', async ({
+    page,
+  }) => {
+    // Count the app's update checks: the browser makes its own only when the app starts.
+    await page.addInitScript(() => {
+      const w = window as unknown as { updateChecks: number }
+      w.updateChecks = 0
+      const update = ServiceWorkerRegistration.prototype.update
+      ServiceWorkerRegistration.prototype.update = function (this: ServiceWorkerRegistration) {
+        w.updateChecks += 1
+        return update.call(this)
+      }
+    })
+    const checks = () =>
+      page.evaluate(() => (window as unknown as { updateChecks: number }).updateChecks)
+    await page.goto('./')
+    await serviceWorkerReady(page)
+    await expect(heading(page)).toHaveText('Home')
+    expect(await checks()).toBe(0)
+
+    // Back from the background (the page is visible again): one check.
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+    await expect.poll(checks).toBe(1)
+
+    // Back again within a minute: no second check.
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+    expect(await checks()).toBe(1)
+  })
+
   test('serves the manifest, icons, theme colour and favicon', async ({ page, request }) => {
     await page.goto('./')
     const manifestHref = await page.locator('link[rel="manifest"]').getAttribute('href')
