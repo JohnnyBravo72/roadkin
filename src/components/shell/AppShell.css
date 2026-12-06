@@ -76,6 +76,9 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
+  /* A control that gets the focus (Tab, a tapped field) scrolls to above the floating tab bar,
+     never behind it: the same room the content keeps at its end (.inner). */
+  scroll-padding-bottom: var(--chrome-clearance);
 }
 
 .screen::-webkit-scrollbar {

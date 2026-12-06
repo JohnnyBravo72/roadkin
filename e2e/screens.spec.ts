@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import {
   collectErrors,
+  expectNothingBehindTabBar,
   expectNoHorizontalOverflow,
   expectTabLabelsFit,
   expectTouchTargets,
@@ -143,5 +144,25 @@ for (const lang of LANGUAGE_CODES.filter((code) => code !== 'en')) {
       await page.evaluate(() => document.fonts.ready)
       await shot(`${path.replace(/\W/g, '') || 'home'}-${lang}`)
     }
+  })
+}
+
+for (const lang of LANGUAGE_CODES) {
+  test.describe(`every screen on a short phone, 375×667 (${lang})`, () => {
+    test.use({ reducedMotion: 'reduce', viewport: { width: 375, height: 667 } })
+    test.beforeEach(async ({ page }) => {
+      await startInLanguage(page, lang)
+    })
+
+    test('nothing hides behind the tab bar: focused controls and the last one scroll clear of it', async ({
+      page,
+    }) => {
+      for (const path of SCREENS) {
+        await page.goto(path)
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+        await page.evaluate(() => document.fonts.ready)
+        await expectNothingBehindTabBar(page)
+      }
+    })
   })
 }

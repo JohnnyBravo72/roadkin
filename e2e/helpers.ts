@@ -147,10 +147,59 @@ export async function expectWordsFit(page: Page) {
 }
 
 /**
+ * Nothing hides behind the floating tab bar. Each control that can take the focus, focused from
+ * the top of the screen as Tab or a tap on a field would, scrolls to above the bar (the screen's
+ * scroll-padding-bottom); and scrolled to the end, the screen's last control (dimmed ones too)
+ * sits above it. Run it on a short phone (375×667), where content runs under the bar.
+ */
+export async function expectNothingBehindTabBar(page: Page) {
+  const hidden = await page.evaluate(async () => {
+    const bar = document.querySelector<HTMLElement>('.tabbar:not(.is-hidden)')
+    const screen = document.querySelector<HTMLElement>('.screen')
+    if (!bar || !screen) return []
+    const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+    const out: string[] = []
+    const describe = (el: HTMLElement, why: string) => {
+      const name = (el.getAttribute('aria-label') ?? el.textContent ?? el.id).trim()
+      const bottom = Math.round(el.getBoundingClientRect().bottom)
+      const barTop = Math.round(bar.getBoundingClientRect().top)
+      out.push(`${el.tagName.toLowerCase()} "${name}" ${why}: ends at ${bottom}, bar at ${barTop}`)
+    }
+    const below = (el: HTMLElement) =>
+      el.getBoundingClientRect().bottom > bar.getBoundingClientRect().top + 0.5
+    const controls = [
+      ...screen.querySelectorAll<HTMLElement>('button, a[href], input, select, textarea'),
+    ].filter((el) => !el.closest('[inert]') && el.checkVisibility())
+
+    for (const el of controls.filter((c) => c.tabIndex >= 0 && !c.matches(':disabled'))) {
+      screen.scrollTop = 0
+      await nextFrame()
+      el.focus()
+      await nextFrame()
+      await nextFrame()
+      if (below(el)) describe(el, 'focused')
+    }
+    ;(document.activeElement as HTMLElement | null)?.blur()
+
+    const last = controls.at(-1)
+    if (last) {
+      screen.scrollTop = screen.scrollHeight
+      await nextFrame()
+      await nextFrame()
+      if (below(last)) describe(last, 'at the end of the screen')
+    }
+    screen.scrollTop = 0
+    return out
+  })
+  expect(hidden).toEqual([])
+}
+
+/**
  * Every reachable button and link has a touch target of at least 44 × 44 px: hit-testing
  * 22 px above, below, left and right of its centre must still land on the control
  * (this counts invisible hit areas such as .hit::after). Inert UI is skipped.
  */
+
 export async function expectTouchTargets(page: Page) {
   const failures = await page.evaluate(async () => {
     const MIN = 44

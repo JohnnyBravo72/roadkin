@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { INTRO_SEEN_STORAGE_KEY } from './fakeSupabase'
 import {
   collectErrors,
+  expectNothingBehindTabBar,
   expectNoHorizontalOverflow,
   expectTabLabelsFit,
   expectTouchTargets,
@@ -170,6 +171,43 @@ for (const lang of LANGUAGE_CODES) {
         await state.open(page, lang)
         await expect(h1(page)).toBeVisible()
         await expectNoHorizontalOverflow(page)
+      }
+    })
+  })
+}
+
+for (const lang of LANGUAGE_CODES) {
+  test.describe(`signed-in screens on a short phone, 375×667 (${lang})`, () => {
+    test.use({ viewport: { width: 375, height: 667 } })
+    test.beforeEach(async ({ page }) => {
+      await mockSupabaseAuth(page)
+      await mockProfileServer(page, {
+        display_name: 'Mārtiņš Ozols',
+        bike_model: 'Adventure tourer 1250',
+        fuel_range_km: 380,
+      })
+      await mockKinServer(page, [
+        {
+          rider_id: '00000000-0000-4000-8000-0000000001b1',
+          display_name: 'Elīna',
+          avatar_path: null,
+          bike_model: 'Ténéré 700',
+          kin_since: '2026-12-01T10:00:00+00:00',
+        },
+      ])
+      await page.addInitScript((key) => localStorage.setItem(key, '1'), INTRO_SEEN_STORAGE_KEY)
+      await startInLanguage(page, lang)
+      await startSignedIn(page)
+    })
+
+    test('nothing hides behind the tab bar: focused controls and the last one scroll clear of it', async ({
+      page,
+    }) => {
+      for (const state of STATES) {
+        await state.open(page, lang)
+        await expect(h1(page)).toBeVisible()
+        await page.evaluate(() => document.fonts.ready)
+        await expectNothingBehindTabBar(page)
       }
     })
   })
