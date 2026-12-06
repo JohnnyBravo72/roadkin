@@ -38,8 +38,8 @@ test.describe('installable PWA under /roadkin/ (GitHub Pages build, 390×844)', 
     await expect(tabs.getByRole('link', { name: 'Quest' })).toHaveAttribute('href', `${BASE}quest`)
     await tabs.getByRole('link', { name: 'Quest' }).click()
     await expect(page).toHaveURL(new RegExp(`${BASE}quest$`))
-    await page.goto('garage')
-    await expect(heading(page)).toHaveText('Garage')
+    await page.goto('settings/privacy')
+    await expect(heading(page)).toHaveText('Privacy')
 
     // Manifest and service worker are scoped to the base path.
     const manifestHref = await page.locator('link[rel="manifest"]').getAttribute('href')
@@ -179,11 +179,11 @@ test.describe('installable PWA under /roadkin/ (GitHub Pages build, 390×844)', 
     expect(Math.abs(sos.y + sos.height / 2 - (row.y + row.height / 2))).toBeLessThanOrEqual(0.5)
 
     // Any address opens offline, and the language switch works without a network.
-    await page.goto('garage')
-    await expect(heading(page)).toHaveText('Garage')
+    await page.goto('settings/language')
+    await expect(heading(page)).toHaveText('Units and language')
     await page.getByRole('button', { name: 'LV Latviešu' }).click()
     await expect(offlineBar(page)).toHaveText('Tu esi bezsaistē')
-    await expect(heading(page)).toHaveText('Garāža')
+    await expect(heading(page)).toHaveText('Mērvienības un valoda')
 
     // Back online: the notice goes away.
     await context.setOffline(false)

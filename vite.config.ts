@@ -1,5 +1,5 @@
 import react from '@vitejs/plugin-react'
-import { copyFileSync } from 'node:fs'
+import { copyFileSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Plugin } from 'vite'
@@ -26,10 +26,17 @@ function spaFallback404(): Plugin {
   }
 }
 
+const { version } = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string }
+
 // https://vite.dev/config/
 // The base path is '/' here; GitHub Pages builds pass --base=/roadkin/ (npm run build:pages).
 export default defineConfig({
   plugins: [react(), VitePWA(pwaOptions), spaFallback404()],
+  // Shown in Settings › About: the version, and in GitHub Actions the commit built.
+  define: {
+    __APP_VERSION__: JSON.stringify(version),
+    __APP_BUILD__: JSON.stringify((process.env.GITHUB_SHA ?? '').slice(0, 7)),
+  },
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],

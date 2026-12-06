@@ -19,7 +19,18 @@ import {
  */
 
 /** The screens of the app, where the pill shows. */
-const SCREENS = ['/', '/quest', '/ride-out', '/map', '/adventure', '/weather', '/garage']
+const SCREENS = [
+  '/',
+  '/quest',
+  '/ride',
+  '/map',
+  '/apex',
+  '/garage',
+  '/progress',
+  '/friends',
+  '/settings',
+  '/settings/privacy',
+]
 const VIEWPORT_WIDTH = 390
 const GUTTER = 18
 const NOTCH = 47

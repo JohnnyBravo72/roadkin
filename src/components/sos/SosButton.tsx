@@ -19,7 +19,7 @@ const RING_PATH = 'M37 2H47A25 25 0 0 1 47 52H27A25 25 0 0 1 27 2Z'
  * open SOS: a ring fills
  * around it and the phone gives a haptic tick. A quick tap only shows "Hold to call for help";
  * a second tap soon after, Enter or Space, or a screen reader's activation opens a confirm step.
- * SOS itself is a placeholder until M5: it sends nothing, and always offers Call 112.
+ * SOS itself is a placeholder until M6: it sends nothing, and always offers Call 112.
  */
 export function SosButton() {
   const { t } = useTranslation()

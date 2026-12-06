@@ -13,9 +13,9 @@
     "label": "Main",
     "home": "Home",
     "quest": "Quest",
-    "rideOut": "Ride out",
+    "ride": "Ride",
     "map": "Map",
-    "adventure": "Adventure",
+    "apex": "Apex",
     "back": "Back"
   },
   "sos": {
@@ -29,7 +29,7 @@
     "cancel": "Cancel",
     "eyebrow": "Get help",
     "title": "SOS",
-    "placeholder": "Alerts to your trusted contacts and verified riders nearby arrive in M5. For now SOS does not alert anyone.",
+    "placeholder": "Soon SOS will also ask your emergency contacts, your Kin and riders nearby for help. For now it doesn't alert anyone.",
     "call112": "Call 112",
     "noteStrong": "Life in danger? Call 112 directly.",
     "note": "RoadKin adds help from riders and garages. It never replaces emergency services."
@@ -52,12 +52,12 @@
     "quests": {
       "eyebrow": "Quests",
       "title": "Turn rides into quests",
-      "body": "Check in at real places with GPS, earn XP and challenge your Kin. Never for speed."
+      "body": "Check in at real places with GPS and a photo, earn points and badges, and challenge your Kin. Never for speed."
     },
     "ridePrepared": {
       "eyebrow": "Ride safe",
       "title": "Ride prepared",
-      "body": "Rider-friendly stops, garages and riding weather. Hold SOS for 2 seconds to reach Call 112 fast."
+      "body": "Road reports from other riders, bike services and help from your Kin. Hold SOS for 2 seconds to reach Call 112 fast."
     }
   },
   "auth": {
@@ -139,7 +139,7 @@
   },
   "profile": {
     "title": "Edit profile",
-    "eyebrow": "Your garage",
+    "eyebrow": "Account and profile",
     "edit": "Edit profile",
     "loading": "Loading your profile…",
     "retry": "Try again",
@@ -156,41 +156,28 @@
     "removePhoto": "Remove photo",
     "photoNote": "Before it leaves your phone, we make it a 512 × 512 square and remove its location and camera details.",
     "name": "Name",
+    "handle": "@handle",
+    "handleFirstNote": "Pick your own: 3–20 letters a–z, numbers, _ or ., starting with a letter. After that you can change it once every 30 days.",
+    "handleNote": "3–20 letters a–z, numbers, _ or ., starting with a letter. You can change it once every 30 days.",
+    "handleLocked": "You can change it again on {{date}}.",
     "bike": "Motorcycle",
     "bikePlaceholder": "For example: adventure tourer 1250",
     "fuelRange": "Range on a full tank",
     "km": "km",
     "fuelRangeNote": "Only you see this. Later the app uses it to warn you before long stretches without fuel.",
-    "profileVisibility": "Who sees my profile",
     "profilePrivate": "Me and my Kin",
     "profilePrivateHint": "Riders you've added as Kin see your name, photo and motorcycle.",
     "profilePublic": "Signed-in riders",
     "profilePublicHint": "Riders who are signed in see your name, photo and motorcycle.",
-    "locationVisibility": "Who sees my location",
-    "location": {
-      "nobody": {
-        "label": "Nobody",
-        "hint": "Only you"
-      },
-      "kin": {
-        "label": "My Kin",
-        "hint": "Riders you've added as Kin"
-      },
-      "verified": {
-        "label": "Verified riders",
-        "hint": "Riders RoadKin has verified"
-      },
-      "everyone": {
-        "label": "All riders",
-        "hint": "Everyone signed in to RoadKin"
-      }
-    },
-    "locationNote": "RoadKin doesn't share your location yet. When ride-outs and the map arrive, this decides who sees it. SOS is separate: when it alerts people, they always get your location.",
     "save": "Save",
     "saved": "Profile saved.",
     "offline": "Saving needs a connection.",
     "errors": {
       "fuelRange": "Enter a range from 1 to 2000 km, or leave it empty.",
+      "handleFormat": "Use 3–20 letters a–z, numbers, _ or ., starting with a letter (no .. and no dot at the end).",
+      "handleReserved": "That @handle is reserved. Choose another one.",
+      "handleTooSoon": "You changed your @handle less than 30 days ago. Try again later.",
+      "handleTaken": "That @handle is taken. Choose another one.",
       "photoType": "Choose a JPEG, PNG, WebP or HEIC photo.",
       "photoTooLarge": "That photo is over 20 MB. Choose a smaller one.",
       "photoUnreadable": "We couldn't open that photo. Choose another one, or save it as JPEG first.",
@@ -202,7 +189,7 @@
   },
   "deleteAccount": {
     "title": "Delete account",
-    "eyebrow": "Your garage",
+    "eyebrow": "Account and profile",
     "intro": "This deletes your RoadKin account and everything in it:",
     "itemProfile": "your profile: name, motorcycle, fuel range and settings",
     "itemPhoto": "your profile photo",
@@ -226,16 +213,14 @@
   },
   "kin": {
     "title": "Kin",
-    "eyebrow": "Your garage",
-    "garageHint": "Riders you know: invite, accept, remove",
-    "intro": "Kin are riders you know. You see each other's name, photo and motorcycle, even when a profile is private. Later you choose what else Kin see: Kin-only ride-outs, your location, your quest progress.",
+    "intro": "Kin are riders you know. You see each other's name, photo and motorcycle, even when a profile is private. Later you choose what else Kin see: Kin-only ride-outs, your rides, your quest progress.",
     "signInFirst": "Sign in to add riders you know as Kin.",
     "signInToAccept": "Sign in to answer the Kin invite you opened. It waits here until you do.",
     "aRider": "A rider",
     "offline": "This needs a connection.",
     "invite": {
       "title": "Invite a rider",
-      "intro": "Send an invite to a rider you know. They open the link, or type the code in Garage › Kin.",
+      "intro": "Send an invite to a rider you know. They open the link, or type the code in Home › Kin.",
       "create": "Create an invite",
       "creating": "Creating…",
       "codeLabel": "Invite code",
@@ -246,7 +231,7 @@
       "copied": "Invite link copied.",
       "copyFailed": "Couldn't copy the link. Send the code instead.",
       "another": "Make another invite",
-      "shareText": "Be my Kin on RoadKin: {{link}}\nOr type this code in Garage › Kin: {{code}}"
+      "shareText": "Be my Kin on RoadKin: {{link}}\nOr type this code in Home › Kin: {{code}}"
     },
     "code": {
       "title": "Got a code?",
@@ -289,46 +274,66 @@
     }
   },
   "screens": {
+    "soon": "Soon",
     "home": {
-      "title": "Home",
-      "eyebrow": "Placeholder · M2",
-      "body": "Ride-outs near you, your next quest and the riding window for today.",
-      "weather": "Riding weather",
-      "weatherHint": "Regional forecast",
-      "garage": "Your garage",
-      "garageHint": "Profile, bike and settings",
-      "toastButton": "Show a toast",
-      "toastMessage": "Toasts appear here for 2.4 seconds."
+      "title": "Home"
     },
     "quest": {
       "title": "Quest",
-      "eyebrow": "Placeholder · M4",
-      "body": "GPS-verified quests and friendly Kin challenges."
+      "intro": "Ride set routes and check in at real places with GPS and a photo. Never for speed.",
+      "take": "Take a quest",
+      "takeText": "Thematic quests and quests from partners, each with its route and checkpoints.",
+      "thematic": "Thematic",
+      "partners": "Partners",
+      "challenges": "Challenges",
+      "challengesText": "Challenge your Kin to a quest and follow everyone's checkpoints."
     },
-    "rideOut": {
-      "title": "Ride out",
-      "eyebrow": "Placeholder · M2",
-      "body": "Post a ride-out with a destination and departure time so others can join."
+    "ride": {
+      "title": "Ride",
+      "intro": "Ride out with others, or record your own ride.",
+      "plan": "Plan a ride",
+      "planText": "Post a ride-out: where you meet, when you leave, who comes along.",
+      "short": "Short",
+      "long": "Long",
+      "random": "Random",
+      "record": "Record",
+      "recordText": "Distance and time of your ride, and its route if you keep it. Never speed.",
+      "progress": "Progress and challenges",
+      "progressText": "Your km this month and how your challenges are going."
     },
     "map": {
       "title": "Map",
-      "eyebrow": "Placeholder · M3",
-      "body": "Rider-friendly stops, garages and road reports from other riders."
+      "intro": "What's happening on the road, and places worth a stop.",
+      "conditions": "Road conditions",
+      "conditionsText": "Accidents and observations from other riders, with how long ago.",
+      "places": "Places",
+      "placesText": "Partners, bike services and quest checkpoints.",
+      "report": "Add your report",
+      "reportText": "Warn the riders behind you about an accident or something on the road."
     },
-    "adventure": {
-      "title": "Adventure",
-      "eyebrow": "Placeholder · R2",
-      "body": "Plan a longer ride or a multi-day tour across borders."
-    },
-    "weather": {
-      "title": "Weather",
-      "eyebrow": "Placeholder · M7",
-      "body": "Regional riding weather, so every free day can be a good ride."
+    "apex": {
+      "title": "Apex",
+      "intro": "Top lists, and riding businesses RoadKin trusts.",
+      "top": "Top",
+      "topText": "The most ridden quests, and what your Kin rode this month.",
+      "routes": "Routes",
+      "bikers": "Riders",
+      "quests": "Quests",
+      "find": "Find",
+      "findText": "Moto schools, instructors, shops, rentals and bike services, with opening hours and directions."
     },
     "garage": {
       "title": "Garage",
-      "eyebrow": "Placeholder · M1",
-      "body": "Your rider profile, bike, privacy settings and trusted contacts."
+      "bikes": "Your bikes",
+      "text": "Your bikes with photos, and service reminders by date or km. Until then, your motorcycle is in Edit profile."
+    },
+    "progress": {
+      "title": "Progress and Awards",
+      "intro": "Points and badges for quests, check-ins and challenges.",
+      "points": "Points",
+      "pointsText": "Your points this season and what they were for.",
+      "badges": "Badges",
+      "badgesText": "Medals for places, quests and seasons. Nothing for speed."
     },
     "signIn": {
       "title": "Sign in",
@@ -337,6 +342,81 @@
       "heroLine2": "Find your",
       "heroAccent": "kin.",
       "body": "Post where you're riding and when you leave. See who's heading out nearby and join them."
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "saved": "Saved.",
+    "offline": "Changing this needs a connection.",
+    "account": {
+      "title": "Account and profile",
+      "login": "Login",
+      "loginEmail": "Email",
+      "loginGoogle": "Google",
+      "loginBoth": "Email and Google",
+      "password": "Password",
+      "change": "Change"
+    },
+    "password": {
+      "title": "Change password",
+      "intro": "We'll email a code to {{email}}. With it you choose your new password.",
+      "googleNote": "You sign in with Google. With a password you can also sign in with your email.",
+      "send": "Email me a code",
+      "save": "Save new password",
+      "changed": "Password changed.",
+      "noCode": "No code after a few minutes? Check your spam folder, or ask for a new one.",
+      "signInFirst": "Sign in to change your password."
+    },
+    "privacy": {
+      "title": "Privacy",
+      "whoCanSee": "Who can see",
+      "profile": "My profile",
+      "quests": "My quests and badges",
+      "find": "Who can find me",
+      "signInFirst": "Sign in to choose who sees what.",
+      "questsNote": "Quests and badges arrive soon. This decides who sees yours.",
+      "findNote": "An invite you send always works, whatever you choose here.",
+      "audience": {
+        "nobody": {
+          "label": "Only me",
+          "hint": "Nobody else sees them"
+        },
+        "kin": {
+          "label": "My Kin",
+          "hint": "Riders you've added as Kin"
+        },
+        "everyone": {
+          "label": "All riders",
+          "hint": "Everyone signed in to RoadKin"
+        }
+      },
+      "findBy": {
+        "everyone": {
+          "label": "Everyone",
+          "hint": "Riders can find you by your name or @handle"
+        },
+        "link": {
+          "label": "Only by my @handle or QR",
+          "hint": "Riders who type your full @handle, open your link or ride with you"
+        },
+        "nobody": {
+          "label": "Nobody",
+          "hint": "No one can find you or send you a request. You can still send them yourself."
+        }
+      }
+    },
+    "language": {
+      "title": "Units and language",
+      "app": "App language"
+    },
+    "about": {
+      "title": "About",
+      "version": "Version",
+      "licences": "Licences",
+      "maps": "Map data © OpenStreetMap contributors, under the Open Database License.",
+      "fonts": "Fonts: Big Shoulders Display, Instrument Sans, Oswald, Inter and JetBrains Mono, under the SIL Open Font License.",
+      "photos": "Intro photos from Unsplash (maks_d, Adrian Dascal, DM David, Nick van der Vegt), under the Unsplash License.",
+      "software": "Made with React, React Router, i18next, Supabase and Workbox, under the MIT License."
     }
   },
   "pwa": {

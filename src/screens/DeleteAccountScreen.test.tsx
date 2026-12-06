@@ -45,9 +45,9 @@ const toast = () => document.querySelector('.toast-region')
 const typeWord = (value: string) =>
   fireEvent.change(screen.getByRole('textbox'), { target: { value } })
 
-/** Opens Delete account from the Garage, so Back and Keep my account return there. */
+/** Opens Delete account from Account and profile, so Back and Keep my account return there. */
 async function openScreen() {
-  const router = renderAt('/garage', '/garage/delete-account')
+  const router = renderAt('/settings/account', '/settings/delete-account')
   await titled('Delete account')
   return router
 }
@@ -70,11 +70,11 @@ afterEach(() => {
 })
 
 describe('Delete account', () => {
-  it('the Garage leads to it, and it says what goes', async () => {
-    const router = renderAt('/garage')
+  it('Account and profile leads to it, and it says what goes', async () => {
+    const router = renderAt('/settings/account')
     fireEvent.click(await screen.findByRole('link', { name: 'Delete account' }))
     await titled('Delete account')
-    expect(router.state.location.pathname).toBe('/garage/delete-account')
+    expect(router.state.location.pathname).toBe('/settings/delete-account')
     expect(
       screen.getByText('This deletes your RoadKin account and everything in it:'),
     ).toBeVisible()
@@ -142,7 +142,7 @@ describe('Delete account', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'No connection. Your account is still here. Check your internet and try again.',
     )
-    expect(router.state.location.pathname).toBe('/garage/delete-account')
+    expect(router.state.location.pathname).toBe('/settings/delete-account')
     expect(button('Delete my account')).toBeEnabled()
 
     accountApi.deleteMyAccount.mockResolvedValue({ ok: false, error: 'unknown' })
@@ -172,17 +172,17 @@ describe('Delete account', () => {
     expect(screen.getByText('Deleting needs a connection.')).toBeVisible()
   })
 
-  it('Keep my account goes back to the Garage', async () => {
+  it('Keep my account goes back to Account and profile', async () => {
     const router = await openScreen()
     await act(async () => fireEvent.click(button('Keep my account')))
-    await titled('Garage')
-    expect(router.state.location.pathname).toBe('/garage')
+    await titled('Account and profile')
+    expect(router.state.location.pathname).toBe('/settings/account')
     expect(accountApi.deleteMyAccount).not.toHaveBeenCalled()
   })
 
   it('in Latvian the word is DZĒST, and "dzest" counts', async () => {
     await i18n.changeLanguage('lv')
-    renderAt('/garage', '/garage/delete-account')
+    renderAt('/settings/account', '/settings/delete-account')
     await titled('Dzēst kontu')
     const field = screen.getByLabelText('Lai apstiprinātu, ieraksti DZĒST')
     typeWord('DELETE')
@@ -194,15 +194,21 @@ describe('Delete account', () => {
 
   it('not signed in: asks the rider to sign in', async () => {
     fake.user = null
-    renderAt('/garage/delete-account')
+    renderAt('/settings/delete-account')
     expect(await screen.findByText('Sign in to delete your account.')).toBeVisible()
     expect(screen.queryByRole('button', { name: 'Delete my account' })).toBeNull()
   })
 
-  it('guests see no Delete account in the Garage', async () => {
+  it('the old address in the Garage still opens it', async () => {
+    const router = renderAt('/garage/delete-account')
+    await titled('Delete account')
+    expect(router.state.location.pathname).toBe('/settings/delete-account')
+  })
+
+  it('guests see no Delete account in Account and profile', async () => {
     fake.user = null
-    renderAt('/garage')
-    await titled('Garage')
+    renderAt('/settings/account')
+    await titled('Account and profile')
     expect(screen.queryByRole('link', { name: 'Delete account' })).toBeNull()
   })
 })

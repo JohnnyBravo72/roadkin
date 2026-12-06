@@ -27,37 +27,75 @@ const h1 = (page: Page) => page.getByRole('heading', { level: 1 })
 /** Each state: how to get there, and what shows once it has loaded. */
 const STATES: Array<{ name: string; open: (page: Page, lang: string) => Promise<void> }> = [
   {
-    name: 'Garage',
+    name: 'Home',
+    open: async (page, lang) => {
+      await page.goto('/')
+      await expect(page.getByRole('link', { name: text(lang, 'settings.title') })).toBeVisible()
+    },
+  },
+  {
+    name: 'Account and profile',
     open: async (page) => {
-      await page.goto('/garage')
+      await page.goto('/settings/account')
       await expect(page.getByText(RIDER.email)).toBeVisible()
+      await expect(page.getByText('@rider_k7qm4x')).toBeVisible()
     },
   },
   {
     name: 'Edit profile',
     open: async (page) => {
-      await page.goto('/garage/profile')
+      await page.goto('/settings/profile')
       await expect(page.locator('input[value="Mārtiņš Ozols"]')).toBeVisible()
+    },
+  },
+  {
+    name: 'Password: code sent',
+    open: async (page, lang) => {
+      await page.goto('/settings/password')
+      await page.getByRole('button', { name: text(lang, 'settings.password.send') }).click()
+      await expect(
+        page.getByRole('button', { name: text(lang, 'settings.password.save') }),
+      ).toBeVisible()
     },
   },
   {
     name: 'Delete account',
     open: async (page, lang) => {
-      await page.goto('/garage/delete-account')
+      await page.goto('/settings/delete-account')
       await expect(page.getByText(text(lang, 'deleteAccount.final'))).toBeVisible()
+    },
+  },
+  {
+    name: 'Privacy',
+    open: async (page, lang) => {
+      await page.goto('/settings/privacy')
+      await expect(
+        page.getByRole('link', { name: new RegExp(text(lang, 'settings.privacy.find')) }),
+      ).toBeVisible()
+    },
+  },
+  {
+    name: 'Privacy: Who can find me',
+    open: async (page, lang) => {
+      await page.goto('/settings/privacy/find')
+      await expect(
+        page.getByRole('radio', {
+          name: new RegExp(text(lang, 'settings.privacy.findBy.link.label')),
+        }),
+      ).toBeChecked()
     },
   },
   {
     name: 'Kin: list and "Got a code?"',
     open: async (page) => {
-      await page.goto('/garage/kin')
+      await page.goto('/friends')
       await expect(page.getByRole('listitem').filter({ hasText: 'Elīna' })).toBeVisible()
     },
   },
   {
     name: 'Kin: a new invite',
     open: async (page, lang) => {
-      await page.goto('/garage/kin')
+      await page.goto('/friends')
       await page.getByRole('button', { name: text(lang, 'kin.invite.create') }).click()
       await expect(page.getByText('H4RV-9NQT')).toBeVisible()
     },

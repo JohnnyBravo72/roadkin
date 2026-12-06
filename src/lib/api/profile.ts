@@ -9,35 +9,52 @@ import { supabase } from '../supabase'
  */
 
 export type ProfileVisibility = 'private' | 'public'
-export type LocationVisibility = 'nobody' | 'kin' | 'verified' | 'everyone'
+/** Who sees the rider's quest progress and badges ('kin' = their friends). */
+export type QuestProgressVisibility = 'nobody' | 'kin' | 'everyone'
+/** Who can find the rider (decision O): by search, only by full @handle / link / QR, or nobody. */
+export type FindableBy = 'everyone' | 'link' | 'nobody'
 
 export const PROFILE_VISIBILITIES: readonly ProfileVisibility[] = ['private', 'public']
-export const LOCATION_VISIBILITIES: readonly LocationVisibility[] = [
+export const QUEST_PROGRESS_VISIBILITIES: readonly QuestProgressVisibility[] = [
   'nobody',
   'kin',
-  'verified',
   'everyone',
 ]
+export const FINDABLE_BY: readonly FindableBy[] = ['everyone', 'link', 'nobody']
 
 export interface MyProfile {
   id: string
   displayName: string | null
+  /** Lower case, without the @. */
+  handle: string
+  /** When the rider last picked their handle; null while it is the generated one. */
+  handleChangedAt: string | null
   bikeModel: string | null
   /** Only the rider sees this. */
   fuelRangeKm: number | null
   avatarPath: string | null
   profileVisibility: ProfileVisibility
-  locationVisibility: LocationVisibility
+  questProgressVisibility: QuestProgressVisibility
+  findableBy: FindableBy
 }
 
-/** What the profile form saves besides the photo. */
-export type ProfileFields = Omit<MyProfile, 'id' | 'avatarPath'>
+/** What Edit profile saves besides the photo and the @handle. */
+export type ProfileFields = Pick<MyProfile, 'displayName' | 'bikeModel' | 'fuelRangeKm'>
+
+/** The settings under Settings › Privacy, each saved on its own. */
+export type PrivacySettings = Pick<
+  MyProfile,
+  'profileVisibility' | 'questProgressVisibility' | 'findableBy'
+>
 
 export type PhotoChange =
   { kind: 'keep' } | { kind: 'remove' } | { kind: 'new'; image: AvatarImage }
 
 /** What went wrong (keys under profile.errors in the language files). */
 export type ProfileErrorKey = 'network' | 'photoRefused' | 'unknown'
+
+/** Why the database refused an @handle (set_handle(): 'profile.handle_format' and so on). */
+export type HandleErrorKey = 'handleFormat' | 'handleReserved' | 'handleTooSoon' | 'handleTaken'
 
 export type ProfileResult<T> = { ok: true; value: T } | { ok: false; error: ProfileErrorKey }
 
@@ -53,19 +70,28 @@ function isNetworkError(error: unknown): boolean {
 const errorKey = (error: unknown): ProfileErrorKey =>
   isNetworkError(error) ? 'network' : 'unknown'
 
+function oneOf<T extends string>(choices: readonly T[], value: string, fallback: T): T {
+  return (choices as readonly string[]).includes(value) ? (value as T) : fallback
+}
+
 function toProfile(row: Tables<'profiles'>): MyProfile {
   return {
     id: row.id,
     displayName: row.display_name,
+    handle: row.handle,
+    handleChangedAt: row.handle_changed_at,
     bikeModel: row.bike_model,
     fuelRangeKm: row.fuel_range_km,
     avatarPath: row.avatar_path,
     profileVisibility: row.profile_visibility === 'public' ? 'public' : 'private',
-    locationVisibility: (LOCATION_VISIBILITIES as readonly string[]).includes(
-      row.location_visibility,
-    )
-      ? (row.location_visibility as LocationVisibility)
-      : 'kin',
+    // The database also allows 'verified' (riders RoadKin has verified), which R1 doesn't offer:
+    // shown as friends, the nearest smaller circle, until the rider picks again.
+    questProgressVisibility: oneOf(
+      QUEST_PROGRESS_VISIBILITIES,
+      row.quest_progress_visibility,
+      'kin',
+    ),
+    findableBy: oneOf(FINDABLE_BY, row.findable_by, 'link'),
   }
 }
 
@@ -119,8 +145,6 @@ export async function saveMyProfile(
         display_name: fields.displayName,
         bike_model: fields.bikeModel,
         fuel_range_km: fields.fuelRangeKm,
-        profile_visibility: fields.profileVisibility,
-        location_visibility: fields.locationVisibility,
         avatar_path: avatarPath,
       })
       .eq('id', current.id)
@@ -134,6 +158,56 @@ export async function saveMyProfile(
     await deleteFiles([current.avatarPath])
   }
   return { ok: true, value: { ...current, ...fields, avatarPath } }
+}
+
+const PRIVACY_COLUMNS = {
+  profileVisibility: 'profile_visibility',
+  questProgressVisibility: 'quest_progress_visibility',
+  findableBy: 'findable_by',
+} as const satisfies Record<keyof PrivacySettings, keyof Tables<'profiles'>>
+
+/** Saves one or more privacy settings (each a column the rider may update on their own row). */
+export async function savePrivacy(
+  riderId: string,
+  change: Partial<PrivacySettings>,
+): Promise<ProfileResult<void>> {
+  const values: Partial<Record<(typeof PRIVACY_COLUMNS)[keyof PrivacySettings], string>> = {}
+  for (const key of Object.keys(change) as (keyof PrivacySettings)[]) {
+    const value = change[key]
+    if (value !== undefined) values[PRIVACY_COLUMNS[key]] = value
+  }
+  try {
+    const { error } = await supabase().from('profiles').update(values).eq('id', riderId)
+    return error ? { ok: false, error: errorKey(error) } : { ok: true, value: undefined }
+  } catch (error) {
+    return { ok: false, error: errorKey(error) }
+  }
+}
+
+const HANDLE_ERRORS: Record<string, HandleErrorKey> = {
+  'profile.handle_format': 'handleFormat',
+  'profile.handle_reserved': 'handleReserved',
+  'profile.handle_too_soon': 'handleTooSoon',
+  'profile.handle_taken': 'handleTaken',
+}
+
+/**
+ * Picks the rider's @handle (set_handle(): lower case, a leading @ dropped, at most once every
+ * 30 days once picked). Returns the handle as saved.
+ */
+export async function setHandle(
+  handle: string,
+): Promise<{ ok: true; value: string } | { ok: false; error: HandleErrorKey | ProfileErrorKey }> {
+  try {
+    const { data, error } = await supabase().rpc('set_handle', { handle })
+    if (error) {
+      const rule = HANDLE_ERRORS[String((error as { message?: unknown }).message)]
+      return { ok: false, error: rule ?? errorKey(error) }
+    }
+    return { ok: true, value: data }
+  } catch (error) {
+    return { ok: false, error: errorKey(error) }
+  }
 }
 
 async function uploadAvatar(path: string, image: AvatarImage): Promise<ProfileResult<string>> {

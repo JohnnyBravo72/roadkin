@@ -361,12 +361,21 @@ describe('auth API', () => {
     callback('USER_UPDATED', {
       user: { id: 'u1', email: 'a@b.lv', user_metadata: { language: 7 } },
     })
+    // How the account signs in, for Settings › Account and profile.
+    callback('SIGNED_IN', {
+      user: { id: 'u1', email: 'a@b.lv', app_metadata: { providers: ['email', 'google', 3] } },
+    })
     stop()
 
     expect(listener).toHaveBeenNthCalledWith(1, { id: 'u1', email: 'a@b.lv' })
     expect(listener).toHaveBeenNthCalledWith(2, null)
     expect(listener).toHaveBeenNthCalledWith(3, { id: 'u1', email: 'a@b.lv', language: 'ru' })
     expect(listener).toHaveBeenNthCalledWith(4, { id: 'u1', email: 'a@b.lv' })
+    expect(listener).toHaveBeenNthCalledWith(5, {
+      id: 'u1',
+      email: 'a@b.lv',
+      providers: ['email', 'google'],
+    })
     expect(unsubscribe).toHaveBeenCalled()
   })
 })

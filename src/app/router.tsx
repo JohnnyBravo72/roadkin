@@ -3,22 +3,34 @@ import { AppShell } from '../components/shell/AppShell'
 import { takeAuthRedirectError } from '../features/auth/authRedirect'
 import { StartGate } from '../features/auth/StartGate'
 import { takeKinLinkFromAddress } from '../features/kin/pendingKin'
-import { AdventureScreen } from '../screens/AdventureScreen'
+import { AboutScreen } from '../screens/AboutScreen'
+import { AccountScreen } from '../screens/AccountScreen'
+import { ApexScreen } from '../screens/ApexScreen'
 import { DeleteAccountScreen } from '../screens/DeleteAccountScreen'
 import { GarageScreen } from '../screens/GarageScreen'
 import { HomeScreen } from '../screens/HomeScreen'
 import { IntroScreen } from '../screens/IntroScreen'
 import { KinScreen } from '../screens/KinScreen'
+import { LanguageScreen } from '../screens/LanguageScreen'
 import { MapScreen } from '../screens/MapScreen'
+import { PasswordScreen } from '../screens/PasswordScreen'
+import { PrivacyChoiceScreen } from '../screens/PrivacyChoiceScreen'
+import { PrivacyScreen } from '../screens/PrivacyScreen'
 import { ProfileScreen } from '../screens/ProfileScreen'
+import { ProgressScreen } from '../screens/ProgressScreen'
 import { QuestScreen } from '../screens/QuestScreen'
-import { RideOutScreen } from '../screens/RideOutScreen'
+import { RideScreen } from '../screens/RideScreen'
+import { SettingsScreen } from '../screens/SettingsScreen'
 import { SignInScreen } from '../screens/SignInScreen'
 import StyleCheck from '../screens/StyleCheck'
-import { WeatherScreen } from '../screens/WeatherScreen'
 import { trackNavDirection, type NavDirectionState } from './navDirection'
-import { paths } from './paths'
+import { movedPaths, paths } from './paths'
 import type { RouteHandle } from './routeHandle'
+
+/** Straight to another screen, replacing the address, without a slide. */
+function redirectTo(to: string) {
+  return <Navigate to={to} replace state={{ navDirection: 'none' } satisfies NavDirectionState} />
+}
 
 export const routes: RouteObject[] = [
   // Design reference from M0 task 2, outside the shell. Remove once real screens exist.
@@ -37,14 +49,29 @@ export const routes: RouteObject[] = [
         ),
       },
       { path: paths.quest, element: <QuestScreen /> },
-      { path: paths.rideOut, element: <RideOutScreen /> },
+      { path: paths.ride, element: <RideScreen /> },
       { path: paths.map, element: <MapScreen /> },
-      { path: paths.adventure, element: <AdventureScreen /> },
-      { path: paths.weather, element: <WeatherScreen /> },
+      { path: paths.apex, element: <ApexScreen /> },
       { path: paths.garage, element: <GarageScreen /> },
-      { path: paths.profile, element: <ProfileScreen /> },
-      { path: paths.deleteAccount, element: <DeleteAccountScreen /> },
       { path: paths.kin, element: <KinScreen /> },
+      { path: paths.progress, element: <ProgressScreen /> },
+      { path: paths.settings, element: <SettingsScreen /> },
+      { path: paths.account, element: <AccountScreen /> },
+      { path: paths.profile, element: <ProfileScreen /> },
+      { path: paths.password, element: <PasswordScreen /> },
+      { path: paths.deleteAccount, element: <DeleteAccountScreen /> },
+      { path: paths.privacy, element: <PrivacyScreen /> },
+      {
+        path: paths.privacyProfile,
+        element: <PrivacyChoiceScreen setting="profileVisibility" />,
+      },
+      {
+        path: paths.privacyQuests,
+        element: <PrivacyChoiceScreen setting="questProgressVisibility" />,
+      },
+      { path: paths.privacyFind, element: <PrivacyChoiceScreen setting="findableBy" /> },
+      { path: paths.language, element: <LanguageScreen /> },
+      { path: paths.about, element: <AboutScreen /> },
       {
         path: paths.intro,
         element: <IntroScreen />,
@@ -55,17 +82,10 @@ export const routes: RouteObject[] = [
         element: <SignInScreen />,
         handle: { chrome: false } satisfies RouteHandle,
       },
+      // Screens that moved or went in M3: bookmarks, history and outside links still land.
+      ...Object.entries(movedPaths).map(([from, to]) => ({ path: from, element: redirectTo(to) })),
       // Unknown addresses go Home, like the prototype (no slide: it's where the app starts).
-      {
-        path: '*',
-        element: (
-          <Navigate
-            to={paths.home}
-            replace
-            state={{ navDirection: 'none' } satisfies NavDirectionState}
-          />
-        ),
-      },
+      { path: '*', element: redirectTo(paths.home) },
     ],
   },
 ]

@@ -6,7 +6,7 @@ import { paths } from './paths'
 /**
  * In-app back: the previous screen, exactly like the phone's back gesture.
  * When there is no app screen behind this one (the app was opened directly here),
- * go to `fallback` instead (Home unless the screen has a parent, e.g. Garage), still sliding
+ * go to `fallback` instead (Home unless the screen has a parent, e.g. Settings), still sliding
  * backwards, without adding history.
  */
 export function useGoBack(fallback: string = paths.home) {

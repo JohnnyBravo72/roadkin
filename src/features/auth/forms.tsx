@@ -204,7 +204,7 @@ export function CodeRequestForm({
 }
 
 /** "Send a new code", waiting a minute between emails as Supabase requires. */
-function ResendButton({
+export function ResendButton({
   online,
   resend,
   firstWait = RESEND_SECONDS,

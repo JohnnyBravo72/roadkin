@@ -36,7 +36,7 @@ vi.mock('../lib/api/auth', async (importOriginal) => ({
   },
 }))
 
-// A signed-in Garage also shows the profile card (tested in ProfileScreen.test.tsx): a saved
+// Account and profile also shows the profile card (tested in ProfileScreen.test.tsx): a saved
 // profile with no photo, so it asks nothing of the network.
 vi.mock('../lib/api/profile', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../lib/api/profile')>()),
@@ -45,11 +45,14 @@ vi.mock('../lib/api/profile', async (importOriginal) => ({
     value: {
       id: 'u1',
       displayName: 'Rider',
+      handle: 'rider_k7qm4x',
+      handleChangedAt: null,
       bikeModel: null,
       fuelRangeKm: null,
       avatarPath: null,
       profileVisibility: 'private',
-      locationVisibility: 'kin',
+      questProgressVisibility: 'kin',
+      findableBy: 'link',
     },
   }),
 }))
@@ -490,9 +493,9 @@ describe('Sign in screen', () => {
   })
 })
 
-describe('Garage account card', () => {
+describe('Settings › Account and profile', () => {
   it('a guest gets the way to sign in', async () => {
-    renderAt('/garage')
+    renderAt('/settings/account')
     expect(await screen.findByText("You're looking around as a guest.")).toBeVisible()
     fireEvent.click(button('Sign in or create account'))
     await titled(/Find your road/)
@@ -506,8 +509,8 @@ describe('Garage account card', () => {
       setSignedIn(null)
       return OK
     })
-    renderAt('/garage')
-    expect(await screen.findByText('Signed in as rider@road.lv')).toBeVisible()
+    renderAt('/settings/account')
+    expect(await screen.findByText('rider@road.lv')).toBeVisible()
 
     fireEvent.click(button('Sign out'))
     await titled(/Find your road/)
@@ -520,12 +523,12 @@ describe('Garage account card', () => {
     setGuest(false)
     fake.user = RIDER
     api.signOut.mockResolvedValue({ ok: false, error: 'network' })
-    renderAt('/garage')
-    await screen.findByText('Signed in as rider@road.lv')
+    renderAt('/settings/account')
+    await screen.findByText('rider@road.lv')
 
     fireEvent.click(button('Sign out on all devices'))
     expect(await screen.findByRole('alert')).toHaveTextContent('No connection.')
     expect(api.signOut).toHaveBeenCalledWith('global')
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Garage')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Account and profile')
   })
 })

@@ -53,6 +53,9 @@ export const ICON_NAMES = [
   'send',
   'post',
   'copy',
+  'gear',
+  'globe',
+  'info',
 ] as const
 
 export type IconName = (typeof ICON_NAMES)[number]

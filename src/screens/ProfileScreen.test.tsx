@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -18,6 +18,7 @@ vi.mock('../lib/api/auth', async (importOriginal) => ({
 const profileApi = vi.hoisted(() => ({
   getMyProfile: vi.fn(),
   saveMyProfile: vi.fn(),
+  setHandle: vi.fn(),
   avatarUrl: vi.fn(),
 }))
 vi.mock('../lib/api/profile', async (importOriginal) => ({
@@ -30,15 +31,18 @@ vi.mock('../lib/image/avatarImage', async (importOriginal) => ({
   ...image,
 }))
 
-const RIDER: AuthUser = { id: 'u1', email: 'rider@road.lv' }
+const RIDER: AuthUser = { id: 'u1', email: 'rider@road.lv', providers: ['email'] }
 const PROFILE: MyProfile = {
   id: 'u1',
   displayName: 'Mārtiņš',
+  handle: 'rider_k7qm4x',
+  handleChangedAt: null,
   bikeModel: 'Adventure tourer',
   fuelRangeKm: 420,
   avatarPath: 'u1/avatar-1764000000000.webp',
   profileVisibility: 'private',
-  locationVisibility: 'kin',
+  questProgressVisibility: 'kin',
+  findableBy: 'link',
 }
 const NEW_IMAGE = { blob: new Blob(['webp'], { type: 'image/webp' }), extension: 'webp' }
 
@@ -55,9 +59,9 @@ const type = (label: string, value: string) => fireEvent.change(field(label), { 
 const toast = () => document.querySelector('.toast-region')
 const photoInput = () => document.querySelector<HTMLInputElement>('input[type="file"]')!
 
-/** Opens Edit profile from the Garage, so Back and Save return there. */
+/** Opens Edit profile from Account and profile, so Back and Save return there. */
 async function openEditor() {
-  const router = renderAt('/garage', '/garage/profile')
+  const router = renderAt('/settings/account', '/settings/profile')
   await titled('Edit profile')
   await screen.findByLabelText('Name')
   return router
@@ -76,6 +80,9 @@ beforeEach(() => {
       ok: true,
       value: { ...PROFILE, ...fields },
     }))
+  profileApi.setHandle
+    .mockReset()
+    .mockImplementation(async (handle: string) => ({ ok: true, value: handle }))
   profileApi.avatarUrl.mockReset().mockResolvedValue('blob:stored-photo')
   image.makeAvatar.mockReset().mockResolvedValue({ ok: true, image: NEW_IMAGE })
 })
@@ -84,10 +91,11 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('Garage', () => {
-  it("shows the rider's photo, name, motorcycle and who sees the profile; Edit profile opens the editor", async () => {
-    const router = renderAt('/garage')
+describe('Account and profile', () => {
+  it("shows the rider's photo, name, @handle, motorcycle and who sees the profile; Edit profile opens the editor", async () => {
+    const router = renderAt('/settings/account')
     expect(await screen.findByRole('heading', { level: 2, name: 'Mārtiņš' })).toBeVisible()
+    expect(screen.getByText('@rider_k7qm4x')).toBeVisible()
     expect(screen.getByText('Adventure tourer')).toBeVisible()
     expect(screen.getByText('Only you and your Kin see your profile')).toBeVisible()
     await waitFor(() =>
@@ -100,7 +108,23 @@ describe('Garage', () => {
 
     fireEvent.click(screen.getByRole('link', { name: 'Edit profile' }))
     await titled('Edit profile')
-    expect(router.state.location.pathname).toBe('/garage/profile')
+    expect(router.state.location.pathname).toBe('/settings/profile')
+  })
+
+  it('shows how the account signs in, with the email', async () => {
+    renderAt('/settings/account')
+    await titled('Account and profile')
+    expect(screen.getByText('Login').parentElement).toHaveTextContent('LoginEmailrider@road.lv')
+  })
+
+  it.each([
+    [['google'], 'Google'],
+    [['email', 'google'], 'Email and Google'],
+  ])('signing in with %j shows %j', async (providers, method) => {
+    fake.user = { ...RIDER, providers }
+    renderAt('/settings/account')
+    await titled('Account and profile')
+    expect(screen.getByText('Login').parentElement).toHaveTextContent(`Login${method}rider@road.lv`)
   })
 
   it('a new profile invites the rider to fill it in', async () => {
@@ -108,7 +132,7 @@ describe('Garage', () => {
       ok: true,
       value: { ...PROFILE, displayName: null, bikeModel: null, avatarPath: null },
     })
-    renderAt('/garage')
+    renderAt('/settings/account')
     expect(await screen.findByRole('heading', { level: 2, name: 'No name yet' })).toBeVisible()
     expect(
       screen.getByText('Add your name, photo and motorcycle so other riders know who you are.'),
@@ -117,7 +141,7 @@ describe('Garage', () => {
 
   it('a profile that did not load can be tried again', async () => {
     profileApi.getMyProfile.mockResolvedValueOnce({ ok: false, error: 'unknown' })
-    renderAt('/garage')
+    renderAt('/settings/account')
     expect(await screen.findByRole('alert')).toHaveTextContent("Your profile didn't load.")
     fireEvent.click(button('Try again'))
     expect(await screen.findByRole('heading', { level: 2, name: 'Mārtiņš' })).toBeVisible()
@@ -125,8 +149,8 @@ describe('Garage', () => {
 
   it('guests have no profile card', async () => {
     fake.user = null
-    renderAt('/garage')
-    await titled('Garage')
+    renderAt('/settings/account')
+    await titled('Account and profile')
     expect(screen.getByText("You're looking around as a guest.")).toBeVisible()
     expect(screen.queryByRole('link', { name: 'Edit profile' })).toBeNull()
     expect(profileApi.getMyProfile).not.toHaveBeenCalled()
@@ -139,37 +163,78 @@ describe('Edit profile', () => {
     expect(field('Name')).toHaveValue('Mārtiņš')
     expect(field('Motorcycle')).toHaveValue('Adventure tourer')
     expect(field('Range on a full tank')).toHaveValue('420')
-    const profileGroup = screen.getByRole('group', { name: 'Who sees my profile' })
-    expect(within(profileGroup).getByRole('radio', { name: /Me and my Kin/ })).toBeChecked()
-    const locationGroup = screen.getByRole('group', { name: 'Who sees my location' })
-    expect(within(locationGroup).getByRole('radio', { name: /My Kin/ })).toBeChecked()
-    expect(within(locationGroup).getAllByRole('radio')).toHaveLength(4)
+    expect(field('@handle')).toHaveValue('rider_k7qm4x')
+    expect(field('@handle')).toHaveAccessibleDescription(/^Pick your own/)
+    // Privacy settings live in Settings › Privacy; the location setting is hidden (D39).
+    expect(screen.queryByRole('radio')).toBeNull()
     expect(screen.getByRole('img', { name: 'Your photo' })).toBeVisible()
   })
 
-  it('saves tidied fields and both settings, then goes back to the Garage', async () => {
+  it('saves tidied fields, then goes back to Account and profile', async () => {
     const router = await openEditor()
     type('Name', '  Mārtiņš \t Ozols ')
     type('Motorcycle', '   ')
     type('Range on a full tank', '380')
-    fireEvent.click(screen.getByRole('radio', { name: /Signed-in riders/ }))
-    fireEvent.click(screen.getByRole('radio', { name: /All riders/ }))
     save()
 
-    await titled('Garage')
+    await titled('Account and profile')
     expect(profileApi.saveMyProfile).toHaveBeenCalledWith(
       PROFILE,
-      {
-        displayName: 'Mārtiņš Ozols',
-        bikeModel: null,
-        fuelRangeKm: 380,
-        profileVisibility: 'public',
-        locationVisibility: 'everyone',
-      },
+      { displayName: 'Mārtiņš Ozols', bikeModel: null, fuelRangeKm: 380 },
       { kind: 'keep' },
     )
+    // The @handle didn't change, so it isn't picked again.
+    expect(profileApi.setHandle).not.toHaveBeenCalled()
     expect(toast()).toHaveTextContent('Profile saved.')
-    expect(router.state.location.pathname).toBe('/garage')
+    expect(router.state.location.pathname).toBe('/settings/account')
+  })
+
+  it('a new @handle is picked first, then the rest is saved', async () => {
+    await openEditor()
+    type('@handle', ' @Martins.O ')
+    save()
+    await titled('Account and profile')
+    expect(profileApi.setHandle).toHaveBeenCalledWith('martins.o')
+    expect(profileApi.saveMyProfile).toHaveBeenCalledWith(
+      expect.objectContaining({ handle: 'martins.o' }),
+      expect.anything(),
+      { kind: 'keep' },
+    )
+  })
+
+  it('an @handle in the wrong form is explained and nothing is saved', async () => {
+    await openEditor()
+    type('@handle', '1rider')
+    save()
+    expect(await screen.findByRole('alert')).toHaveTextContent(/^Use 3–20 letters a–z/)
+    expect(field('@handle')).toHaveFocus()
+    expect(field('@handle')).toHaveAttribute('aria-invalid', 'true')
+    expect(profileApi.setHandle).not.toHaveBeenCalled()
+    expect(profileApi.saveMyProfile).not.toHaveBeenCalled()
+  })
+
+  it('an @handle the database refuses is explained and nothing else is saved', async () => {
+    profileApi.setHandle.mockResolvedValue({ ok: false, error: 'handleTaken' })
+    await openEditor()
+    type('@handle', 'roadie')
+    save()
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'That @handle is taken. Choose another one.',
+    )
+    expect(field('@handle')).toHaveFocus()
+    expect(profileApi.saveMyProfile).not.toHaveBeenCalled()
+  })
+
+  it('an @handle picked less than 30 days ago is shown with the day it can change', async () => {
+    profileApi.getMyProfile.mockResolvedValue({
+      ok: true,
+      value: { ...PROFILE, handle: 'martins.o', handleChangedAt: new Date().toISOString() },
+    })
+    await openEditor()
+    expect(field('@handle')).toHaveAttribute('readonly')
+    expect(field('@handle')).toHaveAccessibleDescription(
+      /^You can change it again on \d{1,2} \w+\.$/,
+    )
   })
 
   it('only digits go into the fuel range; out of range is explained and not saved', async () => {
@@ -198,7 +263,7 @@ describe('Edit profile', () => {
       ),
     )
     save()
-    await titled('Garage')
+    await titled('Account and profile')
     expect(profileApi.saveMyProfile).toHaveBeenCalledWith(
       PROFILE,
       expect.anything(),
@@ -219,7 +284,7 @@ describe('Edit profile', () => {
     await act(async () => finish({ ok: true, image: NEW_IMAGE }))
     expect(button('Save')).toBeEnabled()
     save()
-    await titled('Garage')
+    await titled('Account and profile')
     expect(profileApi.saveMyProfile).toHaveBeenCalledWith(
       PROFILE,
       expect.anything(),
@@ -237,7 +302,7 @@ describe('Edit profile', () => {
       "We couldn't open that photo. Choose another one, or save it as JPEG first.",
     )
     save()
-    await titled('Garage')
+    await titled('Account and profile')
     expect(profileApi.saveMyProfile).toHaveBeenCalledWith(PROFILE, expect.anything(), {
       kind: 'keep',
     })
@@ -250,7 +315,7 @@ describe('Edit profile', () => {
     expect(button('Choose photo')).toBeVisible()
     expect(screen.queryByRole('button', { name: 'Remove photo' })).toBeNull()
     save()
-    await titled('Garage')
+    await titled('Account and profile')
     expect(profileApi.saveMyProfile).toHaveBeenCalledWith(PROFILE, expect.anything(), {
       kind: 'remove',
     })
@@ -274,17 +339,23 @@ describe('Edit profile', () => {
     expect(screen.getByText('Saving needs a connection.')).toBeVisible()
   })
 
-  it('opened directly, Back goes to the Garage', async () => {
-    const router = renderAt('/garage/profile')
+  it('opened directly, Back goes to Account and profile', async () => {
+    const router = renderAt('/settings/profile')
     await titled('Edit profile')
     fireEvent.click(button('Back'))
-    await titled('Garage')
-    expect(router.state.location.pathname).toBe('/garage')
+    await titled('Account and profile')
+    expect(router.state.location.pathname).toBe('/settings/account')
+  })
+
+  it('the old address still opens it', async () => {
+    const router = renderAt('/garage/profile')
+    await titled('Edit profile')
+    expect(router.state.location.pathname).toBe('/settings/profile')
   })
 
   it('not signed in: asks the rider to sign in', async () => {
     fake.user = null
-    const router = renderAt('/garage/profile')
+    const router = renderAt('/settings/profile')
     expect(await screen.findByText('Sign in to make your rider profile.')).toBeVisible()
     expect(profileApi.getMyProfile).not.toHaveBeenCalled()
     await act(async () => fireEvent.click(button('Sign in or create account')))

@@ -8,7 +8,7 @@ import {
   LANGUAGE_STORAGE_KEY,
   toastRegion,
 } from './helpers'
-import { MAX_PHOTO_BYTES, mockProfileServer, type ProfileServer } from './profileMock'
+import { MAX_PHOTO_BYTES, mockProfileServer, TAKEN_HANDLE, type ProfileServer } from './profileMock'
 import { mockSupabaseAuth, RIDER } from './supabaseMock'
 
 /**
@@ -28,15 +28,16 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript((key) => localStorage.setItem(key, '1'), INTRO_SEEN_STORAGE_KEY)
 })
 
-/** Signs in with a password and opens the Garage from Home. */
-async function signInToGarage(page: Page) {
+/** Signs in with a password and opens Home › Settings › Account and profile. */
+async function signInToAccount(page: Page) {
   await page.goto('/sign-in')
   await page.getByRole('textbox', { name: 'Email', exact: true }).fill(RIDER.email)
   await page.getByLabel('Password', { exact: true }).fill('right-password')
   await button(page, 'Sign in & ride').click()
   await expect(heading(page, 1, 'Home')).toBeVisible()
-  await page.getByRole('link', { name: /Your garage/ }).click()
-  await expect(heading(page, 1, 'Garage')).toBeVisible()
+  await page.getByRole('link', { name: 'Settings' }).click()
+  await page.getByRole('link', { name: 'Account and profile' }).click()
+  await expect(heading(page, 1, 'Account and profile')).toBeVisible()
 }
 
 async function openEditor(page: Page) {
@@ -147,12 +148,12 @@ async function shownPhoto(page: Page, scope: string) {
 let server: ProfileServer
 
 test.describe('profile (390×844)', () => {
-  test('a new rider adds name, motorcycle, fuel range, settings and a phone photo: the upload is a 512 px square, the right way up, with no EXIF or GPS', async ({
+  test('a new rider adds name, motorcycle, fuel range and a phone photo: the upload is a 512 px square, the right way up, with no EXIF or GPS', async ({
     page,
   }) => {
     const errors = collectErrors(page)
     server = await mockProfileServer(page)
-    await signInToGarage(page)
+    await signInToAccount(page)
     await expect(heading(page, 2, 'No name yet')).toBeVisible()
     await expect(page.getByText('Only you and your Kin see your profile')).toBeVisible()
     await openEditor(page)
@@ -172,15 +173,13 @@ test.describe('profile (390×844)', () => {
     await page.getByLabel('Name', { exact: true }).fill('Mārtiņš Ozols')
     await page.getByLabel('Motorcycle', { exact: true }).fill('Adventure tourer 1250')
     await page.getByLabel('Range on a full tank', { exact: true }).fill('420')
-    await page.getByRole('radio', { name: /Signed-in riders/ }).check()
-    await page.getByRole('radio', { name: /Verified riders/ }).check()
     await button(page, 'Save').click()
 
     await expect(toastRegion(page)).toContainText('Profile saved.')
-    await expect(heading(page, 1, 'Garage')).toBeVisible()
+    await expect(heading(page, 1, 'Account and profile')).toBeVisible()
     await expect(heading(page, 2, 'Mārtiņš Ozols')).toBeVisible()
     await expect(page.getByText('Adventure tourer 1250')).toBeVisible()
-    await expect(page.getByText('Signed-in riders see your profile')).toBeVisible()
+    await expect(page.getByText('Only you and your Kin see your profile')).toBeVisible()
     await shownPhoto(page, '.profile-card')
 
     // What reached Storage.
@@ -201,10 +200,15 @@ test.describe('profile (390×844)', () => {
       display_name: 'Mārtiņš Ozols',
       bike_model: 'Adventure tourer 1250',
       fuel_range_km: 420,
-      profile_visibility: 'public',
-      location_visibility: 'verified',
       avatar_path: upload.path,
     })
+    // Edit profile saves only what it shows: who sees what is Settings › Privacy.
+    expect(Object.keys(server.saves[0]).sort()).toEqual([
+      'avatar_path',
+      'bike_model',
+      'display_name',
+      'fuel_range_km',
+    ])
     expect(errors).toEqual([])
   })
 
@@ -219,7 +223,7 @@ test.describe('profile (390×844)', () => {
       }
     })
     server = await mockProfileServer(page)
-    await signInToGarage(page)
+    await signInToAccount(page)
     await openEditor(page)
     await photoInput(page).setInputFiles({
       name: 'IMG_2042.jpg',
@@ -228,7 +232,7 @@ test.describe('profile (390×844)', () => {
     })
     await shownPhoto(page, '.photo-picker')
     await button(page, 'Save').click()
-    await expect(heading(page, 1, 'Garage')).toBeVisible()
+    await expect(heading(page, 1, 'Account and profile')).toBeVisible()
 
     const [upload] = server.uploads
     expect(upload.path).toMatch(new RegExp(`^${RIDER.id}/avatar-\\d{13}\\.jpg$`))
@@ -253,7 +257,7 @@ test.describe('profile (390×844)', () => {
       { display_name: 'Mārtiņš', avatar_path: oldPath },
       { [oldPath]: photo, [leftover]: photo },
     )
-    await signInToGarage(page)
+    await signInToAccount(page)
     await openEditor(page)
     await shownPhoto(page, '.photo-picker')
     await photoInput(page).setInputFiles({
@@ -263,7 +267,7 @@ test.describe('profile (390×844)', () => {
     })
     // Straight away, while the new photo is still being made: Save waits for it.
     await button(page, 'Save').click()
-    await expect(heading(page, 1, 'Garage')).toBeVisible()
+    await expect(heading(page, 1, 'Account and profile')).toBeVisible()
 
     expect(server.uploads).toHaveLength(1)
     const newPath = server.uploads[0].path
@@ -280,13 +284,13 @@ test.describe('profile (390×844)', () => {
       { display_name: 'Mārtiņš', avatar_path: oldPath },
       { [oldPath]: { bytes: Buffer.from('photo'), contentType: 'image/webp' } },
     )
-    await signInToGarage(page)
+    await signInToAccount(page)
     await openEditor(page)
     await button(page, 'Remove photo').click()
     await expect(page.getByRole('img', { name: 'No photo yet' })).toBeVisible()
     await button(page, 'Save').click()
 
-    await expect(heading(page, 1, 'Garage')).toBeVisible()
+    await expect(heading(page, 1, 'Account and profile')).toBeVisible()
     await expect(page.locator('.profile-card .avatar img')).toHaveCount(0)
     expect(server.row.avatar_path).toBeNull()
     expect(server.files.size).toBe(0)
@@ -294,7 +298,7 @@ test.describe('profile (390×844)', () => {
 
   test('photos that cannot be used are explained and nothing is uploaded', async ({ page }) => {
     server = await mockProfileServer(page)
-    await signInToGarage(page)
+    await signInToAccount(page)
     await openEditor(page)
     const alert = page.getByRole('alert')
 
@@ -328,7 +332,7 @@ test.describe('profile (390×844)', () => {
     page,
   }) => {
     server = await mockProfileServer(page)
-    await signInToGarage(page)
+    await signInToAccount(page)
     await openEditor(page)
     await photoInput(page).setInputFiles({
       name: 'ride.jpg',
@@ -349,14 +353,14 @@ test.describe('profile (390×844)', () => {
 
     // Trying again works.
     await button(page, 'Save').click()
-    await expect(heading(page, 1, 'Garage')).toBeVisible()
+    await expect(heading(page, 1, 'Account and profile')).toBeVisible()
     expect(server.row.avatar_path).toMatch(OWN_PHOTO)
     expect(server.files.size).toBe(1)
   })
 
   test('a fuel range out of bounds is explained and nothing is saved', async ({ page }) => {
     server = await mockProfileServer(page)
-    await signInToGarage(page)
+    await signInToAccount(page)
     await openEditor(page)
     const fuel = page.getByLabel('Range on a full tank', { exact: true })
     await fuel.fill('2500')
@@ -367,10 +371,65 @@ test.describe('profile (390×844)', () => {
     await expect(fuel).toBeFocused()
     expect(server.row.fuel_range_km).toBeNull()
   })
+
+  test('the @handle: a taken one is explained and nothing is saved; a free one shows on the card, then waits 30 days', async ({
+    page,
+  }) => {
+    server = await mockProfileServer(page, { display_name: 'Mārtiņš' })
+    await signInToAccount(page)
+    await expect(page.getByText('@rider_k7qm4x')).toBeVisible()
+    await openEditor(page)
+    const handle = page.getByLabel('@handle', { exact: true })
+    await expect(handle).toHaveValue('rider_k7qm4x')
+
+    await handle.fill(TAKEN_HANDLE)
+    await button(page, 'Save').click()
+    await expect(page.getByRole('alert')).toHaveText('That @handle is taken. Choose another one.')
+    await expect(handle).toBeFocused()
+    expect(server.saves).toEqual([])
+
+    await handle.fill('@Martins.O')
+    await button(page, 'Save').click()
+    await expect(heading(page, 1, 'Account and profile')).toBeVisible()
+    await expect(page.getByText('@martins.o')).toBeVisible()
+    expect(server.row.handle).toBe('martins.o')
+
+    await openEditor(page)
+    await expect(handle).not.toBeEditable()
+    await expect(page.getByText(/^You can change it again on /)).toBeVisible()
+  })
+
+  test('Settings › Privacy: a pick is saved at once, and the card says who sees the profile', async ({
+    page,
+  }) => {
+    server = await mockProfileServer(page, { display_name: 'Mārtiņš' })
+    await signInToAccount(page)
+    await page.getByRole('button', { name: 'Back' }).click()
+    await page.getByRole('link', { name: 'Privacy', exact: true }).click()
+    await expect(heading(page, 1, 'Privacy')).toBeVisible()
+
+    await page.getByRole('link', { name: /Who can find me/ }).click()
+    await expect(page.getByRole('radio', { name: /^Only by my @handle or QR/ })).toBeChecked()
+    await page.getByRole('radio', { name: /^Nobody/ }).check()
+    await expect(toastRegion(page)).toHaveText('Saved.')
+    expect(server.saves).toEqual([{ findable_by: 'nobody' }])
+    await page.getByRole('button', { name: 'Back' }).click()
+    await expect(page.getByRole('link', { name: /Who can find me/ })).toContainText('Nobody')
+
+    await page.getByRole('link', { name: /My profile/ }).click()
+    await page.getByRole('radio', { name: /^Signed-in riders/ }).check()
+    await expect
+      .poll(() => server.saves)
+      .toEqual([{ findable_by: 'nobody' }, { profile_visibility: 'public' }])
+    await page.getByRole('button', { name: 'Back' }).click()
+    await page.getByRole('button', { name: 'Back' }).click()
+    await page.getByRole('link', { name: 'Account and profile' }).click()
+    await expect(page.getByText('Signed-in riders see your profile')).toBeVisible()
+  })
 })
 
 for (const lang of LANGUAGE_CODES) {
-  test(`Garage and Edit profile fit at 390×844 with 44 px touch targets (${lang})`, async ({
+  test(`Account and profile and Edit profile fit at 390×844 with 44 px touch targets (${lang})`, async ({
     page,
   }) => {
     const errors = collectErrors(page)
@@ -386,20 +445,20 @@ for (const lang of LANGUAGE_CODES) {
       },
       { [photoPath]: { bytes: await phonePhoto(page), contentType: 'image/jpeg' } },
     )
-    await signInToGarage(page)
+    await signInToAccount(page)
     // Signed in: now the same rider in this language.
     await page.evaluate(
       ([key, value]) => localStorage.setItem(key, value),
       [LANGUAGE_STORAGE_KEY, lang],
     )
 
-    for (const path of ['/garage', '/garage/profile']) {
+    for (const path of ['/settings/account', '/settings/profile']) {
       await page.goto(path)
       await expect(page.locator('html')).toHaveAttribute('lang', lang)
       await expect(
-        page.locator(path === '/garage' ? '.profile-card h2' : '.profile-form'),
+        page.locator(path === '/settings/account' ? '.profile-card h2' : '.profile-form'),
       ).toBeVisible()
-      await shownPhoto(page, path === '/garage' ? '.profile-card' : '.photo-picker')
+      await shownPhoto(page, path === '/settings/account' ? '.profile-card' : '.photo-picker')
       await page.evaluate(() => document.fonts.ready)
       await expectNoHorizontalOverflow(page)
       await expectTouchTargets(page)

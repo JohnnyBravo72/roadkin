@@ -1,13 +1,20 @@
 import { useTranslation } from 'react-i18next'
-import { PlaceholderScreen } from './PlaceholderScreen'
+import { SoonCard } from '../components/screen/SoonCard'
+import { TabScreen } from '../components/screen/TabScreen'
 
+/** Map tab: road conditions, places and rider reports, laid out as in the sketch (M11). */
 export function MapScreen() {
   const { t } = useTranslation()
+
   return (
-    <PlaceholderScreen
-      title={t('screens.map.title')}
-      eyebrow={t('screens.map.eyebrow')}
-      body={t('screens.map.body')}
-    />
+    <TabScreen title={t('screens.map.title')} intro={t('screens.map.intro')}>
+      <SoonCard
+        icon="alert"
+        title={t('screens.map.conditions')}
+        text={t('screens.map.conditionsText')}
+      />
+      <SoonCard icon="pin" title={t('screens.map.places')} text={t('screens.map.placesText')} />
+      <SoonCard icon="plus" title={t('screens.map.report')} text={t('screens.map.reportText')} />
+    </TabScreen>
   )
 }

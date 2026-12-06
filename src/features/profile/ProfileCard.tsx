@@ -7,7 +7,10 @@ import { ProfileMessage } from './ProfileMessage'
 import { useMyProfile } from './useMyProfile'
 import './ProfileCard.css'
 
-/** Garage: the signed-in rider's photo, name, motorcycle and who sees them, with Edit profile. */
+/**
+ * Settings › Account and profile: the signed-in rider's photo, name, @handle, motorcycle and who
+ * sees them, with Edit profile.
+ */
 export function ProfileCard({ riderId }: { riderId: string }) {
   const { t } = useTranslation()
   const { state, retry } = useMyProfile(riderId)
@@ -42,6 +45,7 @@ export function ProfileCard({ riderId }: { riderId: string }) {
         <Avatar path={profile.avatarPath} />
         <div className="profile-card__text">
           <h2 className="h-m profile-card__name">{profile.displayName ?? t('profile.noName')}</h2>
+          <p className="profile-card__handle num">@{profile.handle}</p>
           {profile.bikeModel ? (
             <p className="profile-card__bike">
               <Icon name="moto" />

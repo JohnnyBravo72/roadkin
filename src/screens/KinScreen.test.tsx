@@ -77,32 +77,38 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('Garage › Kin', () => {
-  it('is linked from the Garage and lists my Kin', async () => {
-    const router = renderAt('/garage')
-    fireEvent.click(await screen.findByRole('link', { name: /Kin/ }))
+describe('Home › Kin', () => {
+  it('is linked from Home and lists my Kin', async () => {
+    const router = renderAt('/')
+    fireEvent.click(await screen.findByRole('link', { name: 'Kin' }))
     await titled('Kin')
-    expect(router.state.location.pathname).toBe('/garage/kin')
+    expect(router.state.location.pathname).toBe('/friends')
     const list = screen.getByRole('list')
     expect(within(list).getByText('Elīna')).toBeVisible()
     expect(within(list).getByText('Ténéré 700')).toBeVisible()
     expect(within(list).getByText('Kin since 1 December')).toBeVisible()
   })
 
+  it('the old address in the Garage still opens it', async () => {
+    const router = renderAt('/garage/kin')
+    await titled('Kin')
+    expect(router.state.location.pathname).toBe('/friends')
+  })
+
   it('says so when there are no Kin yet', async () => {
     kinApi.listMyKin.mockResolvedValue(ok([]))
-    renderAt('/garage/kin')
+    renderAt('/friends')
     expect(await screen.findByText('No Kin yet. Invite a rider you know.')).toBeVisible()
   })
 
   it('asks a guest to sign in, and says an opened invite waits', async () => {
     fake.user = null
-    renderAt('/garage/kin')
+    renderAt('/friends')
     expect(await screen.findByText('Sign in to add riders you know as Kin.')).toBeVisible()
     expect(kinApi.listMyKin).not.toHaveBeenCalled()
 
     sessionStorage.setItem(PENDING_KIN_STORAGE_KEY, 'K7QM4XPB')
-    renderAt('/garage/kin')
+    renderAt('/friends')
     expect(
       await screen.findByText(
         'Sign in to answer the Kin invite you opened. It waits here until you do.',
@@ -116,7 +122,7 @@ describe('inviting', () => {
   it('shows the code once made, and copies the link to the root page with the code after #', async () => {
     const writeText = vi.fn(async () => {})
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
-    renderAt('/garage/kin')
+    renderAt('/friends')
     await titled('Kin')
     fireEvent.click(button('Create an invite'))
 
@@ -141,7 +147,7 @@ describe('answering an invite', () => {
     expect(
       await screen.findByRole('heading', { level: 2, name: 'Andris invited you to be Kin' }),
     ).toBeVisible()
-    expect(router.state.location.pathname).toBe('/garage/kin')
+    expect(router.state.location.pathname).toBe('/friends')
     expect(screen.getByText('Africa Twin')).toBeVisible()
     expect(kinApi.peekKinInvite).toHaveBeenCalledTimes(1)
     expect(kinApi.peekKinInvite).toHaveBeenCalledWith('K7QM4XPC')
@@ -157,7 +163,7 @@ describe('answering an invite', () => {
 
   it('Not now forgets the invite without accepting it', async () => {
     sessionStorage.setItem(PENDING_KIN_STORAGE_KEY, 'K7QM4XPD')
-    renderAt('/garage/kin')
+    renderAt('/friends')
     await screen.findByText('Andris invited you to be Kin')
     fireEvent.click(button('Not now'))
     expect(screen.queryByText('Andris invited you to be Kin')).toBeNull()
@@ -166,7 +172,7 @@ describe('answering an invite', () => {
   })
 
   it('catches a code of the wrong shape without asking the database', async () => {
-    renderAt('/garage/kin')
+    renderAt('/friends')
     await titled('Kin')
     typeCode('K7QM-4XP0')
     fireEvent.click(button('Look it up'))
@@ -177,7 +183,7 @@ describe('answering an invite', () => {
   })
 
   it('looks up a typed code, in any case and with a dash', async () => {
-    renderAt('/garage/kin')
+    renderAt('/friends')
     await titled('Kin')
     typeCode('k7qm-4xpe')
     fireEvent.click(button('Look it up'))
@@ -192,7 +198,7 @@ describe('answering an invite', () => {
     ['tooManyTries', 'K7QM4XPJ', "Too many codes that didn't work. Wait an hour, then try again."],
   ] as const)('explains a %s code', async (result, code, text) => {
     kinApi.peekKinInvite.mockResolvedValue(ok(answer(result)))
-    renderAt('/garage/kin')
+    renderAt('/friends')
     await titled('Kin')
     typeCode(code)
     fireEvent.click(button('Look it up'))
@@ -205,7 +211,7 @@ describe('answering an invite', () => {
 
 describe('removing Kin', () => {
   it('needs a second tap, then removes them for both', async () => {
-    renderAt('/garage/kin')
+    renderAt('/friends')
     await screen.findByText('Elīna')
     fireEvent.click(button('Remove Elīna from your Kin'))
     expect(kinApi.removeKin).not.toHaveBeenCalled()

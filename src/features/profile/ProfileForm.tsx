@@ -2,19 +2,21 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/icons/Icon'
 import { useToast } from '../../components/toast/toastContext'
-import {
-  LOCATION_VISIBILITIES,
-  PROFILE_VISIBILITIES,
-  saveMyProfile,
-  type LocationVisibility,
-  type MyProfile,
-  type ProfileVisibility,
-} from '../../lib/api/profile'
+import { saveMyProfile, setHandle, type MyProfile } from '../../lib/api/profile'
 import { useOnline } from '../../pwa/useOnline'
-import { ChoiceGroup } from './ChoiceGroup'
+import { useLongDate } from '../kin/useLongDate'
 import { PhotoPicker, type PhotoDraft } from './PhotoPicker'
 import { ProfileMessage, type ProfileMessageKey } from './ProfileMessage'
-import { BIKE_MAX_LENGTH, fuelRangeValue, NAME_MAX_LENGTH, textValue } from './profileFields'
+import {
+  BIKE_MAX_LENGTH,
+  fuelRangeValue,
+  HANDLE_MAX_LENGTH,
+  handleValue,
+  isHandleFormat,
+  NAME_MAX_LENGTH,
+  nextHandleChange,
+  textValue,
+} from './profileFields'
 
 interface ProfileFormProps {
   profile: MyProfile
@@ -22,24 +24,30 @@ interface ProfileFormProps {
   onSaved: (profile: MyProfile) => void
 }
 
-/** Edit profile: photo, name, motorcycle, fuel range and who sees the profile and location. */
+/** Edit profile: photo, name, @handle, motorcycle and fuel range (the last two until M4). */
 export function ProfileForm({ profile, onSaved }: ProfileFormProps) {
   const { t } = useTranslation()
   const toast = useToast()
   const online = useOnline()
+  const longDate = useLongDate()
   const ids = useId()
+  const handleInput = useRef<HTMLInputElement>(null)
   const fuelInput = useRef<HTMLInputElement>(null)
 
   const [name, setName] = useState(profile.displayName ?? '')
+  const [handle, setHandleText] = useState(profile.handle)
   const [bike, setBike] = useState(profile.bikeModel ?? '')
   const [fuel, setFuel] = useState(profile.fuelRangeKm?.toString() ?? '')
-  const [profileVisibility, setProfileVisibility] = useState(profile.profileVisibility)
-  const [locationVisibility, setLocationVisibility] = useState(profile.locationVisibility)
   const [photo, setPhoto] = useState<PhotoDraft>({ kind: 'keep' })
   // A chosen photo still being made: saving now would leave it out.
   const [preparingPhoto, setPreparingPhoto] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<ProfileMessageKey | null>(null)
+  // Once a new @handle is saved, the next save doesn't pick it again (it would be a no-op).
+  const [savedHandle, setSavedHandle] = useState(profile.handle)
+
+  // Picked less than 30 days ago: shown, not editable, with the day it may change.
+  const [handleLockedUntil] = useState(() => nextHandleChange(profile.handleChangedAt))
 
   // A preview of a photo not saved yet lives until it is replaced or the form closes.
   useEffect(() => {
@@ -51,6 +59,12 @@ export function ProfileForm({ profile, onSaved }: ProfileFormProps) {
   async function save(event: FormEvent) {
     event.preventDefault()
     if (preparingPhoto || busy) return
+    const wantedHandle = handleValue(handle)
+    if (!isHandleFormat(wantedHandle)) {
+      setError('handleFormat')
+      handleInput.current?.focus()
+      return
+    }
     const fuelRangeKm = fuelRangeValue(fuel)
     if (fuelRangeKm === undefined) {
       setError('fuelRange')
@@ -59,14 +73,28 @@ export function ProfileForm({ profile, onSaved }: ProfileFormProps) {
     }
     setBusy(true)
     setError(null)
+
+    // The @handle first: the database may refuse it (taken, too soon), and then nothing changes.
+    let current = profile
+    if (wantedHandle !== savedHandle) {
+      const picked = await setHandle(wantedHandle)
+      if (!picked.ok) {
+        setBusy(false)
+        setError(picked.error)
+        if (picked.error.startsWith('handle')) handleInput.current?.focus()
+        return
+      }
+      setSavedHandle(picked.value)
+      setHandleText(picked.value)
+      current = { ...profile, handle: picked.value, handleChangedAt: new Date().toISOString() }
+    }
+
     const result = await saveMyProfile(
-      profile,
+      current,
       {
         displayName: textValue(name, NAME_MAX_LENGTH),
         bikeModel: textValue(bike, BIKE_MAX_LENGTH),
         fuelRangeKm,
-        profileVisibility,
-        locationVisibility,
       },
       photo,
     )
@@ -79,16 +107,11 @@ export function ProfileForm({ profile, onSaved }: ProfileFormProps) {
     onSaved(result.value)
   }
 
-  const profileChoices = PROFILE_VISIBILITIES.map((value: ProfileVisibility) => ({
-    value,
-    label: t(value === 'public' ? 'profile.profilePublic' : 'profile.profilePrivate'),
-    hint: t(value === 'public' ? 'profile.profilePublicHint' : 'profile.profilePrivateHint'),
-  }))
-  const locationChoices = LOCATION_VISIBILITIES.map((value: LocationVisibility) => ({
-    value,
-    label: t(`profile.location.${value}.label`),
-    hint: t(`profile.location.${value}.hint`),
-  }))
+  const handleError =
+    error === 'handleFormat' ||
+    error === 'handleReserved' ||
+    error === 'handleTaken' ||
+    error === 'handleTooSoon'
 
   return (
     <form className="profile-form" noValidate onSubmit={(event) => void save(event)}>
@@ -116,6 +139,39 @@ export function ProfileForm({ profile, onSaved }: ProfileFormProps) {
             onChange={(event) => setName(event.target.value)}
           />
         </div>
+      </div>
+
+      <div className="profile-field">
+        <label className="profile-label" htmlFor={`${ids}-handle`}>
+          {t('profile.handle')}
+        </label>
+        <div className="field">
+          <span className="field__prefix" aria-hidden="true">
+            @
+          </span>
+          <input
+            ref={handleInput}
+            id={`${ids}-handle`}
+            name="handle"
+            autoComplete="username"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            maxLength={HANDLE_MAX_LENGTH}
+            readOnly={handleLockedUntil !== null}
+            aria-describedby={`${ids}-handle-note`}
+            aria-invalid={handleError || undefined}
+            value={handle}
+            onChange={(event) => setHandleText(event.target.value)}
+          />
+        </div>
+        <p className="profile-note" id={`${ids}-handle-note`}>
+          {handleLockedUntil
+            ? t('profile.handleLocked', { date: longDate(handleLockedUntil.toISOString()) })
+            : profile.handleChangedAt
+              ? t('profile.handleNote')
+              : t('profile.handleFirstNote')}
+        </p>
       </div>
 
       <div className="profile-field">
@@ -162,25 +218,6 @@ export function ProfileForm({ profile, onSaved }: ProfileFormProps) {
           {t('profile.fuelRangeNote')}
         </p>
       </div>
-
-      <ChoiceGroup
-        legend={t('profile.profileVisibility')}
-        name="profile-visibility"
-        choices={profileChoices}
-        value={profileVisibility}
-        onChange={setProfileVisibility}
-        disabled={busy}
-      />
-
-      <ChoiceGroup
-        legend={t('profile.locationVisibility')}
-        name="location-visibility"
-        choices={locationChoices}
-        value={locationVisibility}
-        onChange={setLocationVisibility}
-        disabled={busy}
-        note={t('profile.locationNote')}
-      />
 
       <div className="profile-form__save">
         <ProfileMessage error={error} />

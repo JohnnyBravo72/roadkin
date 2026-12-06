@@ -7,7 +7,7 @@ import { SignInFirst } from '../features/auth/SignInFirst'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import './DeleteAccountScreen.css'
 
-/** Delete account (Garage › Delete account, RK-027). */
+/** Delete account (Settings › Account and profile › Delete account, RK-027). */
 export function DeleteAccountScreen() {
   const { t } = useTranslation()
   useDocumentTitle(t('deleteAccount.title'))
@@ -16,7 +16,7 @@ export function DeleteAccountScreen() {
   return (
     <div className="wrap inner">
       <div className="first-row backbar">
-        <BackButton fallback={paths.garage} />
+        <BackButton fallback={paths.account} />
       </div>
       <header className="delete-head">
         <span className="eyebrow">{t('deleteAccount.eyebrow')}</span>

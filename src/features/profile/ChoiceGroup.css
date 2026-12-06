@@ -1,0 +1,98 @@
+/* One choice out of a few, as large tappable rows (ChoiceGroup). */
+.choices__legend {
+  display: block;
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 700;
+}
+
+.choices__note {
+  margin: 8px 0 0;
+  font-size: var(--fs-body-xs);
+  color: var(--muted);
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--btn-h);
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--night-2);
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+
+.choice:has(input:checked) {
+  border-color: var(--paper-a35);
+  background: var(--paper-a08);
+}
+
+.choice:has(input:focus-visible) {
+  outline: 2px solid var(--visor);
+  outline-offset: 2px;
+}
+
+.choices:disabled .choice {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* The radio itself: a ring that fills orange when chosen. */
+.choice input {
+  appearance: none;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border-radius: 50%;
+  border: 2px solid var(--muted);
+}
+
+.choice input:checked {
+  border-color: var(--accent);
+}
+
+.choice input:checked::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.choice input:focus-visible {
+  outline: none;
+}
+
+.choice__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.choice__label {
+  font-weight: 600;
+}
+
+.choice__hint {
+  font-size: var(--fs-body-xs);
+  color: var(--muted);
+}

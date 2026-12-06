@@ -20,7 +20,7 @@ test.describe('SOS bottom sheet (390×844)', () => {
     await expect(sheet.getByRole('link', { name: 'Call 112' })).toHaveAttribute('href', 'tel:112')
     await expect(sheet).toContainText('Life in danger? Call 112 directly.')
     await expect(sheet).toContainText('It never replaces emergency services.')
-    await expect(sheet).toContainText('does not alert anyone')
+    await expect(sheet).toContainText("For now it doesn't alert anyone.")
     // Everything behind the sheet is inert.
     await expect(page.locator('.sheet-host')).toHaveAttribute('inert', '')
   })
@@ -183,14 +183,14 @@ test.describe('Back with a sheet open (390×844)', () => {
 
 test.describe('toast (390×844)', () => {
   test('appears at the top and disappears after about 2.4 s', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/settings/language')
     // Measured from before the click: the toast can't hide earlier than 2.4 s after it.
     const clickedAt = Date.now()
-    await page.getByRole('button', { name: 'Show a toast' }).click()
+    await page.getByRole('button', { name: 'LV Latviešu' }).click()
 
     const toast = page.locator('.toast')
     await expect(toast).toHaveClass(/is-on/)
-    await expect(toastRegion(page)).toHaveText('Toasts appear here for 2.4 seconds.')
+    await expect(toastRegion(page)).toHaveText('Valoda: latviešu')
     await expect(toast).toBeInViewport()
     const box = await toast.boundingBox()
     expect(box!.y).toBeLessThan(100) // top of the screen

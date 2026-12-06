@@ -47,15 +47,16 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript((key) => localStorage.setItem(key, '1'), INTRO_SEEN_STORAGE_KEY)
 })
 
-/** Signs in with a password and opens the Garage from Home. */
-async function signInToGarage(page: Page) {
+/** Signs in with a password and opens Home › Settings › Account and profile. */
+async function signInToAccount(page: Page) {
   await page.goto('/sign-in')
   await page.getByRole('textbox', { name: 'Email', exact: true }).fill(RIDER.email)
   await page.getByLabel('Password', { exact: true }).fill('right-password')
   await button(page, 'Sign in & ride').click()
   await expect(heading(page, 'Home')).toBeVisible()
-  await page.getByRole('link', { name: /Your garage/ }).click()
-  await expect(heading(page, 'Garage')).toBeVisible()
+  await page.getByRole('link', { name: 'Settings' }).click()
+  await page.getByRole('link', { name: 'Account and profile' }).click()
+  await expect(heading(page, 'Account and profile')).toBeVisible()
 }
 
 async function openDeleteAccount(page: Page) {
@@ -64,11 +65,11 @@ async function openDeleteAccount(page: Page) {
 }
 
 test.describe('delete account (390×844)', () => {
-  test('from the Garage: type DELETE, delete, and the rider is signed out on Sign in', async ({
+  test('from Account and profile: type DELETE, delete, and the rider is signed out on Sign in', async ({
     page,
   }) => {
     const errors = collectErrors(page)
-    await signInToGarage(page)
+    await signInToAccount(page)
     expect(await storedSessions(page)).toHaveLength(1)
     await openDeleteAccount(page)
     await expect(page.getByText('your profile photo')).toBeVisible()
@@ -104,7 +105,7 @@ test.describe('delete account (390×844)', () => {
     page,
   }) => {
     deleteAccount.answers.push({ status: 500, body: { error: 'storage' } })
-    await signInToGarage(page)
+    await signInToAccount(page)
     await openDeleteAccount(page)
     await wordField(page).fill('DELETE')
     await button(page, 'Delete my account').click()
@@ -121,7 +122,7 @@ test.describe('delete account (390×844)', () => {
 
   test('no connection on the way: nothing deleted, said so', async ({ page }) => {
     deleteAccount.answers.push('offline')
-    await signInToGarage(page)
+    await signInToAccount(page)
     await openDeleteAccount(page)
     await wordField(page).fill('DELETE')
     await button(page, 'Delete my account').click()
@@ -134,7 +135,7 @@ test.describe('delete account (390×844)', () => {
 
   test('a session the server no longer accepts: signed out here, and told so', async ({ page }) => {
     deleteAccount.answers.push({ status: 401, body: { error: 'unauthorized' } })
-    await signInToGarage(page)
+    await signInToAccount(page)
     await openDeleteAccount(page)
     await wordField(page).fill('DELETE')
     await button(page, 'Delete my account').click()
@@ -147,7 +148,7 @@ test.describe('delete account (390×844)', () => {
   })
 
   test('offline, the button waits for a connection', async ({ page, context }) => {
-    await signInToGarage(page)
+    await signInToAccount(page)
     await openDeleteAccount(page)
     await wordField(page).fill('DELETE')
     await context.setOffline(true)
@@ -158,11 +159,11 @@ test.describe('delete account (390×844)', () => {
     expect(deleteAccount.requests).toEqual([])
   })
 
-  test('Keep my account goes back to the Garage, signed in', async ({ page }) => {
-    await signInToGarage(page)
+  test('Keep my account goes back to Account and profile, signed in', async ({ page }) => {
+    await signInToAccount(page)
     await openDeleteAccount(page)
     await button(page, 'Keep my account').click()
-    await expect(heading(page, 'Garage')).toBeVisible()
+    await expect(heading(page, 'Account and profile')).toBeVisible()
     expect(deleteAccount.requests).toEqual([])
   })
 })
@@ -182,20 +183,20 @@ for (const lang of LANGUAGE_CODES) {
   }) => {
     const errors = collectErrors(page)
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await signInToGarage(page)
+    await signInToAccount(page)
     await page.evaluate(
       ([key, value]) => localStorage.setItem(key, value),
       [LANGUAGE_STORAGE_KEY, lang],
     )
 
-    await page.goto('/garage')
+    await page.goto('/settings/account')
     await expect(page.locator('html')).toHaveAttribute('lang', lang)
-    await expect(page.locator('.account__delete')).toBeVisible()
+    await expect(page.locator('.row-link--muted')).toBeVisible()
     await page.evaluate(() => document.fonts.ready)
     await expectNoHorizontalOverflow(page)
     await expectTouchTargets(page)
 
-    await page.goto('/garage/delete-account')
+    await page.goto('/settings/delete-account')
     const { word, submit, typeWord } = deleteTexts(lang)
     // Lower case, no accents: as a rider might type it on a phone (DZĒST → dzest).
     const plain = word.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()

@@ -10,7 +10,7 @@ import { useMyProfile } from '../features/profile/useMyProfile'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import './ProfileScreen.css'
 
-/** Edit profile (Garage › Edit profile, RK-024, RK-025, RK-026, RK-032). */
+/** Edit profile (Settings › Account and profile › Edit profile, RK-024, RK-025, RK-026). */
 export function ProfileScreen() {
   const { t } = useTranslation()
   useDocumentTitle(t('profile.title'))
@@ -19,7 +19,7 @@ export function ProfileScreen() {
   return (
     <div className="wrap inner">
       <div className="first-row backbar">
-        <BackButton fallback={paths.garage} />
+        <BackButton fallback={paths.account} />
       </div>
       <header className="profile-head">
         <span className="eyebrow">{t('profile.eyebrow')}</span>
@@ -37,7 +37,7 @@ export function ProfileScreen() {
 function ProfileEditor({ riderId }: { riderId: string }) {
   const { t } = useTranslation()
   const { state, retry } = useMyProfile(riderId)
-  const goBack = useGoBack(paths.garage)
+  const goBack = useGoBack(paths.account)
 
   if (state.status === 'loading') {
     return (

@@ -13,16 +13,27 @@ import {
   tabBar,
 } from './helpers'
 
+/** Every screen a guest can open (signedInScreens.spec.ts covers the signed-in states). */
 const SCREENS = [
   '/',
   '/quest',
-  '/ride-out',
+  '/ride',
   '/map',
-  '/adventure',
-  '/weather',
+  '/apex',
   '/garage',
-  '/garage/profile',
-  '/garage/delete-account',
+  '/friends',
+  '/progress',
+  '/settings',
+  '/settings/account',
+  '/settings/profile',
+  '/settings/password',
+  '/settings/delete-account',
+  '/settings/privacy',
+  '/settings/privacy/profile',
+  '/settings/privacy/quests',
+  '/settings/privacy/find',
+  '/settings/language',
+  '/settings/about',
   '/welcome',
   '/sign-in',
 ]
@@ -126,7 +137,7 @@ for (const lang of LANGUAGE_CODES.filter((code) => code !== 'en')) {
       page.screenshot({ path: testInfo.outputPath(`${name}.png`), animations: 'disabled' })
     await startInLanguage(page, lang)
 
-    for (const path of ['/welcome', '/sign-in', '/', '/garage', '/adventure']) {
+    for (const path of ['/welcome', '/sign-in', '/', '/ride', '/apex', '/settings']) {
       await page.goto(path)
       await expect(page.locator('html')).toHaveAttribute('lang', lang)
       await page.evaluate(() => document.fonts.ready)

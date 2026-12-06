@@ -13,7 +13,7 @@ import { useMyKin } from '../features/kin/useMyKin'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import './KinScreen.css'
 
-/** Garage › Kin (RK-155): answer an invite, invite a rider, type a code, my Kin. */
+/** Home › Kin (RK-155): answer an invite, invite a rider, type a code, my Kin. */
 export function KinScreen() {
   const { t } = useTranslation()
   useDocumentTitle(t('kin.title'))
@@ -22,10 +22,9 @@ export function KinScreen() {
   return (
     <div className="wrap inner">
       <div className="first-row backbar">
-        <BackButton fallback={paths.garage} />
+        <BackButton fallback={paths.home} />
       </div>
       <header className="kin-head">
-        <span className="eyebrow">{t('kin.eyebrow')}</span>
         <h1 className="h-l">{t('kin.title')}</h1>
         <p className="kin-head__intro">{t('kin.intro')}</p>
       </header>

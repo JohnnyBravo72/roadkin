@@ -31,11 +31,11 @@ export function clearPendingKinCode(): void {
   }
 }
 
-// The code and sign-in state the rider was last sent to Garage › Kin for.
+// The code and sign-in state the rider was last sent to Home › Kin for.
 let sentFor: string | null = null
 
 /**
- * Whether to send the rider to Garage › Kin now: once per code and sign-in state (`key`), so
+ * Whether to send the rider to Home › Kin now: once per code and sign-in state (`key`), so
  * the rest of the app stays usable while an invite waits.
  */
 export function firstKinRedirect(key: string): boolean {

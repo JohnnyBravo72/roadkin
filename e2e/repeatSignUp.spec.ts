@@ -158,9 +158,10 @@ test.describe('finishing an abandoned sign-up (390×844)', () => {
   }) => {
     await signUp(page, 'long-enough')
     await confirm(page)
-    // A save would go out straight after the confirmation; by the Garage it would be recorded.
-    await page.goto('/garage')
-    await expect(page.getByText(`Signed in as ${RIDER.email}`)).toBeVisible()
+    // A save would go out straight after the confirmation; by Account and profile it would be
+    // recorded.
+    await page.goto('/settings/account')
+    await expect(page.getByText(RIDER.email)).toBeVisible()
     expect(passwordSaves(auth)).toHaveLength(0)
   })
 

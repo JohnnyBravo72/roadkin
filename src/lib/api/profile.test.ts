@@ -31,27 +31,32 @@ const OLD_PHOTO = `${RIDER_ID}/avatar-1764000000000.webp`
 const ROW = {
   id: RIDER_ID,
   display_name: 'Mārtiņš',
+  handle: 'martins.o',
+  handle_changed_at: '2026-12-01T10:00:00Z',
   bike_model: 'Adventure tourer',
   fuel_range_km: 420,
   avatar_path: OLD_PHOTO,
   profile_visibility: 'public',
   location_visibility: 'verified',
+  quest_progress_visibility: 'everyone',
+  findable_by: 'nobody',
 }
 const PROFILE = {
   id: RIDER_ID,
   displayName: 'Mārtiņš',
+  handle: 'martins.o',
+  handleChangedAt: '2026-12-01T10:00:00Z',
   bikeModel: 'Adventure tourer',
   fuelRangeKm: 420,
   avatarPath: OLD_PHOTO,
   profileVisibility: 'public',
-  locationVisibility: 'verified',
+  questProgressVisibility: 'everyone',
+  findableBy: 'nobody',
 } as const
 const FIELDS = {
   displayName: 'Mārtiņš Ozols',
   bikeModel: null,
   fuelRangeKm: 380,
-  profileVisibility: 'private',
-  locationVisibility: 'kin',
 } as const
 const IMAGE: AvatarImage = {
   blob: new Blob(['webp'], { type: 'image/webp' }),
@@ -86,6 +91,17 @@ describe('getMyProfile', () => {
     expect(client.rpc).toHaveBeenCalledWith('my_profile')
   })
 
+  it('shows a setting R1 does not offer as the nearest one it does', async () => {
+    client.rpc.mockResolvedValue({
+      data: [{ ...ROW, quest_progress_visibility: 'verified', findable_by: 'someone' }],
+      error: null,
+    })
+    expect(await api.getMyProfile()).toEqual({
+      ok: true,
+      value: { ...PROFILE, questProgressVisibility: 'kin', findableBy: 'link' },
+    })
+  })
+
   it('reports a failed request', async () => {
     client.rpc.mockResolvedValue({ data: null, error: { message: 'TypeError: Failed to fetch' } })
     expect(await api.getMyProfile()).toEqual({ ok: false, error: 'network' })
@@ -115,8 +131,6 @@ describe('saveMyProfile', () => {
       display_name: 'Mārtiņš Ozols',
       bike_model: null,
       fuel_range_km: 380,
-      profile_visibility: 'private',
-      location_visibility: 'kin',
       avatar_path: OLD_PHOTO,
     })
     expect(steps()).toEqual([`update profiles id=${RIDER_ID}`])
@@ -176,6 +190,55 @@ describe('saveMyProfile', () => {
     storage.remove.mockRejectedValue(new TypeError('Failed to fetch'))
     const result = await api.saveMyProfile(PROFILE, FIELDS, { kind: 'remove' })
     expect(result.ok).toBe(true)
+  })
+})
+
+describe('savePrivacy', () => {
+  it('saves only the settings it is given, each in its own column', async () => {
+    expect(await api.savePrivacy(RIDER_ID, { findableBy: 'everyone' })).toEqual({
+      ok: true,
+      value: undefined,
+    })
+    expect(update).toHaveBeenLastCalledWith({ findable_by: 'everyone' })
+    await api.savePrivacy(RIDER_ID, {
+      profileVisibility: 'private',
+      questProgressVisibility: 'nobody',
+    })
+    expect(update).toHaveBeenLastCalledWith({
+      profile_visibility: 'private',
+      quest_progress_visibility: 'nobody',
+    })
+    expect(steps()).toEqual([`update profiles id=${RIDER_ID}`, `update profiles id=${RIDER_ID}`])
+  })
+
+  it('reports a failed save', async () => {
+    update.mockResolvedValue({ data: null, error: { message: 'TypeError: Failed to fetch' } })
+    expect(await api.savePrivacy(RIDER_ID, { findableBy: 'link' })).toEqual({
+      ok: false,
+      error: 'network',
+    })
+  })
+})
+
+describe('setHandle', () => {
+  it('returns the handle as the database saved it', async () => {
+    client.rpc.mockResolvedValue({ data: 'martins.o', error: null })
+    expect(await api.setHandle('@Martins.O')).toEqual({ ok: true, value: 'martins.o' })
+    expect(client.rpc).toHaveBeenCalledWith('set_handle', { handle: '@Martins.O' })
+  })
+
+  it("turns the database's refusals into messages", async () => {
+    for (const [code, key] of [
+      ['profile.handle_format', 'handleFormat'],
+      ['profile.handle_reserved', 'handleReserved'],
+      ['profile.handle_too_soon', 'handleTooSoon'],
+      ['profile.handle_taken', 'handleTaken'],
+    ]) {
+      client.rpc.mockResolvedValue({ data: null, error: { code: '22023', message: code } })
+      expect(await api.setHandle('roadie')).toEqual({ ok: false, error: key })
+    }
+    client.rpc.mockResolvedValue({ data: null, error: { message: 'TypeError: Failed to fetch' } })
+    expect(await api.setHandle('roadie')).toEqual({ ok: false, error: 'network' })
   })
 })
 

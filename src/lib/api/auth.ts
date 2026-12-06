@@ -55,6 +55,8 @@ export interface AuthUser {
    * templates read (PROJECT_PLAN.md M2, decision X). Missing until the app first saves it.
    */
   language?: string
+  /** How the account signs in (app metadata `providers`): 'email', 'google'. */
+  providers?: string[]
 }
 
 /**
@@ -284,12 +286,16 @@ export function onAuthChange(listener: (user: AuthUser | null) => void): () => v
       listener(null)
       return
     }
-    const { id, email, user_metadata: metadata } = session.user
+    const { id, email, user_metadata: metadata, app_metadata: appMetadata } = session.user
     const language: unknown = metadata?.language
+    const providers: unknown = appMetadata?.providers
     listener({
       id,
       email: email ?? null,
       ...(typeof language === 'string' ? { language } : {}),
+      ...(Array.isArray(providers)
+        ? { providers: providers.filter((p): p is string => typeof p === 'string') }
+        : {}),
     })
   })
   return () => data.subscription.unsubscribe()

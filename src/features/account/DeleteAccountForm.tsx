@@ -21,7 +21,7 @@ export function DeleteAccountForm() {
   const navigate = useNavigate()
   const toast = useToast()
   const online = useOnline()
-  const goBack = useGoBack(paths.garage)
+  const goBack = useGoBack(paths.account)
   const inputId = useId()
   const hintId = useId()
   const [typed, setTyped] = useState('')

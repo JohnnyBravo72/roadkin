@@ -23,6 +23,7 @@
   overflow-wrap: anywhere;
 }
 
+.profile-card__handle,
 .profile-card__bike,
 .profile-card__seen,
 .profile-card__status,
@@ -42,6 +43,10 @@
 
 .profile-card__bike {
   color: var(--paper-soft);
+}
+
+.profile-card__handle {
+  overflow-wrap: anywhere;
 }
 
 .profile-card__bike .i,

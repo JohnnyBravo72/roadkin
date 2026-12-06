@@ -67,8 +67,8 @@ describe('AppShell', () => {
     await h1('Home')
     expect(screenFrame()).toHaveAttribute('data-dir', 'none')
 
-    fireEvent.click(tab('Quest'))
-    await h1('Quest')
+    fireEvent.click(screen.getByRole('link', { name: 'Settings' }))
+    await h1('Settings')
     expect(screenFrame()).toHaveAttribute('data-dir', 'forward')
 
     fireEvent.click(screen.getByRole('button', { name: 'Back' }))
@@ -77,8 +77,8 @@ describe('AppShell', () => {
   })
 
   it('moves focus to the new heading when the focused control left with the old screen', async () => {
-    renderAt(['/', '/weather'])
-    await h1('Weather')
+    renderAt(['/', '/settings'])
+    await h1('Settings')
     const back = screen.getByRole('button', { name: 'Back' })
     back.focus()
     fireEvent.click(back)
@@ -102,7 +102,7 @@ describe('AppShell', () => {
     const names = within(nav())
       .getAllByRole('link')
       .map((link) => link.textContent)
-    expect(names).toEqual(['Home', 'Quest', 'Ride out', 'Map', 'Adventure'])
+    expect(names).toEqual(['Home', 'Quest', 'Ride', 'Map', 'Apex'])
     expect(tab('Quest')).toHaveAttribute('aria-current', 'page')
     expect(tab('Home')).not.toHaveAttribute('aria-current')
   })
@@ -128,11 +128,29 @@ describe('AppShell', () => {
   })
 
   it('back returns to the previous screen', async () => {
-    const router = renderAt(['/', '/weather'])
-    await h1('Weather')
+    const router = renderAt(['/', '/settings'])
+    await h1('Settings')
     fireEvent.click(screen.getByRole('button', { name: 'Back' }))
     await h1('Home')
     expect(router.state.historyAction).toBe('POP')
+  })
+
+  it.each([
+    ['/ride-out', '/ride', 'Ride'],
+    ['/adventure', '/ride', 'Ride'],
+    ['/weather', '/', 'Home'],
+  ])('the old address %s opens %s', async (old, path, title) => {
+    const router = renderAt([old])
+    await h1(title)
+    expect(router.state.location.pathname).toBe(path)
+    expect(router.state.historyAction).toBe('REPLACE')
+  })
+
+  it('the five tabs have no Back: their title stands in the first row', async () => {
+    renderAt(['/', '/apex'])
+    const title = await h1('Apex')
+    expect(title.parentElement).toHaveClass('first-row')
+    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull()
   })
 
   it('back on a screen opened directly goes Home without adding history', async () => {
@@ -226,16 +244,18 @@ describe('AppShell', () => {
     expect(scrim).not.toHaveClass('is-on')
   })
 
-  it('keeps the right of every first row free for SOS; Home puts its eyebrow there', async () => {
+  it('every first row holds the tab title or Back, leaving its right end for SOS', async () => {
     renderAt(['/'])
     await h1('Home')
-    const homeRow = document.querySelector('.screen .first-row')
-    expect(homeRow).toHaveTextContent('Placeholder · M2')
+    const homeRow = document.querySelector('.screen .first-row')!
+    expect(within(homeRow as HTMLElement).getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Home',
+    )
 
-    fireEvent.click(tab('Quest'))
-    await h1('Quest')
-    const questRow = document.querySelector('.screen .first-row')!
-    expect(within(questRow as HTMLElement).getByRole('button', { name: 'Back' })).toBeVisible()
+    fireEvent.click(screen.getByRole('link', { name: 'Settings' }))
+    await h1('Settings')
+    const settingsRow = document.querySelector('.screen .first-row')!
+    expect(within(settingsRow as HTMLElement).getByRole('button', { name: 'Back' })).toBeVisible()
   })
 
   it('a sheet opened straight after closing one still opens, with a single history entry', async () => {

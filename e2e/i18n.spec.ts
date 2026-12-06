@@ -48,9 +48,9 @@ test.describe('languages (390×844)', () => {
     await expect(page.getByRole('navigation', { name: 'Galvenā' }).getByRole('link')).toHaveText([
       'Sākums',
       'Misijas',
-      'Izbrauciens',
+      'Brauciens',
       'Karte',
-      'Ceļojumi',
+      'Apex',
     ])
 
     // Still Latvian after a reload.
@@ -60,24 +60,26 @@ test.describe('languages (390×844)', () => {
     await expect(page).toHaveTitle('Sākums · RoadKin')
   })
 
-  test('Garage switches back to English and remembers it', async ({ page }) => {
+  test('Settings › Units and language switches back to English and remembers it', async ({
+    page,
+  }) => {
     await startInLanguage(page, 'lv')
-    await page.goto('/garage')
-    await expect(heading(page)).toHaveText('Garāža')
+    await page.goto('/settings/language')
+    await expect(heading(page)).toHaveText('Mērvienības un valoda')
 
     await page
-      .getByRole('group', { name: 'Valoda' })
+      .getByRole('group', { name: 'Lietotnes valoda' })
       .getByRole('button', { name: 'EN English' })
       .click()
 
     await expect(html(page)).toHaveAttribute('lang', 'en')
-    await expect(heading(page)).toHaveText('Garage')
+    await expect(heading(page)).toHaveText('Units and language')
     await expect(toastRegion(page)).toHaveText('Language: English')
-    await expect(page.getByRole('group', { name: 'Language' })).toBeVisible()
+    await expect(page.getByRole('group', { name: 'App language' })).toBeVisible()
     expect(await savedLanguage(page)).toBe('en')
 
     await page.reload()
-    await expect(heading(page)).toHaveText('Garage')
+    await expect(heading(page)).toHaveText('Units and language')
   })
 
   test('the SOS sheet keeps Call 112 and the safety note in Latvian', async ({ page }) => {
@@ -117,7 +119,7 @@ test.describe('languages (390×844)', () => {
     await expect(heading(page)).toHaveText('Главная')
     await expect(
       page.getByRole('navigation', { name: 'Основное меню' }).getByRole('link'),
-    ).toHaveText(['Главная', 'Квесты', 'Выезд', 'Карта', 'Туры'])
+    ).toHaveText(['Главная', 'Квесты', 'Поездка', 'Карта', 'Apex'])
 
     // Russian is drawn in Oswald (headings) and Inter (text), Latin letters and digits too.
     const fonts = await page.evaluate(() => ({
@@ -175,16 +177,18 @@ test.describe('the language on the account (auth emails use it)', () => {
     await mockProfileServer(page)
     await page.addInitScript((key) => localStorage.setItem(key, '1'), INTRO_SEEN_STORAGE_KEY)
     await startSignedIn(page)
-    await page.goto('/garage')
+    await page.goto('/settings/account')
     await expect(page.getByText(RIDER.email)).toBeVisible()
     // The account already says English, like the app: nothing to save.
     expect(languageSaves(auth)).toEqual([])
 
+    await page.getByRole('button', { name: 'Back' }).click()
+    await page.getByRole('link', { name: /Units and language/ }).click()
     await page
-      .getByRole('group', { name: 'Language' })
+      .getByRole('group', { name: 'App language' })
       .getByRole('button', { name: 'RU Русский' })
       .click()
-    await expect(heading(page)).toHaveText('Гараж')
+    await expect(heading(page)).toHaveText('Единицы и язык')
     await expect.poll(() => languageSaves(auth)).toEqual([{ language: 'ru' }])
   })
 
@@ -193,8 +197,8 @@ test.describe('the language on the account (auth emails use it)', () => {
     await mockProfileServer(page)
     await page.addInitScript((key) => localStorage.setItem(key, '1'), INTRO_SEEN_STORAGE_KEY)
     await startSignedIn(page, { language: 'lv' })
-    await page.goto('/garage')
-    await expect(heading(page)).toHaveText('Garāža')
+    await page.goto('/settings/account')
+    await expect(heading(page)).toHaveText('Konts un profils')
     await expect(html(page)).toHaveAttribute('lang', 'lv')
     expect(languageSaves(auth)).toEqual([])
   })

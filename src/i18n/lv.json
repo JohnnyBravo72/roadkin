@@ -13,9 +13,9 @@
     "label": "Galvenā",
     "home": "Sākums",
     "quest": "Misijas",
-    "rideOut": "Izbrauciens",
+    "ride": "Brauciens",
     "map": "Karte",
-    "adventure": "Ceļojumi",
+    "apex": "Apex",
     "back": "Atpakaļ"
   },
   "sos": {
@@ -29,7 +29,7 @@
     "cancel": "Atcelt",
     "eyebrow": "Saņemt palīdzību",
     "title": "SOS",
-    "placeholder": "Brīdinājumi tavām uzticības personām un apstiprinātiem braucējiem tuvumā būs pieejami M5. Pagaidām SOS nevienu nebrīdina.",
+    "placeholder": "Drīzumā SOS lūgs palīdzību arī tavām ārkārtas kontaktpersonām, taviem Kin un braucējiem tuvumā. Pagaidām tas nevienu nebrīdina.",
     "call112": "Zvanīt 112",
     "noteStrong": "Apdraudēta dzīvība? Zvani uzreiz 112.",
     "note": "RoadKin piesaista palīdzību no braucējiem un servisiem, bet nekad neaizstāj glābšanas dienestus."
@@ -52,12 +52,12 @@
     "quests": {
       "eyebrow": "Misijas",
       "title": "Pārvērt braucienus misijās",
-      "body": "Atzīmējies īstās vietās ar GPS, krāj XP un izaicini savus Kin. Nekad uz ātrumu."
+      "body": "Atzīmējies īstās vietās ar GPS un foto, krāj punktus un nozīmītes un izaicini savus Kin. Nekad uz ātrumu."
     },
     "ridePrepared": {
       "eyebrow": "Droši ceļā",
       "title": "Brauc sagatavojies",
-      "body": "Braucējiem draudzīgas pieturas, servisi un laikapstākļi braukšanai. Turi SOS 2 sekundes, lai ātri zvanītu 112."
+      "body": "Citu braucēju ziņas par ceļiem, motoservisi un palīdzība no taviem Kin. Turi SOS 2 sekundes, lai ātri zvanītu 112."
     }
   },
   "auth": {
@@ -139,7 +139,7 @@
   },
   "profile": {
     "title": "Rediģēt profilu",
-    "eyebrow": "Tava garāža",
+    "eyebrow": "Konts un profils",
     "edit": "Rediģēt profilu",
     "loading": "Ielādē tavu profilu…",
     "retry": "Mēģināt vēlreiz",
@@ -156,41 +156,28 @@
     "removePhoto": "Noņemt foto",
     "photoNote": "Pirms foto atstāj tavu tālruni, mēs to apgriežam par kvadrātu 512 × 512 un izņemam atrašanās vietas un kameras datus.",
     "name": "Vārds",
+    "handle": "@lietotājvārds",
+    "handleFirstNote": "Izvēlies savu: 3–20 burti a–z, cipari, _ vai ., sākumā burts. Pēc tam to var mainīt reizi 30 dienās.",
+    "handleNote": "3–20 burti a–z, cipari, _ vai ., sākumā burts. To var mainīt reizi 30 dienās.",
+    "handleLocked": "Nākamā maiņa iespējama: {{date}}.",
     "bike": "Motocikls",
     "bikePlaceholder": "Piemēram: piedzīvojumu tūrists 1250",
     "fuelRange": "Nobraukums ar pilnu bāku",
     "km": "km",
     "fuelRangeNote": "To redzi tikai tu. Vēlāk lietotne to izmantos, lai brīdinātu tevi pirms gariem posmiem bez degvielas uzpildes.",
-    "profileVisibility": "Kas redz manu profilu",
     "profilePrivate": "Es un mani Kin",
     "profilePrivateHint": "Braucēji, kurus esi pievienojis kā Kin, redz tavu vārdu, foto un motociklu.",
     "profilePublic": "Pieteikušies braucēji",
     "profilePublicHint": "Braucēji, kas ir pieteikušies, redz tavu vārdu, foto un motociklu.",
-    "locationVisibility": "Kas redz manu atrašanās vietu",
-    "location": {
-      "nobody": {
-        "label": "Neviens",
-        "hint": "Tikai tu"
-      },
-      "kin": {
-        "label": "Mani Kin",
-        "hint": "Braucēji, kurus esi pievienojis kā Kin"
-      },
-      "verified": {
-        "label": "Verificēti braucēji",
-        "hint": "Braucēji, kurus RoadKin ir pārbaudījis"
-      },
-      "everyone": {
-        "label": "Visi braucēji",
-        "hint": "Visi, kas pieteikušies RoadKin"
-      }
-    },
-    "locationNote": "RoadKin vēl nekopīgo tavu atrašanās vietu. Kad parādīsies izbraucieni un karte, šis iestatījums noteiks, kas to redz. SOS ir atsevišķs: kad tas brīdina cilvēkus, viņi vienmēr saņem tavu atrašanās vietu.",
     "save": "Saglabāt",
     "saved": "Profils saglabāts.",
     "offline": "Saglabāšanai vajag interneta savienojumu.",
     "errors": {
       "fuelRange": "Ievadi nobraukumu no 1 līdz 2000 km vai atstāj tukšu.",
+      "handleFormat": "Izmanto 3–20 burtus a–z, ciparus, _ vai ., sākumā burtu (bez .. un bez punkta beigās).",
+      "handleReserved": "Šis @lietotājvārds ir rezervēts. Izvēlies citu.",
+      "handleTooSoon": "Tu mainīji @lietotājvārdu pirms mazāk nekā 30 dienām. Mēģini vēlāk.",
+      "handleTaken": "Šis @lietotājvārds jau ir aizņemts. Izvēlies citu.",
       "photoType": "Izvēlies JPEG, PNG, WebP vai HEIC foto.",
       "photoTooLarge": "Šis foto ir lielāks par 20 MB. Izvēlies mazāku.",
       "photoUnreadable": "Šo foto neizdevās atvērt. Izvēlies citu vai vispirms saglabā to kā JPEG.",
@@ -202,7 +189,7 @@
   },
   "deleteAccount": {
     "title": "Dzēst kontu",
-    "eyebrow": "Tava garāža",
+    "eyebrow": "Konts un profils",
     "intro": "Tiks izdzēsts tavs RoadKin konts un viss, kas tajā ir:",
     "itemProfile": "tavs profils: vārds, motocikls, nobraukums ar pilnu bāku un iestatījumi",
     "itemPhoto": "tavs profila foto",
@@ -226,16 +213,14 @@
   },
   "kin": {
     "title": "Kin",
-    "eyebrow": "Tava garāža",
-    "garageHint": "Braucēji, kurus pazīsti: uzaicini, pieņem, noņem",
-    "intro": "Kin ir braucēji, kurus pazīsti. Jūs redzat viens otra vārdu, foto un motociklu, arī ja profils ir privāts. Vēlāk tu izvēlēsies, ko vēl Kin redz: izbraucienus tikai Kin, tavu atrašanās vietu, tavu misiju progresu.",
+    "intro": "Kin ir braucēji, kurus pazīsti. Jūs redzat viens otra vārdu, foto un motociklu, arī ja profils ir privāts. Vēlāk tu izvēlēsies, ko vēl Kin redz: izbraucienus tikai Kin, tavus braucienus, tavu misiju progresu.",
     "signInFirst": "Piesakies, lai pievienotu pazīstamus braucējus kā Kin.",
     "signInToAccept": "Piesakies, lai atbildētu uz atvērto Kin uzaicinājumu. Tas tevi šeit sagaidīs.",
     "aRider": "Kāds braucējs",
     "offline": "Tam vajag interneta savienojumu.",
     "invite": {
       "title": "Uzaicini braucēju",
-      "intro": "Nosūti uzaicinājumu braucējam, kuru pazīsti. Braucējs atver saiti vai ieraksta kodu sadaļā Garāža › Kin.",
+      "intro": "Nosūti uzaicinājumu braucējam, kuru pazīsti. Braucējs atver saiti vai ieraksta kodu sadaļā Sākums › Kin.",
       "create": "Izveidot uzaicinājumu",
       "creating": "Veido…",
       "codeLabel": "Uzaicinājuma kods",
@@ -246,7 +231,7 @@
       "copied": "Uzaicinājuma saite nokopēta.",
       "copyFailed": "Saiti neizdevās nokopēt. Nosūti kodu.",
       "another": "Izveidot vēl vienu uzaicinājumu",
-      "shareText": "Kļūsti par manu Kin lietotnē RoadKin: {{link}}\nVai ieraksti šo kodu sadaļā Garāža › Kin: {{code}}"
+      "shareText": "Kļūsti par manu Kin lietotnē RoadKin: {{link}}\nVai ieraksti šo kodu sadaļā Sākums › Kin: {{code}}"
     },
     "code": {
       "title": "Tev ir kods?",
@@ -289,46 +274,66 @@
     }
   },
   "screens": {
+    "soon": "Drīzumā",
     "home": {
-      "title": "Sākums",
-      "eyebrow": "Drīzumā · M2",
-      "body": "Izbraucieni tuvumā, tava nākamā misija un šodienas labākais laiks braukšanai.",
-      "weather": "Laikapstākļi braukšanai",
-      "weatherHint": "Reģiona prognoze",
-      "garage": "Tava garāža",
-      "garageHint": "Profils, mocis un iestatījumi",
-      "toastButton": "Parādīt paziņojumu",
-      "toastMessage": "Paziņojumi te redzami 2,4 sekundes."
+      "title": "Sākums"
     },
     "quest": {
       "title": "Misijas",
-      "eyebrow": "Drīzumā · M4",
-      "body": "Ar GPS apstiprinātas misijas un draudzīgi Kin izaicinājumi."
+      "intro": "Brauc noteiktus maršrutus un atzīmējies īstās vietās ar GPS un foto. Nekad uz ātrumu.",
+      "take": "Uzsākt misiju",
+      "takeText": "Tematiskas misijas un partneru misijas, katrai savs maršruts un kontrolpunkti.",
+      "thematic": "Tematiskās",
+      "partners": "Partneru",
+      "challenges": "Izaicinājumi",
+      "challengesText": "Izaicini savus Kin uz misiju un seko katra kontrolpunktiem."
     },
-    "rideOut": {
-      "title": "Izbrauciens",
-      "eyebrow": "Drīzumā · M2",
-      "body": "Publicē izbraucienu ar galamērķi un izbraukšanas laiku, lai citi var pievienoties."
+    "ride": {
+      "title": "Brauciens",
+      "intro": "Brauc kopā ar citiem vai ieraksti savu braucienu.",
+      "plan": "Plānot braucienu",
+      "planText": "Publicē izbraucienu: kur tiekaties, kad izbraucat, kas brauc līdzi.",
+      "short": "Īss",
+      "long": "Garš",
+      "random": "Nejaušs",
+      "record": "Ierakstīt",
+      "recordText": "Brauciena attālums un laiks, un maršruts, ja to saglabā. Nekad ātrums.",
+      "progress": "Progress un izaicinājumi",
+      "progressText": "Tavi kilometri šomēnes un kā tev veicas izaicinājumos."
     },
     "map": {
       "title": "Karte",
-      "eyebrow": "Drīzumā · M3",
-      "body": "Braucējiem draudzīgas pieturas, servisi un citu braucēju ziņas par ceļiem."
+      "intro": "Kas notiek uz ceļa un kur vērts apstāties.",
+      "conditions": "Ceļa apstākļi",
+      "conditionsText": "Citu braucēju ziņas par negadījumiem un novērojumiem, ar to, cik sen.",
+      "places": "Vietas",
+      "placesText": "Partneri, motoservisi un misiju kontrolpunkti.",
+      "report": "Pievienot ziņu",
+      "reportText": "Brīdini aiz tevis braucošos par negadījumu vai kaut ko uz ceļa."
     },
-    "adventure": {
-      "title": "Ceļojumi",
-      "eyebrow": "Drīzumā · R2",
-      "body": "Plāno garāku braucienu vai vairāku dienu ceļojumu pāri robežām."
-    },
-    "weather": {
-      "title": "Laikapstākļi",
-      "eyebrow": "Drīzumā · M7",
-      "body": "Reģiona laikapstākļi, lai katra brīvā diena kļūtu par labu braucienu."
+    "apex": {
+      "title": "Apex",
+      "intro": "Topi un motobiznesi, kuriem RoadKin uzticas.",
+      "top": "Tops",
+      "topText": "Visbiežāk izbrauktās misijas un tas, ko tavi Kin izbrauca šomēnes.",
+      "routes": "Maršruti",
+      "bikers": "Braucēji",
+      "quests": "Misijas",
+      "find": "Atrast",
+      "findText": "Moto skolas, instruktori, veikali, noma un motoservisi ar darba laiku un ceļu līdz tiem."
     },
     "garage": {
       "title": "Garāža",
-      "eyebrow": "Drīzumā · M1",
-      "body": "Tavs braucēja profils, mocis, privātuma iestatījumi un uzticības personas."
+      "bikes": "Tavi motocikli",
+      "text": "Tavi motocikli ar foto un atgādinājumi par apkopi pēc datuma vai kilometriem. Līdz tam tavs motocikls ir sadaļā Rediģēt profilu."
+    },
+    "progress": {
+      "title": "Progress un balvas",
+      "intro": "Punkti un nozīmītes par misijām, atzīmēšanos un izaicinājumiem.",
+      "points": "Punkti",
+      "pointsText": "Tavi punkti šajā sezonā un par ko tie iegūti.",
+      "badges": "Nozīmītes",
+      "badgesText": "Medaļas par vietām, misijām un sezonām. Nekad par ātrumu."
     },
     "signIn": {
       "title": "Pieteikties",
@@ -337,6 +342,81 @@
       "heroLine2": "Atrodi savējos —",
       "heroAccent": "kin.",
       "body": "Publicē, kurp brauc un kad izbrauc. Redzi, kurš tuvumā dodas ceļā, un pievienojies."
+    }
+  },
+  "settings": {
+    "title": "Iestatījumi",
+    "saved": "Saglabāts.",
+    "offline": "Lai to mainītu, vajag interneta savienojumu.",
+    "account": {
+      "title": "Konts un profils",
+      "login": "Pieteikšanās",
+      "loginEmail": "E-pasts",
+      "loginGoogle": "Google",
+      "loginBoth": "E-pasts un Google",
+      "password": "Parole",
+      "change": "Mainīt"
+    },
+    "password": {
+      "title": "Mainīt paroli",
+      "intro": "Nosūtīsim kodu uz {{email}}. Ar to izvēlēsies jaunu paroli.",
+      "googleNote": "Tu piesakies ar Google. Ar paroli varēsi pieteikties arī ar e-pastu.",
+      "send": "Sūtīt kodu uz e-pastu",
+      "save": "Saglabāt jauno paroli",
+      "changed": "Parole nomainīta.",
+      "noCode": "Nav koda pēc dažām minūtēm? Pārbaudi mēstuļu mapi vai pieprasi jaunu.",
+      "signInFirst": "Piesakies, lai mainītu paroli."
+    },
+    "privacy": {
+      "title": "Privātums",
+      "whoCanSee": "Kas var redzēt",
+      "profile": "Mans profils",
+      "quests": "Manas misijas un nozīmītes",
+      "find": "Kas mani var atrast",
+      "signInFirst": "Piesakies, lai izvēlētos, kas ko redz.",
+      "questsNote": "Misijas un nozīmītes būs pieejamas drīzumā. Šis iestatījums noteiks, kas redz tavējās.",
+      "findNote": "Tavs nosūtītais uzaicinājums darbojas vienmēr, lai ko tu šeit izvēlētos.",
+      "audience": {
+        "nobody": {
+          "label": "Tikai es",
+          "hint": "Neviens cits tās neredz"
+        },
+        "kin": {
+          "label": "Mani Kin",
+          "hint": "Braucēji, kurus esi pievienojis kā Kin"
+        },
+        "everyone": {
+          "label": "Visi braucēji",
+          "hint": "Visi, kas pieteikušies RoadKin"
+        }
+      },
+      "findBy": {
+        "everyone": {
+          "label": "Visi",
+          "hint": "Braucēji var tevi atrast pēc vārda vai @lietotājvārda"
+        },
+        "link": {
+          "label": "Tikai pēc mana @lietotājvārda vai QR",
+          "hint": "Braucēji, kas ieraksta tavu pilno @lietotājvārdu, atver tavu saiti vai brauc kopā ar tevi"
+        },
+        "nobody": {
+          "label": "Neviens",
+          "hint": "Neviens nevar tevi atrast vai sūtīt tev pieprasījumu. Pats tu tos sūtīt vari."
+        }
+      }
+    },
+    "language": {
+      "title": "Mērvienības un valoda",
+      "app": "Lietotnes valoda"
+    },
+    "about": {
+      "title": "Par lietotni",
+      "version": "Versija",
+      "licences": "Licences",
+      "maps": "Kartes dati © OpenStreetMap līdzstrādnieki, saskaņā ar Open Database License.",
+      "fonts": "Fonti: Big Shoulders Display, Instrument Sans, Oswald, Inter un JetBrains Mono, saskaņā ar SIL Open Font License.",
+      "photos": "Ievada foto no Unsplash (maks_d, Adrian Dascal, DM David, Nick van der Vegt), saskaņā ar Unsplash License.",
+      "software": "Veidots ar React, React Router, i18next, Supabase un Workbox, saskaņā ar MIT License."
     }
   },
   "pwa": {

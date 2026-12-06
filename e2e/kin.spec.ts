@@ -60,8 +60,7 @@ test('a rider makes an invite and copies a link to the root page with the code a
   await page.goto('/sign-in')
   await signIn(page)
   await expect(heading(page, 1, 'Home')).toBeVisible()
-  await page.getByRole('link', { name: /Your garage/ }).click()
-  await page.getByRole('link', { name: /^Kin/ }).click()
+  await page.getByRole('link', { name: 'Kin', exact: true }).click()
   await expect(heading(page, 1, 'Kin')).toBeVisible()
   await expect(page.getByRole('listitem').filter({ hasText: 'Elīna' })).toContainText('Ténéré 700')
 
@@ -141,7 +140,7 @@ test("a typed code that doesn't work says why; removing Kin takes two taps", asy
   await page.goto('/sign-in')
   await signIn(page)
   await expect(heading(page, 1, 'Home')).toBeVisible()
-  await page.goto('/garage/kin')
+  await page.goto('/friends')
   await expect(heading(page, 1, 'Kin')).toBeVisible()
 
   await page.getByRole('textbox', { name: 'Invite code' }).fill('zzzz-zzz2')

@@ -1,40 +1,24 @@
 import { useTranslation } from 'react-i18next'
 import { paths } from '../app/paths'
-import { NavCard } from '../components/NavCard'
-import { useToast } from '../components/toast/toastContext'
-import { PlaceholderScreen } from './PlaceholderScreen'
+import { RowLink, RowList } from '../components/screen/RowLink'
+import { SoonCard } from '../components/screen/SoonCard'
+import { TabScreen } from '../components/screen/TabScreen'
 
+/**
+ * Home (RK-163, the team's sketch): the Garage card, then Kin, Progress and Awards, Settings.
+ * The Garage card fills in with bikes (M4); Groups and Chat join the list only when they ship.
+ */
 export function HomeScreen() {
   const { t } = useTranslation()
-  const toast = useToast()
 
   return (
-    <PlaceholderScreen
-      title={t('screens.home.title')}
-      eyebrow={t('screens.home.eyebrow')}
-      body={t('screens.home.body')}
-      back={false}
-    >
-      <NavCard
-        to={paths.weather}
-        icon="sun"
-        tone="sun"
-        title={t('screens.home.weather')}
-        hint={t('screens.home.weatherHint')}
-      />
-      <NavCard
-        to={paths.garage}
-        icon="helmet"
-        title={t('screens.home.garage')}
-        hint={t('screens.home.garageHint')}
-      />
-      <button
-        type="button"
-        className="btn btn-ghost"
-        onClick={() => toast(t('screens.home.toastMessage'))}
-      >
-        {t('screens.home.toastButton')}
-      </button>
-    </PlaceholderScreen>
+    <TabScreen title={t('screens.home.title')}>
+      <SoonCard icon="helmet" title={t('screens.garage.title')} text={t('screens.garage.text')} />
+      <RowList>
+        <RowLink to={paths.kin} icon="users" label={t('kin.title')} />
+        <RowLink to={paths.progress} icon="trophy" label={t('screens.progress.title')} />
+        <RowLink to={paths.settings} icon="gear" label={t('settings.title')} />
+      </RowList>
+    </TabScreen>
   )
 }

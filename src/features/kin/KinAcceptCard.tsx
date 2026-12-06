@@ -42,7 +42,7 @@ interface KinAcceptCardProps {
   onDone: (accepted: boolean) => void
 }
 
-/** Garage › Kin: who sent the code, and Add as Kin / Not now (or why it doesn't work). */
+/** Home › Kin: who sent the code, and Add as Kin / Not now (or why it doesn't work). */
 export function KinAcceptCard({ code, onDone }: KinAcceptCardProps) {
   const { t } = useTranslation()
   const toast = useToast()

@@ -13,9 +13,9 @@ test.describe('app shell (390×844)', () => {
     await expect(tabBar(page).getByRole('link')).toHaveText([
       'Home',
       'Quest',
-      'Ride out',
+      'Ride',
       'Map',
-      'Adventure',
+      'Apex',
     ])
     await expect(tabBar(page).getByRole('link', { name: 'Home' })).toHaveAttribute(
       'aria-current',
@@ -32,9 +32,9 @@ test.describe('app shell (390×844)', () => {
     await page.goto('/')
     const visits = [
       ['Quest', '/quest'],
-      ['Ride out', '/ride-out'],
+      ['Ride', '/ride'],
       ['Map', '/map'],
-      ['Adventure', '/adventure'],
+      ['Apex', '/apex'],
       ['Home', '/'],
     ] as const
 
@@ -52,8 +52,8 @@ test.describe('app shell (390×844)', () => {
     page,
   }) => {
     await page.goto('/')
-    await page.getByRole('link', { name: /Riding weather/ }).click()
-    await expect(page).toHaveURL('/weather')
+    await page.getByRole('link', { name: 'Settings' }).click()
+    await expect(page).toHaveURL('/settings')
     await expect(currentScreen(page)).toHaveAttribute('data-dir', 'forward')
 
     await page.getByRole('button', { name: 'Back' }).click()
@@ -66,9 +66,9 @@ test.describe('app shell (390×844)', () => {
     page,
   }) => {
     await page.goto('/')
-    await page.getByRole('link', { name: /Riding weather/ }).focus()
+    await page.getByRole('link', { name: 'Settings' }).focus()
     await page.keyboard.press('Enter')
-    await expect(page).toHaveURL('/weather')
+    await expect(page).toHaveURL('/settings')
     await expect(heading(page)).toBeFocused()
 
     await page.getByRole('button', { name: 'Back' }).focus()
@@ -85,27 +85,27 @@ test.describe('app shell (390×844)', () => {
 
   test('slide direction stays right after a reload', async ({ page }) => {
     await page.goto('/')
-    await tabBar(page).getByRole('link', { name: 'Quest' }).click()
-    await expect(page).toHaveURL('/quest')
-    await tabBar(page).getByRole('link', { name: 'Map' }).click()
-    await expect(page).toHaveURL('/map')
+    await page.getByRole('link', { name: 'Settings' }).click()
+    await expect(page).toHaveURL('/settings')
+    await page.getByRole('link', { name: 'Privacy' }).click()
+    await expect(page).toHaveURL('/settings/privacy')
     await page.goBack()
-    await expect(page).toHaveURL('/quest')
+    await expect(page).toHaveURL('/settings')
 
     await page.reload()
-    await expect(heading(page)).toHaveText('Quest')
+    await expect(heading(page)).toHaveText('Settings')
     await expect(currentScreen(page)).toHaveAttribute('data-dir', 'none')
 
-    // Map was visited before the reload: going there is still forward.
+    // Privacy was visited before the reload: going there is still forward.
     await page.goForward()
-    await expect(page).toHaveURL('/map')
+    await expect(page).toHaveURL('/settings/privacy')
     await expect(currentScreen(page)).toHaveAttribute('data-dir', 'forward')
 
     await page.goBack()
-    await expect(page).toHaveURL('/quest')
+    await expect(page).toHaveURL('/settings')
     await expect(currentScreen(page)).toHaveAttribute('data-dir', 'back')
 
-    // The in-app back button still knows Home is behind Quest.
+    // The in-app back button still knows Home is behind Settings.
     const length = await page.evaluate(() => history.length)
     await page.getByRole('button', { name: 'Back' }).click()
     await expect(page).toHaveURL('/')
@@ -135,6 +135,21 @@ test.describe('app shell (390×844)', () => {
     await expect(currentScreen(page)).toHaveAttribute('data-dir', 'forward')
   })
 
+  for (const [old, path, name] of [
+    ['/ride-out', '/ride', 'Ride'],
+    ['/adventure', '/ride', 'Ride'],
+    ['/weather', '/', 'Home'],
+    ['/garage/kin', '/friends', 'Kin'],
+    ['/garage/profile', '/settings/profile', 'Edit profile'],
+    ['/garage/delete-account', '/settings/delete-account', 'Delete account'],
+  ] as const) {
+    test(`the old address ${old} opens ${path}`, async ({ page }) => {
+      await page.goto(old)
+      await expect(heading(page)).toHaveText(name)
+      await expect(page).toHaveURL(path)
+    })
+  }
+
   test('back on a screen opened directly goes Home, sliding back, without new history', async ({
     page,
   }) => {
@@ -151,7 +166,7 @@ test.describe('app shell (390×844)', () => {
   for (const [name, path] of [
     ['Home', '/'],
     ['Quest', '/quest'],
-    ['Ride out', '/ride-out'],
+    ['Ride', '/ride'],
   ] as const) {
     test(`tapping the current tab (${name}) scrolls to the top without a history entry`, async ({
       page,

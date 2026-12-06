@@ -31,7 +31,7 @@ let auth: AuthMock
 
 test.beforeEach(async ({ page }) => {
   auth = await mockSupabaseAuth(page)
-  // A signed-in Garage also loads the rider's profile.
+  // Account and profile also loads the rider's profile.
   await mockProfileServer(page)
   await page.addInitScript((key) => localStorage.setItem(key, '1'), INTRO_SEEN_STORAGE_KEY)
 })
@@ -91,10 +91,10 @@ test.describe('signing in (390×844)', () => {
     })
 
     // The session is kept on the phone.
-    await page.goto('/garage')
-    await expect(page.getByText(`Signed in as ${RIDER.email}`)).toBeVisible()
+    await page.goto('/settings/account')
+    await expect(page.getByText(RIDER.email)).toBeVisible()
     await page.reload()
-    await expect(page.getByText(`Signed in as ${RIDER.email}`)).toBeVisible()
+    await expect(page.getByText(RIDER.email)).toBeVisible()
     // The browser logs the deliberately refused request as a failed load.
     expect(errors.filter((error) => !error.includes('400'))).toEqual([])
   })
@@ -315,13 +315,47 @@ test.describe('signing in (390×844)', () => {
   })
 })
 
+test.describe('changing the password in Settings (390×844)', () => {
+  test('a code to the account email, then the new password; back on Account and profile', async ({
+    page,
+  }) => {
+    await page.goto('/sign-in')
+    await signInWithPassword(page)
+    await page.getByRole('link', { name: 'Settings' }).click()
+    await page.getByRole('link', { name: 'Account and profile' }).click()
+    await expect(page.getByText('Login', { exact: true }).locator('..')).toContainText(
+      `Email${RIDER.email}`,
+    )
+    await page.getByRole('link', { name: /Password/ }).click()
+    await expect(title(page, 'Change password')).toBeVisible()
+
+    await button(page, 'Email me a code').click()
+    await expect(
+      page.getByText(`We sent a code to ${RIDER.email}. Enter it and choose a new password.`),
+    ).toBeVisible()
+    expect(auth.calls('recover')[0].body).toMatchObject({ email: RIDER.email })
+
+    await field(page, 'Code from the email').fill('246810')
+    await passwordField(page, 'New password (at least 8 characters)').fill('twisties-2027')
+    await button(page, 'Save new password').click()
+
+    await expect(title(page, 'Account and profile')).toBeVisible()
+    await expect(toastRegion(page)).toHaveText('Password changed.')
+    expect(auth.calls('verify')[0].body).toMatchObject({ token: '246810', type: 'recovery' })
+    const update = auth
+      .calls('user')
+      .find((request) => request.method === 'PUT' && request.body?.password !== undefined)
+    expect(update?.body).toMatchObject({ password: 'twisties-2027' })
+  })
+})
+
 test.describe('signing out (390×844)', () => {
   test('Sign out ends this device only and returns to Sign in; the next launch opens Sign in', async ({
     page,
   }) => {
     await page.goto('/sign-in')
     await signInWithPassword(page)
-    await page.goto('/garage')
+    await page.goto('/settings/account')
     await button(page, 'Sign out').click()
 
     await expect(title(page, /Find your road/)).toBeVisible()
@@ -335,7 +369,7 @@ test.describe('signing out (390×844)', () => {
   test('Sign out on all devices asks the server to end every session', async ({ page }) => {
     await page.goto('/sign-in')
     await signInWithPassword(page)
-    await page.goto('/garage')
+    await page.goto('/settings/account')
     await button(page, 'Sign out on all devices').click()
 
     await expect(title(page, /Find your road/)).toBeVisible()

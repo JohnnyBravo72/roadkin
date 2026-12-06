@@ -11,16 +11,17 @@ interface Tab {
   to: string
   label: ParseKeys
   icon: IconName
-  /** The raised orange Ride out button in the middle. */
+  /** The raised orange Ride button in the middle. */
   center?: boolean
 }
 
 const TABS: Tab[] = [
   { to: paths.home, label: 'nav.home', icon: 'home' },
   { to: paths.quest, label: 'nav.quest', icon: 'flag' },
-  { to: paths.rideOut, label: 'nav.rideOut', icon: 'moto', center: true },
+  // The bike type of the rider's bike from M4 (D17); its name stays Ride.
+  { to: paths.ride, label: 'nav.ride', icon: 'moto', center: true },
   { to: paths.map, label: 'nav.map', icon: 'pin' },
-  { to: paths.adventure, label: 'nav.adventure', icon: 'compass' },
+  { to: paths.apex, label: 'nav.apex', icon: 'compass' },
 ]
 
 /** '/quest/' and '/quest' are the same screen. */

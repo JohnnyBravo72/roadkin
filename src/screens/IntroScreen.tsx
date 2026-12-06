@@ -14,7 +14,7 @@ import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { useSwipe } from '../lib/useSwipe'
 import './IntroScreen.css'
 
-/** The three slides: what the app does (RK-029). Slide 3 promises SOS alerts only from M5. */
+/** The three slides: what the app does (RK-029). Slide 3 promises of SOS only what it does now. */
 const SLIDES = [
   { id: 'rideTogether', photo: rideTogetherPhoto },
   { id: 'quests', photo: questsPhoto },

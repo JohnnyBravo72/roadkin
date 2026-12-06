@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import './ChoiceGroup.css'
 
 export interface Choice<T extends string> {
   value: T
@@ -8,6 +9,8 @@ export interface Choice<T extends string> {
 
 interface ChoiceGroupProps<T extends string> {
   legend: string
+  /** Read by screen readers only (the screen's title already names the choice). */
+  legendHidden?: boolean
   /** The radio group's name, unique on the screen. */
   name: string
   choices: readonly Choice<T>[]
@@ -21,6 +24,7 @@ interface ChoiceGroupProps<T extends string> {
 /** One choice out of a few, as large tappable rows (radio buttons underneath). */
 export function ChoiceGroup<T extends string>({
   legend,
+  legendHidden = false,
   name,
   choices,
   value,
@@ -30,7 +34,7 @@ export function ChoiceGroup<T extends string>({
 }: ChoiceGroupProps<T>) {
   return (
     <fieldset className="choices" disabled={disabled}>
-      <legend className="profile-label">{legend}</legend>
+      <legend className={legendHidden ? 'visually-hidden' : 'choices__legend'}>{legend}</legend>
       {choices.map((choice) => (
         <label key={choice.value} className="choice">
           <input
@@ -46,7 +50,7 @@ export function ChoiceGroup<T extends string>({
           </span>
         </label>
       ))}
-      {note ? <p className="profile-note">{note}</p> : null}
+      {note ? <p className="choices__note">{note}</p> : null}
     </fieldset>
   )
 }

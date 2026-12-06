@@ -6,18 +6,29 @@ import { RIDER } from './supabaseMock'
  * The rider's profile and the avatars bucket, answered inside the test like Supabase's REST
  * and Storage APIs, with the same rules as supabase/migrations/*_profile_photos.sql: photos
  * only in the rider's own folder as avatar-<number>.webp|.jpg, at most two at a time, 512 KB
- * at most, WebP or JPEG only. Use together with mockSupabaseAuth (sign-in).
+ * at most, WebP or JPEG only; set_handle() with the rules of *_kin_requests.sql. Use together with
+ * mockSupabaseAuth (sign-in).
  */
 
 export interface ProfileRow {
   id: string
   display_name: string | null
+  handle: string
+  handle_changed_at: string | null
   bike_model: string | null
   fuel_range_km: number | null
   avatar_path: string | null
   profile_visibility: string
   location_visibility: string
+  quest_progress_visibility: string
+  findable_by: string
 }
+
+/** @handles another rider already has, and ones RoadKin keeps (set_handle() refuses both). */
+export const TAKEN_HANDLE = 'elina'
+export const RESERVED_HANDLE = 'roadkin'
+const HANDLE_FORMAT = /^[a-z][a-z0-9_.]{1,18}[a-z0-9_]$/
+const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000
 
 export interface StoredFile {
   bytes: Buffer
@@ -32,6 +43,8 @@ export interface ProfileServer {
   uploads: ({ path: string } & StoredFile)[]
   /** Makes the next profile save fail like a dropped connection. */
   failNextSave: () => void
+  /** Every PATCH of the profile, in order: the columns it changed. */
+  saves: Partial<ProfileRow>[]
 }
 
 export const MAX_PHOTO_BYTES = 512 * 1024
@@ -90,11 +103,15 @@ export async function mockProfileServer(
     row: {
       id: RIDER.id,
       display_name: null,
+      handle: 'rider_k7qm4x',
+      handle_changed_at: null,
       bike_model: null,
       fuel_range_km: null,
       avatar_path: null,
       profile_visibility: 'private',
       location_visibility: 'kin',
+      quest_progress_visibility: 'kin',
+      findable_by: 'link',
       ...initial,
     },
     files: new Map(Object.entries(files)),
@@ -102,6 +119,7 @@ export async function mockProfileServer(
     failNextSave: () => {
       saveFails = true
     },
+    saves: [],
   }
 
   const inFolder = (prefix: string) =>
@@ -121,6 +139,23 @@ export async function mockProfileServer(
     if (pathname === '/rest/v1/rpc/my_profile' && method === 'POST') {
       return json(route, 200, [server.row])
     }
+    if (pathname === '/rest/v1/rpc/set_handle' && method === 'POST') {
+      const { handle } = request.postDataJSON() as { handle: string }
+      const wanted = handle.trim().toLowerCase().replace(/^@+/, '')
+      const refuseHandle = (rule: string) =>
+        json(route, 400, { code: '22023', message: `profile.${rule}` })
+      if (!HANDLE_FORMAT.test(wanted) || wanted.includes('..')) return refuseHandle('handle_format')
+      if (wanted === server.row.handle) return json(route, 200, wanted)
+      if (wanted === RESERVED_HANDLE) return refuseHandle('handle_reserved')
+      const changed = server.row.handle_changed_at
+      if (changed && Date.now() - Date.parse(changed) < THIRTY_DAYS_MS) {
+        return refuseHandle('handle_too_soon')
+      }
+      if (wanted === TAKEN_HANDLE) return refuseHandle('handle_taken')
+      server.row.handle = wanted
+      server.row.handle_changed_at = new Date().toISOString()
+      return json(route, 200, wanted)
+    }
     if (pathname === '/rest/v1/profiles' && method === 'PATCH') {
       if (searchParams.get('id') !== `eq.${RIDER.id}`) return json(route, 200, [])
       if (saveFails) {
@@ -132,6 +167,7 @@ export async function mockProfileServer(
       if (path !== undefined && path !== null && !ownPhotoName.test(path)) {
         return json(route, 400, { code: '23514', message: 'violates check constraint' })
       }
+      server.saves.push(changes)
       Object.assign(server.row, changes)
       return route.fulfill({ status: 204, headers: CORS })
     }
