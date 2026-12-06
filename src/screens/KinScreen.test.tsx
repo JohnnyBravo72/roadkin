@@ -77,41 +77,41 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('Home › Kin', () => {
-  it('is linked from Home and lists my Kin', async () => {
+describe('Home › Friends', () => {
+  it('is linked from Home and lists my friends', async () => {
     const router = renderAt('/')
-    fireEvent.click(await screen.findByRole('link', { name: 'Kin' }))
-    await titled('Kin')
+    fireEvent.click(await screen.findByRole('link', { name: 'Friends' }))
+    await titled('Friends')
     expect(router.state.location.pathname).toBe('/friends')
     const list = screen.getByRole('list')
     expect(within(list).getByText('Elīna')).toBeVisible()
     expect(within(list).getByText('Ténéré 700')).toBeVisible()
-    expect(within(list).getByText('Kin since 1 December')).toBeVisible()
+    expect(within(list).getByText('Friends since 1 December')).toBeVisible()
   })
 
   it('the old address in the Garage still opens it', async () => {
     const router = renderAt('/garage/kin')
-    await titled('Kin')
+    await titled('Friends')
     expect(router.state.location.pathname).toBe('/friends')
   })
 
-  it('says so when there are no Kin yet', async () => {
+  it('says so when there are no friends yet', async () => {
     kinApi.listMyKin.mockResolvedValue(ok([]))
     renderAt('/friends')
-    expect(await screen.findByText('No Kin yet. Invite a rider you know.')).toBeVisible()
+    expect(await screen.findByText('No friends yet. Invite a rider you know.')).toBeVisible()
   })
 
   it('asks a guest to sign in, and says an opened invite waits', async () => {
     fake.user = null
     renderAt('/friends')
-    expect(await screen.findByText('Sign in to add riders you know as Kin.')).toBeVisible()
+    expect(await screen.findByText('Sign in to add riders you know as friends.')).toBeVisible()
     expect(kinApi.listMyKin).not.toHaveBeenCalled()
 
     sessionStorage.setItem(PENDING_KIN_STORAGE_KEY, 'K7QM4XPB')
     renderAt('/friends')
     expect(
       await screen.findByText(
-        'Sign in to answer the Kin invite you opened. It waits here until you do.',
+        'Sign in to answer the friend invite you opened. It waits here until you do.',
       ),
     ).toBeVisible()
     expect(kinApi.peekKinInvite).not.toHaveBeenCalled()
@@ -123,14 +123,14 @@ describe('inviting', () => {
     const writeText = vi.fn(async () => {})
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
     renderAt('/friends')
-    await titled('Kin')
+    await titled('Friends')
     fireEvent.click(button('Create an invite'))
 
     expect(await screen.findByText('K7QM-4XPA')).toBeVisible()
     expect(screen.getByText('Works once, until 11 December.')).toBeVisible()
     expect(
       screen.getByText(
-        'Anyone with this link or code can become your Kin. Send it only to the rider you mean.',
+        'Anyone with this link or code can become your friend. Send it only to the rider you mean.',
       ),
     ).toBeVisible()
 
@@ -141,11 +141,11 @@ describe('inviting', () => {
 })
 
 describe('answering an invite', () => {
-  it('opens on its own from a link once signed in, shows who sent it, and adds them as Kin', async () => {
+  it('opens on its own from a link once signed in, shows who sent it, and adds them as a friend', async () => {
     sessionStorage.setItem(PENDING_KIN_STORAGE_KEY, 'K7QM4XPC')
     const router = renderAt('/')
     expect(
-      await screen.findByRole('heading', { level: 2, name: 'Andris invited you to be Kin' }),
+      await screen.findByRole('heading', { level: 2, name: 'Andris invited you to be friends' }),
     ).toBeVisible()
     expect(router.state.location.pathname).toBe('/friends')
     expect(screen.getByText('Africa Twin')).toBeVisible()
@@ -153,10 +153,10 @@ describe('answering an invite', () => {
     expect(kinApi.peekKinInvite).toHaveBeenCalledWith('K7QM4XPC')
 
     kinApi.listMyKin.mockResolvedValue(ok([KIN, { ...KIN, id: 'a1', displayName: 'Andris' }]))
-    fireEvent.click(button('Add as Kin'))
-    await waitFor(() => expect(toast()).toHaveTextContent('Andris is now your Kin.'))
+    fireEvent.click(button('Add as friend'))
+    await waitFor(() => expect(toast()).toHaveTextContent('You and Andris are now friends.'))
     expect(kinApi.acceptKinInvite).toHaveBeenCalledWith('K7QM4XPC')
-    expect(screen.queryByText('Andris invited you to be Kin')).toBeNull()
+    expect(screen.queryByText('Andris invited you to be friends')).toBeNull()
     expect(await within(screen.getByRole('list')).findByText('Andris')).toBeVisible()
     expect(sessionStorage.getItem(PENDING_KIN_STORAGE_KEY)).toBeNull()
   })
@@ -164,16 +164,16 @@ describe('answering an invite', () => {
   it('Not now forgets the invite without accepting it', async () => {
     sessionStorage.setItem(PENDING_KIN_STORAGE_KEY, 'K7QM4XPD')
     renderAt('/friends')
-    await screen.findByText('Andris invited you to be Kin')
+    await screen.findByText('Andris invited you to be friends')
     fireEvent.click(button('Not now'))
-    expect(screen.queryByText('Andris invited you to be Kin')).toBeNull()
+    expect(screen.queryByText('Andris invited you to be friends')).toBeNull()
     expect(kinApi.acceptKinInvite).not.toHaveBeenCalled()
     expect(sessionStorage.getItem(PENDING_KIN_STORAGE_KEY)).toBeNull()
   })
 
   it('catches a code of the wrong shape without asking the database', async () => {
     renderAt('/friends')
-    await titled('Kin')
+    await titled('Friends')
     typeCode('K7QM-4XP0')
     fireEvent.click(button('Look it up'))
     expect(
@@ -184,42 +184,42 @@ describe('answering an invite', () => {
 
   it('looks up a typed code, in any case and with a dash', async () => {
     renderAt('/friends')
-    await titled('Kin')
+    await titled('Friends')
     typeCode('k7qm-4xpe')
     fireEvent.click(button('Look it up'))
-    expect(await screen.findByText('Andris invited you to be Kin')).toBeVisible()
+    expect(await screen.findByText('Andris invited you to be friends')).toBeVisible()
     expect(kinApi.peekKinInvite).toHaveBeenCalledWith('K7QM4XPE')
   })
 
   it.each([
     ['invalid', 'K7QM4XPF', /This invite doesn't work/],
     ['own', 'K7QM4XPG', "That's your own invite. Send it to the rider you want to add."],
-    ['alreadyKin', 'K7QM4XPH', 'You and Andris are already Kin.'],
+    ['alreadyKin', 'K7QM4XPH', 'You and Andris are already friends.'],
     ['tooManyTries', 'K7QM4XPJ', "Too many codes that didn't work. Wait an hour, then try again."],
   ] as const)('explains a %s code', async (result, code, text) => {
     kinApi.peekKinInvite.mockResolvedValue(ok(answer(result)))
     renderAt('/friends')
-    await titled('Kin')
+    await titled('Friends')
     typeCode(code)
     fireEvent.click(button('Look it up'))
     expect(await screen.findByText(text)).toBeVisible()
-    expect(screen.queryByRole('button', { name: 'Add as Kin' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Add as friend' })).toBeNull()
     fireEvent.click(button('OK'))
     expect(screen.queryByText(text)).toBeNull()
   })
 })
 
-describe('removing Kin', () => {
+describe('removing a friend', () => {
   it('needs a second tap, then removes them for both', async () => {
     renderAt('/friends')
     await screen.findByText('Elīna')
-    fireEvent.click(button('Remove Elīna from your Kin'))
+    fireEvent.click(button('Remove Elīna from your friends'))
     expect(kinApi.removeKin).not.toHaveBeenCalled()
 
     kinApi.listMyKin.mockResolvedValue(ok([]))
-    fireEvent.click(button('Tap again to remove Elīna from your Kin'))
-    await waitFor(() => expect(toast()).toHaveTextContent('Elīna is no longer your Kin.'))
+    fireEvent.click(button('Tap again to remove Elīna from your friends'))
+    await waitFor(() => expect(toast()).toHaveTextContent('You and Elīna are no longer friends.'))
     expect(kinApi.removeKin).toHaveBeenCalledWith('k1')
-    expect(await screen.findByText('No Kin yet. Invite a rider you know.')).toBeVisible()
+    expect(await screen.findByText('No friends yet. Invite a rider you know.')).toBeVisible()
   })
 })

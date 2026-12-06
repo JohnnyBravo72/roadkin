@@ -29,7 +29,7 @@
     "cancel": "Atcelt",
     "eyebrow": "Saņemt palīdzību",
     "title": "SOS",
-    "placeholder": "Drīzumā SOS lūgs palīdzību arī tavām ārkārtas kontaktpersonām, taviem Kin un braucējiem tuvumā. Pagaidām tas nevienu nebrīdina.",
+    "placeholder": "Drīzumā SOS lūgs palīdzību arī tavām ārkārtas kontaktpersonām, taviem draugiem un braucējiem tuvumā. Pagaidām tas nevienu nebrīdina.",
     "call112": "Zvanīt 112",
     "noteStrong": "Apdraudēta dzīvība? Zvani uzreiz 112.",
     "note": "RoadKin piesaista palīdzību no braucējiem un servisiem, bet nekad neaizstāj glābšanas dienestus."
@@ -52,12 +52,12 @@
     "quests": {
       "eyebrow": "Misijas",
       "title": "Pārvērt braucienus misijās",
-      "body": "Atzīmējies īstās vietās ar GPS un foto, krāj punktus un nozīmītes un izaicini savus Kin. Nekad uz ātrumu."
+      "body": "Atzīmējies īstās vietās ar GPS un foto, krāj punktus un nozīmītes un izaicini savus draugus. Nekad uz ātrumu."
     },
     "ridePrepared": {
       "eyebrow": "Droši ceļā",
       "title": "Brauc sagatavojies",
-      "body": "Citu braucēju ziņas par ceļiem, motoservisi un palīdzība no taviem Kin. Turi SOS 2 sekundes, lai ātri zvanītu 112."
+      "body": "Citu braucēju ziņas par ceļiem, motoservisi un palīdzība no taviem draugiem. Turi SOS 2 sekundes, lai ātri zvanītu 112."
     }
   },
   "auth": {
@@ -145,7 +145,7 @@
     "retry": "Mēģināt vēlreiz",
     "noName": "Vārds vēl nav pievienots",
     "addDetails": "Pievieno savu vārdu, foto un motociklu, lai citi braucēji zinātu, kas tu esi.",
-    "seenByYou": "Tavu profilu redzi tikai tu un tavi Kin",
+    "seenByYou": "Tavu profilu redzi tikai tu un tavi draugi",
     "seenByRiders": "Tavu profilu redz pieteikušies braucēji",
     "signInFirst": "Piesakies, lai izveidotu savu braucēja profilu.",
     "photo": "Foto",
@@ -165,8 +165,8 @@
     "fuelRange": "Nobraukums ar pilnu bāku",
     "km": "km",
     "fuelRangeNote": "To redzi tikai tu. Vēlāk lietotne to izmantos, lai brīdinātu tevi pirms gariem posmiem bez degvielas uzpildes.",
-    "profilePrivate": "Es un mani Kin",
-    "profilePrivateHint": "Braucēji, kurus esi pievienojis kā Kin, redz tavu vārdu, foto un motociklu.",
+    "profilePrivate": "Es un mani draugi",
+    "profilePrivateHint": "Braucēji tavā draugu sarakstā redz tavu vārdu, foto un motociklu.",
     "profilePublic": "Pieteikušies braucēji",
     "profilePublicHint": "Braucēji, kas ir pieteikušies, redz tavu vārdu, foto un motociklu.",
     "save": "Saglabāt",
@@ -212,26 +212,26 @@
     }
   },
   "kin": {
-    "title": "Kin",
-    "intro": "Kin ir braucēji, kurus pazīsti. Jūs redzat viens otra vārdu, foto un motociklu, arī ja profils ir privāts. Vēlāk tu izvēlēsies, ko vēl Kin redz: izbraucienus tikai Kin, tavus braucienus, tavu misiju progresu.",
-    "signInFirst": "Piesakies, lai pievienotu pazīstamus braucējus kā Kin.",
-    "signInToAccept": "Piesakies, lai atbildētu uz atvērto Kin uzaicinājumu. Tas tevi šeit sagaidīs.",
+    "title": "Draugi",
+    "intro": "Draugi ir braucēji, kurus pazīsti. Jūs redzat viens otra vārdu, foto un motociklu, arī ja profils ir privāts. Vēlāk tu izvēlēsies, ko vēl draugi redz: izbraucienus tikai draugiem, tavus braucienus, tavu misiju progresu.",
+    "signInFirst": "Piesakies, lai pievienotu pazīstamus braucējus savam draugu sarakstam.",
+    "signInToAccept": "Piesakies, lai atbildētu uz atvērto draudzības uzaicinājumu. Tas tevi šeit sagaidīs.",
     "aRider": "Kāds braucējs",
     "offline": "Tam vajag interneta savienojumu.",
     "invite": {
       "title": "Uzaicini braucēju",
-      "intro": "Nosūti uzaicinājumu braucējam, kuru pazīsti. Braucējs atver saiti vai ieraksta kodu sadaļā Sākums › Kin.",
+      "intro": "Nosūti uzaicinājumu braucējam, kuru pazīsti. Braucējs atver saiti vai ieraksta kodu sadaļā Sākums › Draugi.",
       "create": "Izveidot uzaicinājumu",
       "creating": "Veido…",
       "codeLabel": "Uzaicinājuma kods",
       "expires": "Derīgs vienu reizi, līdz {{date}}.",
-      "warning": "Ikviens ar šo saiti vai kodu var kļūt par tavu Kin. Sūti to tikai tam braucējam, kuram tas domāts.",
+      "warning": "Ikviens ar šo saiti vai kodu var kļūt par tavu draugu. Sūti to tikai tam braucējam, kuram tas domāts.",
       "share": "Dalīties ar uzaicinājumu",
       "copy": "Kopēt saiti",
       "copied": "Uzaicinājuma saite nokopēta.",
       "copyFailed": "Saiti neizdevās nokopēt. Nosūti kodu.",
       "another": "Izveidot vēl vienu uzaicinājumu",
-      "shareText": "Kļūsti par manu Kin lietotnē RoadKin: {{link}}\nVai ieraksti šo kodu sadaļā Sākums › Kin: {{code}}"
+      "shareText": "Būsim draugi lietotnē RoadKin: {{link}}\nVai ieraksti šo kodu sadaļā Sākums › Draugi: {{code}}"
     },
     "code": {
       "title": "Tev ir kods?",
@@ -241,34 +241,34 @@
       "badShape": "Uzaicinājuma kodā ir 8 burti un cipari, piemēram, K7QM-4XPA."
     },
     "accept": {
-      "eyebrow": "Kin uzaicinājums",
+      "eyebrow": "Draudzības uzaicinājums",
       "checking": "Pārbauda uzaicinājumu…",
-      "invitedYou": "{{name}} aicina tevi kļūt par Kin",
+      "invitedYou": "{{name}} aicina tevi draudzēties",
       "explain": "Jūs redzēsiet viens otra vārdu, foto un motociklu.",
-      "accept": "Pievienot kā Kin",
+      "accept": "Kļūt par draugiem",
       "accepting": "Pievieno…",
       "notNow": "Ne tagad",
       "done": "Labi",
-      "accepted": "{{name}} tagad ir tavs Kin.",
-      "alreadyKin": "Tu un {{name}} jau esat Kin.",
+      "accepted": "Tu un {{name}} tagad esat draugi.",
+      "alreadyKin": "Tu un {{name}} jau esat draugi.",
       "own": "Tas ir tavs paša uzaicinājums. Nosūti to braucējam, kuru vēlies pievienot.",
       "invalid": "Šis uzaicinājums nedarbojas. Iespējams, tas jau izmantots vai beidzies: uzaicinājumi derīgi 7 dienas. Palūdz jaunu.",
       "tooManyTries": "Pārāk daudz kodu, kas nedarbojās. Pagaidi stundu un mēģini vēlreiz."
     },
     "list": {
-      "title": "Tavi Kin",
-      "loading": "Ielādē tavus Kin…",
-      "empty": "Tev vēl nav Kin. Uzaicini braucēju, kuru pazīsti.",
-      "since": "Kin kopš {{date}}",
+      "title": "Tavi draugi",
+      "loading": "Ielādē tavus draugus…",
+      "empty": "Draugu vēl nav. Uzaicini braucēju, kuru pazīsti.",
+      "since": "Draugi kopš {{date}}",
       "remove": "Noņemt",
       "removeConfirm": "Pieskaries vēlreiz, lai noņemtu",
-      "removeLabel": "Noņemt {{name}} no taviem Kin",
-      "removeConfirmLabel": "Pieskaries vēlreiz, lai noņemtu {{name}} no taviem Kin",
-      "removed": "{{name}} vairs nav tavs Kin."
+      "removeLabel": "Noņemt {{name}} no draugiem",
+      "removeConfirmLabel": "Pieskaries vēlreiz, lai noņemtu {{name}} no draugiem",
+      "removed": "Tu un {{name}} vairs neesat draugi."
     },
     "retry": "Mēģināt vēlreiz",
     "errors": {
-      "loadFailed": "Tavi Kin neielādējās.",
+      "loadFailed": "Draugu saraksts neielādējās.",
       "network": "Nav savienojuma. Pārbaudi internetu un mēģini vēlreiz.",
       "unknown": "Kaut kas nogāja greizi. Mēģini vēlreiz."
     }
@@ -286,7 +286,7 @@
       "thematic": "Tematiskās",
       "partners": "Partneru",
       "challenges": "Izaicinājumi",
-      "challengesText": "Izaicini savus Kin uz misiju un seko katra kontrolpunktiem."
+      "challengesText": "Izaicini savus draugus uz misiju un seko katra kontrolpunktiem."
     },
     "ride": {
       "title": "Brauciens",
@@ -315,7 +315,7 @@
       "title": "Apex",
       "intro": "Topi un motobiznesi, kuriem RoadKin uzticas.",
       "top": "Tops",
-      "topText": "Visbiežāk izbrauktās misijas un tas, ko tavi Kin izbrauca šomēnes.",
+      "topText": "Visbiežāk izbrauktās misijas un tas, ko tavi draugi izbrauca šomēnes.",
       "routes": "Maršruti",
       "bikers": "Braucēji",
       "quests": "Misijas",
@@ -382,8 +382,8 @@
           "hint": "Neviens cits tās neredz"
         },
         "kin": {
-          "label": "Mani Kin",
-          "hint": "Braucēji, kurus esi pievienojis kā Kin"
+          "label": "Mani draugi",
+          "hint": "Braucēji tavā draugu sarakstā"
         },
         "everyone": {
           "label": "Visi braucēji",

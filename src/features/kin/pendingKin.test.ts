@@ -44,7 +44,7 @@ describe('an opened invite link', () => {
     expect(pendingKinCode()).toBeNull()
   })
 
-  it('sends the rider to Home › Kin once per code and sign-in state', () => {
+  it('sends the rider to Home › Friends once per code and sign-in state', () => {
     expect(firstKinRedirect('K7QM4XPA:signedOut')).toBe(true)
     expect(firstKinRedirect('K7QM4XPA:signedOut')).toBe(false)
     expect(firstKinRedirect('K7QM4XPA:signedIn')).toBe(true)

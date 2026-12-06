@@ -8,7 +8,7 @@ import './StyleCheck.css'
 const TEXT = {
   eyebrow: 'Style check · M0.2',
   displayXl: 'Ride out tonight',
-  displayL: 'Kin quests',
+  displayL: 'Castle quests',
   displayM: 'Rider-friendly stops',
   bodyL: 'Post a ride-out with a destination and departure time so other riders can join.',
   body: 'Short, plain sentences. Calm body text under big condensed headings.',

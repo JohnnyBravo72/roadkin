@@ -5,7 +5,7 @@ import { useOnline } from '../../pwa/useOnline'
 import { isKinCodeShape, normalizeKinCode } from './kinCode'
 
 /**
- * Home › Kin: type a code someone sent. A code of the wrong shape is caught here and never
+ * Home › Friends: type a code someone sent. A code of the wrong shape is caught here and never
  * sent (it would only use up one of the 10 tries an hour); the database checks the rest.
  */
 export function KinCodeForm({ onCode }: { onCode: (code: string) => void }) {

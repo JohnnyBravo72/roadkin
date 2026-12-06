@@ -5,7 +5,7 @@ import { SoonCard } from '../components/screen/SoonCard'
 import { TabScreen } from '../components/screen/TabScreen'
 
 /**
- * Home (RK-163, the team's sketch): the Garage card, then Kin, Progress and Awards, Settings.
+ * Home (RK-163, the team's sketch): the Garage card, then Friends, Progress and Awards, Settings.
  * The Garage card fills in with bikes (M4); Groups and Chat join the list only when they ship.
  */
 export function HomeScreen() {

@@ -262,6 +262,22 @@ describe.each(others)('%s.json', (code) => {
   })
 })
 
+/**
+ * On screen the product word is Friends / Draugi / Друзья (D12). "Kin" stays only in the app's
+ * name (the wordmark's second half) and the sign-in line "Find your kin.", a play on it. Keys,
+ * database codes and code names keep kin.
+ */
+const KIN_ALLOWED = new Set(['app.brandKin', 'screens.signIn.heroAccent'])
+
+describe.each(Object.keys(resources))('%s.json wording', (code) => {
+  it('says Friends, never Kin, outside the app name and the sign-in line (D12)', () => {
+    const kin = [...flatten(resources[code].translation as unknown as Tree)]
+      .filter(([key, text]) => !KIN_ALLOWED.has(key) && /\bkin\b/i.test(text))
+      .map(([key, text]) => `${key}: ${text}`)
+    expect(kin).toEqual([])
+  })
+})
+
 describe.each(Object.keys(resources))('%s.json safety texts', (code) => {
   it('always offers 112 in the SOS sheet', () => {
     const sos = resources[code].translation.sos

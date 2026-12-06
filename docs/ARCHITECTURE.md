@@ -306,11 +306,11 @@ General rules for every new table: RLS on in the same migration; riders write th
 - Who sees the profile is chosen in Settings › Privacy since M3.1; Edit profile updates only the photo, name, motorcycle and fuel range.
 - E2E tests answer REST and Storage with the same rules (`e2e/profileMock.ts`) and check the uploaded bytes: 512 × 512, right way up, no EXIF or GPS.
 
-**Kin** (M2.1, RK-155; `src/lib/api/kin.ts`, `src/features/kin/`, Home › Kin at `/friends` since M3.1, the old `/garage/kin` redirects; becomes Friends in M3):
+**Kin** (M2.1, RK-155; `src/lib/api/kin.ts`, `src/features/kin/`, Home › Friends at `/friends` since M3.1, the old `/garage/kin` redirects; called Friends on screen since M3.2, D12):
 - Invite a rider: "Create an invite" shows the code once (`K7QM-4XPA`), when it expires and a warning that anyone with it can become Kin; Share invite (the phone's share sheet, with the link and the code) and Copy link. The link is `<app root>#kin=<code>` (Links that leave the app, below).
 - Got a code? The field takes any case, dashes and spaces; a code of the wrong shape is caught in the app and never sent (it would use up a try).
 - Answering: the app looks the code up once (`peek_kin_invite`; never twice, even when React runs effects twice in development) and shows "<name> invited you to be Kin" with Add as Kin and Not now, or why the code doesn't work.
-- An opened link (`src/features/kin/pendingKin.ts`): the code is taken from the address before the router starts and kept in `sessionStorage` (`roadkin.pendingKin`); `PendingKinRedirect` (in the shell) sends the rider to Home › Kin once signed in (after Sign in has sent them Home), and a guest once to be asked to sign in. Once per code and state, so the rest of the app stays usable. Answering, Not now or OK forgets the code.
+- An opened link (`src/features/kin/pendingKin.ts`): the code is taken from the address before the router starts and kept in `sessionStorage` (`roadkin.pendingKin`); `PendingKinRedirect` (in the shell) sends the rider to Home › Friends once signed in (after Sign in has sent them Home), and a guest once to be asked to sign in. Once per code and state, so the rest of the app stays usable. Answering, Not now or OK forgets the code.
 - My Kin: photo, name, motorcycle, "Kin since"; Remove needs a second tap and ends the link for both.
 - Tests: `src/features/kin/*.test.ts`, `src/lib/api/kin.test.ts`, `src/screens/KinScreen.test.tsx`, `e2e/kin.spec.ts` (with `e2e/kinMock.ts`; it also checks that no code is ever in an address sent to Supabase).
 

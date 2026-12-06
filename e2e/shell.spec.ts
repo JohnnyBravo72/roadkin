@@ -139,7 +139,7 @@ test.describe('app shell (390×844)', () => {
     ['/ride-out', '/ride', 'Ride'],
     ['/adventure', '/ride', 'Ride'],
     ['/weather', '/', 'Home'],
-    ['/garage/kin', '/friends', 'Kin'],
+    ['/garage/kin', '/friends', 'Friends'],
     ['/garage/profile', '/settings/profile', 'Edit profile'],
     ['/garage/delete-account', '/settings/delete-account', 'Delete account'],
   ] as const) {

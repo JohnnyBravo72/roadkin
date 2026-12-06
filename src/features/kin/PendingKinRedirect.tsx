@@ -7,7 +7,7 @@ import { isGuest } from '../auth/guest'
 import { firstKinRedirect, pendingKinCode } from './pendingKin'
 
 /**
- * Takes a rider who opened a Kin invite link to Home › Kin, where they answer it: once
+ * Takes a rider who opened a friend invite link to Home › Friends, where they answer it: once
  * signed in (after the intro and Sign in if needed), or once as a guest (who is asked to sign
  * in there). Only once for each code and state, so the rest of the app stays usable.
  */

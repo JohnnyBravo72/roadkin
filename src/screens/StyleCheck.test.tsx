@@ -6,7 +6,7 @@ describe('StyleCheck', () => {
   it('renders the display heading scale', () => {
     render(<StyleCheck />)
     expect(screen.getByRole('heading', { level: 1, name: 'Ride out tonight' })).toHaveClass('h-xl')
-    expect(screen.getByRole('heading', { level: 2, name: 'Kin quests' })).toHaveClass('h-l')
+    expect(screen.getByRole('heading', { level: 2, name: 'Castle quests' })).toHaveClass('h-l')
   })
 
   it('renders primary and ghost buttons', () => {

@@ -13,7 +13,7 @@ import { useMyKin } from '../features/kin/useMyKin'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import './KinScreen.css'
 
-/** Home › Kin (RK-155): answer an invite, invite a rider, type a code, my Kin. */
+/** Home › Friends (RK-155; code name Kin): answer an invite, invite a rider, type a code, my friends. */
 export function KinScreen() {
   const { t } = useTranslation()
   useDocumentTitle(t('kin.title'))

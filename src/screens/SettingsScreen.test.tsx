@@ -64,13 +64,13 @@ afterEach(() => {
 })
 
 describe('Home', () => {
-  it('shows the Garage as coming, then Kin, Progress and Awards, Settings', async () => {
+  it('shows the Garage as coming, then Friends, Progress and Awards, Settings', async () => {
     const router = renderAt('/')
     await titled('Home')
     const garage = screen.getByRole('heading', { level: 2, name: 'Garage' }).closest('section')!
     expect(garage).toHaveTextContent('Soon')
     expect(within(garage).queryByRole('link')).toBeNull()
-    expect(link('Kin')).toHaveAttribute('href', '/friends')
+    expect(link('Friends')).toHaveAttribute('href', '/friends')
     expect(link('Progress and Awards')).toHaveAttribute('href', '/progress')
     fireEvent.click(link('Settings'))
     await titled('Settings')
@@ -115,9 +115,9 @@ describe('Privacy', () => {
     const router = renderAt('/settings', '/settings/privacy')
     await titled('Privacy')
     expect(await screen.findByRole('link', { name: /My profile/ })).toHaveTextContent(
-      'My profileMe and my Kin',
+      'My profileMe and my friends',
     )
-    expect(link(/My quests and badges/)).toHaveTextContent('My quests and badgesMy Kin')
+    expect(link(/My quests and badges/)).toHaveTextContent('My quests and badgesMy friends')
     expect(link(/Who can find me/)).toHaveTextContent('Who can find meOnly by my @handle or QR')
     // Not until live location exists (D39).
     expect(screen.queryByText(/location/i)).toBeNull()
@@ -132,7 +132,7 @@ describe('Privacy', () => {
     await titled('My quests and badges')
     const group = await screen.findByRole('group', { name: 'My quests and badges' })
     expect(within(group).getAllByRole('radio')).toHaveLength(3)
-    expect(within(group).getByRole('radio', { name: /My Kin/ })).toBeChecked()
+    expect(within(group).getByRole('radio', { name: /My friends/ })).toBeChecked()
 
     await act(async () => fireEvent.click(within(group).getByRole('radio', { name: /All riders/ })))
     expect(profileApi.savePrivacy).toHaveBeenCalledWith('u1', {
@@ -150,7 +150,7 @@ describe('Privacy', () => {
       fireEvent.click(within(group).getByRole('radio', { name: /Signed-in riders/ })),
     )
     expect(await screen.findByRole('alert')).toHaveTextContent('No connection.')
-    expect(within(group).getByRole('radio', { name: /Me and my Kin/ })).toBeChecked()
+    expect(within(group).getByRole('radio', { name: /Me and my friends/ })).toBeChecked()
   })
 
   it('offline: the choices wait for a connection', async () => {

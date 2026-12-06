@@ -14,7 +14,7 @@ function appRoot(): string {
 }
 
 /**
- * Home › Kin: make an invite and send it. The code is shown once (the database keeps only
+ * Home › Friends: make an invite and send it. The code is shown once (the database keeps only
  * its hash); the link carries it after #, and the code itself is there to type (an installed
  * iPhone app doesn't open links).
  */

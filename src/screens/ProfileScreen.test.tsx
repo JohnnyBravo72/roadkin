@@ -97,7 +97,7 @@ describe('Account and profile', () => {
     expect(await screen.findByRole('heading', { level: 2, name: 'Mārtiņš' })).toBeVisible()
     expect(screen.getByText('@rider_k7qm4x')).toBeVisible()
     expect(screen.getByText('Adventure tourer')).toBeVisible()
-    expect(screen.getByText('Only you and your Kin see your profile')).toBeVisible()
+    expect(screen.getByText('Only you and your friends see your profile')).toBeVisible()
     await waitFor(() =>
       expect(document.querySelector('.profile-card img')).toHaveAttribute(
         'src',

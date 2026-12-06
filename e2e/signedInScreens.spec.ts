@@ -86,14 +86,14 @@ const STATES: Array<{ name: string; open: (page: Page, lang: string) => Promise<
     },
   },
   {
-    name: 'Kin: list and "Got a code?"',
+    name: 'Friends: list and "Got a code?"',
     open: async (page) => {
       await page.goto('/friends')
       await expect(page.getByRole('listitem').filter({ hasText: 'Elīna' })).toBeVisible()
     },
   },
   {
-    name: 'Kin: a new invite',
+    name: 'Friends: a new invite',
     open: async (page, lang) => {
       await page.goto('/friends')
       await page.getByRole('button', { name: text(lang, 'kin.invite.create') }).click()
@@ -101,7 +101,7 @@ const STATES: Array<{ name: string; open: (page: Page, lang: string) => Promise<
     },
   },
   {
-    name: 'Kin: an invite to answer',
+    name: 'Friends: an invite to answer',
     open: async (page) => {
       await page.goto(`/#kin=${ANDRIS_CODE}`)
       await expect(page.getByRole('heading', { level: 2, name: /Andris Ozols/ })).toBeVisible()

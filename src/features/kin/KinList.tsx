@@ -14,7 +14,7 @@ interface KinListProps {
   reload: () => void
 }
 
-/** Home › Kin: my Kin with photo, name, motorcycle and since when; Remove (tap twice). */
+/** Home › Friends: my friends with photo, name, motorcycle and since when; Remove (tap twice). */
 export function KinList({ state, reload }: KinListProps) {
   const { t } = useTranslation()
 

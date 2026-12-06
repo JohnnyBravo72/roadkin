@@ -60,8 +60,8 @@ test('a rider makes an invite and copies a link to the root page with the code a
   await page.goto('/sign-in')
   await signIn(page)
   await expect(heading(page, 1, 'Home')).toBeVisible()
-  await page.getByRole('link', { name: 'Kin', exact: true }).click()
-  await expect(heading(page, 1, 'Kin')).toBeVisible()
+  await page.getByRole('link', { name: 'Friends', exact: true }).click()
+  await expect(heading(page, 1, 'Friends')).toBeVisible()
   await expect(page.getByRole('listitem').filter({ hasText: 'Elīna' })).toContainText('Ténéré 700')
 
   await button(page, 'Create an invite').click()
@@ -92,16 +92,16 @@ test('an invite link opened before signing in waits through Sign in, then the ri
   expect(page.url()).not.toContain('kin=')
 
   await signIn(page)
-  await expect(heading(page, 1, 'Kin')).toBeVisible()
-  await expect(heading(page, 2, 'Andris Ozols invited you to be Kin')).toBeVisible()
+  await expect(heading(page, 1, 'Friends')).toBeVisible()
+  await expect(heading(page, 2, 'Andris Ozols invited you to be friends')).toBeVisible()
   await expect(page.getByText(ANDRIS.bike_model)).toBeVisible()
   expect(kin.calls.filter((c) => c.fn === 'peek_kin_invite')).toEqual([
     expect.objectContaining({ body: { code: ANDRIS_CODE } }),
   ])
 
-  await button(page, 'Add as Kin').click()
-  await expect(toastRegion(page)).toContainText('Andris Ozols is now your Kin.')
-  await expect(heading(page, 2, 'Andris Ozols invited you to be Kin')).toHaveCount(0)
+  await button(page, 'Add as friend').click()
+  await expect(toastRegion(page)).toContainText('You and Andris Ozols are now friends.')
+  await expect(heading(page, 2, 'Andris Ozols invited you to be friends')).toHaveCount(0)
   await expect(page.getByRole('listitem').filter({ hasText: 'Andris Ozols' })).toBeVisible()
 
   // Answered: going Home stays Home.
@@ -118,9 +118,9 @@ test('a guest who opens an invite link is asked to sign in, and the invite waits
 }) => {
   await page.addInitScript((key) => localStorage.setItem(key, '1'), GUEST_STORAGE_KEY)
   await page.goto('/#kin=K7QM-4XPA')
-  await expect(heading(page, 1, 'Kin')).toBeVisible()
+  await expect(heading(page, 1, 'Friends')).toBeVisible()
   await expect(
-    page.getByText('Sign in to answer the Kin invite you opened. It waits here until you do.'),
+    page.getByText('Sign in to answer the friend invite you opened. It waits here until you do.'),
   ).toBeVisible()
   expect(kin.calls).toEqual([])
 
@@ -130,9 +130,9 @@ test('a guest who opens an invite link is asked to sign in, and the invite waits
 
   await page.goto('/sign-in')
   await signIn(page)
-  await expect(heading(page, 2, 'Andris Ozols invited you to be Kin')).toBeVisible()
+  await expect(heading(page, 2, 'Andris Ozols invited you to be friends')).toBeVisible()
   await button(page, 'Not now').click()
-  await expect(heading(page, 2, 'Andris Ozols invited you to be Kin')).toHaveCount(0)
+  await expect(heading(page, 2, 'Andris Ozols invited you to be friends')).toHaveCount(0)
   expect(kin.calls.some((c) => c.fn === 'accept_kin_invite')).toBe(false)
 })
 
@@ -141,7 +141,7 @@ test("a typed code that doesn't work says why; removing Kin takes two taps", asy
   await signIn(page)
   await expect(heading(page, 1, 'Home')).toBeVisible()
   await page.goto('/friends')
-  await expect(heading(page, 1, 'Kin')).toBeVisible()
+  await expect(heading(page, 1, 'Friends')).toBeVisible()
 
   await page.getByRole('textbox', { name: 'Invite code' }).fill('zzzz-zzz2')
   await button(page, 'Look it up').click()
@@ -149,8 +149,8 @@ test("a typed code that doesn't work says why; removing Kin takes two taps", asy
   await button(page, 'OK').click()
   await expect(page.getByText(/This invite doesn't work/)).toHaveCount(0)
 
-  await button(page, 'Remove Elīna from your Kin').click()
-  await button(page, 'Tap again to remove Elīna from your Kin').click()
-  await expect(toastRegion(page)).toContainText('Elīna is no longer your Kin.')
-  await expect(page.getByText('No Kin yet. Invite a rider you know.')).toBeVisible()
+  await button(page, 'Remove Elīna from your friends').click()
+  await button(page, 'Tap again to remove Elīna from your friends').click()
+  await expect(toastRegion(page)).toContainText('You and Elīna are no longer friends.')
+  await expect(page.getByText('No friends yet. Invite a rider you know.')).toBeVisible()
 })

@@ -155,7 +155,7 @@ test.describe('profile (390×844)', () => {
     server = await mockProfileServer(page)
     await signInToAccount(page)
     await expect(heading(page, 2, 'No name yet')).toBeVisible()
-    await expect(page.getByText('Only you and your Kin see your profile')).toBeVisible()
+    await expect(page.getByText('Only you and your friends see your profile')).toBeVisible()
     await openEditor(page)
 
     const photo = await phonePhoto(page)
@@ -179,7 +179,7 @@ test.describe('profile (390×844)', () => {
     await expect(heading(page, 1, 'Account and profile')).toBeVisible()
     await expect(heading(page, 2, 'Mārtiņš Ozols')).toBeVisible()
     await expect(page.getByText('Adventure tourer 1250')).toBeVisible()
-    await expect(page.getByText('Only you and your Kin see your profile')).toBeVisible()
+    await expect(page.getByText('Only you and your friends see your profile')).toBeVisible()
     await shownPhoto(page, '.profile-card')
 
     // What reached Storage.
