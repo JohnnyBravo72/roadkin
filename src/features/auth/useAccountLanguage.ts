@@ -13,7 +13,10 @@ import { saveAccountLanguage, type AuthUser } from '../../lib/api/auth'
  * A save that fails (offline) is tried again at the next start or switch, not in a loop.
  */
 export function useAccountLanguage(user: AuthUser | null): void {
-  /** `${riderId}:${code}` saves already asked for while the app is open. */
+  /**
+   * Saves already asked for since the last switch, as `${riderId}:${onAccount}>${code}`: a new
+   * value on the account (another device, a new sign-in) makes it a new save.
+   */
   const asked = useRef(new Set<string>())
 
   useEffect(() => {
@@ -31,14 +34,22 @@ export function useAccountLanguage(user: AuthUser | null): void {
         return
       }
 
-      const key = `${user.id}:${current}`
+      const key = `${user.id}:${onAccount ?? ''}>${current}`
       if (asked.current.has(key)) return
       asked.current.add(key)
       void saveAccountLanguage(current)
     }
 
+    // A switch is the rider's own choice: always save it, also back to a language saved earlier
+    // while the app was open. `asked` only stops repeats when the same account is re-sent
+    // unchanged (a token refresh) and a save keeps failing.
+    function onSwitch() {
+      asked.current.clear()
+      sync()
+    }
+
     sync()
-    i18n.on('languageChanged', sync)
-    return () => i18n.off('languageChanged', sync)
+    i18n.on('languageChanged', onSwitch)
+    return () => i18n.off('languageChanged', onSwitch)
   }, [user])
 }

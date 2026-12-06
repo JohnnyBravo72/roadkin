@@ -57,6 +57,35 @@ describe('useAccountLanguage', () => {
     expect(saveAccountLanguage).toHaveBeenCalledWith('ru')
   })
 
+  it('saves a switch back to a language it saved earlier, without a reload', async () => {
+    // The live test of 6 Dec 2026: English saved, then Russian, then back to English.
+    const { rerender } = renderHook(({ user }) => useAccountLanguage(user), {
+      initialProps: { user: rider() },
+    })
+    expect(saveAccountLanguage).toHaveBeenLastCalledWith('en')
+    rerender({ user: rider('en') }) // Supabase sends the updated account
+    await act(() => setLanguage('ru'))
+    rerender({ user: rider('ru') })
+    await act(() => setLanguage('en'))
+    expect(saveAccountLanguage).toHaveBeenCalledTimes(3)
+    expect(saveAccountLanguage).toHaveBeenLastCalledWith('en')
+  })
+
+  it('saves again after signing in to an account whose language changed, without a reload', async () => {
+    // The live test of 6 Dec 2026: English saved earlier in this page; meanwhile the account
+    // got Russian; signing in again with the app in English must save English again.
+    await act(() => setLanguage('en')) // this device chose English
+    const { rerender } = renderHook(({ user }) => useAccountLanguage(user), {
+      initialProps: { user: rider() as AuthUser | null },
+    })
+    expect(saveAccountLanguage).toHaveBeenLastCalledWith('en')
+    rerender({ user: rider('en') })
+    rerender({ user: null }) // signed out
+    rerender({ user: rider('ru') }) // signed in again
+    expect(saveAccountLanguage).toHaveBeenCalledTimes(2)
+    expect(saveAccountLanguage).toHaveBeenLastCalledWith('en')
+  })
+
   it('asks once per language, never in a loop, when the account does not change', () => {
     saveAccountLanguage.mockResolvedValue({ ok: false, error: 'network' })
     const { rerender } = renderHook(({ user }) => useAccountLanguage(user), {
