@@ -286,6 +286,47 @@
       "blockedToast": "{{name}} is blocked.",
       "cancel": "Cancel"
     },
+    "qr": {
+      "title": "My QR",
+      "intro": "Let a rider scan this, or send them your link. They can then ask to be your friend.",
+      "loading": "Loading your QR…",
+      "loadFailed": "Your QR didn't load.",
+      "label": "Your QR code",
+      "share": "Share my link",
+      "copy": "Copy link",
+      "copied": "Your link is copied.",
+      "copyFailed": "Couldn't copy the link.",
+      "shareText": "Add me as a friend on RoadKin: {{link}}",
+      "nobody": "You chose Nobody in “Who can find me”, so your QR and link wouldn't work.",
+      "reset": "Reset my link",
+      "resetTitle": "Reset your link?",
+      "resetText": "You get a new QR and link. The old ones stop working for everyone. Your friends stay your friends.",
+      "resetConfirm": "Reset",
+      "resetting": "Resetting…",
+      "resetDone": "You have a new QR and link."
+    },
+    "scan": {
+      "open": "Scan",
+      "title": "Scan a QR",
+      "camera": "Camera picture",
+      "starting": "Starting the camera…",
+      "hint": "Point the camera at a rider's QR in RoadKin. The picture stays on your phone.",
+      "notRider": "That isn't a RoadKin rider's QR.",
+      "own": "That's your own QR.",
+      "again": "Scan again",
+      "find": "Find by @handle",
+      "allowAndroid": "Android: in Chrome, open Settings › Site settings › Camera and allow {{site}}.",
+      "allowIphone": "iPhone: open Settings › Apps › Safari › Camera and choose Allow. Then open RoadKin again.",
+      "problem": {
+        "denied": "RoadKin isn't allowed to use the camera.",
+        "missing": "RoadKin can't find a camera on this device.",
+        "failed": "The camera didn't start. Another app may be using it.",
+        "readerFailed": "The scanner didn't load. Check your internet, or close RoadKin and open it again."
+      }
+    },
+    "link": {
+      "signIn": "Sign in to see the rider whose link you opened. It waits here until you do."
+    },
     "invite": {
       "title": "Invite a rider",
       "intro": "Send an invite to a rider you know. They open the link, or type the code in Home › Friends.",
@@ -492,7 +533,7 @@
       "maps": "Map data © OpenStreetMap contributors, under the Open Database License.",
       "fonts": "Fonts: Big Shoulders Display, Instrument Sans, Oswald, Inter and JetBrains Mono, under the SIL Open Font License.",
       "photos": "Intro photos from Unsplash (maks_d, Adrian Dascal, DM David, Nick van der Vegt), under the Unsplash License.",
-      "software": "Made with React, React Router, i18next, Supabase and Workbox, under the MIT License."
+      "software": "Made with React, React Router, i18next, Supabase, qr and Workbox, under the MIT License."
     }
   },
   "pwa": {

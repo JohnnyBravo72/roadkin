@@ -261,3 +261,78 @@ a.kin-row__who {
 .kin-row .form-msg {
   flex-basis: 100%;
 }
+
+/* ---------- My QR and Scan ---------- */
+.kin-qr-links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.qr-card {
+  align-items: center;
+  text-align: center;
+}
+
+/* Dark on paper, edge included: what a scanner reads best. Never so tall that the buttons below
+   are out of sight on a short phone. */
+.qr-code {
+  display: block;
+  width: min(100%, 42vh);
+  border-radius: var(--r-md);
+  background: var(--paper);
+}
+
+.qr-code__dark {
+  fill: var(--night);
+}
+
+.qr-card__handle {
+  font-family: var(--f-mono);
+  font-size: var(--fs-body-l);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.qr-view {
+  position: relative;
+  align-self: center;
+  width: min(100%, 44vh);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--r-card);
+  background: var(--night-3);
+}
+
+.qr-view__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The frame to aim: cyan once the camera is live. */
+.qr-view__frame {
+  position: absolute;
+  inset: 14%;
+  border: 2px solid var(--paper-a35);
+  border-radius: var(--r-md);
+  pointer-events: none;
+}
+
+.qr-view__frame.is-on {
+  border-color: var(--visor);
+}
+
+.qr-view__note {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 16px;
+  text-align: center;
+  font-size: var(--fs-body-s);
+  color: var(--paper-soft);
+}

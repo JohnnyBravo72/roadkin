@@ -12,6 +12,10 @@ export const paths = {
   // From Home
   garage: '/garage',
   kin: '/friends',
+  kinQr: '/friends/qr',
+  kinScan: '/friends/scan',
+  /** Where an opened personal link (/#rider=…) waits and is answered. */
+  kinLink: '/friends/link',
   kinRider: '/friends/:riderId',
   progress: '/progress',
   settings: '/settings',

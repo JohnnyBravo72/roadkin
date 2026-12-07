@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { expectScanning, mockCamera, refuseCamera } from './fakeCamera'
 import { INTRO_SEEN_STORAGE_KEY } from './fakeSupabase'
 import {
   collectErrors,
@@ -140,6 +141,49 @@ const STATES: Array<{ name: string; open: (page: Page, lang: string) => Promise<
     },
   },
   {
+    name: 'Friends: My QR',
+    open: async (page, lang) => {
+      await page.goto('/friends/qr')
+      await expect(page.getByRole('img', { name: text(lang, 'kin.qr.label') })).toBeVisible()
+    },
+  },
+  {
+    name: 'Friends: My QR, Reset?',
+    open: async (page, lang) => {
+      await page.goto('/friends/qr')
+      await page.getByRole('button', { name: text(lang, 'kin.qr.reset'), exact: true }).click()
+      await expect(page.locator('.sheet')).toHaveClass(/is-open/)
+      await expect(
+        page.getByRole('button', { name: text(lang, 'kin.qr.resetConfirm'), exact: true }),
+      ).toBeVisible()
+    },
+  },
+  {
+    name: 'Friends: Scan',
+    open: async (page) => {
+      await page.goto('/friends/scan')
+      await expectScanning(page)
+    },
+  },
+  {
+    name: 'Friends: Scan, camera blocked',
+    open: async (page, lang) => {
+      await page.goto('/friends')
+      await refuseCamera(page, 'NotAllowedError')
+      await page.getByRole('link', { name: text(lang, 'kin.scan.open'), exact: true }).click()
+      await expect(page.getByRole('alert')).toHaveText(text(lang, 'kin.scan.problem.denied'))
+    },
+  },
+  {
+    name: "Friends: a rider's link that leads nowhere",
+    open: async (page, lang) => {
+      // From another page, so that it opens anew (only the part after # differs otherwise).
+      await page.goto('/friends')
+      await page.goto('/#rider=ZZZZZZZZZZZZZZZZ')
+      await expect(h1(page)).toHaveText(text(lang, 'kin.rider.unavailable'))
+    },
+  },
+  {
     name: 'A rider who asked',
     open: async (page, lang) => {
       await page.goto(`/friends/${BRUNO.id}`)
@@ -188,6 +232,7 @@ for (const lang of LANGUAGE_CODES) {
         fuel_range_km: 380,
       })
       await mockKinServer(page, KIN_SEED)
+      await mockCamera(page)
       await page.addInitScript((key) => localStorage.setItem(key, '1'), INTRO_SEEN_STORAGE_KEY)
       await startInLanguage(page, lang)
       await startSignedIn(page)
@@ -248,6 +293,7 @@ for (const lang of LANGUAGE_CODES) {
         fuel_range_km: 380,
       })
       await mockKinServer(page, KIN_SEED)
+      await mockCamera(page)
       await page.addInitScript((key) => localStorage.setItem(key, '1'), INTRO_SEEN_STORAGE_KEY)
       await startInLanguage(page, lang)
       await startSignedIn(page)

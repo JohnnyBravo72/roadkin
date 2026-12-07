@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useParams, useSearchParams } from 'react-router'
+import { useLocation, useParams, useSearchParams } from 'react-router'
 import { paths } from '../app/paths'
 import { BackButton } from '../components/BackButton'
 import { Icon } from '../components/icons/Icon'
@@ -10,6 +10,7 @@ import { useAuth } from '../features/auth/authContext'
 import { SignInFirst } from '../features/auth/SignInFirst'
 import { useKinVersion } from '../features/kin/kinLiveContext'
 import { KinMessage } from '../features/kin/KinMessage'
+import { foundWithFrom } from '../features/kin/riderLink'
 import { useLongDate } from '../features/kin/useLongDate'
 import { Avatar } from '../features/profile/Avatar'
 import { removeKin, type KinErrorKey } from '../lib/api/kin'
@@ -40,8 +41,10 @@ export function RiderScreen() {
   const { t } = useTranslation()
   const { status } = useAuth()
   const { riderId = '' } = useParams()
+  const { state } = useLocation()
   const [search] = useSearchParams()
-  const via = search.get('via') ?? undefined
+  // How the rider was found: by their personal link or QR, or by their full @handle.
+  const via = foundWithFrom(state) ?? search.get('via') ?? undefined
 
   return (
     <div className="wrap inner">

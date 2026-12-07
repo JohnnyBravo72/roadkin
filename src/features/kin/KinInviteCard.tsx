@@ -2,16 +2,12 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/icons/Icon'
 import { useToast } from '../../components/toast/toastContext'
+import { appRoot } from '../../lib/appRoot'
 import { createKinInvite, type KinErrorKey, type KinInvite } from '../../lib/api/kin'
 import { useOnline } from '../../pwa/useOnline'
 import { formatKinCode, kinInviteLink } from './kinCode'
 import { KinMessage } from './KinMessage'
 import { useLongDate } from './useLongDate'
-
-/** The app's root address (…/roadkin/), which answers HTTP 200 on GitHub Pages. */
-function appRoot(): string {
-  return new URL(import.meta.env.BASE_URL, window.location.origin).href
-}
 
 /**
  * Home › Friends: make an invite and send it. The code is shown once (the database keeps only

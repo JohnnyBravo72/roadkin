@@ -126,6 +126,8 @@ describe('Home › Friends', () => {
     await titled('Friends')
     expect(router.state.location.pathname).toBe('/friends')
     expect(tab('My friends')).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('link', { name: 'My QR' })).toHaveAttribute('href', '/friends/qr')
+    expect(screen.getByRole('link', { name: 'Scan' })).toHaveAttribute('href', '/friends/scan')
     const list = screen.getByRole('list')
     expect(within(list).getByText('Elīna')).toBeVisible()
     expect(within(list).getByText('Ténéré 700')).toBeVisible()

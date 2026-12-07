@@ -14,14 +14,17 @@ import { IntroScreen } from '../screens/IntroScreen'
 import { KinScreen } from '../screens/KinScreen'
 import { LanguageScreen } from '../screens/LanguageScreen'
 import { MapScreen } from '../screens/MapScreen'
+import { MyQrScreen } from '../screens/MyQrScreen'
 import { PasswordScreen } from '../screens/PasswordScreen'
 import { PrivacyChoiceScreen } from '../screens/PrivacyChoiceScreen'
 import { PrivacyScreen } from '../screens/PrivacyScreen'
 import { ProfileScreen } from '../screens/ProfileScreen'
 import { ProgressScreen } from '../screens/ProgressScreen'
 import { QuestScreen } from '../screens/QuestScreen'
+import { RiderLinkScreen } from '../screens/RiderLinkScreen'
 import { RiderScreen } from '../screens/RiderScreen'
 import { RideScreen } from '../screens/RideScreen'
+import { ScanScreen } from '../screens/ScanScreen'
 import { SettingsScreen } from '../screens/SettingsScreen'
 import { SignInScreen } from '../screens/SignInScreen'
 import StyleCheck from '../screens/StyleCheck'
@@ -56,6 +59,9 @@ export const routes: RouteObject[] = [
       { path: paths.apex, element: <ApexScreen /> },
       { path: paths.garage, element: <GarageScreen /> },
       { path: paths.kin, element: <KinScreen /> },
+      { path: paths.kinQr, element: <MyQrScreen /> },
+      { path: paths.kinScan, element: <ScanScreen /> },
+      { path: paths.kinLink, element: <RiderLinkScreen /> },
       { path: paths.kinRider, element: <RiderScreen /> },
       { path: paths.progress, element: <ProgressScreen /> },
       { path: paths.settings, element: <SettingsScreen /> },
@@ -95,7 +101,7 @@ export const routes: RouteObject[] = [
 ]
 
 export function createAppRouter() {
-  // A Kin invite link (/#kin=<code>) is kept for later and leaves the address.
+  // A Friends link (/#kin=<code> or /#rider=<token>) is kept for later and leaves the address.
   takeKinLinkFromAddress()
   // Supabase's report of a failed Google return becomes Sign in before anything reads it.
   takeAuthRedirectError()

@@ -287,6 +287,47 @@
       "blockedToast": "Braucējs bloķēts: {{name}}.",
       "cancel": "Atcelt"
     },
+    "qr": {
+      "title": "Mans QR",
+      "intro": "Ļauj braucējam noskenēt šo kodu vai nosūti savu saiti. Tad braucējs varēs sūtīt tev draudzības pieprasījumu.",
+      "loading": "Ielādē tavu QR…",
+      "loadFailed": "Tavs QR neielādējās.",
+      "label": "Tavs QR kods",
+      "share": "Dalīties ar manu saiti",
+      "copy": "Kopēt saiti",
+      "copied": "Tava saite nokopēta.",
+      "copyFailed": "Saiti neizdevās nokopēt.",
+      "shareText": "Pievieno mani draugos lietotnē RoadKin: {{link}}",
+      "nobody": "Sadaļā “Kas mani var atrast” tu izvēlējies “Neviens”, tāpēc tavs QR un saite nedarbotos.",
+      "reset": "Nomainīt manu saiti",
+      "resetTitle": "Nomainīt savu saiti?",
+      "resetText": "Tev būs jauns QR un saite. Vecais QR un saite vairs nevienam nedarbosies. Tavi draugi paliks draugi.",
+      "resetConfirm": "Nomainīt",
+      "resetting": "Nomaina…",
+      "resetDone": "Tev ir jauns QR un saite."
+    },
+    "scan": {
+      "open": "Skenēt",
+      "title": "Skenēt QR",
+      "camera": "Kameras attēls",
+      "starting": "Ieslēdz kameru…",
+      "hint": "Pavērs kameru pret braucēja QR lietotnē RoadKin. Attēls paliek tavā tālrunī.",
+      "notRider": "Tas nav RoadKin braucēja QR.",
+      "own": "Tas ir tavs QR.",
+      "again": "Skenēt vēlreiz",
+      "find": "Meklēt pēc @lietotājvārda",
+      "allowAndroid": "Android: pārlūkā Chrome atver Iestatījumi › Vietņu iestatījumi › Kamera un atļauj {{site}}.",
+      "allowIphone": "iPhone: atver Settings › Apps › Safari › Camera un izvēlies Allow. Pēc tam atver RoadKin vēlreiz.",
+      "problem": {
+        "denied": "RoadKin nav atļauts izmantot kameru.",
+        "missing": "RoadKin šajā ierīcē neatrod kameru.",
+        "failed": "Kamera neieslēdzās. Iespējams, to izmanto cita lietotne.",
+        "readerFailed": "Skeneris neielādējās. Pārbaudi internetu vai aizver RoadKin un atver vēlreiz."
+      }
+    },
+    "link": {
+      "signIn": "Piesakies, lai redzētu braucēju, kura saiti atvēri. Tā tevi šeit sagaidīs."
+    },
     "invite": {
       "title": "Uzaicini braucēju",
       "intro": "Nosūti uzaicinājumu braucējam, kuru pazīsti. Braucējs atver saiti vai ieraksta kodu sadaļā Sākums › Draugi.",
@@ -493,7 +534,7 @@
       "maps": "Kartes dati © OpenStreetMap līdzstrādnieki, saskaņā ar Open Database License.",
       "fonts": "Fonti: Big Shoulders Display, Instrument Sans, Oswald, Inter un JetBrains Mono, saskaņā ar SIL Open Font License.",
       "photos": "Ievada foto no Unsplash (maks_d, Adrian Dascal, DM David, Nick van der Vegt), saskaņā ar Unsplash License.",
-      "software": "Veidots ar React, React Router, i18next, Supabase un Workbox, saskaņā ar MIT License."
+      "software": "Veidots ar React, React Router, i18next, Supabase, qr un Workbox, saskaņā ar MIT License."
     }
   },
   "pwa": {

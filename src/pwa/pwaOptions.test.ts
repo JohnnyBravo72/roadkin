@@ -40,6 +40,10 @@ describe('PWA set-up', () => {
     expect(pwaOptions.workbox?.runtimeCaching ?? []).toEqual([])
   })
 
+  it('leaves what reads QR codes out of the offline shell: only riders who scan download it', () => {
+    expect(pwaOptions.workbox?.globIgnores).toContain('**/qrDecoder-*.js')
+  })
+
   it('serves the app shell for any address offline', () => {
     expect(pwaOptions.workbox?.navigateFallback).toBe('index.html')
   })

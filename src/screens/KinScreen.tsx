@@ -1,8 +1,9 @@
 import { useRef, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { paths, type KinTab } from '../app/paths'
 import { BackButton } from '../components/BackButton'
+import { Icon } from '../components/icons/Icon'
 import { useAuth } from '../features/auth/authContext'
 import { SignInFirst } from '../features/auth/SignInFirst'
 import { KinAcceptCard } from '../features/kin/KinAcceptCard'
@@ -22,8 +23,8 @@ function tabFrom(value: string | null): KinTab {
 }
 
 /**
- * Home › Friends (RK-155…RK-160; code name Kin): an invite being answered on top, then three
- * sections (DESIGN.md): My friends, Requests (with the count waiting), Find. The section is in
+ * Home › Friends (RK-155…RK-160; code name Kin): an invite being answered on top, My QR and
+ * Scan, then three sections (DESIGN.md): My friends, Requests (with the count waiting), Find. The section is in
  * the address (?tab=), so Home's badge can open Requests and Back leaves the screen.
  */
 export function KinScreen() {
@@ -95,6 +96,16 @@ function KinManager() {
   return (
     <div className="kin-stack">
       {code ? <KinAcceptCard key={code} code={code} onDone={done} /> : null}
+      <div className="kin-qr-links">
+        <Link to={paths.kinQr} className="btn btn-ghost">
+          <Icon name="qr" />
+          {t('kin.qr.title')}
+        </Link>
+        <Link to={paths.kinScan} className="btn btn-ghost">
+          <Icon name="camera" />
+          {t('kin.scan.open')}
+        </Link>
+      </div>
       <div
         className="kin-tabs"
         role="tablist"

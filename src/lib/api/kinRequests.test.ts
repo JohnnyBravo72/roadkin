@@ -172,6 +172,31 @@ describe('Friends requests API', () => {
     expect(await api.blockRider(BRUNO)).toEqual({ ok: true, value: false })
   })
 
+  it('finds the rider behind a personal link, with the token only in the body', async () => {
+    client.rpc.mockResolvedValueOnce(answer([cardRow('none', true)]))
+    const found = await api.riderByLink('K7QM4XPAH4RV9NQT')
+    expect(found.ok && found.value?.id).toBe(BRUNO)
+    expect(client.rpc).toHaveBeenCalledWith('rider_by_link', { link_token: 'K7QM4XPAH4RV9NQT' })
+    // Reset, unknown, Nobody or a block: no row, all the same.
+    client.rpc.mockResolvedValueOnce(answer([]))
+    expect(await api.riderByLink('K7QM4XPAH4RV9NQT')).toEqual({ ok: true, value: null })
+    client.rpc.mockResolvedValueOnce(refused('sign in first'))
+    expect(await api.riderByLink('K7QM4XPAH4RV9NQT')).toEqual({ ok: false, error: 'unknown' })
+  })
+
+  it("reads and resets the rider's own link", async () => {
+    client.rpc.mockResolvedValueOnce(answer('K7QM4XPAH4RV9NQT'))
+    expect(await api.myRiderLink()).toEqual({ ok: true, value: 'K7QM4XPAH4RV9NQT' })
+    expect(client.rpc).toHaveBeenLastCalledWith('my_rider_link')
+    client.rpc.mockResolvedValueOnce(answer('ZZZZ4XPAH4RV9NQT'))
+    expect(await api.resetRiderLink()).toEqual({ ok: true, value: 'ZZZZ4XPAH4RV9NQT' })
+    expect(client.rpc).toHaveBeenLastCalledWith('reset_rider_link')
+    client.rpc.mockResolvedValueOnce(answer(null))
+    expect(await api.myRiderLink()).toEqual({ ok: false, error: 'unknown' })
+    client.rpc.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    expect(await api.resetRiderLink()).toEqual({ ok: false, error: 'network' })
+  })
+
   it('lists the riders I blocked', async () => {
     client.rpc.mockResolvedValueOnce(
       answer([

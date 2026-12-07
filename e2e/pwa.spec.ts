@@ -130,6 +130,7 @@ test.describe('installable PWA under /roadkin/ (GitHub Pages build, 390×844)', 
 
   test('precaches the app and only the font files its own text uses (EN, LV, RU)', async ({
     page,
+    request,
   }) => {
     await page.goto('./')
     await serviceWorkerReady(page)
@@ -178,6 +179,12 @@ test.describe('installable PWA under /roadkin/ (GitHub Pages build, 390×844)', 
     expect(paths.filter((path) => path.startsWith(`${BASE}email/`))).toEqual([])
     expect(paths.some((path) => /\/assets\/index-.*\.js$/.test(path))).toBe(true)
     expect(paths.some((path) => /\/assets\/index-.*\.css$/.test(path))).toBe(true)
+    // What reads QR codes is only downloaded once a rider opens the camera: it exists, apart.
+    expect(paths.filter((path) => /qrDecoder/.test(path))).toEqual([])
+    const main = paths.find((path) => /\/assets\/index-.*\.js$/.test(path))!
+    const reader = /qrDecoder-[\w-]+\.js/.exec(await (await request.get(main)).text())
+    expect(reader).not.toBeNull()
+    expect((await request.get(`${BASE}assets/${reader![0]}`)).status()).toBe(200)
     // The intro's three photos, so a first launch looks right offline too.
     expect(paths.filter((path) => path.endsWith('.webp'))).toHaveLength(3)
   })

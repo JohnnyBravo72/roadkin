@@ -138,6 +138,33 @@ export async function riderProfile(
   return { ok: true, value: row ? toCard(row) : null }
 }
 
+/**
+ * The rider behind a personal link or QR, or null when it leads nowhere for the signed-in rider
+ * (unknown or reset, the rider chose Nobody, a block): all the same to whoever opens it. The
+ * token travels in the request's body, never in an address.
+ */
+export async function riderByLink(token: string): Promise<KinApiResult<RiderCard | null>> {
+  const answer = await call(() => supabase().rpc('rider_by_link', { link_token: token }))
+  if (!answer.ok) return answer
+  const row = answer.value?.[0]
+  return { ok: true, value: row ? toCard(row) : null }
+}
+
+/** The token of the signed-in rider's own link and QR (made on first use). */
+export async function myRiderLink(): Promise<KinApiResult<string>> {
+  return tokenFrom(await call(() => supabase().rpc('my_rider_link')))
+}
+
+/** Gives the rider a new link and QR; the old ones stop working. */
+export async function resetRiderLink(): Promise<KinApiResult<string>> {
+  return tokenFrom(await call(() => supabase().rpc('reset_rider_link')))
+}
+
+function tokenFrom(answer: KinApiResult<string | null>): KinApiResult<string> {
+  if (!answer.ok) return answer
+  return answer.value ? { ok: true, value: answer.value } : { ok: false, error: 'unknown' }
+}
+
 /** "Riders you've ridden with": co-riders of the last 30 days who aren't friends yet. */
 export async function kinSuggestions(): Promise<KinApiResult<RiderCard[]>> {
   const answer = await call(() => supabase().rpc('kin_suggestions'))

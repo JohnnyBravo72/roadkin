@@ -7,8 +7,8 @@ import { RIDER } from './supabaseMock'
  * *_kin_live.sql), answered inside the test like PostgREST would, with the same rules in short:
  * a full @handle finds a rider, a part of a name only riders who chose Everyone; a declined
  * request looks open to its sender; a block declines the blocked rider's request; an opened
- * invite becomes the inviter's request; codes work once and failed ones share a limit. The
- * rules themselves are tested in supabase/tests/. Use together with mockSupabaseAuth and
+ * invite becomes the inviter's request; codes work once and failed ones share a limit; a
+ * personal link finds its rider until it is reset. The rules themselves are tested in supabase/tests/. Use together with mockSupabaseAuth and
  * mockProfileServer, registered after them (it sees requests first and passes on the rest).
  */
 
@@ -68,6 +68,14 @@ const RIDERS = [ANDRIS, ELINA, BRUNO, LAURA, OSKARS]
 export const ANDRIS_CODE = 'K7QM4XPA'
 /** What create_kin_invite answers for the signed-in rider. */
 export const NEW_CODE = 'H4RV9NQT'
+
+/**
+ * Personal links (RK-159): Laura's, the signed-in rider's, and theirs after a reset. In the
+ * database's alphabet (no 0, 1, I, L, O): the app refuses a scanned token that isn't.
+ */
+export const LAURA_TOKEN = 'VTA24XPAH4RV9NQT'
+export const MY_TOKEN = 'MYQR4XPAH4RV9NQT'
+export const MY_NEW_TOKEN = 'NEWQR4XPAH4RV9NQ'
 
 export interface KinRow {
   rider_id: string
@@ -132,6 +140,9 @@ const FUNCTIONS = [
   'block_rider',
   'unblock_rider',
   'my_blocked_riders',
+  'my_rider_link',
+  'reset_rider_link',
+  'rider_by_link',
 ]
 
 const CORS = {
@@ -185,6 +196,13 @@ export async function mockKinServer(page: Page, seed: KinSeed = {}): Promise<Kin
   }
   // Open invites: code → inviter.
   const invites = new Map<string, Rider | 'me'>([[ANDRIS_CODE, ANDRIS]])
+
+  // Personal links that work: token → rider.
+  const links = new Map<string, Rider | 'me'>([
+    [LAURA_TOKEN, LAURA],
+    [MY_TOKEN, 'me'],
+  ])
+  let myToken = MY_TOKEN
 
   const riderById = (id: unknown) => RIDERS.find((rider) => rider.id === id)
   const isBlocked = (id: string) => server.blocked.some((block) => block.rider.id === id)
@@ -331,8 +349,30 @@ export async function mockKinServer(page: Page, seed: KinSeed = {}): Promise<Kin
         // Out of reach (not found by their @handle, not Everyone, no request or friendship).
         if (!rider) return json(route, [])
         const reachable =
-          relationship(rider) !== 'none' || rider.everyone || body.found_with === rider.handle
+          relationship(rider) !== 'none' ||
+          rider.everyone ||
+          body.found_with === rider.handle ||
+          links.get(normalize(body.found_with)) === rider
         return json(route, reachable ? [card(rider)] : [])
+      }
+
+      case 'my_rider_link':
+        return json(route, myToken)
+
+      case 'reset_rider_link':
+        links.delete(myToken)
+        myToken = MY_NEW_TOKEN
+        links.set(myToken, 'me')
+        return json(route, myToken)
+
+      case 'rider_by_link': {
+        const linked = links.get(normalize(body.link_token))
+        if (linked === 'me') {
+          return json(route, [
+            { ...card(LAURA), rider_id: RIDER.id, relationship: 'self', can_request: false },
+          ])
+        }
+        return json(route, linked && !isBlocked(linked.id) ? [card(linked)] : [])
       }
 
       case 'kin_suggestions':

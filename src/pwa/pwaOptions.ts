@@ -50,7 +50,8 @@ export const pwaOptions: Partial<VitePWAOptions> = {
     globPatterns: ['**/*.{js,css,html,ico,png,svg,webp}', ...PRECACHED_FONTS],
     // 404.html is a copy of index.html for GitHub Pages deep links; don't cache it twice.
     // email/: the logo in the auth emails, which the app itself never shows.
-    globIgnores: ['**/404.html', '**/email/**'],
+    // qrDecoder: reads QR codes (src/lib/camera); downloaded only when a rider opens the camera.
+    globIgnores: ['**/404.html', '**/email/**', '**/qrDecoder-*.js'],
     // Offline, any address opens the app shell (e.g. /quest).
     navigateFallback: 'index.html',
     cleanupOutdatedCaches: true,
