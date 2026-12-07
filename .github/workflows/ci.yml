@@ -143,7 +143,9 @@ jobs:
           npm run test:db 2>&1 | tee pgtap.log || status=$?
           # The result as an annotation too (readable without the log): the summary, or the
           # failing tests with their diagnostics.
-          summary=$(grep -E '^(Files=|Result:|All tests|not ok|# )' pgtap.log | head -60 \
+          # pg_prove writes an SQL error, a wrong plan or a failed test after the file's progress
+          # line, so those are matched anywhere in the line.
+          summary=$(grep -E '^(Files=|Result:|All tests|# )|not ok|Failed|Dubious|ERROR|Bad plan|Looks like|Parse errors|planned' pgtap.log | head -60 \
             | sed -e 's/%/%25/g' | sed -e ':a;N;$!ba;s/\n/%0A/g')
           if [ "$status" -eq 0 ]; then
             echo "::notice title=Database tests::${summary}"
