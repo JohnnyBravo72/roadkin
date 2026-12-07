@@ -558,12 +558,12 @@ select throws_ok($$ select public.block_rider('00000000-0000-4000-8000-000000000
 
 reset role;
 
-select is(
-  (select count(*)::int from public.kin_requests
-   where '00000000-0000-4000-8000-0000000009a1' in (sender_id, recipient_id)
-     and '00000000-0000-4000-8000-0000000009e1' in (sender_id, recipient_id)),
-  0,
-  'Blocking deletes the requests between them'
+select results_eq(
+  $$ select sender_id, status from public.kin_requests
+     where '00000000-0000-4000-8000-0000000009a1' in (sender_id, recipient_id)
+       and '00000000-0000-4000-8000-0000000009e1' in (sender_id, recipient_id) $$,
+  $$ values ('00000000-0000-4000-8000-0000000009e1'::uuid, 'declined'::text) $$,
+  'Blocking declines E''s request to A, silently (M3.3a: it still looks open to E)'
 );
 select results_eq(
   $$ select ride_out_id, user_id, status from public.ride_members
@@ -592,7 +592,7 @@ select is_empty($$ select 1 from public.rider_profile('00000000-0000-4000-8000-0
 select is_empty($$ select 1 from public.rider_by_link(current_setting('k.alink')) $$,
   '...or open A''s link');
 select is((select result from public.send_kin_request('00000000-0000-4000-8000-0000000009a1', '@janis.b')),
-  'unavailable', '...or send A a request (the same answer as for any rider out of reach)');
+  'already_requested', '...and asking A again answers as for E''s request, which looks open (M3.3a)');
 select is((select result from public.open_kin_invite(current_setting('k.ainvite'))),
   'invalid', '...or use A''s invite');
 select is_empty($$ select 1 from public.ride_out('00000000-0000-4000-8000-000000000903') $$,
