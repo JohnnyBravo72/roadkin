@@ -27,10 +27,19 @@ select ok(
   (select relrowsecurity from pg_class where oid = 'realtime.messages'::regclass),
   'Row Level Security is on for realtime.messages'
 );
-select results_eq(
-  $$ select cmd::text, roles::text, qual ~ 'hears_topic' and qual ~ '''broadcast''' and qual ~ 'realtime\.topic\(\)'
-     from pg_policies where schemaname = 'realtime' and tablename = 'messages' $$,
-  $$ values ('SELECT'::text, '{authenticated}'::text, true) $$,
+select ok(
+  (
+    select count(*) = 1
+      and bool_and(
+        cmd = 'SELECT'
+        and roles = array['authenticated']::name[]
+        and qual ~ 'private\.hears_topic\('
+        and qual ~ 'realtime\.topic\(\)'
+        and qual ~ '''broadcast'''
+      )
+    from pg_policies
+    where schemaname = 'realtime' and tablename = 'messages'
+  ),
   'realtime.messages has one rule: signed-in riders hear broadcasts on a topic hears_topic allows; nobody may send'
 );
 select ok(
