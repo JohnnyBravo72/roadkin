@@ -1,5 +1,6 @@
 import type { Page, Route } from '@playwright/test'
 import { FAKE_SUPABASE_URL } from './fakeSupabase'
+import { mockRealtime, type RealtimeMock } from './realtimeMock'
 
 /**
  * Answers the app's Supabase Auth requests inside the test, like the real server would, and
@@ -32,6 +33,8 @@ export interface AuthMock {
   /** Requests to one endpoint, oldest first. */
   calls: (endpoint: Endpoint) => RecordedRequest[]
   answer: (endpoint: Endpoint, answer: Override) => void
+  /** Realtime: a signed-in app listens there for changes to its Friends lists. */
+  realtime: RealtimeMock
 }
 
 /** A Supabase-style error response. */
@@ -111,6 +114,10 @@ function defaultAnswer(request: RecordedRequest): Answer {
       return { status: 200, body: authUser() }
     case 'logout':
       return { status: 204 }
+    case '/rest/v1/rpc/my_kin_requests':
+      // Home counts the rider's Friends requests on every signed-in visit: none, unless the
+      // test mocks the Friends server (kinMock.ts), which sees requests first.
+      return { status: 200, body: [] }
     case 'authorize': {
       // Google said yes: back to the app with a one-time code.
       const back = new URL(request.query.redirect_to)
@@ -177,5 +184,6 @@ export async function mockSupabaseAuth(page: Page): Promise<AuthMock> {
     requests,
     calls: (endpoint) => requests.filter((request) => request.endpoint === endpoint),
     answer: (endpoint, answer) => answers.set(endpoint, answer),
+    realtime: await mockRealtime(page),
   }
 }

@@ -121,8 +121,137 @@
   --icon: 15px;
 }
 
+/* The rider part of a row opens the rider's screen. */
+a.kin-row__who {
+  flex: 1 1 12rem;
+  min-height: var(--touch-min);
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--r-md);
+}
+
+.kin-row__handle,
+.rider-head__handle {
+  font-family: var(--f-mono);
+  font-size: var(--fs-body-s);
+  color: var(--muted);
+}
+
+.kin-row__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-left: auto;
+}
+
+/* Accept / Decline: two equal buttons under the rider. */
+.kin-row__actions:has(.btn) {
+  flex-basis: 100%;
+}
+
+.kin-row__actions .btn {
+  flex: 1 1 0;
+  width: auto;
+}
+
+.kin-row__actions .form-msg {
+  flex-basis: 100%;
+}
+
 .kin-row__remove {
   text-align: right;
+}
+
+/* ---------- sections (My friends · Requests · Find) ---------- */
+.kin-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--night-2);
+}
+
+.kin-tabs__tab {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--touch-min);
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-body-s);
+  font-weight: 600;
+  color: var(--muted);
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+.kin-tabs__tab[aria-selected='true'] {
+  background: var(--paper);
+  color: var(--night);
+}
+
+.kin-tabs__tab:focus-visible {
+  outline-offset: -2px;
+}
+
+/* The count of requests waiting: gold, never red (it isn't an alarm). */
+.kin-tabs__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  background: var(--sun);
+  color: var(--night);
+  font-family: var(--f-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ---------- a rider ---------- */
+.rider-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 8px 0 20px;
+}
+
+.rider-head__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.rider-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-weight: 600;
+}
+
+.rider-block {
+  align-self: flex-start;
+  color: var(--muted);
+}
+
+.kin-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.kin-sheet p {
+  margin: 0;
 }
 
 .kin-row__remove.is-armed {

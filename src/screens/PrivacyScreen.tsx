@@ -16,8 +16,8 @@ const ROWS: { setting: PrivacySetting; to: string }[] = [
 ]
 
 /**
- * Settings › Privacy: who sees my profile and my quests and badges, and who can find me. My
- * location stays hidden until live location exists (D39); Blocked riders join with M3 task 3.
+ * Settings › Privacy: who sees my profile and my quests and badges, who can find me, and the
+ * riders I blocked (M3.3a). My location stays hidden until live location exists (D39).
  */
 export function PrivacyScreen() {
   const { t } = useTranslation()
@@ -76,6 +76,9 @@ function PrivacyRows({ riderId }: { riderId: string }) {
             value={current(setting, state.profile)}
           />
         ))}
+      </RowList>
+      <RowList>
+        <RowLink to={paths.privacyBlocked} icon="lock" label={t('settings.privacy.blocked')} />
       </RowList>
     </>
   )

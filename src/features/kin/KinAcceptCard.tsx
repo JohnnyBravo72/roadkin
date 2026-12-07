@@ -4,45 +4,54 @@ import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/icons/Icon'
 import { useToast } from '../../components/toast/toastContext'
 import {
-  acceptKinInvite,
-  peekKinInvite,
+  openKinInvite,
   type KinApiResult,
-  type KinCodeAnswer,
   type KinErrorKey,
+  type KinInviteOpened,
 } from '../../lib/api/kin'
+import { answerKinRequest } from '../../lib/api/kinRequests'
 import { useOnline } from '../../pwa/useOnline'
 import { Avatar } from '../profile/Avatar'
 import { KinMessage } from './KinMessage'
+import { clearPendingKinCode } from './pendingKin'
 
-// One look per code: a code that doesn't work counts as a failed try, so the screen must not
-// ask twice (React runs effects twice in development, and the card mounts again on return).
-const looks = new Map<string, Promise<KinApiResult<KinCodeAnswer>>>()
+// One opening per code: opening uses the invite up (it becomes the inviter's request) and a code
+// that doesn't work counts as a failed try, so the screen must not ask twice (React runs effects
+// twice in development, and the card mounts again on return).
+const openings = new Map<string, Promise<KinApiResult<KinInviteOpened>>>()
 
-function lookOnce(code: string) {
-  let look = looks.get(code)
-  if (!look) {
-    look = peekKinInvite(code)
-    looks.set(code, look)
-    // A look that didn't reach the database may be tried again.
-    void look.then((result) => {
-      if (!result.ok) looks.delete(code)
+function openOnce(code: string) {
+  let opening = openings.get(code)
+  if (!opening) {
+    opening = openKinInvite(code)
+    openings.set(code, opening)
+    void opening.then((result) => {
+      // An opening that didn't reach the database may be tried again.
+      if (!result.ok) openings.delete(code)
+      // Used up: after a reload the request waits in Requests instead.
+      else if (result.value.inviter) clearPendingKinCode()
     })
   }
-  return look
+  return opening
 }
 
 type CardState =
   | { step: 'checking' }
   | { step: 'failed'; error: KinErrorKey }
-  | { step: 'answered'; answer: KinCodeAnswer }
+  | { step: 'answered'; answer: KinInviteOpened }
+  | { step: 'notPending' }
 
 interface KinAcceptCardProps {
   code: string
-  /** The rider is done with this code: accepted, declined, or read why it doesn't work. */
-  onDone: (accepted: boolean) => void
+  /** The rider is done with this code; `changed`: their requests or friends changed. */
+  onDone: (changed: boolean) => void
 }
 
-/** Home › Friends: who sent the code, and Add as friend / Not now (or why it doesn't work). */
+/**
+ * Home › Friends: an invite link or a typed code (decision T). Opening it turns it into the
+ * inviter's request, answered here with Accept / Decline like any other (or in Requests later);
+ * or it makes them friends at once if the rider had asked the inviter already.
+ */
 export function KinAcceptCard({ code, onDone }: KinAcceptCardProps) {
   const { t } = useTranslation()
   const toast = useToast()
@@ -52,11 +61,11 @@ export function KinAcceptCard({ code, onDone }: KinAcceptCardProps) {
     null,
   )
   const [busy, setBusy] = useState(false)
-  const [acceptError, setAcceptError] = useState<KinErrorKey | null>(null)
+  const [answerError, setAnswerError] = useState<KinErrorKey | null>(null)
 
   useEffect(() => {
     let current = true
-    void lookOnce(code).then((result) => {
+    void openOnce(code).then((result) => {
       if (!current) return
       setState({
         code,
@@ -74,31 +83,35 @@ export function KinAcceptCard({ code, onDone }: KinAcceptCardProps) {
   const card: CardState =
     state?.code === code && state.attempt === attempt ? state.card : { step: 'checking' }
 
-  function finish(accepted: boolean) {
-    looks.delete(code)
-    onDone(accepted)
+  function finish(changed: boolean) {
+    openings.delete(code)
+    onDone(changed)
   }
 
-  async function accept() {
+  const nameOf = (answer: KinInviteOpened) => answer.inviter?.displayName ?? t('kin.aRider')
+
+  async function answer(opened: KinInviteOpened, accept: boolean) {
+    if (!opened.inviter) return
     setBusy(true)
-    setAcceptError(null)
-    const result = await acceptKinInvite(code)
+    setAnswerError(null)
+    const result = await answerKinRequest(opened.inviter.id, accept)
     setBusy(false)
     if (!result.ok) {
-      setAcceptError(result.error)
+      setAnswerError(result.error)
       return
     }
-    const answer = result.value
-    if (answer.result === 'ok') {
-      toast(t('kin.accept.accepted', { name: nameOf(answer) }), { icon: 'users' })
-      finish(true)
+    if (result.value === 'notPending') {
+      setState({ code, attempt, card: { step: 'notPending' } })
       return
     }
-    // Used, expired or the limit reached in the meantime: say why instead.
-    setState({ code, attempt, card: { step: 'answered', answer } })
+    toast(
+      result.value === 'kin'
+        ? t('kin.accept.accepted', { name: nameOf(opened) })
+        : t('kin.requests.declined', { name: nameOf(opened) }),
+      { icon: result.value === 'kin' ? 'users' : 'check' },
+    )
+    finish(true)
   }
-
-  const nameOf = (answer: KinCodeAnswer) => answer.inviter?.displayName ?? t('kin.aRider')
 
   return (
     <section
@@ -125,6 +138,13 @@ export function KinAcceptCard({ code, onDone }: KinAcceptCardProps) {
             {t('kin.retry')}
           </button>
         </>
+      ) : card.step === 'notPending' ? (
+        <>
+          <h2 className="kin-accept__why">{t('kin.requests.notPending')}</h2>
+          <button type="button" className="btn btn-ghost" onClick={() => finish(true)}>
+            {t('kin.accept.done')}
+          </button>
+        </>
       ) : card.answer.result === 'ok' ? (
         <>
           <div className="kin-accept__who">
@@ -145,7 +165,7 @@ export function KinAcceptCard({ code, onDone }: KinAcceptCardProps) {
             className="btn btn-primary"
             disabled={!online || busy}
             aria-busy={busy}
-            onClick={() => void accept()}
+            onClick={() => void answer(card.answer, true)}
           >
             <Icon name="users" />
             {busy ? t('kin.accept.accepting') : t('kin.accept.accept')}
@@ -153,13 +173,22 @@ export function KinAcceptCard({ code, onDone }: KinAcceptCardProps) {
           <button
             type="button"
             className="btn btn-ghost"
-            disabled={busy}
-            onClick={() => finish(false)}
+            disabled={!online || busy}
+            onClick={() => void answer(card.answer, false)}
           >
-            {t('kin.accept.notNow')}
+            {t('kin.accept.decline')}
           </button>
           {!online ? <p className="kin-note">{t('kin.offline')}</p> : null}
-          <KinMessage error={acceptError} />
+          <KinMessage error={answerError} />
+        </>
+      ) : card.answer.result === 'kin' ? (
+        <>
+          <h2 className="kin-accept__why">
+            {t('kin.accept.accepted', { name: nameOf(card.answer) })}
+          </h2>
+          <button type="button" className="btn btn-ghost" onClick={() => finish(true)}>
+            {t('kin.accept.done')}
+          </button>
         </>
       ) : (
         <>

@@ -6,6 +6,7 @@ import { takeKinLinkFromAddress } from '../features/kin/pendingKin'
 import { AboutScreen } from '../screens/AboutScreen'
 import { AccountScreen } from '../screens/AccountScreen'
 import { ApexScreen } from '../screens/ApexScreen'
+import { BlockedRidersScreen } from '../screens/BlockedRidersScreen'
 import { DeleteAccountScreen } from '../screens/DeleteAccountScreen'
 import { GarageScreen } from '../screens/GarageScreen'
 import { HomeScreen } from '../screens/HomeScreen'
@@ -19,6 +20,7 @@ import { PrivacyScreen } from '../screens/PrivacyScreen'
 import { ProfileScreen } from '../screens/ProfileScreen'
 import { ProgressScreen } from '../screens/ProgressScreen'
 import { QuestScreen } from '../screens/QuestScreen'
+import { RiderScreen } from '../screens/RiderScreen'
 import { RideScreen } from '../screens/RideScreen'
 import { SettingsScreen } from '../screens/SettingsScreen'
 import { SignInScreen } from '../screens/SignInScreen'
@@ -54,6 +56,7 @@ export const routes: RouteObject[] = [
       { path: paths.apex, element: <ApexScreen /> },
       { path: paths.garage, element: <GarageScreen /> },
       { path: paths.kin, element: <KinScreen /> },
+      { path: paths.kinRider, element: <RiderScreen /> },
       { path: paths.progress, element: <ProgressScreen /> },
       { path: paths.settings, element: <SettingsScreen /> },
       { path: paths.account, element: <AccountScreen /> },
@@ -70,6 +73,7 @@ export const routes: RouteObject[] = [
         element: <PrivacyChoiceScreen setting="questProgressVisibility" />,
       },
       { path: paths.privacyFind, element: <PrivacyChoiceScreen setting="findableBy" /> },
+      { path: paths.privacyBlocked, element: <BlockedRidersScreen /> },
       { path: paths.language, element: <LanguageScreen /> },
       { path: paths.about, element: <AboutScreen /> },
       {

@@ -7,6 +7,7 @@ import { OfflineNotice } from '../../pwa/OfflineNotice'
 import { PwaUpdatePrompt } from '../../pwa/PwaUpdatePrompt'
 import { useOnline } from '../../pwa/useOnline'
 import { AuthProvider } from '../../features/auth/AuthProvider'
+import { KinLiveProvider } from '../../features/kin/KinLiveProvider'
 import { PendingKinRedirect } from '../../features/kin/PendingKinRedirect'
 import { SheetProvider } from '../sheet/SheetProvider'
 import { SosButton } from '../sos/SosButton'
@@ -68,23 +69,25 @@ export function AppShell() {
       {/* Outside the sheet's inert area: stays visible and announced above an open sheet. */}
       <OfflineNotice offline={!online} />
       <AuthProvider>
-        <ToastProvider>
-          <SheetProvider>
-            <PendingKinRedirect />
-            {/* First in the tab order on every app screen; drawn over the screen's first row. */}
-            {chrome && <SosButton />}
-            <div className={scrolled ? 'top-scrim is-on' : 'top-scrim'} aria-hidden="true" />
-            <main className="shell-main">
-              {/* Keyed by path: each screen mounts fresh (top of page, slide-in animation). */}
-              <ScreenFrame key={pathname} ref={screenRef} onScrolled={onScrolled}>
-                <Outlet />
-              </ScreenFrame>
-            </main>
-            <div className="tabfade" aria-hidden="true" />
-            <TabBar hidden={!chrome} onReselect={scrollToTop} />
-            <PwaUpdatePrompt />
-          </SheetProvider>
-        </ToastProvider>
+        <KinLiveProvider>
+          <ToastProvider>
+            <SheetProvider>
+              <PendingKinRedirect />
+              {/* First in the tab order on every app screen; drawn over the screen's first row. */}
+              {chrome && <SosButton />}
+              <div className={scrolled ? 'top-scrim is-on' : 'top-scrim'} aria-hidden="true" />
+              <main className="shell-main">
+                {/* Keyed by path: each screen mounts fresh (top of page, slide-in animation). */}
+                <ScreenFrame key={pathname} ref={screenRef} onScrolled={onScrolled}>
+                  <Outlet />
+                </ScreenFrame>
+              </main>
+              <div className="tabfade" aria-hidden="true" />
+              <TabBar hidden={!chrome} onReselect={scrollToTop} />
+              <PwaUpdatePrompt />
+            </SheetProvider>
+          </ToastProvider>
+        </KinLiveProvider>
       </AuthProvider>
     </div>
   )

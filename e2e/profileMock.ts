@@ -235,6 +235,8 @@ export async function mockProfileServer(
         return json(route, 200, { Key: `avatars/${path}`, Id: path })
       }
     }
+    // Other functions: mockSupabaseAuth answers the ones every signed-in screen calls.
+    if (pathname.startsWith('/rest/v1/rpc/')) return route.fallback()
     return json(route, 404, { message: `not mocked: ${method} ${pathname}` })
   })
 

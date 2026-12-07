@@ -12,6 +12,7 @@ export const paths = {
   // From Home
   garage: '/garage',
   kin: '/friends',
+  kinRider: '/friends/:riderId',
   progress: '/progress',
   settings: '/settings',
   // Settings
@@ -23,6 +24,7 @@ export const paths = {
   privacyProfile: '/settings/privacy/profile',
   privacyQuests: '/settings/privacy/quests',
   privacyFind: '/settings/privacy/find',
+  privacyBlocked: '/settings/privacy/blocked',
   language: '/settings/language',
   about: '/settings/about',
   // Before the app
@@ -30,6 +32,19 @@ export const paths = {
   signIn: '/sign-in',
   styleCheck: '/style-check',
 } as const
+
+/** Home › Friends' sections (M3.3a): My friends (no parameter), Requests, Find. */
+export type KinTab = 'friends' | 'requests' | 'find'
+
+export function kinTabPath(tab: KinTab): string {
+  return tab === 'friends' ? paths.kin : `${paths.kin}?tab=${tab}`
+}
+
+/** A rider's screen. `via`: their full @handle, when that is how the rider found them. */
+export function riderPath(riderId: string, via?: string): string {
+  const path = paths.kinRider.replace(':riderId', encodeURIComponent(riderId))
+  return via ? `${path}?via=${encodeURIComponent(via)}` : path
+}
 
 /**
  * Addresses of screens that moved or went (M3), still reachable from bookmarks, history entries

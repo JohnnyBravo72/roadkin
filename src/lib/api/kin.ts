@@ -23,6 +23,12 @@ export interface KinCodeAnswer {
   inviter: KinInviter | null
 }
 
+/** An opened invite: as a code's answer, or Kin at once ('kin'). */
+export interface KinInviteOpened {
+  result: KinCodeResult | 'kin'
+  inviter: KinInviter | null
+}
+
 export interface KinInvite {
   code: string
   expiresAt: string
@@ -56,12 +62,13 @@ function isNetworkError(error: unknown): boolean {
   return /failed to fetch|networkerror|load failed|network request failed/i.test(text)
 }
 
-const failure = (error: unknown): { ok: false; error: KinErrorKey } => ({
+export const failure = (error: unknown): { ok: false; error: KinErrorKey } => ({
   ok: false,
   error: isNetworkError(error) ? 'network' : 'unknown',
 })
 
-async function call<T>(run: () => PromiseLike<{ data: T | null; error: unknown }>) {
+/** Runs one database call: its data, or what went wrong (also for the other Kin modules). */
+export async function call<T>(run: () => PromiseLike<{ data: T | null; error: unknown }>) {
   try {
     const { data, error } = await run()
     if (error) return failure(error)
@@ -113,6 +120,29 @@ export async function peekKinInvite(code: string): Promise<KinApiResult<KinCodeA
 export async function acceptKinInvite(code: string): Promise<KinApiResult<KinCodeAnswer>> {
   const answer = await call(() => supabase().rpc('accept_kin_invite', { code }))
   return answer.ok ? toAnswer(answer.value) : answer
+}
+
+/**
+ * Opens an invite (decision T): it becomes the inviter's request, waiting for the rider like any
+ * other ('ok'), or makes them Kin at once if the rider had asked the inviter already ('kin').
+ * Counts toward the same 10 tries an hour as looking.
+ */
+export async function openKinInvite(code: string): Promise<KinApiResult<KinInviteOpened>> {
+  const answer = await call(() => supabase().rpc('open_kin_invite', { code }))
+  if (!answer.ok) return answer
+  const row = answer.value?.[0]
+  if (row?.result === 'kin') {
+    return {
+      ok: true,
+      value: {
+        result: 'kin',
+        inviter: row.rider_id
+          ? { id: row.rider_id, displayName: row.display_name, bikeModel: row.bike_model }
+          : null,
+      },
+    }
+  }
+  return toAnswer(answer.value)
 }
 
 /** My Kin, newest first. */

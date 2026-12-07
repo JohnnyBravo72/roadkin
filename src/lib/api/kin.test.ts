@@ -71,6 +71,32 @@ describe('Kin API', () => {
     expect(client.rpc).toHaveBeenCalledWith('accept_kin_invite', { code: 'K7QM4XPA' })
   })
 
+  it('opens a code: a request to the inviter, or friends at once if they had asked', async () => {
+    const row = (result: string) => ({
+      result,
+      rider_id: INVITER,
+      display_name: 'Andris',
+      bike_model: null,
+    })
+    const inviter = { id: INVITER, displayName: 'Andris', bikeModel: null }
+    client.rpc.mockResolvedValueOnce(answer([row('ok')]))
+    expect(await api.openKinInvite('K7QM4XPA')).toEqual({
+      ok: true,
+      value: { result: 'ok', inviter },
+    })
+    expect(client.rpc).toHaveBeenCalledWith('open_kin_invite', { code: 'K7QM4XPA' })
+    client.rpc.mockResolvedValueOnce(answer([row('kin')]))
+    expect(await api.openKinInvite('K7QM4XPA')).toEqual({
+      ok: true,
+      value: { result: 'kin', inviter },
+    })
+    client.rpc.mockResolvedValueOnce(answer([{ ...row('invalid'), rider_id: null }]))
+    expect(await api.openKinInvite('K7QM4XPA')).toEqual({
+      ok: true,
+      value: { result: 'invalid', inviter: null },
+    })
+  })
+
   it('treats an answer it does not know as an error', async () => {
     client.rpc.mockResolvedValue(answer([{ result: 'something new', rider_id: null }]))
     expect(await api.acceptKinInvite('K7QM4XPA')).toEqual({ ok: false, error: 'unknown' })

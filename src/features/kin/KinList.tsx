@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Icon } from '../../components/icons/Icon'
 import { useToast } from '../../components/toast/toastContext'
 import { removeKin, type Kin, type KinErrorKey } from '../../lib/api/kin'
 import { useOnline } from '../../pwa/useOnline'
-import { Avatar } from '../profile/Avatar'
 import { KinMessage } from './KinMessage'
+import { RiderRow } from './RiderRow'
 import { useLongDate } from './useLongDate'
 import type { MyKinState } from './useMyKin'
 
@@ -14,7 +13,10 @@ interface KinListProps {
   reload: () => void
 }
 
-/** Home › Friends: my friends with photo, name, motorcycle and since when; Remove (tap twice). */
+/**
+ * Home › Friends › My friends: photo, name, motorcycle and since when, each opening the rider's
+ * screen; Remove (tap twice).
+ */
 export function KinList({ state, reload }: KinListProps) {
   const { t } = useTranslation()
 
@@ -75,22 +77,7 @@ function KinRow({ kin, onRemoved }: { kin: Kin; onRemoved: () => void }) {
   }
 
   return (
-    <li className="card kin-row">
-      <div className="kin-row__who">
-        <Avatar path={kin.avatarPath} />
-        <div className="kin-row__text">
-          <b className="kin-row__name">{name}</b>
-          {kin.bikeModel ? (
-            <span className="kin-row__bike">
-              <Icon name="moto" />
-              {kin.bikeModel}
-            </span>
-          ) : null}
-          <span className="kin-row__since">
-            {t('kin.list.since', { date: longDate(kin.kinSince) })}
-          </span>
-        </div>
-      </div>
+    <RiderRow rider={kin} detail={t('kin.list.since', { date: longDate(kin.kinSince) })}>
       <button
         type="button"
         className={armed ? 'link-btn kin-row__remove is-armed' : 'link-btn kin-row__remove'}
@@ -104,6 +91,6 @@ function KinRow({ kin, onRemoved }: { kin: Kin; onRemoved: () => void }) {
         {armed ? t('kin.list.removeConfirm') : t('kin.list.remove')}
       </button>
       <KinMessage error={error} />
-    </li>
+    </RiderRow>
   )
 }

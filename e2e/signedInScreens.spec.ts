@@ -11,7 +11,17 @@ import {
   startInLanguage,
   text,
 } from './helpers'
-import { ANDRIS, ANDRIS_CODE, mockKinServer } from './kinMock'
+import {
+  ANDRIS,
+  ANDRIS_CODE,
+  BRUNO,
+  ELINA,
+  kinRow,
+  LAURA,
+  mockKinServer,
+  OSKARS,
+  type KinSeed,
+} from './kinMock'
 import { mockProfileServer } from './profileMock'
 import { mockSupabaseAuth, RIDER, startSignedIn } from './supabaseMock'
 
@@ -24,6 +34,16 @@ import { mockSupabaseAuth, RIDER, startSignedIn } from './supabaseMock'
 test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
 
 const h1 = (page: Page) => page.getByRole('heading', { level: 1 })
+
+/** A friend, a request each way (the sent one declined: it looks open), a rider blocked. */
+const KIN_SEED: KinSeed = {
+  kin: [kinRow(ELINA)],
+  requests: [
+    { sender: BRUNO.id, recipient: RIDER.id, status: 'pending', sent_at: '2026-12-06T10:00:00Z' },
+    { sender: RIDER.id, recipient: LAURA.id, status: 'declined', sent_at: '2026-12-05T10:00:00Z' },
+  ],
+  blocked: [{ rider: OSKARS, blocked_at: '2026-12-04T10:00:00Z' }],
+}
 
 /** Each state: how to get there, and what shows once it has loaded. */
 const STATES: Array<{ name: string; open: (page: Page, lang: string) => Promise<void> }> = [
@@ -87,18 +107,65 @@ const STATES: Array<{ name: string; open: (page: Page, lang: string) => Promise<
     },
   },
   {
-    name: 'Friends: list and "Got a code?"',
+    name: 'Friends: My friends',
     open: async (page) => {
       await page.goto('/friends')
       await expect(page.getByRole('listitem').filter({ hasText: 'Elīna' })).toBeVisible()
     },
   },
   {
+    name: 'Friends: Requests',
+    open: async (page) => {
+      await page.goto('/friends?tab=requests')
+      // Bruno asks; Laura has the rider's request (declined, so to the rider it looks open).
+      await expect(page.getByRole('listitem').filter({ hasText: BRUNO.display_name })).toBeVisible()
+      await expect(page.getByRole('listitem').filter({ hasText: LAURA.display_name })).toBeVisible()
+    },
+  },
+  {
+    name: 'Friends: Find, with a rider found',
+    open: async (page) => {
+      await page.goto('/friends?tab=find')
+      await page.getByRole('searchbox').fill('bru')
+      await page.getByRole('searchbox').press('Enter')
+      await expect(page.getByRole('link', { name: new RegExp(BRUNO.display_name) })).toBeVisible()
+    },
+  },
+  {
     name: 'Friends: a new invite',
     open: async (page, lang) => {
-      await page.goto('/friends')
+      await page.goto('/friends?tab=find')
       await page.getByRole('button', { name: text(lang, 'kin.invite.create') }).click()
       await expect(page.getByText('H4RV-9NQT')).toBeVisible()
+    },
+  },
+  {
+    name: 'A rider who asked',
+    open: async (page, lang) => {
+      await page.goto(`/friends/${BRUNO.id}`)
+      await expect(
+        page.getByRole('button', { name: text(lang, 'kin.rider.block'), exact: true }),
+      ).toBeVisible()
+    },
+  },
+  {
+    name: 'A rider: Block?',
+    open: async (page, lang) => {
+      await page.goto(`/friends/${LAURA.id}`)
+      await page.getByRole('button', { name: text(lang, 'kin.rider.block'), exact: true }).click()
+      await expect(page.locator('.sheet')).toHaveClass(/is-open/)
+      await expect(
+        page.getByRole('button', { name: text(lang, 'kin.rider.blockConfirm'), exact: true }),
+      ).toBeVisible()
+    },
+  },
+  {
+    name: 'Privacy: Blocked riders',
+    open: async (page) => {
+      await page.goto('/settings/privacy/blocked')
+      await expect(
+        page.getByRole('listitem').filter({ hasText: OSKARS.display_name }),
+      ).toBeVisible()
     },
   },
   {
@@ -106,7 +173,7 @@ const STATES: Array<{ name: string; open: (page: Page, lang: string) => Promise<
     open: async (page) => {
       await page.goto(`/#kin=${ANDRIS_CODE}`)
       await expect(page.getByRole('heading', { level: 2, name: /Andris Ozols/ })).toBeVisible()
-      await expect(page.getByText(ANDRIS.bike_model)).toBeVisible()
+      await expect(page.getByText(ANDRIS.bike_model!)).toBeVisible()
     },
   },
 ]
@@ -120,15 +187,7 @@ for (const lang of LANGUAGE_CODES) {
         bike_model: 'Adventure tourer 1250',
         fuel_range_km: 380,
       })
-      await mockKinServer(page, [
-        {
-          rider_id: '00000000-0000-4000-8000-0000000001b1',
-          display_name: 'Elīna',
-          avatar_path: null,
-          bike_model: 'Ténéré 700',
-          kin_since: '2026-12-01T10:00:00+00:00',
-        },
-      ])
+      await mockKinServer(page, KIN_SEED)
       await page.addInitScript((key) => localStorage.setItem(key, '1'), INTRO_SEEN_STORAGE_KEY)
       await startInLanguage(page, lang)
       await startSignedIn(page)
@@ -153,6 +212,7 @@ for (const lang of LANGUAGE_CODES) {
 
     test('screenshots for review (test-results)', async ({ page }, testInfo) => {
       test.skip(lang === 'en', 'the English screens are the design reference')
+      test.slow() // every state in one test
       for (const [index, state] of STATES.entries()) {
         await state.open(page, lang)
         await page.evaluate(() => document.fonts.ready)
@@ -165,6 +225,7 @@ for (const lang of LANGUAGE_CODES) {
     })
 
     test('nothing scrolls sideways before the web fonts load', async ({ page }) => {
+      test.slow() // every state in one test
       // Fallback fonts are wider: simulate a slow or failed font load.
       await page.route('**/*.woff2', (route) => route.abort())
       for (const state of STATES) {
@@ -186,15 +247,7 @@ for (const lang of LANGUAGE_CODES) {
         bike_model: 'Adventure tourer 1250',
         fuel_range_km: 380,
       })
-      await mockKinServer(page, [
-        {
-          rider_id: '00000000-0000-4000-8000-0000000001b1',
-          display_name: 'Elīna',
-          avatar_path: null,
-          bike_model: 'Ténéré 700',
-          kin_since: '2026-12-01T10:00:00+00:00',
-        },
-      ])
+      await mockKinServer(page, KIN_SEED)
       await page.addInitScript((key) => localStorage.setItem(key, '1'), INTRO_SEEN_STORAGE_KEY)
       await startInLanguage(page, lang)
       await startSignedIn(page)
@@ -203,6 +256,7 @@ for (const lang of LANGUAGE_CODES) {
     test('nothing hides behind the tab bar: focused controls and the last one scroll clear of it', async ({
       page,
     }) => {
+      test.slow() // every state in one test
       for (const state of STATES) {
         await state.open(page, lang)
         await expect(h1(page)).toBeVisible()

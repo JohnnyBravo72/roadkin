@@ -5,9 +5,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { routes } from '../app/router'
 import { PENDING_KIN_STORAGE_KEY, resetKinRedirects } from '../features/kin/pendingKin'
 import type { AuthUser } from '../lib/api/auth'
-import type { Kin, KinCodeAnswer } from '../lib/api/kin'
+import type { Kin, KinInviteOpened } from '../lib/api/kin'
+import type { KinRequest, MyKinRequests, RiderCard } from '../lib/api/kinRequests'
+import { fireKinChange, watchedRiders } from '../test/kinLiveFake'
 
-// Signed in (or not) as the test decides; the Kin API is faked.
+// Signed in (or not) as the test decides; the Friends API is faked.
 const fake = vi.hoisted(() => ({ user: null as AuthUser | null }))
 vi.mock('../lib/api/auth', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../lib/api/auth')>()),
@@ -18,14 +20,24 @@ vi.mock('../lib/api/auth', async (importOriginal) => ({
 }))
 const kinApi = vi.hoisted(() => ({
   createKinInvite: vi.fn(),
-  peekKinInvite: vi.fn(),
-  acceptKinInvite: vi.fn(),
+  openKinInvite: vi.fn(),
   listMyKin: vi.fn(),
   removeKin: vi.fn(),
 }))
 vi.mock('../lib/api/kin', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../lib/api/kin')>()),
   ...kinApi,
+}))
+const requestsApi = vi.hoisted(() => ({
+  myKinRequests: vi.fn(),
+  answerKinRequest: vi.fn(),
+  withdrawKinRequest: vi.fn(),
+  searchRiders: vi.fn(),
+  kinSuggestions: vi.fn(),
+}))
+vi.mock('../lib/api/kinRequests', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../lib/api/kinRequests')>()),
+  ...requestsApi,
 }))
 vi.mock('../lib/api/profile', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../lib/api/profile')>()),
@@ -42,10 +54,35 @@ const KIN: Kin = {
   bikeModel: 'Ténéré 700',
   kinSince: '2026-12-01T10:00:00Z',
 }
+const request = (id: string, displayName: string, handle: string): KinRequest => ({
+  id,
+  handle,
+  displayName,
+  avatarPath: null,
+  bikeModel: null,
+  sentAt: '2026-12-05T10:00:00Z',
+  expiresAt: '2027-01-04T10:00:00Z',
+})
+const BRUNO = request('b1', 'Bruno', 'bruno.k')
+const DACE = request('d1', 'Dace', 'dace.l')
+const LIENE = request('l1', 'Liene', 'liene')
+const card = (id: string, displayName: string, handle: string): RiderCard => ({
+  id,
+  handle,
+  displayName,
+  avatarPath: null,
+  bikeModel: 'MT-07',
+  relationship: 'none',
+  canRequest: true,
+})
+const requests = (incoming: KinRequest[], outgoing: KinRequest[] = []): MyKinRequests => ({
+  incoming,
+  outgoing,
+})
 const ok = <T,>(value: T) => ({ ok: true, value })
-const answer = (result: KinCodeAnswer['result'], inviter = ANDRIS): KinCodeAnswer => ({
+const opened = (result: KinInviteOpened['result'], inviter = ANDRIS): KinInviteOpened => ({
   result,
-  inviter: result === 'ok' || result === 'alreadyKin' ? inviter : null,
+  inviter: result === 'ok' || result === 'alreadyKin' || result === 'kin' ? inviter : null,
 })
 
 function renderAt(...entries: string[]) {
@@ -56,6 +93,7 @@ function renderAt(...entries: string[]) {
 
 const titled = (name: string) => screen.findByRole('heading', { level: 1, name })
 const button = (name: string | RegExp) => screen.getByRole('button', { name })
+const tab = (name: string | RegExp) => screen.getByRole('tab', { name })
 const toast = () => document.querySelector('.toast-region')
 const typeCode = (value: string) =>
   fireEvent.change(screen.getByLabelText('Invite code'), { target: { value } })
@@ -67,10 +105,14 @@ beforeEach(() => {
   kinApi.createKinInvite
     .mockReset()
     .mockResolvedValue(ok({ code: 'K7QM4XPA', expiresAt: '2026-12-11T18:00:00Z' }))
-  kinApi.peekKinInvite.mockReset().mockResolvedValue(ok(answer('ok')))
-  kinApi.acceptKinInvite.mockReset().mockResolvedValue(ok(answer('ok')))
+  kinApi.openKinInvite.mockReset().mockResolvedValue(ok(opened('ok')))
   kinApi.listMyKin.mockReset().mockResolvedValue(ok([KIN]))
   kinApi.removeKin.mockReset().mockResolvedValue(ok(true))
+  requestsApi.myKinRequests.mockReset().mockResolvedValue(ok(requests([])))
+  requestsApi.answerKinRequest.mockReset().mockResolvedValue(ok('kin'))
+  requestsApi.withdrawKinRequest.mockReset().mockResolvedValue(ok(true))
+  requestsApi.searchRiders.mockReset().mockResolvedValue(ok([]))
+  requestsApi.kinSuggestions.mockReset().mockResolvedValue(ok([]))
 })
 
 afterEach(() => {
@@ -78,15 +120,17 @@ afterEach(() => {
 })
 
 describe('Home › Friends', () => {
-  it('is linked from Home and lists my friends', async () => {
+  it('is linked from Home and lists my friends, each opening their screen', async () => {
     const router = renderAt('/')
     fireEvent.click(await screen.findByRole('link', { name: 'Friends' }))
     await titled('Friends')
     expect(router.state.location.pathname).toBe('/friends')
+    expect(tab('My friends')).toHaveAttribute('aria-selected', 'true')
     const list = screen.getByRole('list')
     expect(within(list).getByText('Elīna')).toBeVisible()
     expect(within(list).getByText('Ténéré 700')).toBeVisible()
     expect(within(list).getByText('Friends since 1 December')).toBeVisible()
+    expect(within(list).getByRole('link', { name: /Elīna/ })).toHaveAttribute('href', '/friends/k1')
   })
 
   it('the old address in the Garage still opens it', async () => {
@@ -106,6 +150,7 @@ describe('Home › Friends', () => {
     renderAt('/friends')
     expect(await screen.findByText('Sign in to add riders you know as friends.')).toBeVisible()
     expect(kinApi.listMyKin).not.toHaveBeenCalled()
+    expect(watchedRiders()).toEqual([])
 
     sessionStorage.setItem(PENDING_KIN_STORAGE_KEY, 'K7QM4XPB')
     renderAt('/friends')
@@ -114,7 +159,155 @@ describe('Home › Friends', () => {
         'Sign in to answer the friend invite you opened. It waits here until you do.',
       ),
     ).toBeVisible()
-    expect(kinApi.peekKinInvite).not.toHaveBeenCalled()
+    expect(kinApi.openKinInvite).not.toHaveBeenCalled()
+  })
+
+  it('moves between sections with the arrow keys, keeping the section in the address', async () => {
+    const router = renderAt('/friends')
+    await titled('Friends')
+    tab('My friends').focus()
+    fireEvent.keyDown(tab('My friends'), { key: 'ArrowRight' })
+    expect(tab('Requests')).toHaveAttribute('aria-selected', 'true')
+    expect(tab('Requests')).toHaveFocus()
+    expect(router.state.location.search).toBe('?tab=requests')
+    fireEvent.keyDown(tab('Requests'), { key: 'End' })
+    expect(tab('Find')).toHaveAttribute('aria-selected', 'true')
+    fireEvent.keyDown(tab('Find'), { key: 'ArrowRight' })
+    expect(tab('My friends')).toHaveAttribute('aria-selected', 'true')
+    expect(router.state.location.search).toBe('')
+  })
+})
+
+describe('requests', () => {
+  it("shows Home's badge with the count waiting, opening Requests", async () => {
+    requestsApi.myKinRequests.mockResolvedValue(ok(requests([BRUNO, DACE], [LIENE])))
+    const router = renderAt('/')
+    const row = await screen.findByRole('link', { name: 'Friends, 2 requests' })
+    fireEvent.click(row)
+    await titled('Friends')
+    expect(router.state.location.search).toBe('?tab=requests')
+    expect(tab(/Requests/)).toHaveAttribute('aria-selected', 'true')
+    expect(tab(/Requests/)).toHaveTextContent('Requests2')
+    expect(screen.getByRole('heading', { level: 2, name: 'Waiting for you' })).toBeVisible()
+    expect(screen.getByRole('heading', { level: 2, name: 'Sent by you' })).toBeVisible()
+    expect(screen.getAllByText('Sent 5 December')).toHaveLength(3)
+  })
+
+  it('has no badge without requests waiting', async () => {
+    requestsApi.myKinRequests.mockResolvedValue(ok(requests([], [LIENE])))
+    renderAt('/')
+    expect(await screen.findByRole('link', { name: 'Friends' })).toHaveAttribute('href', '/friends')
+  })
+
+  it('a new request arrives live: the database signals, the app asks again', async () => {
+    renderAt('/')
+    await screen.findByRole('link', { name: 'Friends' })
+    expect(watchedRiders()).toEqual(['u1'])
+    expect(requestsApi.myKinRequests).toHaveBeenCalledTimes(1)
+
+    requestsApi.myKinRequests.mockResolvedValue(ok(requests([BRUNO])))
+    fireKinChange('u1')
+    expect(await screen.findByRole('link', { name: 'Friends, 1 request' })).toBeVisible()
+    expect(requestsApi.myKinRequests).toHaveBeenCalledTimes(2)
+  })
+
+  it('accepts a request: friends, and both lists ask again', async () => {
+    requestsApi.myKinRequests.mockResolvedValue(ok(requests([BRUNO])))
+    renderAt('/friends?tab=requests')
+    fireEvent.click(await screen.findByRole('button', { name: 'Accept Bruno as a friend' }))
+    await waitFor(() => expect(toast()).toHaveTextContent('You and Bruno are now friends.'))
+    expect(requestsApi.answerKinRequest).toHaveBeenCalledWith('b1', true)
+    await waitFor(() => expect(requestsApi.myKinRequests).toHaveBeenCalledTimes(2))
+    expect(kinApi.listMyKin).toHaveBeenCalledTimes(2)
+  })
+
+  it('declines a request and says the sender isn’t told', async () => {
+    requestsApi.myKinRequests.mockResolvedValue(ok(requests([BRUNO])))
+    requestsApi.answerKinRequest.mockResolvedValue(ok('declined'))
+    renderAt('/friends?tab=requests')
+    requestsApi.myKinRequests.mockResolvedValue(ok(requests([])))
+    fireEvent.click(await screen.findByRole('button', { name: "Decline Bruno's request" }))
+    await waitFor(() => expect(toast()).toHaveTextContent("Declined. Bruno isn't told."))
+    expect(requestsApi.answerKinRequest).toHaveBeenCalledWith('b1', false)
+    expect(await screen.findByText(/No requests right now/)).toBeVisible()
+  })
+
+  it('withdraws a request the rider sent', async () => {
+    requestsApi.myKinRequests.mockResolvedValue(ok(requests([], [LIENE])))
+    renderAt('/friends?tab=requests')
+    fireEvent.click(await screen.findByRole('button', { name: 'Withdraw your request to Liene' }))
+    await waitFor(() => expect(toast()).toHaveTextContent('Your request to Liene is withdrawn.'))
+    expect(requestsApi.withdrawKinRequest).toHaveBeenCalledWith('l1')
+  })
+
+  it('says when a request is no longer open', async () => {
+    requestsApi.myKinRequests.mockResolvedValue(ok(requests([BRUNO])))
+    requestsApi.answerKinRequest.mockResolvedValue(ok('notPending'))
+    renderAt('/friends?tab=requests')
+    fireEvent.click(await screen.findByRole('button', { name: 'Accept Bruno as a friend' }))
+    expect(await screen.findByText("This request isn't open any more.")).toBeVisible()
+  })
+})
+
+describe('finding a rider', () => {
+  async function search(text: string) {
+    await titled('Friends')
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Name or @handle' }), {
+      target: { value: text },
+    })
+    fireEvent.click(button('Search'))
+  }
+
+  it('finds riders; a full @handle is passed on to their screen', async () => {
+    requestsApi.searchRiders.mockResolvedValue(
+      ok([card('b1', 'Bruno', 'bruno.k'), card('b2', 'Bruno Ozols', 'bruno.o')]),
+    )
+    renderAt('/friends?tab=find')
+    await search(' @Bruno.K ')
+    expect(requestsApi.searchRiders).toHaveBeenCalledWith('bruno.k')
+    const results = await screen.findByRole('list', { name: 'Riders found' })
+    expect(within(results).getByRole('link', { name: /^Bruno\s*@bruno\.k/ })).toHaveAttribute(
+      'href',
+      '/friends/b1?via=bruno.k',
+    )
+    expect(within(results).getByRole('link', { name: /Bruno Ozols/ })).toHaveAttribute(
+      'href',
+      '/friends/b2',
+    )
+  })
+
+  it('says when nobody is found', async () => {
+    renderAt('/friends?tab=find')
+    await search('zzz')
+    expect(await screen.findByText('No rider found. Try their full @handle.')).toBeVisible()
+  })
+
+  it("doesn't ask for one letter", async () => {
+    renderAt('/friends?tab=find')
+    await search('@b')
+    expect(await screen.findByText('Type at least 2 letters.')).toBeVisible()
+    expect(requestsApi.searchRiders).not.toHaveBeenCalled()
+  })
+
+  it('says when the hourly limit is reached', async () => {
+    requestsApi.searchRiders.mockResolvedValue({ ok: false, error: 'tooManySearches' })
+    renderAt('/friends?tab=find')
+    await search('bruno')
+    expect(
+      await screen.findByText("That's a lot of searches. Wait a while, then try again."),
+    ).toBeVisible()
+  })
+
+  it("lists riders you've ridden with only when there are some", async () => {
+    renderAt('/friends?tab=find')
+    await titled('Friends')
+    await waitFor(() => expect(requestsApi.kinSuggestions).toHaveBeenCalled())
+    expect(screen.queryByText("Riders you've ridden with")).toBeNull()
+
+    requestsApi.kinSuggestions.mockResolvedValue(ok([card('x1', 'Xenija', 'xenija')]))
+    renderAt('/friends?tab=find')
+    expect(await screen.findByRole('heading', { name: "Riders you've ridden with" })).toBeVisible()
+    expect(screen.getByRole('link', { name: /Xenija/ })).toHaveAttribute('href', '/friends/x1')
   })
 })
 
@@ -122,7 +315,7 @@ describe('inviting', () => {
   it('shows the code once made, and copies the link to the root page with the code after #', async () => {
     const writeText = vi.fn(async () => {})
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
-    renderAt('/friends')
+    renderAt('/friends?tab=find')
     await titled('Friends')
     fireEvent.click(button('Create an invite'))
 
@@ -141,7 +334,7 @@ describe('inviting', () => {
 })
 
 describe('answering an invite', () => {
-  it('opens on its own from a link once signed in, shows who sent it, and adds them as a friend', async () => {
+  it('opens on its own from a link once signed in: the inviter asks, and Accept makes friends', async () => {
     sessionStorage.setItem(PENDING_KIN_STORAGE_KEY, 'K7QM4XPC')
     const router = renderAt('/')
     expect(
@@ -149,46 +342,57 @@ describe('answering an invite', () => {
     ).toBeVisible()
     expect(router.state.location.pathname).toBe('/friends')
     expect(screen.getByText('Africa Twin')).toBeVisible()
-    expect(kinApi.peekKinInvite).toHaveBeenCalledTimes(1)
-    expect(kinApi.peekKinInvite).toHaveBeenCalledWith('K7QM4XPC')
+    expect(kinApi.openKinInvite).toHaveBeenCalledTimes(1)
+    expect(kinApi.openKinInvite).toHaveBeenCalledWith('K7QM4XPC')
+    // Used up: after a reload, the request waits in Requests instead.
+    await waitFor(() => expect(sessionStorage.getItem(PENDING_KIN_STORAGE_KEY)).toBeNull())
 
     kinApi.listMyKin.mockResolvedValue(ok([KIN, { ...KIN, id: 'a1', displayName: 'Andris' }]))
     fireEvent.click(button('Add as friend'))
     await waitFor(() => expect(toast()).toHaveTextContent('You and Andris are now friends.'))
-    expect(kinApi.acceptKinInvite).toHaveBeenCalledWith('K7QM4XPC')
+    expect(requestsApi.answerKinRequest).toHaveBeenCalledWith('a1', true)
     expect(screen.queryByText('Andris invited you to be friends')).toBeNull()
     expect(await within(screen.getByRole('list')).findByText('Andris')).toBeVisible()
-    expect(sessionStorage.getItem(PENDING_KIN_STORAGE_KEY)).toBeNull()
   })
 
-  it('Not now forgets the invite without accepting it', async () => {
+  it('Decline answers the request silently', async () => {
     sessionStorage.setItem(PENDING_KIN_STORAGE_KEY, 'K7QM4XPD')
+    requestsApi.answerKinRequest.mockResolvedValue(ok('declined'))
     renderAt('/friends')
     await screen.findByText('Andris invited you to be friends')
-    fireEvent.click(button('Not now'))
+    fireEvent.click(button('Decline'))
+    await waitFor(() => expect(toast()).toHaveTextContent("Declined. Andris isn't told."))
+    expect(requestsApi.answerKinRequest).toHaveBeenCalledWith('a1', false)
     expect(screen.queryByText('Andris invited you to be friends')).toBeNull()
-    expect(kinApi.acceptKinInvite).not.toHaveBeenCalled()
-    expect(sessionStorage.getItem(PENDING_KIN_STORAGE_KEY)).toBeNull()
+  })
+
+  it('says so when the rider had asked the inviter already: friends at once', async () => {
+    sessionStorage.setItem(PENDING_KIN_STORAGE_KEY, 'K7QM4XPK')
+    kinApi.openKinInvite.mockResolvedValue(ok(opened('kin')))
+    renderAt('/friends')
+    expect(await screen.findByText('You and Andris are now friends.')).toBeVisible()
+    fireEvent.click(button('OK'))
+    expect(screen.queryByText('You and Andris are now friends.')).toBeNull()
   })
 
   it('catches a code of the wrong shape without asking the database', async () => {
-    renderAt('/friends')
+    renderAt('/friends?tab=find')
     await titled('Friends')
     typeCode('K7QM-4XP0')
     fireEvent.click(button('Look it up'))
     expect(
       screen.getByText('An invite code has 8 letters and numbers, like K7QM-4XPA.'),
     ).toBeVisible()
-    expect(kinApi.peekKinInvite).not.toHaveBeenCalled()
+    expect(kinApi.openKinInvite).not.toHaveBeenCalled()
   })
 
-  it('looks up a typed code, in any case and with a dash', async () => {
-    renderAt('/friends')
+  it('opens a typed code, in any case and with a dash', async () => {
+    renderAt('/friends?tab=find')
     await titled('Friends')
     typeCode('k7qm-4xpe')
     fireEvent.click(button('Look it up'))
     expect(await screen.findByText('Andris invited you to be friends')).toBeVisible()
-    expect(kinApi.peekKinInvite).toHaveBeenCalledWith('K7QM4XPE')
+    expect(kinApi.openKinInvite).toHaveBeenCalledWith('K7QM4XPE')
   })
 
   it.each([
@@ -197,8 +401,8 @@ describe('answering an invite', () => {
     ['alreadyKin', 'K7QM4XPH', 'You and Andris are already friends.'],
     ['tooManyTries', 'K7QM4XPJ', "Too many codes that didn't work. Wait an hour, then try again."],
   ] as const)('explains a %s code', async (result, code, text) => {
-    kinApi.peekKinInvite.mockResolvedValue(ok(answer(result)))
-    renderAt('/friends')
+    kinApi.openKinInvite.mockResolvedValue(ok(opened(result)))
+    renderAt('/friends?tab=find')
     await titled('Friends')
     typeCode(code)
     fireEvent.click(button('Look it up'))

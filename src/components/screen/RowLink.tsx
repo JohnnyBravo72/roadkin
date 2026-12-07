@@ -17,14 +17,38 @@ interface RowLinkProps {
   value?: string
   /** A quiet row (Delete account at the end of Account and profile). */
   muted?: boolean
+  /** A count in a gold pill (Friends' requests); `badgeLabel` says it in words. */
+  badge?: number
+  badgeLabel?: string
 }
 
 /** A 54 px row opening another screen: icon, label, value, chevron. */
-export function RowLink({ to, label, icon, value, muted = false }: RowLinkProps) {
+export function RowLink({
+  to,
+  label,
+  icon,
+  value,
+  muted = false,
+  badge = 0,
+  badgeLabel,
+}: RowLinkProps) {
   return (
-    <Link to={to} className={muted ? 'row-link row-link--muted' : 'row-link'}>
+    <Link
+      to={to}
+      className={muted ? 'row-link row-link--muted' : 'row-link'}
+      // The count in words ("Friends, 1 request"). A hidden span would be read as a block of its
+      // own, with a space before the comma.
+      aria-label={
+        badge > 0 && badgeLabel ? [label, badgeLabel, value].filter(Boolean).join(', ') : undefined
+      }
+    >
       {icon ? <Icon name={icon} className="row-link__icon" /> : null}
       <span className="row-link__label">{label}</span>
+      {badge > 0 ? (
+        <span className="row-link__badge" aria-hidden="true">
+          {badge}
+        </span>
+      ) : null}
       {value ? <span className="row-link__value">{value}</span> : null}
       <Icon name="next" className="row-link__chevron" />
     </Link>
