@@ -50,7 +50,7 @@ test.describe('languages (390×844)', () => {
       'Misijas',
       'Brauciens',
       'Karte',
-      'Apex',
+      'Pitstops',
     ])
 
     // Still Latvian after a reload.
@@ -119,7 +119,7 @@ test.describe('languages (390×844)', () => {
     await expect(heading(page)).toHaveText('Главная')
     await expect(
       page.getByRole('navigation', { name: 'Основное меню' }).getByRole('link'),
-    ).toHaveText(['Главная', 'Квесты', 'Поездка', 'Карта', 'Apex'])
+    ).toHaveText(['Главная', 'Квесты', 'Поездка', 'Карта', 'Пит-стоп'])
 
     // Russian is drawn in Oswald (headings) and Inter (text), Latin letters and digits too.
     const fonts = await page.evaluate(() => ({

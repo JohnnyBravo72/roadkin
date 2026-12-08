@@ -18,10 +18,10 @@ interface Tab {
 const TABS: Tab[] = [
   { to: paths.home, label: 'nav.home', icon: 'home' },
   { to: paths.quest, label: 'nav.quest', icon: 'flag' },
-  // The bike type of the rider's bike from M4 (D17); its name stays Ride.
+  // The main bike's type from M4 (D41); its name stays Ride.
   { to: paths.ride, label: 'nav.ride', icon: 'moto', center: true },
   { to: paths.map, label: 'nav.map', icon: 'pin' },
-  { to: paths.apex, label: 'nav.apex', icon: 'compass' },
+  { to: paths.pitstop, label: 'nav.pitstop', icon: 'trophy' },
 ]
 
 /** '/quest/' and '/quest' are the same screen. */

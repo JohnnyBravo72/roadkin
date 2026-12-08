@@ -24,7 +24,7 @@ const SCREENS = [
   '/quest',
   '/ride',
   '/map',
-  '/apex',
+  '/pitstop',
   '/garage',
   '/progress',
   '/friends',

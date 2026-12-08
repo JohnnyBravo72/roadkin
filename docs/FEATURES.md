@@ -15,7 +15,7 @@ Source: `RoadKin_update.xlsx` (153 user stories, RK-001…RK-153); stories found
 
 "Friends" is what the app calls Kin from M3 (decision D12 in PROJECT_PLAN.md); code and database keep `kin`.
 
-"Pitstop" is the fifth tab, called Apex until M3 task 6 (decision D40).
+"Pitstop" is the fifth tab, called Apex until M3 task 6 on 8 Dec 2026 (decision D40).
 
 ## Changes on 8 Dec 2026 (second replan, approved)
 The team's newer prototype (kept locally, git-ignored) becomes the target; plan and reasons in PROJECT_PLAN.md §2 and §3, decisions D40–D61 in §10.

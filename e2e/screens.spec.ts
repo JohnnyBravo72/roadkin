@@ -20,7 +20,7 @@ const SCREENS = [
   '/quest',
   '/ride',
   '/map',
-  '/apex',
+  '/pitstop',
   '/garage',
   '/friends',
   '/progress',
@@ -138,7 +138,7 @@ for (const lang of LANGUAGE_CODES.filter((code) => code !== 'en')) {
       page.screenshot({ path: testInfo.outputPath(`${name}.png`), animations: 'disabled' })
     await startInLanguage(page, lang)
 
-    for (const path of ['/welcome', '/sign-in', '/', '/ride', '/apex', '/settings']) {
+    for (const path of ['/welcome', '/sign-in', '/', '/ride', '/pitstop', '/settings']) {
       await page.goto(path)
       await expect(page.locator('html')).toHaveAttribute('lang', lang)
       await page.evaluate(() => document.fonts.ready)

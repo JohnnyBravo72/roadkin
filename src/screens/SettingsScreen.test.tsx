@@ -242,7 +242,7 @@ describe('the other tabs', () => {
     ['/quest', 'Quest', ['Take a quest', 'Challenges']],
     ['/ride', 'Ride', ['Plan a ride', 'Record', 'Progress and challenges']],
     ['/map', 'Map', ['Road conditions', 'Places', 'Add your report']],
-    ['/apex', 'Apex', ['Top', 'Find']],
+    ['/pitstop', 'Pitstop', ['Top', 'Services']],
   ])('%s shows what is coming, with nothing to tap', async (path, title, cards) => {
     renderAt(path)
     await titled(title)

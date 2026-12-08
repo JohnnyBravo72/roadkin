@@ -40,7 +40,7 @@ RoadKin is a motorcycle riders' app with five tabs (Home · Quest · Ride · Map
 - Every new table gets Row Level Security enabled and explicit policies in the same migration.
 - All user-facing text goes through i18next, in English, Latvian and Russian (`src/i18n/{en,lv,ru}.json`). No hard-coded UI strings. Tests check that every language file has the same keys and `{{placeholders}}` as `en.json`, and every plural form its language needs.
 - Counts always use `{{count}}` and plural keys (`_one`, `_other`; Latvian adds `_zero`; Russian `_one`, `_few`, `_many`, `_other`), never one text for every number.
-- Milestone numbers changed on 5 and 8 Dec 2026 (table in PROJECT_PLAN.md §4): older commits, migrations and comments use old ones. The Pitstop tab is called Apex in the code until M3 task 6.
+- Milestone numbers changed on 5 and 8 Dec 2026 (table in PROJECT_PLAN.md §4): older commits, migrations and comments use old ones. The Pitstop tab was called Apex until M3 task 6.
 - Product words that may be renamed (the app's name, "Friends", "Pitstop") appear to users only through the i18n files; code and database identifiers (`kin_links`, `KinScreen`, `kin.*` error codes) keep the old name "Kin". Database errors are codes (`kin.handle_taken`) that the app translates. Exceptions only where i18n can't reach: `index.html`, the PWA manifest, email templates.
 - Mobile first: design and test at 390×844. Touch targets ≥ 44 px.
 - Use the design tokens in `src/styles/tokens.css`; never hard-code colours.

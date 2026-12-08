@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { SoonCard } from '../components/screen/SoonCard'
 import { TabScreen } from '../components/screen/TabScreen'
 
-/** Map tab: road conditions, places and rider reports, laid out as in the sketch (M11). */
+/** Map tab: road conditions, places and rider reports, as "Soon" cards until they ship (M12). */
 export function MapScreen() {
   const { t } = useTranslation()
 

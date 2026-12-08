@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { SoonCard } from '../components/screen/SoonCard'
 import { TabScreen } from '../components/screen/TabScreen'
 
-/** Quest tab: taking a quest and challenges, laid out as in the sketch until quests ship (M8). */
+/** Quest tab: taking a quest and challenges, as "Soon" cards until quests ship (M9). */
 export function QuestScreen() {
   const { t } = useTranslation()
 

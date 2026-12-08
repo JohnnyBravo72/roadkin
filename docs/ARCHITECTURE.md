@@ -17,7 +17,7 @@ GitHub
 ```
 No custom server. Business logic that must be trusted runs in Postgres functions (RPC) or Edge Functions, never only in the browser.
 
-Sections marked **Planned** describe the replans of 5 and 8 Dec 2026 (PROJECT_PLAN.md §2 and §8, from the team's sketches and newer prototype, which are kept locally and not in the repo); each task rewrites its part as built. Milestone numbers are those of 8 Dec (PROJECT_PLAN.md §4 has the old ones); all decisions up to D62 are approved. "Kin" is the code name of what the app calls Friends (decision D12). Pitstop is the tab still called Apex in the code until M3 task 6 (D40).
+Sections marked **Planned** describe the replans of 5 and 8 Dec 2026 (PROJECT_PLAN.md §2 and §8, from the team's sketches and newer prototype, which are kept locally and not in the repo); each task rewrites its part as built. Milestone numbers are those of 8 Dec (PROJECT_PLAN.md §4 has the old ones); all decisions up to D62 are approved. "Kin" is the code name of what the app calls Friends (decision D12). Pitstop is the fifth tab, called Apex until M3 task 6 (D40).
 
 ## 2. Repository layout
 ```
@@ -337,8 +337,8 @@ General rules for every new table: RLS on in the same migration; riders write th
 - Tests never reach the real project: unit tests mock `src/lib/api/auth.ts`; e2e runs against a made-up Supabase address whose Auth API Playwright answers (`e2e/supabaseMock.ts`).
 
 **App shell and Settings** (M3.1, RK-163; `src/app/paths.ts`, `src/app/router.tsx`, `src/components/screen/`, `src/features/settings/`):
-- Tabs: Home `/` · Quest `/quest` · Ride `/ride` · Map `/map` · Apex `/apex`. Every address lives in `paths.ts`; no other file spells one. **Planned (M3 task 6, D40)**: Apex becomes Pitstop at `/pitstop`, and `/apex` joins `movedPaths`.
-- Moved addresses (bookmarks, the screen an installed app reopens, links in old messages) redirect with `replace`, so Back never returns to them: `movedPaths` in `paths.ts` (`/ride-out` and `/adventure` → `/ride`, `/weather` → `/`, `/garage/kin` → `/friends`, `/garage/profile` → `/settings/profile`, `/garage/delete-account` → `/settings/delete-account`). Unknown addresses go Home. A moved address stays in `movedPaths` for at least one release.
+- Tabs: Home `/` · Quest `/quest` · Ride `/ride` · Map `/map` · Pitstop `/pitstop` (Apex at `/apex` until M3 task 6, D40). Every address lives in `paths.ts`; no other file spells one.
+- Moved addresses (bookmarks, the screen an installed app reopens, links in old messages) redirect with `replace`, so Back never returns to them: `movedPaths` in `paths.ts` (`/apex` → `/pitstop`, `/ride-out` and `/adventure` → `/ride`, `/weather` → `/`, `/garage/kin` → `/friends`, `/garage/profile` → `/settings/profile`, `/garage/delete-account` → `/settings/delete-account`). Unknown addresses go Home. A moved address stays in `movedPaths` for at least one release.
 - Screen frames (`src/components/screen/`): `TabScreen` (the five tabs: the title in the first row, no Back), `SubScreen` (Back, with the screen to fall back to when it was opened directly, then the title), `SoonCard` (what a tab will hold; nothing on it can be tapped), `RowList`, `RowLink` and `InfoRow`.
 - Settings › Account and profile (`/settings/account`): the profile card, Login (Email, Google or both, from the session's `app_metadata.providers`, and the email), Password, Sign out (this phone or all devices), Delete account.
 - Password change (`/settings/password`): Forgot password while signed in. `sendPasswordResetCode(email)` (the same one-minute rule and answers), then `resetPassword` (`verifyOtp` type `recovery`, then `updateUser`). The code proves the rider still has the mailbox, so someone holding an unlocked phone can't change the password. A rider who signs in only with Google sets a first password this way and can then sign in with the email too.

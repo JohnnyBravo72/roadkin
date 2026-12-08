@@ -3,8 +3,8 @@ import { SoonCard } from '../components/screen/SoonCard'
 import { TabScreen } from '../components/screen/TabScreen'
 
 /**
- * Ride tab (the centre button): planning ride-outs (M5), recording (M7), progress and
- * challenges, laid out as in the sketch until each ships.
+ * Ride tab (the centre button): planning ride-outs (M5), Start ride and riding mode (M6),
+ * recording and progress (M8), as "Soon" cards until each ships.
  */
 export function RideScreen() {
   const { t } = useTranslation()

@@ -15,7 +15,7 @@
     "quest": "Misijas",
     "ride": "Brauciens",
     "map": "Karte",
-    "apex": "Apex",
+    "pitstop": "Pitstops",
     "back": "Atpakaļ"
   },
   "sos": {
@@ -421,16 +421,16 @@
       "report": "Pievienot ziņu",
       "reportText": "Brīdini aiz tevis braucošos par negadījumu vai kaut ko uz ceļa."
     },
-    "apex": {
-      "title": "Apex",
-      "intro": "Topi un motobiznesi, kuriem RoadKin uzticas.",
+    "pitstop": {
+      "title": "Pitstops",
+      "intro": "Topi, kā arī vietas un pakalpojumi braucējiem.",
       "top": "Tops",
-      "topText": "Visbiežāk izbrauktās misijas un tas, ko tavi draugi izbrauca šomēnes.",
+      "topText": "Visvairāk saglabātie maršruti, visbiežāk izbrauktās misijas un tas, kā šomēnes veicas taviem draugiem.",
       "routes": "Maršruti",
       "bikers": "Braucēji",
       "quests": "Misijas",
-      "find": "Atrast",
-      "findText": "Moto skolas, instruktori, veikali, noma un motoservisi ar darba laiku un ceļu līdz tiem."
+      "services": "Pakalpojumi",
+      "servicesText": "Kur paēst un pārnakšņot, moto skolas, instruktori, veikali, noma, motoserviss un motociklu evakuācija ar darba laiku un ceļu līdz tiem."
     },
     "garage": {
       "title": "Garāža",

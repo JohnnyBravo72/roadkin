@@ -15,7 +15,7 @@
     "quest": "Quest",
     "ride": "Ride",
     "map": "Map",
-    "apex": "Apex",
+    "pitstop": "Pitstop",
     "back": "Back"
   },
   "sos": {
@@ -420,16 +420,16 @@
       "report": "Add your report",
       "reportText": "Warn the riders behind you about an accident or something on the road."
     },
-    "apex": {
-      "title": "Apex",
-      "intro": "Top lists, and riding businesses RoadKin trusts.",
+    "pitstop": {
+      "title": "Pitstop",
+      "intro": "Top lists, and places and services for riders.",
       "top": "Top",
-      "topText": "The most ridden quests, and what your friends rode this month.",
+      "topText": "The most saved routes, the most ridden quests, and how your friends are doing this month.",
       "routes": "Routes",
       "bikers": "Riders",
       "quests": "Quests",
-      "find": "Find",
-      "findText": "Moto schools, instructors, shops, rentals and bike services, with opening hours and directions."
+      "services": "Services",
+      "servicesText": "Places to eat and stay, moto schools, instructors, shops, rentals, bike service and bike evacuation, with opening hours and directions."
     },
     "garage": {
       "title": "Garage",
