@@ -5,7 +5,7 @@ Read this first in every session. Keep it short; details live in `docs/`.
 ## What we are building
 RoadKin is a motorcycle riders' app with five tabs (Home · Quest · Ride · Map · Pitstop) and SOS on every screen. Riders add friends (mutual requests by name, @handle, QR or invite link), ride and chat in groups, keep their bikes in a Garage with service reminders and one **main bike** (its type is the Ride button's icon), post ride-outs (short or long), record rides (own km goals as rings, a year calendar) and ride routes from a library, do quests along set routes with GPS- and photo-verified check-ins, challenge friends, earn points and badges (never for speed), find services at Pitstop (places to eat and stay, moto schools, instructors, shops, rentals, bike services, tow), share road reports, and ask for help by category (accident, breakdown, out of fuel). An admin area manages quests, routes, challenges, badges, partners and reports. Later: riders' own routes and quests, weather, spending points on rewards, touring, native apps.
 
-- Product plan, releases and milestones: `docs/PROJECT_PLAN.md` (replanned 8 Dec 2026 and approved, except the timing, D62 in §10: no code for the replan before the user's OK)
+- Product plan, releases and milestones: `docs/PROJECT_PLAN.md` (replanned and approved 8 Dec 2026; milestone dates, pace check and beta stages in §3, decisions and their log in §10)
 - Architecture, data model, security: `docs/ARCHITECTURE.md`
 - Visual design system and navigation: `docs/DESIGN.md`
 - Feature backlog with stable IDs (RK-001…RK-247): `docs/FEATURES.md`
@@ -48,7 +48,7 @@ RoadKin is a motorcycle riders' app with five tabs (Home · Quest · Ride · Map
 
 ## Guardrails
 - Never commit secrets. `.env.local` is git-ignored. Only `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and `VITE_VAPID_PUBLIC_KEY` may reach the browser; the service-role key is used only in Edge Functions / CI secrets.
-- Location data is personal data (GDPR). Store the minimum, honour visibility settings in RLS, and support export and delete (RK-027, RK-028). Check-ins store the distance to the checkpoint, not the rider's position; recorded tracks are kept 30 days, then only totals. Anyone but the rider sees a track without its first and last 500 m unless the rider turns that off ("Hide ride start and end near home"); no home address is ever asked for or stored.
+- Location data is personal data (GDPR). Store the minimum, honour visibility settings in RLS, and support export and delete (RK-027, RK-028). Check-ins store the distance to the checkpoint, not the rider's position; recorded tracks are kept 30 days, then only totals. Anyone but the rider sees a track without its first and last 500 m unless the rider turns that off ("Hide ride start and end near home"); no home address is ever asked for or stored. Real GPS tracks for testing: only with that rider's OK, the first and last km cut off, never in the repo.
 - Medical info (blood type, medical notes) is GDPR special-category data: it stays on the rider's phone and never reaches Supabase, logs, analytics or exports. Emergency contacts are third parties' data: owner only, used only for SOS.
 - While a ride is being recorded, only safety alerts may interrupt (push or banner); everything else waits in the inbox.
 - Every rider-owned Storage file sits under `<rider id>/` (account deletion relies on it), and photos are re-encoded on the phone so no EXIF or GPS leaves it.

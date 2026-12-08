@@ -17,7 +17,7 @@ GitHub
 ```
 No custom server. Business logic that must be trusted runs in Postgres functions (RPC) or Edge Functions, never only in the browser.
 
-Sections marked **Planned** describe the replans of 5 and 8 Dec 2026 (PROJECT_PLAN.md §2 and §8, from the team's sketches and newer prototype, which are kept locally and not in the repo); each task rewrites its part as built. Milestone numbers are those of 8 Dec (PROJECT_PLAN.md §4 has the old ones); all decisions are approved except the timing (D62). "Kin" is the code name of what the app calls Friends (decision D12). Pitstop is the tab still called Apex in the code until M3 task 6 (D40).
+Sections marked **Planned** describe the replans of 5 and 8 Dec 2026 (PROJECT_PLAN.md §2 and §8, from the team's sketches and newer prototype, which are kept locally and not in the repo); each task rewrites its part as built. Milestone numbers are those of 8 Dec (PROJECT_PLAN.md §4 has the old ones); all decisions up to D62 are approved. "Kin" is the code name of what the app calls Friends (decision D12). Pitstop is the tab still called Apex in the code until M3 task 6 (D40).
 
 ## 2. Repository layout
 ```
@@ -437,7 +437,7 @@ General rules for every new table: RLS on in the same migration; riders write th
 - The estimate only counts recorded rides, so the app asks "Is the odometer still about 12 480 km?" after 30 days or 1 000 km since the last reading, and when that bike is picked for today. "Yes" stores the estimate as a reading; a different number stores that.
 - "Which bike today?": when Record starts or a ride-out is posted or joined, a sheet lists the bikes with the main bike preselected (skipped with one). The choice is stored on that ride only; the main bike and the Ride button stay as they are (D41).
 
-**Record** (planned, M8; D22, D23; tested in a car and with recorded tracks in December 2026, M8 task 1, and on real bikes in spring 2027, M13 task 6, before it opens to testers). The team's GPX files used for that test show where people live: never in the repo; automated tests use made-up tracks.
+**Record** (planned, M8; D22, D23; tested in a car and with recorded tracks in December 2026, M8 task 1, and on real bikes in spring 2027, M13 task 6, before it opens to testers). Past-ride GPX files used for that test come only with the OK of the rider who rode them, with the first and last kilometre cut off, and never go into the repo; automated tests use made-up tracks. What depends on recording, and what works without it: PROJECT_PLAN.md §3.
 - Record keeps the screen on (Screen Wake Lock; supported in installed iPhone apps since iOS 18.4) and reads `watchPosition` while the app is open. A phone that locks or switches app stops recording; the app says so on start ("Keep RoadKin open on your mount") and marks the gap. Background recording needs the Native build.
 - Points are kept on the phone (IndexedDB) while recording and simplified (about 25 m apart) before upload, so a dropped connection loses nothing. `finish_ride` computes the distance on the server.
 - The screen shows distance and time, never speed. The ride page shows the route for 30 days, then the totals; friends see it only as Privacy › My rides allows, without its first and last 500 m when Hide ride start and end is on (the default).
