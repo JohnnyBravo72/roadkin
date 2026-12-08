@@ -218,6 +218,13 @@ function RiderAction({ rider, name, via, onChanged }: ActionProps) {
   }
 
   async function withdraw() {
+    // Two taps, like Remove: withdrawing means not asking this rider again for 30 days
+    // (decision P), which the first tap says.
+    if (!armed) {
+      setArmed(true)
+      return
+    }
+    setArmed(false)
     if ((await run(() => withdrawKinRequest(rider.id))) === null) return
     toast(t('kin.requests.withdrawn', { name }))
     onChanged()
@@ -269,14 +276,17 @@ function RiderAction({ rider, name, via, onChanged }: ActionProps) {
             <Icon name="send" />
             {t('kin.rider.requested')}
           </p>
-          <p className="kin-note">{t('kin.rider.requestedNote')}</p>
+          <p className="kin-note">
+            {armed ? t('kin.rider.withdrawWait', { name }) : t('kin.rider.requestedNote')}
+          </p>
           <button
             type="button"
-            className="btn btn-ghost"
+            className={armed ? 'btn btn-ghost is-armed' : 'btn btn-ghost'}
             disabled={disabled}
             onClick={() => void withdraw()}
+            onBlur={() => setArmed(false)}
           >
-            {t('kin.rider.withdraw')}
+            {armed ? t('kin.rider.withdrawConfirm') : t('kin.rider.withdraw')}
           </button>
         </>
       )

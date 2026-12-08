@@ -237,7 +237,20 @@ describe('requests', () => {
   it('withdraws a request the rider sent', async () => {
     requestsApi.myKinRequests.mockResolvedValue(ok(requests([], [LIENE])))
     renderAt('/friends?tab=requests')
-    fireEvent.click(await screen.findByRole('button', { name: 'Withdraw your request to Liene' }))
+    const withdraw = await screen.findByRole('button', { name: 'Withdraw your request to Liene' })
+    // The first tap says from when Liene can be asked again (decision P); nothing is sent yet.
+    fireEvent.click(withdraw)
+    expect(withdraw).toHaveAccessibleName('Tap again to withdraw')
+    expect(withdraw).toHaveAccessibleDescription(
+      /^If you withdraw it, you can ask Liene again from 4 January/,
+    )
+    expect(requestsApi.withdrawKinRequest).not.toHaveBeenCalled()
+    fireEvent.blur(withdraw)
+    expect(withdraw).toHaveAccessibleName('Withdraw your request to Liene')
+    expect(screen.queryByText(/If you withdraw it/)).toBeNull()
+
+    fireEvent.click(withdraw)
+    fireEvent.click(withdraw)
     await waitFor(() => expect(toast()).toHaveTextContent('Your request to Liene is withdrawn.'))
     expect(requestsApi.withdrawKinRequest).toHaveBeenCalledWith('l1')
   })

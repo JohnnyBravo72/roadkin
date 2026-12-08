@@ -124,6 +124,27 @@ const STATES: Array<{ name: string; open: (page: Page, lang: string) => Promise<
     },
   },
   {
+    name: 'Friends: Requests, Withdraw tapped once',
+    open: async (page, lang) => {
+      await page.goto('/friends?tab=requests')
+      const laura = page.getByRole('listitem').filter({ hasText: LAURA.display_name })
+      await laura.getByText(text(lang, 'kin.requests.withdraw'), { exact: true }).click()
+      await expect(laura.getByText(text(lang, 'kin.requests.withdrawConfirm'))).toBeVisible()
+    },
+  },
+  {
+    name: 'A rider: Withdraw tapped once',
+    open: async (page, lang) => {
+      await page.goto(`/friends/${LAURA.id}`)
+      await page
+        .getByRole('button', { name: text(lang, 'kin.rider.withdraw'), exact: true })
+        .click()
+      await expect(
+        page.getByRole('button', { name: text(lang, 'kin.rider.withdrawConfirm'), exact: true }),
+      ).toBeVisible()
+    },
+  },
+  {
     name: 'Friends: Find, with a rider found',
     open: async (page) => {
       await page.goto('/friends?tab=find')
