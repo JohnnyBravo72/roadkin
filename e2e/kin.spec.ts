@@ -224,7 +224,13 @@ test('Find: a full @handle finds a rider, a part of a name only riders who chose
 
   await page.goto('/friends?tab=requests')
   await expect(heading(page, 2, 'Sent by you')).toBeVisible()
+  // Two taps: the first only says from when Laura can be asked again.
   await button(page, 'Withdraw your request to Laura Vītola').click()
+  await expect(
+    page.getByText(/If you withdraw it, you can ask Laura Vītola again from/),
+  ).toBeVisible()
+  expect(kin.calls.filter((c) => c.fn === 'withdraw_kin_request')).toEqual([])
+  await button(page, 'Tap again to withdraw').click()
   await expect(toastRegion(page)).toContainText('Your request to Laura Vītola is withdrawn.')
   expect(kin.requests).toEqual([])
   expect(errors).toEqual([])

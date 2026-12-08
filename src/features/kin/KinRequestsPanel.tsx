@@ -161,10 +161,18 @@ function OutgoingRow({ request, onWithdrawn }: { request: KinRequest; onWithdraw
   const online = useOnline()
   const longDate = useLongDate()
   const [busy, setBusy] = useState(false)
+  const [armed, setArmed] = useState(false)
   const [error, setError] = useState<KinErrorKey | null>(null)
   const name = request.displayName ?? t('kin.aRider')
 
   async function withdraw() {
+    // Two taps: the first says from when this rider can be asked again (decision P: the 30 days
+    // count from when the request was sent, which is when it would have expired).
+    if (!armed) {
+      setArmed(true)
+      return
+    }
+    setArmed(false)
     setBusy(true)
     setError(null)
     const result = await withdrawKinRequest(request.id)
@@ -181,13 +189,22 @@ function OutgoingRow({ request, onWithdrawn }: { request: KinRequest; onWithdraw
     <RiderRow rider={request} detail={t('kin.requests.sent', { date: longDate(request.sentAt) })}>
       <button
         type="button"
-        className="link-btn"
+        className={armed ? 'link-btn kin-row__remove is-armed' : 'link-btn'}
         disabled={!online || busy}
-        aria-label={t('kin.requests.withdrawLabel', { name })}
+        aria-label={
+          armed ? t('kin.requests.withdrawConfirm') : t('kin.requests.withdrawLabel', { name })
+        }
+        aria-describedby={armed ? `${request.id}-withdraw-wait` : undefined}
         onClick={() => void withdraw()}
+        onBlur={() => setArmed(false)}
       >
-        {t('kin.requests.withdraw')}
+        {armed ? t('kin.requests.withdrawConfirm') : t('kin.requests.withdraw')}
       </button>
+      {armed ? (
+        <p className="kin-note" id={`${request.id}-withdraw-wait`}>
+          {t('kin.requests.withdrawWait', { name, date: longDate(request.expiresAt) })}
+        </p>
+      ) : null}
       <KinMessage error={error} />
     </RiderRow>
   )

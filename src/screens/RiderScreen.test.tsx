@@ -100,7 +100,23 @@ describe('a rider', () => {
   it('a request already sent offers Withdraw', async () => {
     api.riderProfile.mockResolvedValue(ok(bruno('requested')))
     renderAt('/friends/b1')
-    fireEvent.click(await screen.findByRole('button', { name: 'Withdraw request' }))
+    const withdraw = await screen.findByRole('button', { name: 'Withdraw request' })
+    // The first tap only says what withdrawing costs (decision P): nothing is sent.
+    fireEvent.click(withdraw)
+    expect(withdraw).toHaveTextContent('Tap again to withdraw')
+    expect(
+      screen.getByText(
+        "If you withdraw it, you can't ask Bruno again until 30 days after you sent it.",
+      ),
+    ).toBeVisible()
+    expect(api.withdrawKinRequest).not.toHaveBeenCalled()
+    // Moving away disarms it.
+    fireEvent.blur(withdraw)
+    expect(withdraw).toHaveTextContent('Withdraw request')
+    expect(screen.getByText('Your request stays open for 30 days.')).toBeVisible()
+
+    fireEvent.click(withdraw)
+    fireEvent.click(withdraw)
     await waitFor(() => expect(toast()).toHaveTextContent('Your request to Bruno is withdrawn.'))
     expect(api.withdrawKinRequest).toHaveBeenCalledWith('b1')
   })

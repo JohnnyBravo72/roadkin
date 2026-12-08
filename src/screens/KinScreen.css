@@ -155,7 +155,8 @@ a.kin-row__who {
   width: auto;
 }
 
-.kin-row__actions .form-msg {
+.kin-row__actions .form-msg,
+.kin-row__actions .kin-note {
   flex-basis: 100%;
 }
 
