@@ -251,6 +251,9 @@ create policy "Riders delete only their own bikes"
   on public.bikes for delete to authenticated
   using (owner_id = (select auth.uid()));
 
+-- Supabase gives new tables to anon and authenticated in full: take that back, then grant only
+-- these columns (riders never write is_main, nor move a bike to another rider).
+revoke all on table public.bikes from public, anon, authenticated;
 grant select on table public.bikes to authenticated;
 grant insert (owner_id, manufacturer, model, type, cc) on table public.bikes to authenticated;
 grant update (manufacturer, model, type, cc) on table public.bikes to authenticated;
@@ -292,6 +295,7 @@ create policy "Riders delete only their own photos"
   on public.bike_photos for delete to authenticated
   using (owner_id = (select auth.uid()));
 
+revoke all on table public.bike_photos from public, anon, authenticated;
 grant select on table public.bike_photos to authenticated;
 grant insert (bike_id, owner_id, path, position) on table public.bike_photos to authenticated;
 grant update (position) on table public.bike_photos to authenticated;
@@ -424,6 +428,7 @@ create policy "Riders keep service items only for their own bikes"
   using (exists (select 1 from public.bikes b where b.id = bike_id and b.owner_id = (select auth.uid())))
   with check (exists (select 1 from public.bikes b where b.id = bike_id and b.owner_id = (select auth.uid())));
 
+revoke all on table public.bike_service_items from public, anon, authenticated;
 grant select, delete on table public.bike_service_items to authenticated;
 grant insert (bike_id, kind, name, last_done_on, last_done_km, interval_km, interval_months)
   on table public.bike_service_items to authenticated;
@@ -449,6 +454,7 @@ create policy "Riders keep odometer readings only for their own bikes"
   with check (exists (select 1 from public.bikes b where b.id = bike_id and b.owner_id = (select auth.uid())));
 
 -- A reading is never changed: a wrong one is deleted and entered again.
+revoke all on table public.odometer_readings from public, anon, authenticated;
 grant select, delete on table public.odometer_readings to authenticated;
 grant insert (bike_id, km, source) on table public.odometer_readings to authenticated;
 
