@@ -560,5 +560,88 @@
     "updateReady": "A new version of RoadKin is ready.",
     "reload": "Reload",
     "later": "Later"
+  },
+  "garage": {
+    "title": "Garage",
+    "intro": "Your bikes. Your main bike shows on Home and on the Ride button.",
+    "signInFirst": "Sign in to keep your bikes and their service in one place.",
+    "loading": "Loading your bikes…",
+    "retry": "Try again",
+    "offline": "This needs a connection.",
+    "empty": "No bikes yet. Add the one you ride.",
+    "add": "Add bike",
+    "main": "Main",
+    "setMain": "Set as main",
+    "setMainLabel": "Set {{name}} as your main bike",
+    "madeMain": "{{name}} is now your main bike.",
+    "mainNote": "Your main bike is on the Ride button and on Home. Picking another bike for a ride doesn't change it.",
+    "isMainNote": "This is your main bike: it's on the Ride button and on Home.",
+    "notMainNote": "Your main bike is on the Ride button and on Home.",
+    "cc": "{{cc}} cc",
+    "km": "{{km}} km",
+    "ccUnit": "cc",
+    "kmUnit": "km",
+    "edit": "Edit bike",
+    "delete": "Delete bike",
+    "deleteConfirm": "Tap again to delete",
+    "deleted": "{{name}} deleted.",
+    "complete": {
+      "short": "Complete this bike",
+      "title": "Complete your bike",
+      "text": "We made this bike from the motorcycle in your profile. Add its manufacturer and type.",
+      "action": "Complete bike"
+    },
+    "photos": {
+      "title": "Photos",
+      "note": "Up to 6. The first is the cover. Location and camera details are removed on your phone.",
+      "add": "Add photo",
+      "working": "Adding photo…",
+      "remove": "Remove a photo of {{name}}",
+      "removeCover": "Remove the cover photo of {{name}}"
+    },
+    "odometer": {
+      "title": "Odometer",
+      "unknown": "Not entered yet",
+      "update": "New reading",
+      "save": "Save reading",
+      "saved": "Odometer saved."
+    },
+    "form": {
+      "newTitle": "Add a bike",
+      "editTitle": "Edit bike",
+      "manufacturer": "Manufacturer",
+      "manufacturerPlaceholder": "For example: Honda",
+      "model": "Model",
+      "modelPlaceholder": "For example: Africa Twin",
+      "type": "Type",
+      "cc": "Engine size",
+      "odometer": "Odometer now",
+      "odometerNote": "For service reminders. You can update it any time.",
+      "save": "Save bike",
+      "saved": "Bike saved.",
+      "added": "Bike added."
+    },
+    "types": {
+      "cruiser": "Cruiser",
+      "sport": "Sport",
+      "enduro": "Enduro",
+      "adventure": "Adventure",
+      "naked": "Naked",
+      "touring": "Touring",
+      "scooter": "Scooter",
+      "classic": "Classic",
+      "other": "Other"
+    },
+    "errors": {
+      "network": "No connection. Check your internet and try again.",
+      "tooMany": "That's the limit: 10 bikes, 6 photos a bike.",
+      "notFound": "This bike isn't in your garage any more.",
+      "photoRefused": "The photo couldn't be saved. Try again, or choose another one.",
+      "unknown": "Something went wrong. Try again.",
+      "manufacturer": "The manufacturer can be up to 40 characters.",
+      "model": "Enter the model, up to 80 characters.",
+      "cc": "Enter an engine size from 49 to 3000 cc, or leave it empty.",
+      "odometer": "Enter the odometer in km, from 0 to 2 000 000."
+    }
   }
 }

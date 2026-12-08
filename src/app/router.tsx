@@ -6,6 +6,8 @@ import { takeKinLinkFromAddress } from '../features/kin/pendingKin'
 import { AboutScreen } from '../screens/AboutScreen'
 import { AccountScreen } from '../screens/AccountScreen'
 
+import { BikeFormScreen } from '../screens/BikeFormScreen'
+import { BikeScreen } from '../screens/BikeScreen'
 import { BlockedRidersScreen } from '../screens/BlockedRidersScreen'
 import { DeleteAccountScreen } from '../screens/DeleteAccountScreen'
 import { GarageScreen } from '../screens/GarageScreen'
@@ -59,6 +61,9 @@ export const routes: RouteObject[] = [
       { path: paths.map, element: <MapScreen /> },
       { path: paths.pitstop, element: <PitstopScreen /> },
       { path: paths.garage, element: <GarageScreen /> },
+      { path: paths.garageNew, element: <BikeFormScreen /> },
+      { path: paths.garageBike, element: <BikeScreen /> },
+      { path: paths.garageBikeEdit, element: <BikeFormScreen /> },
       { path: paths.kin, element: <KinScreen /> },
       { path: paths.kinQr, element: <MyQrScreen /> },
       { path: paths.kinScan, element: <ScanScreen /> },

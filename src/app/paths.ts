@@ -11,6 +11,9 @@ export const paths = {
   pitstop: '/pitstop',
   // From Home
   garage: '/garage',
+  garageNew: '/garage/new',
+  garageBike: '/garage/:bikeId',
+  garageBikeEdit: '/garage/:bikeId/edit',
   kin: '/friends',
   kinQr: '/friends/qr',
   kinScan: '/friends/scan',
@@ -42,6 +45,12 @@ export type KinTab = 'friends' | 'requests' | 'find'
 
 export function kinTabPath(tab: KinTab): string {
   return tab === 'friends' ? paths.kin : `${paths.kin}?tab=${tab}`
+}
+
+/** One of the rider's bikes in the Garage, or its edit form. */
+export function bikePath(bikeId: string, edit = false): string {
+  const path = paths.garageBike.replace(':bikeId', encodeURIComponent(bikeId))
+  return edit ? `${path}/edit` : path
 }
 
 /** A rider's screen. `via`: their full @handle, when that is how the rider found them. */

@@ -75,7 +75,7 @@ function refuse(route: Route, status: number, error: string, message: string) {
 }
 
 /** The file inside a multipart upload (supabase-js sends Blobs as form data), or the raw body. */
-function uploadedFile(request: Request): StoredFile {
+export function uploadedFile(request: Request): StoredFile {
   const body = request.postDataBuffer() ?? Buffer.alloc(0)
   const type = request.headers()['content-type'] ?? ''
   const boundary = /boundary=(?:"([^"]+)"|([^;]+))/.exec(type)

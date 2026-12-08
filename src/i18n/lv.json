@@ -561,5 +561,88 @@
     "updateReady": "Ir pieejama jauna RoadKin versija.",
     "reload": "Pārlādēt",
     "later": "Vēlāk"
+  },
+  "garage": {
+    "title": "Garāža",
+    "intro": "Tavi motocikli. Galvenais motocikls redzams sākumā un uz pogas Brauciens.",
+    "signInFirst": "Pieslēdzies, lai motociklus un to apkopi turētu vienuviet.",
+    "loading": "Ielādē tavus motociklus…",
+    "retry": "Mēģināt vēlreiz",
+    "offline": "Tam vajag interneta savienojumu.",
+    "empty": "Vēl nav neviena motocikla. Pievieno to, ar kuru brauc.",
+    "add": "Pievienot motociklu",
+    "main": "Galvenais",
+    "setMain": "Padarīt par galveno",
+    "setMainLabel": "Padarīt {{name}} par galveno motociklu",
+    "madeMain": "{{name}} tagad ir tavs galvenais motocikls.",
+    "mainNote": "Galvenais motocikls redzams uz pogas Brauciens un sākumā. Ja braucienam izvēlies citu, galvenais nemainās.",
+    "isMainNote": "Šis ir tavs galvenais motocikls: tas redzams uz pogas Brauciens un sākumā.",
+    "notMainNote": "Galvenais motocikls redzams uz pogas Brauciens un sākumā.",
+    "cc": "{{cc}} cm³",
+    "km": "{{km}} km",
+    "ccUnit": "cm³",
+    "kmUnit": "km",
+    "edit": "Labot motociklu",
+    "delete": "Dzēst motociklu",
+    "deleteConfirm": "Pieskaries vēlreiz, lai dzēstu",
+    "deleted": "{{name}} izdzēsts.",
+    "complete": {
+      "short": "Papildini šo motociklu",
+      "title": "Papildini savu motociklu",
+      "text": "Šo motociklu izveidojām no tava profilā norādītā motocikla. Pievieno ražotāju un tipu.",
+      "action": "Papildināt"
+    },
+    "photos": {
+      "title": "Foto",
+      "note": "Līdz 6. Pirmais ir titulfoto. Atrašanās vietas un kameras dati tiek noņemti tavā telefonā.",
+      "add": "Pievienot foto",
+      "working": "Pievieno foto…",
+      "remove": "Noņemt foto: {{name}}",
+      "removeCover": "Noņemt titulfoto: {{name}}"
+    },
+    "odometer": {
+      "title": "Odometrs",
+      "unknown": "Vēl nav ievadīts",
+      "update": "Jauns rādījums",
+      "save": "Saglabāt rādījumu",
+      "saved": "Odometrs saglabāts."
+    },
+    "form": {
+      "newTitle": "Pievienot motociklu",
+      "editTitle": "Labot motociklu",
+      "manufacturer": "Ražotājs",
+      "manufacturerPlaceholder": "Piemēram: Honda",
+      "model": "Modelis",
+      "modelPlaceholder": "Piemēram: Africa Twin",
+      "type": "Tips",
+      "cc": "Motora tilpums",
+      "odometer": "Odometrs tagad",
+      "odometerNote": "Apkopes atgādinājumiem. To vari atjaunot jebkurā laikā.",
+      "save": "Saglabāt motociklu",
+      "saved": "Motocikls saglabāts.",
+      "added": "Motocikls pievienots."
+    },
+    "types": {
+      "cruiser": "Kruīzers",
+      "sport": "Sporta",
+      "enduro": "Enduro",
+      "adventure": "Adventure",
+      "naked": "Naked",
+      "touring": "Tūrisma",
+      "scooter": "Motorollers",
+      "classic": "Klasika",
+      "other": "Cits"
+    },
+    "errors": {
+      "network": "Nav savienojuma. Pārbaudi internetu un mēģini vēlreiz.",
+      "tooMany": "Tas ir ierobežojums: 10 motocikli, 6 foto katram.",
+      "notFound": "Šī motocikla tavā garāžā vairs nav.",
+      "photoRefused": "Foto neizdevās saglabāt. Mēģini vēlreiz vai izvēlies citu.",
+      "unknown": "Kaut kas nogāja greizi. Mēģini vēlreiz.",
+      "manufacturer": "Ražotājam var būt līdz 40 rakstzīmēm.",
+      "model": "Ievadi modeli, līdz 80 rakstzīmēm.",
+      "cc": "Ievadi motora tilpumu no 49 līdz 3000 cm³ vai atstāj tukšu.",
+      "odometer": "Ievadi odometra rādījumu km, no 0 līdz 2 000 000."
+    }
   }
 }
