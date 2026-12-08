@@ -1,0 +1,32 @@
+/*
+ * Ask once (DESIGN.md §4, Other screens): a full-screen card over the screen and the tab bar.
+ * Same layer as the tab bar but later in the page, so it covers it; the SOS pill stays above.
+ */
+.ask-once {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-tabbar);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--night);
+}
+
+.ask-once .inner {
+  padding-bottom: calc(var(--bottom-safe) + 24px);
+}
+
+.ask-once h2[tabindex='-1']:focus {
+  outline: none;
+}
+
+.ask-once__body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.ask-once__answers {
+  display: grid;
+  gap: 12px;
+}

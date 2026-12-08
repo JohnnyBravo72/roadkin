@@ -218,6 +218,20 @@
     "signInToAccept": "Sign in to answer the friend invite you opened. It waits here until you do.",
     "aRider": "A rider",
     "offline": "This needs a connection.",
+    "askOnce": {
+      "label": "Welcome to RoadKin",
+      "close": "Close",
+      "step": "Step {{step}} of {{total}}",
+      "handleTitle": "Pick your @handle",
+      "handleText": "Friends find you by it, and it shows under your name. Keep the one we made, or pick your own.",
+      "continue": "Continue",
+      "findTitle": "Can riders find you by name?",
+      "findText": "If yes, any rider can search for your name or @handle and send you a friend request. If not, they need your full @handle, your link or your QR code.",
+      "findYes": "Yes, find me by name",
+      "findNo": "Only by my @handle or QR",
+      "later": "You can change this any time in Settings › Privacy.",
+      "saved": "Saved. You can change it in Settings › Privacy."
+    },
     "tabs": {
       "label": "Friends",
       "friends": "My friends",

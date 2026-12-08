@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { Outlet, useLocation, useMatches } from 'react-router'
 import { getNavDirection } from '../../app/navDirection'
 import type { RouteHandle } from '../../app/routeHandle'
@@ -7,8 +7,10 @@ import { OfflineNotice } from '../../pwa/OfflineNotice'
 import { PwaUpdatePrompt } from '../../pwa/PwaUpdatePrompt'
 import { useOnline } from '../../pwa/useOnline'
 import { AuthProvider } from '../../features/auth/AuthProvider'
+import { AskOnce } from '../../features/kin/AskOnce'
 import { KinLiveProvider } from '../../features/kin/KinLiveProvider'
 import { PendingKinRedirect } from '../../features/kin/PendingKinRedirect'
+import { useAskOnce } from '../../features/kin/useAskOnce'
 import { SheetProvider } from '../sheet/SheetProvider'
 import { SosButton } from '../sos/SosButton'
 import { ToastProvider } from '../toast/ToastProvider'
@@ -72,23 +74,62 @@ export function AppShell() {
         <KinLiveProvider>
           <ToastProvider>
             <SheetProvider>
-              <PendingKinRedirect />
-              {/* First in the tab order on every app screen; drawn over the screen's first row. */}
-              {chrome && <SosButton />}
-              <div className={scrolled ? 'top-scrim is-on' : 'top-scrim'} aria-hidden="true" />
-              <main className="shell-main">
-                {/* Keyed by path: each screen mounts fresh (top of page, slide-in animation). */}
-                <ScreenFrame key={pathname} ref={screenRef} onScrolled={onScrolled}>
-                  <Outlet />
-                </ScreenFrame>
-              </main>
-              <div className="tabfade" aria-hidden="true" />
-              <TabBar hidden={!chrome} onReselect={scrollToTop} />
-              <PwaUpdatePrompt />
+              <ShellBody
+                chrome={chrome}
+                scrolled={scrolled}
+                screenKey={pathname}
+                screenRef={screenRef}
+                onScrolled={onScrolled}
+                onReselect={scrollToTop}
+              />
             </SheetProvider>
           </ToastProvider>
         </KinLiveProvider>
       </AuthProvider>
     </div>
+  )
+}
+
+interface ShellBodyProps {
+  chrome: boolean
+  scrolled: boolean
+  screenKey: string
+  screenRef: RefObject<HTMLDivElement | null>
+  onScrolled: (scrolled: boolean) => void
+  onReselect: () => void
+}
+
+/**
+ * Everything inside the providers. Ask once (D13) covers the screen and the tab bar, which
+ * slides away and, like the screen, can't be reached meanwhile; the SOS pill stays.
+ */
+function ShellBody({
+  chrome,
+  scrolled,
+  screenKey,
+  screenRef,
+  onScrolled,
+  onReselect,
+}: ShellBodyProps) {
+  const askOnce = useAskOnce(chrome)
+  const covered = askOnce.profile !== null
+
+  return (
+    <>
+      <PendingKinRedirect />
+      {/* First in the tab order on every app screen; drawn over the screen's first row. */}
+      {chrome && <SosButton />}
+      <div className={scrolled ? 'top-scrim is-on' : 'top-scrim'} aria-hidden="true" />
+      <main className="shell-main" inert={covered}>
+        {/* Keyed by path: each screen mounts fresh (top of page, slide-in animation). */}
+        <ScreenFrame key={screenKey} ref={screenRef} onScrolled={onScrolled}>
+          <Outlet />
+        </ScreenFrame>
+      </main>
+      <div className="tabfade" aria-hidden="true" />
+      <TabBar hidden={!chrome || covered} onReselect={onReselect} />
+      {askOnce.profile && <AskOnce profile={askOnce.profile} onDone={askOnce.done} />}
+      <PwaUpdatePrompt />
+    </>
   )
 }

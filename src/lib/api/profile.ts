@@ -36,6 +36,8 @@ export interface MyProfile {
   profileVisibility: ProfileVisibility
   questProgressVisibility: QuestProgressVisibility
   findableBy: FindableBy
+  /** When "Can riders find you by name?" was answered (D13); null: the app asks once. */
+  findMeAskedAt: string | null
 }
 
 /** What Edit profile saves besides the photo and the @handle. */
@@ -92,6 +94,7 @@ function toProfile(row: Tables<'profiles'>): MyProfile {
       'kin',
     ),
     findableBy: oneOf(FINDABLE_BY, row.findable_by, 'link'),
+    findMeAskedAt: row.find_me_asked_at,
   }
 }
 
@@ -179,6 +182,21 @@ export async function savePrivacy(
   try {
     const { error } = await supabase().from('profiles').update(values).eq('id', riderId)
     return error ? { ok: false, error: errorKey(error) } : { ok: true, value: undefined }
+  } catch (error) {
+    return { ok: false, error: errorKey(error) }
+  }
+}
+
+/**
+ * The answer to "Can riders find you by name?" (Ask once, D13): yes makes the rider findable by
+ * everyone; no (or closing the card) keeps what they have. Either way it is never asked again.
+ * Returns Who can find me as it now is.
+ */
+export async function answerFindMe(findMe: boolean): Promise<ProfileResult<FindableBy>> {
+  try {
+    const { data, error } = await supabase().rpc('answer_find_me', { find_me: findMe })
+    if (error) return { ok: false, error: errorKey(error) }
+    return { ok: true, value: oneOf(FINDABLE_BY, data, 'link') }
   } catch (error) {
     return { ok: false, error: errorKey(error) }
   }

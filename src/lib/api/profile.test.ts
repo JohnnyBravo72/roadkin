@@ -40,6 +40,7 @@ const ROW = {
   location_visibility: 'verified',
   quest_progress_visibility: 'everyone',
   findable_by: 'nobody',
+  find_me_asked_at: '2026-12-02T09:00:00Z',
 }
 const PROFILE = {
   id: RIDER_ID,
@@ -52,6 +53,7 @@ const PROFILE = {
   profileVisibility: 'public',
   questProgressVisibility: 'everyone',
   findableBy: 'nobody',
+  findMeAskedAt: '2026-12-02T09:00:00Z',
 } as const
 const FIELDS = {
   displayName: 'Mārtiņš Ozols',
@@ -239,6 +241,31 @@ describe('setHandle', () => {
     }
     client.rpc.mockResolvedValue({ data: null, error: { message: 'TypeError: Failed to fetch' } })
     expect(await api.setHandle('roadie')).toEqual({ ok: false, error: 'network' })
+  })
+})
+
+describe('answerFindMe', () => {
+  it('sends yes or no and returns Who can find me as saved', async () => {
+    client.rpc.mockResolvedValueOnce({ data: 'everyone', error: null })
+    expect(await api.answerFindMe(true)).toEqual({ ok: true, value: 'everyone' })
+    expect(client.rpc).toHaveBeenLastCalledWith('answer_find_me', { find_me: true })
+
+    client.rpc.mockResolvedValueOnce({ data: 'nobody', error: null })
+    expect(await api.answerFindMe(false)).toEqual({ ok: true, value: 'nobody' })
+    expect(client.rpc).toHaveBeenLastCalledWith('answer_find_me', { find_me: false })
+  })
+
+  it('tells a lost connection from other errors', async () => {
+    client.rpc.mockResolvedValueOnce({
+      data: null,
+      error: { message: 'TypeError: Failed to fetch' },
+    })
+    expect(await api.answerFindMe(true)).toEqual({ ok: false, error: 'network' })
+    client.rpc.mockResolvedValueOnce({
+      data: null,
+      error: { code: '42501', message: 'sign in first' },
+    })
+    expect(await api.answerFindMe(false)).toEqual({ ok: false, error: 'unknown' })
   })
 })
 

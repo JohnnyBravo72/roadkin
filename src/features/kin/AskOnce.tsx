@@ -1,0 +1,200 @@
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Icon } from '../../components/icons/Icon'
+import { useToast } from '../../components/toast/toastContext'
+import {
+  answerFindMe,
+  setHandle,
+  type HandleErrorKey,
+  type MyProfile,
+  type ProfileErrorKey,
+} from '../../lib/api/profile'
+import { useOnline } from '../../pwa/useOnline'
+import { ProfileMessage } from '../profile/ProfileMessage'
+import { HANDLE_MAX_LENGTH, handleValue, isHandleFormat } from '../profile/profileFields'
+// The heading and the @handle field look as on the other screens and in Edit profile.
+import '../../components/screen/Screen.css'
+import '../../screens/ProfileScreen.css'
+import './AskOnce.css'
+
+type Step = 'handle' | 'find'
+
+interface AskOnceProps {
+  profile: MyProfile
+  /** The card is done: answered, or closed (which counts as "only by my @handle or QR"). */
+  onDone: () => void
+}
+
+/**
+ * Ask once (RK-164, D13): after the first sign-in, and once for every rider who was never
+ * asked, "Pick your @handle" (only while the handle is the generated one), then "Can riders find
+ * you by name?" with two equal buttons and nothing pre-selected. Closing keeps what the rider
+ * has. It covers the screen and the tab bar; the SOS pill stays above it.
+ */
+export function AskOnce({ profile, onDone }: AskOnceProps) {
+  const { t } = useTranslation()
+  const toast = useToast()
+  const online = useOnline()
+  const ids = useId()
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const handleInput = useRef<HTMLInputElement>(null)
+  const steps: Step[] = profile.handleChangedAt === null ? ['handle', 'find'] : ['find']
+  const [step, setStep] = useState<Step>(steps[0])
+  const [handle, setHandleText] = useState(profile.handle)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<HandleErrorKey | ProfileErrorKey | null>(null)
+
+  // Each step starts with its heading in focus, so a screen reader reads the question.
+  useEffect(() => {
+    headingRef.current?.focus({ preventScroll: true })
+  }, [step])
+
+  function close() {
+    // Closing means "only by my @handle or QR". If it can't be saved now, the question simply
+    // comes again next time: nothing to tell the rider.
+    void answerFindMe(false)
+    onDone()
+  }
+
+  async function saveHandle(event: FormEvent) {
+    event.preventDefault()
+    const wanted = handleValue(handle)
+    if (!isHandleFormat(wanted)) {
+      setError('handleFormat')
+      handleInput.current?.focus()
+      return
+    }
+    setError(null)
+    // Keeping the generated one is a choice too: nothing to save.
+    if (wanted !== profile.handle) {
+      setBusy(true)
+      const picked = await setHandle(wanted)
+      setBusy(false)
+      if (!picked.ok) {
+        setError(picked.error)
+        if (picked.error.startsWith('handle')) handleInput.current?.focus()
+        return
+      }
+      setHandleText(picked.value)
+    }
+    setStep('find')
+  }
+
+  async function answer(findMe: boolean) {
+    setBusy(true)
+    setError(null)
+    const result = await answerFindMe(findMe)
+    setBusy(false)
+    if (!result.ok) {
+      setError(result.error)
+      return
+    }
+    toast(t('kin.askOnce.saved'))
+    onDone()
+  }
+
+  const titleId = `${ids}-title`
+  const stepNumber = steps.indexOf(step) + 1
+  const handleError = error !== null && error.startsWith('handle')
+
+  return (
+    <div
+      className="ask-once"
+      role="dialog"
+      aria-labelledby={titleId}
+      // On the card only: Escape in the SOS sheet over it closes the sheet, not the card.
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && !busy) close()
+      }}
+    >
+      <div className="wrap inner">
+        <div className="first-row backbar">
+          <button
+            type="button"
+            className="iconbtn"
+            aria-label={t('kin.askOnce.close')}
+            onClick={close}
+            disabled={busy}
+          >
+            <Icon name="x" />
+          </button>
+        </div>
+
+        <header className="sub-head">
+          <span className="eyebrow">
+            {steps.length > 1
+              ? t('kin.askOnce.step', { step: stepNumber, total: steps.length })
+              : t('kin.askOnce.label')}
+          </span>
+          <h2 className="h-l" id={titleId} ref={headingRef} tabIndex={-1}>
+            {step === 'handle' ? t('kin.askOnce.handleTitle') : t('kin.askOnce.findTitle')}
+          </h2>
+          <p className="sub-head__intro">
+            {step === 'handle' ? t('kin.askOnce.handleText') : t('kin.askOnce.findText')}
+          </p>
+        </header>
+
+        {step === 'handle' ? (
+          <form className="ask-once__body" noValidate onSubmit={(event) => void saveHandle(event)}>
+            <div className="profile-field">
+              <label className="profile-label" htmlFor={`${ids}-handle`}>
+                {t('profile.handle')}
+              </label>
+              <div className="field">
+                <span className="field__prefix" aria-hidden="true">
+                  @
+                </span>
+                <input
+                  ref={handleInput}
+                  id={`${ids}-handle`}
+                  name="handle"
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  maxLength={HANDLE_MAX_LENGTH}
+                  aria-describedby={`${ids}-handle-note`}
+                  aria-invalid={handleError || undefined}
+                  value={handle}
+                  onChange={(event) => setHandleText(event.target.value)}
+                />
+              </div>
+              <p className="profile-note" id={`${ids}-handle-note`}>
+                {t('profile.handleFirstNote')}
+              </p>
+            </div>
+            <ProfileMessage error={error} />
+            <button type="submit" className="btn btn-primary" disabled={busy || !online}>
+              {t('kin.askOnce.continue')}
+            </button>
+          </form>
+        ) : (
+          <div className="ask-once__body">
+            {/* Two equal answers: same size and style, neither chosen in advance (D13). */}
+            <div className="ask-once__answers">
+              <button
+                type="button"
+                className="btn btn-ghost"
+                disabled={busy || !online}
+                onClick={() => void answer(true)}
+              >
+                {t('kin.askOnce.findYes')}
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost"
+                disabled={busy || !online}
+                onClick={() => void answer(false)}
+              >
+                {t('kin.askOnce.findNo')}
+              </button>
+            </div>
+            <ProfileMessage error={error} />
+            <p className="profile-note">{t('kin.askOnce.later')}</p>
+          </div>
+        )}
+        {!online ? <p className="profile-note">{t('kin.offline')}</p> : null}
+      </div>
+    </div>
+  )
+}
