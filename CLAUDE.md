@@ -5,17 +5,17 @@ Read this first in every session. Keep it short; details live in `docs/`.
 ## What we are building
 RoadKin is a motorcycle riders' app with five tabs (Home · Quest · Ride · Map · Pitstop) and SOS on every screen. Riders add friends (mutual requests by name, @handle, QR or invite link), ride and chat in groups, keep their bikes in a Garage with service reminders and one **main bike** (its type is the Ride button's icon), post ride-outs (short or long), record rides (own km goals as rings, a year calendar) and ride routes from a library, do quests along set routes with GPS- and photo-verified check-ins, challenge friends, earn points and badges (never for speed), find services at Pitstop (places to eat and stay, moto schools, instructors, shops, rentals, bike services, tow), share road reports, and ask for help by category (accident, breakdown, out of fuel). An admin area manages quests, routes, challenges, badges, partners and reports. Later: riders' own routes and quests, weather, spending points on rewards, touring, native apps.
 
-- Product plan, releases and milestones: `docs/PROJECT_PLAN.md` (replanned 8 Dec 2026; §10 lists decisions still waiting for the user's OK: don't build on one before it is given)
+- Product plan, releases and milestones: `docs/PROJECT_PLAN.md` (replanned 8 Dec 2026 and approved, except the timing, D62 in §10: no code for the replan before the user's OK)
 - Architecture, data model, security: `docs/ARCHITECTURE.md`
 - Visual design system and navigation: `docs/DESIGN.md`
-- Feature backlog with stable IDs (RK-001…RK-244): `docs/FEATURES.md`
+- Feature backlog with stable IDs (RK-001…RK-247): `docs/FEATURES.md`
 - Target screens: the team's newer prototype, `docs/inputs/netlify-prototype/`, next to the team's sketches. `docs/inputs/` is local only and git-ignored: it is colleagues' work and the repo is public, so never commit it or copy its images or code into the repo. If it's missing, ask the user; DESIGN.md and PROJECT_PLAN.md §2 and §8 describe it. Where it and our docs differ, the docs win.
 - The look (tokens, type, components): `prototype/index.html`, the first prototype
 
 ## Stack (decided)
 - Front end: React + TypeScript + Vite, installable PWA (`vite-plugin-pwa`), React Router, i18next.
 - Back end: Supabase (Postgres + PostGIS, Auth with TOTP MFA for staff, Storage, Realtime, Edge Functions, pg_cron). No custom server.
-- Maps: MapLibre GL JS with OpenFreeMap tiles (no key); OpenStreetMap attribution on every map.
+- Maps: MapLibre GL JS with OpenFreeMap tiles (no key). Places come from our own OpenStreetMap extract of Latvia, never from public Overpass servers. "© OpenStreetMap contributors" on every map and every list of its places.
 - Tests: Vitest (unit), Playwright (end-to-end, phone viewport), pgTAP (database).
 - Hosting: GitHub Pages via GitHub Actions (static build). Supabase hosts data.
 - Later: Capacitor wrap for App Store / Google Play (background GPS, push, crash detection).
@@ -54,11 +54,11 @@ RoadKin is a motorcycle riders' app with five tabs (Home · Quest · Ride · Map
 - Every rider-owned Storage file sits under `<rider id>/` (account deletion relies on it), and photos are re-encoded on the phone so no EXIF or GPS leaves it.
 - SOS always shows "Call 112" and never implies RoadKin replaces emergency services. Call 112 comes first only for an accident or when someone may be hurt; breakdown and out-of-fuel requests ask friends (from R2 also helpers nearby) for help without emergency wording. An SOS goes only to the people the rider allows in "Who receives my SOS", and the sheet says who before sending. It works for every rider, also a suspended one.
 - Quest check-ins are validated server-side (PostGIS, 200 m radius, accuracy ≤ 50 m) and need a photo taken in the app's own camera at the checkpoint (no gallery uploads). Never trust a client-sent "done" flag.
-- Nothing rewards or shows speed (RK-150): no speed or average speed anywhere (friends see a ride's km, not its time), no races, timed challenges or rankings by km or time, no ride-time goals, no badges for km in one day, night riding or daily streaks, no radar or speed-camera layer, report or warning. Km goals are the rider's own and earn nothing.
+- Nothing rewards or shows speed (RK-150): no speed or average speed anywhere (friends see a ride's km, not its time), no races, timed challenges or rankings by km or time, no ride-time goals, no badges for km in one day, night riding or daily streaks, no radar or speed-camera layer, report or warning. Km goals are the rider's own and earn nothing; a missed week is never shown as a failure, and the off-season pause is respected (also by R2's streaks, which count weeks, never days).
 - No live rider positions in the web app: no riders on the map, no "riding nearby", nobody's position shown to others (SOS sends the sender's place to the people alerted). Native only. A ride-out's meeting point is a pin, never "my location".
 - Points live in an append-only ledger written only by security-definer functions: no updates, no deletes (except the account-deletion cascade); corrections are new rows with a note.
-- Admin rights are enforced in the database: RLS through `private.is_admin()`, which also needs MFA (`aal2`). Staff roles are granted with SQL on the dashboard, never in a migration or anywhere in the repo. Every admin-managed table writes to the audit log.
+- Admin rights are enforced in the database: RLS through `private.is_admin()`, which also needs MFA (`aal2`). Staff roles are granted with SQL on the dashboard, never in a migration or anywhere in the repo, which also never names moderators or admins. Every admin-managed table writes to the audit log.
 - Blocks are enforced in the database (RLS and functions), everywhere: a blocked rider never finds, requests or sees the blocker, their rides, messages, challenges or help requests. A declined friend request is never shown to the sender, by any screen or API answer.
-- Groups and chat: membership decides in the database, and losing it ends the chat and the group's rides at once. Message text never goes into push, Realtime payloads or logs. Staff read only what was reported. Every way one rider reaches another needs Report, Block and a limit, and checks `private.may_post`.
+- Groups and chat: membership decides in the database, and losing it ends the chat and the group's rides at once. Direct messages only between friends, and any rider can turn them off; the database checks both on every message. Message text never goes into push, Realtime payloads or logs. Staff read only what was reported. Every way one rider reaches another needs Report, Block and a limit, and checks `private.may_post`.
 - No phone-contact import (GDPR). Who can find a rider is their own choice ("Who can find me", asked once); by default strangers can't search for them.
 - Ask before adding a new paid service or a new third-party API key.

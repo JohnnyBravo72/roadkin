@@ -10,7 +10,7 @@ A riders' app that makes every free day a good ride and no rider truly alone: pl
 ## 2. New direction (8 Dec 2026)
 **The team's newer clickable prototype is the target for the app**: its screens, their order and how they feel. It is colleagues' work and stays out of the public repo (`docs/inputs/netlify-prototype/`, git-ignored; ask the team for it). It is a demo with made-up data, so this plan says what we build from it, in which release, and where we depart from it. The replan of 5 Dec 2026 (the team's two sketches, also in `docs/inputs/`) still holds wherever this section doesn't change it.
 
-**Status: proposed 8 Dec 2026.** D40–D42 are decided. D29 (reopened) and D43–D61 are recommendations waiting for an OK (§10), and the rest of this plan is written as if they were accepted. No code for this replan before that OK.
+**Status: approved 8 Dec 2026**, D47, D54, D55 and D58 with changes (§10). Only the timing (D62, §3) waits for an OK. No code for this replan before it.
 
 ### Decided (D40–D42)
 - **Tabs**: Home · Quest · **Ride** (centre) · Map · **Pitstop**. Apex is called Pitstop everywhere on screen, and `/apex` forwards to `/pitstop`. Pitstop has **Top** (routes, bikers, quests) and **Services** (places to eat, places to stay, moto schools, instructors, shops, rent, service, bike evacuation).
@@ -23,16 +23,16 @@ A riders' app that makes every free day a good ride and no rider truly alone: pl
 |---|---|---|
 | **Home**: photo and greeting, garage card with service status, rows Groups, Friends, Chat, Saved routes, Progress, Settings | R1, each row with its feature (M4–M12) | It is the front door. A row appears once it works (D39) and shows the rider's own counts, never where anyone is (D44) |
 | **Garage**: several service items per bike (chain, oil, brakes), km left, Done | R1 (M4, M8) | The Garage isn't built yet, so this costs little now and a migration later |
-| **Activity rings** with goals | R1 (M8) | They only need recorded rides. The rider's own goals, per week and optionally per day; distance and ride days, not riding time; no points, streaks or reminders (D47) |
+| **Activity rings** with goals | R1 (M8) | They only need recorded rides. The rider's own goals, per week and optionally per day; distance and ride days, not riding time; an off-season pause, and a missed week is never a failure; no points or reminders (D47). Streaks, counted in weeks, come in R2 |
 | **Year calendar of km** | R1 (M8) | The same data and one screen. Km per day, no average speed (D50) |
-| **Levels** | R1 (M10), if D29 says yes | A few lines on top of points |
+| **Levels** | R1 (M10; D29) | A few lines on top of points |
 | **Monthly themed challenge** | R1 (M11) | It is the official challenge we had planned (RK-186), one a month |
 | **Daily themed challenges** | R2 | A reward every day is a streak by another name (RK-150), and seven themes need content. They return as a "theme of the day" suggestion without points (D60) |
 | **Limited editions** | R1 (M11) | A badge with a start and an end date, open for at least a week so nobody rides at night or in bad weather for it (D60) |
 | **Trends from other riders** | R2 | They need challenges made by riders, so moderation, and enough riders for a trend to mean something. Until then Pitstop › Top shows what is popular |
 | **Route library**: ride, save | R1 (M12) | Routes reuse the quest editor and the map. 10–15 routes picked by us are useful, and safe, from day one (D57) |
 | **Route library**: riders' own routes, challenge friends to a route | R2 | Riders' tracks are personal data and need review; checking that a route was ridden means comparing a recorded track with it. In R1 a route that has a quest offers that quest's friend challenge (D57) |
-| **Map layers**: food, fuel, views, garages | R1 (M12) | Food and garages are Pitstop's own listings; fuel and views are a one-off import from OpenStreetMap (D58) |
+| **Map layers**: food, fuel, views, garages | R1 (M12) | Pitstop's partners plus our own extract of OpenStreetMap for Latvia, which also fills Pitstop categories that have no partners yet (D58) |
 | **Weather screen and riding window** | R2 | A new data source whose terms need checking; nothing in R1 depends on it (D59) |
 | **"Plan my free day"** | R2 | It needs the weather and a full route library to give good answers. Rules, as in the prototype (its "AI" scores a fixed list), then a paid AI once there is revenue (D36, D59). In R1, Random offers a random library route |
 | **Official challenges with partner prizes** | Challenges R1 (M11), prizes R3 | Prizes have value, so they wait for the points terms and stronger anti-cheat. A safe smaller step comes first (D45) |
@@ -55,8 +55,8 @@ Full backlog with IDs: `FEATURES.md`.
 
 | Release | Theme | Stories | Goal |
 |---|---|---|---|
-| R1 First release | Five tabs, Settings, friends, **groups and chat**, garage with a main bike, ride-outs, recording with rings and a year calendar, quests with photo check-ins, points, badges and levels, admin, Pitstop, **route library**, map with reports and layers, SOS | 111 | A closed beta of 20–50 riders in Latvia uses every tab for real |
-| R2 Community | Own quests, riders' routes and route challenges, trends, theme of the day, "Plan my free day", weather and the riding window, Top bikers, helpers nearby, ride-out chat, comments, phone verification and login, partner offers | 22 | Riders make the content themselves |
+| R1 First release | Five tabs, Settings, friends, **groups and chat**, garage with a main bike, ride-outs, recording with rings and a year calendar, quests with photo check-ins, points, badges and levels, admin, Pitstop, **route library**, map with reports and layers, SOS | 113 | A closed beta of 20–50 riders in Latvia uses every tab for real |
+| R2 Community | Own quests, riders' routes and route challenges, trends, theme of the day, "Plan my free day", weather and the riding window, weekly streaks, Top bikers, helpers nearby, ride-out chat, comments, phone verification and login, partner offers | 23 | Riders make the content themselves |
 | R3 Rewards and partners | Spending points, partner prizes and rewards, Premium pass, payments, partner self-service and booking | 17 | First revenue |
 | R4 Touring | Long-ride planner, country rules, trip preparation, trusted-person check-ins | 53 | A touring biker plans and rides a multi-day, multi-country trip |
 | Native | Capacitor build: background GPS, live location, crash detection, offline maps, voice in the intercom | 6 | App-store release |
@@ -72,43 +72,79 @@ Full backlog with IDs: `FEATURES.md`.
 
 **Order after R1** (D10): Community, then Rewards and partners, then Touring.
 
-### R1 scope and timing (D56)
-What this replan does to the first release, in tasks of about one Claude Code session each:
+### R1 scope and timing (D56, D62)
+**The arithmetic**, in tasks of about one Claude Code session each:
 
-| Change | Tasks |
-|---|---|
-| Still open in the plan of 5 Dec 2026 (M3 to the beta) | 48 |
-| Pitstop instead of Apex (M3) | +1 |
-| **Groups, group rides and chat** (M7). The milestone has 7 tasks; two of them, staff accounts and report and moderation, were planned anyway and only come earlier | +5 |
-| Rings and year calendar (M8) | +1 |
-| Route library (M12): +2, and it takes over Random ride's task | +1 |
-| Fuel and Views layers (M12) | +1 |
-| Helpers nearby → R2 | −1 |
-| Ride-out picture card → R2 | −1 |
-| **Open now** | **55** |
+| Step | Tasks | Total |
+|---|---|---|
+| Still open in the plan of 5 Dec 2026 (M3 to the beta) | | 48 |
+| Pitstop instead of Apex (M3) | +1 | 49 |
+| Groups, group rides and chat (M7), first estimate: 7 tasks, 2 of them already among the 48 | +5 | 54 |
+| Rings and year calendar (M8) | +1 | 55 |
+| Route library (M12) | +2 | 57 |
+| Fuel and Views layers (M12) | +1 | 58 |
+| Random ride's own task, now part of the route library | −1 | 57 |
+| **Before the cuts** | | **57** |
+| Helpers nearby → R2 | −1 | 56 |
+| Ride-out picture card → R2 | −1 | 55 |
+| Four smaller cuts (below): they make tasks shorter, not fewer | 0 | 55 |
+| **After the cuts** (the first estimate) | | **55** |
+| Groups and chat broken down properly: 13 tasks, not 7 | +6 | 61 |
+| Real bike test of recording, in spring (M13) | +1 | 62 |
+| **Open now** | | **62** |
 
-**Proposed to move out**, so groups fit:
-- **Helpers nearby** (RK-104, RK-202) → R2, with phone verification. With 20–50 testers spread over Latvia hardly anyone would be within 25 km, and it brings strangers to a rider alone on the road. SOS still reaches friends and emergency contacts, and a breakdown also lists bike service and tow.
+By milestone: M3 3 · M4 4 · M5 6 · M6 5 · M7 13 · M8 6 · M9 4 · M10 5 · M11 3 · M12 6 · M13 7. Only M7 has been broken down this closely. The others may grow too, so the dates below also show a 20 % reserve (74 tasks).
+
+**Moved out** (D56, approved):
+- **Helpers nearby** (RK-104, RK-202) → R2, with phone verification. With 20–50 testers spread over Latvia hardly anyone would be within 25 km, and it brings strangers to a rider alone on the road. SOS still reaches friends and emergency contacts.
 - **The ride-out picture card** (RK-241) → R2. An open ride-out can still be shared as a link.
-- **Road-report alerts while riding** (RK-215) → R2. The reports stay on the map.
-- **Battery saving** while recording (RK-242) → R2.
-- **The duplicate-photo check** (RK-243) → R3, before points can be spent. The photos are kept, so they can be compared later.
-- **The in-app support form** → R2. Contact support and Report a problem open an email instead.
+- Smaller cuts: **road-report alerts while riding** (RK-215) → R2, the reports stay on the map; **battery saving** while recording (RK-242) → R2; **the in-app support form** → R2, an email until then; **the duplicate-photo check** (RK-243) → R3, before points can be spent (the photos are kept, so they can be compared later).
 
-The last four make tasks smaller but don't remove any: together about two tasks' worth of work.
+**If time still runs short**, move to R2 in this order: fuel and views layers, Random, the year calendar, Top › Bikers among friends, the monthly challenge, direct messages (group chat stays), partner quests.
 
-**If time still runs short**, move to R2 in this order: fuel and views layers, Random, the year calendar, Top › Bikers among friends, the monthly challenge, chat between friends (group chat stays), partner quests.
+**Our pace so far**, counting tasks that are finished, live tests included:
 
-**Timing.** The target stays: testers on the road at the start of the 2027 season (mid-April), 18 weeks away. 55 tasks mean **three a week, live tests included**; at four a week the building ends in mid-March. Coding has run faster than that so far. What can't be sped up:
-1. **Moderation.** Group chat needs someone who looks at reports every day. At least two people must be named before strangers can join groups (D55).
-2. **The recording spike** (D22) decides whether Record, the rings, the calendar, distance badges and km-based service reminders work in the web app. Do it this month, by car if the roads are icy.
-3. **Content.** 15–20 quests, 10–15 routes and partners in eight Services categories, each with consent. Start in January; it is the team's work, not code.
+| Period | Finished | Days | A week |
+|---|---|---|---|
+| Everything, 29 Nov – 7 Dec (M0, M1, M2, four parts of M3) | 23 | 9 | 18 |
+| After M0, 30 Nov – 7 Dec | 17 | 8 | 15 |
+
+Three a week is a fifth of that. But nine days are a short sample, with long days and two replans in it, and what comes next is slower: M7 and M8 need two or three phones at once, M6 a domain and an email provider, M9–M13 content, partners and a lawyer. **Plan with five a week**, a third of the real pace, and measure again after M4.
+
+| Pace | 62 tasks done | 74 (with the reserve) |
+|---|---|---|
+| 3 a week | 2 May | 30 May |
+| 4 a week | 27 March | 17 April |
+| **5 a week (the plan)** | **5 March** | **22 March** |
+| 15 a week (as so far) | 6 January | 12 January |
+
+The target stays mid-April 2027, the start of the season: at five a week the building leaves at least three weeks spare. At three a week it would miss it. What can't be sped up by coding:
+1. **Moderation.** Group chat needs someone who looks at reports every day (D55).
+2. **The recording test** (D22) decides whether Record, the rings, the calendar, distance badges and km-based service reminders work in the web app. Car and recorded tracks in December (M8 task 1), the real bike in spring (M13 task 6).
+3. **Content.** 15–20 quests and 10–15 routes, and partners where we can get them; an empty Services category doesn't hold up the launch (D58). Start in January; it is the team's work, not code.
 4. **Law.** Privacy policy, terms, 16+ and the rules for chat (DSA, below) need a legal check. Book it for February.
 5. **Winter.** Check-ins and group rides can't be tried on real rides before March.
 
-**Checkpoint on 1 March 2027**: if M8 isn't finished, open the beta in two stages: friends, garage, ride-outs, groups, SOS and recording in April; quests, points, routes and Pitstop in June.
+**Checkpoints**: 1 February, M7 should be done (an early warning, nothing changes yet). **1 March: if M8 isn't done, the beta opens in two stages.**
 
-**Chat and the law** (for the legal check). The EU Digital Services Act gives small companies a pass on the rules for large platforms, but its rules for anyone who hosts users' content appear to apply at any size: a way to report illegal content (Art. 16) and a reason given to a rider whose content or account is restricted (Art. 17). M7 task 2 builds both.
+### The beta in two stages (only if M8 slips past 1 March)
+
+| | Stage 1: Ride together | Stage 2: Quests and places |
+|---|---|---|
+| Opens | 15 April 2027 | 15 June 2027, before Midsummer |
+| Testers | 10–15 riders we know, by invite | 20–50 |
+| What works | Friends, Garage and main bike, ride-outs, SOS, groups, group rides, chat (M3–M7) | Plus Record, rings, calendar and service reminders (M8, if not there yet), quests and points, badges and challenges, Pitstop, routes and the map (M9–M12) |
+| What doesn't yet | Quest, Map and Pitstop show their "Soon" cards | What the cut order above moved to R2 |
+| Must be ready | M6 and M7 with their live tests passed; two moderators with MFA; privacy policy, terms and 16+ after the legal check; FAQ and a support address; Supabase Pro (M13 tasks 2–5) | The bike test passed (M13 task 6); one quest ridden from start to finish on a real road; at least 8 quests and 6 routes; the points rules page |
+| We want to learn | Do riders find each other, post rides and turn up? Is moderation bearable? | Do quests and points bring riders back? |
+
+- **Record isn't a condition for stage 1.** It joins as an ordinary update once M8 is done and the bike test has passed.
+- **If M7 isn't done by 1 April**, stage 1 opens without groups and chat. They are never opened half-moderated.
+- **If something in stage 2 isn't ready by 15 June**, it is left out, in the cut order; the date doesn't move.
+- It is the same app and the same accounts: nothing is reset between the stages, and stage 1's testers stay in stage 2.
+- What it buys: one stage in mid-April needs 3.4 tasks a week; two stages need 2.3.
+
+**Chat and the law** (for the legal check). The EU Digital Services Act gives small companies a pass on the rules for large platforms, but its rules for anyone who hosts users' content appear to apply at any size: a way to report illegal content (Art. 16) and a reason given to a rider whose content or account is restricted (Art. 17). M7 tasks 3–5 build both.
 
 ## 4. Release 1 milestones
 Each milestone ends with working, deployed software. Do them in order. One Claude Code session per task is a good size.
@@ -122,8 +158,8 @@ Each milestone ends with working, deployed software. Do them in order. One Claud
 | M2 task 12 | M5 task 6 | R2 (RK-241) | Share card |
 | M2 task 13 (M2.10 in `*_ride_outs.sql`) | M5 task 7 | M5 task 6 | Ride-out cleanup |
 | M5 | M6 | M6 | SOS and notifications |
-| M6 | M8 tasks 1 and 6 | **M7** tasks 1–2 | Staff, report and moderation |
-| — | R2 | **M7** tasks 3–7 | Groups and chat |
+| M6 | M8 tasks 1 and 6 | **M7** tasks 1–5 | Staff, report and moderation |
+| — | R2 | **M7** tasks 6–13 | Groups and chat |
 | — | M7 | **M8** | Record and progress |
 | M4 | M8 tasks 2–5 | **M9** | Partners and quest content |
 | M4 | M9 | **M10** | Quest play and points |
@@ -253,8 +289,8 @@ Safety comes before the game: SOS is promised on every screen. Helpers nearby (R
 
 Done when: on two phones a breakdown request reaches a friend as a help request; an accident shows Call 112 first; emergency contacts get an email; switching a group off in "Who receives my SOS" leaves it out; the medical info shows in the sheet and exists nowhere on the server; "I'm OK" ends it for everyone.
 
-### M7. Groups and chat (RK-204, RK-205, RK-105, RK-106 Report, RK-108, RK-190, RK-222…RK-225, RK-239; D24, D42, D53, D54, D55)
-New in R1. The tools that keep it safe come first (tasks 1–2), then groups, then chat. It comes after M6 because messages need push and its "only safety alerts while riding" rule.
+### M7. Groups and chat (RK-204, RK-205, RK-105, RK-106 Report, RK-108, RK-190, RK-222…RK-225, RK-239, RK-247; D24, D42, D53, D54, D55)
+New in R1. The tools that keep it safe come first (tasks 1–5), then groups, then chat. It comes after M6 because messages need push and its "only safety alerts while riding" rule.
 
 **Rules for groups (D53):**
 - **Open or private.** An open group is listed in Find a group with its name, description, region and member count, and a rider asks to join. A private group is never listed; only an invite gets you in. Who is in a group is shown to members only.
@@ -268,31 +304,63 @@ New in R1. The tools that keep it safe come first (tasks 1–2), then groups, th
 **Group rides**: a ride-out posted for a group is seen by its members only, who join at once, like friends on a friends' ride. The exact meeting point is still only for the leader and joined riders. Leaving a group, or being removed, also takes you off its upcoming rides; if you lead one, it is cancelled.
 
 **Rules for chat (D54):**
-- Group chat and chat between two friends. Text only, up to 1 000 characters; no photos, files or tappable links in R1.
+- Group chat, and **direct messages only between friends** (both accepted). **Any rider can turn direct messages off** (Settings › Privacy › Direct messages, on by default): friends then can't write to them, nor they to friends; old messages stay readable, and group chats, SOS and help requests aren't affected. Text only, up to 1 000 characters; no photos, files or tappable links in R1.
 - New members see messages from the moment they joined. No "online", "typing", "last seen" or read receipts.
 - Delete your own messages; group admins delete any in their group; mute a chat; report a message.
-- Friends can chat only while they are friends; removing or blocking a friend closes the chat.
+- Removing or blocking a friend makes the chat disappear for both, the same way, so a block can't be told from a removal.
 - Limits: 10 messages a minute, 300 a day. Messages are kept 12 months (D33) and go with the sender's account.
 - Notifications say who wrote and where, never the text, at most once in 10 minutes per chat, and wait in the inbox while riding.
 
-Tasks:
-1. **Staff, MFA and the audit log** (RK-190; was M8 task 1): `private.staff` (admin, moderator), granted only by SQL on the dashboard, never in a migration (the repo is public); `private.is_admin()` and `private.is_moderator()` also require MFA (TOTP, `aal2`); `admin_audit_log` written by triggers; the `/admin` area as a separate, lazy-loaded part of the app (its route guard is a convenience; RLS decides). `profiles.role` is dropped once nothing reads it.
-2. **Report and moderation** (RK-106 Report, RK-108, RK-223, RK-225, RK-239; was M8 task 6): report a rider, a ride-out, a help request, a group or a message (reason chips, optional note). A reported message is saved with the report, with up to 5 before it; **moderators can read no other chat**. Moderators can delete a message, close a group and suspend a rider (1, 7 or 30 days, or for good). The rider is told what was done and why and how to ask for a review. **A suspended rider can't post, ask or write, but SOS always works.** "I'm 16 or older" at sign-up, asked once of existing riders. Groups and chat open only for accounts on a **tester list** until M13 task 3, because the app is public and anyone can sign up (D55). pgTAP.
-3. **Groups: database** (RK-204, RK-222, RK-224): `groups`, `group_members`; functions to create, edit, invite, ask, answer, leave, remove, ban and hand over; group members in the profile read rule; the limits above; account deletion hands a group over. pgTAP for every rule, and races for the last place and the last owner.
-4. **Groups: app** (RK-204, RK-222, RK-224): Home › Groups with My groups (members, next ride, unread), Invitations and Find a group (by name and region); Create a group; the group's page (about, next rides, members, chat); the owner's and admins' tools; Leave; Report.
-5. **Group rides** (RK-204): `ride_outs.group_id` and the visibility `group`, in the database and in the posting form ("For a group"); the group's page and Ride-outs near you show them to members; push to members. pgTAP: a former member and a blocked member see nothing.
-6. **Chat: database** (RK-205, RK-105): `conversations`, `messages`, `conversation_reads`; read rules (member or friend, since joining, never across a block); limits; the 12-month job; live updates as an empty private broadcast and a fresh read, as for Friends (no message text in Realtime). pgTAP for who reads what and who is told.
-7. **Chat: app** (RK-205, RK-105): Home › Chat (all chats, unread counts), the chat screen, delete, mute, report; push. Then the live test with three accounts.
+Tasks (13; broken down on 8 Dec 2026, when the first estimate of 7 proved too low):
 
-Done when: a rider creates a group; a friend joins by invite and a stranger asks and is approved; a group ride shows for members only; a chat arrives live on two phones; a reported message reaches a moderator signed in with MFA, who suspends the sender, and the sender still reaches SOS; a blocked rider's messages are hidden; a removed member loses the group, its chat and its rides at once.
+*Staff accounts*
 
-### M8. Record, progress and service reminders (RK-109, RK-110, RK-172, RK-174, RK-168, RK-169, RK-207, RK-208, RK-213, RK-227, RK-228; D22, D23, D38, D47, D50)
-1. **Spike, done early** (this month if possible; it settles D22): a test page records GPS with a screen wake lock on an installed iPhone app and an Android phone on 30–60 min rides (a car will do in winter): gaps, battery, heat, what happens when the screen locks or a call comes in.
+1. **Staff and MFA: database** (RK-190): `private.staff` (admin, moderator), granted only by SQL on the dashboard, never in a migration (the repo is public); `private.is_admin()` and `private.is_moderator()`, which also require MFA (TOTP, `aal2`); `admin_audit_log` written by triggers; the tester list. pgTAP with a rider, a moderator and an admin, each with and without MFA.
+2. **Staff sign-in and the admin area: app** (RK-190): `/admin` as a separate, lazy-loaded part of the app (its route guard is a convenience; RLS decides); setting up and entering the TOTP code; the audit log screen. `profiles.role` is dropped once nothing reads it. The two moderators (D55) set up their codes.
+
+*Reporting*
+
+3. **Report** (RK-106 Report, RK-223, RK-239): `reports` and its functions; the report sheet (reason chips, optional note) on a rider, a ride-out and a help request; "I'm 16 or older" at sign-up, asked once of existing riders. pgTAP and e2e.
+
+*Moderation*
+
+4. **Moderation: database** (RK-108, RK-225): suspensions (1, 7 or 30 days, or for good) and `private.may_post` in **every** function that reaches another rider, the built ones included (friend requests, invites, ride-outs, joining); `moderate()`; the inbox entry that tells the rider what was done, why and how to ask for a review. **A suspended rider can't post, ask or write, but SOS always works.** pgTAP for each function.
+5. **Moderation: app** (RK-108, RK-225): the report queue in `/admin` with its evidence and actions, a push to moderators for a new report, the suspended rider's card. Live test: a report, a suspension, SOS during it.
+
+*Groups*
+
+6. **Groups: database** (RK-204, RK-222, RK-224): `groups`, `group_members`; functions to create, edit, find, invite, ask, answer, leave, remove, ban and hand over; group members in the profile read rule; blocks; the limits above; account deletion hands a group over. pgTAP for every rule, and races for the last place and the last owner.
+7. **Groups: app for members** (RK-204, RK-224): Home › Groups with My groups, Invitations and Find a group (by name and region); Create a group; the group's page; ask, join, leave; report a group.
+8. **Groups: app for owners and admins** (RK-222): requests, inviting friends, removing, banning, group admins, handing over; live updates and notifications.
+
+*Group rides*
+
+9. **Group rides: database and app** (RK-204): `ride_outs.group_id` and the visibility `group`; "For a group" in the posting form; on the group's page and in Ride-outs near you for members; leaving or being removed ends them; push to members. pgTAP: a former member and a blocked member see nothing.
+
+*Chat*
+
+10. **Group chat: database** (RK-205): `conversations`, `messages`, `conversation_reads`; read rules (members, since joining, never across a block); limits; deleting; reporting a message with the five before it (**staff can read no other chat**); the 12-month job; live updates as an empty private broadcast and a fresh read, as for Friends (no message text in Realtime). pgTAP for who reads what and who is told.
+11. **Group chat: app** (RK-205, RK-223): Home › Chat with unread counts, the chat screen, delete, mute, report; notifications without the text, held back while riding.
+12. **Direct messages: database and app** (RK-105, RK-247): between friends only; **Settings › Privacy › Direct messages** turns them off; Message on a friend's screen; what happens when a friend is removed, blocked or turns them off. pgTAP: a stranger, a former friend, a blocked rider and a rider with messages off can't be written to, whatever the app sends.
+
+*Release gate*
+
+13. **Live test and hardening**: three accounts on real phones go through everything in "Done when" below and try to get around it; what they find is fixed. Until M13 task 3 groups and chat open only for accounts on the **tester list**, because the app is public and anyone can sign up (D55).
+
+Safe places to stop: after task 5 (reports and moderation work for what is already built), after task 9 (groups and group rides, without chat).
+
+Done when: a rider creates a group; a friend joins by invite and a stranger asks and is approved; a group ride shows for members only; a chat arrives live on two phones; a reported message reaches a moderator signed in with MFA, who suspends the sender, and the sender still reaches SOS; a blocked rider's messages are hidden; nobody but a friend can send a direct message, and nobody at all to a rider who turned them off; a removed member loses the group, its chat and its rides at once.
+
+### M8. Record, progress and service reminders (RK-109, RK-110, RK-172, RK-174, RK-168, RK-169, RK-207, RK-208, RK-213, RK-227, RK-228, RK-245; D22, D23, D38, D47, D50)
+1. **Recording test without the bike** (by 31 December 2026; the first half of D22, it decides whether M8 is built). The real bike test is M13 task 6.
+   - **In a car**: a test page records GPS with a screen wake lock on an installed iPhone app and an Android phone in a holder, on two drives of 30–60 min each, started and stopped while parked. On the way: the screen locks, a call comes in, another app opens, the network drops, a 10-minute stop. Passes when recording with the screen on has no gap over a minute, the distance is within 5 % of a second app recording the same drive, and the page says so whenever it stopped.
+   - **With recorded GPS tracks**: GPX files of the team's own past rides, replayed through the distance, jump and auto-pause code, to see motorcycle riding (bends, stops, ferries, forest) in December. A file can't show what a locked phone does, so it adds to the drives and doesn't replace them. The files show where people live: they stay on the team's computers, never in the repo; automated tests use made-up tracks.
+   - If it fails: Record waits for Native and service estimates use the odometer only (D22).
 2. **Rides: database.** `rides`; `finish_ride(ride, track)` computes the distance with PostGIS from the uploaded track (drops jumps, flags what is implausible), keeps the track 30 days for the owner only (D23), then only totals. pgTAP.
 3. **Record: app** (RK-172, RK-213): the big Record button; "Which bike today?" (the main bike preselected, never changed); distance and time (no speed shown, no top speed stored); pause, finish, discard; saved on the phone if the network drops and uploaded later; ride history and ride page (RK-109, RK-110); the Progress card: km this month and this season (RK-174). Settings › Ride and recording: auto-pause when stopped (on), stop recording (manually, or after 30 minutes without moving), keep screen on (on; turning it off warns that recording stops when the screen locks). Battery saving: R2 (RK-242).
 4. **Service reminders** (RK-168, RK-169): estimated km per bike = latest odometer reading + km recorded on it since; each service item says how many km or days are left, "soon" within 500 km or 30 days; Done sets it back; the Garage card and the Garage show the next one; an odometer check after 30 days or 1 000 km since the last reading, and in "Which bike today?"; a push once something is due.
 5. **Ride privacy** (RK-207, RK-208): Settings › Privacy › My rides (only me, the default, or friends; D38). Friends see date, km, bike and the route while it is kept; not the riding time, which with the km gives the average speed (D50). **Hide ride start and end near home** (on by default): everyone but the rider sees each route without its first and last 500 m, so no home address is ever asked for or stored. pgTAP: a friend gets the shortened track, a stranger nothing.
-6. **Rings and year calendar** (RK-227, RK-228; D47): Progress with two rings, distance and ride days, for this week (or month or year) against goals the rider sets; a daily km goal only if the rider turns it on. A full ring stays full: nothing for going past it, and no points, badges, streaks or reminders. The year calendar shows every day with its km; tapping a day lists its rides. Only the rider sees it. `ride_goals`, `my_ride_days`.
+6. **Rings and year calendar** (RK-227, RK-228; D47): Progress with two rings, distance and ride days, for this week (or month or year) against goals the rider sets; a daily km goal only if the rider turns it on. A full ring stays full: nothing for going past it, and no points, badges or reminders. **A missed week is never a failure**: a past week shows the km ridden, never "missed", a broken ring or red. **Off-season pause** (RK-245): the rider turns it on, with an end date or without; the rings then say "Paused" and have no goals, and km still count in the calendar. Pauses are remembered, so the weekly streaks of R2 (RK-246) can respect them. The year calendar shows every day with its km; tapping a day lists its rides. Only the rider sees it. `ride_goals`, `goal_pauses`, `my_ride_days`.
 
 Done when: a recorded ride on a real phone adds its km to the bike, the rings and the calendar; the Garage card says "Service in about N km", and confirming the odometer corrects the estimate; a friend sees the ride without its first and last 500 m.
 
@@ -321,28 +389,29 @@ Done when: on a real ride a rider completes a 3-checkpoint quest with photos, ge
 Done when: two riders accept a friend challenge, both finish on different days and both get the bonus; the 1 000 km badge appears after recorded rides; a limited-edition badge can't be earned the day after it ends.
 
 ### M12. Pitstop, routes and map (RK-192…RK-194, RK-237, RK-044, RK-045, RK-051, RK-130, RK-134, RK-076, RK-196, RK-197, RK-005, RK-071; D30, D31, D32, D57, D58, D61)
-1. **Pitstop** (RK-192…RK-194, RK-237): **Services** (Places to eat, Places to stay, Moto schools, Instructors, Shops, Rent, Service, Bike evacuation) and a partner page (call, website, Directions, opening hours, its quests). Bike evacuation shows the phone number first; the breakdown help request lists it with the nearest bike service (RK-005). **Top**: Routes (most saved in 30 days, once task 3 ships), Bikers (friends who completed quests this month, only those who let you see their progress; D61) and Quests (most completed in 30 days). Readable signed out (D32).
-2. **Route library: database and admin** (RK-051, RK-130): `routes` (EN/LV/RU title and summary, line, km, kind: coast, twisties, forest, castles, abroad; surface; learner-friendly; cover; the quest on it, if any), `saved_routes`; the quest editor makes routes too. pgTAP.
-3. **Route library: app** (RK-044, RK-045, RK-134): list with filters, the route's page (map, km, surface, learner tag) with **Ride it** (Directions to the start, then Record with the route on the map; GPX download), **Save**, **Post as a ride-out**, Share and, where it has a quest, **Challenge friends**. Home › Saved routes. Ride › **Random**: a distance band gives a random route you haven't saved or ridden.
-4. **Map tab**: full-screen map, my position, the layer sheet (road reports, garages, food, fuel, views, quest checkpoints) and filters; a partner or checkpoint opens its page. No Riders or Radar layer (D30, D44).
-5. **Fuel and Views** (RK-076, D58): a script imports fuel stations and viewpoints in Latvia from OpenStreetMap into a file the map loads when the layer is on; run by hand twice a year; attribution as on every map.
+1. **Places from OpenStreetMap** (RK-076, D58): our own extract. A GitHub Actions job, started by hand, downloads the OpenStreetMap data file for Latvia, keeps fuel stations, viewpoints, places to eat and stay, motorcycle shops, repair and rental, and writes one file per kind that is served with the app and loaded only when needed. **The app never calls public Overpass servers**, and neither does the job. "© OpenStreetMap contributors", with its link, wherever these places show, on the map and in lists.
+2. **Pitstop** (RK-192…RK-194, RK-237): **Services** (Places to eat, Places to stay, Moto schools, Instructors, Shops, Rent, Service, Bike evacuation) and a partner page (call, website, Directions, opening hours, its quests). **A category without partners shows OpenStreetMap places, nearest first and marked as such; with neither, it is hidden.** So no category holds up the launch; moto schools, instructors and bike evacuation probably start hidden until a partner joins. Bike evacuation shows the phone number first; the breakdown help request lists it with the nearest bike service (RK-005) where there is one. **Top**: Routes (most saved in 30 days, once task 4 ships), Bikers (friends who completed quests this month, only those who let you see their progress; D61) and Quests (most completed in 30 days). Readable signed out (D32).
+3. **Route library: database and admin** (RK-051, RK-130): `routes` (EN/LV/RU title and summary, line, km, kind: coast, twisties, forest, castles, abroad; surface; learner-friendly; cover; the quest on it, if any), `saved_routes`; the quest editor makes routes too. pgTAP.
+4. **Route library: app** (RK-044, RK-045, RK-134): list with filters, the route's page (map, km, surface, learner tag) with **Ride it** (Directions to the start, then Record with the route on the map; GPX download), **Save**, **Post as a ride-out**, Share and, where it has a quest, **Challenge friends**. Home › Saved routes. Ride › **Random**: a distance band gives a random route you haven't saved or ridden.
+5. **Map tab** (RK-076): full-screen map, my position, the layer sheet (road reports, garages, food, fuel, views, quest checkpoints) and filters; a partner, place or checkpoint opens its page. No Riders or Radar layer (D30, D44).
 6. **Rider reports** (RK-196, RK-197, RK-071): + Accident, + Observation (gravel, roadworks, oil, animals, pothole, water, obstacle, broken-down vehicle, poor visibility); no free text or photos in R1; expiry per type; Still there / Gone; the reporter is never shown; limits; an accident report says "Someone hurt? Call 112". No radar (D30). Alerts while riding: R2 (RK-215).
 
-Done when: a rider finds a tow service and calls it, saves a coast route and posts it as a ride-out, gets a random route 40–80 km long, sees fuel stations on the map, and reports gravel that a second phone sees and marks gone.
+Done when: a rider finds a bike service and calls it, sees no empty category in Pitstop, saves a coast route and posts it as a ride-out, gets a random route 40–80 km long, sees fuel stations on the map, and reports gravel that a second phone sees and marks gone.
 
 ### M13. Beta
-1. **Content**: 15–20 quests in Latvia (at least 3 themes, 2 partner quests), 10–15 routes, partners in every Services category with their consent, the badge catalogue with the first limited editions, the monthly challenges for May and June 2027.
+1. **Content**: 15–20 quests in Latvia (at least 3 themes, 2 partner quests), 10–15 routes, partners with their consent where we can get them (a category may launch with OpenStreetMap places or hidden, D58), the badge catalogue with the first limited editions, the monthly challenges for May and June 2027.
 2. **Privacy policy and terms**, with a legal check; 16+ in the terms (Latvia's age of digital consent is 13). The policy says what stays after an account is deleted: Supabase's own logs and backups, until they expire (ARCHITECTURE.md §6). An email sign-up never confirmed and never signed in is deleted, with its empty profile, 7 days after the latest sign-up; signing up again later starts a new account. Ride-outs: the rider's location is never stored, only the meeting point the leader picks; non-members see a 2 km area; ride-outs are deleted 30 days after departure or cancellation; invites expire after 7 days. Friends: who can find a rider ("Who can find me", asked once, default: full @handle, link or QR only); requests kept 30 days; blocks kept until unblocked or the account is deleted; no phone contacts are read. **Groups and chat**: who sees what; messages kept 12 months, or until deleted; moderators read only reported messages; how to report, what a suspension means, how to ask for a review. Also: bikes and their photos; recorded tracks (30 days, then totals; friends see them only if the rider chooses, without the first and last 500 m); check-in photos (who sees them, kept until deleted); points (terms, D27); SOS events (30 days); emergency contacts' details (given by the rider, used only for SOS); medical info (stays on the rider's phone, never reaches RoadKin); the notifications inbox (30 days); support emails; the admin audit log; reports.
-3. **Open groups and chat** (D55): two named moderators with MFA, the report queue tried out, the terms live; then the tester list is lifted for the beta riders.
+3. **Open groups and chat** (D55): the two moderators signed in with MFA, the report queue tried out, the terms live; then the tester list is lifted for the beta riders.
 4. **Help and support** as in the second sketch (RK-131, RK-132, RK-214): FAQ (short articles in EN/LV/RU); Contact support and Report a problem open an email with the app version filled in (errors in the base map link to OpenStreetMap's own reporting); the box "Emergency? Don't use these. Press SOS or call 112." The AI assistant waits (D36). About: Terms of use and Privacy policy pages. Accessibility pass, error and empty states.
 5. Supabase Pro (D8) and a storage check (photos).
-6. Invite 20–50 testers; feedback in GitHub Issues.
+6. **Real bike test of recording** (the second half of D22): on the first dry roads, late March to 10 April 2027, before Record opens to testers. Two different motorcycles, an iPhone and an Android phone on the handlebar, two rides of 60–90 min each with a fuel stop. Checks what a car can't: vibration (gaps, jumpy distance, and the phone itself: Apple warns that strong engine vibration can harm an iPhone's camera, so a damped mount), gloves, sun and rain on the screen, heat, battery with and without charging, calls through an intercom. Handled only while stopped. If it fails, the beta opens without Record, the rings and the calendar, and they wait for Native.
+7. Invite 20–50 testers (or stage 1's 10–15, §3); feedback in GitHub Issues.
 
 ### Later (not scheduled)
 - Export my data (RK-028, Could): a JSON download of everything RoadKin holds about the rider. It can reuse the "every file of a rider" list from account deletion.
 
 ## 5. Later releases (outline)
-- **R2 Community**: own quests (D34); riders' own routes, route challenges and Top bikers (opt-in) (RK-233, RK-234, RK-195); trends and the theme of the day (RK-231, RK-232); weather with the riding window, and official road conditions on the map (RK-236, RK-199, D6, D59); "Plan my free day" (RK-235); helpers nearby, road-report alerts while riding and battery saving (moved out of R1, D56); ride-out chat and its picture card (RK-226, RK-241); comments and ratings on road sections (RK-015); phone verification, phone login and a verified badge (RK-013, RK-014, RK-217, D4, D37); maintenance log (RK-115); partner offers, the same for every rider (RK-020, D45); a support form in the app.
+- **R2 Community**: own quests (D34); riders' own routes, route challenges and Top bikers (opt-in) (RK-233, RK-234, RK-195); trends, the theme of the day and weekly streaks (RK-231, RK-232, RK-246); weather with the riding window, and official road conditions on the map (RK-236, RK-199, D6, D59); "Plan my free day" (RK-235); helpers nearby, road-report alerts while riding and battery saving (moved out of R1, D56); ride-out chat and its picture card (RK-226, RK-241); comments and ratings on road sections (RK-015); phone verification, phone login and a verified badge (RK-013, RK-014, RK-217, D4, D37); maintenance log (RK-115); partner offers, the same for every rider (RK-020, D45); a support form in the app.
 - **R3 Rewards and partners**: spending points on app options and partner rewards (RK-183…RK-185), partner prizes for official challenges (RK-238), with the stronger checks of §6; Premium pass and payments (RK-018, RK-117…RK-120); partner self-service, booking and statistics (RK-012, RK-019, RK-078, RK-124, RK-125, RK-127, RK-129). Legal review of the points terms first.
 - **R4 Touring**: the long-ride planner behind Ride › Long (multi-day routes, stops, per-day distance), country rules, weather per day, trip preparation, trusted-person check-ins, offline-friendly trip cards. Needs a routing provider (cost decision).
 - **Native**: background GPS for Record and live location (with Privacy › My location, RK-032; the prototype's Riders layer, D44), crash detection, offline maps (Settings › Map › Download area, RK-007), voice navigation and alerts in an intercom or headset (RK-053), reliable push, mock-location detection and device attestation.
@@ -351,7 +420,7 @@ Done when: a rider finds a tow service and calls it, saves a coast route and pos
 ## 6. Points: terms, anti-cheat and phasing
 **What earns points** (proposal, D26): a completed quest (points set per quest by the admin, 50–500, default 100); finishing a friend challenge in time (+50 for each rider who does, at most 3 a week); an official challenge (set by the admin); some badges (25–250). Nothing for km as such, speed, time, streaks or invites. At most 1 000 points a day.
 
-**Levels** (proposal, D29 reopened): ten named levels, as in the prototype, that simply show the points a rider has earned since joining: 0, 100, 300, 600, 1 000, 1 500, 2 200, 3 000, 4 000 and 5 500. The first quest usually brings level 2; the top takes about 55. No separate XP, nothing for km, no bonus for long days. A level unlocks nothing and never moves a rider up the line for help. Spending or expiring points doesn't lower it; only points taken back for cheating do. Friends see it as "My quests and badges" allows.
+**Levels** (D29): ten named levels, as in the prototype, that simply show the points a rider has earned since joining: 0, 100, 300, 600, 1 000, 1 500, 2 200, 3 000, 4 000 and 5 500. The first quest usually brings level 2; the top takes about 55. No separate XP, nothing for km, no bonus for long days. A level unlocks nothing and never moves a rider up the line for help. Spending or expiring points doesn't lower it; only points taken back for cheating do. Friends see it as "My quests and badges" allows.
 
 **Terms** (proposal, D27; final text in M13, legal review before R3):
 1. Points have no cash value. They can't be bought, sold, given to another rider or exchanged for money.
@@ -396,6 +465,7 @@ Settings opens from Home. The sketch's sections and rows, by release; the newer 
 | | Hide ride start and end near home | R1 (M8, RK-207) | On by default; 500 m off both ends of every route others see; no home address stored |
 | | Blocked users | R1 (built) | |
 | | Not in the sketch: My profile, My quests and badges, Who can find me | R1 (M3; built settings) | Existing settings that need a home; Privacy fits |
+| | Not in the sketch: Direct messages | R1 (M7, RK-247) | On or off; on by default, and only friends can ever write (D54) |
 | SOS and emergency | Emergency contacts | R1 (M6, RK-089) | Up to 5; phone and email (D21) |
 | | Medical information: blood type, notes | R1 (M6, RK-211) | On this phone only (D35, below) |
 | | Who receives my SOS: emergency contacts, friends, riders nearby | R1 (M6, RK-210); riders nearby R2 | On by default; per-category rules in D19 |
@@ -462,32 +532,38 @@ Removed:
 | D41 | M4 | Main bike: one per rider, shown on the Ride button; "Which bike today?" never changes it. Replaces D17 and updates D16 |
 | D42 | M7 | Groups, group rides and group chat in R1, with report, block, leave, admin removal and limits. Replaces D33's release |
 
-**Waiting for an OK: where the prototype conflicts with an approved rule.** Recommended: keep the rule, except D29.
+**Waiting for an OK:**
+
+| # | Needed by | Question | Recommendation |
+|---|---|---|---|
+| D62 | now | R1 timing | §3: 62 tasks; plan with five a week, a third of our real pace; building done by 22 March including a 20 % reserve; beta in mid-April. Checkpoints on 1 February (M7) and 1 March (M8), then two stages: 15 April and 15 June |
+
+**Where the prototype conflicted with an approved rule. Approved 8 Dec 2026**, D47 with changes. "Keep" means our rule stays.
 
 | # | Needed by | The prototype | Recommendation |
 |---|---|---|---|
 | D43 | M12 | Radars layer, "+ Radar" reports, radar switches in Settings | **Keep D30**: no radar or speed-camera layer, report, warning or setting (§7) |
 | D44 | M7 | Live riders: a Riders layer on the map, "Elīna is riding nearby" on Home, "143 riders out now" on Sign in, helpers moving on the map | **Keep**: no live positions in the web app. Home's Friends row shows requests; SOS answers are text ("coming, about 15 min"). Live location comes with Native, opt-in (RK-032, RK-014, RK-101) |
 | D45 | M11 | Official challenges with partner prizes, a wallet of reward codes | **Keep R3**, with a safe smaller step: R1, the challenge gives points and a limited-edition badge and may name a partner as host; R2, partner offers that are the same for every rider (RK-020), so there is nothing to cheat for; R3, prizes, for everyone who reaches the goal. Never for servicing your own bike or answering an SOS, as in the prototype |
-| **D29** (reopened) | M10 | XP and ten named levels: XP per km, bonuses for 250 and 600 km days, features locked by level, "priority when you ask for help" at level 9 | **Levels yes, XP no**: the ten levels show the points a rider has earned (§6). Nothing per km, no long-day bonus, nothing locked, and never priority for help |
+| **D29** | M10 | XP and ten named levels: XP per km, bonuses for 250 and 600 km days, features locked by level, "priority when you ask for help" at level 9 | **Levels yes, XP no**: the ten levels show the points a rider has earned (§6). Nothing per km, no long-day bonus, nothing locked, and never priority for help |
 | D46 | M5 | "My location" as the first meeting point of a ride-out | **Keep decision L**: the leader drops a pin; a pin near the phone gets the "meet at a public place" hint |
-| D47 | M8, M11 | Rings for daily km and **ride time** (100 km and 2 h a day); "Who do you want to race?", "finish first", bets; 380 km in a day; badges for riding before 7:00, after 22:00 or through three countries in a weekend; a "Fast & smooth" road type | **Keep RK-150**. Rings yes, for distance and ride days, per week; a daily km goal only if the rider sets one; no ride-time goal, which pushes a tired rider on; no points, streaks or reminders. Challenges have a deadline, not a finish order. The badges, bets, day records and road type are dropped |
+| D47 | M8, M11 | Rings for daily km and **ride time** (100 km and 2 h a day); "Who do you want to race?", "finish first", bets; 380 km in a day; badges for riding before 7:00, after 22:00 or through three countries in a weekend; a "Fast & smooth" road type | **Keep RK-150**. Rings yes, for distance and ride days, per week; a daily km goal only if the rider sets one; no ride-time goal, which pushes a tired rider on; no points or reminders. *Changed on approval*: an **off-season pause** the rider turns on; **a missed week never counts as a failure**; streaks come in R2 and count **weeks, not days**, and respect the pause. Challenges have a deadline, not a finish order. The badges, bets, day records and road type are dropped |
 | D48 | M4, M8 | My location and My rides open to friends, help alerts from strangers on by default | **Keep D38, D20 and D39**: only me, only me, off. Medical info stays on the phone (D35); the prototype does that too |
 | D49 | M10 | Check in by GPS alone | **Keep GPS and a photo** taken in the app at the checkpoint |
 | D50 | M8 | "Distance and speed" units; average km/h per day in the calendar | **Keep distance only**. Also: friends see a ride's km but not its riding time, because the two together give the average speed |
 | D51 | M6 | SOS opens with one tap; one red button for everything; 112 as a note; an SOS can be posted on social media | **Keep ours**: hold 2 s, Call 112 always visible and first when someone may be hurt, help wording for a breakdown, only the groups the rider chose |
 
-**Waiting for an OK: new choices this plan makes.**
+**New choices of this plan. Approved 8 Dec 2026**, D54, D55 and D58 with changes.
 
 | # | Needed by | Question | Recommendation |
 |---|---|---|---|
 | D52 | M3 | Pitstop in Latvian and Russian | **LV Pitstops, RU «Пит-стоп»**: both languages already use the word. The prototype's planner calls stops "pitstops"; we say "stops" there |
 | D53 | M7 | Rules for groups | As in M7: open or private, owner and up to 5 admins, members see each other, 3 groups owned, 20 joined, 100 members |
-| D54 | M7 | Rules for chat | As in M7: text only, kept 12 months, no read receipts. **Friends can chat too**: the Home row needs it, and it shares the groups' tables and tools |
-| D55 | M7 | Who moderates, and when groups open | **Two named moderators** who look at reports every day; groups and chat only for a tester list until then (M13 task 3), since anyone can sign up to the public app |
-| D56 | now | R1 scope (replaces D11) | §3: helpers nearby, the ride-out picture card, road-report alerts, battery saving and the support form to R2; the duplicate-photo check to R3; the order for more cuts; two-stage beta if M8 isn't done by 1 March |
+| D54 | M7 | Rules for chat | As in M7: text only, kept 12 months, no read receipts. *Changed on approval*: **direct messages only between friends** (both accepted), and **any rider can turn them off** |
+| D55 | M7 | Who moderates, and when groups open | *Changed on approval*: **two moderators, chosen by the project owner**. Their names stay out of this public repo, like every staff role (ARCHITECTURE.md §3); they get their role by SQL on the dashboard in M7 task 2. They look at reports every day; groups and chat only for a tester list until M13 task 3, since anyone can sign up to the public app |
+| D56 | now | R1 scope (replaces D11) | §3: helpers nearby, the ride-out picture card, road-report alerts, battery saving and the support form to R2; the duplicate-photo check to R3; the order for more cuts; two-stage beta if M8 isn't done by 1 March (dates and stages: D62) |
 | D57 | M12 | Route library | R1: 10–15 routes by RoadKin to ride, save and post as a ride-out; a route with a quest offers Challenge friends. R2: riders' own routes and challenges to any route |
-| D58 | M12 | Data for the map layers | Food and Garages from Pitstop's partners; Fuel and Views from OpenStreetMap (free, no key), updated by hand |
+| D58 | M12 | Data for the map layers and empty Pitstop categories | Pitstop's partners, and OpenStreetMap for the rest (free, no key). *Changed on approval*: show **"© OpenStreetMap contributors"** wherever its places appear; in production use **our own extract of Latvia, never public Overpass servers**; a Pitstop category with no partners yet shows OpenStreetMap places or stays hidden, and **doesn't block the launch** |
 | D59 | R2 | Weather and "Plan my free day" | Both R2. Weather from a free source whose terms allow a business: MET Norway looks suitable, while Open-Meteo's free tier is for non-commercial use (updates D6). The planner uses rules; a paid AI waits for revenue (D36) |
 | D60 | M11 | Themed challenges and limited editions | One themed challenge a month in R1; daily themes in R2 as suggestions without points; limited editions open at least 7 days (so Midsummer **week**, not the night; no night ride on 11 November) |
 | D61 | M12 | Top lists (the prototype ranks bikers by km) | Routes by saves, Quests by completions, Bikers among friends by quests completed; public Bikers in R2, opt-in. **Never by km or time** (D31, RK-150) |
@@ -506,12 +582,12 @@ Removed:
 | D8 | When to move Supabase to Pro ($25/mo, no pausing, 100 GB storage) | Before beta (M13), earlier if photos fill the free 1 GB |
 | D9 | Email provider (custom SMTP) and a sending domain | **Interim: Gmail SMTP** from a project Gmail account. Own domain (about €10–20/year) plus Brevo or Resend on their free tier **in M6** (SOS emails need it). When switching, raise Supabase's hourly email limit (ARCHITECTURE.md §6, known limitation) |
 
-**Approved on 5 Dec 2026 as recommended** (milestone numbers of 8 Dec; *italics* say what 8 Dec changes or proposes to change). For D21 the gap is accepted for the beta: an emergency contact with only a phone number hears from RoadKin only when the rider taps "Text my contacts"; no paid SMS in R1.
+**Approved on 5 Dec 2026 as recommended** (milestone numbers of 8 Dec; *italics* say what 8 Dec changed). For D21 the gap is accepted for the beta: an emergency contact with only a phone number hears from RoadKin only when the rider taps "Text my contacts"; no paid SMS in R1.
 
 | # | Needed by | Question | Decision |
 |---|---|---|---|
 | D10 | now | Order after R1 | R2 Community, R3 Rewards and partners, R4 Touring (§3) |
-| D11 | now | First-release scope | As in §4 and §8. If time runs short, move to R2 in this order: Random ride, road report alerts while riding, battery saving, official challenges, Top › Friends, partner quests. *Replaced by D56 once approved* |
+| D11 | now | First-release scope | As in §4 and §8. If time runs short, move to R2 in this order: Random ride, road report alerts while riding, battery saving, official challenges, Top › Friends, partner quests. *Replaced by D56* |
 | D12 | M3 | Kin → Friends in the app? | Yes: Friends / Draugi / Друзья in every screen; RoadKin and the sign-in tagline "Find your kin." stay; code and database keep `kin` |
 | D13 | M3 | Default for name search | Keep `link` as the default (GDPR Art. 25); ask once, after the first sign-in, with two equal buttons and nothing pre-selected; changeable in Settings |
 | D14 | M3 | Weather (not in the sketch) | Remove the Weather screen now; riding weather returns in R2 as a Map layer and a Home card. *R2 stays; D59* |
@@ -520,16 +596,16 @@ Removed:
 | D17 | M4 | Ride button icon with several bikes | The team's rule (latest added), but once a bike for today has been picked, show that one. *Replaced by D41: the main bike* |
 | D18 | M5 | Long ride limits | Departure up to 60 days ahead (short: 14); return date optional, up to 14 days after departure; both count toward the 3 upcoming rides |
 | D19 | M6 | Who SOS alerts, per category | "Who receives my SOS" in Settings (emergency contacts, friends, riders nearby), all on by default; the sheet shows who will get it before sending. Accident or someone hurt: Call 112 first, then every group switched on. Breakdown, out of fuel, other: friends and riders nearby switched on; emergency contacts only if the rider ticks it for that request. *Riders nearby join in R2 (D56)* |
-| D20 | M6 | Helpers nearby in R1 (no phone verification yet) | "SOS from riders nearby" (Notifications › Safety) off by default, though the sketch shows it on, because it keeps the rider's area for 2 hours; offered once after the first recorded ride. Senders need an account at least 7 days old with a photo; helpers see a 1 km area until they tap "I can help"; Block and Report on the help screen; verification in R2. *Proposed for R2 (D56); these rules stay* |
+| D20 | M6 | Helpers nearby in R1 (no phone verification yet) | "SOS from riders nearby" (Notifications › Safety) off by default, though the sketch shows it on, because it keeps the rider's area for 2 hours; offered once after the first recorded ride. Senders need an account at least 7 days old with a photo; helpers see a 1 km area until they tap "I can help"; Block and Report on the help screen; verification in R2. *Moved to R2 (D56); these rules stay* |
 | D21 | M6 | SOS channels without paid SMS | Keep it for the beta: push and in-app for riders; email to emergency contacts (the form asks for one); "Text my contacts" from the rider's own phone. A phone-only contact hears nothing if the rider can't tap (§8). If that is too big a gap: SMS for urgent SOS only, through the D9 provider (Brevo also sends SMS) with a monthly cap: a new paid service, your call. Otherwise paid SMS with D4 in R2 |
-| D22 | M8, spike early | Record in the web app | Record with the app open and the screen on (wake lock), after the spike passes on iPhone and Android; background recording with Native. If the spike fails, Record waits for Native and service estimates use the odometer only |
+| D22 | M8, spike early | Record in the web app | Record with the app open and the screen on (wake lock), after the spike passes on iPhone and Android; background recording with Native. If the spike fails, Record waits for Native and service estimates use the odometer only *8 Dec: in two steps. Car and recorded tracks by 31 December (M8 task 1), the real bike in spring (M13 task 6)* |
 | D23 | M8 | Keeping recorded tracks | 30 days, then only date, km, time and bike; the owner sees the whole track, friends only if the rider chooses (D38) and without its first and last 500 m; R2 lets a rider keep one as a route |
 | D24 | M7 | Admin security | Roles in `private.staff`, granted by SQL only; admin writes need MFA (TOTP); moderators review reports and flags but don't edit quests or points |
 | D25 | M9 | Quest text languages | EN and LV required, RU optional (falls back to EN) |
 | D26 | M10 | What earns points, how much | §6: quest 50–500 (default 100), friend challenge +50 (3 a week), official challenges and badges as set, 1 000 a day at most |
 | D27 | M10 | Points terms | §6: no cash value, not transferable, expire at the end of the next calendar year, end with the account |
 | D28 | M10 | Who sees check-in photos, for how long | The rider, admins, and friends allowed by "Who sees my quest progress"; kept until the rider deletes them or the account |
-| D29 | M10 | XP and levels from the prototype | Drop them; points and badges only. *Reopened: see above* |
+| D29 | M10 | XP and levels from the prototype | Drop them; points and badges only. *Replaced: see D29 above* |
 | D30 | M12 | Radar and speed cameras | Not built (§7): no radar layer, report, notification or map setting |
 | D31 | M12 | Top lists in R1 | Top quests, and Top among friends; public Top bikers (opt-in) and Top routes in R2; never ranked by speed or km in a day. *See D61: the route library brings Top routes into R1* |
 | D32 | M12 | Apex without signing in | Yes, published partners only. *Apex is now Pitstop* |
