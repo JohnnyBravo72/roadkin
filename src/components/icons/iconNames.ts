@@ -57,6 +57,14 @@ export const ICON_NAMES = [
   'globe',
   'info',
   'qr',
+  'bike-cruiser',
+  'bike-sport',
+  'bike-enduro',
+  'bike-adventure',
+  'bike-naked',
+  'bike-touring',
+  'bike-scooter',
+  'bike-classic',
 ] as const
 
 export type IconName = (typeof ICON_NAMES)[number]
