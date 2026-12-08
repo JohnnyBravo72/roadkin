@@ -144,7 +144,7 @@
     "loading": "Ielādē tavu profilu…",
     "retry": "Mēģināt vēlreiz",
     "noName": "Vārds vēl nav pievienots",
-    "addDetails": "Pievieno savu vārdu, foto un motociklu, lai citi braucēji zinātu, kas tu esi.",
+    "addDetails": "Pievieno savu vārdu un foto, lai citi braucēji zinātu, kas tu esi.",
     "seenByYou": "Tavu profilu redzi tikai tu un tavi draugi",
     "seenByRiders": "Tavu profilu redz pieteikušies braucēji",
     "signInFirst": "Piesakies, lai izveidotu savu braucēja profilu.",
@@ -160,20 +160,14 @@
     "handleFirstNote": "Izvēlies savu: 3–20 burti a–z, cipari, _ vai ., sākumā burts. Pēc tam to var mainīt reizi 30 dienās.",
     "handleNote": "3–20 burti a–z, cipari, _ vai ., sākumā burts. To var mainīt reizi 30 dienās.",
     "handleLocked": "Nākamā maiņa iespējama: {{date}}.",
-    "bike": "Motocikls",
-    "bikePlaceholder": "Piemēram: piedzīvojumu tūrists 1250",
-    "fuelRange": "Nobraukums ar pilnu bāku",
-    "km": "km",
-    "fuelRangeNote": "To redzi tikai tu. Vēlāk lietotne to izmantos, lai brīdinātu tevi pirms gariem posmiem bez degvielas uzpildes.",
     "profilePrivate": "Es un mani draugi",
-    "profilePrivateHint": "Braucēji tavā draugu sarakstā redz tavu vārdu, foto un motociklu.",
+    "profilePrivateHint": "Braucēji tavā draugu sarakstā redz tavu vārdu un foto.",
     "profilePublic": "Pieteikušies braucēji",
-    "profilePublicHint": "Braucēji, kas ir pieteikušies, redz tavu vārdu, foto un motociklu.",
+    "profilePublicHint": "Braucēji, kas ir pieteikušies, redz tavu vārdu un foto.",
     "save": "Saglabāt",
     "saved": "Profils saglabāts.",
     "offline": "Saglabāšanai vajag interneta savienojumu.",
     "errors": {
-      "fuelRange": "Ievadi nobraukumu no 1 līdz 2000 km vai atstāj tukšu.",
       "handleFormat": "Izmanto 3–20 burtus a–z, ciparus, _ vai ., sākumā burtu (bez .. un bez punkta beigās).",
       "handleReserved": "Šis @lietotājvārds ir rezervēts. Izvēlies citu.",
       "handleTooSoon": "Tu mainīji @lietotājvārdu pirms mazāk nekā 30 dienām. Mēģini vēlāk.",
@@ -191,8 +185,9 @@
     "title": "Dzēst kontu",
     "eyebrow": "Konts un profils",
     "intro": "Tiks izdzēsts tavs RoadKin konts un viss, kas tajā ir:",
-    "itemProfile": "tavs profils: vārds, motocikls, nobraukums ar pilnu bāku un iestatījumi",
+    "itemProfile": "tavs profils: vārds, @lietotājvārds un iestatījumi",
     "itemPhoto": "tavs profila foto",
+    "itemBikes": "tavi motocikli ar to foto, apkopes darbiem un odometra rādījumiem",
     "itemSignIn": "tava pieteikšanās: e-pasts un parole vai saite ar Google (pats Google konts paliek)",
     "itemEverything": "viss pārējais, ko esi pievienojis RoadKin",
     "final": "To nevar atsaukt. Vēlāk vari izveidot jaunu kontu, bet nekas neatgriezīsies.",
@@ -213,7 +208,7 @@
   },
   "kin": {
     "title": "Draugi",
-    "intro": "Draugi ir braucēji, kurus pazīsti. Jūs abi redzat viens otra vārdu, foto un motociklu, arī ja profils ir privāts. Vēlāk tu izvēlēsies, ko vēl draugi redz: izbraucienus, kas paredzēti tikai draugiem, tavus braucienus, tavu misiju progresu.",
+    "intro": "Draugi ir braucēji, kurus pazīsti. Jūs abi redzat viens otra vārdu un foto, arī ja profils ir privāts. Sadaļā “Privātums” tu izvēlies, ko vēl draugi redz, piemēram, tavus motociklus un misijas.",
     "signInFirst": "Piesakies, lai pievienotu pazīstamus braucējus savam draugu sarakstam.",
     "signInToAccept": "Piesakies, lai atbildētu uz atvērto draudzības uzaicinājumu. Tas tevi šeit sagaidīs.",
     "aRider": "Kāds braucējs",
@@ -372,7 +367,7 @@
       "eyebrow": "Draudzības uzaicinājums",
       "checking": "Pārbauda uzaicinājumu…",
       "invitedYou": "{{name}} aicina tevi draudzēties",
-      "explain": "Jūs redzēsiet viens otra vārdu, foto un motociklu.",
+      "explain": "Jūs redzēsiet viens otra vārdu un foto.",
       "accept": "Kļūt par draugiem",
       "accepting": "Pievieno…",
       "decline": "Noraidīt",
@@ -404,7 +399,17 @@
   "screens": {
     "soon": "Drīzumā",
     "home": {
-      "title": "Sākums"
+      "title": "Sākums",
+      "hi": "Sveiki, {{name}}",
+      "hiNoName": "Sveiki!",
+      "account": "Konts un profils",
+      "garage": {
+        "addTitle": "Pievieno savu motociklu",
+        "addText": "Foto, modelis un apkopes atgādinājumi",
+        "open": "Tavi motocikli un apkopes atgādinājumi",
+        "next": "Nākamais: {{item}} · {{when}}",
+        "noService": "Pievieno apkopes atgādinājumus, lai redzētu, kas jādara nākamais"
+      }
     },
     "quest": {
       "title": "Misijas",
@@ -450,11 +455,6 @@
       "services": "Pakalpojumi",
       "servicesText": "Kur paēst un pārnakšņot, moto skolas, instruktori, veikali, noma, motoserviss un motociklu evakuācija ar darba laiku un ceļu līdz tiem."
     },
-    "garage": {
-      "title": "Garāža",
-      "bikes": "Tavi motocikli",
-      "text": "Tavi motocikli ar foto un atgādinājumi par apkopi pēc datuma vai kilometriem. Līdz tam tavs motocikls ir sadaļā Rediģēt profilu."
-    },
     "progress": {
       "title": "Progress un balvas",
       "intro": "Punkti un nozīmītes par misijām, atzīmēšanos un izaicinājumiem.",
@@ -499,11 +499,13 @@
       "title": "Privātums",
       "whoCanSee": "Kas var redzēt",
       "profile": "Mans profils",
+      "bikes": "Mani motocikli",
       "quests": "Manas misijas un nozīmītes",
       "find": "Kas mani var atrast",
       "signInFirst": "Piesakies, lai izvēlētos, kas ko redz.",
       "questsNote": "Misijas un nozīmītes būs pieejamas drīzumā. Šis iestatījums noteiks, kas redz tavējās.",
       "findNote": "Tavs nosūtītais uzaicinājums darbojas vienmēr, lai ko tu šeit izvēlētos.",
+      "bikesNote": "Izbrauciens, ko tu izsludini vai kuram pievienojies, rāda motociklu, ar kuru brauc, visiem, kas redz šo izbraucienu, lai ko tu šeit izvēlētos.",
       "audience": {
         "nobody": {
           "label": "Tikai es",
@@ -530,6 +532,20 @@
         "nobody": {
           "label": "Neviens",
           "hint": "Neviens nevar tevi atrast vai sūtīt tev pieprasījumu. Pats tu tos sūtīt vari."
+        }
+      },
+      "bikesBy": {
+        "nobody": {
+          "label": "Tikai es",
+          "hint": "Neviens cits tavus motociklus neredz"
+        },
+        "kin": {
+          "label": "Mani draugi",
+          "hint": "Braucēji tavā draugu sarakstā"
+        },
+        "everyone": {
+          "label": "Tie, kas redz manu profilu",
+          "hint": "Kā iestatīts sadaļā “Mans profils”: tavi draugi vai visi pieteikušies braucēji"
         }
       },
       "blocked": "Bloķētie braucēji",
@@ -642,7 +658,72 @@
       "manufacturer": "Ražotājam var būt līdz 40 rakstzīmēm.",
       "model": "Ievadi modeli, līdz 80 rakstzīmēm.",
       "cc": "Ievadi motora tilpumu no 49 līdz 3000 cm³ vai atstāj tukšu.",
-      "odometer": "Ievadi odometra rādījumu km, no 0 līdz 2 000 000."
+      "odometer": "Ievadi odometra rādījumu km, no 0 līdz 2 000 000.",
+      "tooManyItems": "Tas ir ierobežojums: 10 apkopes darbi katram motociklam.",
+      "itemNotFound": "Šī apkopes darba pie motocikla vairs nav.",
+      "name": "Ievadi nosaukumu, līdz 40 rakstzīmēm.",
+      "intervalKm": "Ievadi no 200 līdz 50 000 km vai atstāj tukšu.",
+      "intervalMonths": "Ievadi no 1 līdz 48 mēnešiem vai atstāj tukšu.",
+      "interval": "Ievadi, cik bieži: km, mēnešos vai abos.",
+      "lastDoneOn": "Izvēlies dienu, kas jau ir bijusi.",
+      "lastDoneKm": "Ievadi odometra rādījumu km, no 0 līdz 2 000 000, vai atstāj tukšu."
+    },
+    "service": {
+      "title": "Apkope",
+      "loading": "Ielādē apkopes darbus…",
+      "empty": "Vēl nav apkopes atgādinājumu. Pievieno eļļu, ķēdi, bremzes vai ko citu, katram ik pēc noteiktiem km vai mēnešiem.",
+      "add": "Pievienot apkopes darbu",
+      "kinds": {
+        "service": "Apkope",
+        "oil": "Eļļa",
+        "chain": "Ķēde",
+        "brakes": "Bremzes",
+        "tyres": "Riepas",
+        "inspection": "Tehniskā apskate",
+        "other": "Cits"
+      },
+      "inKm": "pēc aptuveni {{km}} km",
+      "overdueKm": "nokavēts par {{km}} km",
+      "dueNow": "jādara tagad",
+      "atKm": "jādara pie {{km}} km",
+      "byDate": "termiņš {{date}}",
+      "wasDue": "termiņš bija {{date}}",
+      "notCounted": "vēl neskaita: pievieno, kad pēdējo reizi darīts",
+      "status": {
+        "due": "Laiks apkopei",
+        "soon": "Drīz apkope",
+        "ok": "Viss kārtībā"
+      },
+      "odometerCheck": "Atlikušos km skaita no pēdējā odometra rādījuma. Ja tas ir novecojis, atjauno to zemāk.",
+      "done": "Izdarīts",
+      "doneLabel": "{{name}}: atzīmēt kā izdarītu šodien",
+      "doneKm": "Odometrs tagad",
+      "doneKmNote": "Atlikušos km sāks skaitīt no jauna no šī rādījuma.",
+      "doneKmOptional": "Atstāj tukšu, ja nezini.",
+      "doneCancel": "Atcelt",
+      "doneSave": "Izdarīts šodien",
+      "doneSaved": "{{name}}: izdarīts. Skaitām no jauna no šodienas.",
+      "form": {
+        "newTitle": "Pievienot apkopes darbu",
+        "editTitle": "Labot apkopes darbu",
+        "kind": "Kas",
+        "name": "Nosaukums",
+        "namePlaceholder": "Piemēram: gaisa filtrs",
+        "every": "Ik pēc",
+        "intervalKm": "Km",
+        "intervalMonths": "Mēnešiem",
+        "everyNote": "Km, mēneši vai abi: kas pienāk pirmais.",
+        "last": "Pēdējo reizi darīts",
+        "lastDoneOn": "Datums",
+        "lastDoneKm": "Odometrs",
+        "lastNote": "Atstāj tukšu, ja nezini: skaitīšana sāksies, kad pieskarsies “Izdarīts”.",
+        "save": "Saglabāt",
+        "added": "Apkopes darbs pievienots.",
+        "saved": "Saglabāts.",
+        "delete": "Dzēst apkopes darbu",
+        "deleteConfirm": "Pieskaries vēlreiz, lai dzēstu",
+        "deleted": "{{name}} izdzēsts."
+      }
     }
   }
 }

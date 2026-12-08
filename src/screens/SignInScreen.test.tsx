@@ -47,8 +47,7 @@ vi.mock('../lib/api/profile', async (importOriginal) => ({
       displayName: 'Rider',
       handle: 'rider_k7qm4x',
       handleChangedAt: null,
-      bikeModel: null,
-      fuelRangeKm: null,
+      bikesVisibility: 'nobody',
       avatarPath: null,
       profileVisibility: 'private',
       questProgressVisibility: 'kin',
@@ -73,6 +72,8 @@ function setSignedIn(user: AuthUser | null) {
 }
 
 const h1 = () => screen.findByRole('heading', { level: 1 })
+/** Signed-in Home greets the rider (M4). */
+const HOME = /^Hi\b/
 /** Waits for the screen (or step) with this title. */
 const titled = (name: string | RegExp) => screen.findByRole('heading', { level: 1, name })
 const button = (name: string | RegExp) => screen.getByRole('button', { name })
@@ -110,7 +111,7 @@ describe('where the app opens', () => {
     setGuest(false)
     fake.user = RIDER
     renderAt('/')
-    await titled('Home')
+    await titled(HOME)
   })
 
   it('a guest opens on Home', async () => {
@@ -122,7 +123,7 @@ describe('where the app opens', () => {
     setGuest(false)
     fake.user = RIDER
     renderAt('/sign-in')
-    await titled('Home')
+    await titled(HOME)
   })
 
   it('links to a screen open directly, even on first launch', async () => {
@@ -178,7 +179,7 @@ describe('Sign in screen', () => {
     fireEvent.click(button('Sign in & ride'))
     await waitFor(() => expect(api.signInWithPassword).toHaveBeenCalled())
     setSignedIn(RIDER)
-    await titled('Home')
+    await titled(HOME)
   })
 
   it('an unconfirmed email gets a new code and the code step', async () => {
@@ -244,7 +245,7 @@ describe('Sign in screen', () => {
     fireEvent.click(button('Confirm'))
     await waitFor(() => expect(api.verifySignUpCode).toHaveBeenCalledTimes(2))
     setSignedIn(RIDER)
-    await titled('Home')
+    await titled(HOME)
     expect(api.verifyEmailCode).not.toHaveBeenCalled()
   })
 
@@ -271,7 +272,7 @@ describe('Sign in screen', () => {
         expect(api.verifySignUpCode).toHaveBeenCalledWith('rider@road.lv', '123456', 'second-pass'),
       )
       setSignedIn(RIDER)
-      await titled('Home')
+      await titled(HOME)
     })
 
     it("within Supabase's minute: the code step counts down from the time left", async () => {
@@ -307,7 +308,7 @@ describe('Sign in screen', () => {
       await signUpAgain('second-pass')
       type('Code from the email', '123456')
       fireEvent.click(button('Confirm'))
-      await titled('Home')
+      await titled(HOME)
       await waitFor(() =>
         expect(toast()).toHaveTextContent(
           "Your new password wasn't saved. You can set it with a password reset.",
@@ -383,7 +384,7 @@ describe('Sign in screen', () => {
     type('New password (at least 8 characters)', 'brand-new-pass')
     fireEvent.click(button('Save and sign in'))
 
-    await titled('Home')
+    await titled(HOME)
     expect(api.resetPassword).toHaveBeenCalledWith('rider@road.lv', '654321', 'brand-new-pass')
     expect(toast()).toHaveTextContent('Password changed. Welcome back.')
   })
@@ -411,7 +412,7 @@ describe('Sign in screen', () => {
   it('a rider who is signed in after all goes Home without a message', async () => {
     fake.user = RIDER
     renderAt('/sign-in?google=expired')
-    await titled('Home')
+    await titled(HOME)
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
@@ -424,7 +425,7 @@ describe('Sign in screen', () => {
     expect(screen.queryByRole('button', { name: 'Continue with Google' })).toBeNull()
 
     setSignedIn(RIDER)
-    await titled('Home')
+    await titled(HOME)
   })
 
   it('back from Google with a code that could not be used: explains it', async () => {

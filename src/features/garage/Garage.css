@@ -246,3 +246,274 @@
   outline: 2px solid var(--visor);
   outline-offset: 2px;
 }
+
+/* ---------- service items: name, when, a thin bar (green; gold when soon or due), Done ---------- */
+.service-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.service-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.service-row__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.service-row__link {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: var(--touch-min);
+  color: inherit;
+  text-decoration: none;
+}
+
+.service-row__link b {
+  overflow-wrap: anywhere;
+}
+
+.service-when {
+  color: var(--muted);
+  font-size: var(--fs-body-s);
+}
+
+.service-when::first-letter {
+  text-transform: uppercase;
+}
+
+.service-when.is-soon,
+.service-when.is-due {
+  color: var(--sun);
+}
+
+.btn.service-row__done {
+  flex: none;
+  width: auto;
+  height: var(--touch-min);
+  padding: 0 14px;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-body-s);
+}
+
+.service-row__done .i {
+  width: 16px;
+  height: 16px;
+}
+
+.service-bar {
+  display: block;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--night-3);
+}
+
+.service-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--moss);
+}
+
+.service-bar.is-soon > span {
+  background: var(--sun);
+}
+
+.service-done {
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  border-radius: var(--r-md);
+  background: var(--night-3);
+}
+
+.service-done .profile-note {
+  margin-bottom: 10px;
+}
+
+.service-done__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* The kind as chips that wrap (native radios underneath). */
+.service-kinds,
+.service-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.service-kinds__grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 8px;
+}
+
+.service-kind {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--night-2);
+  color: var(--muted);
+  font-size: var(--fs-body-s);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.service-kind input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.service-kind:has(input:checked) {
+  border-color: var(--paper);
+  background: var(--paper);
+  color: var(--night);
+}
+
+.service-kind:has(input:focus-visible) {
+  outline: 2px solid var(--visor);
+  outline-offset: 2px;
+}
+
+.service-group__pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.service-group__pair .profile-label {
+  font-weight: 400;
+  font-size: var(--fs-body-s);
+  color: var(--muted);
+}
+
+.service-group__pair input[type='date'] {
+  color-scheme: dark;
+}
+
+/* ---------- Home: the main bike's card ---------- */
+.home-garage {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+}
+
+.bike-thumb.home-garage__photo {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 7;
+  border-radius: 0;
+}
+
+.bike-thumb.home-garage__photo .i {
+  width: 48px;
+  height: 48px;
+}
+
+.home-garage__body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 16px 16px;
+}
+
+.home-garage__name {
+  font-family: var(--f-display);
+  font-size: var(--fs-display-m);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.home-garage__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 99px;
+  border: 1px solid currentColor;
+  font-size: var(--fs-body-xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.status-pill.is-ok {
+  color: var(--moss);
+}
+
+.status-pill.is-soon,
+.status-pill.is-due {
+  color: var(--sun);
+}
+
+.home-garage__next {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--f-mono);
+  font-size: var(--fs-body-s);
+}
+
+.home-garage--add {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  min-height: var(--touch-min);
+}
+
+.home-garage--add .bike-thumb {
+  width: 48px;
+  height: 48px;
+}
+
+.home-garage--add .bike-thumb .i {
+  width: 26px;
+  height: 26px;
+}
+
+.home-garage__add-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.home-garage__add-text small {
+  color: var(--muted);
+  font-size: var(--fs-body-s);
+}
+
+.home-garage--add > .i {
+  flex: none;
+  color: var(--muted);
+}

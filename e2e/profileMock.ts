@@ -7,7 +7,8 @@ import { RIDER } from './supabaseMock'
  * and Storage APIs, with the same rules as supabase/migrations/*_profile_photos.sql: photos
  * only in the rider's own folder as avatar-<number>.webp|.jpg, at most two at a time, 512 KB
  * at most, WebP or JPEG only; set_handle() with the rules of *_kin_requests.sql; answer_find_me()
- * as in *_find_me_asked.sql. Use together with mockSupabaseAuth (sign-in). The rider has answered
+ * as in *_find_me_asked.sql. The row has no motorcycle or fuel range: the app stopped using
+ * them in M4 (task 4 drops the columns). Use together with mockSupabaseAuth (sign-in). The rider has answered
  * Ask once unless a test passes find_me_asked_at: null.
  */
 
@@ -16,13 +17,12 @@ export interface ProfileRow {
   display_name: string | null
   handle: string
   handle_changed_at: string | null
-  bike_model: string | null
-  fuel_range_km: number | null
   avatar_path: string | null
   profile_visibility: string
   location_visibility: string
   quest_progress_visibility: string
   findable_by: string
+  bikes_visibility: string
   find_me_asked_at: string | null
 }
 
@@ -109,13 +109,12 @@ export async function mockProfileServer(
       display_name: null,
       handle: 'rider_k7qm4x',
       handle_changed_at: null,
-      bike_model: null,
-      fuel_range_km: null,
       avatar_path: null,
       profile_visibility: 'private',
       location_visibility: 'kin',
       quest_progress_visibility: 'kin',
       findable_by: 'link',
+      bikes_visibility: 'nobody',
       find_me_asked_at: '2026-12-02T09:00:00Z',
       ...initial,
     },
@@ -248,9 +247,9 @@ export async function mockProfileServer(
         return json(route, 200, { Key: `avatars/${path}`, Id: path })
       }
     }
-    // Other functions: mockSupabaseAuth answers the ones every signed-in screen calls.
-    if (pathname.startsWith('/rest/v1/rpc/')) return route.fallback()
-    return json(route, 404, { message: `not mocked: ${method} ${pathname}` })
+    // Everything else: mockSupabaseAuth answers what every signed-in screen asks for (the
+    // Friends requests, the main bike) and refuses the rest.
+    return route.fallback()
   })
 
   return server

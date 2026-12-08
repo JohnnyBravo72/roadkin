@@ -39,7 +39,8 @@ export interface BikeFields {
 }
 
 /** What went wrong (keys under garage.errors in the language files). */
-export type GarageErrorKey = 'network' | 'tooMany' | 'notFound' | 'photoRefused' | 'unknown'
+export type GarageErrorKey =
+  'network' | 'tooMany' | 'tooManyItems' | 'notFound' | 'photoRefused' | 'unknown'
 
 export type GarageResult<T> = { ok: true; value: T } | { ok: false; error: GarageErrorKey }
 
@@ -122,12 +123,25 @@ export async function listMyBikes(riderId: string): Promise<GarageResult<Bike[]>
   }
 }
 
+/** The rider's main bike, or null while they have none. */
+export async function getMainBike(riderId: string): Promise<GarageResult<Bike | null>> {
+  try {
+    const { data, error } = await bikesQuery(riderId).eq('is_main', true).maybeSingle()
+    if (error) return { ok: false, error: errorKey(error) }
+    return { ok: true, value: data ? toBike(data as unknown as BikeRow) : null }
+  } catch (error) {
+    return { ok: false, error: errorKey(error) }
+  }
+}
+
 /** One of the rider's bikes; 'notFound' if it isn't theirs or is gone. */
 export async function getMyBike(riderId: string, bikeId: string): Promise<GarageResult<Bike>> {
   try {
     const { data, error } = await bikesQuery(riderId).eq('id', bikeId).maybeSingle()
     if (error) return { ok: false, error: errorKey(error) }
-    return data ? { ok: true, value: toBike(data as unknown as BikeRow) } : { ok: false, error: 'notFound' }
+    return data
+      ? { ok: true, value: toBike(data as unknown as BikeRow) }
+      : { ok: false, error: 'notFound' }
   } catch (error) {
     return { ok: false, error: errorKey(error) }
   }
@@ -205,7 +219,12 @@ export async function deleteBike(riderId: string, bikeId: string): Promise<Garag
 }
 
 /** A new name for every photo: <rider id>/<bike id>/<milliseconds>.<webp|jpg>. */
-export function bikePhotoPath(riderId: string, bikeId: string, image: AvatarImage, now = Date.now()) {
+export function bikePhotoPath(
+  riderId: string,
+  bikeId: string,
+  image: AvatarImage,
+  now = Date.now(),
+) {
   return `${riderId}/${bikeId}/${now}.${image.extension}`
 }
 
@@ -247,7 +266,10 @@ export async function addBikePhoto(
     rememberPhoto(path, image.blob)
     return { ok: true, value: data }
   } catch (error) {
-    await supabase().storage.from(BUCKET).remove([path]).catch(() => undefined)
+    await supabase()
+      .storage.from(BUCKET)
+      .remove([path])
+      .catch(() => undefined)
     return { ok: false, error: errorKey(error) }
   }
 }
@@ -260,7 +282,10 @@ export async function removeBikePhoto(photo: BikePhoto): Promise<GarageResult<vo
   } catch (error) {
     return { ok: false, error: errorKey(error) }
   }
-  await supabase().storage.from(BUCKET).remove([photo.path]).catch(() => undefined)
+  await supabase()
+    .storage.from(BUCKET)
+    .remove([photo.path])
+    .catch(() => undefined)
   forgetPhoto(photo.path)
   return { ok: true, value: undefined }
 }

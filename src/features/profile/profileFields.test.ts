@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import {
-  fuelRangeValue,
   handleValue,
   isHandleFormat,
   NAME_MAX_LENGTH,
@@ -29,26 +28,6 @@ describe('textValue', () => {
 
   it('never ends in a space after cutting', () => {
     expect(textValue(`${'x'.repeat(59)} yz`, NAME_MAX_LENGTH)).toBe('x'.repeat(59))
-  })
-})
-
-describe('fuelRangeValue', () => {
-  it('is null when empty', () => {
-    expect(fuelRangeValue('')).toBeNull()
-    expect(fuelRangeValue('  ')).toBeNull()
-  })
-
-  it.each([
-    ['1', 1],
-    ['320', 320],
-    [' 450 ', 450],
-    ['2000', 2000],
-  ])('accepts %j', (raw, km) => {
-    expect(fuelRangeValue(raw)).toBe(km)
-  })
-
-  it.each(['0', '2001', '9999', '12.5', '-5', 'far', '1e3'])('refuses %j', (raw) => {
-    expect(fuelRangeValue(raw)).toBeUndefined()
   })
 })
 

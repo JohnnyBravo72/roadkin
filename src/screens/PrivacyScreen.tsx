@@ -11,13 +11,14 @@ import type { MyProfile } from '../lib/api/profile'
 
 const ROWS: { setting: PrivacySetting; to: string }[] = [
   { setting: 'profileVisibility', to: paths.privacyProfile },
+  { setting: 'bikesVisibility', to: paths.privacyBikes },
   { setting: 'questProgressVisibility', to: paths.privacyQuests },
   { setting: 'findableBy', to: paths.privacyFind },
 ]
 
 /**
- * Settings › Privacy: who sees my profile and my quests and badges, who can find me, and the
- * riders I blocked (M3.3a). My location stays hidden until live location exists (D39).
+ * Settings › Privacy: who sees my profile, my bikes (M4) and my quests and badges, who can find
+ * me, and the riders I blocked (M3.3a). My location stays hidden until live location exists (D39).
  */
 export function PrivacyScreen() {
   const { t } = useTranslation()

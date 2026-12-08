@@ -51,7 +51,9 @@ export function BikeForm({ bike, onSaved }: BikeFormProps) {
     setError(null)
     setBusy(true)
     const result = bike
-      ? await updateBike(bike.id, read.fields).then((r) => (r.ok ? { ok: true as const, value: bike.id } : r))
+      ? await updateBike(bike.id, read.fields).then((r) =>
+          r.ok ? { ok: true as const, value: bike.id } : r,
+        )
       : await addBike(read.fields, read.odometerKm)
     setBusy(false)
     if (!result.ok) {
@@ -67,7 +69,13 @@ export function BikeForm({ bike, onSaved }: BikeFormProps) {
     label: string,
     value: string,
     onChange: (text: string) => void,
-    options: { max?: number; numeric?: boolean; placeholder?: string; note?: string; unit?: string },
+    options: {
+      max?: number
+      numeric?: boolean
+      placeholder?: string
+      note?: string
+      unit?: string
+    },
   ) => (
     <div className="profile-field">
       <label className="profile-label" htmlFor={`${ids}-${key}`}>

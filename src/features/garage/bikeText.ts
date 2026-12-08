@@ -18,6 +18,7 @@ export function bikeDetails(
     parts.push(t(`garage.types.${bike.type}` as never))
   }
   if (bike.cc) parts.push(t('garage.cc', { cc: formatNumber(bike.cc, language) }))
-  if (bike.odometerKm !== null) parts.push(t('garage.km', { km: formatNumber(bike.odometerKm, language) }))
+  if (bike.odometerKm !== null)
+    parts.push(t('garage.km', { km: formatNumber(bike.odometerKm, language) }))
   return parts.join(' · ')
 }

@@ -144,7 +144,7 @@
     "loading": "Loading your profile…",
     "retry": "Try again",
     "noName": "No name yet",
-    "addDetails": "Add your name, photo and motorcycle so other riders know who you are.",
+    "addDetails": "Add your name and photo so other riders know who you are.",
     "seenByYou": "Only you and your friends see your profile",
     "seenByRiders": "Signed-in riders see your profile",
     "signInFirst": "Sign in to make your rider profile.",
@@ -160,20 +160,14 @@
     "handleFirstNote": "Pick your own: 3–20 letters a–z, numbers, _ or ., starting with a letter. After that you can change it once every 30 days.",
     "handleNote": "3–20 letters a–z, numbers, _ or ., starting with a letter. You can change it once every 30 days.",
     "handleLocked": "You can change it again on {{date}}.",
-    "bike": "Motorcycle",
-    "bikePlaceholder": "For example: adventure tourer 1250",
-    "fuelRange": "Range on a full tank",
-    "km": "km",
-    "fuelRangeNote": "Only you see this. Later the app uses it to warn you before long stretches without fuel.",
     "profilePrivate": "Me and my friends",
-    "profilePrivateHint": "Riders you've added as friends see your name, photo and motorcycle.",
+    "profilePrivateHint": "Riders you've added as friends see your name and photo.",
     "profilePublic": "Signed-in riders",
-    "profilePublicHint": "Riders who are signed in see your name, photo and motorcycle.",
+    "profilePublicHint": "Riders who are signed in see your name and photo.",
     "save": "Save",
     "saved": "Profile saved.",
     "offline": "Saving needs a connection.",
     "errors": {
-      "fuelRange": "Enter a range from 1 to 2000 km, or leave it empty.",
       "handleFormat": "Use 3–20 letters a–z, numbers, _ or ., starting with a letter (no .. and no dot at the end).",
       "handleReserved": "That @handle is reserved. Choose another one.",
       "handleTooSoon": "You changed your @handle less than 30 days ago. Try again later.",
@@ -191,8 +185,9 @@
     "title": "Delete account",
     "eyebrow": "Account and profile",
     "intro": "This deletes your RoadKin account and everything in it:",
-    "itemProfile": "your profile: name, motorcycle, fuel range and settings",
+    "itemProfile": "your profile: name, @handle and settings",
     "itemPhoto": "your profile photo",
+    "itemBikes": "your bikes with their photos, service items and odometer readings",
     "itemSignIn": "your sign-in: email and password, or the link to Google (your Google account itself stays)",
     "itemEverything": "anything else you've added to RoadKin",
     "final": "This can't be undone. You can make a new account later, but nothing comes back.",
@@ -213,7 +208,7 @@
   },
   "kin": {
     "title": "Friends",
-    "intro": "Friends are riders you know. You see each other's name, photo and motorcycle, even when a profile is private. Later you choose what else friends see: friends-only ride-outs, your rides, your quest progress.",
+    "intro": "Friends are riders you know. You see each other's name and photo, even when a profile is private. In Privacy you choose what else friends see, such as your bikes and your quests.",
     "signInFirst": "Sign in to add riders you know as friends.",
     "signInToAccept": "Sign in to answer the friend invite you opened. It waits here until you do.",
     "aRider": "A rider",
@@ -371,7 +366,7 @@
       "eyebrow": "Friend invite",
       "checking": "Checking the invite…",
       "invitedYou": "{{name}} invited you to be friends",
-      "explain": "You'll see each other's name, photo and motorcycle.",
+      "explain": "You'll see each other's name and photo.",
       "accept": "Add as friend",
       "accepting": "Adding…",
       "decline": "Decline",
@@ -403,7 +398,17 @@
   "screens": {
     "soon": "Soon",
     "home": {
-      "title": "Home"
+      "title": "Home",
+      "hi": "Hi, {{name}}",
+      "hiNoName": "Hi!",
+      "account": "Account and profile",
+      "garage": {
+        "addTitle": "Add your bike",
+        "addText": "Photo, model and service reminders",
+        "open": "Your bikes and service reminders",
+        "next": "Next: {{item}} · {{when}}",
+        "noService": "Add service reminders to see what's next"
+      }
     },
     "quest": {
       "title": "Quest",
@@ -449,11 +454,6 @@
       "services": "Services",
       "servicesText": "Places to eat and stay, moto schools, instructors, shops, rentals, bike service and bike evacuation, with opening hours and directions."
     },
-    "garage": {
-      "title": "Garage",
-      "bikes": "Your bikes",
-      "text": "Your bikes with photos, and service reminders by date or km. Until then, your motorcycle is in Edit profile."
-    },
     "progress": {
       "title": "Progress and Awards",
       "intro": "Points and badges for quests, check-ins and challenges.",
@@ -498,11 +498,13 @@
       "title": "Privacy",
       "whoCanSee": "Who can see",
       "profile": "My profile",
+      "bikes": "My bikes",
       "quests": "My quests and badges",
       "find": "Who can find me",
       "signInFirst": "Sign in to choose who sees what.",
       "questsNote": "Quests and badges arrive soon. This decides who sees yours.",
       "findNote": "An invite you send always works, whatever you choose here.",
+      "bikesNote": "A ride-out you post or join shows the bike you ride on it to whoever sees that ride, whatever you choose here.",
       "audience": {
         "nobody": {
           "label": "Only me",
@@ -529,6 +531,20 @@
         "nobody": {
           "label": "Nobody",
           "hint": "No one can find you or send you a request. You can still send them yourself."
+        }
+      },
+      "bikesBy": {
+        "nobody": {
+          "label": "Only me",
+          "hint": "Nobody else sees your bikes"
+        },
+        "kin": {
+          "label": "My friends",
+          "hint": "Riders you've added as friends"
+        },
+        "everyone": {
+          "label": "Whoever sees my profile",
+          "hint": "As My profile says: your friends, or all signed-in riders"
         }
       },
       "blocked": "Blocked riders",
@@ -641,7 +657,72 @@
       "manufacturer": "The manufacturer can be up to 40 characters.",
       "model": "Enter the model, up to 80 characters.",
       "cc": "Enter an engine size from 49 to 3000 cc, or leave it empty.",
-      "odometer": "Enter the odometer in km, from 0 to 2 000 000."
+      "odometer": "Enter the odometer in km, from 0 to 2 000 000.",
+      "tooManyItems": "That's the limit: 10 service items a bike.",
+      "itemNotFound": "This service item isn't on the bike any more.",
+      "name": "Enter a name, up to 40 characters.",
+      "intervalKm": "Enter from 200 to 50 000 km, or leave it empty.",
+      "intervalMonths": "Enter from 1 to 48 months, or leave it empty.",
+      "interval": "Enter how often: in km, in months or both.",
+      "lastDoneOn": "Pick a day that has already been.",
+      "lastDoneKm": "Enter the odometer in km, from 0 to 2 000 000, or leave it empty."
+    },
+    "service": {
+      "title": "Service",
+      "loading": "Loading service items…",
+      "empty": "No service reminders yet. Add oil, chain, brakes or anything else, each every so many km or months.",
+      "add": "Add service item",
+      "kinds": {
+        "service": "Service",
+        "oil": "Oil",
+        "chain": "Chain",
+        "brakes": "Brakes",
+        "tyres": "Tyres",
+        "inspection": "Inspection",
+        "other": "Other"
+      },
+      "inKm": "in about {{km}} km",
+      "overdueKm": "{{km}} km overdue",
+      "dueNow": "due now",
+      "atKm": "due at {{km}} km",
+      "byDate": "by {{date}}",
+      "wasDue": "was due on {{date}}",
+      "notCounted": "not counted yet: add when it was last done",
+      "status": {
+        "due": "Service due",
+        "soon": "Service soon",
+        "ok": "All good"
+      },
+      "odometerCheck": "Km left count from your latest odometer reading. Update it below if it's out of date.",
+      "done": "Done",
+      "doneLabel": "{{name}}: mark as done today",
+      "doneKm": "Odometer now",
+      "doneKmNote": "Km left count again from here.",
+      "doneKmOptional": "Leave it empty if you don't know.",
+      "doneCancel": "Cancel",
+      "doneSave": "Done today",
+      "doneSaved": "{{name}}: done. Counting again from today.",
+      "form": {
+        "newTitle": "Add service item",
+        "editTitle": "Edit service item",
+        "kind": "What",
+        "name": "Name",
+        "namePlaceholder": "For example: air filter",
+        "every": "Every",
+        "intervalKm": "Km",
+        "intervalMonths": "Months",
+        "everyNote": "Km, months or both: whichever comes first.",
+        "last": "Last done",
+        "lastDoneOn": "Date",
+        "lastDoneKm": "Odometer",
+        "lastNote": "Leave it empty if you don't know: it starts counting when you tap Done.",
+        "save": "Save",
+        "added": "Service item added.",
+        "saved": "Saved.",
+        "delete": "Delete service item",
+        "deleteConfirm": "Tap again to delete",
+        "deleted": "{{name}} deleted."
+      }
     }
   }
 }

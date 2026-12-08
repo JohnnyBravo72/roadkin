@@ -28,7 +28,9 @@ export function wholeNumber(text: string): number | null | 'invalid' {
 /** Checks the form and gives what to save, or the first field that's wrong. */
 export function readBikeForm(
   values: BikeFormValues,
-): { ok: true; fields: BikeFields; odometerKm: number | null } | { ok: false; error: BikeFieldError } {
+):
+  | { ok: true; fields: BikeFields; odometerKm: number | null }
+  | { ok: false; error: BikeFieldError } {
   const manufacturer = values.manufacturer.trim().replace(/\s+/g, ' ')
   const model = values.model.trim().replace(/\s+/g, ' ')
   if (manufacturer.length > MANUFACTURER_MAX) return { ok: false, error: 'manufacturer' }

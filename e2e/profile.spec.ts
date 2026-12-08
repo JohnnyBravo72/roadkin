@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { INTRO_SEEN_STORAGE_KEY } from './fakeSupabase'
 import {
+  HOME_TITLE,
   collectErrors,
   expectNoHorizontalOverflow,
   expectTouchTargets,
@@ -35,7 +36,7 @@ async function signInToAccount(page: Page) {
   await page.getByRole('textbox', { name: 'Email', exact: true }).fill(RIDER.email)
   await page.getByLabel('Password', { exact: true }).fill('right-password')
   await button(page, 'Sign in & ride').click()
-  await expect(heading(page, 1, 'Home')).toBeVisible()
+  await expect(heading(page, 1, HOME_TITLE)).toBeVisible()
   await page.getByRole('link', { name: 'Settings' }).click()
   await page.getByRole('link', { name: 'Account and profile' }).click()
   await expect(heading(page, 1, 'Account and profile')).toBeVisible()
@@ -57,7 +58,7 @@ async function shownPhoto(page: Page, scope: string) {
 let server: ProfileServer
 
 test.describe('profile (390×844)', () => {
-  test('a new rider adds name, motorcycle, fuel range and a phone photo: the upload is a 512 px square, the right way up, with no EXIF or GPS', async ({
+  test('a new rider adds a name and a phone photo: the upload is a 512 px square, the right way up, with no EXIF or GPS', async ({
     page,
   }) => {
     const errors = collectErrors(page)
@@ -80,14 +81,14 @@ test.describe('profile (390×844)', () => {
     await expect(button(page, 'Change photo')).toBeVisible()
 
     await page.getByLabel('Name', { exact: true }).fill('Mārtiņš Ozols')
-    await page.getByLabel('Motorcycle', { exact: true }).fill('Adventure tourer 1250')
-    await page.getByLabel('Range on a full tank', { exact: true }).fill('420')
+    // Bikes live in the Garage (M4); the fuel range is gone (RK-026).
+    await expect(page.getByLabel('Motorcycle', { exact: true })).toHaveCount(0)
+    await expect(page.getByLabel('Range on a full tank', { exact: true })).toHaveCount(0)
     await button(page, 'Save').click()
 
     await expect(toastRegion(page)).toContainText('Profile saved.')
     await expect(heading(page, 1, 'Account and profile')).toBeVisible()
     await expect(heading(page, 2, 'Mārtiņš Ozols')).toBeVisible()
-    await expect(page.getByText('Adventure tourer 1250')).toBeVisible()
     await expect(page.getByText('Only you and your friends see your profile')).toBeVisible()
     await shownPhoto(page, '.profile-card')
 
@@ -107,17 +108,10 @@ test.describe('profile (390×844)', () => {
     // ...and the profile.
     expect(server.row).toMatchObject({
       display_name: 'Mārtiņš Ozols',
-      bike_model: 'Adventure tourer 1250',
-      fuel_range_km: 420,
       avatar_path: upload.path,
     })
     // Edit profile saves only what it shows: who sees what is Settings › Privacy.
-    expect(Object.keys(server.saves[0]).sort()).toEqual([
-      'avatar_path',
-      'bike_model',
-      'display_name',
-      'fuel_range_km',
-    ])
+    expect(Object.keys(server.saves[0]).sort()).toEqual(['avatar_path', 'display_name'])
     expect(errors).toEqual([])
   })
 
@@ -267,20 +261,6 @@ test.describe('profile (390×844)', () => {
     expect(server.files.size).toBe(1)
   })
 
-  test('a fuel range out of bounds is explained and nothing is saved', async ({ page }) => {
-    server = await mockProfileServer(page)
-    await signInToAccount(page)
-    await openEditor(page)
-    const fuel = page.getByLabel('Range on a full tank', { exact: true })
-    await fuel.fill('2500')
-    await button(page, 'Save').click()
-    await expect(page.getByRole('alert')).toHaveText(
-      'Enter a range from 1 to 2000 km, or leave it empty.',
-    )
-    await expect(fuel).toBeFocused()
-    expect(server.row.fuel_range_km).toBeNull()
-  })
-
   test('the @handle: a taken one is explained and nothing is saved; a free one shows on the card, then waits 30 days', async ({
     page,
   }) => {
@@ -348,8 +328,6 @@ for (const lang of LANGUAGE_CODES) {
       page,
       {
         display_name: 'Mārtiņš Ozols',
-        bike_model: 'Adventure tourer 1250',
-        fuel_range_km: 420,
         avatar_path: photoPath,
       },
       { [photoPath]: { bytes: await phonePhoto(page), contentType: 'image/jpeg' } },

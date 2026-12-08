@@ -12,6 +12,7 @@ import { BikeThumb } from '../features/garage/BikeThumb'
 import { bikeDetails, formatNumber } from '../features/garage/bikeText'
 import { wholeNumber, ODOMETER_MAX } from '../features/garage/bikeFields'
 import { GarageMessage } from '../features/garage/GarageMessage'
+import { ServiceCard } from '../features/garage/ServiceCard'
 import { useMyBike } from '../features/garage/useGarage'
 import {
   addBikePhoto,
@@ -32,7 +33,7 @@ import { useOnline } from '../pwa/useOnline'
 import '../features/garage/Garage.css'
 import './ProfileScreen.css'
 
-/** One of the rider's bikes (/garage/<id>): photos, odometer, Main, edit and delete. */
+/** One of the rider's bikes (/garage/<id>): Main, service items, photos, odometer, edit, delete. */
 export function BikeScreen() {
   const { t } = useTranslation()
   const { bikeId = '' } = useParams()
@@ -103,6 +104,7 @@ function BikeView({ riderId, bikeId }: { riderId: string; bikeId: string }) {
             </Link>
           </section>
         ) : null}
+        <ServiceCard bike={bike} onChanged={reload} />
         <Photos riderId={riderId} bike={bike} onChanged={reload} />
         <Odometer bike={bike} onChanged={reload} />
         <section className="bike-actions">
@@ -161,7 +163,15 @@ function MainCard({ bike, onChanged }: { bike: Bike; onChanged: () => void }) {
   )
 }
 
-function Photos({ riderId, bike, onChanged }: { riderId: string; bike: Bike; onChanged: () => void }) {
+function Photos({
+  riderId,
+  bike,
+  onChanged,
+}: {
+  riderId: string
+  bike: Bike
+  onChanged: () => void
+}) {
   const { t } = useTranslation()
   const online = useOnline()
   const input = useRef<HTMLInputElement>(null)
@@ -199,7 +209,8 @@ function Photos({ riderId, bike, onChanged }: { riderId: string; bike: Bike; onC
     onChanged()
   }
 
-  const photoError = error === 'photoType' || error === 'photoTooLarge' || error === 'photoUnreadable'
+  const photoError =
+    error === 'photoType' || error === 'photoTooLarge' || error === 'photoUnreadable'
   return (
     <section className="card bike-card" aria-labelledby={`photos-${bike.id}`}>
       <h2 className="h-m" id={`photos-${bike.id}`}>

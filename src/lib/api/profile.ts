@@ -13,6 +13,8 @@ export type ProfileVisibility = 'private' | 'public'
 export type QuestProgressVisibility = 'nobody' | 'kin' | 'everyone'
 /** Who can find the rider (decision O): by search, only by full @handle / link / QR, or nobody. */
 export type FindableBy = 'everyone' | 'link' | 'nobody'
+/** Who sees the rider's bikes ('everyone' = everyone who may see their profile; D38). */
+export type BikesVisibility = 'nobody' | 'kin' | 'everyone'
 
 export const PROFILE_VISIBILITIES: readonly ProfileVisibility[] = ['private', 'public']
 export const QUEST_PROGRESS_VISIBILITIES: readonly QuestProgressVisibility[] = [
@@ -21,6 +23,7 @@ export const QUEST_PROGRESS_VISIBILITIES: readonly QuestProgressVisibility[] = [
   'everyone',
 ]
 export const FINDABLE_BY: readonly FindableBy[] = ['everyone', 'link', 'nobody']
+export const BIKES_VISIBILITIES: readonly BikesVisibility[] = ['nobody', 'kin', 'everyone']
 
 export interface MyProfile {
   id: string
@@ -29,24 +32,22 @@ export interface MyProfile {
   handle: string
   /** When the rider last picked their handle; null while it is the generated one. */
   handleChangedAt: string | null
-  bikeModel: string | null
-  /** Only the rider sees this. */
-  fuelRangeKm: number | null
   avatarPath: string | null
   profileVisibility: ProfileVisibility
   questProgressVisibility: QuestProgressVisibility
   findableBy: FindableBy
+  bikesVisibility: BikesVisibility
   /** When "Can riders find you by name?" was answered (D13); null: the app asks once. */
   findMeAskedAt: string | null
 }
 
 /** What Edit profile saves besides the photo and the @handle. */
-export type ProfileFields = Pick<MyProfile, 'displayName' | 'bikeModel' | 'fuelRangeKm'>
+export type ProfileFields = Pick<MyProfile, 'displayName'>
 
 /** The settings under Settings › Privacy, each saved on its own. */
 export type PrivacySettings = Pick<
   MyProfile,
-  'profileVisibility' | 'questProgressVisibility' | 'findableBy'
+  'profileVisibility' | 'questProgressVisibility' | 'findableBy' | 'bikesVisibility'
 >
 
 export type PhotoChange =
@@ -82,8 +83,6 @@ function toProfile(row: Tables<'profiles'>): MyProfile {
     displayName: row.display_name,
     handle: row.handle,
     handleChangedAt: row.handle_changed_at,
-    bikeModel: row.bike_model,
-    fuelRangeKm: row.fuel_range_km,
     avatarPath: row.avatar_path,
     profileVisibility: row.profile_visibility === 'public' ? 'public' : 'private',
     // The database also allows 'verified' (riders RoadKin has verified), which R1 doesn't offer:
@@ -94,6 +93,7 @@ function toProfile(row: Tables<'profiles'>): MyProfile {
       'kin',
     ),
     findableBy: oneOf(FINDABLE_BY, row.findable_by, 'link'),
+    bikesVisibility: oneOf(BIKES_VISIBILITIES, row.bikes_visibility, 'nobody'),
     findMeAskedAt: row.find_me_asked_at,
   }
 }
@@ -146,8 +146,6 @@ export async function saveMyProfile(
       .from('profiles')
       .update({
         display_name: fields.displayName,
-        bike_model: fields.bikeModel,
-        fuel_range_km: fields.fuelRangeKm,
         avatar_path: avatarPath,
       })
       .eq('id', current.id)
@@ -167,6 +165,7 @@ const PRIVACY_COLUMNS = {
   profileVisibility: 'profile_visibility',
   questProgressVisibility: 'quest_progress_visibility',
   findableBy: 'findable_by',
+  bikesVisibility: 'bikes_visibility',
 } as const satisfies Record<keyof PrivacySettings, keyof Tables<'profiles'>>
 
 /** Saves one or more privacy settings (each a column the rider may update on their own row). */

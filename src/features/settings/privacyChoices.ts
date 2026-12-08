@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import {
+  BIKES_VISIBILITIES,
   FINDABLE_BY,
   PROFILE_VISIBILITIES,
   QUEST_PROGRESS_VISIBILITIES,
@@ -30,6 +31,15 @@ export function usePrivacyChoices(): PrivacyChoices {
         label: t(value === 'public' ? 'profile.profilePublic' : 'profile.profilePrivate'),
         hint: t(value === 'public' ? 'profile.profilePublicHint' : 'profile.profilePrivateHint'),
       })),
+    },
+    bikesVisibility: {
+      title: t('settings.privacy.bikes'),
+      choices: BIKES_VISIBILITIES.map((value) => ({
+        value,
+        label: t(`settings.privacy.bikesBy.${value}.label`),
+        hint: t(`settings.privacy.bikesBy.${value}.hint`),
+      })),
+      note: t('settings.privacy.bikesNote'),
     },
     questProgressVisibility: {
       title: t('settings.privacy.quests'),

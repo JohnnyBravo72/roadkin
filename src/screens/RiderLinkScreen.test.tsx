@@ -65,7 +65,7 @@ function openApp(entry = '/') {
   return router
 }
 const waiting = () => sessionStorage.getItem(PENDING_RIDER_STORAGE_KEY)
-const heading = (name: string) => screen.findByRole('heading', { level: 1, name })
+const heading = (name: string | RegExp) => screen.findByRole('heading', { level: 1, name })
 
 beforeEach(() => {
   fake.user = RIDER
@@ -95,7 +95,8 @@ describe("an opened rider's link", () => {
 
     // Answered: going Home stays Home.
     await act(() => router.navigate('/'))
-    await heading('Home')
+    // Signed-in Home greets the rider (M4).
+    await heading(/^Hi\b/)
   })
 
   it('answers a link that leads nowhere with one plain line', async () => {

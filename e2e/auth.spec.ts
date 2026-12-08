@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { GUEST_STORAGE_KEY, INTRO_SEEN_STORAGE_KEY } from './fakeSupabase'
 import {
+  HOME_TITLE,
   collectErrors,
   expectNoHorizontalOverflow,
   expectTouchTargets,
@@ -40,7 +41,7 @@ async function signInWithPassword(page: Page) {
   await field(page, 'Email').fill(RIDER.email)
   await passwordField(page).fill('right-password')
   await button(page, 'Sign in & ride').click()
-  await expect(title(page, 'Home')).toBeVisible()
+  await expect(title(page, HOME_TITLE)).toBeVisible()
 }
 
 test.describe('where the app opens (390×844)', () => {
@@ -53,11 +54,11 @@ test.describe('where the app opens (390×844)', () => {
     await expect(page).toHaveURL('/sign-in')
 
     await button(page, 'Continue as guest').click()
-    await expect(title(page, 'Home')).toBeVisible()
+    await expect(title(page, HOME_TITLE)).toBeVisible()
     await expect(tabBar(page)).toBeInViewport()
 
     await page.reload()
-    await expect(title(page, 'Home')).toBeVisible()
+    await expect(title(page, HOME_TITLE)).toBeVisible()
     expect(await page.evaluate((key) => localStorage.getItem(key), GUEST_STORAGE_KEY)).toBe('1')
     expect(errors).toEqual([])
   })
@@ -84,7 +85,7 @@ test.describe('signing in (390×844)', () => {
 
     await passwordField(page).fill('right-password')
     await button(page, 'Sign in & ride').click()
-    await expect(title(page, 'Home')).toBeVisible()
+    await expect(title(page, HOME_TITLE)).toBeVisible()
     expect(auth.calls('token:password').at(-1)?.body).toMatchObject({
       email: RIDER.email,
       password: 'right-password',
@@ -118,7 +119,7 @@ test.describe('signing in (390×844)', () => {
 
     await field(page, 'Code from the email').fill('123 456')
     await button(page, 'Confirm').click()
-    await expect(title(page, 'Home')).toBeVisible()
+    await expect(title(page, HOME_TITLE)).toBeVisible()
     expect(auth.calls('verify')[0].body).toMatchObject({
       email: RIDER.email,
       token: '123456',
@@ -175,7 +176,7 @@ test.describe('signing in (390×844)', () => {
     expect(auth.calls('otp')[0].body).toMatchObject({ email: RIDER.email, create_user: true })
     await field(page, 'Code from the email').fill('654321')
     await button(page, 'Confirm').click()
-    await expect(title(page, 'Home')).toBeVisible()
+    await expect(title(page, HOME_TITLE)).toBeVisible()
     expect(auth.calls('verify')[0].body).toMatchObject({ token: '654321', type: 'email' })
   })
 
@@ -197,7 +198,7 @@ test.describe('signing in (390×844)', () => {
     await passwordField(page, 'New password (at least 8 characters)').fill('brand-new-pass')
     await button(page, 'Save and sign in').click()
 
-    await expect(title(page, 'Home')).toBeVisible()
+    await expect(title(page, HOME_TITLE)).toBeVisible()
     await expect(toastRegion(page)).toHaveText('Password changed. Welcome back.')
     expect(auth.calls('verify')[0].body).toMatchObject({ token: '777888', type: 'recovery' })
     const update = auth
@@ -210,7 +211,7 @@ test.describe('signing in (390×844)', () => {
     await page.goto('/sign-in')
     await button(page, 'Continue with Google').click()
 
-    await expect(title(page, 'Home')).toBeVisible()
+    await expect(title(page, HOME_TITLE)).toBeVisible()
     const authorize = auth.calls('authorize')[0]
     expect(authorize.query.provider).toBe('google')
     expect(new URL(authorize.query.redirect_to).pathname).toBe('/sign-in')
@@ -258,7 +259,7 @@ test.describe('signing in (390×844)', () => {
     await signInWithPassword(page)
 
     await page.goto(`/?${REUSED_GOOGLE_STATE}#${REUSED_GOOGLE_STATE}&sb=`)
-    await expect(title(page, 'Home')).toBeVisible()
+    await expect(title(page, HOME_TITLE)).toBeVisible()
     await expect(page).toHaveURL('/')
     await expect(page.getByRole('alert')).toHaveCount(0)
   })
@@ -297,7 +298,7 @@ test.describe('signing in (390×844)', () => {
     await expect(button(page, 'Continue with Google')).toBeDisabled()
     await expect(button(page, 'Sign in & ride')).toBeDisabled()
     await button(page, 'Continue as guest').click()
-    await expect(title(page, 'Home')).toBeVisible()
+    await expect(title(page, HOME_TITLE)).toBeVisible()
     await context.setOffline(false)
   })
 

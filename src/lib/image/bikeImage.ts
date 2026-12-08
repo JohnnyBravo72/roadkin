@@ -18,7 +18,10 @@ export type BikePhotoResult = { ok: true; image: AvatarImage } | { ok: false; er
 /** The size a width × height photo ends up: the long side at most 1600, the shape kept. */
 export function fitSize(width: number, height: number) {
   const scale = Math.min(1, BIKE_PHOTO_MAX_SIDE / Math.max(width, height))
-  return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) }
+  return {
+    width: Math.max(1, Math.round(width * scale)),
+    height: Math.max(1, Math.round(height * scale)),
+  }
 }
 
 /** Turns a chosen photo into a bike photo: at most 1600 px on the long side, no metadata. */

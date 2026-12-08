@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { INTRO_SEEN_STORAGE_KEY } from './fakeSupabase'
-import { bike, mockGarageServer, type GarageServer } from './garageMock'
+import { bike, isoDay, mockGarageServer, serviceItem, type GarageServer } from './garageMock'
 import {
   collectErrors,
   expectNoHorizontalOverflow,
@@ -13,21 +13,24 @@ import {
 } from './helpers'
 import { kinRow, ELINA, mockKinServer } from './kinMock'
 import { expectNoMetadata, inspect, phonePhoto } from './phonePhoto'
-import { mockProfileServer } from './profileMock'
+import { mockProfileServer, type ProfileServer } from './profileMock'
 import { mockSupabaseAuth, startSignedIn } from './supabaseMock'
 
 /**
- * The Garage (M4.3a, RK-165…RK-167, RK-220): adding and editing bikes, the main bike, photos
- * (re-encoded on the phone: at most 1600 px, no EXIF or GPS) and the odometer, at 390×844 and
- * on a small phone in every language. A fake Supabase answers (garageMock.ts).
+ * The Garage (M4.3, RK-165…RK-167, RK-209, RK-220, D41): adding and editing bikes, the main bike,
+ * photos (re-encoded on the phone: at most 1600 px, no EXIF or GPS), the odometer, service items
+ * with Done, Home's Garage card, the Ride button's icon and Privacy › My bikes, at 390×844 and on
+ * a small phone in every language. A fake Supabase answers (garageMock.ts).
  */
 test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
 
 const h1 = (page: Page) => page.getByRole('heading', { level: 1 })
 
+let profile: ProfileServer
+
 async function start(page: Page, lang = 'en', seed?: Parameters<typeof mockGarageServer>[1]) {
   await mockSupabaseAuth(page)
-  await mockProfileServer(page)
+  profile = await mockProfileServer(page, { display_name: 'Mārtiņš Ozols' })
   await mockKinServer(page, { kin: [kinRow(ELINA)] })
   const server = await mockGarageServer(page, seed)
   await page.addInitScript((key) => localStorage.setItem(key, '1'), INTRO_SEEN_STORAGE_KEY)
@@ -178,6 +181,170 @@ test.describe('Garage (390×844)', () => {
   })
 })
 
+const rideIcon = (page: Page) => page.locator('.tab--center use')
+
+test.describe('Service, Home and the Ride button (390×844)', () => {
+  test('a service item: added, due soon, Done saves the odometer, then edited and deleted', async ({
+    page,
+  }) => {
+    const errors = collectErrors(page)
+    const main = bike('Africa Twin', { manufacturer: 'Honda', type: 'adventure', is_main: true })
+    const server = await start(page, 'en', {
+      bikes: [main],
+      readings: [{ bike_id: main.id, km: 15000, read_at: new Date().toISOString() }],
+    })
+    await page.goto(`/garage/${main.id}`)
+    await expect(page.getByText(/^No service reminders yet/)).toBeVisible()
+
+    await page.getByRole('link', { name: 'Add service item' }).click()
+    await expect(h1(page)).toHaveText('Add service item')
+    await page.getByRole('radio', { name: 'Oil' }).check({ force: true })
+    await page.getByLabel('Km', { exact: true }).fill('6 000')
+    await page.getByLabel('Months', { exact: true }).fill('12')
+    await page.getByLabel('Odometer', { exact: true }).fill('9 500')
+    await page.getByRole('button', { name: 'Save' }).click()
+    await expect(toastRegion(page)).toHaveText('Service item added.')
+    await expect(h1(page)).toHaveText('Honda Africa Twin')
+    expect(server.items).toMatchObject([
+      {
+        kind: 'oil',
+        name: null,
+        interval_km: 6000,
+        interval_months: 12,
+        last_done_km: 9500,
+        last_done_on: null,
+      },
+    ])
+    const row = page.locator('.service-row').filter({ hasText: 'Oil' })
+    await expect(row.locator('.service-when')).toHaveText('in about 500 km')
+    await expect(row.locator('.service-when')).toHaveClass(/is-soon/)
+
+    // Done: today, at the odometer now, which also becomes a reading from the service.
+    await page.getByRole('button', { name: 'Oil: mark as done today' }).click()
+    await expect(page.getByLabel('Odometer now', { exact: true })).toHaveValue('15000')
+    await page.getByLabel('Odometer now', { exact: true }).fill('15 200')
+    await page.getByRole('button', { name: 'Done today' }).click()
+    await expect(toastRegion(page)).toHaveText('Oil: done. Counting again from today.')
+    const today = await page.evaluate(() => {
+      const d = new Date()
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    })
+    expect(server.items[0]).toMatchObject({ last_done_km: 15200, last_done_on: today })
+    expect(server.readings.at(-1)).toMatchObject({ km: 15200, source: 'service' })
+    await expect(page.locator('.service-row .service-when')).toContainText(
+      'in about 6,000 km · by ',
+    )
+    await expect(page.locator('.bike-odo')).toHaveText('15,200 km')
+
+    // Edit, then delete with two taps.
+    await page.getByRole('link', { name: /^Oil/ }).click()
+    await expect(h1(page)).toHaveText('Edit service item')
+    await expect(page.getByLabel('Km', { exact: true })).toHaveValue('6000')
+    await page.getByLabel('Km', { exact: true }).fill('5000')
+    await page.getByRole('button', { name: 'Save' }).click()
+    await expect(toastRegion(page)).toHaveText('Saved.')
+    expect(server.items[0].interval_km).toBe(5000)
+    await page.getByRole('link', { name: /^Oil/ }).click()
+    await page.getByRole('button', { name: 'Delete service item' }).click()
+    await page.getByRole('button', { name: 'Tap again to delete' }).click()
+    await expect(toastRegion(page)).toHaveText('Oil deleted.')
+    await expect(page.getByText(/^No service reminders yet/)).toBeVisible()
+    expect(server.items).toEqual([])
+    expect(errors).toEqual([])
+  })
+
+  test('the service form says what is wrong before anything is saved', async ({ page }) => {
+    const main = bike('Africa Twin', { manufacturer: 'Honda', is_main: true })
+    const server = await start(page, 'en', { bikes: [main] })
+    await page.goto(`/garage/${main.id}/service/new`)
+    await page.getByRole('button', { name: 'Save' }).click()
+    await expect(page.getByRole('alert')).toHaveText('Enter how often: in km, in months or both.')
+    await expect(page.getByLabel('Km', { exact: true })).toBeFocused()
+    await page.getByRole('radio', { name: 'Other' }).check({ force: true })
+    await page.getByLabel('Months', { exact: true }).fill('24')
+    await page.getByRole('button', { name: 'Save' }).click()
+    await expect(page.getByRole('alert')).toHaveText('Enter a name, up to 40 characters.')
+    await expect(page.getByLabel('Name', { exact: true })).toBeFocused()
+    expect(server.items).toEqual([])
+  })
+
+  test('Home shows the main bike and its next service; another main bike changes the Ride button at once', async ({
+    page,
+  }) => {
+    const errors = collectErrors(page)
+    const honda = bike('Africa Twin', { manufacturer: 'Honda', type: 'adventure', is_main: true })
+    const yamaha = bike('MT-07', {
+      manufacturer: 'Yamaha',
+      type: 'naked',
+      created_at: '2026-12-01T10:00:00Z',
+    })
+    await start(page, 'en', {
+      bikes: [honda, yamaha],
+      readings: [{ bike_id: honda.id, km: 15600, read_at: new Date().toISOString() }],
+      items: [
+        serviceItem(honda.id, 'chain', { last_done_km: 15000, interval_km: 1000 }),
+        serviceItem(honda.id, 'oil', {
+          last_done_km: 10000,
+          last_done_on: isoDay(new Date(Date.now() - 100 * 86_400_000)),
+          interval_km: 6000,
+          interval_months: 12,
+        }),
+      ],
+    })
+    await page.goto('/')
+    await expect(h1(page)).toHaveText('Hi, Mārtiņš')
+    await expect(page.getByRole('link', { name: 'Account and profile' })).toHaveAttribute(
+      'href',
+      /\/settings\/account$/,
+    )
+    const card = page.getByRole('link', { name: /Honda Africa Twin/ })
+    await expect(card).toContainText('Service soon')
+    // The most urgent first: oil (400 km left) before the chain (400 km too, but no date).
+    await expect(card).toContainText('Next: Oil · in about 400 km')
+    await expect(rideIcon(page)).toHaveAttribute('href', '#i-bike-adventure')
+
+    await card.click()
+    await expect(h1(page)).toHaveText('Garage')
+    await page.getByRole('button', { name: 'Set Yamaha MT-07 as your main bike' }).click()
+    await expect(toastRegion(page)).toHaveText('Yamaha MT-07 is now your main bike.')
+    await expect(rideIcon(page)).toHaveAttribute('href', '#i-bike-naked')
+
+    await page.getByRole('link', { name: 'Home' }).click()
+    const next = page.getByRole('link', { name: /Yamaha MT-07/ })
+    await expect(next).toContainText("Add service reminders to see what's next")
+    await expect(next).not.toContainText('All good')
+
+    // Kept on the phone: right at once after a restart, and gone after signing out.
+    await page.reload()
+    await expect(rideIcon(page)).toHaveAttribute('href', '#i-bike-naked')
+    await page.goto('/settings/account')
+    await page.getByRole('button', { name: 'Sign out', exact: true }).click()
+    await expect(rideIcon(page)).toHaveAttribute('href', '#i-moto')
+    expect(await page.evaluate(() => localStorage.getItem('roadkin.mainBike'))).toBeNull()
+    expect(errors).toEqual([])
+  })
+
+  test('without bikes, Home asks for one and opens the Garage', async ({ page }) => {
+    await start(page)
+    await page.goto('/')
+    await page.getByRole('link', { name: /Add your bike/ }).click()
+    await expect(h1(page)).toHaveText('Garage')
+    await expect(rideIcon(page)).toHaveAttribute('href', '#i-moto')
+  })
+
+  test('Privacy › My bikes: only me at first; a pick is saved at once', async ({ page }) => {
+    await start(page)
+    await page.goto('/settings/privacy')
+    await expect(page.getByRole('link', { name: /My bikes/ })).toContainText('Only me')
+    await page.getByRole('link', { name: /My bikes/ }).click()
+    await expect(h1(page)).toHaveText('My bikes')
+    await expect(page.getByText(/^A ride-out you post or join shows the bike/)).toBeVisible()
+    await page.getByRole('radio', { name: /My friends/ }).check({ force: true })
+    await expect(toastRegion(page)).toHaveText('Saved.')
+    expect(profile.saves).toEqual([{ bikes_visibility: 'kin' }])
+  })
+})
+
 /** Each screen of the Garage, opened with two bikes. */
 const STATES: Array<{ name: string; open: (page: Page, server: GarageServer) => Promise<void> }> = [
   { name: 'Garage', open: async (page) => void (await page.goto('/garage')) },
@@ -185,7 +352,22 @@ const STATES: Array<{ name: string; open: (page: Page, server: GarageServer) => 
     name: 'Bike',
     open: async (page, server) => void (await page.goto(`/garage/${server.bikes[1].id}`)),
   },
+  {
+    name: 'Main bike with service items',
+    open: async (page, server) => void (await page.goto(`/garage/${server.bikes[0].id}`)),
+  },
   { name: 'Add a bike', open: async (page) => void (await page.goto('/garage/new')) },
+  {
+    name: 'Add service item',
+    open: async (page, server) =>
+      void (await page.goto(`/garage/${server.bikes[0].id}/service/new`)),
+  },
+  {
+    name: 'Edit service item',
+    open: async (page, server) =>
+      void (await page.goto(`/garage/${server.bikes[0].id}/service/${server.items[0].id}`)),
+  },
+  { name: 'Home', open: async (page) => void (await page.goto('/')) },
 ]
 
 for (const lang of LANGUAGE_CODES) {
@@ -198,17 +380,27 @@ for (const lang of LANGUAGE_CODES) {
     }) => {
       await page.setViewportSize(viewport)
       const errors = collectErrors(page)
+      const main = bike('Africa Twin', {
+        manufacturer: 'Honda',
+        type: 'adventure',
+        cc: 1084,
+        is_main: true,
+      })
       const server = await start(page, lang, {
-        bikes: [
-          bike('Africa Twin', {
-            manufacturer: 'Honda',
-            type: 'adventure',
-            cc: 1084,
-            is_main: true,
+        bikes: [main, bike('Ténéré 700', { created_at: '2026-12-01T10:00:00Z' })],
+        readings: [{ bike_id: main.id, km: 15600, read_at: new Date().toISOString() }],
+        items: [
+          serviceItem(main.id, 'inspection', {
+            last_done_on: isoDay(new Date(Date.now() - 360 * 86_400_000)),
+            interval_months: 12,
           }),
-          bike('Ténéré 700', { created_at: '2026-12-01T10:00:00Z' }),
+          serviceItem(main.id, 'other', {
+            name: 'Air filter',
+            last_done_km: 4000,
+            interval_km: 12000,
+          }),
+          serviceItem(main.id, 'tyres', { interval_km: 8000 }),
         ],
-        readings: [],
       })
       for (const state of STATES) {
         await state.open(page, server)
