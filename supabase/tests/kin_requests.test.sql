@@ -122,7 +122,8 @@ update public.profiles set handle = 'sandis' where id = '00000000-0000-4000-8000
 update public.profiles set handle = 'inese' where id = '00000000-0000-4000-8000-0000000009f2';
 -- A's handle and settings come later (A picks the handle with set_handle).
 update public.profiles
-set findable_by = 'everyone', profile_visibility = 'public', bike_model = 'Ténéré 700'
+set findable_by = 'everyone', profile_visibility = 'public', bike_model = 'Ténéré 700',
+    bikes_visibility = 'everyone'
 where id = '00000000-0000-4000-8000-0000000009a1';
 update public.profiles set findable_by = 'everyone'
 where id::text like '00000000-0000-4000-8000-0000000099%';
@@ -262,7 +263,7 @@ select results_eq(
 select results_eq(
   $$ select bike_model from public.search_riders('janis') $$,
   $$ values ('Ténéré 700'::text) $$,
-  'A public profile findable by everyone shows its motorcycle'
+  'A public profile findable by everyone shows its main bike, when My bikes is everyone (M4.1)'
 );
 select results_eq(
   $$ select display_name, handle, bike_model, avatar_path from public.search_riders('dace') $$,
