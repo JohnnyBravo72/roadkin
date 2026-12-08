@@ -162,7 +162,7 @@ M13 really ends later, on fixed dates: the bike test by 10 April, the beta on 15
 
 **Pace checks.** The pace is the number of these tasks finished, live tests included, over the weeks since 8 December. Tasks found on the way are added to what is left, not to the pace.
 - **After M4** (planned 18 December): the first measurement. Seven tasks are too few to re-plan on.
-- **Closed so far** (the planned tasks only): 8 Dec 2026, M3 tasks 3b, 4 and 6 (3 of 63). Found on the way: M3 task 7 (Withdraw in two taps), done 8 Dec.
+- **Closed so far**: the task count in §10 keeps planned and found tasks apart, with the close dates.
 - **15 January 2027, fixed**, wherever we are: on plan means **23 tasks finished** (M6 done and three tasks into M7; the public holidays taken out). **Under five a week, we re-plan then**: new dates at the real pace, the cut order until mid-April fits, one stage or two, new triggers.
 
 **Triggers**: a milestone's date with the reserve, plus two weeks.
@@ -656,6 +656,25 @@ Removed:
 | D59 | R2 | Weather and "Plan my free day" | Both R2. Weather from a free source whose terms allow a business: MET Norway looks suitable, while Open-Meteo's free tier is for non-commercial use (updates D6). The planner uses rules; a paid AI waits for revenue (D36) |
 | D60 | M11 | Themed challenges and limited editions | One themed challenge a month in R1; daily themes in R2 as suggestions without points; limited editions open at least 7 days (so Midsummer **week**, not the night; no night ride on 11 November) |
 | D61 | M12 | Top lists (the prototype ranks bikers by km) | Routes by saves, Quests by completions, Bikers among friends by quests completed; public Bikers in R2, opt-in. **Never by km or time** (D31, RK-150) |
+
+### Task count and reserve (D62)
+R1 is planned at **63 tasks**. The reserve is a fifth on top, **13 tasks** (63 × 1.2 = 75.6, so 76 in all), and the dates "with the reserve" in §3 are worked out on 76. A **found task** is work that turns up during a task or a live test: it doesn't belong to the 63, it uses the reserve, and the pace checks count planned tasks only (§3).
+
+| | Tasks |
+|---|---|
+| Planned | 63 |
+| Planned and closed | 3 (8 Dec 2026: M3 tasks 3b, 4 and 6) |
+| Found | 1 |
+| **R1 in all, planned + found** | **64** |
+| Reserve | 13 |
+| Reserve used by found tasks | 1 (8 %) |
+| Reserve left | 12 |
+
+Found tasks:
+
+| # | Task | Found | Closed |
+|---|---|---|---|
+| F1 | M3 task 7: Withdraw in two taps (RK-160) | M3's live test, 8 Dec 2026 | 8 Dec 2026 |
 
 ### Decided earlier
 
