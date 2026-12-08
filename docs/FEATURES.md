@@ -1,6 +1,6 @@
 # RoadKin feature backlog
 
-Source: `RoadKin_update.xlsx` (153 user stories, RK-001…RK-153); stories found during the build continue from RK-154; the replan of 5 Dec 2026 added RK-163…RK-206 (structure sketch) and RK-207…RK-219 (Settings sketch); the replan of 8 Dec 2026 added RK-220…RK-247 (the newer prototype). IDs are stable: refer to them in commits, issues and Claude Code prompts (e.g. "implement RK-021"). A removed story keeps its ID and row, so old commits still make sense.
+Source: `RoadKin_update.xlsx` (153 user stories, RK-001…RK-153); stories found during the build continue from RK-154; the replan of 5 Dec 2026 added RK-163…RK-206 (structure sketch) and RK-207…RK-219 (Settings sketch); the replan of 8 Dec 2026 added RK-220…RK-248 (the newer prototype). IDs are stable: refer to them in commits, issues and Claude Code prompts (e.g. "implement RK-021"). A removed story keeps its ID and row, so old commits still make sense.
 
 **Release key** (relabelled 5 Dec 2026: the old R2 Touring is now R4; the old R3 Business is now R3 Rewards and partners)
 
@@ -20,10 +20,10 @@ Source: `RoadKin_update.xlsx` (153 user stories, RK-001…RK-153); stories found
 ## Changes on 8 Dec 2026 (second replan, approved)
 The team's newer prototype (kept locally, git-ignored) becomes the target; plan and reasons in PROJECT_PLAN.md §2 and §3, decisions D40–D61 in §10.
 
-- **Added**: RK-220 (main bike), RK-221 (service items), RK-222…RK-225 (group admins, reports, leaving, moderation), RK-226 (ride-out chat, R2), RK-227 (rings), RK-228 (year calendar), RK-229 (levels, D29), RK-230 (limited editions), RK-231 (theme of the day, R2), RK-232 (trends, R2), RK-233 (riders' own routes, R2), RK-234 (route challenges, R2), RK-235 ("Plan my free day", R2), RK-236 (riding weather, R2), RK-237 (bike evacuation), RK-238 (partner prizes, R3), RK-239 (16 or older), RK-240 (service date in the calendar, Later), RK-241 (ride-out picture card, R2), RK-242 (battery saving, R2), RK-243 (duplicate photos, R3), RK-244 (AI planner, Later). On approval: RK-245 (off-season pause), RK-246 (weekly streaks, R2), RK-247 (direct messages off).
+- **Added**: RK-220 (main bike), RK-221 (service items), RK-222…RK-225 (group admins, reports, leaving, moderation), RK-226 (ride-out chat, R2), RK-227 (rings), RK-228 (year calendar), RK-229 (levels, D29), RK-230 (limited editions), RK-231 (theme of the day, R2), RK-232 (trends, R2), RK-233 (riders' own routes, R2), RK-234 (route challenges, R2), RK-235 ("Plan my free day", R2), RK-236 (riding weather, R2), RK-237 (bike evacuation), RK-238 (partner prizes, R3), RK-239 (16 or older), RK-240 (service date in the calendar, Later), RK-241 (ride-out picture card, R2), RK-242 (battery saving, R2), RK-243 (duplicate photos, R3), RK-244 (AI planner, Later). On approval: RK-245 (off-season pause), RK-246 (weekly streaks, R2), RK-247 (direct messages off), RK-248 (riding mode during a joined ride-out, D63).
 - **Moved to R1**: RK-204, RK-205, RK-105 (groups and chat), RK-044, RK-045, RK-051, RK-130 (route library), RK-076 (map layers).
 - **Moved out of R1 to R2**: RK-104, RK-202 (helpers nearby), RK-215 (road-report alerts while riding). **Up from R3 to R2**: RK-020 (partner offers for everyone).
-- **Changed**: RK-163, RK-189, RK-192 (Pitstop and its eight Services), RK-105 (direct messages, friends only), RK-106 and RK-108 (groups and messages too), RK-134 (a random library route), RK-165 (types as in D41), RK-167 (per service item), RK-170 and RK-171 (the main bike), RK-186 (one themed challenge a month), RK-194 and RK-195 (Top routes in R1), RK-205 (group chat; ride-out chat is RK-226), RK-210 (riders nearby from R2), RK-213 (battery saving is RK-242).
+- **Changed**: RK-163, RK-189, RK-192 (Pitstop and its eight Services), RK-105 (direct messages, friends only), RK-106 and RK-108 (groups and messages too), RK-134 (a random library route), RK-165 (types as in D41), RK-167 (per service item), RK-170 and RK-171 (the main bike), RK-186 (one themed challenge a month), RK-194 and RK-195 (Top routes in R1), RK-205 (group chat; ride-out chat is RK-226), RK-210 (riders nearby from R2), RK-213 (battery saving is RK-242), RK-123 (riding mode, not only recording, D63).
 
 ## Changes on 5 Dec 2026 (replan)
 Team sketches `docs/inputs/structure-2026-12-05.jpg` and `docs/inputs/settings-2026-12-05.jpg` (kept locally, git-ignored); plan in PROJECT_PLAN.md §2 and §8.
@@ -44,7 +44,7 @@ Structure sketch:
 
 | Release | Must | Should | Could | Total |
 |---|---|---|---|---|
-| R1 | 53 | 60 | 0 | 113 |
+| R1 | 53 | 61 | 0 | 114 |
 | R2 | 2 | 21 | 0 | 23 |
 | R3 | 6 | 9 | 2 | 17 |
 | R4 | 19 | 34 | 0 | 53 |
@@ -317,7 +317,8 @@ Structure sketch:
 |---|---|---|---|---|---|---|
 | RK-206 | R1 | Must | Rider | get notifications on my phone for friend requests, ride-out changes, challenges and help requests | I don't miss what matters | Foundation |
 | RK-122 | R1 | Should | Touring biker | choose which notifications I receive, by group (safety, social, quests and progress, garage and Pitstop) | I only get what matters to me | Foundation |
-| RK-123 | R1 | Must | Touring biker | get only safety alerts while I'm riding (recording), on by default | I am not distracted on the road | 5. Execute |
+| RK-123 | R1 | Must | Touring biker | get only safety alerts while I'm riding (riding mode: from Start ride, on by default; from M8 also while recording), with one summary of what waited when I'm done | I am not distracted on the road | 5. Execute |
+| RK-248 | R1 | Should | Riding companion | be in riding mode automatically during a ride-out I joined, and end it when I want | nothing distracts me on the group ride, and I don't have to remember to switch it on | 5. Execute |
 | RK-212 | R1 | Should | Rider | see all my notifications in one place (the bell on Home), including those held back while I rode | I catch up after the ride | Foundation |
 
 ## Support

@@ -8,7 +8,7 @@ RoadKin is a motorcycle riders' app with five tabs (Home · Quest · Ride · Map
 - Product plan, releases and milestones: `docs/PROJECT_PLAN.md` (replanned and approved 8 Dec 2026; milestone dates, pace check and beta stages in §3, decisions and their log in §10)
 - Architecture, data model, security: `docs/ARCHITECTURE.md`
 - Visual design system and navigation: `docs/DESIGN.md`
-- Feature backlog with stable IDs (RK-001…RK-247): `docs/FEATURES.md`
+- Feature backlog with stable IDs (RK-001…RK-248): `docs/FEATURES.md`
 - Target screens: the team's newer prototype, `docs/inputs/netlify-prototype/`, next to the team's sketches. `docs/inputs/` is local only and git-ignored: it is colleagues' work and the repo is public, so never commit it or copy its images or code into the repo. If it's missing, ask the user; DESIGN.md and PROJECT_PLAN.md §2 and §8 describe it. Where it and our docs differ, the docs win.
 - The look (tokens, type, components): `prototype/index.html`, the first prototype
 
@@ -50,7 +50,7 @@ RoadKin is a motorcycle riders' app with five tabs (Home · Quest · Ride · Map
 - Never commit secrets. `.env.local` is git-ignored. Only `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and `VITE_VAPID_PUBLIC_KEY` may reach the browser; the service-role key is used only in Edge Functions / CI secrets.
 - Location data is personal data (GDPR). Store the minimum, honour visibility settings in RLS, and support export and delete (RK-027, RK-028). Check-ins store the distance to the checkpoint, not the rider's position; recorded tracks are kept 30 days, then only totals. Anyone but the rider sees a track without its first and last 500 m unless the rider turns that off ("Hide ride start and end near home"); no home address is ever asked for or stored. Real GPS tracks for testing: only with that rider's OK, the first and last km cut off, never in the repo.
 - Medical info (blood type, medical notes) is GDPR special-category data: it stays on the rider's phone and never reaches Supabase, logs, analytics or exports. Emergency contacts are third parties' data: owner only, used only for SOS.
-- While a ride is being recorded, only safety alerts may interrupt (push or banner); everything else waits in the inbox.
+- In riding mode (Start ride, a joined ride-out's time, from M8 a recording; it ends at midnight or after 10 hours), only safety alerts may interrupt (push or banner). The server holds everything else, so it works with the app closed: notifications wait in the inbox, messages in their chats, and the rider gets one summary at the end. Nobody else can tell that a rider is riding.
 - Every rider-owned Storage file sits under `<rider id>/` (account deletion relies on it), and photos are re-encoded on the phone so no EXIF or GPS leaves it.
 - SOS always shows "Call 112" and never implies RoadKin replaces emergency services. Call 112 comes first only for an accident or when someone may be hurt; breakdown and out-of-fuel requests ask friends (from R2 also helpers nearby) for help without emergency wording. An SOS goes only to the people the rider allows in "Who receives my SOS", and the sheet says who before sending. It works for every rider, also a suspended one.
 - Quest check-ins are validated server-side (PostGIS, 200 m radius, accuracy ≤ 50 m) and need a photo taken in the app's own camera at the checkpoint (no gallery uploads). Never trust a client-sent "done" flag.
