@@ -1,12 +1,12 @@
 # RoadKin feature backlog
 
-Source: `RoadKin_update.xlsx` (153 user stories, RK-001…RK-153); stories found during the build continue from RK-154; the replan of 5 Dec 2026 added RK-163…RK-206 (structure sketch) and RK-207…RK-219 (Settings sketch). IDs are stable: refer to them in commits, issues and Claude Code prompts (e.g. "implement RK-021"). A removed story keeps its ID and row, so old commits still make sense.
+Source: `RoadKin_update.xlsx` (153 user stories, RK-001…RK-153); stories found during the build continue from RK-154; the replan of 5 Dec 2026 added RK-163…RK-206 (structure sketch) and RK-207…RK-219 (Settings sketch); the replan of 8 Dec 2026 added RK-220…RK-248 (the newer prototype). IDs are stable: refer to them in commits, issues and Claude Code prompts (e.g. "implement RK-021"). A removed story keeps its ID and row, so old commits still make sense.
 
 **Release key** (relabelled 5 Dec 2026: the old R2 Touring is now R4; the old R3 Business is now R3 Rewards and partners)
 
-- **R1 First release**: five tabs, friends, garage, ride-outs, recording, quests with photo check-ins, points and badges, admin, Apex, map reports, SOS.
-- **R2 Community**: chat, groups, own quests, Top bikers and routes, comments, phone verification, weather and road feeds.
-- **R3 Rewards and partners**: spending points, partner rewards, Premium pass, payments, partner self-service.
+- **R1 First release**: five tabs, friends, groups and chat, garage with a main bike, ride-outs, recording with rings and a year calendar, quests with photo check-ins, points, badges and levels, admin, Pitstop, route library, map reports and layers, SOS.
+- **R2 Community**: own quests, riders' routes and route challenges, trends, weather, "Plan my free day", Top bikers, helpers nearby, ride-out chat, comments, phone verification, partner offers.
+- **R3 Rewards and partners**: spending points, partner prizes and rewards, Premium pass, payments, partner self-service.
 - **R4 Touring**: long-ride planner, country rules, trip preparation, trusted-person check-ins.
 - **Native**: needs the app-store (Capacitor) build: background GPS, crash detection, turn-by-turn voice, offline maps.
 - **Later**: "Could" priority, parked.
@@ -14,6 +14,16 @@ Source: `RoadKin_update.xlsx` (153 user stories, RK-001…RK-153); stories found
 - **Removed**: no longer wanted, or merged into another story.
 
 "Friends" is what the app calls Kin from M3 (decision D12 in PROJECT_PLAN.md); code and database keep `kin`.
+
+"Pitstop" is the fifth tab, called Apex until M3 task 6 (decision D40).
+
+## Changes on 8 Dec 2026 (second replan, approved)
+The team's newer prototype (kept locally, git-ignored) becomes the target; plan and reasons in PROJECT_PLAN.md §2 and §3, decisions D40–D61 in §10.
+
+- **Added**: RK-220 (main bike), RK-221 (service items), RK-222…RK-225 (group admins, reports, leaving, moderation), RK-226 (ride-out chat, R2), RK-227 (rings), RK-228 (year calendar), RK-229 (levels, D29), RK-230 (limited editions), RK-231 (theme of the day, R2), RK-232 (trends, R2), RK-233 (riders' own routes, R2), RK-234 (route challenges, R2), RK-235 ("Plan my free day", R2), RK-236 (riding weather, R2), RK-237 (bike evacuation), RK-238 (partner prizes, R3), RK-239 (16 or older), RK-240 (service date in the calendar, Later), RK-241 (ride-out picture card, R2), RK-242 (battery saving, R2), RK-243 (duplicate photos, R3), RK-244 (AI planner, Later). On approval: RK-245 (off-season pause), RK-246 (weekly streaks, R2), RK-247 (direct messages off), RK-248 (riding mode during a joined ride-out, D63).
+- **Moved to R1**: RK-204, RK-205, RK-105 (groups and chat), RK-044, RK-045, RK-051, RK-130 (route library), RK-076 (map layers).
+- **Moved out of R1 to R2**: RK-104, RK-202 (helpers nearby), RK-215 (road-report alerts while riding). **Up from R3 to R2**: RK-020 (partner offers for everyone).
+- **Changed**: RK-163, RK-189, RK-192 (Pitstop and its eight Services), RK-105 (direct messages, friends only), RK-106 and RK-108 (groups and messages too), RK-134 (a random library route), RK-165 (types as in D41), RK-167 (per service item), RK-170 and RK-171 (the main bike), RK-186 (one themed challenge a month), RK-194 and RK-195 (Top routes in R1), RK-205 (group chat; ride-out chat is RK-226), RK-210 (riders nearby from R2), RK-213 (battery saving is RK-242), RK-123 (riding mode, not only recording, D63).
 
 ## Changes on 5 Dec 2026 (replan)
 Team sketches `docs/inputs/structure-2026-12-05.jpg` and `docs/inputs/settings-2026-12-05.jpg` (kept locally, git-ignored); plan in PROJECT_PLAN.md §2 and §8.
@@ -34,12 +44,12 @@ Structure sketch:
 
 | Release | Must | Should | Could | Total |
 |---|---|---|---|---|
-| R1 | 44 | 50 | 0 | 94 |
-| R2 | 1 | 12 | 0 | 13 |
-| R3 | 5 | 9 | 2 | 16 |
-| R4 | 21 | 36 | 0 | 57 |
+| R1 | 53 | 61 | 0 | 114 |
+| R2 | 2 | 21 | 0 | 23 |
+| R3 | 6 | 9 | 2 | 17 |
+| R4 | 19 | 34 | 0 | 53 |
 | Native | 3 | 2 | 1 | 6 |
-| Later | 0 | 0 | 30 | 30 |
+| Later | 0 | 0 | 32 | 32 |
 | Won't | — | — | — | 1 |
 | Removed | — | — | — | 2 |
 
@@ -47,7 +57,7 @@ Structure sketch:
 
 | ID | Release | Priority | As a… | I want to… | So that… | JTBD |
 |---|---|---|---|---|---|---|
-| RK-163 | R1 | Must | Rider | reach Home, Quest, Ride, Map and Apex in one tap, with SOS on every app screen | the main things are always one tap away and help is never far | Foundation |
+| RK-163 | R1 | Must | Rider | reach Home, Quest, Ride, Map and Pitstop in one tap, with SOS on every app screen | the main things are always one tap away and help is never far | Foundation |
 
 ## Account and profile
 
@@ -62,6 +72,7 @@ Structure sketch:
 | RK-027 | R1 | Must | Touring biker | delete my account and data | I control my personal data | Foundation |
 | RK-028 | Later | Could | Touring biker | download a copy of my personal data | I can keep it or move it to another app | Foundation |
 | RK-154 | R1 | Must | Touring biker | sign up again with my email and get a new code if I never entered the first one | an abandoned sign-up never locks me out of my own email | Foundation |
+| RK-239 | R1 | Must | New rider | confirm that I'm 16 or older when I join | the community stays safe and lawful | Foundation |
 | RK-217 | R2 | Should | Rider | log in with my phone number | I don't need to remember which email I used | Foundation |
 
 ## Settings and payment
@@ -101,29 +112,43 @@ Structure sketch:
 | RK-160 | R1 | Must | Rider | see incoming friend requests with a badge, accept or decline them, and withdraw requests I sent | I decide who becomes my friend, and declining is never awkward (the sender isn't told) | Foundation |
 | RK-161 | R1 | Should | Rider | see riders I've ridden with as friend suggestions | I can stay in touch with people from a good ride | 8. Conclude |
 | RK-162 | R1 | Must | Rider | be protected from request spam by a daily limit and a waiting time before the same rider can ask again | requests stay welcome, not a nuisance | Foundation |
-| RK-106 | R1 | Must | Touring biker | block or report a rider (block: M3; report: M8) | I feel safe in the community | Foundation |
-| RK-108 | R1 | Must | RoadKin moderator | review reported riders and comments | the community stays safe | Foundation |
+| RK-106 | R1 | Must | Touring biker | block or report a rider (block: M3; report: M7) | I feel safe in the community | Foundation |
+| RK-108 | R1 | Must | RoadKin moderator | review reported riders, groups and messages (comments from R2) | the community stays safe | Foundation |
+| RK-225 | R1 | Must | RoadKin moderator | delete a reported message, close a group or suspend a rider, giving a reason they can ask to have reviewed | bad behaviour stops and decisions stay fair; SOS still works for a suspended rider | Foundation |
 | RK-013 | R2 | Must | Touring biker | verify my profile with my phone number (driving licence later) | other riders can trust me when they need help | 2. Locate (2.6 ★) |
 | RK-014 | R2 | Should | Touring biker | see verified riders who are riding nearby if they choose to share it | I know help is close even when I ride solo | 2. Locate (2.6 ★) |
 | RK-015 | R2 | Should | Touring biker | rate road sections and stops and read other riders' comments | riders warn each other about difficult roads and good places | 8. Conclude (8.6) |
-| RK-105 | R2 | Should | Rider | chat with a friend in the app | we can arrange a ride or help without swapping phone numbers | 7. Modify (7.5 ★) |
-| RK-204 | R2 | Should | Riding group member | create or join a riding group and post ride-outs for it | our group rides together regularly without a separate chat app | 1. Define (1.4) |
-| RK-205 | R2 | Should | Riding companion | chat with my group, or with the riders on a ride-out I joined | we sort out details like "running 5 min late" | 4. Confirm (4.5) |
 | RK-107 | Later | Could | Touring biker | share a route link with a friend through WhatsApp | I can invite others to ride it | 8. Conclude (8.6) |
+
+## Groups and chat
+
+| ID | Release | Priority | As a… | I want to… | So that… | JTBD |
+|---|---|---|---|---|---|---|
+| RK-204 | R1 | Must | Riding group member | create or join a riding group (open or private) and post ride-outs for it | our group rides together regularly without a separate chat app | 1. Define (1.4) |
+| RK-205 | R1 | Must | Riding group member | chat with my group | we sort out details like "running 5 min late" | 4. Confirm (4.5) |
+| RK-222 | R1 | Must | Group owner or admin | approve requests, remove and ban members, and delete messages | my group stays a good place | Foundation |
+| RK-223 | R1 | Must | Riding group member | report a group, a group ride or a message | someone looks at it and stops it | Foundation |
+| RK-224 | R1 | Must | Riding group member | leave a group at any time and mute its chat | I'm never stuck in it | Foundation |
+| RK-247 | R1 | Must | Rider | turn direct messages off | nobody can write to me unless I want it | Foundation |
+| RK-105 | R1 | Should | Rider | send direct messages to a friend (both accepted; nobody else can write to me) | we can arrange a ride or help without swapping phone numbers | 7. Modify (7.5 ★) |
+| RK-226 | R2 | Should | Riding companion | chat with the riders on a ride-out I joined | we sort out the ride without a group | 4. Confirm (4.5) |
 
 ## Garage and bikes
 
 | ID | Release | Priority | As a… | I want to… | So that… | JTBD |
 |---|---|---|---|---|---|---|
-| RK-165 | R1 | Must | Rider | add my bikes with manufacturer, model, type (cruiser, sport, adventure, naked, touring, enduro, scooter…) and engine size | my garage shows what I ride | Foundation |
+| RK-165 | R1 | Must | Rider | add my bikes with manufacturer, model, type (chopper/cruiser, sport/street, dirt/enduro, adventure, naked, touring, scooter…) and engine size | my garage shows what I ride | Foundation |
 | RK-166 | R1 | Should | Rider | add photos of each bike | friends see my bikes and I keep them in one place | Foundation |
-| RK-167 | R1 | Must | Rider | record each bike's odometer, last service (date and km) and service interval | the app knows when the next service is due | 3. Prepare (3.3) |
+| RK-220 | R1 | Must | Rider | mark one bike as my main bike | the Ride button, Home and my cards show it | Foundation |
+| RK-167 | R1 | Must | Rider | record each bike's odometer and when it was last serviced (date and km) | the app knows when the next service is due | 3. Prepare (3.3) |
+| RK-221 | R1 | Should | Rider | keep several service items per bike (chain, oil, brakes…), each with its own interval, and mark them done | I see what is due next, not just "a service" | 3. Prepare (3.3) |
 | RK-168 | R1 | Should | Rider | get a warning when a service is due soon, by km or by date, estimated from my odometer and the km I record in the app | I service my bike in time, also before a trip | 3. Prepare (3.3) |
 | RK-169 | R1 | Should | Rider | be asked now and then to confirm my odometer | the estimate stays right even when I ride without recording | 3. Prepare (3.3) |
-| RK-170 | R1 | Should | Rider | pick which bike I ride today when I start a ride or a ride-out (skipped if I have one) | km and ride cards go to the right bike | 5. Execute |
-| RK-171 | R1 | Should | Rider | see my bike's type on the Ride button | the app feels like mine | Foundation |
+| RK-170 | R1 | Should | Rider | pick which bike I ride today when I start a ride or a ride-out (skipped if I have one; my main bike stays the same) | km and ride cards go to the right bike | 5. Execute |
+| RK-171 | R1 | Should | Rider | see my main bike's type on the Ride button | the app feels like mine | Foundation |
 | RK-081 | Removed | — | Touring biker | ~~see when my bike next needs servicing before a trip~~ (merged into RK-168) | — | — |
 | RK-115 | R2 | Should | Rider | log maintenance I have done | I keep my bike's service history | 3. Prepare (3.3) |
+| RK-240 | Later | Could | Rider | add a service date to my phone's calendar | I don't forget it | 3. Prepare (3.3) |
 | RK-012 | R3 | Should | Touring biker | book a repair at a partner shop when a service is due or after a trip (the reminder itself is RK-168) | problems get fixed in time | 8. Conclude (8.3 ★) |
 | RK-116 | R4 | Should | Touring biker | report a problem I noticed during the trip | I don't forget to fix it | 8. Conclude (8.2) |
 
@@ -133,13 +158,21 @@ Structure sketch:
 |---|---|---|---|---|---|---|
 | RK-133 | R1 | Must | Daily rider | plan a short (daily) ride in a few taps and post it as a ride-out | I can set off quickly, with others if they want | 1. Define |
 | RK-173 | R1 | Should | Rider | plan a long ride (a full day or several days) and post it as a ride-out | friends can join longer rides too | 1. Define |
-| RK-134 | R1 | Should | Daily rider | get a random destination within a distance I pick (a partner place or quest checkpoint I haven't visited) | I can ride somewhere new without planning | 2. Locate |
+| RK-241 | R2 | Should | Rider | share a ride-out as a picture card | my post looks good on social media | 1. Define |
+| RK-134 | R1 | Should | Daily rider | get a random route from the library within a distance I pick | I can ride somewhere new without planning | 2. Locate |
+| RK-235 | R2 | Should | Daily rider | say how much time I have and what I like and get three rides for my free day ("Plan my free day") | a free day turns into a good ride without an hour of planning | 1. Define |
+| RK-244 | Later | Could | Daily rider | describe my day in my own words and let an AI plan the ride | planning feels like asking a friend | 1. Define |
 | RK-135 | R1 | Should | Daily rider | repeat a saved ride in one tap | I don't set it up again | 5. Execute |
 | RK-172 | R1 | Must | Rider | record a ride (distance, time, bike) with the app open on my mount | my km count for badges and service reminders | 6. Monitor |
 | RK-109 | R1 | Should | Rider | have my recorded rides saved | I keep my ride history in one place | 8. Conclude (8.5) |
 | RK-110 | R1 | Should | Touring biker | view my ride history as a list | I can look back at past rides | Foundation |
 | RK-174 | R1 | Should | Rider | see my progress (km this month and season) and my active challenge on the Ride tab | I see what I've done at a glance | 8. Conclude |
-| RK-213 | R1 | Should | Rider | set how recording works: auto-pause when I stop, when recording stops, keep the screen on, battery saving | recording fits my phone and my ride | 5. Execute |
+| RK-227 | R1 | Should | Rider | set my own km and ride-day goals and see them as rings | I ride more often, without racing anyone (never a goal for time or speed) | 8. Conclude |
+| RK-245 | R1 | Should | Rider | pause my goals for the off-season, and never see a missed week as a failure | winter doesn't spoil the fun | 8. Conclude |
+| RK-246 | R2 | Should | Rider | see how many weeks in a row I've ridden, with my off-season pause respected | I keep the habit without riding every day | 8. Conclude |
+| RK-228 | R1 | Should | Rider | see a calendar of my year with the km of each day | I remember my season | 8. Conclude (8.5) |
+| RK-213 | R1 | Should | Rider | set how recording works: auto-pause when I stop, how long a stop ends the recording (30 or 60 minutes; it always ends), keep the screen on | recording fits my phone and my ride | 5. Execute |
+| RK-242 | R2 | Should | Rider | switch on battery saving while I record | my phone lasts a long ride | 5. Execute |
 | RK-111 | Later | Could | Touring biker | sort my ride history by date or distance | I find a trip quickly | Foundation |
 | RK-100 | R1 | Should | Riding companion | confirm meeting arrangements before departure | everyone knows where and when to meet | 4. Confirm (4.5) |
 | RK-102 | R1 | Should | Riding companion | set a new meeting point when we get separated | we meet again quickly | 5. Execute (5.6 ★) |
@@ -147,6 +180,17 @@ Structure sketch:
 | RK-098 | R4 | Should | Riding companion | join a trip plan that a friend invited me to | we plan the trip together | 1. Define (1.4) |
 | RK-099 | Later | Could | Riding companion | agree on riding rules for the trip, such as rain or night riding | we know what each of us accepts | 1. Define (1.7 ★) |
 | RK-103 | Later | Could | Riding companion | see when companions reach the meeting point | I know everyone is safe | 6. Monitor (6.7) |
+
+## Route library
+
+| ID | Release | Priority | As a… | I want to… | So that… | JTBD |
+|---|---|---|---|---|---|---|
+| RK-051 | R1 | Should | Touring biker | discover routes picked by RoadKin, by kind of road, and ride them | I find new roads worth riding | 1. Define (1.6) |
+| RK-130 | R1 | Should | New rider | see learner-friendly routes | I build confidence before longer trips | 1. Define (1.5 ★) |
+| RK-044 | R1 | Should | Rider | save a route | I can open it later | Foundation |
+| RK-045 | R1 | Should | Rider | view all my saved routes in a list, from Home | I find my routes quickly | Foundation |
+| RK-233 | R2 | Should | Experienced rider | add a ride I recorded to the library as a route, with its ends hidden, after a review | other riders enjoy it too | 8. Conclude (8.6) |
+| RK-234 | R2 | Should | Rider | challenge friends to ride a library route before a date | we share a road even if we ride on different days | 1. Define |
 
 ## Quests and challenges
 
@@ -169,7 +213,10 @@ Structure sketch:
 | RK-151 | R1 | Should | Experienced rider | challenge friends to complete the same quest | we can compete in a friendly way, even if we ride on different days | 1. Define |
 | RK-152 | R1 | Must | Daily rider | accept or decline a quest challenge from another rider | I only join when I have the time and want to | 4. Confirm |
 | RK-153 | R1 | Should | Solo rider | see how far the riders I challenged have got in the quest | I stay motivated to finish mine | 6. Monitor |
-| RK-186 | R1 | Should | Rider | join official challenges (e.g. three castle quests in May) and see my progress | I have a goal for the season | 1. Define |
+| RK-186 | R1 | Should | Rider | join official challenges, with a new theme every month (e.g. three castle quests in May), and see my progress | I have a goal for the season | 1. Define |
+| RK-231 | R2 | Should | Rider | see a theme of the day as a suggestion, without points | I get an idea for today's ride | 1. Define |
+| RK-232 | R2 | Should | Rider | see challenges other riders made and take one on | I join what everyone is riding | 1. Define |
+| RK-238 | R3 | Should | Rider | win a partner's prize by reaching an official challenge's goal | my season ends with something real | 8. Conclude |
 | RK-137 | R2 | Should | Riding group member | join a friendly quest challenge with my group | our ride is more fun together | 1. Define |
 | RK-143 | R2 | Should | Experienced rider | create my own quest from my favourite roads and places, for me and my friends, and offer it to everyone after a review | other riders can discover them too | 8. Conclude |
 | RK-141 | R4 | Should | Touring biker | see quest places close to my planned route | I can add something interesting without a big detour | 2. Locate |
@@ -183,6 +230,8 @@ Structure sketch:
 | RK-180 | R1 | Must | Rider | earn points for completed quests and challenges | my riding is rewarded without racing | 8. Conclude |
 | RK-181 | R1 | Should | Rider | see my points balance, their history and the points rules | I know what I have and how it works | Foundation |
 | RK-182 | R1 | Should | Rider | earn badges for km milestones and other achievements, some with extra points | I have long-term goals, like in a fitness app | 8. Conclude |
+| RK-229 | R1 | Should | Rider | see my level, a name for all the points I've earned | I see how far I've come (it unlocks nothing) | 8. Conclude |
+| RK-230 | R1 | Should | Rider | earn limited-edition badges in certain weeks of the season | some memories are only from this year | 8. Conclude |
 | RK-183 | R3 | Should | Rider | spend points on app options | my points are worth something in the app | 8. Conclude |
 | RK-184 | R3 | Should | Rider | trade points for partner rewards, such as a riding school discount or a helmet | I get something real for my riding | 8. Conclude |
 | RK-185 | R3 | Must | RoadKin admin | review high-value reward redemptions before they are issued | cheaters can't take partner rewards | Foundation |
@@ -193,20 +242,22 @@ Structure sketch:
 |---|---|---|---|---|---|---|
 | RK-187 | R1 | Must | RoadKin admin | create and edit quests: route, checkpoints, photo rules and points | riders always have good quests | Foundation |
 | RK-188 | R1 | Should | RoadKin admin | create and edit official challenges and badges | there is always a goal for the season | Foundation |
-| RK-189 | R1 | Must | RoadKin admin | manage partners for the Apex directory (and, from R3, their rewards) | riders find businesses we trust | Foundation |
+| RK-189 | R1 | Must | RoadKin admin | manage partners for Pitstop's Services (and, from R3, their rewards) | riders find businesses we trust | Foundation |
 | RK-190 | R1 | Must | RoadKin admin | see an audit log of every admin change | mistakes and misuse can be traced | Foundation |
 | RK-191 | R1 | Should | RoadKin admin | review flagged check-ins and remove points gained by cheating | points stay fair | Foundation |
+| RK-243 | R3 | Must | RoadKin admin | have reused check-in photos flagged automatically before points can be spent | nobody buys rewards with someone else's photo | Foundation |
 
-## Apex and partners
+## Pitstop and partners
 
 | ID | Release | Priority | As a… | I want to… | So that… | JTBD |
 |---|---|---|---|---|---|---|
-| RK-192 | R1 | Must | Rider | find moto schools, instructors, shops, rentals and bike services | I find the right business for riders | 2. Locate |
+| RK-192 | R1 | Must | Rider | find places to eat and stay, moto schools, instructors, shops, rentals, bike services and bike evacuation (a category without partners shows OpenStreetMap places or is hidden) | I find the right business for riders | 2. Locate |
+| RK-237 | R1 | Must | Rider | call a bike evacuation (tow) from Pitstop or from a breakdown help request | my bike and I get home | 7. Modify (7.5 ★) |
 | RK-193 | R1 | Should | Rider | open a partner's page and call, visit the website or get directions | I reach them quickly | 2. Locate |
-| RK-194 | R1 | Should | Rider | see the top quests, and how my friends are doing this month | I pick popular quests and stay motivated | 1. Define |
-| RK-195 | R2 | Should | Rider | see top bikers (who chose to be listed) and top routes | I get ideas for my next ride | 1. Define |
+| RK-194 | R1 | Should | Rider | see the top routes and quests, and how my friends are doing this month | I pick popular rides and stay motivated | 1. Define |
+| RK-195 | R2 | Should | Rider | see top bikers who chose to be listed, never by km or time | I find riders to look up to | 1. Define |
 | RK-019 | R3 | Must | Repair shop owner | create and update my business profile with my services and opening hours myself (until then the admin lists partners, RK-189) | bikers who need help nearby can find me | Partner side (2.6 ★) |
-| RK-020 | R3 | Should | Gas station or restaurant owner | offer a discount to app users | more bikers stop at my place | Partner side (5.3) |
+| RK-020 | R2 | Should | Gas station or restaurant owner | offer a discount to app users, the same for every rider | more bikers stop at my place | Partner side (5.3) |
 | RK-124 | R3 | Should | Repair shop owner | receive repair booking requests from riders | I fill my free time slots | Partner side (8.3 ★) |
 | RK-125 | R3 | Should | Repair shop owner | get notified when a rider nearby needs urgent repair | I can help and gain a customer | Partner side (7.5 ★) |
 | RK-127 | R3 | Should | Business partner | see how many riders viewed my profile and used my discount | I know if the partnership is worth it | Partner side |
@@ -220,12 +271,13 @@ Structure sketch:
 |---|---|---|---|---|---|---|
 | RK-196 | R1 | Must | Rider | report an accident or an observation (gravel, roadworks, animals…) on the map in one tap | other riders are warned | 5. Execute |
 | RK-197 | R1 | Should | Rider | say whether a reported problem is still there or gone | the map stays current | 5. Execute |
-| RK-215 | R1 | Should | Rider | get an alert while I record a ride when someone reported an accident or hazard near me | I slow down and look out in time | 5. Execute |
+| RK-215 | R2 | Should | Rider | get an alert while I record a ride when someone reported an accident or hazard near me | I slow down and look out in time | 5. Execute |
 | RK-071 | R1 | Should | Touring biker | read other riders' reports about difficult road sections | I know what to expect | 2. Locate (2.7) |
-| RK-005 | R1 | Must | Touring biker | see the nearest motorcycle repair shops when I have a problem on the road (Apex Bike service and the map) | I can fix my bike and continue my trip | 2. Locate (2.6 ★) |
+| RK-005 | R1 | Must | Touring biker | see the nearest motorcycle repair shops when I have a problem on the road (Pitstop › Service and the map) | I can fix my bike and continue my trip | 2. Locate (2.6 ★) |
 | RK-198 | Won't | — | Rider | ~~get warnings about speed cameras and radar checks~~ | Won't (5 Dec 2026): banned for riders in Germany and Switzerland, only vague danger zones in France, and it rewards speed (RK-150). PROJECT_PLAN.md §7, D30 | — |
 | RK-199 | R2 | Should | Rider | see official road conditions and riding weather on the map | I choose a good road and a good day | 4. Confirm (4.2) |
-| RK-076 | R2 | Should | Touring biker | filter the map by fuel, food, stays or repair | I see only what I need | Foundation |
+| RK-236 | R2 | Should | Rider | see the riding weather hour by hour and the best riding window today | I know when to go | 4. Confirm (4.2) |
+| RK-076 | R1 | Should | Touring biker | show food, fuel, views or garages on the map | I see only what I need | Foundation |
 | RK-072 | R4 | Should | Touring biker | see where my route has long gaps between fuel stations | I refuel in time | 5. Execute (5.2) |
 | RK-073 | R4 | Should | Touring biker | see moto-friendly places to stay overnight | I find a safe place for me and my bike | 2. Locate (2.5) |
 | RK-075 | R4 | Should | Touring biker | find a replacement overnight stop when I can't reach the planned one | I still have a place to sleep | 7. Modify (7.3) |
@@ -239,15 +291,15 @@ Structure sketch:
 |---|---|---|---|---|---|---|
 | RK-003 | R1 | Must | Touring biker | ask for help from the SOS pill in the top-right corner of every app screen (hold 2 s to open): where I am, what happened, request help (before I'm in the app, Sign in offers "Emergency? Call 112" instead) | I get help fast after a breakdown or accident | 7. Modify (7.5 ★) |
 | RK-200 | R1 | Must | Rider | tell SOS what happened: accident, breakdown, out of fuel or other | I get the right kind of help, and 112 first only when someone may be hurt | 7. Modify (7.5 ★) |
-| RK-201 | R1 | Must | Rider | ask friends and riders nearby for help with a breakdown or an empty tank, without raising an emergency | help comes without scaring anyone | 7. Modify (7.5 ★) |
+| RK-201 | R1 | Must | Rider | ask friends (and, from R2, riders nearby) for help with a breakdown or an empty tank, without raising an emergency | help comes without scaring anyone | 7. Modify (7.5 ★) |
 | RK-088 | R1 | Must | Touring biker | call the local emergency number from the SOS screen, always visible and first when someone may be hurt | I get official help in any country | 7. Modify (7.5 ★) |
 | RK-087 | R1 | Must | Touring biker | send my location to my emergency contacts when I ask for help | my family knows where I am | 7. Modify (7.5 ★) |
 | RK-089 | R1 | Must | Touring biker | add emergency contacts (trusted persons) with a phone number and email | the app knows who to inform | 3. Prepare (3.7 ★) |
-| RK-210 | R1 | Must | Rider | choose who receives my SOS: emergency contacts, friends, riders nearby | help comes from the people I want | 7. Modify (7.5 ★) |
+| RK-210 | R1 | Must | Rider | choose who receives my SOS: emergency contacts, friends (riders nearby from R2) | help comes from the people I want | 7. Modify (7.5 ★) |
 | RK-211 | R1 | Should | Rider | keep my blood type and medical notes on my phone, shown on the SOS screen for whoever helps me | helpers and medics get key facts, and my health data never leaves my phone | 7. Modify (7.5 ★) |
 | RK-203 | R1 | Should | Rider | text my emergency contacts from my own phone with my location in one tap | they hear from me even if they don't have the app | 7. Modify (7.5 ★) |
-| RK-104 | R1 | Must | Rider who helps | get an alert when a rider nearby asks for help, if I chose to help (verified riders from R2) | I can help them | 7. Modify (7.5 ★) |
-| RK-202 | R1 | Should | Rider | choose to get help requests from riders near me, and switch it off | I help when I can, on my terms | 7. Modify (7.5 ★) |
+| RK-104 | R2 | Must | Rider who helps | get an alert when a rider nearby asks for help, if I chose to help (verified riders) | I can help them | 7. Modify (7.5 ★) |
+| RK-202 | R2 | Should | Rider | choose to get help requests from riders near me, and switch it off | I help when I can, on my terms | 7. Modify (7.5 ★) |
 | RK-004 | R4 | Must | Touring biker | share my itinerary with a trusted person and set check-in times | someone raises the alarm if I don't arrive | 3. Prepare (3.7 ★) |
 | RK-011 | R4 | Should | Touring biker | get rest break reminders and a quick fatigue check | I stop before tiredness affects my riding | 6. Monitor (6.5 ★) |
 | RK-090 | R4 | Should | Touring biker | let my trusted person know automatically when I reach the overnight stop | they don't have to call me | 5. Execute (5.7) |
@@ -264,8 +316,9 @@ Structure sketch:
 | ID | Release | Priority | As a… | I want to… | So that… | JTBD |
 |---|---|---|---|---|---|---|
 | RK-206 | R1 | Must | Rider | get notifications on my phone for friend requests, ride-out changes, challenges and help requests | I don't miss what matters | Foundation |
-| RK-122 | R1 | Should | Touring biker | choose which notifications I receive, by group (safety, social, quests and progress, garage and Apex) | I only get what matters to me | Foundation |
-| RK-123 | R1 | Must | Touring biker | get only safety alerts while I'm riding (recording), on by default | I am not distracted on the road | 5. Execute |
+| RK-122 | R1 | Should | Touring biker | choose which notifications I receive, by group (safety, social, quests and progress, garage and Pitstop) | I only get what matters to me | Foundation |
+| RK-123 | R1 | Must | Touring biker | get only safety alerts while I'm riding (riding mode: from Start ride, on by default; from M8 also while recording), with one summary of what waited when I'm done | I am not distracted on the road | 5. Execute |
+| RK-248 | R1 | Should | Riding companion | be in riding mode automatically during a ride-out I joined, and end it when I want | nothing distracts me on the group ride, and I don't have to remember to switch it on | 5. Execute |
 | RK-212 | R1 | Should | Rider | see all my notifications in one place (the bell on Home), including those held back while I rode | I catch up after the ride | Foundation |
 
 ## Support
@@ -303,20 +356,16 @@ Structure sketch:
 | RK-041 | R4 | Should | Touring biker | compare 2–3 alternative roads to my destination | I can pick the best one | 2. Locate (2.1) |
 | RK-042 | R4 | Should | Touring biker | avoid highways, tolls or gravel roads | the route matches my riding style | 2. Locate (2.1) |
 | RK-043 | R4 | Must | Touring biker | see distance and riding time for each day | I can plan each day realistically | 1. Define (1.5 ★) |
-| RK-044 | R4 | Must | Touring biker | save a route | I can open it later | Foundation |
-| RK-045 | R4 | Must | Touring biker | view all my saved routes in a list | I find my routes quickly | Foundation |
 | RK-046 | R4 | Should | Touring biker | sort my saved routes by date, distance or country | I find the route I need | Foundation |
 | RK-047 | Later | Could | Touring biker | search my saved routes by name or country | I don't scroll through a long list | Foundation |
 | RK-048 | R4 | Should | Touring biker | rename or delete a saved route | my list stays tidy | Foundation |
 | RK-049 | Later | Could | Touring biker | print my route or save it as a PDF | I have a paper backup if my phone dies | Foundation |
 | RK-050 | Later | Could | Touring biker | import a GPX route from another app | I can use routes I already have | 2. Locate (2.1) |
-| RK-051 | R4 | Should | Touring biker | discover curated scenic routes in the Baltics | I find new roads worth riding | 1. Define (1.6) |
 | RK-052 | Native | Must | Touring biker | start turn-by-turn navigation | I follow the road without stopping to check the map | 5. Execute (5.1) |
 | RK-054 | R4 | Must | Touring biker | see my position compared with the planned route | I know if I am on track | 6. Monitor (6.1) |
 | RK-055 | R4 | Should | Touring biker | see the remaining distance and arrival time to the next stop | I know if I am on schedule | 6. Monitor (6.3) |
 | RK-056 | R4 | Should | Touring biker | get a new route when a road is closed | I can continue without stopping | 7. Modify (7.1) |
 | RK-057 | R4 | Should | Touring biker | shorten the rest of today's route after a delay | I still reach a safe overnight stop | 7. Modify (7.4) |
-| RK-130 | R4 | Should | New rider | see beginner-friendly routes | I build confidence before longer trips | 1. Define (1.5 ★) |
 | RK-136 | R4 | Should | Touring biker | see a day-by-day plan with route, stops, fuel, stays and weather in one place | I can manage a long, complicated ride | 4. Confirm |
 
 ## Touring: country rules
