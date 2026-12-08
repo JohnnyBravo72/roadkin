@@ -164,6 +164,7 @@ export type Database = {
           bike_model: string | null
           created_at: string
           display_name: string | null
+          find_me_asked_at: string | null
           findable_by: string
           fuel_range_km: number | null
           handle: string
@@ -187,6 +188,7 @@ export type Database = {
           bike_model?: string | null
           created_at?: string
           display_name?: string | null
+          find_me_asked_at?: string | null
           findable_by?: string
           fuel_range_km?: number | null
           handle: string
@@ -209,6 +211,7 @@ export type Database = {
           bike_model?: string | null
           created_at?: string
           display_name?: string | null
+          find_me_asked_at?: string | null
           findable_by?: string
           fuel_range_km?: number | null
           handle?: string
@@ -403,15 +406,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      accept_kin_invite: {
-        Args: { code: string }
-        Returns: {
-          bike_model: string
-          display_name: string
-          result: string
-          rider_id: string
-        }[]
-      }
+      answer_find_me: { Args: { find_me: boolean }; Returns: string }
       answer_kin_request: {
         Args: { accept: boolean; sender: string }
         Returns: string
@@ -490,6 +485,7 @@ export type Database = {
           bike_model: string | null
           created_at: string
           display_name: string | null
+          find_me_asked_at: string | null
           findable_by: string
           fuel_range_km: number | null
           handle: string

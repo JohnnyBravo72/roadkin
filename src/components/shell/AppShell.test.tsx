@@ -102,7 +102,7 @@ describe('AppShell', () => {
     const names = within(nav())
       .getAllByRole('link')
       .map((link) => link.textContent)
-    expect(names).toEqual(['Home', 'Quest', 'Ride', 'Map', 'Apex'])
+    expect(names).toEqual(['Home', 'Quest', 'Ride', 'Map', 'Pitstop'])
     expect(tab('Quest')).toHaveAttribute('aria-current', 'page')
     expect(tab('Home')).not.toHaveAttribute('aria-current')
   })
@@ -139,6 +139,7 @@ describe('AppShell', () => {
     ['/ride-out', '/ride', 'Ride'],
     ['/adventure', '/ride', 'Ride'],
     ['/weather', '/', 'Home'],
+    ['/apex', '/pitstop', 'Pitstop'],
   ])('the old address %s opens %s', async (old, path, title) => {
     const router = renderAt([old])
     await h1(title)
@@ -147,8 +148,8 @@ describe('AppShell', () => {
   })
 
   it('the five tabs have no Back: their title stands in the first row', async () => {
-    renderAt(['/', '/apex'])
-    const title = await h1('Apex')
+    renderAt(['/', '/pitstop'])
+    const title = await h1('Pitstop')
     expect(title.parentElement).toHaveClass('first-row')
     expect(screen.queryByRole('button', { name: 'Back' })).toBeNull()
   })

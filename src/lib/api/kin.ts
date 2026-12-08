@@ -116,12 +116,6 @@ export async function peekKinInvite(code: string): Promise<KinApiResult<KinCodeA
   return answer.ok ? toAnswer(answer.value) : answer
 }
 
-/** Become Kin with whoever sent this code. Same answers and limit as looking. */
-export async function acceptKinInvite(code: string): Promise<KinApiResult<KinCodeAnswer>> {
-  const answer = await call(() => supabase().rpc('accept_kin_invite', { code }))
-  return answer.ok ? toAnswer(answer.value) : answer
-}
-
 /**
  * Opens an invite (decision T): it becomes the inviter's request, waiting for the rider like any
  * other ('ok'), or makes them Kin at once if the rider had asked the inviter already ('kin').

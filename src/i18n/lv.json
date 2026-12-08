@@ -15,7 +15,7 @@
     "quest": "Misijas",
     "ride": "Brauciens",
     "map": "Karte",
-    "apex": "Apex",
+    "pitstop": "Pitstops",
     "back": "Atpakaļ"
   },
   "sos": {
@@ -218,6 +218,20 @@
     "signInToAccept": "Piesakies, lai atbildētu uz atvērto draudzības uzaicinājumu. Tas tevi šeit sagaidīs.",
     "aRider": "Kāds braucējs",
     "offline": "Tam vajag interneta savienojumu.",
+    "askOnce": {
+      "label": "Laipni lūgts RoadKin",
+      "close": "Aizvērt",
+      "step": "{{step}}. solis no {{total}}",
+      "handleTitle": "Izvēlies savu @lietotājvārdu",
+      "handleText": "Pēc tā tevi atrod draugi, un tas redzams zem tava vārda. Paturi mūsu izveidoto vai izvēlies savu.",
+      "continue": "Turpināt",
+      "findTitle": "Vai braucēji var tevi atrast pēc vārda?",
+      "findText": "Ja jā, jebkurš braucējs var meklēt tavu vārdu vai @lietotājvārdu un sūtīt tev drauga pieprasījumu. Ja nē, viņiem vajag tavu pilno @lietotājvārdu, saiti vai QR kodu.",
+      "findYes": "Jā, atrodiet mani pēc vārda",
+      "findNo": "Tikai pēc mana @lietotājvārda vai QR",
+      "later": "To vari jebkurā laikā mainīt sadaļā Iestatījumi › Privātums.",
+      "saved": "Saglabāts. To vari mainīt sadaļā Iestatījumi › Privātums."
+    },
     "tabs": {
       "label": "Draugi",
       "friends": "Mani draugi",
@@ -421,16 +435,16 @@
       "report": "Pievienot ziņu",
       "reportText": "Brīdini aiz tevis braucošos par negadījumu vai kaut ko uz ceļa."
     },
-    "apex": {
-      "title": "Apex",
-      "intro": "Topi un motobiznesi, kuriem RoadKin uzticas.",
+    "pitstop": {
+      "title": "Pitstops",
+      "intro": "Topi, kā arī vietas un pakalpojumi braucējiem.",
       "top": "Tops",
-      "topText": "Visbiežāk izbrauktās misijas un tas, ko tavi draugi izbrauca šomēnes.",
+      "topText": "Visvairāk saglabātie maršruti, visbiežāk izbrauktās misijas un tas, kā šomēnes veicas taviem draugiem.",
       "routes": "Maršruti",
       "bikers": "Braucēji",
       "quests": "Misijas",
-      "find": "Atrast",
-      "findText": "Moto skolas, instruktori, veikali, noma un motoservisi ar darba laiku un ceļu līdz tiem."
+      "services": "Pakalpojumi",
+      "servicesText": "Kur paēst un pārnakšņot, moto skolas, instruktori, veikali, noma, motoserviss un motociklu evakuācija ar darba laiku un ceļu līdz tiem."
     },
     "garage": {
       "title": "Garāža",

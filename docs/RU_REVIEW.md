@@ -8,7 +8,7 @@ The Russian was written by the developer, not a native speaker. Please check the
 
 - Informal «ты» everywhere, like the Latvian «tu».
 - Friends are «Друзья» (the app used the English word "Kin" until December 2026); adding one is «Добавить в друзья». A name stays in the nominative, so the texts read «{{name}} теперь у тебя в друзьях», «Удалить {{name}} из друзей».
-- Terms: ride-out «Выезд», the Ride tab «Поездка», the Apex tab «Apex» (a name, kept in Latin letters), rider «райдер», @handle «ник», quests «Квесты».
+- Terms: ride-out «Выезд», the Ride tab «Поездка», the Pitstop tab «Пит-стоп» (was «Apex» until 8 Dec 2026, D52), rider «райдер», @handle «ник», quests «Квесты».
 - «Кто может меня найти», the confirmation word «УДАЛИТЬ», and in emails «Код действует 1 час. Никому его не сообщай.»
 
 ## Things to know while reading

@@ -6,8 +6,9 @@ import { RIDER } from './supabaseMock'
  * The rider's profile and the avatars bucket, answered inside the test like Supabase's REST
  * and Storage APIs, with the same rules as supabase/migrations/*_profile_photos.sql: photos
  * only in the rider's own folder as avatar-<number>.webp|.jpg, at most two at a time, 512 KB
- * at most, WebP or JPEG only; set_handle() with the rules of *_kin_requests.sql. Use together with
- * mockSupabaseAuth (sign-in).
+ * at most, WebP or JPEG only; set_handle() with the rules of *_kin_requests.sql; answer_find_me()
+ * as in *_find_me_asked.sql. Use together with mockSupabaseAuth (sign-in). The rider has answered
+ * Ask once unless a test passes find_me_asked_at: null.
  */
 
 export interface ProfileRow {
@@ -22,6 +23,7 @@ export interface ProfileRow {
   location_visibility: string
   quest_progress_visibility: string
   findable_by: string
+  find_me_asked_at: string | null
 }
 
 /** @handles another rider already has, and ones RoadKin keeps (set_handle() refuses both). */
@@ -45,6 +47,8 @@ export interface ProfileServer {
   failNextSave: () => void
   /** Every PATCH of the profile, in order: the columns it changed. */
   saves: Partial<ProfileRow>[]
+  /** Every answer to "Can riders find you by name?", in order. */
+  findMeAnswers: boolean[]
 }
 
 export const MAX_PHOTO_BYTES = 512 * 1024
@@ -112,6 +116,7 @@ export async function mockProfileServer(
       location_visibility: 'kin',
       quest_progress_visibility: 'kin',
       findable_by: 'link',
+      find_me_asked_at: '2026-12-02T09:00:00Z',
       ...initial,
     },
     files: new Map(Object.entries(files)),
@@ -120,6 +125,7 @@ export async function mockProfileServer(
       saveFails = true
     },
     saves: [],
+    findMeAnswers: [],
   }
 
   const inFolder = (prefix: string) =>
@@ -155,6 +161,13 @@ export async function mockProfileServer(
       server.row.handle = wanted
       server.row.handle_changed_at = new Date().toISOString()
       return json(route, 200, wanted)
+    }
+    if (pathname === '/rest/v1/rpc/answer_find_me' && method === 'POST') {
+      const { find_me } = request.postDataJSON() as { find_me: boolean }
+      server.findMeAnswers.push(find_me)
+      if (find_me) server.row.findable_by = 'everyone'
+      server.row.find_me_asked_at ??= new Date().toISOString()
+      return json(route, 200, server.row.findable_by)
     }
     if (pathname === '/rest/v1/profiles' && method === 'PATCH') {
       if (searchParams.get('id') !== `eq.${RIDER.id}`) return json(route, 200, [])

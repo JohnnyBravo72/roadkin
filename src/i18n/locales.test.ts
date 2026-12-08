@@ -270,11 +270,20 @@ describe.each(others)('%s.json', (code) => {
 const KIN_ALLOWED = new Set(['app.brandKin', 'screens.signIn.heroAccent'])
 
 describe.each(Object.keys(resources))('%s.json wording', (code) => {
+  const texts = () => [...flatten(resources[code].translation as unknown as Tree)]
+
   it('says Friends, never Kin, outside the app name and the sign-in line (D12)', () => {
-    const kin = [...flatten(resources[code].translation as unknown as Tree)]
+    const kin = texts()
       .filter(([key, text]) => !KIN_ALLOWED.has(key) && /\bkin\b/i.test(text))
       .map(([key, text]) => `${key}: ${text}`)
     expect(kin).toEqual([])
+  })
+
+  it('calls the fifth tab Pitstop, never Apex (D40)', () => {
+    const apex = texts()
+      .filter(([, text]) => /\bapex\b/i.test(text))
+      .map(([key, text]) => `${key}: ${text}`)
+    expect(apex).toEqual([])
   })
 })
 

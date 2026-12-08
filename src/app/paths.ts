@@ -8,7 +8,7 @@ export const paths = {
   quest: '/quest',
   ride: '/ride',
   map: '/map',
-  apex: '/apex',
+  pitstop: '/pitstop',
   // From Home
   garage: '/garage',
   kin: '/friends',
@@ -52,9 +52,10 @@ export function riderPath(riderId: string, via?: string): string {
 
 /**
  * Addresses of screens that moved or went (M3), still reachable from bookmarks, history entries
- * and links outside the app.
+ * and links outside the app. Keep each for at least one release.
  */
 export const movedPaths: Readonly<Record<string, string>> = {
+  '/apex': paths.pitstop,
   '/ride-out': paths.ride,
   '/adventure': paths.ride,
   '/weather': paths.home,

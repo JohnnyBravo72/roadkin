@@ -1,5 +1,7 @@
--- Kin links (RK-155): invites, looking and accepting, the shared limit on failed code tries,
--- Kin seeing each other's profiles, removing Kin, and the nightly cleanup.
+-- Kin links (RK-155): invites, looking and opening, the shared limit on failed code tries,
+-- Kin seeing each other's profiles, removing Kin, and the nightly cleanup. Since M3.4 an invite
+-- is opened with open_kin_invite (it becomes a request from the inviter, decision T);
+-- accept_kin_invite, which made Kin at once, is gone.
 -- Runs in CI on every push (npm run test:db locally, which needs Docker). Everything happens in
 -- one transaction that is rolled back, so now() is the same throughout.
 --
@@ -9,7 +11,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(68);
+select plan(70);
 
 -- ---------- structure ----------
 select ok(
@@ -27,7 +29,7 @@ select ok(
     where oid in (
       'public.create_kin_invite()'::regprocedure,
       'public.peek_kin_invite(text)'::regprocedure,
-      'public.accept_kin_invite(text)'::regprocedure,
+      'public.open_kin_invite(text)'::regprocedure,
       'public.remove_kin(uuid)'::regprocedure
     )
   ),
@@ -73,8 +75,8 @@ select throws_ok('select * from public.create_kin_invite()', '42501', null,
   'Visitors who are not signed in cannot make invites');
 select throws_ok($$ select * from public.peek_kin_invite('K7QM4XPA') $$, '42501', null,
   '...cannot look at a code (looking needs sign-in)');
-select throws_ok($$ select * from public.accept_kin_invite('K7QM4XPA') $$, '42501', null,
-  '...cannot accept one');
+select throws_ok($$ select * from public.open_kin_invite('K7QM4XPA') $$, '42501', null,
+  '...cannot open one');
 select throws_ok($$ select public.remove_kin('00000000-0000-4000-8000-0000000001a1') $$,
   '42501', null, '...cannot remove Kin');
 select throws_ok('select * from public.my_kin()', '42501', null, '...cannot list Kin');
@@ -113,7 +115,7 @@ select is(
   'Only the code''s SHA-256 is stored'
 );
 
--- ---------- B looks, then accepts ----------
+-- ---------- B looks, opens, then accepts ----------
 set local role authenticated;
 set local request.jwt.claims to '{"sub": "00000000-0000-4000-8000-0000000001b1", "role": "authenticated"}';
 
@@ -133,9 +135,14 @@ select results_eq(
 select is_empty('select 1 from public.kin_links', 'Looking makes no one Kin');
 select results_eq(
   $$ select result, rider_id, display_name
-     from public.accept_kin_invite(' ' || current_setting('kin.a1') || ' ') $$,
+     from public.open_kin_invite(' ' || current_setting('kin.a1') || ' ') $$,
   $$ values ('ok'::text, '00000000-0000-4000-8000-0000000001a1'::uuid, 'Andris Ozols'::text) $$,
-  'B accepts the code'
+  'B opens the code: it becomes a friend request from A'
+);
+select is(
+  public.answer_kin_request('00000000-0000-4000-8000-0000000001a1', true),
+  'kin',
+  '...which B accepts'
 );
 select isnt_empty(
   $$ select 1 from public.profiles where id = '00000000-0000-4000-8000-0000000001a1' $$,
@@ -158,7 +165,7 @@ select is(
   (select count(*)::int from public.kin_invites
    where code_hash = sha256(convert_to(current_setting('kin.a1'), 'UTF8'))),
   0,
-  'Accepting uses up the invite'
+  'Opening uses up the invite'
 );
 select results_eq(
   'select requester_id, addressee_id, status from public.kin_links',
@@ -190,7 +197,7 @@ select is_empty(
 );
 select is_empty('select 1 from public.kin_links', '...nor their Kin link');
 select is(
-  (select result from public.accept_kin_invite(current_setting('kin.a1'))),
+  (select result from public.open_kin_invite(current_setting('kin.a1'))),
   'invalid',
   'A used code doesn''t work again'
 );
@@ -222,15 +229,15 @@ select ok(
   'Looking at your own code says so'
 );
 select is(
-  (select result from public.accept_kin_invite(current_setting('kin.a2'))),
+  (select result from public.open_kin_invite(current_setting('kin.a2'))),
   'own',
-  '...and so does accepting it'
+  '...and so does opening it'
 );
 
 set local request.jwt.claims to '{"sub": "00000000-0000-4000-8000-0000000001b1", "role": "authenticated"}';
 
 select results_eq(
-  $$ select result, rider_id from public.accept_kin_invite(current_setting('kin.a2')) $$,
+  $$ select result, rider_id from public.open_kin_invite(current_setting('kin.a2')) $$,
   $$ values ('already_kin'::text, '00000000-0000-4000-8000-0000000001a1'::uuid) $$,
   'A code from someone who is already Kin says so'
 );
@@ -264,12 +271,12 @@ set local role authenticated;
 set local request.jwt.claims to '{"sub": "00000000-0000-4000-8000-0000000001c1", "role": "authenticated"}';
 
 select is(
-  (select result from public.accept_kin_invite(current_setting('kin.a3'))),
+  (select result from public.open_kin_invite(current_setting('kin.a3'))),
   'invalid',
   'An expired code doesn''t work'
 );
 select is(
-  (select result from public.accept_kin_invite(current_setting('kin.a2'))),
+  (select result from public.open_kin_invite(current_setting('kin.a2'))),
   'invalid',
   'A rider blocked by the inviter gets the same answer as for any code that doesn''t work'
 );
@@ -290,7 +297,7 @@ select ok(
 );
 delete from public.rider_blocks where blocked_id = '00000000-0000-4000-8000-0000000001c1';
 
--- ---------- the shared limit: looking and accepting count together ----------
+-- ---------- the shared limit: looking and opening count together ----------
 set local role authenticated;
 set local request.jwt.claims to '{"sub": "00000000-0000-4000-8000-0000000001d1", "role": "authenticated"}';
 
@@ -302,19 +309,19 @@ select is(
 );
 select is(
   (select array_agg(r.result)
-   from generate_series(2, 5) g, lateral public.accept_kin_invite('YYYYYYY' || g) r),
+   from generate_series(2, 5) g, lateral public.open_kin_invite('YYYYYYY' || g) r),
   array['invalid', 'invalid', 'invalid', 'invalid'],
-  '...and tries to accept 4 more'
+  '...and tries to open 4 more'
 );
 select ok(
   (select result = 'too_many_tries' and rider_id is null
    from public.peek_kin_invite(current_setting('kin.a2'))),
-  'After 10 failed tries (6 looks + 4 accepts), looking refuses even a valid code and shows no one'
+  'After 10 failed tries (6 looks + 4 opens), looking refuses even a valid code and shows no one'
 );
 select is(
-  (select result from public.accept_kin_invite(current_setting('kin.a2'))),
+  (select result from public.open_kin_invite(current_setting('kin.a2'))),
   'too_many_tries',
-  '...and so does accepting it'
+  '...and so does opening it'
 );
 
 reset role;
@@ -345,7 +352,7 @@ select is(
   'E looks at 10 codes that don''t exist'
 );
 select is(
-  (select result from public.accept_kin_invite(current_setting('kin.a2'))),
+  (select result from public.open_kin_invite(current_setting('kin.a2'))),
   'too_many_tries',
   'Failed looks alone use up the limit, so looking can''t be used to guess codes'
 );
@@ -372,9 +379,14 @@ set local role authenticated;
 set local request.jwt.claims to '{"sub": "00000000-0000-4000-8000-0000000001d1", "role": "authenticated"}';
 
 select is(
-  (select result from public.accept_kin_invite(current_setting('kin.a2'))),
+  (select result from public.open_kin_invite(current_setting('kin.a2'))),
   'ok',
   'Failed tries older than an hour no longer count'
+);
+select is(
+  public.answer_kin_request('00000000-0000-4000-8000-0000000001a1', true),
+  'kin',
+  '...and D accepts A''s request'
 );
 
 -- ---------- at most 5 open invites ----------
@@ -447,8 +459,8 @@ set local request.jwt.claims to '{"sub": "00000000-0000-4000-8000-0000000001e1",
 
 select throws_ok('select * from public.create_kin_invite()', '42501', null,
   'A deleted account''s last token cannot make invites');
-select throws_ok($$ select * from public.accept_kin_invite('K7QM4XPA') $$, '42501', null,
-  '...or accept one');
+select throws_ok($$ select * from public.open_kin_invite('K7QM4XPA') $$, '42501', null,
+  '...or open one');
 
 reset role;
 

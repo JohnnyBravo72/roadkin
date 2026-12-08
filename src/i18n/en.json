@@ -15,7 +15,7 @@
     "quest": "Quest",
     "ride": "Ride",
     "map": "Map",
-    "apex": "Apex",
+    "pitstop": "Pitstop",
     "back": "Back"
   },
   "sos": {
@@ -218,6 +218,20 @@
     "signInToAccept": "Sign in to answer the friend invite you opened. It waits here until you do.",
     "aRider": "A rider",
     "offline": "This needs a connection.",
+    "askOnce": {
+      "label": "Welcome to RoadKin",
+      "close": "Close",
+      "step": "Step {{step}} of {{total}}",
+      "handleTitle": "Pick your @handle",
+      "handleText": "Friends find you by it, and it shows under your name. Keep the one we made, or pick your own.",
+      "continue": "Continue",
+      "findTitle": "Can riders find you by name?",
+      "findText": "If yes, any rider can search for your name or @handle and send you a friend request. If not, they need your full @handle, your link or your QR code.",
+      "findYes": "Yes, find me by name",
+      "findNo": "Only by my @handle or QR",
+      "later": "You can change this any time in Settings › Privacy.",
+      "saved": "Saved. You can change it in Settings › Privacy."
+    },
     "tabs": {
       "label": "Friends",
       "friends": "My friends",
@@ -420,16 +434,16 @@
       "report": "Add your report",
       "reportText": "Warn the riders behind you about an accident or something on the road."
     },
-    "apex": {
-      "title": "Apex",
-      "intro": "Top lists, and riding businesses RoadKin trusts.",
+    "pitstop": {
+      "title": "Pitstop",
+      "intro": "Top lists, and places and services for riders.",
       "top": "Top",
-      "topText": "The most ridden quests, and what your friends rode this month.",
+      "topText": "The most saved routes, the most ridden quests, and how your friends are doing this month.",
       "routes": "Routes",
       "bikers": "Riders",
       "quests": "Quests",
-      "find": "Find",
-      "findText": "Moto schools, instructors, shops, rentals and bike services, with opening hours and directions."
+      "services": "Services",
+      "servicesText": "Places to eat and stay, moto schools, instructors, shops, rentals, bike service and bike evacuation, with opening hours and directions."
     },
     "garage": {
       "title": "Garage",

@@ -15,7 +15,7 @@ test.describe('app shell (390×844)', () => {
       'Quest',
       'Ride',
       'Map',
-      'Apex',
+      'Pitstop',
     ])
     await expect(tabBar(page).getByRole('link', { name: 'Home' })).toHaveAttribute(
       'aria-current',
@@ -34,7 +34,7 @@ test.describe('app shell (390×844)', () => {
       ['Quest', '/quest'],
       ['Ride', '/ride'],
       ['Map', '/map'],
-      ['Apex', '/apex'],
+      ['Pitstop', '/pitstop'],
       ['Home', '/'],
     ] as const
 
@@ -139,6 +139,7 @@ test.describe('app shell (390×844)', () => {
     ['/ride-out', '/ride', 'Ride'],
     ['/adventure', '/ride', 'Ride'],
     ['/weather', '/', 'Home'],
+    ['/apex', '/pitstop', 'Pitstop'],
     ['/garage/kin', '/friends', 'Friends'],
     ['/garage/profile', '/settings/profile', 'Edit profile'],
     ['/garage/delete-account', '/settings/delete-account', 'Delete account'],

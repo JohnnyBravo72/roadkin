@@ -3,7 +3,7 @@ import { paths } from '../app/paths'
 import { SoonCard } from '../components/screen/SoonCard'
 import { SubScreen } from '../components/screen/SubScreen'
 
-/** Progress and Awards (from Home): points and badges arrive with quests (M9). */
+/** Progress and Awards (from Home): rings from M8, points and badges with quests (M10). */
 export function ProgressScreen() {
   const { t } = useTranslation()
 

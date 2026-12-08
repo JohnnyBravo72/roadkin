@@ -32,6 +32,7 @@ RoadKin is a motorcycle riders' app with five tabs (Home · Quest · Ride · Map
   - `npx supabase db push --remote`: apply migrations to the hosted project (the user runs it; it may ask for the database password)
   - `npx supabase gen types typescript --remote > src/lib/database.types.ts`: regenerate DB types after a push
   - `npx supabase db query --remote --read-only "<sql>"`: read-only checks against the hosted project
+- `gh pr create`, `gh pr checks <number> --watch`: open a pull request and follow its CI (`gh` is signed in as the repo's owner; see Guardrails)
 
 ## How to work in this repo
 - Work one milestone task at a time (see `docs/PROJECT_PLAN.md`). Before coding, restate the task and its acceptance criteria; after coding, run tests and show what changed.
@@ -40,13 +41,14 @@ RoadKin is a motorcycle riders' app with five tabs (Home · Quest · Ride · Map
 - Every new table gets Row Level Security enabled and explicit policies in the same migration.
 - All user-facing text goes through i18next, in English, Latvian and Russian (`src/i18n/{en,lv,ru}.json`). No hard-coded UI strings. Tests check that every language file has the same keys and `{{placeholders}}` as `en.json`, and every plural form its language needs.
 - Counts always use `{{count}}` and plural keys (`_one`, `_other`; Latvian adds `_zero`; Russian `_one`, `_few`, `_many`, `_other`), never one text for every number.
-- Milestone numbers changed on 5 and 8 Dec 2026 (table in PROJECT_PLAN.md §4): older commits, migrations and comments use old ones. The Pitstop tab is called Apex in the code until M3 task 6.
+- Milestone numbers changed on 5 and 8 Dec 2026 (table in PROJECT_PLAN.md §4): older commits, migrations and comments use old ones. The Pitstop tab was called Apex until M3 task 6.
 - Product words that may be renamed (the app's name, "Friends", "Pitstop") appear to users only through the i18n files; code and database identifiers (`kin_links`, `KinScreen`, `kin.*` error codes) keep the old name "Kin". Database errors are codes (`kin.handle_taken`) that the app translates. Exceptions only where i18n can't reach: `index.html`, the PWA manifest, email templates.
 - Mobile first: design and test at 390×844. Touch targets ≥ 44 px.
 - Use the design tokens in `src/styles/tokens.css`; never hard-code colours.
 - Keep components small; data access lives in `src/lib/api/*`, not in components.
 
 ## Guardrails
+- Claude Code may create pull requests and read CI with gh, but never merges a PR, never pushes to main, and never deletes branches without the owner's explicit OK. (`.claude/settings.json` also denies `gh pr merge`.)
 - Never commit secrets. `.env.local` is git-ignored. Only `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and `VITE_VAPID_PUBLIC_KEY` may reach the browser; the service-role key is used only in Edge Functions / CI secrets.
 - Location data is personal data (GDPR). Store the minimum, honour visibility settings in RLS, and support export and delete (RK-027, RK-028). Check-ins store the distance to the checkpoint, not the rider's position; recorded tracks are kept 30 days, then only totals. Anyone but the rider sees a track without its first and last 500 m unless the rider turns that off ("Hide ride start and end near home"); no home address is ever asked for or stored. Real GPS tracks for testing: only with that rider's OK, the first and last km cut off, never in the repo.
 - Medical info (blood type, medical notes) is GDPR special-category data: it stays on the rider's phone and never reaches Supabase, logs, analytics or exports. Emergency contacts are third parties' data: owner only, used only for SOS.

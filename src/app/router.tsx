@@ -5,7 +5,7 @@ import { StartGate } from '../features/auth/StartGate'
 import { takeKinLinkFromAddress } from '../features/kin/pendingKin'
 import { AboutScreen } from '../screens/AboutScreen'
 import { AccountScreen } from '../screens/AccountScreen'
-import { ApexScreen } from '../screens/ApexScreen'
+
 import { BlockedRidersScreen } from '../screens/BlockedRidersScreen'
 import { DeleteAccountScreen } from '../screens/DeleteAccountScreen'
 import { GarageScreen } from '../screens/GarageScreen'
@@ -16,6 +16,7 @@ import { LanguageScreen } from '../screens/LanguageScreen'
 import { MapScreen } from '../screens/MapScreen'
 import { MyQrScreen } from '../screens/MyQrScreen'
 import { PasswordScreen } from '../screens/PasswordScreen'
+import { PitstopScreen } from '../screens/PitstopScreen'
 import { PrivacyChoiceScreen } from '../screens/PrivacyChoiceScreen'
 import { PrivacyScreen } from '../screens/PrivacyScreen'
 import { ProfileScreen } from '../screens/ProfileScreen'
@@ -56,7 +57,7 @@ export const routes: RouteObject[] = [
       { path: paths.quest, element: <QuestScreen /> },
       { path: paths.ride, element: <RideScreen /> },
       { path: paths.map, element: <MapScreen /> },
-      { path: paths.apex, element: <ApexScreen /> },
+      { path: paths.pitstop, element: <PitstopScreen /> },
       { path: paths.garage, element: <GarageScreen /> },
       { path: paths.kin, element: <KinScreen /> },
       { path: paths.kinQr, element: <MyQrScreen /> },
