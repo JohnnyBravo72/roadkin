@@ -171,7 +171,7 @@ Structure sketch:
 | RK-245 | R1 | Should | Rider | pause my goals for the off-season, and never see a missed week as a failure | winter doesn't spoil the fun | 8. Conclude |
 | RK-246 | R2 | Should | Rider | see how many weeks in a row I've ridden, with my off-season pause respected | I keep the habit without riding every day | 8. Conclude |
 | RK-228 | R1 | Should | Rider | see a calendar of my year with the km of each day | I remember my season | 8. Conclude (8.5) |
-| RK-213 | R1 | Should | Rider | set how recording works: auto-pause when I stop, when recording stops, keep the screen on | recording fits my phone and my ride | 5. Execute |
+| RK-213 | R1 | Should | Rider | set how recording works: auto-pause when I stop, how long a stop ends the recording (30 or 60 minutes; it always ends), keep the screen on | recording fits my phone and my ride | 5. Execute |
 | RK-242 | R2 | Should | Rider | switch on battery saving while I record | my phone lasts a long ride | 5. Execute |
 | RK-111 | Later | Could | Touring biker | sort my ride history by date or distance | I find a trip quickly | Foundation |
 | RK-100 | R1 | Should | Riding companion | confirm meeting arrangements before departure | everyone knows where and when to meet | 4. Confirm (4.5) |

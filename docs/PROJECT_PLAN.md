@@ -10,7 +10,7 @@ A riders' app that makes every free day a good ride and no rider truly alone: pl
 ## 2. New direction (8 Dec 2026)
 **The team's newer clickable prototype is the target for the app**: its screens, their order and how they feel. It is colleagues' work and stays out of the public repo (`docs/inputs/netlify-prototype/`, git-ignored; ask the team for it). It is a demo with made-up data, so this plan says what we build from it, in which release, and where we depart from it. The replan of 5 Dec 2026 (the team's two sketches, also in `docs/inputs/`) still holds wherever this section doesn't change it.
 
-**Status: approved 8 Dec 2026**, D47, D54, D55, D58, D62 (the timing, §3) and D63 (riding mode) with changes; all of it is in the decision log (§10). Two small questions are open: D64 and D65.
+**Status: approved 8 Dec 2026, nothing open.** D47, D54, D55, D58, D62 (the timing, §3), D63 (riding mode) and D65 (public holidays) with changes; all of it is in the decision log (§10). The next step is M3, on the project owner's go-ahead.
 
 ### Decided (D40–D42)
 - **Tabs**: Home · Quest · **Ride** (centre) · Map · **Pitstop**. Apex is called Pitstop everywhere on screen, and `/apex` forwards to `/pitstop`. Pitstop has **Top** (routes, bikers, quests) and **Services** (places to eat, places to stay, moto schools, instructors, shops, rent, service, bike evacuation).
@@ -114,10 +114,10 @@ Three a week is a fifth of that. But nine days are a short sample, with long day
 
 | Pace | 63 tasks done | 76 (with the reserve) |
 |---|---|---|
-| 3 a week | 4 May | 3 June |
-| 4 a week | 29 March | 20 April |
-| **5 a week (the plan)** | **7 March** | **24 March** |
-| 15 a week (as so far) | 7 January | 13 January |
+| 3 a week | 9 May | 8 June |
+| 4 a week | 3 April | 25 April |
+| **5 a week (the plan)** | **12 March** | **29 March** |
+| 15 a week (as so far) | 12 January | 18 January |
 
 The target stays mid-April 2027, the start of the season: at five a week the building leaves at least three weeks spare. At three a week it would miss it. What can't be sped up by coding:
 1. **Moderation.** Group chat needs someone who looks at reports every day (D55).
@@ -127,51 +127,51 @@ The target stays mid-April 2027, the start of the season: at five a week the bui
 5. **Winter.** Check-ins and group rides can't be tried on real rides before March.
 
 ### Milestone dates and checks (D62)
-Five tasks a week from 8 December 2026, weekends and holidays included; with the reserve, every milestone takes a fifth longer.
+Five tasks a week from 8 December 2026, weekends included; **no work on the public holidays 24, 25, 26 and 31 December and 1 January** (D65). With the reserve, every milestone takes a fifth longer.
 
 | Milestone | Tasks | Finished by then | Planned end (63 tasks) | With the reserve (76) |
 |---|---|---|---|---|
 | M3 Five tabs, Settings, Friends (what is left) | 3 | 3 | 13 Dec 2026 | 14 Dec 2026 |
 | M4 Garage and main bike | 4 | 7 | 18 Dec | 20 Dec |
-| M5 Ride-outs, and M8's recording test (by 31 December in any case) | 6 + 1 | 14 | 28 Dec | 1 Jan 2027 |
-| M6 SOS, notifications and riding mode | 6 | 20 | 5 Jan 2027 | 11 Jan |
-| M7 Groups and chat | 13 | 33 | 24 Jan | 2 Feb |
-| M8 Record and progress (the other five) | 5 | 38 | 31 Jan | 10 Feb |
-| M9 Partners and quest content | 4 | 42 | 5 Feb | 17 Feb |
-| M10 Quest play, points and levels | 5 | 47 | 12 Feb | 25 Feb |
-| M11 Badges and challenges | 3 | 50 | 16 Feb | 2 Mar |
-| M12 Pitstop, routes and map | 6 | 56 | 25 Feb | 13 Mar |
-| M13 Beta, by task count | 7 | 63 | 7 Mar | 24 Mar |
+| M5 Ride-outs, and M8's recording test (by 31 December in any case) | 6 + 1 | 14 | 2 Jan 2027 | 6 Jan 2027 |
+| M6 SOS, notifications and riding mode | 6 | 20 | 10 Jan | 16 Jan |
+| M7 Groups and chat | 13 | 33 | 29 Jan | 7 Feb |
+| M8 Record and progress (the other five) | 5 | 38 | 5 Feb | 15 Feb |
+| M9 Partners and quest content | 4 | 42 | 10 Feb | 22 Feb |
+| M10 Quest play, points and levels | 5 | 47 | 17 Feb | 2 Mar |
+| M11 Badges and challenges | 3 | 50 | 21 Feb | 7 Mar |
+| M12 Pitstop, routes and map | 6 | 56 | 2 Mar | 18 Mar |
+| M13 Beta, by task count | 7 | 63 | 12 Mar | 29 Mar |
 
 M13 really ends later, on fixed dates: the bike test by 10 April, the beta on 15 April.
 
-**Holidays: no break is planned** (D65 is open). A break from 24 December to 1 January would move every date from M5 on by nine days, the 15 January check would expect 20 tasks instead of 27, and M8's trigger would land on its 27 February limit, with a week's margin instead of two.
+**Holidays** (D65): the five public holidays move every date from M5 on by about five days. The recording test's car drives can still be done before 24 December if there is time; they must be done by 31 December.
 
 **Not tasks, but dated.** Work for people, not for Claude Code sessions. The owner is a role; names can be added in the team's own notes, but the moderators' names never go into this public repo (D55).
 
 | What | Owner | By | Why then |
 |---|---|---|---|
-| Two moderators named | Project owner | **10 January 2027** | They set up their sign-in codes after M7 task 2 (planned about 8 January) and are needed for M7's live test (planned end 24 January) |
-| Partner outreach starts | Team (partnerships) | **January 2027** | Partners need weeks to agree; their listings go in once the partner editor ships (M9 task 1, about 1 February). A category without partners shows OpenStreetMap places or stays hidden, so it doesn't block the launch (D58) |
-| Quest and route content: **8 quests and 6 routes** | Team (content) | **M12's planned end, 25 February** (13 March at the latest) | Stage 2's minimum. Routes as GPX, texts in English and Latvian (Russian optional, D25), photo rules: prepared from January, entered once the quest editor (M9 task 3, about 4 February) and the route editor (M12 task 3, about 21 February) ship. The full beta wants 15–20 quests and 10–15 routes (M13 task 1) |
-| Legal check: privacy policy, terms, 16+, chat rules | Project owner (books a lawyer in January) | **February 2027** | Stage 1 can't open without it. So M13 task 2's drafts are written right after M7, about 24 January, ahead of their milestone; the final text follows the check |
+| Two moderators named | Project owner | **10 January 2027** | They set up their sign-in codes after M7 task 2 (planned about 13 January) and are needed for M7's live test (planned end 29 January) |
+| Partner outreach starts | Team (partnerships) | **January 2027** | Partners need weeks to agree; their listings go in once the partner editor ships (M9 task 1, about 6 February). A category without partners shows OpenStreetMap places or stays hidden, so it doesn't block the launch (D58) |
+| Quest and route content: **8 quests and 6 routes** | Team (content) | **M12's planned end, 2 March** (18 March at the latest) | Stage 2's minimum. Routes as GPX, texts in English and Latvian (Russian optional, D25), photo rules: prepared from January, entered once the quest editor (M9 task 3, about 9 February) and the route editor (M12 task 3, about 26 February) ship. The full beta wants 15–20 quests and 10–15 routes (M13 task 1) |
+| Legal check: privacy policy, terms, 16+, chat rules | Project owner (books a lawyer in January) | **February 2027** | Stage 1 can't open without it. So M13 task 2's drafts are written right after M7, about 29 January, ahead of their milestone; the final text follows the check |
 | Also needed: past-ride GPX files, with each rider's OK | Team | 20 December 2026 | The December recording test (M8 task 1) |
-| Also needed: own domain and an email provider account | Project owner | 28 December 2026 | M6 task 1 (D9; about €10–20 a year) |
+| Also needed: own domain and an email provider account | Project owner | 30 December 2026 | M6 task 1, planned about 3 January (D9; about €10–20 a year) |
 | Also needed: two motorcycles, two riders and two phones | Team | Booked by 1 March 2027 | The bike test, late March to 10 April (M13 task 6) |
 | Also needed: Supabase Pro | Project owner | Before 15 April 2027 | M13 task 5 (D8; $25 a month) |
 
 **Pace checks.** The pace is the number of these tasks finished, live tests included, over the weeks since 8 December. Tasks found on the way are added to what is left, not to the pace.
 - **After M4** (planned 18 December): the first measurement. Seven tasks are too few to re-plan on.
-- **15 January 2027, fixed**, wherever we are: on plan means **27 tasks finished** (M6 done and seven tasks into M7). **Under five a week, we re-plan then**: new dates at the real pace, the cut order until mid-April fits, one stage or two, new triggers.
+- **15 January 2027, fixed**, wherever we are: on plan means **23 tasks finished** (M6 done and three tasks into M7; the public holidays taken out). **Under five a week, we re-plan then**: new dates at the real pace, the cut order until mid-April fits, one stage or two, new triggers.
 
 **Triggers**: a milestone's date with the reserve, plus two weeks.
 
 | | Planned | With the reserve | Trigger | If it isn't done by then |
 |---|---|---|---|---|
-| M7 | 24 January | 2 February | **16 February** | The April opening stops waiting for groups and chat. M7 stops at its next safe place, M8 goes first, and groups and chat open as an update once M7's live test has passed (task 13), never half-moderated |
-| M8 | 31 January | 10 February | **24 February** | **The beta opens in two stages** |
+| M7 | 29 January | 7 February | **21 February** | The April opening stops waiting for groups and chat. M7 stops at its next safe place, M8 goes first, and groups and chat open as an update once M7's live test has passed (task 13), never half-moderated |
+| M8 | 5 February | 15 February | **27 February** (by the rule 1 March; capped, below) | **The beta opens in two stages** |
 
-M8's trigger can't go past 27 February, even in a re-plan: the 25 tasks of M9–M13 need six weeks with the reserve, and the last of them ends on 10 April.
+M8's trigger can't go past 27 February, even in a re-plan: the 25 tasks of M9–M13 need six weeks with the reserve, and the last of them ends on 10 April. Since D65 that limit is the trigger itself, twelve days after M8's date with the reserve.
 
 ### What needs recording
 The December test (M8 task 1) and the spring bike test (M13 task 6) are about Record only: an app that follows a whole ride with the screen on. A quest check-in is one GPS reading and one photo while standing still, so it doesn't depend on them.
@@ -193,7 +193,7 @@ The December test (M8 task 1) and the spring bike test (M13 task 6) are about Re
 
 **So if the bike test fails, stage 2 still has**: quests, check-ins and completion cards; points and levels; all badges but the distance ones; friend and monthly challenges; Pitstop, routes, the map and road reports; service reminders by date and typed odometer. It loses Record, the rings, the calendar and everything counted in km. The same list holds for a beta in one stage. If the December test already fails, M8 tasks 2, 3, 5 and 6 aren't built.
 
-### The beta in two stages (only if M8 isn't done by 24 February)
+### The beta in two stages (only if M8 isn't done by 27 February)
 
 | | Stage 1: Ride together | Stage 2: Quests and places |
 |---|---|---|
@@ -205,11 +205,11 @@ The December test (M8 task 1) and the spring bike test (M13 task 6) are about Re
 | We want to learn | Do riders find each other, post rides and turn up? Is moderation bearable? | Do quests and points bring riders back? |
 
 - **Record isn't a condition for stage 1.** It joins as an ordinary update once M8 is done and the bike test has passed.
-- **If M7 missed its trigger** (16 February), stage 1 doesn't wait for groups and chat.
+- **If M7 missed its trigger** (21 February), stage 1 doesn't wait for groups and chat.
 - **15 May instead of 15 June** is an option if the bike test passes early and the rest of stage 2 is ready; at the planned pace that means M8 done by about 3 April. The project owner decides; until then it is 15 June.
 - **If something in stage 2 isn't ready by 15 June**, it is left out, in the cut order; the date doesn't move.
 - It is the same app and the same accounts: nothing is reset between the stages, and stage 1's testers stay in stage 2.
-- What it buys: one stage in mid-April needs 3.4 tasks a week; two stages need 2.3.
+- What it buys: one stage in mid-April needs 3.6 tasks a week; two stages need 2.4.
 
 **Chat and the law** (for the legal check). The EU Digital Services Act gives small companies a pass on the rules for large platforms, but its rules for anyone who hosts users' content appear to apply at any size: a way to report illegal content (Art. 16) and a reason given to a rider whose content or account is restricted (Art. 17). M7 tasks 3–5 build both.
 
@@ -357,6 +357,7 @@ Safety comes before the game: SOS is promised on every screen. Helpers nearby (R
    - **Ends** at midnight or after 10 hours, whichever comes first, or when the rider taps End ride. A rider who ends an automatic one isn't put back into it for that ride.
    - **While it is on**: only safety alerts push (help requests, SOS answers); the SOS pill is larger, in the same place, with the same 2-second hold (DESIGN.md §4); the Ride button has a cyan ring. **Pushes are held on the server**, so the rule holds with the app closed. At the end, one summary push in the rider's language: "12 messages while you rode" (plus "and 2 other notifications" when there are some). The held notifications themselves wait in the inbox; messages wait in their chats.
    - Riding mode is the rider's own business: nobody else is ever shown that a rider is riding (D44).
+   - **From M8, a running recording keeps riding mode on** for as long as it runs (D64); midnight and 10 hours limit riding mode only when nothing is recording.
    - Database: `riding_sessions` (owner only), `start_riding`, `end_riding`, `private.is_riding(rider)` used by `notify`, and a job every minute that starts ride-out sessions and sends the summaries. pgTAP for the windows, the limits, a cancelled ride and a rider who left.
 5. **SOS with categories** (RK-200, RK-088, RK-210, RK-211): the sketch's sheet: 1 Where (position, accuracy, Plus Code, Copy), 2 What happened (Accident · Breakdown · Out of fuel · Other), 3 Request help. Accident, or Other with "Someone is hurt", shows **Call 112** first and large; breakdown and out of fuel use help wording, never "emergency". Call 112 is visible in every state. **Who receives my SOS** (Settings › SOS and emergency: emergency contacts, friends; both on by default, D19; "riders nearby" joins in R2); the sheet shows who will get it before sending. **Medical info** (blood type, notes) is kept on this phone only and shown in the sheet under "For whoever helps you", next to a guide to the phone's own Medical ID (D35). `sos_events`, `sos_recipients` (who was alerted and how they answered).
 6. **Dispatch** (RK-087, RK-201, RK-203): Edge Function `sos-dispatch` per D19: friends (push and in-app) and emergency contacts (email; "Text my contacts" opens the phone's own SMS app with the message and a map link, D21). Friends who answer appear live as text ("I'm coming", ETA), never as a moving dot (D44); "I'm OK" ends it for everyone. Block from the help screen; Report joins it in M7. Intro slide 3 switches to "Never ride alone" (`intro.ridePrepared`).
@@ -431,12 +432,12 @@ Done when: a rider creates a group; a friend joins by invite and a stranger asks
    - **With recorded GPS tracks**: GPX files of past rides, **each only with the OK of the rider who rode it**, replayed through the distance, jump and auto-pause code, to see motorcycle riding (bends, stops, ferries, forest) in December. A file can't show what a locked phone does, so it adds to the drives and doesn't replace them. The files show where people live: **the rider cuts the first and last kilometre off before handing a file over, and no file ever goes into the repo**. They are deleted after the test; automated tests use made-up tracks.
    - If it fails: Record waits for Native and service estimates use the odometer only (D22; §3, What needs recording).
 2. **Rides: database.** `rides`; `finish_ride(ride, track)` computes the distance with PostGIS from the uploaded track (drops jumps, flags what is implausible), keeps the track 30 days for the owner only (D23), then only totals. pgTAP.
-3. **Record: app** (RK-172, RK-213): Start ride (M6 task 4) now also records; "Which bike today?" (the main bike preselected, never changed); distance and time (no speed shown, no top speed stored); pause, finish, discard; saved on the phone if the network drops and uploaded later; ride history and ride page (RK-109, RK-110); the Progress card: km this month and this season (RK-174). Settings › Ride and recording: auto-pause when stopped (on), stop recording (manually, or after 30 minutes without moving), keep screen on (on; turning it off warns that recording stops when the screen locks). Battery saving: R2 (RK-242).
+3. **Record: app** (RK-172, RK-213): Start ride (M6 task 4) now also records; "Which bike today?" (the main bike preselected, never changed); distance and time (no speed shown, no top speed stored); pause, finish, discard; saved on the phone if the network drops and uploaded later; ride history and ride page (RK-109, RK-110); the Progress card: km this month and this season (RK-174). **A recording always stops by itself** after 30 minutes without moving (staying within 200 m), or 60 if the rider chooses, and at the latest 24 hours after it started. Two minutes before, a "Still riding?" banner with a sound offers Keep recording. There is no "stop manually only": with D64 a forgotten recording would keep riding mode on. While recording, the app tells the server every 5 minutes that it still is (the call carries nothing else, no position); when the calls stop because the phone died or the app closed, riding mode falls back to its normal limits 15 minutes later. Settings › Ride and recording: auto-pause when stopped (on), stop recording (after 30 or 60 minutes without moving), keep screen on (on; turning it off warns that recording stops when the screen locks). Battery saving: R2 (RK-242).
 4. **Service reminders** (RK-168, RK-169): estimated km per bike = latest odometer reading + km recorded on it since; each service item says how many km or days are left, "soon" within 500 km or 30 days; Done sets it back; the Garage card and the Garage show the next one; an odometer check after 30 days or 1 000 km since the last reading, and in "Which bike today?"; a push once something is due.
 5. **Ride privacy** (RK-207, RK-208): Settings › Privacy › My rides (only me, the default, or friends; D38). Friends see date, km, bike and the route while it is kept; not the riding time, which with the km gives the average speed (D50). **Hide ride start and end near home** (on by default): everyone but the rider sees each route without its first and last 500 m, so no home address is ever asked for or stored. pgTAP: a friend gets the shortened track, a stranger nothing.
 6. **Rings and year calendar** (RK-227, RK-228; D47): Progress with two rings, distance and ride days, for this week (or month or year) against goals the rider sets; a daily km goal only if the rider turns it on. A full ring stays full: nothing for going past it, and no points, badges or reminders. **A missed week is never a failure**: a past week shows the km ridden, never "missed", a broken ring or red. **Off-season pause** (RK-245): the rider turns it on, with an end date or without; the rings then say "Paused" and have no goals, and km still count in the calendar. Pauses are remembered, so the weekly streaks of R2 (RK-246) can respect them. The year calendar shows every day with its km; tapping a day lists its rides. Only the rider sees it. `ride_goals`, `goal_pauses`, `my_ride_days`.
 
-Done when: a recorded ride on a real phone adds its km to the bike, the rings and the calendar; the Garage card says "Service in about N km", and confirming the odometer corrects the estimate; a friend sees the ride without its first and last 500 m.
+Done when: a recorded ride on a real phone adds its km to the bike, the rings and the calendar; a recording left running in a parked car stops after 30 minutes, and riding mode ends with it; the Garage card says "Service in about N km", and confirming the odometer corrects the estimate; a friend sees the ride without its first and last 500 m.
 
 ### M9. Partners and quest content (RK-139, RK-144, RK-187, RK-189, RK-175, RK-178, RK-179; D25)
 1. **Partners** (RK-189): `partners` in the eight Services categories, `partner_locations`; logos in a public bucket; admin list and form (category, name, EN/LV/RU description, contacts, languages, locations on the map, opening hours, published).
@@ -543,7 +544,7 @@ Settings opens from Home. The sketch's sections and rows, by release; the newer 
 | SOS and emergency | Emergency contacts | R1 (M6, RK-089) | Up to 5; phone and email (D21) |
 | | Medical information: blood type, notes | R1 (M6, RK-211) | On this phone only (D35, below) |
 | | Who receives my SOS: emergency contacts, friends, riders nearby | R1 (M6, RK-210); riders nearby R2 | On by default; per-category rules in D19 |
-| Ride and recording | Auto-pause when stopped; Stop recording; Keep screen on | R1 (M8, RK-213) | Keep screen on is what lets the web app record (D22) |
+| Ride and recording | Auto-pause when stopped; Stop recording; Keep screen on | R1 (M8, RK-213) | Keep screen on is what lets the web app record (D22). Stop recording: after 30 or 60 minutes without moving, never "manually only" (D64) |
 | | Battery saving | R2 (RK-242) | Moved out of R1 (D56) |
 | Notifications | Safety: SOS from riders nearby | R2 (RK-202) | The helper opt-in; off by default (D20); moved out of R1 (D56) |
 | | Safety: Accidents, road, radars | R2 (RK-215) as "Accidents and road reports" | No radars (D30); alerts in the app while recording, no push; moved out of R1 (D56) |
@@ -606,31 +607,26 @@ Removed:
 | D41 | M4 | Main bike: one per rider, shown on the Ride button; "Which bike today?" never changes it. Replaces D17 and updates D16 |
 | D42 | M7 | Groups, group rides and group chat in R1, with report, block, leave, admin removal and limits. Replaces D33's release |
 
-**Waiting for an OK:**
-
-| # | Needed by | Question | Recommendation |
-|---|---|---|---|
-| D64 | M8 | Riding mode ends at midnight or after 10 hours, but a recording can run longer (it stops itself after 30 minutes without moving, at the latest after 24 hours). On a long day, a ride started at 7:00 would get chat pushes again from 17:00 while still recording | **While a recording runs, riding mode lasts as long as the recording.** Midnight and 10 hours stay the limits for riding mode without one, when the app can't tell whether the rider is still riding |
-| D65 | M5 | A holiday break from 24 December to 1 January | Your call. The plan assumes no break; with one, every date from M5 on moves nine days, the 15 January check expects 20 tasks, and M8's trigger sits at its 27 February limit (§3) |
-
-**Riding mode. Approved 8 Dec 2026**, with changes.
+**Riding mode and holidays. Approved 8 Dec 2026**, D63 and D65 with changes.
 
 | # | Needed by | Question | Decision |
 |---|---|---|---|
-| D63 | M6 | "Only safety alerts while riding" (RK-123) knew only recordings, but chat (M7) comes before Record (M8), and a stage 1 or a failed bike test leaves Record out | Recommended was an "I'm riding" switch. *Changed on approval*: **no separate switch**; Start ride on the Ride tab turns riding mode on (only safety alerts, a larger SOS), from M8 the same tap also records; **joined ride-out riders are in riding mode automatically** from the departure to the planned end; it **ends at midnight or after 10 hours**, whichever is first, or when the rider ends it; **chat pushes are held on the server** and summed up at the end ("12 messages while you rode"). Its own task, M6 task 4: R1 is 63 tasks. The tab bar's Ride button keeps opening the tab, so reading the ride-outs never starts a ride; Start ride is the button on the tab |
+| D63 | M6 | "Only safety alerts while riding" (RK-123) knew only recordings, but chat (M7) comes before Record (M8), and a stage 1 or a failed bike test leaves Record out | Recommended was an "I'm riding" switch. *Changed on approval*: **no separate switch**; Start ride on the Ride tab turns riding mode on (only safety alerts, a larger SOS), from M8 the same tap also records; **joined ride-out riders are in riding mode automatically** from the departure to the planned end; it **ends at midnight or after 10 hours**, whichever is first, or when the rider ends it; **chat pushes are held on the server** and summed up at the end ("12 messages while you rode"). Its own task, M6 task 4: R1 is 63 tasks. The tab bar's Ride button keeps opening the tab, so reading the ride-outs never starts a ride; Start ride is the button on the tab (agreed by the project owner) |
+| D64 | M8 | Riding mode ends at midnight or after 10 hours, but a recording can run longer. On a long day a ride started at 7:00 would get chat pushes again from 17:00 while still recording | **While a recording runs, riding mode lasts as long as the recording; midnight and 10 hours apply only when nothing is recording.** On approval, checked that a recording always stops by itself: it was planned after 30 minutes without moving, but Settings also offered "Manually", which would keep riding mode on for a forgotten recording. Now it always stops, after 30 minutes (or 60, the rider's choice) within 200 m of one spot, at the latest after 24 hours, with a "Still riding?" warning 2 minutes before; the app's 5-minute "still recording" call lets the server end riding mode when a phone dies |
+| D65 | M5 | Holidays | *Decided*: **public holidays only** (24, 25, 26 and 31 December, 1 January). Every date from M5 on moves about five days; the 15 January check expects 23 tasks; triggers M7 by 21 February, M8 by 27 February (its limit). Recommended was "your call" between that, no break and a break from 24 December to 1 January |
 
 **Timing. Approved 8 Dec 2026**, with changes.
 
 | # | Needed by | Question | Decision |
 |---|---|---|---|
-| D62 | now | R1 timing | §3: 62 tasks (74 with the reserve; *63 and 76 since D63*), planned at **five a week**; beta in **mid-April 2027**; two stages as the fallback, 15 April and 15 June. *Changed on approval*: a planned end date for every milestone; **triggers from those dates instead of fixed ones** (M8 by 22 February, else two stages; M7 by 14 February, else the opening stops waiting for groups and chat; *24 and 16 February since D63*); a list of what needs recording and what stage 2 has without it; a **fixed pace check on 15 January**, besides the one after M4: under five a week, re-plan then; past-ride GPS tracks only with each rider's OK, without their first and last km, never in the repo; 15 May noted as an option for stage 2 if the bike test passes early |
+| D62 | now | R1 timing | §3: 62 tasks (74 with the reserve; *63 and 76 since D63*), planned at **five a week**; beta in **mid-April 2027**; two stages as the fallback, 15 April and 15 June. *Changed on approval*: a planned end date for every milestone; **triggers from those dates instead of fixed ones** (M8 by 22 February, else two stages; M7 by 14 February, else the opening stops waiting for groups and chat; *since D63 and D65: M8 by 27 February, M7 by 21 February*); a list of what needs recording and what stage 2 has without it; a **fixed pace check on 15 January**, besides the one after M4: under five a week, re-plan then; past-ride GPS tracks only with each rider's OK, without their first and last km, never in the repo; 15 May noted as an option for stage 2 if the bike test passes early |
 
 **Where the prototype conflicted with an approved rule. Approved 8 Dec 2026**, D47 with changes. "Keep" means our rule stays.
 
 | # | Needed by | The prototype | Recommendation |
 |---|---|---|---|
 | D43 | M12 | Radars layer, "+ Radar" reports, radar switches in Settings | **Keep D30**: no radar or speed-camera layer, report, warning or setting (§7) |
-| D44 | M7 | Live riders: a Riders layer on the map, "Elīna is riding nearby" on Home, "143 riders out now" on Sign in, helpers moving on the map | **Keep**: no live positions in the web app. Home's Friends row shows requests; SOS answers are text ("coming, about 15 min"). Live location comes with Native, opt-in (RK-032, RK-014, RK-101) |
+| D44 | M7 | Live riders: a Riders layer on the map, "<a friend> is riding nearby" on Home, "143 riders out now" on Sign in, helpers moving on the map | **Keep**: no live positions in the web app. Home's Friends row shows requests; SOS answers are text ("coming, about 15 min"). Live location comes with Native, opt-in (RK-032, RK-014, RK-101) |
 | D45 | M11 | Official challenges with partner prizes, a wallet of reward codes | **Keep R3**, with a safe smaller step: R1, the challenge gives points and a limited-edition badge and may name a partner as host; R2, partner offers that are the same for every rider (RK-020), so there is nothing to cheat for; R3, prizes, for everyone who reaches the goal. Never for servicing your own bike or answering an SOS, as in the prototype |
 | **D29** | M10 | XP and ten named levels: XP per km, bonuses for 250 and 600 km days, features locked by level, "priority when you ask for help" at level 9 | **Levels yes, XP no**: the ten levels show the points a rider has earned (§6). Nothing per km, no long-day bonus, nothing locked, and never priority for help |
 | D46 | M5 | "My location" as the first meeting point of a ride-out | **Keep decision L**: the leader drops a pin; a pin near the phone gets the "meet at a public place" hint |
@@ -709,6 +705,7 @@ Newest first. The tables above hold the decisions themselves.
 
 | Date | Decided |
 |---|---|
+| 8 Dec 2026 | **D64 approved**: a running recording keeps riding mode on; a recording always stops by itself (30 or 60 minutes without moving, 24 hours at most). **D65 decided: public holidays only**, so the dates from M5 on move about five days, the 15 January check expects 23 tasks, M7's trigger is 21 February and M8's 27 February. **Start ride on the Ride tab agreed**: the tab bar button only opens the tab. The replan is done; M3 starts on the project owner's go-ahead |
 | 8 Dec 2026 | **D63 approved with changes**: riding mode instead of a switch, from Start ride, automatic during joined ride-outs, ending at midnight or after 10 hours, chat held on the server and summed up. Its own M6 task, so R1 has 63 tasks and every date from M6 on moved a day or two (M8's trigger to 24 February, M7's to 16 February). Non-task items with owners and dates added |
 | 8 Dec 2026 | **D62 approved with changes**: five tasks a week, beta mid-April, two-stage fallback; milestone dates, triggers from them, a pace check on 15 January, rules for past-ride GPS tracks, 15 May as an option for stage 2 |
 | 8 Dec 2026 | **D29, D43–D46, D48–D53, D56, D57, D59–D61 approved** as recommended. **D47, D54, D55, D58 approved with changes**: off-season pause and weekly streaks; direct messages only between friends and with an off switch; two moderators chosen; our own OpenStreetMap extract, and empty Pitstop categories don't block the launch |
