@@ -8,8 +8,6 @@ import { useLongDate } from '../kin/useLongDate'
 import { PhotoPicker, type PhotoDraft } from './PhotoPicker'
 import { ProfileMessage, type ProfileMessageKey } from './ProfileMessage'
 import {
-  BIKE_MAX_LENGTH,
-  fuelRangeValue,
   HANDLE_MAX_LENGTH,
   handleValue,
   isHandleFormat,
@@ -24,7 +22,7 @@ interface ProfileFormProps {
   onSaved: (profile: MyProfile) => void
 }
 
-/** Edit profile: photo, name, @handle, motorcycle and fuel range (the last two until M4). */
+/** Edit profile: photo, name and @handle. Bikes live in the Garage (M4). */
 export function ProfileForm({ profile, onSaved }: ProfileFormProps) {
   const { t } = useTranslation()
   const toast = useToast()
@@ -32,12 +30,9 @@ export function ProfileForm({ profile, onSaved }: ProfileFormProps) {
   const longDate = useLongDate()
   const ids = useId()
   const handleInput = useRef<HTMLInputElement>(null)
-  const fuelInput = useRef<HTMLInputElement>(null)
 
   const [name, setName] = useState(profile.displayName ?? '')
   const [handle, setHandleText] = useState(profile.handle)
-  const [bike, setBike] = useState(profile.bikeModel ?? '')
-  const [fuel, setFuel] = useState(profile.fuelRangeKm?.toString() ?? '')
   const [photo, setPhoto] = useState<PhotoDraft>({ kind: 'keep' })
   // A chosen photo still being made: saving now would leave it out.
   const [preparingPhoto, setPreparingPhoto] = useState(false)
@@ -65,12 +60,6 @@ export function ProfileForm({ profile, onSaved }: ProfileFormProps) {
       handleInput.current?.focus()
       return
     }
-    const fuelRangeKm = fuelRangeValue(fuel)
-    if (fuelRangeKm === undefined) {
-      setError('fuelRange')
-      fuelInput.current?.focus()
-      return
-    }
     setBusy(true)
     setError(null)
 
@@ -91,11 +80,7 @@ export function ProfileForm({ profile, onSaved }: ProfileFormProps) {
 
     const result = await saveMyProfile(
       current,
-      {
-        displayName: textValue(name, NAME_MAX_LENGTH),
-        bikeModel: textValue(bike, BIKE_MAX_LENGTH),
-        fuelRangeKm,
-      },
+      { displayName: textValue(name, NAME_MAX_LENGTH) },
       photo,
     )
     setBusy(false)
@@ -171,51 +156,6 @@ export function ProfileForm({ profile, onSaved }: ProfileFormProps) {
             : profile.handleChangedAt
               ? t('profile.handleNote')
               : t('profile.handleFirstNote')}
-        </p>
-      </div>
-
-      <div className="profile-field">
-        <label className="profile-label" htmlFor={`${ids}-bike`}>
-          {t('profile.bike')}
-        </label>
-        <div className="field">
-          <Icon name="moto" />
-          <input
-            id={`${ids}-bike`}
-            name="bike"
-            autoComplete="off"
-            maxLength={BIKE_MAX_LENGTH}
-            placeholder={t('profile.bikePlaceholder')}
-            value={bike}
-            onChange={(event) => setBike(event.target.value)}
-          />
-        </div>
-      </div>
-
-      <div className="profile-field">
-        <label className="profile-label" htmlFor={`${ids}-fuel`}>
-          {t('profile.fuelRange')}
-        </label>
-        <div className="field">
-          <Icon name="fuel" />
-          <input
-            ref={fuelInput}
-            id={`${ids}-fuel`}
-            name="fuel-range"
-            inputMode="numeric"
-            autoComplete="off"
-            maxLength={4}
-            aria-describedby={`${ids}-fuel-note`}
-            aria-invalid={error === 'fuelRange' || undefined}
-            value={fuel}
-            onChange={(event) => setFuel(event.target.value.replace(/\D/g, ''))}
-          />
-          <span className="field__unit" aria-hidden="true">
-            {t('profile.km')}
-          </span>
-        </div>
-        <p className="profile-note" id={`${ids}-fuel-note`}>
-          {t('profile.fuelRangeNote')}
         </p>
       </div>
 

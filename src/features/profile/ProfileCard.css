@@ -24,7 +24,6 @@
 }
 
 .profile-card__handle,
-.profile-card__bike,
 .profile-card__seen,
 .profile-card__status,
 .profile-card__hint {
@@ -33,7 +32,6 @@
   color: var(--muted);
 }
 
-.profile-card__bike,
 .profile-card__seen {
   display: flex;
   align-items: center;
@@ -41,15 +39,10 @@
   overflow-wrap: anywhere;
 }
 
-.profile-card__bike {
-  color: var(--paper-soft);
-}
-
 .profile-card__handle {
   overflow-wrap: anywhere;
 }
 
-.profile-card__bike .i,
 .profile-card__seen .i {
   --icon: 15px;
 }

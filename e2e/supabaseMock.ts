@@ -114,6 +114,10 @@ function defaultAnswer(request: RecordedRequest): Answer {
       return { status: 200, body: authUser() }
     case 'logout':
       return { status: 204 }
+    case '/rest/v1/bikes':
+      // The Ride button and Home look for the main bike on every signed-in visit: none, unless
+      // the test mocks the Garage (garageMock.ts), which sees requests first.
+      return { status: 200, body: [] }
     case '/rest/v1/rpc/my_kin_requests':
       // Home counts the rider's Friends requests on every signed-in visit: none, unless the
       // test mocks the Friends server (kinMock.ts), which sees requests first.

@@ -56,6 +56,7 @@ export function DeleteAccountForm() {
         <ul className="delete-what__list">
           <li>{t('deleteAccount.itemProfile')}</li>
           <li>{t('deleteAccount.itemPhoto')}</li>
+          <li>{t('deleteAccount.itemBikes')}</li>
           <li>{t('deleteAccount.itemSignIn')}</li>
           <li>{t('deleteAccount.itemEverything')}</li>
         </ul>

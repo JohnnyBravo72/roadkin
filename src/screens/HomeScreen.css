@@ -1,0 +1,25 @@
+/* Home's first row (DESIGN.md §4): the rider's photo, 44 px, and "Hi, Anna". */
+.first-row.home-hello {
+  justify-content: flex-start;
+}
+
+.home-hello__photo {
+  display: block;
+  flex: none;
+  border-radius: var(--r-md);
+}
+
+.home-hello__photo .avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-sm);
+}
+
+.home-hello__photo .avatar .i {
+  width: 22px;
+  height: 22px;
+}
+
+.home-hello__text {
+  overflow-wrap: anywhere;
+}

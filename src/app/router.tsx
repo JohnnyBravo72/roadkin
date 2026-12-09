@@ -6,6 +6,8 @@ import { takeKinLinkFromAddress } from '../features/kin/pendingKin'
 import { AboutScreen } from '../screens/AboutScreen'
 import { AccountScreen } from '../screens/AccountScreen'
 
+import { BikeFormScreen } from '../screens/BikeFormScreen'
+import { BikeScreen } from '../screens/BikeScreen'
 import { BlockedRidersScreen } from '../screens/BlockedRidersScreen'
 import { DeleteAccountScreen } from '../screens/DeleteAccountScreen'
 import { GarageScreen } from '../screens/GarageScreen'
@@ -26,6 +28,7 @@ import { RiderLinkScreen } from '../screens/RiderLinkScreen'
 import { RiderScreen } from '../screens/RiderScreen'
 import { RideScreen } from '../screens/RideScreen'
 import { ScanScreen } from '../screens/ScanScreen'
+import { ServiceItemScreen } from '../screens/ServiceItemScreen'
 import { SettingsScreen } from '../screens/SettingsScreen'
 import { SignInScreen } from '../screens/SignInScreen'
 import StyleCheck from '../screens/StyleCheck'
@@ -59,6 +62,11 @@ export const routes: RouteObject[] = [
       { path: paths.map, element: <MapScreen /> },
       { path: paths.pitstop, element: <PitstopScreen /> },
       { path: paths.garage, element: <GarageScreen /> },
+      { path: paths.garageNew, element: <BikeFormScreen /> },
+      { path: paths.garageBike, element: <BikeScreen /> },
+      { path: paths.garageBikeEdit, element: <BikeFormScreen /> },
+      { path: paths.garageServiceNew, element: <ServiceItemScreen /> },
+      { path: paths.garageService, element: <ServiceItemScreen /> },
       { path: paths.kin, element: <KinScreen /> },
       { path: paths.kinQr, element: <MyQrScreen /> },
       { path: paths.kinScan, element: <ScanScreen /> },
@@ -80,6 +88,7 @@ export const routes: RouteObject[] = [
         element: <PrivacyChoiceScreen setting="questProgressVisibility" />,
       },
       { path: paths.privacyFind, element: <PrivacyChoiceScreen setting="findableBy" /> },
+      { path: paths.privacyBikes, element: <PrivacyChoiceScreen setting="bikesVisibility" /> },
       { path: paths.privacyBlocked, element: <BlockedRidersScreen /> },
       { path: paths.language, element: <LanguageScreen /> },
       { path: paths.about, element: <AboutScreen /> },

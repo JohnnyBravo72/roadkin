@@ -10,6 +10,7 @@ import {
 } from './fakeCamera'
 import { GUEST_STORAGE_KEY, INTRO_SEEN_STORAGE_KEY } from './fakeSupabase'
 import {
+  HOME_TITLE,
   collectErrors,
   expectNoHorizontalOverflow,
   expectTouchTargets,
@@ -35,7 +36,7 @@ import { mockSupabaseAuth, RIDER, startSignedIn } from './supabaseMock'
  */
 test.use({ storageState: { cookies: [], origins: [] } })
 
-const heading = (page: Page, name: string) => page.getByRole('heading', { level: 1, name })
+const heading = (page: Page, name: string | RegExp) => page.getByRole('heading', { level: 1, name })
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const origin = (page: Page) => new URL(page.url()).origin
 const riderLink = (page: Page, token: string) => `${origin(page)}/#rider=${token}`
@@ -281,7 +282,7 @@ test("a rider's link opened before signing in waits through Sign in, then opens 
 
   // Answered: Home stays Home.
   await page.getByRole('link', { name: 'Home' }).click()
-  await expect(heading(page, 'Home')).toBeVisible()
+  await expect(heading(page, HOME_TITLE)).toBeVisible()
   expect(errors).toEqual([])
 })
 
@@ -326,7 +327,7 @@ test('a link opened in the app that is already open works too, and leaves the ad
 }) => {
   await startSignedIn(page)
   await page.goto('/')
-  await expect(heading(page, 'Home')).toBeVisible()
+  await expect(heading(page, HOME_TITLE)).toBeVisible()
   await page.evaluate((token) => {
     window.location.hash = `#rider=${token}`
   }, LAURA_TOKEN)

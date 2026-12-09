@@ -22,6 +22,11 @@ const FUNCTION_URL = 'https://project.supabase.co/functions/v1/delete-account'
 const RIDER_FILES: StoredObject[] = [
   { bucket_id: 'avatars', name: `${RIDER}/avatar-1764000000000.webp` },
   { bucket_id: 'avatars', name: `${RIDER}/avatar-1764000000500.jpg` },
+  // A bike photo sits one folder deeper (M4): <rider>/<bike>/<milliseconds>.webp.
+  {
+    bucket_id: 'bike-photos',
+    name: `${RIDER}/00000000-0000-4000-8000-0000000000b1/1765000000000.webp`,
+  },
   { bucket_id: 'ride-photos', name: `${RIDER}/ride-1.jpg` },
 ]
 const OTHER_FILES: StoredObject[] = [
@@ -120,6 +125,7 @@ describe('delete-account', () => {
       'check session',
       `list files of ${RIDER}`,
       'remove 2 from avatars',
+      'remove 1 from bike-photos',
       'remove 1 from ride-photos',
       `delete user ${RIDER}`,
       `list files of ${RIDER}`,

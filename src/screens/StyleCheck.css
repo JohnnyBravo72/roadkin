@@ -74,3 +74,35 @@
   font-size: var(--fs-body-xs);
   color: var(--muted);
 }
+
+/* Bike-type icons (M4.2): as on the Ride button and in the Garage. */
+.sc-bikes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sc-bike {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.sc-bike-bub {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--r-md);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.sc-bike-32 {
+  width: 32px;
+  height: 32px;
+}

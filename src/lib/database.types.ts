@@ -39,6 +39,139 @@ export type Database = {
   }
   public: {
     Tables: {
+      bike_photos: {
+        Row: {
+          bike_id: string
+          created_at: string
+          id: string
+          owner_id: string
+          path: string
+          position: number
+        }
+        ComputedFields: never
+        Insert: {
+          bike_id: string
+          created_at?: string
+          id?: string
+          owner_id?: string
+          path: string
+          position: number
+        }
+        Update: {
+          bike_id?: string
+          created_at?: string
+          id?: string
+          owner_id?: string
+          path?: string
+          position?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bike_photos_bike_id_fkey"
+            columns: ["bike_id"]
+            isOneToOne: false
+            referencedRelation: "bikes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bike_photos_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bike_service_items: {
+        Row: {
+          bike_id: string
+          created_at: string
+          id: string
+          interval_km: number | null
+          interval_months: number | null
+          kind: string
+          last_done_km: number | null
+          last_done_on: string | null
+          name: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          bike_id: string
+          created_at?: string
+          id?: string
+          interval_km?: number | null
+          interval_months?: number | null
+          kind: string
+          last_done_km?: number | null
+          last_done_on?: string | null
+          name?: string | null
+          updated_at?: string
+        }
+        Update: {
+          bike_id?: string
+          created_at?: string
+          id?: string
+          interval_km?: number | null
+          interval_months?: number | null
+          kind?: string
+          last_done_km?: number | null
+          last_done_on?: string | null
+          name?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bike_service_items_bike_id_fkey"
+            columns: ["bike_id"]
+            isOneToOne: false
+            referencedRelation: "bikes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bikes: {
+        Row: {
+          cc: number | null
+          created_at: string
+          id: string
+          is_main: boolean
+          manufacturer: string | null
+          model: string
+          owner_id: string
+          type: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          cc?: number | null
+          created_at?: string
+          id?: string
+          is_main?: boolean
+          manufacturer?: string | null
+          model: string
+          owner_id?: string
+          type?: string | null
+        }
+        Update: {
+          cc?: number | null
+          created_at?: string
+          id?: string
+          is_main?: boolean
+          manufacturer?: string | null
+          model?: string
+          owner_id?: string
+          type?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bikes_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       kin_invites: {
         Row: {
           code_hash: string
@@ -158,10 +291,44 @@ export type Database = {
           },
         ]
       }
+      odometer_readings: {
+        Row: {
+          bike_id: string
+          id: string
+          km: number
+          read_at: string
+          source: string
+        }
+        ComputedFields: never
+        Insert: {
+          bike_id: string
+          id?: string
+          km: number
+          read_at?: string
+          source?: string
+        }
+        Update: {
+          bike_id?: string
+          id?: string
+          km?: number
+          read_at?: string
+          source?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "odometer_readings_bike_id_fkey"
+            columns: ["bike_id"]
+            isOneToOne: false
+            referencedRelation: "bikes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_path: string | null
           bike_model: string | null
+          bikes_visibility: string
           created_at: string
           display_name: string | null
           find_me_asked_at: string | null
@@ -186,6 +353,7 @@ export type Database = {
         Insert: {
           avatar_path?: string | null
           bike_model?: string | null
+          bikes_visibility?: string
           created_at?: string
           display_name?: string | null
           find_me_asked_at?: string | null
@@ -209,6 +377,7 @@ export type Database = {
         Update: {
           avatar_path?: string | null
           bike_model?: string | null
+          bikes_visibility?: string
           created_at?: string
           display_name?: string | null
           find_me_asked_at?: string | null
@@ -415,6 +584,21 @@ export type Database = {
         Args: { accept: boolean; ride_id: string; rider_id: string }
         Returns: string
       }
+      bike_status: {
+        Args: { bike: string }
+        Returns: {
+          days_left: number
+          due: string
+          due_km: number
+          due_on: string
+          estimated_km: number
+          item_id: string
+          kind: string
+          km_left: number
+          name: string
+          odometer_check: boolean
+        }[]
+      }
       block_rider: { Args: { rider: string }; Returns: boolean }
       cancel_ride_out: { Args: { ride_id: string }; Returns: undefined }
       confirm_plan: { Args: { ride_id: string }; Returns: boolean }
@@ -483,6 +667,7 @@ export type Database = {
         Returns: {
           avatar_path: string | null
           bike_model: string | null
+          bikes_visibility: string
           created_at: string
           display_name: string | null
           find_me_asked_at: string | null
@@ -656,6 +841,7 @@ export type Database = {
         }[]
       }
       set_handle: { Args: { handle: string }; Returns: string }
+      set_main_bike: { Args: { bike: string }; Returns: boolean }
       unblock_rider: { Args: { rider: string }; Returns: boolean }
       update_ride_out: {
         Args: {

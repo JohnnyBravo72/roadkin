@@ -3,6 +3,7 @@ import type { MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink, useLocation } from 'react-router'
 import { paths } from '../../app/paths'
+import { useRideIcon } from '../../features/garage/mainBike'
 import { Icon } from '../icons/Icon'
 import type { IconName } from '../icons/iconNames'
 import './TabBar.css'
@@ -18,7 +19,7 @@ interface Tab {
 const TABS: Tab[] = [
   { to: paths.home, label: 'nav.home', icon: 'home' },
   { to: paths.quest, label: 'nav.quest', icon: 'flag' },
-  // The main bike's type from M4 (D41); its name stays Ride.
+  // Shows the main bike's type (D41); its name stays Ride.
   { to: paths.ride, label: 'nav.ride', icon: 'moto', center: true },
   { to: paths.map, label: 'nav.map', icon: 'pin' },
   { to: paths.pitstop, label: 'nav.pitstop', icon: 'trophy' },
@@ -43,6 +44,7 @@ interface TabBarProps {
 export function TabBar({ hidden, onReselect }: TabBarProps) {
   const { t } = useTranslation()
   const { pathname } = useLocation()
+  const rideIcon = useRideIcon()
 
   function onTabClick(event: MouseEvent<HTMLAnchorElement>, to: string) {
     // Already on this screen: no new history entry, just scroll back to the top.
@@ -68,7 +70,7 @@ export function TabBar({ hidden, onReselect }: TabBarProps) {
         >
           {tab.center ? (
             <span className="tab__bub">
-              <Icon name={tab.icon} />
+              <Icon name={rideIcon} />
             </span>
           ) : (
             <Icon name={tab.icon} />

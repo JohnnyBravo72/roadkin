@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { onAuthChange } from '../../lib/api/auth'
 import { hasSupabaseConfig } from '../../lib/supabase'
+import { forgetMainBike } from '../garage/mainBike'
 import { AuthContext, type AuthState } from './authContext'
 import { setGuest } from './guest'
 import { useAccountLanguage } from './useAccountLanguage'
@@ -17,6 +18,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return onAuthChange((user) => {
       // A signed-in rider is no longer a guest.
       if (user) setGuest(false)
+      // Signed out: the main bike's type (the Ride button) doesn't stay on the phone.
+      else forgetMainBike()
       setState(user ? { status: 'signedIn', user } : { status: 'signedOut', user: null })
     })
   }, [])

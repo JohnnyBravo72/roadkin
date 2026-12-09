@@ -15,6 +15,24 @@ describe('StyleCheck', () => {
     expect(screen.getByRole('button', { name: 'Browse rides' })).toHaveClass('btn-ghost')
   })
 
+  it('shows the nine bike-type icons for review (M4.2)', () => {
+    render(<StyleCheck />)
+    const list = screen.getByRole('region', { name: /Bike types/ })
+    const types = [...list.querySelectorAll('.sc-bike')].map((item) => item.textContent)
+    expect(types).toEqual([
+      'cruiser',
+      'sport',
+      'enduro',
+      'adventure',
+      'naked',
+      'touring',
+      'scooter',
+      'classic',
+      'other',
+    ])
+    expect(list.querySelector('.sc-bike-32 use')).toHaveAttribute('href', '#i-bike-cruiser')
+  })
+
   it('presses exactly one chip at a time', () => {
     render(<StyleCheck />)
     const chill = screen.getByRole('button', { name: 'Chill' })

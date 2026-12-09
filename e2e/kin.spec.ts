@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { GUEST_STORAGE_KEY, INTRO_SEEN_STORAGE_KEY } from './fakeSupabase'
 import {
+  HOME_TITLE,
   collectErrors,
   expectNoHorizontalOverflow,
   expectTouchTargets,
@@ -66,7 +67,7 @@ test('a rider makes an invite in Find and copies a link to the root page with th
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/sign-in')
   await signIn(page)
-  await expect(heading(page, 1, 'Home')).toBeVisible()
+  await expect(heading(page, 1, HOME_TITLE)).toBeVisible()
   await page.getByRole('link', { name: 'Friends', exact: true }).click()
   await expect(heading(page, 1, 'Friends')).toBeVisible()
   await expect(tab(page, 'My friends')).toHaveAttribute('aria-selected', 'true')
@@ -122,7 +123,7 @@ test('an invite link opened before signing in waits through Sign in; it becomes 
 
   // Answered: going Home stays Home.
   await page.getByRole('link', { name: 'Home' }).click()
-  await expect(heading(page, 1, 'Home')).toBeVisible()
+  await expect(heading(page, 1, HOME_TITLE)).toBeVisible()
 
   await expectTouchTargets(page)
   expectCodesOnlyInBodies()

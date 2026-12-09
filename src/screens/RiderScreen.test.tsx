@@ -80,7 +80,8 @@ describe('a rider', () => {
     expect(screen.getByText('@bruno.k')).toBeVisible()
     expect(screen.getByText('MT-07')).toBeVisible()
     expect(api.riderProfile).toHaveBeenCalledWith('b1', 'bruno.k')
-    expect(document.title).toContain('Bruno')
+    // The title is set in an effect, which can run just after the heading shows.
+    await waitFor(() => expect(document.title).toContain('Bruno'))
 
     api.riderProfile.mockResolvedValue(ok(bruno('requested')))
     fireEvent.click(button('Add friend'))

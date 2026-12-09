@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { INTRO_SEEN_STORAGE_KEY } from './fakeSupabase'
 import {
+  HOME_TITLE,
   collectErrors,
   expectNoHorizontalOverflow,
   expectTouchTargets,
@@ -8,6 +9,7 @@ import {
   LANGUAGE_STORAGE_KEY,
   toastRegion,
 } from './helpers'
+import { expectNoMetadata, inspect, phonePhoto } from './phonePhoto'
 import { MAX_PHOTO_BYTES, mockProfileServer, TAKEN_HANDLE, type ProfileServer } from './profileMock'
 import { mockSupabaseAuth, RIDER } from './supabaseMock'
 
@@ -34,7 +36,7 @@ async function signInToAccount(page: Page) {
   await page.getByRole('textbox', { name: 'Email', exact: true }).fill(RIDER.email)
   await page.getByLabel('Password', { exact: true }).fill('right-password')
   await button(page, 'Sign in & ride').click()
-  await expect(heading(page, 1, 'Home')).toBeVisible()
+  await expect(heading(page, 1, HOME_TITLE)).toBeVisible()
   await page.getByRole('link', { name: 'Settings' }).click()
   await page.getByRole('link', { name: 'Account and profile' }).click()
   await expect(heading(page, 1, 'Account and profile')).toBeVisible()
@@ -44,98 +46,6 @@ async function openEditor(page: Page) {
   await page.getByRole('link', { name: 'Edit profile' }).click()
   await expect(heading(page, 1, 'Edit profile')).toBeVisible()
   await expect(page.getByLabel('Name', { exact: true })).toBeVisible()
-}
-
-// ---------- test photos ----------
-
-/** Big-endian TIFF/EXIF writer: just enough for IFD entries and their data. */
-function exifSegment(): Buffer {
-  const make = Buffer.from('RoadKinTestCam\0', 'latin1')
-  const tiff = Buffer.alloc(168)
-  tiff.write('MM', 0, 'latin1')
-  tiff.writeUInt16BE(42, 2)
-  tiff.writeUInt32BE(8, 4)
-  const entry = (at: number, tag: number, type: number, count: number, value: number) => {
-    tiff.writeUInt16BE(tag, at)
-    tiff.writeUInt16BE(type, at + 2)
-    tiff.writeUInt32BE(count, at + 4)
-    if (type === 3) tiff.writeUInt16BE(value, at + 8)
-    else tiff.writeUInt32BE(value, at + 8)
-  }
-  // IFD0 at 8: camera make, Orientation 6 (turn 90° clockwise to view), pointer to GPS.
-  tiff.writeUInt16BE(3, 8)
-  entry(10, 0x010f, 2, make.length, 104)
-  entry(22, 0x0112, 3, 1, 6)
-  entry(34, 0x8825, 4, 1, 50)
-  // GPS IFD at 50: 56°57'12.34" N, 24°6'56.78" E (Rīga).
-  tiff.writeUInt16BE(4, 50)
-  entry(52, 0x0001, 2, 2, 0)
-  tiff.write('N', 60, 'latin1')
-  entry(64, 0x0002, 5, 3, 120)
-  entry(76, 0x0003, 2, 2, 0)
-  tiff.write('E', 84, 'latin1')
-  entry(88, 0x0004, 5, 3, 144)
-  make.copy(tiff, 104)
-  ;[56, 1, 57, 1, 1234, 100, 24, 1, 6, 1, 5678, 100].forEach((n, i) =>
-    tiff.writeUInt32BE(n, 120 + i * 4),
-  )
-  const header = Buffer.from([0xff, 0xe1, 0, 0, ...Buffer.from('Exif\0\0', 'latin1')])
-  header.writeUInt16BE(2 + 6 + tiff.length, 2)
-  return Buffer.concat([header, tiff])
-}
-
-/**
- * A 1600 × 1200 phone-style JPEG, left half red and right half blue as stored, with EXIF
- * saying "turn 90° clockwise" plus a GPS position and a camera name. Shown the right way up it
- * is portrait: red on top, blue below.
- */
-async function phonePhoto(page: Page): Promise<Buffer> {
-  const dataUrl = await page.evaluate(() => {
-    const canvas = document.createElement('canvas')
-    canvas.width = 1600
-    canvas.height = 1200
-    const context = canvas.getContext('2d')!
-    context.fillStyle = 'rgb(220, 30, 30)'
-    context.fillRect(0, 0, 800, 1200)
-    context.fillStyle = 'rgb(30, 60, 220)'
-    context.fillRect(800, 0, 800, 1200)
-    return canvas.toDataURL('image/jpeg', 0.92)
-  })
-  const jpeg = Buffer.from(dataUrl.split(',')[1], 'base64')
-  // EXIF goes right after the start-of-image marker.
-  return Buffer.concat([jpeg.subarray(0, 2), exifSegment(), jpeg.subarray(2)])
-}
-
-/** Size and two sample colours (upper and lower middle) of an image, decoded by the browser. */
-async function inspect(page: Page, bytes: Buffer, type: string) {
-  return page.evaluate(
-    async ({ base64, type }) => {
-      const data = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
-      const bitmap = await createImageBitmap(new Blob([data], { type }))
-      const canvas = new OffscreenCanvas(bitmap.width, bitmap.height)
-      const context = canvas.getContext('2d')!
-      context.drawImage(bitmap, 0, 0)
-      const colour = (x: number, y: number) => {
-        const [r, g, b] = context.getImageData(x, y, 1, 1).data
-        return r > 150 && b < 90 ? 'red' : b > 150 && r < 90 ? 'blue' : `rgb(${r},${g},${b})`
-      }
-      return {
-        width: bitmap.width,
-        height: bitmap.height,
-        upper: colour(bitmap.width / 2, bitmap.height * 0.15),
-        lower: colour(bitmap.width / 2, bitmap.height * 0.85),
-      }
-    },
-    { base64: bytes.toString('base64'), type },
-  )
-}
-
-/** No EXIF block (JPEG APP1 or WebP chunk), no GPS, no camera name. */
-function expectNoMetadata(bytes: Buffer) {
-  expect(bytes.includes(Buffer.from('Exif\0\0', 'latin1')), 'EXIF block').toBe(false)
-  expect(bytes.includes(Buffer.from('EXIF', 'latin1')), 'WebP EXIF chunk').toBe(false)
-  expect(bytes.includes(Buffer.from('RoadKinTestCam', 'latin1')), 'camera name').toBe(false)
-  expect(bytes.includes(Buffer.from('MM\0*', 'latin1')), 'TIFF header').toBe(false)
 }
 
 /** What the rider's photo shows, once loaded. */
@@ -148,7 +58,7 @@ async function shownPhoto(page: Page, scope: string) {
 let server: ProfileServer
 
 test.describe('profile (390×844)', () => {
-  test('a new rider adds name, motorcycle, fuel range and a phone photo: the upload is a 512 px square, the right way up, with no EXIF or GPS', async ({
+  test('a new rider adds a name and a phone photo: the upload is a 512 px square, the right way up, with no EXIF or GPS', async ({
     page,
   }) => {
     const errors = collectErrors(page)
@@ -171,14 +81,14 @@ test.describe('profile (390×844)', () => {
     await expect(button(page, 'Change photo')).toBeVisible()
 
     await page.getByLabel('Name', { exact: true }).fill('Mārtiņš Ozols')
-    await page.getByLabel('Motorcycle', { exact: true }).fill('Adventure tourer 1250')
-    await page.getByLabel('Range on a full tank', { exact: true }).fill('420')
+    // Bikes live in the Garage (M4); the fuel range is gone (RK-026).
+    await expect(page.getByLabel('Motorcycle', { exact: true })).toHaveCount(0)
+    await expect(page.getByLabel('Range on a full tank', { exact: true })).toHaveCount(0)
     await button(page, 'Save').click()
 
     await expect(toastRegion(page)).toContainText('Profile saved.')
     await expect(heading(page, 1, 'Account and profile')).toBeVisible()
     await expect(heading(page, 2, 'Mārtiņš Ozols')).toBeVisible()
-    await expect(page.getByText('Adventure tourer 1250')).toBeVisible()
     await expect(page.getByText('Only you and your friends see your profile')).toBeVisible()
     await shownPhoto(page, '.profile-card')
 
@@ -198,17 +108,10 @@ test.describe('profile (390×844)', () => {
     // ...and the profile.
     expect(server.row).toMatchObject({
       display_name: 'Mārtiņš Ozols',
-      bike_model: 'Adventure tourer 1250',
-      fuel_range_km: 420,
       avatar_path: upload.path,
     })
     // Edit profile saves only what it shows: who sees what is Settings › Privacy.
-    expect(Object.keys(server.saves[0]).sort()).toEqual([
-      'avatar_path',
-      'bike_model',
-      'display_name',
-      'fuel_range_km',
-    ])
+    expect(Object.keys(server.saves[0]).sort()).toEqual(['avatar_path', 'display_name'])
     expect(errors).toEqual([])
   })
 
@@ -358,20 +261,6 @@ test.describe('profile (390×844)', () => {
     expect(server.files.size).toBe(1)
   })
 
-  test('a fuel range out of bounds is explained and nothing is saved', async ({ page }) => {
-    server = await mockProfileServer(page)
-    await signInToAccount(page)
-    await openEditor(page)
-    const fuel = page.getByLabel('Range on a full tank', { exact: true })
-    await fuel.fill('2500')
-    await button(page, 'Save').click()
-    await expect(page.getByRole('alert')).toHaveText(
-      'Enter a range from 1 to 2000 km, or leave it empty.',
-    )
-    await expect(fuel).toBeFocused()
-    expect(server.row.fuel_range_km).toBeNull()
-  })
-
   test('the @handle: a taken one is explained and nothing is saved; a free one shows on the card, then waits 30 days', async ({
     page,
   }) => {
@@ -439,8 +328,6 @@ for (const lang of LANGUAGE_CODES) {
       page,
       {
         display_name: 'Mārtiņš Ozols',
-        bike_model: 'Adventure tourer 1250',
-        fuel_range_km: 420,
         avatar_path: photoPath,
       },
       { [photoPath]: { bytes: await phonePhoto(page), contentType: 'image/jpeg' } },

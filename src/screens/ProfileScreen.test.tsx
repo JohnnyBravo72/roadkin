@@ -37,8 +37,7 @@ const PROFILE: MyProfile = {
   displayName: 'Mārtiņš',
   handle: 'rider_k7qm4x',
   handleChangedAt: null,
-  bikeModel: 'Adventure tourer',
-  fuelRangeKm: 420,
+  bikesVisibility: 'nobody',
   avatarPath: 'u1/avatar-1764000000000.webp',
   profileVisibility: 'private',
   questProgressVisibility: 'kin',
@@ -93,11 +92,10 @@ afterEach(() => {
 })
 
 describe('Account and profile', () => {
-  it("shows the rider's photo, name, @handle, motorcycle and who sees the profile; Edit profile opens the editor", async () => {
+  it("shows the rider's photo, name, @handle and who sees the profile; Edit profile opens the editor", async () => {
     const router = renderAt('/settings/account')
     expect(await screen.findByRole('heading', { level: 2, name: 'Mārtiņš' })).toBeVisible()
     expect(screen.getByText('@rider_k7qm4x')).toBeVisible()
-    expect(screen.getByText('Adventure tourer')).toBeVisible()
     expect(screen.getByText('Only you and your friends see your profile')).toBeVisible()
     await waitFor(() =>
       expect(document.querySelector('.profile-card img')).toHaveAttribute(
@@ -131,12 +129,12 @@ describe('Account and profile', () => {
   it('a new profile invites the rider to fill it in', async () => {
     profileApi.getMyProfile.mockResolvedValue({
       ok: true,
-      value: { ...PROFILE, displayName: null, bikeModel: null, avatarPath: null },
+      value: { ...PROFILE, displayName: null, avatarPath: null },
     })
     renderAt('/settings/account')
     expect(await screen.findByRole('heading', { level: 2, name: 'No name yet' })).toBeVisible()
     expect(
-      screen.getByText('Add your name, photo and motorcycle so other riders know who you are.'),
+      screen.getByText('Add your name and photo so other riders know who you are.'),
     ).toBeVisible()
   })
 
@@ -162,26 +160,25 @@ describe('Edit profile', () => {
   it('starts from the saved profile', async () => {
     await openEditor()
     expect(field('Name')).toHaveValue('Mārtiņš')
-    expect(field('Motorcycle')).toHaveValue('Adventure tourer')
-    expect(field('Range on a full tank')).toHaveValue('420')
     expect(field('@handle')).toHaveValue('rider_k7qm4x')
     expect(field('@handle')).toHaveAccessibleDescription(/^Pick your own/)
     // Privacy settings live in Settings › Privacy; the location setting is hidden (D39).
     expect(screen.queryByRole('radio')).toBeNull()
+    // Bikes live in the Garage (M4); the fuel range is gone (RK-026).
+    expect(screen.queryByLabelText('Motorcycle')).toBeNull()
+    expect(screen.queryByLabelText('Range on a full tank')).toBeNull()
     expect(screen.getByRole('img', { name: 'Your photo' })).toBeVisible()
   })
 
   it('saves tidied fields, then goes back to Account and profile', async () => {
     const router = await openEditor()
     type('Name', '  Mārtiņš \t Ozols ')
-    type('Motorcycle', '   ')
-    type('Range on a full tank', '380')
     save()
 
     await titled('Account and profile')
     expect(profileApi.saveMyProfile).toHaveBeenCalledWith(
       PROFILE,
-      { displayName: 'Mārtiņš Ozols', bikeModel: null, fuelRangeKm: 380 },
+      { displayName: 'Mārtiņš Ozols' },
       { kind: 'keep' },
     )
     // The @handle didn't change, so it isn't picked again.
@@ -236,20 +233,6 @@ describe('Edit profile', () => {
     expect(field('@handle')).toHaveAccessibleDescription(
       /^You can change it again on \d{1,2} \w+\.$/,
     )
-  })
-
-  it('only digits go into the fuel range; out of range is explained and not saved', async () => {
-    await openEditor()
-    type('Range on a full tank', '25o0 km')
-    expect(field('Range on a full tank')).toHaveValue('250')
-    type('Range on a full tank', '2500')
-    save()
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Enter a range from 1 to 2000 km, or leave it empty.',
-    )
-    expect(field('Range on a full tank')).toHaveFocus()
-    expect(field('Range on a full tank')).toHaveAttribute('aria-invalid', 'true')
-    expect(profileApi.saveMyProfile).not.toHaveBeenCalled()
   })
 
   it('a chosen photo is previewed and saved with the profile', async () => {

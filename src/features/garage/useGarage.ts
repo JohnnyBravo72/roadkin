@@ -1,0 +1,102 @@
+import { useCallback, useEffect, useState } from 'react'
+import {
+  getMainBike,
+  getMyBike,
+  listMyBikes,
+  type Bike,
+  type GarageErrorKey,
+  type GarageResult,
+} from '../../lib/api/garage'
+import {
+  getBikeService,
+  getServiceItem,
+  type BikeService,
+  type ServiceItem,
+} from '../../lib/api/service'
+import { rememberMainBike } from './mainBike'
+
+export type Loaded<T> =
+  { status: 'loading' } | { status: 'ready'; value: T } | { status: 'error'; error: GarageErrorKey }
+
+function useLoad<T>(key: string, load: () => Promise<GarageResult<T>>) {
+  const [attempt, setAttempt] = useState(0)
+  const request = `${key}#${attempt}`
+  // Each answer is kept with the request it answers, so a reload shows loading until its own.
+  const [answer, setAnswer] = useState<{ request: string; state: Loaded<T> } | null>(null)
+
+  useEffect(() => {
+    let current = true
+    void load().then((result) => {
+      if (!current) return
+      setAnswer({
+        request,
+        state: result.ok
+          ? { status: 'ready', value: result.value }
+          : { status: 'error', error: result.error },
+      })
+    })
+    return () => {
+      current = false
+    }
+    // `load` changes with its inputs, which `request` already names.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [request])
+
+  const reload = useCallback(() => setAttempt((n) => n + 1), [])
+  return {
+    state: answer?.request === request ? answer.state : ({ status: 'loading' } as const),
+    reload,
+  }
+}
+
+/** The signed-in rider's bikes, the main bike first. */
+export function useMyBikes(riderId: string) {
+  return useLoad<Bike[]>(`bikes:${riderId}`, async () => {
+    const result = await listMyBikes(riderId)
+    if (result.ok) rememberMainBike(riderId, result.value.find((bike) => bike.isMain) ?? null)
+    return result
+  })
+}
+
+/** One of the signed-in rider's bikes. */
+export function useMyBike(riderId: string, bikeId: string) {
+  return useLoad<Bike>(`bike:${riderId}:${bikeId}`, async () => {
+    const result = await getMyBike(riderId, bikeId)
+    if (result.ok && result.value.isMain) rememberMainBike(riderId, result.value)
+    return result
+  })
+}
+
+/** A bike's service items with what is due, the most urgent first. */
+export function useBikeService(bikeId: string) {
+  return useLoad<BikeService>(`service:${bikeId}`, () => getBikeService(bikeId))
+}
+
+/** One service item, to edit. */
+export function useServiceItem(itemId: string) {
+  return useLoad<ServiceItem>(`service-item:${itemId}`, () => getServiceItem(itemId))
+}
+
+export interface HomeGarage {
+  bike: Bike
+  /** Empty while the bike has no service items (or they didn't load). */
+  service: BikeService
+}
+
+/** Home's Garage card: the main bike and its service, or null while the rider has no bikes. */
+export function useHomeGarage(riderId: string) {
+  return useLoad<HomeGarage | null>(`home-garage:${riderId}`, async () => {
+    const main = await getMainBike(riderId)
+    if (!main.ok) return main
+    rememberMainBike(riderId, main.value)
+    if (!main.value) return { ok: true, value: null }
+    const service = await getBikeService(main.value.id)
+    return {
+      ok: true,
+      value: {
+        bike: main.value,
+        service: service.ok ? service.value : { items: [], odometerCheck: false },
+      },
+    }
+  })
+}

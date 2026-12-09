@@ -33,8 +33,7 @@ const ROW = {
   display_name: 'Mārtiņš',
   handle: 'martins.o',
   handle_changed_at: '2026-12-01T10:00:00Z',
-  bike_model: 'Adventure tourer',
-  fuel_range_km: 420,
+  bikes_visibility: 'kin',
   avatar_path: OLD_PHOTO,
   profile_visibility: 'public',
   location_visibility: 'verified',
@@ -47,19 +46,14 @@ const PROFILE = {
   displayName: 'Mārtiņš',
   handle: 'martins.o',
   handleChangedAt: '2026-12-01T10:00:00Z',
-  bikeModel: 'Adventure tourer',
-  fuelRangeKm: 420,
   avatarPath: OLD_PHOTO,
   profileVisibility: 'public',
   questProgressVisibility: 'everyone',
   findableBy: 'nobody',
+  bikesVisibility: 'kin',
   findMeAskedAt: '2026-12-02T09:00:00Z',
 } as const
-const FIELDS = {
-  displayName: 'Mārtiņš Ozols',
-  bikeModel: null,
-  fuelRangeKm: 380,
-} as const
+const FIELDS = { displayName: 'Mārtiņš Ozols' } as const
 const IMAGE: AvatarImage = {
   blob: new Blob(['webp'], { type: 'image/webp' }),
   extension: 'webp',
@@ -131,8 +125,6 @@ describe('saveMyProfile', () => {
     expect(result).toEqual({ ok: true, value: { ...PROFILE, ...FIELDS } })
     expect(update).toHaveBeenCalledWith({
       display_name: 'Mārtiņš Ozols',
-      bike_model: null,
-      fuel_range_km: 380,
       avatar_path: OLD_PHOTO,
     })
     expect(steps()).toEqual([`update profiles id=${RIDER_ID}`])

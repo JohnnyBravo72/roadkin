@@ -8,8 +8,8 @@ import { useMyProfile } from './useMyProfile'
 import './ProfileCard.css'
 
 /**
- * Settings › Account and profile: the signed-in rider's photo, name, @handle, motorcycle and who
- * sees them, with Edit profile.
+ * Settings › Account and profile: the signed-in rider's photo, name, @handle and who sees them,
+ * with Edit profile. Bikes are in the Garage.
  */
 export function ProfileCard({ riderId }: { riderId: string }) {
   const { t } = useTranslation()
@@ -38,7 +38,7 @@ export function ProfileCard({ riderId }: { riderId: string }) {
   }
 
   const { profile } = state
-  const empty = !profile.displayName && !profile.avatarPath && !profile.bikeModel
+  const empty = !profile.displayName && !profile.avatarPath
   return (
     <div className="card profile-card">
       <div className="profile-card__who">
@@ -46,12 +46,6 @@ export function ProfileCard({ riderId }: { riderId: string }) {
         <div className="profile-card__text">
           <h2 className="h-m profile-card__name">{profile.displayName ?? t('profile.noName')}</h2>
           <p className="profile-card__handle num">@{profile.handle}</p>
-          {profile.bikeModel ? (
-            <p className="profile-card__bike">
-              <Icon name="moto" />
-              {profile.bikeModel}
-            </p>
-          ) : null}
           <p className="profile-card__seen">
             <Icon name="eye" />
             {profile.profileVisibility === 'public'

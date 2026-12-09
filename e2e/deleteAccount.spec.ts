@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { mockDeleteAccountFunction, type DeleteAccountMock } from './deleteAccountMock'
 import { INTRO_SEEN_STORAGE_KEY } from './fakeSupabase'
 import {
+  HOME_TITLE,
   collectErrors,
   expectNoHorizontalOverflow,
   expectTouchTargets,
@@ -53,7 +54,7 @@ async function signInToAccount(page: Page) {
   await page.getByRole('textbox', { name: 'Email', exact: true }).fill(RIDER.email)
   await page.getByLabel('Password', { exact: true }).fill('right-password')
   await button(page, 'Sign in & ride').click()
-  await expect(heading(page, 'Home')).toBeVisible()
+  await expect(heading(page, HOME_TITLE)).toBeVisible()
   await page.getByRole('link', { name: 'Settings' }).click()
   await page.getByRole('link', { name: 'Account and profile' }).click()
   await expect(heading(page, 'Account and profile')).toBeVisible()

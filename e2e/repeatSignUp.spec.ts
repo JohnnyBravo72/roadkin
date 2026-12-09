@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { INTRO_SEEN_STORAGE_KEY } from './fakeSupabase'
 import {
+  HOME_TITLE,
   collectErrors,
   expectNoHorizontalOverflow,
   expectTouchTargets,
@@ -101,7 +102,7 @@ async function signUp(page: Page, password: string) {
 async function confirm(page: Page, code = '123456') {
   await field(page, 'Code from the email').fill(code)
   await button(page, 'Confirm').click()
-  await expect(title(page, 'Home')).toBeVisible()
+  await expect(title(page, HOME_TITLE)).toBeVisible()
 }
 
 test.describe('finishing an abandoned sign-up (390×844)', () => {

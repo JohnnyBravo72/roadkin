@@ -4,7 +4,11 @@ import { RouterProvider } from 'react-router/dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { routes } from '../app/router'
 import type { AuthUser } from '../lib/api/auth'
+import { setGuest } from '../features/auth/guest'
+import { resetMainBikeForTests } from '../features/garage/mainBike'
+import type { Bike } from '../lib/api/garage'
 import type { MyProfile } from '../lib/api/profile'
+import type { ServiceRow } from '../lib/api/service'
 
 // Signed in (or not) as the test decides; the profile and password calls are faked.
 const fake = vi.hoisted(() => ({ user: null as AuthUser | null }))
@@ -26,14 +30,24 @@ vi.mock('../lib/api/profile', async (importOriginal) => ({
   ...profileApi,
 }))
 
+const garageApi = vi.hoisted(() => ({ getMainBike: vi.fn() }))
+vi.mock('../lib/api/garage', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../lib/api/garage')>()),
+  ...garageApi,
+}))
+const serviceApi = vi.hoisted(() => ({ getBikeService: vi.fn() }))
+vi.mock('../lib/api/service', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../lib/api/service')>()),
+  ...serviceApi,
+}))
+
 const RIDER: AuthUser = { id: 'u1', email: 'rider@road.lv', providers: ['email'] }
 const PROFILE: MyProfile = {
   id: 'u1',
   displayName: 'Mārtiņš',
   handle: 'martins.o',
   handleChangedAt: null,
-  bikeModel: null,
-  fuelRangeKm: null,
+  bikesVisibility: 'nobody',
   avatarPath: null,
   profileVisibility: 'private',
   questProgressVisibility: 'kin',
@@ -47,7 +61,29 @@ function renderAt(...entries: string[]) {
   return router
 }
 
-const titled = (name: string) => screen.findByRole('heading', { level: 1, name })
+const BIKE: Bike = {
+  id: 'b1',
+  manufacturer: 'Honda',
+  model: 'Africa Twin',
+  type: 'adventure',
+  cc: 1084,
+  isMain: true,
+  createdAt: '2026-12-08T10:00:00Z',
+  photos: [],
+  odometerKm: 15700,
+}
+const OIL: ServiceRow = {
+  id: 's1',
+  kind: 'oil',
+  name: null,
+  lastDoneOn: '2026-06-01',
+  lastDoneKm: 10000,
+  intervalKm: 6000,
+  intervalMonths: 12,
+  status: { due: 'soon', dueKm: 16000, dueOn: '2027-06-01', kmLeft: 300, daysLeft: 175 },
+}
+
+const titled = (name: string | RegExp) => screen.findByRole('heading', { level: 1, name })
 const button = (name: string | RegExp) => screen.getByRole('button', { name })
 const link = (name: string | RegExp) => screen.getByRole('link', { name })
 const toast = () => document.querySelector('.toast-region')
@@ -58,6 +94,12 @@ beforeEach(() => {
   profileApi.savePrivacy.mockReset().mockResolvedValue({ ok: true, value: undefined })
   authApi.sendPasswordResetCode.mockReset().mockResolvedValue({ ok: true })
   authApi.resetPassword.mockReset().mockResolvedValue({ ok: true })
+  garageApi.getMainBike.mockReset().mockResolvedValue({ ok: true, value: BIKE })
+  serviceApi.getBikeService
+    .mockReset()
+    .mockResolvedValue({ ok: true, value: { items: [OIL], odometerCheck: false } })
+  localStorage.clear()
+  resetMainBikeForTests()
 })
 
 afterEach(() => {
@@ -65,17 +107,59 @@ afterEach(() => {
 })
 
 describe('Home', () => {
-  it('shows the Garage as coming, then Friends, Progress and Awards, Settings', async () => {
+  it('greets the rider, shows the main bike with its next service, then Friends, Progress and Awards, Settings', async () => {
     const router = renderAt('/')
-    await titled('Home')
-    const garage = screen.getByRole('heading', { level: 2, name: 'Garage' }).closest('section')!
-    expect(garage).toHaveTextContent('Soon')
-    expect(within(garage).queryByRole('link')).toBeNull()
+    await titled('Hi, Mārtiņš')
+    expect(link('Account and profile')).toHaveAttribute('href', '/settings/account')
+    const garage = await screen.findByRole('link', { name: /Honda Africa Twin/ })
+    expect(garage).toHaveAttribute('href', '/garage')
+    expect(garage).toHaveTextContent('Service soon')
+    expect(garage).toHaveTextContent('Next: Oil · in about 300 km')
+    expect(serviceApi.getBikeService).toHaveBeenCalledWith('b1')
+    // The Ride button shows the main bike's type (D41).
+    const ride = within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', {
+      name: 'Ride',
+    })
+    await waitFor(() =>
+      expect(ride.querySelector('use')).toHaveAttribute(
+        'href',
+        expect.stringContaining('bike-adventure'),
+      ),
+    )
     expect(link('Friends')).toHaveAttribute('href', '/friends')
     expect(link('Progress and Awards')).toHaveAttribute('href', '/progress')
     fireEvent.click(link('Settings'))
     await titled('Settings')
     expect(router.state.location.pathname).toBe('/settings')
+  })
+
+  it('a bike with nothing counted yet says how to see what is next', async () => {
+    serviceApi.getBikeService.mockResolvedValue({
+      ok: true,
+      value: { items: [], odometerCheck: false },
+    })
+    renderAt('/')
+    const garage = await screen.findByRole('link', { name: /Honda Africa Twin/ })
+    expect(garage).toHaveTextContent("Add service reminders to see what's next")
+    expect(garage).not.toHaveTextContent('All good')
+  })
+
+  it('without bikes, and for guests, the card asks to add a bike', async () => {
+    garageApi.getMainBike.mockResolvedValue({ ok: true, value: null })
+    renderAt('/')
+    expect(await screen.findByRole('link', { name: /Add your bike/ })).toHaveAttribute(
+      'href',
+      '/garage',
+    )
+  })
+
+  it('guests see the title Home and the same card', async () => {
+    fake.user = null
+    setGuest(true)
+    renderAt('/')
+    await titled('Home')
+    expect(link(/Add your bike/)).toHaveAttribute('href', '/garage')
+    expect(garageApi.getMainBike).not.toHaveBeenCalled()
   })
 })
 

@@ -23,6 +23,7 @@ import {
   OSKARS,
   type KinSeed,
 } from './kinMock'
+import { bike, isoDay, mockGarageServer, serviceItem } from './garageMock'
 import { mockProfileServer } from './profileMock'
 import { mockSupabaseAuth, RIDER, startSignedIn } from './supabaseMock'
 
@@ -46,6 +47,31 @@ const KIN_SEED: KinSeed = {
   blocked: [{ rider: OSKARS, blocked_at: '2026-12-04T10:00:00Z' }],
 }
 
+/** The main bike, with an oil change coming up soon (Home's Garage card), and a second bike. */
+async function mockGarage(page: Page) {
+  const main = bike('Africa Twin', {
+    manufacturer: 'Honda',
+    type: 'adventure',
+    cc: 1084,
+    is_main: true,
+  })
+  await mockGarageServer(page, {
+    bikes: [
+      main,
+      bike('MT-07', { manufacturer: 'Yamaha', type: 'naked', created_at: '2026-12-01T10:00:00Z' }),
+    ],
+    readings: [{ bike_id: main.id, km: 15600, read_at: new Date().toISOString() }],
+    items: [
+      serviceItem(main.id, 'oil', {
+        last_done_km: 10000,
+        last_done_on: isoDay(new Date(Date.now() - 200 * 86_400_000)),
+        interval_km: 6000,
+        interval_months: 12,
+      }),
+    ],
+  })
+}
+
 /** Each state: how to get there, and what shows once it has loaded. */
 const STATES: Array<{ name: string; open: (page: Page, lang: string) => Promise<void> }> = [
   {
@@ -53,6 +79,7 @@ const STATES: Array<{ name: string; open: (page: Page, lang: string) => Promise<
     open: async (page, lang) => {
       await page.goto('/')
       await expect(page.getByRole('link', { name: text(lang, 'settings.title') })).toBeVisible()
+      await expect(page.getByText(text(lang, 'garage.service.status.soon'))).toBeVisible()
     },
   },
   {
@@ -94,6 +121,17 @@ const STATES: Array<{ name: string; open: (page: Page, lang: string) => Promise<
       await expect(
         page.getByRole('link', { name: new RegExp(text(lang, 'settings.privacy.find')) }),
       ).toBeVisible()
+    },
+  },
+  {
+    name: 'Privacy: My bikes',
+    open: async (page, lang) => {
+      await page.goto('/settings/privacy/bikes')
+      await expect(
+        page.getByRole('radio', {
+          name: new RegExp(text(lang, 'settings.privacy.bikesBy.nobody.label')),
+        }),
+      ).toBeChecked()
     },
   },
   {
@@ -247,12 +285,9 @@ for (const lang of LANGUAGE_CODES) {
   test.describe(`signed-in screens at 390×844 (${lang})`, () => {
     test.beforeEach(async ({ page }) => {
       await mockSupabaseAuth(page)
-      await mockProfileServer(page, {
-        display_name: 'Mārtiņš Ozols',
-        bike_model: 'Adventure tourer 1250',
-        fuel_range_km: 380,
-      })
+      await mockProfileServer(page, { display_name: 'Mārtiņš Ozols' })
       await mockKinServer(page, KIN_SEED)
+      await mockGarage(page)
       await mockCamera(page)
       await page.addInitScript((key) => localStorage.setItem(key, '1'), INTRO_SEEN_STORAGE_KEY)
       await startInLanguage(page, lang)
@@ -308,12 +343,9 @@ for (const lang of LANGUAGE_CODES) {
     test.use({ viewport: { width: 375, height: 667 } })
     test.beforeEach(async ({ page }) => {
       await mockSupabaseAuth(page)
-      await mockProfileServer(page, {
-        display_name: 'Mārtiņš Ozols',
-        bike_model: 'Adventure tourer 1250',
-        fuel_range_km: 380,
-      })
+      await mockProfileServer(page, { display_name: 'Mārtiņš Ozols' })
       await mockKinServer(page, KIN_SEED)
+      await mockGarage(page)
       await mockCamera(page)
       await page.addInitScript((key) => localStorage.setItem(key, '1'), INTRO_SEEN_STORAGE_KEY)
       await startInLanguage(page, lang)

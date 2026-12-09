@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Icon } from '../components/icons/Icon'
+import { BIKE_TYPES, bikeTypeIcon } from '../features/garage/bikeTypes'
 import './StyleCheck.css'
 
 // Developer page (M0 task 2) for comparing the design system with prototype/index.html.
@@ -25,6 +27,8 @@ const TEXT = {
   cardBody: '212 km of coast road, coffee stop in Roja. Six riders going.',
   swatchesLabel: 'Colour tokens',
   glyphsLabel: 'Glyph check',
+  bikesLabel: 'Bike types · M4.2, for the team to review',
+  bikesNote: 'As on the Ride button (20 px on orange) and in the Garage (32 px).',
   glyphsLv: 'Ātri, ērti, droši: ģimene, ķivere, ļaudis, ņirgāšanās, šoseja, žogs',
   glyphsRu: 'Поехали кататься',
 } as const
@@ -107,6 +111,22 @@ function StyleCheck() {
             <li key={name}>
               <span className="sc-swatch" style={{ background: `var(--${name})` }} />
               <span className="num sc-swatch-name">--{name}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="sc-section" aria-label={TEXT.bikesLabel}>
+        <span className="eyebrow">{TEXT.bikesLabel}</span>
+        <p className="sc-body-s muted">{TEXT.bikesNote}</p>
+        <ul className="sc-bikes">
+          {BIKE_TYPES.map((type) => (
+            <li key={type} className="sc-bike">
+              <span className="sc-bike-bub">
+                <Icon name={bikeTypeIcon(type)} />
+              </span>
+              <Icon name={bikeTypeIcon(type)} className="sc-bike-32" />
+              <span className="num sc-swatch-name">{type}</span>
             </li>
           ))}
         </ul>

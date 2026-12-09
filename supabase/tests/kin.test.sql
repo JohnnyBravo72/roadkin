@@ -58,7 +58,8 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-8000-0000000001d1', 'd@example.test', '{"full_name": "Guesser D"}'),
   ('00000000-0000-4000-8000-0000000001e1', 'e@example.test', '{"full_name": "Guesser E"}');
 
-update public.profiles set bike_model = 'Africa Twin'
+-- A's motorcycle becomes A's main bike (M4.1), shown to A's friends only.
+update public.profiles set bike_model = 'Africa Twin', bikes_visibility = 'kin'
 where id = '00000000-0000-4000-8000-0000000001a1';
 
 -- A's photo, as the Storage API records it.
@@ -129,8 +130,8 @@ select results_eq(
        lower(substr(current_setting('kin.a1'), 1, 4) || '-' || substr(current_setting('kin.a1'), 5))
      ) $$,
   $$ values ('ok'::text, '00000000-0000-4000-8000-0000000001a1'::uuid, 'Andris Ozols'::text,
-             'Africa Twin'::text) $$,
-  'Looking at the code (typed in lower case with a dash) shows who sent it: name and motorcycle'
+             null::text) $$,
+  'Looking at the code (typed in lower case with a dash) shows who sent it: the name, not the bike, which A shows to friends only'
 );
 select is_empty('select 1 from public.kin_links', 'Looking makes no one Kin');
 select results_eq(

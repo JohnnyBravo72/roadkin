@@ -61,6 +61,9 @@ export function collectErrors(page: Page): string[] {
   return errors
 }
 
+/** Home's title: "Home" for guests; once signed in, the greeting ("Hi, Anna" or "Hi!", M4). */
+export const HOME_TITLE = /^(Home|Hi(, .+|!))$/
+
 export const tabBar = (page: Page) => page.getByRole('navigation', { name: 'Main' })
 /** The toast's live region (the offline bar is a second status region). */
 export const toastRegion = (page: Page) => page.locator('.toast-region')

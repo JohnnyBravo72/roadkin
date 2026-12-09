@@ -6,7 +6,7 @@ import { SignInFirst } from '../features/auth/SignInFirst'
 import { PrivacyChoice } from '../features/settings/PrivacyChoice'
 import { usePrivacyChoices, type PrivacySetting } from '../features/settings/privacyChoices'
 
-/** Settings › Privacy › one setting (My profile, My quests and badges, Who can find me). */
+/** Settings › Privacy › one setting (My profile, My bikes, My quests and badges, Who can find me). */
 export function PrivacyChoiceScreen({ setting }: { setting: PrivacySetting }) {
   const { t } = useTranslation()
   const { status, user } = useAuth()

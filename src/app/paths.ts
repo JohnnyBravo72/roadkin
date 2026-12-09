@@ -11,6 +11,11 @@ export const paths = {
   pitstop: '/pitstop',
   // From Home
   garage: '/garage',
+  garageNew: '/garage/new',
+  garageBike: '/garage/:bikeId',
+  garageBikeEdit: '/garage/:bikeId/edit',
+  garageServiceNew: '/garage/:bikeId/service/new',
+  garageService: '/garage/:bikeId/service/:itemId',
   kin: '/friends',
   kinQr: '/friends/qr',
   kinScan: '/friends/scan',
@@ -28,6 +33,7 @@ export const paths = {
   privacyProfile: '/settings/privacy/profile',
   privacyQuests: '/settings/privacy/quests',
   privacyFind: '/settings/privacy/find',
+  privacyBikes: '/settings/privacy/bikes',
   privacyBlocked: '/settings/privacy/blocked',
   language: '/settings/language',
   about: '/settings/about',
@@ -42,6 +48,20 @@ export type KinTab = 'friends' | 'requests' | 'find'
 
 export function kinTabPath(tab: KinTab): string {
   return tab === 'friends' ? paths.kin : `${paths.kin}?tab=${tab}`
+}
+
+/** One of the rider's bikes in the Garage, or its edit form. */
+export function bikePath(bikeId: string, edit = false): string {
+  const path = paths.garageBike.replace(':bikeId', encodeURIComponent(bikeId))
+  return edit ? `${path}/edit` : path
+}
+
+/** A bike's service item form: a new item, or the one to edit. */
+export function servicePath(bikeId: string, itemId?: string): string {
+  const bike = encodeURIComponent(bikeId)
+  return itemId
+    ? paths.garageService.replace(':bikeId', bike).replace(':itemId', encodeURIComponent(itemId))
+    : paths.garageServiceNew.replace(':bikeId', bike)
 }
 
 /** A rider's screen. `via`: their full @handle, when that is how the rider found them. */
