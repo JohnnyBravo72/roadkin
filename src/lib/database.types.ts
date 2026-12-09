@@ -840,8 +840,8 @@ export type Database = {
           result: string
         }[]
       }
-      set_main_bike: { Args: { bike: string }; Returns: boolean }
       set_handle: { Args: { handle: string }; Returns: string }
+      set_main_bike: { Args: { bike: string }; Returns: boolean }
       unblock_rider: { Args: { rider: string }; Returns: boolean }
       update_ride_out: {
         Args: {
