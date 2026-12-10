@@ -57,6 +57,7 @@ export const ICON_NAMES = [
   'globe',
   'info',
   'qr',
+  'trash',
   'bike-cruiser',
   'bike-sport',
   'bike-enduro',

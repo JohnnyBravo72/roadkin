@@ -130,6 +130,7 @@
   flex-direction: column;
   align-items: stretch;
   gap: 10px;
+  padding: 16px;
 }
 
 .bike-card .main-pill {
@@ -182,13 +183,11 @@
   gap: 10px;
 }
 
-.bike-delete {
-  align-self: center;
-  min-height: var(--touch-min);
-}
-
+/* Delete bike: a ghost button like Edit bike; after the first tap gold, never red (red is SOS). */
 .bike-delete.is-armed {
   color: var(--sun);
+  border-color: var(--sun);
+  background: var(--sun-a08);
 }
 
 /* ---------- the type picker: 3 × 3 icons with their names ---------- */

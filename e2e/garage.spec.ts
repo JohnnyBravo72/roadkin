@@ -164,6 +164,18 @@ test.describe('Garage (390×844)', () => {
     const server = await start(page, 'en', { bikes: [older, main] })
     await page.goto(`/garage/${main.id}`)
     await expect(page.getByText('Not entered yet')).toBeVisible()
+    // Found in M4's live test: the cards' content kept off their edges, and Delete bike a real
+    // button, as wide and as tall as Edit bike.
+    for (const card of await page.locator('.bike-card').all()) {
+      const outer = (await card.boundingBox())!
+      const first = (await card.locator(':scope > *').first().boundingBox())!
+      expect(first.x - outer.x).toBeGreaterThanOrEqual(12)
+      expect(first.y - outer.y).toBeGreaterThanOrEqual(12)
+    }
+    const edit = (await page.getByRole('link', { name: 'Edit bike' }).boundingBox())!
+    const del = (await page.getByRole('button', { name: 'Delete bike' }).boundingBox())!
+    expect(Math.abs(del.width - edit.width)).toBeLessThan(1)
+    expect(Math.abs(del.height - edit.height)).toBeLessThan(1)
     await page.getByLabel('New reading').fill('8 200')
     await page.getByRole('button', { name: 'Save reading' }).click()
     await expect(toastRegion(page)).toHaveText('Odometer saved.')
