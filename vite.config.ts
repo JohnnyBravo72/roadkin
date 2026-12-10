@@ -33,6 +33,9 @@ const { version } = JSON.parse(readFileSync('package.json', 'utf8')) as { versio
 // The base path is '/' here; GitHub Pages builds pass --base=/roadkin/ (npm run build:pages).
 export default defineConfig({
   plugins: [react(), VitePWA(pwaOptions), spaFallback404()],
+  // The map library is only imported when a map opens. Prepared when the dev server starts, so
+  // the first map doesn't make the dev server reload the page (and the e2e tests with it).
+  optimizeDeps: { include: ['maplibre-gl'] },
   // Shown in Settings › About: the version and, in GitHub Actions, the last commit that changed
   // the app (scripts/buildStamp.ts), so a docs-only push builds the same app.
   define: {

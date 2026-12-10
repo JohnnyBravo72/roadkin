@@ -566,7 +566,7 @@
       "title": "О приложении",
       "version": "Версия",
       "licences": "Лицензии",
-      "maps": "Картографические данные © участники OpenStreetMap, по лицензии Open Database License.",
+      "maps": "Картографические данные © участники OpenStreetMap, по лицензии Open Database License. Тайлы карты от OpenFreeMap, © OpenMapTiles. Карты отрисовывает MapLibre GL JS, © участники MapLibre и Mapbox, по лицензии BSD 3-Clause License.",
       "fonts": "Шрифты: Big Shoulders Display, Instrument Sans, Oswald, Inter и JetBrains Mono, по лицензии SIL Open Font License.",
       "photos": "Фото во вступлении с Unsplash (maks_d, Adrian Dascal, DM David, Nick van der Vegt), по лицензии Unsplash License.",
       "software": "Сделано с помощью React, React Router, i18next, Supabase, qr и Workbox, по лицензии MIT License."
@@ -725,6 +725,27 @@
         "deleteConfirm": "Нажми ещё раз, чтобы удалить",
         "deleted": "{{name}}: удалено."
       }
+    }
+  },
+  "map": {
+    "label": "Карта",
+    "credit": {
+      "osm": "© участники OpenStreetMap"
+    },
+    "loading": "Загружаем карту…",
+    "error": "Не удалось загрузить карту. Проверь подключение и попробуй ещё раз.",
+    "retry": "Попробовать снова",
+    "locate": "Показать, где я",
+    "locateDenied": "RoadKin не разрешено использовать твоё местоположение. Карту можно двигать и так.",
+    "locateFailed": "Твоё местоположение сейчас недоступно. Карту можно двигать и так.",
+    "picker": {
+      "how": "Нажми на карту, чтобы поставить метку. Перетащи метку, чтобы её передвинуть.",
+      "none": "Метки пока нет.",
+      "placed": "Метка поставлена.",
+      "pin": "Выбранное место",
+      "pinMiddle": "Поставить метку в центре карты",
+      "use": "Выбрать это место",
+      "publicPlace": "Эта метка рядом с местом, где ты сейчас. Встречайтесь в общественном месте, например на заправке или парковке, а не у дома."
     }
   }
 }

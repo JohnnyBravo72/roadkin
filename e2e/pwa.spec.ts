@@ -185,6 +185,8 @@ test.describe('installable PWA under /roadkin/ (GitHub Pages build, 390×844)', 
     const reader = /qrDecoder-[\w-]+\.js/.exec(await (await request.get(main)).text())
     expect(reader).not.toBeNull()
     expect((await request.get(`${BASE}assets/${reader![0]}`)).status()).toBe(200)
+    // The map library (M5.1) too: downloaded only once a map opens.
+    expect(paths.filter((path) => /maplibre/.test(path))).toEqual([])
     // The intro's three photos, so a first launch looks right offline too.
     expect(paths.filter((path) => path.endsWith('.webp'))).toHaveLength(3)
   })

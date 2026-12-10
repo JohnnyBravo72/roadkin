@@ -564,7 +564,7 @@
       "title": "About",
       "version": "Version",
       "licences": "Licences",
-      "maps": "Map data © OpenStreetMap contributors, under the Open Database License.",
+      "maps": "Map data © OpenStreetMap contributors, under the Open Database License. Map tiles from OpenFreeMap, © OpenMapTiles. Maps drawn with MapLibre GL JS, © MapLibre contributors and Mapbox, under the BSD 3-Clause License.",
       "fonts": "Fonts: Big Shoulders Display, Instrument Sans, Oswald, Inter and JetBrains Mono, under the SIL Open Font License.",
       "photos": "Intro photos from Unsplash (maks_d, Adrian Dascal, DM David, Nick van der Vegt), under the Unsplash License.",
       "software": "Made with React, React Router, i18next, Supabase, qr and Workbox, under the MIT License."
@@ -723,6 +723,27 @@
         "deleteConfirm": "Tap again to delete",
         "deleted": "{{name}} deleted."
       }
+    }
+  },
+  "map": {
+    "label": "Map",
+    "credit": {
+      "osm": "© OpenStreetMap contributors"
+    },
+    "loading": "Loading the map…",
+    "error": "The map couldn't load. Check your connection and try again.",
+    "retry": "Try again",
+    "locate": "Show where I am",
+    "locateDenied": "RoadKin isn't allowed to use your location. You can still move the map.",
+    "locateFailed": "Your position isn't available right now. You can still move the map.",
+    "picker": {
+      "how": "Tap the map to put the pin there. Drag the pin to move it.",
+      "none": "No pin yet.",
+      "placed": "Pin placed.",
+      "pin": "Chosen point",
+      "pinMiddle": "Pin the middle of the map",
+      "use": "Use this point",
+      "publicPlace": "This pin is close to where you are now. Meet at a public place, such as a fuel station or a car park, rather than at home."
     }
   }
 }

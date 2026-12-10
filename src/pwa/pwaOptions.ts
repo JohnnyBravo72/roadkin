@@ -51,7 +51,16 @@ export const pwaOptions: Partial<VitePWAOptions> = {
     // 404.html is a copy of index.html for GitHub Pages deep links; don't cache it twice.
     // email/: the logo in the auth emails, which the app itself never shows.
     // qrDecoder: reads QR codes (src/lib/camera); downloaded only when a rider opens the camera.
-    globIgnores: ['**/404.html', '**/email/**', '**/qrDecoder-*.js'],
+    // maplibre: the map library and its CSS (src/features/map), about 300 kB zipped; downloaded
+    // only when a map opens, which needs the network for its tiles anyway. Its worker (.mjs)
+    // isn't matched by globPatterns.
+    globIgnores: [
+      '**/404.html',
+      '**/email/**',
+      '**/qrDecoder-*.js',
+      '**/maplibre-*.js',
+      '**/maplibre-*.css',
+    ],
     // Offline, any address opens the app shell (e.g. /quest).
     navigateFallback: 'index.html',
     cleanupOutdatedCaches: true,

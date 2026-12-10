@@ -1,0 +1,23 @@
+/*
+ * The credit on every map (OpenFreeMap, OpenMapTiles, © OpenStreetMap contributors): always
+ * shown in full along the map's bottom edge, never collapsed into an (i) button, and each link
+ * 44 px tall so a finger can open it. Loaded after MapLibre's own CSS, in the same chunk.
+ */
+.maplibregl-ctrl-bottom-left {
+  right: 0;
+}
+
+/* Dark text on MapLibre's light strip: a link that was tapped (hovered) takes this colour,
+   never the app's light paper text, which would vanish on the strip. */
+.maplibregl-ctrl-bottom-left .maplibregl-ctrl.maplibregl-ctrl-attrib {
+  margin: 0;
+  padding: 0 6px;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--night);
+}
+
+.maplibregl-ctrl.maplibregl-ctrl-attrib a {
+  display: inline-block;
+  padding: 14px 4px;
+}

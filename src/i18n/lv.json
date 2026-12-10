@@ -565,7 +565,7 @@
       "title": "Par lietotni",
       "version": "Versija",
       "licences": "Licences",
-      "maps": "Kartes dati © OpenStreetMap līdzstrādnieki, saskaņā ar Open Database License.",
+      "maps": "Kartes dati © OpenStreetMap līdzstrādnieki, saskaņā ar Open Database License. Kartes flīzes no OpenFreeMap, © OpenMapTiles. Kartes zīmē MapLibre GL JS, © MapLibre līdzstrādnieki un Mapbox, saskaņā ar BSD 3-Clause License.",
       "fonts": "Fonti: Big Shoulders Display, Instrument Sans, Oswald, Inter un JetBrains Mono, saskaņā ar SIL Open Font License.",
       "photos": "Ievada foto no Unsplash (maks_d, Adrian Dascal, DM David, Nick van der Vegt), saskaņā ar Unsplash License.",
       "software": "Veidots ar React, React Router, i18next, Supabase, qr un Workbox, saskaņā ar MIT License."
@@ -724,6 +724,27 @@
         "deleteConfirm": "Pieskaries vēlreiz, lai dzēstu",
         "deleted": "{{name}} izdzēsts."
       }
+    }
+  },
+  "map": {
+    "label": "Karte",
+    "credit": {
+      "osm": "© OpenStreetMap līdzstrādnieki"
+    },
+    "loading": "Ielādē karti…",
+    "error": "Karti neizdevās ielādēt. Pārbaudi savienojumu un mēģini vēlreiz.",
+    "retry": "Mēģināt vēlreiz",
+    "locate": "Parādīt, kur es esmu",
+    "locateDenied": "RoadKin nav atļauts izmantot tavu atrašanās vietu. Karti vari pārvietot arī tāpat.",
+    "locateFailed": "Tava atrašanās vieta šobrīd nav pieejama. Karti vari pārvietot arī tāpat.",
+    "picker": {
+      "how": "Pieskaries kartei, lai tur liktu atzīmi. Velc atzīmi, lai to pārvietotu.",
+      "none": "Atzīmes vēl nav.",
+      "placed": "Atzīme novietota.",
+      "pin": "Izvēlētā vieta",
+      "pinMiddle": "Likt atzīmi kartes vidū",
+      "use": "Izmantot šo vietu",
+      "publicPlace": "Šī atzīme ir tuvu vietai, kur tu esi tagad. Satiecieties publiskā vietā, piemēram, degvielas uzpildes stacijā vai stāvlaukumā, nevis pie mājām."
     }
   }
 }
