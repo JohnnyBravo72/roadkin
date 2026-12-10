@@ -1,0 +1,62 @@
+/* The December recording test page (M8 task 1). Tokens only. */
+.rec-test {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.rec-test p {
+  margin: 0;
+}
+
+.rec-test__note {
+  font-size: var(--fs-body-s);
+  color: var(--muted);
+}
+
+.rec-test__warn {
+  color: var(--sun);
+}
+
+.rec-test__live {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 16px;
+}
+
+.rec-test__live div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rec-test__live dt {
+  color: var(--muted);
+}
+
+.rec-test__live dd {
+  margin: 0;
+  text-align: right;
+}
+
+.rec-test__report {
+  padding: 16px;
+  overflow-x: auto;
+}
+
+.rec-test__report pre {
+  margin: 0;
+  font-family: var(--f-mono);
+  font-size: var(--fs-body-xs);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Clear: gold after the first tap, like Delete bike (never red). */
+.rec-test__clear.is-armed {
+  color: var(--sun);
+  border-color: var(--sun);
+  background: var(--sun-a08);
+}

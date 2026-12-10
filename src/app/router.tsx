@@ -32,6 +32,7 @@ import { ServiceItemScreen } from '../screens/ServiceItemScreen'
 import { SettingsScreen } from '../screens/SettingsScreen'
 import { SignInScreen } from '../screens/SignInScreen'
 import StyleCheck from '../screens/StyleCheck'
+import { RecordingTestScreen } from '../screens/RecordingTestScreen'
 import { trackNavDirection, type NavDirectionState } from './navDirection'
 import { movedPaths, paths } from './paths'
 import type { RouteHandle } from './routeHandle'
@@ -78,6 +79,7 @@ export const routes: RouteObject[] = [
       { path: paths.profile, element: <ProfileScreen /> },
       { path: paths.password, element: <PasswordScreen /> },
       { path: paths.deleteAccount, element: <DeleteAccountScreen /> },
+      { path: paths.recordingTest, element: <RecordingTestScreen /> },
       { path: paths.privacy, element: <PrivacyScreen /> },
       {
         path: paths.privacyProfile,

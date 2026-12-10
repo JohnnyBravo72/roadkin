@@ -1,4 +1,6 @@
+import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router'
 import { paths } from '../app/paths'
 import { GroupHeading, InfoRow, RowList } from '../components/screen/RowLink'
 import { SubScreen } from '../components/screen/SubScreen'
@@ -8,6 +10,19 @@ export function AboutScreen() {
   const { t } = useTranslation()
   // Set at build time (vite.config.ts): package.json's version and the commit it was built from.
   const version = __APP_BUILD__ ? `${__APP_VERSION__} · ${__APP_BUILD__}` : __APP_VERSION__
+  const navigate = useNavigate()
+  const taps = useRef<number[]>([])
+
+  // Five taps on the version within 4 s open the December recording test (M8 task 1), a page
+  // for the team that nobody else needs to find.
+  function onVersionTap() {
+    const now = Date.now()
+    taps.current = [...taps.current.filter((t) => now - t < 4000), now]
+    if (taps.current.length >= 5) {
+      taps.current = []
+      void navigate(paths.recordingTest)
+    }
+  }
 
   return (
     <SubScreen
@@ -17,7 +32,9 @@ export function AboutScreen() {
     >
       <RowList>
         <InfoRow label={t('settings.about.version')}>
-          <span className="num">{version}</span>
+          <span className="num" onClick={onVersionTap}>
+            {version}
+          </span>
         </InfoRow>
       </RowList>
       <GroupHeading>{t('settings.about.licences')}</GroupHeading>
