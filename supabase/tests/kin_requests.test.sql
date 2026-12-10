@@ -108,8 +108,9 @@ update public.profiles set handle = 'bruno.k', profile_visibility = 'public'
 where id = '00000000-0000-4000-8000-0000000009b1';
 update public.profiles set handle = 'cilda', findable_by = 'nobody'
 where id = '00000000-0000-4000-8000-0000000009c1';
-update public.profiles set handle = 'dace.l', findable_by = 'everyone', bike_model = 'MT-07'
+update public.profiles set handle = 'dace.l', findable_by = 'everyone'
 where id = '00000000-0000-4000-8000-0000000009d1';
+insert into public.bikes (owner_id, model) values ('00000000-0000-4000-8000-0000000009d1', 'MT-07');
 update public.profiles set handle = 'edgars', findable_by = 'everyone', profile_visibility = 'public'
 where id = '00000000-0000-4000-8000-0000000009e1';
 update public.profiles set handle = 'fridis' where id = '00000000-0000-4000-8000-0000000009f1';
@@ -122,9 +123,9 @@ update public.profiles set handle = 'sandis' where id = '00000000-0000-4000-8000
 update public.profiles set handle = 'inese' where id = '00000000-0000-4000-8000-0000000009f2';
 -- A's handle and settings come later (A picks the handle with set_handle).
 update public.profiles
-set findable_by = 'everyone', profile_visibility = 'public', bike_model = 'Ténéré 700',
-    bikes_visibility = 'everyone'
+set findable_by = 'everyone', profile_visibility = 'public', bikes_visibility = 'everyone'
 where id = '00000000-0000-4000-8000-0000000009a1';
+insert into public.bikes (owner_id, model) values ('00000000-0000-4000-8000-0000000009a1', 'Ténéré 700');
 update public.profiles set findable_by = 'everyone'
 where id::text like '00000000-0000-4000-8000-0000000099%';
 

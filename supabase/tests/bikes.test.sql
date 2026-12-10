@@ -1,16 +1,16 @@
 -- Bikes (M4.1, RK-165…RK-167, RK-209, RK-220, RK-221; D15, D38, D41): the main bike, Privacy ›
--- My bikes, photos, service items and the service status, the old motorcycle text, and account
--- deletion. bikes_races.test.sql has the two-connection races for the main bike.
+-- My bikes, photos, service items and the service status, the old motorcycle text (gone since M4
+-- task 4), and account deletion. bikes_races.test.sql has the two-connection races for the main bike.
 -- Runs in CI on every push (npm run test:db locally, which needs Docker). Everything happens in
 -- one transaction that is rolled back.
 --
--- Riders: A keeps the bikes, F is A's friend, S a stranger, B a rider A blocks, N a rider who
--- still edits the old motorcycle text.
+-- Riders: A keeps the bikes, F is A's friend, S a stranger, B a rider A blocks, N a rider
+-- without bikes.
 begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(52);
+select plan(53);
 
 -- ---------- structure ----------
 select ok(
@@ -316,28 +316,15 @@ select throws_ok(
   '22023', 'bike.too_many', 'At most 10 bikes a rider'
 );
 
--- ---------- the old motorcycle text (until task 4) ----------
+-- ---------- the old motorcycle text is gone (M4 task 4) ----------
 reset role;
-update public.profiles set bike_model = 'Vespa GTS' where id = '00000000-0000-4000-8000-0000000006e1';
-select results_eq(
-  $$ select model, manufacturer, is_main from public.bikes where owner_id = '00000000-0000-4000-8000-0000000006e1' $$,
-  $$ values ('Vespa GTS'::text, null::text, true) $$,
-  'A rider without bikes who types a motorcycle in Edit profile gets it as their first bike'
+select hasnt_column('public', 'profiles', 'bike_model', 'profiles.bike_model is gone: bikes replace it');
+select hasnt_column('public', 'profiles', 'fuel_range_km', 'profiles.fuel_range_km is gone (RK-026)');
+select hasnt_trigger(
+  'public', 'profiles', 'profiles_sync_bike_model',
+  'No trigger carries the old text over to a bike any more'
 );
-update public.profiles set bike_model = 'Vespa GTS 300' where id = '00000000-0000-4000-8000-0000000006e1';
-select results_eq(
-  $$ select model from public.bikes where owner_id = '00000000-0000-4000-8000-0000000006e1' $$,
-  $$ values ('Vespa GTS 300'::text) $$,
-  'Changing the text changes that bike while it is still the one made from the text'
-);
-update public.bikes set manufacturer = 'Piaggio', type = 'scooter'
-where owner_id = '00000000-0000-4000-8000-0000000006e1';
-update public.profiles set bike_model = 'Something else' where id = '00000000-0000-4000-8000-0000000006e1';
-select results_eq(
-  $$ select concat_ws(' ', manufacturer, model) from public.bikes where owner_id = '00000000-0000-4000-8000-0000000006e1' $$,
-  $$ values ('Piaggio Vespa GTS 300'::text) $$,
-  '...but not once the rider has completed the bike in the Garage'
-);
+select hasnt_function('private', 'sync_bike_model', '...and its function is gone');
 
 -- ---------- account deletion ----------
 select ok(

@@ -146,7 +146,7 @@ select throws_ok(
   'Other riders cannot read a location'
 );
 select throws_ok(
-  'select fuel_range_km, language, profile_visibility, location_visibility, phone_verified from public.profiles',
+  'select language, profile_visibility, location_visibility, phone_verified from public.profiles',
   '42501',
   null,
   'Private fields cannot be read from the table'

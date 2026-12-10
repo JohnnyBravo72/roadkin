@@ -101,8 +101,7 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-8000-0000000002e1', 's@example.test', '{"full_name": "Sandis"}'),
   ('00000000-0000-4000-8000-0000000002f1', 'm@example.test', '{"full_name": "Māris Vītols"}');
 
-update public.profiles set bike_model = 'Ténéré 700'
-where id = '00000000-0000-4000-8000-0000000002a1';
+insert into public.bikes (owner_id, model) values ('00000000-0000-4000-8000-0000000002a1', 'Ténéré 700');
 -- Public and findable by everyone, so listed to every rider (M2.4).
 update public.profiles set profile_visibility = 'public', findable_by = 'everyone'
 where id = '00000000-0000-4000-8000-0000000002c2';
@@ -474,9 +473,9 @@ select results_eq(
 -- ---------- profiles that ride-outs show ----------
 set local request.jwt.claims to '{"sub": "00000000-0000-4000-8000-0000000002e1", "role": "authenticated"}';
 select results_eq(
-  $$ select display_name, bike_model from public.profiles
-     where id = '00000000-0000-4000-8000-0000000002a1' $$,
-  $$ values ('Laura Liepa'::text, 'Ténéré 700'::text) $$,
+  $ select display_name from public.profiles
+     where id = '00000000-0000-4000-8000-0000000002a1' $,
+  $ values ('Laura Liepa'::text) $,
   'A rider who can see a ride sees its leader''s private profile (decision I)'
 );
 select isnt_empty(
