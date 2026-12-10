@@ -73,7 +73,7 @@ export function resetMainBikeForTests(): void {
 }
 
 /**
- * The Ride button's icon: the signed-in rider's main bike type, or the generic motorcycle. Asks
+ * The Ride button's icon: the signed-in rider's main bike type, or the generic `bike-other`. Asks
  * the database once when the phone doesn't know yet (a new phone, another account).
  */
 export function useRideIcon(): IconName {
@@ -93,5 +93,5 @@ export function useRideIcon(): IconName {
     }
   }, [riderId, known])
 
-  return known ? bikeTypeIcon(stored.type) : 'moto'
+  return bikeTypeIcon(known ? stored.type : null)
 }

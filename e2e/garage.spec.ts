@@ -164,6 +164,18 @@ test.describe('Garage (390×844)', () => {
     const server = await start(page, 'en', { bikes: [older, main] })
     await page.goto(`/garage/${main.id}`)
     await expect(page.getByText('Not entered yet')).toBeVisible()
+    // Found in M4's live test: the cards' content kept off their edges, and Delete bike a real
+    // button, as wide and as tall as Edit bike.
+    for (const card of await page.locator('.bike-card').all()) {
+      const outer = (await card.boundingBox())!
+      const first = (await card.locator(':scope > *').first().boundingBox())!
+      expect(first.x - outer.x).toBeGreaterThanOrEqual(12)
+      expect(first.y - outer.y).toBeGreaterThanOrEqual(12)
+    }
+    const edit = (await page.getByRole('link', { name: 'Edit bike' }).boundingBox())!
+    const del = (await page.getByRole('button', { name: 'Delete bike' }).boundingBox())!
+    expect(Math.abs(del.width - edit.width)).toBeLessThan(1)
+    expect(Math.abs(del.height - edit.height)).toBeLessThan(1)
     await page.getByLabel('New reading').fill('8 200')
     await page.getByRole('button', { name: 'Save reading' }).click()
     await expect(toastRegion(page)).toHaveText('Odometer saved.')
@@ -319,7 +331,7 @@ test.describe('Service, Home and the Ride button (390×844)', () => {
     await expect(rideIcon(page)).toHaveAttribute('href', '#i-bike-naked')
     await page.goto('/settings/account')
     await page.getByRole('button', { name: 'Sign out', exact: true }).click()
-    await expect(rideIcon(page)).toHaveAttribute('href', '#i-moto')
+    await expect(rideIcon(page)).toHaveAttribute('href', '#i-bike-other')
     expect(await page.evaluate(() => localStorage.getItem('roadkin.mainBike'))).toBeNull()
     expect(errors).toEqual([])
   })
@@ -329,7 +341,7 @@ test.describe('Service, Home and the Ride button (390×844)', () => {
     await page.goto('/')
     await page.getByRole('link', { name: /Add your bike/ }).click()
     await expect(h1(page)).toHaveText('Garage')
-    await expect(rideIcon(page)).toHaveAttribute('href', '#i-moto')
+    await expect(rideIcon(page)).toHaveAttribute('href', '#i-bike-other')
   })
 
   test('Privacy › My bikes: only me at first; a pick is saved at once', async ({ page }) => {

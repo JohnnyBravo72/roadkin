@@ -353,11 +353,12 @@ function DeleteBike({ riderId, bike }: { riderId: string; bike: Bike }) {
   return (
     <button
       type="button"
-      className={armed ? 'link-btn bike-delete is-armed' : 'link-btn bike-delete'}
+      className={armed ? 'btn btn-ghost bike-delete is-armed' : 'btn btn-ghost bike-delete'}
       disabled={busy || !online}
       onClick={() => void remove()}
       onBlur={() => setArmed(false)}
     >
+      <Icon name="trash" />
       {armed ? t('garage.deleteConfirm') : t('garage.delete')}
     </button>
   )

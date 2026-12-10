@@ -327,13 +327,11 @@ export type Database = {
       profiles: {
         Row: {
           avatar_path: string | null
-          bike_model: string | null
           bikes_visibility: string
           created_at: string
           display_name: string | null
           find_me_asked_at: string | null
           findable_by: string
-          fuel_range_km: number | null
           handle: string
           handle_changed_at: string | null
           id: string
@@ -352,13 +350,11 @@ export type Database = {
         ComputedFields: never
         Insert: {
           avatar_path?: string | null
-          bike_model?: string | null
           bikes_visibility?: string
           created_at?: string
           display_name?: string | null
           find_me_asked_at?: string | null
           findable_by?: string
-          fuel_range_km?: number | null
           handle: string
           handle_changed_at?: string | null
           id: string
@@ -376,13 +372,11 @@ export type Database = {
         }
         Update: {
           avatar_path?: string | null
-          bike_model?: string | null
           bikes_visibility?: string
           created_at?: string
           display_name?: string | null
           find_me_asked_at?: string | null
           findable_by?: string
-          fuel_range_km?: number | null
           handle?: string
           handle_changed_at?: string | null
           id?: string
@@ -666,13 +660,11 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: {
           avatar_path: string | null
-          bike_model: string | null
           bikes_visibility: string
           created_at: string
           display_name: string | null
           find_me_asked_at: string | null
           findable_by: string
-          fuel_range_km: number | null
           handle: string
           handle_changed_at: string | null
           id: string

@@ -29,11 +29,13 @@ const ICONS: Record<BikeType, IconName> = {
   scooter: 'bike-scooter',
   classic: 'bike-classic',
   // "Other", and a bike without a type yet (made from the old motorcycle text), use the generic
-  // motorcycle.
-  other: 'moto',
+  // motorcycle, drawn filled like the types (D66).
+  other: 'bike-other',
 }
 
-/** The icon for a bike type: the generic motorcycle for "other", no type, or an unknown code. */
+/** The icon for a bike type: the generic `bike-other` for "other", no type, or an unknown code. */
 export function bikeTypeIcon(type: string | null | undefined): IconName {
-  return type && (BIKE_TYPES as readonly string[]).includes(type) ? ICONS[type as BikeType] : 'moto'
+  return type && (BIKE_TYPES as readonly string[]).includes(type)
+    ? ICONS[type as BikeType]
+    : 'bike-other'
 }
