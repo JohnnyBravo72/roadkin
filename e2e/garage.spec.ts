@@ -331,7 +331,7 @@ test.describe('Service, Home and the Ride button (390×844)', () => {
     await expect(rideIcon(page)).toHaveAttribute('href', '#i-bike-naked')
     await page.goto('/settings/account')
     await page.getByRole('button', { name: 'Sign out', exact: true }).click()
-    await expect(rideIcon(page)).toHaveAttribute('href', '#i-moto')
+    await expect(rideIcon(page)).toHaveAttribute('href', '#i-bike-other')
     expect(await page.evaluate(() => localStorage.getItem('roadkin.mainBike'))).toBeNull()
     expect(errors).toEqual([])
   })
@@ -341,7 +341,7 @@ test.describe('Service, Home and the Ride button (390×844)', () => {
     await page.goto('/')
     await page.getByRole('link', { name: /Add your bike/ }).click()
     await expect(h1(page)).toHaveText('Garage')
-    await expect(rideIcon(page)).toHaveAttribute('href', '#i-moto')
+    await expect(rideIcon(page)).toHaveAttribute('href', '#i-bike-other')
   })
 
   test('Privacy › My bikes: only me at first; a pick is saved at once', async ({ page }) => {

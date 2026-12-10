@@ -52,13 +52,13 @@ describe('the Ride button’s icon (D41)', () => {
     act(() => rememberMainBike('r1', { type: 'scooter' }))
     expect(icon()).toBe('bike-scooter')
     act(() => rememberMainBike('r1', null))
-    expect(icon()).toBe('moto')
+    expect(icon()).toBe('bike-other')
   })
 
   it('a new phone asks once, then keeps the answer', async () => {
     getMainBike.mockResolvedValue({ ok: true, value: { type: 'touring' } })
     renderAs(signedIn('r1'))
-    expect(icon()).toBe('moto')
+    expect(icon()).toBe('bike-other')
     await waitFor(() => expect(icon()).toBe('bike-touring'))
     expect(getMainBike).toHaveBeenCalledTimes(1)
     expect(JSON.parse(localStorage.getItem(MAIN_BIKE_STORAGE_KEY) ?? '')).toEqual({
@@ -71,15 +71,15 @@ describe('the Ride button’s icon (D41)', () => {
     rememberMainBike('r1', { type: 'sport' })
     getMainBike.mockResolvedValue({ ok: true, value: null })
     renderAs(signedIn('r2'))
-    expect(icon()).toBe('moto')
+    expect(icon()).toBe('bike-other')
     await waitFor(() => expect(getMainBike).toHaveBeenCalledWith('r2'))
-    expect(icon()).toBe('moto')
+    expect(icon()).toBe('bike-other')
   })
 
   it('guests see the generic motorcycle; signing out removes the kept type', () => {
     rememberMainBike('r1', { type: 'naked' })
     renderAs({ status: 'signedOut', user: null })
-    expect(icon()).toBe('moto')
+    expect(icon()).toBe('bike-other')
     act(() => forgetMainBike())
     expect(localStorage.getItem(MAIN_BIKE_STORAGE_KEY)).toBeNull()
   })
@@ -87,8 +87,8 @@ describe('the Ride button’s icon (D41)', () => {
   it('a bike without a type, or of type Other, shows the generic motorcycle', () => {
     rememberMainBike('r1', { type: null })
     renderAs(signedIn('r1'))
-    expect(icon()).toBe('moto')
+    expect(icon()).toBe('bike-other')
     act(() => rememberMainBike('r1', { type: 'other' }))
-    expect(icon()).toBe('moto')
+    expect(icon()).toBe('bike-other')
   })
 })

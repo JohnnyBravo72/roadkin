@@ -27,7 +27,7 @@ const TEXT = {
   cardBody: '212 km of coast road, coffee stop in Roja. Six riders going.',
   swatchesLabel: 'Colour tokens',
   glyphsLabel: 'Glyph check',
-  bikesLabel: 'Bike types · M4.2, for the team to review',
+  bikesLabel: 'Bike types · filled (D66), for the team to review',
   bikesNote: 'As on the Ride button (20 px on orange) and in the Garage (32 px).',
   glyphsLv: 'Ātri, ērti, droši: ģimene, ķivere, ļaudis, ņirgāšanās, šoseja, žogs',
   glyphsRu: 'Поехали кататься',
