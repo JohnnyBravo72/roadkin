@@ -473,9 +473,9 @@ select results_eq(
 -- ---------- profiles that ride-outs show ----------
 set local request.jwt.claims to '{"sub": "00000000-0000-4000-8000-0000000002e1", "role": "authenticated"}';
 select results_eq(
-  $ select display_name from public.profiles
-     where id = '00000000-0000-4000-8000-0000000002a1' $,
-  $ values ('Laura Liepa'::text) $,
+  $$ select display_name from public.profiles
+     where id = '00000000-0000-4000-8000-0000000002a1' $$,
+  $$ values ('Laura Liepa'::text) $$,
   'A rider who can see a ride sees its leader''s private profile (decision I)'
 );
 select isnt_empty(
