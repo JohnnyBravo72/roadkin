@@ -37,6 +37,8 @@ export const paths = {
   privacyBlocked: '/settings/privacy/blocked',
   language: '/settings/language',
   about: '/settings/about',
+  // The December recording test (M8 task 1): five taps on the version in About.
+  recordingTest: '/settings/about/recording-test',
   // Before the app
   intro: '/welcome',
   signIn: '/sign-in',
