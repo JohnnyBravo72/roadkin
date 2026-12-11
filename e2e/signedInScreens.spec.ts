@@ -25,6 +25,7 @@ import {
 } from './kinMock'
 import { bike, isoDay, mockGarageServer, serviceItem } from './garageMock'
 import { mockProfileServer } from './profileMock'
+import { mockRideOutServer, rideRow } from './rideOutMock'
 import { mockSupabaseAuth, RIDER, startSignedIn } from './supabaseMock'
 
 /**
@@ -68,6 +69,30 @@ async function mockGarage(page: Page) {
         interval_km: 6000,
         interval_months: 12,
       }),
+    ],
+  })
+}
+
+/** The rider's ride-outs: a long one they lead, one they asked to join, one to ride again. */
+async function mockRides(page: Page) {
+  const day = 86_400_000
+  await mockRideOutServer(page, {
+    rides: [
+      rideRow('Nordkapp', {
+        kind: 'long',
+        departs_at: new Date(Date.now() + 9 * day).toISOString(),
+        returns_at: new Date(Date.now() + 19 * day).toISOString(),
+        learners_welcome: true,
+      }),
+      rideRow('Cēsis pils', {
+        leader_id: ELINA.id,
+        leader_name: ELINA.display_name,
+        leader_bike_model: 'BMW R 1250 GS',
+        my_role: 'requested',
+        departs_at: new Date(Date.now() + 2 * day).toISOString(),
+        returns_at: new Date(Date.now() + 2 * day + 6 * 3_600_000).toISOString(),
+      }),
+      rideRow('Kuldīgas rumba', { departs_at: new Date(Date.now() - 5 * day).toISOString() }),
     ],
   })
 }
@@ -279,6 +304,35 @@ const STATES: Array<{ name: string; open: (page: Page, lang: string) => Promise<
       await expect(page.getByText(ANDRIS.bike_model!)).toBeVisible()
     },
   },
+  {
+    name: 'Ride',
+    open: async (page, lang) => {
+      await page.goto('/ride')
+      await expect(page.getByRole('article').filter({ hasText: 'Nordkapp' })).toBeVisible()
+      await expect(
+        page.getByRole('heading', { level: 2, name: text(lang, 'rideOut.hub.again') }),
+      ).toBeVisible()
+    },
+  },
+  {
+    name: 'Ride: a new long ride-out',
+    open: async (page, lang) => {
+      await page.goto('/ride/new?kind=long')
+      await expect(h1(page)).toHaveText(text(lang, 'rideOut.form.newTitle'))
+      await expect(page.getByText(text(lang, 'rideOut.form.bike'))).toBeVisible()
+    },
+  },
+  {
+    name: 'Ride: Which bike today?',
+    open: async (page, lang) => {
+      await page.goto('/ride/new')
+      await page.getByRole('button', { name: text(lang, 'rideOut.form.changeBikeLabel') }).click()
+      await expect(page.locator('.sheet')).toHaveClass(/is-open/)
+      await expect(
+        page.getByRole('dialog', { name: text(lang, 'rideOut.bike.title') }),
+      ).toBeVisible()
+    },
+  },
 ]
 
 for (const lang of LANGUAGE_CODES) {
@@ -288,6 +342,7 @@ for (const lang of LANGUAGE_CODES) {
       await mockProfileServer(page, { display_name: 'Mārtiņš Ozols' })
       await mockKinServer(page, KIN_SEED)
       await mockGarage(page)
+      await mockRides(page)
       await mockCamera(page)
       await page.addInitScript((key) => localStorage.setItem(key, '1'), INTRO_SEEN_STORAGE_KEY)
       await startInLanguage(page, lang)
@@ -346,6 +401,7 @@ for (const lang of LANGUAGE_CODES) {
       await mockProfileServer(page, { display_name: 'Mārtiņš Ozols' })
       await mockKinServer(page, KIN_SEED)
       await mockGarage(page)
+      await mockRides(page)
       await mockCamera(page)
       await page.addInitScript((key) => localStorage.setItem(key, '1'), INTRO_SEEN_STORAGE_KEY)
       await startInLanguage(page, lang)

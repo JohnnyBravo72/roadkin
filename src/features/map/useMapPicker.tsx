@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { useSheet } from '../../components/sheet/sheetContext'
-import { MapPicker } from './MapPicker'
+import { MapPickerSheet } from './MapPicker'
 import type { LngLat } from './mapStyle'
 
 export interface PickPointOptions {
@@ -18,20 +18,8 @@ export interface PickPointOptions {
 export function useMapPicker() {
   const sheet = useSheet()
   return useCallback(
-    ({ title, initial, onPick }: PickPointOptions) => {
-      sheet.open(
-        <div className="wrap">
-          <MapPicker
-            title={title}
-            initial={initial}
-            onConfirm={(point) => {
-              sheet.close()
-              onPick(point)
-            }}
-          />
-        </div>,
-        { label: title },
-      )
+    (options: PickPointOptions) => {
+      sheet.open(<MapPickerSheet {...options} />, { label: options.title })
     },
     [sheet],
   )

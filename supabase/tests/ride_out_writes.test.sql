@@ -23,13 +23,13 @@ select ok(
     select bool_and(prosecdef and array_to_string(proconfig, ',') like '%search_path=""%')
     from pg_proc
     where oid in (
-      'public.post_ride_out(text, timestamptz, text, double precision, double precision, text, text, integer, boolean, text)'::regprocedure,
-      'public.update_ride_out(uuid, text, timestamptz, text, text, integer, boolean, text)'::regprocedure,
+      'public.post_ride_out(text, timestamptz, text, double precision, double precision, text, text, integer, boolean, text, text, timestamptz, uuid)'::regprocedure,
+      'public.update_ride_out(uuid, text, timestamptz, text, text, integer, boolean, text, text, timestamptz, uuid)'::regprocedure,
       'public.move_meeting_point(uuid, text, double precision, double precision)'::regprocedure,
       'public.cancel_ride_out(uuid)'::regprocedure,
       'public.answer_request(uuid, uuid, boolean)'::regprocedure,
       'public.remove_rider(uuid, uuid)'::regprocedure,
-      'public.request_to_join(uuid)'::regprocedure,
+      'public.request_to_join(uuid, uuid)'::regprocedure,
       'public.leave_ride_out(uuid)'::regprocedure,
       'public.confirm_plan(uuid)'::regprocedure
     )
@@ -40,13 +40,13 @@ select ok(
   not exists (
     select 1
     from unnest(array[
-      'public.post_ride_out(text, timestamptz, text, double precision, double precision, text, text, integer, boolean, text)',
-      'public.update_ride_out(uuid, text, timestamptz, text, text, integer, boolean, text)',
+      'public.post_ride_out(text, timestamptz, text, double precision, double precision, text, text, integer, boolean, text, text, timestamptz, uuid)',
+      'public.update_ride_out(uuid, text, timestamptz, text, text, integer, boolean, text, text, timestamptz, uuid)',
       'public.move_meeting_point(uuid, text, double precision, double precision)',
       'public.cancel_ride_out(uuid)',
       'public.answer_request(uuid, uuid, boolean)',
       'public.remove_rider(uuid, uuid)',
-      'public.request_to_join(uuid)',
+      'public.request_to_join(uuid, uuid)',
       'public.leave_ride_out(uuid)',
       'public.confirm_plan(uuid)'
     ]) f
@@ -362,7 +362,7 @@ select is(public.confirm_plan(current_setting('w.r3')::uuid), true, 'T taps "Got
 
 set local request.jwt.claims to '{"sub": "00000000-0000-4000-8000-0000000005a1", "role": "authenticated"}';
 select public.update_ride_out(current_setting('w.r3')::uuid, 'Kolka', now() + interval '3 days',
-  'everyone', 'spirited', 15, true, 'Fuel at Ķekava');
+  'everyone', 'spirited', 15, true, 'Fuel at Ķekava', 'short', null, null);
 select results_eq(
   $$ select r.plan_changed_at, m.plan_confirmed_at is not null, r.pace, r.note
      from public.ride_outs r join public.ride_members m on m.ride_out_id = r.id
@@ -371,7 +371,7 @@ select results_eq(
   'Editing pace and note (same time) is no plan change: "Got it" stays'
 );
 select public.update_ride_out(current_setting('w.r3')::uuid, 'Kolka', now() + interval '4 days',
-  'everyone', 'spirited', 15, true, 'Fuel at Ķekava');
+  'everyone', 'spirited', 15, true, 'Fuel at Ķekava', 'short', null, null);
 select results_eq(
   $$ select r.plan_changed_at = now(), m.plan_confirmed_at
      from public.ride_outs r join public.ride_members m on m.ride_out_id = r.id
@@ -412,25 +412,25 @@ select is(public.confirm_plan(current_setting('w.r3')::uuid), false,
 -- ---------- editing ----------
 select throws_ok(
   $$ select public.update_ride_out(current_setting('w.r3')::uuid, 'Kolka', now() + interval '4 days',
-       'everyone', 'steady', 15, false, null) $$,
+       'everyone', 'steady', 15, false, null, 'short', null, null) $$,
   'P0002', 'ride_out.not_found', 'Only the leader edits a ride'
 );
 
 set local request.jwt.claims to '{"sub": "00000000-0000-4000-8000-0000000005a1", "role": "authenticated"}';
 select throws_ok(
   $$ select public.update_ride_out(current_setting('w.r2')::uuid, 'Cēsis', now() + interval '2 days',
-       'nearby', 'steady', 2, false, null) $$,
+       'nearby', 'steady', 2, false, null, 'short', null, null) $$,
   '22023', 'ride_out.max_riders_below_joined',
   'The size can''t go below the riders already joined (2 joined + the leader)'
 );
 select throws_ok(
   $$ select public.update_ride_out(current_setting('w.r2')::uuid, 'Cēsis', now() + interval '15 days',
-       'nearby', 'steady', 3, false, null) $$,
+       'nearby', 'steady', 3, false, null, 'short', null, null) $$,
   '22023', 'ride_out.departs_at', 'An edit keeps departure within 14 days'
 );
 select lives_ok(
   $$ select public.update_ride_out(current_setting('w.r2')::uuid, 'Cēsis', now() + interval '2 days',
-       'kin', 'steady', 3, false, null) $$,
+       'kin', 'steady', 3, false, null, 'short', null, null) $$,
   'The leader narrows r2 to Kin only'
 );
 set local request.jwt.claims to '{"sub": "00000000-0000-4000-8000-0000000005c3", "role": "authenticated"}';
@@ -443,7 +443,7 @@ select isnt_empty(
 set local request.jwt.claims to '{"sub": "00000000-0000-4000-8000-0000000005a1", "role": "authenticated"}';
 select throws_ok(
   $$ select public.update_ride_out('00000000-0000-4000-8000-000000000601', 'Tukums',
-       now() + interval '1 day', 'nearby', 'steady', 6, false, null) $$,
+       now() + interval '1 day', 'nearby', 'steady', 6, false, null, 'short', null, null) $$,
   '55000', 'ride_out.closed', 'A ride that has left can''t be edited'
 );
 select lives_ok(
@@ -483,7 +483,7 @@ select throws_ok(
 );
 select throws_ok(
   $$ select public.update_ride_out(current_setting('w.r2')::uuid, 'Cēsis', now() + interval '2 days',
-       'nearby', 'steady', 3, false, null) $$,
+       'nearby', 'steady', 3, false, null, 'short', null, null) $$,
   '55000', 'ride_out.closed', '...no edits'
 );
 select throws_ok(

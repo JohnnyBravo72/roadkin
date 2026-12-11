@@ -1,40 +1,12 @@
-import { expect, test, type BrowserContext, type Page } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { collectErrors, expectNoHorizontalOverflow, expectTouchTargets } from './helpers'
+import { fakeOpenFreeMap } from './openFreeMapMock'
 
 // The map point picker (M5.1) on the style check page. OpenFreeMap is never reached: its style
-// and tiles are answered here, so the test doesn't depend on its servers. The style below
-// carries OpenFreeMap's own wording, which the app must replace.
-const STYLE = {
-  version: 8,
-  sources: {
-    openmaptiles: {
-      type: 'vector',
-      tiles: ['https://tiles.openfreemap.org/planet/test/{z}/{x}/{y}.pbf'],
-      maxzoom: 14,
-      attribution:
-        '<a href="https://openfreemap.org">OpenFreeMap</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    },
-  },
-  layers: [
-    { id: 'background', type: 'background', paint: { 'background-color': 'rgb(230, 228, 224)' } },
-    { id: 'water', type: 'fill', source: 'openmaptiles', 'source-layer': 'water' },
-  ],
-}
+// and tiles are answered by fakeOpenFreeMap (openFreeMapMock.ts).
 
 // Riga, Brīvības piemineklis: a made-up phone position.
 const PHONE = { latitude: 56.9515, longitude: 24.1133 }
-
-async function fakeOpenFreeMap(context: BrowserContext, { styleFails = false } = {}) {
-  await context.route('https://tiles.openfreemap.org/**', (route) => {
-    const url = route.request().url()
-    if (url.includes('/styles/')) {
-      if (styleFails) return route.abort('internetdisconnected')
-      return route.fulfill({ json: STYLE })
-    }
-    // An empty tile: nothing to draw.
-    return route.fulfill({ status: 200, contentType: 'application/x-protobuf', body: '' })
-  })
-}
 
 const picker = (page: Page) => page.locator('.map-picker')
 const useButton = (page: Page) => page.getByRole('button', { name: 'Use this point' })

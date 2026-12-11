@@ -325,7 +325,6 @@ describe('Password', () => {
 describe('the other tabs', () => {
   it.each([
     ['/quest', 'Quest', ['Take a quest', 'Challenges']],
-    ['/ride', 'Ride', ['Plan a ride', 'Record', 'Progress and challenges']],
     ['/map', 'Map', ['Road conditions', 'Places', 'Add your report']],
     ['/pitstop', 'Pitstop', ['Top', 'Services']],
   ])('%s shows what is coming, with nothing to tap', async (path, title, cards) => {

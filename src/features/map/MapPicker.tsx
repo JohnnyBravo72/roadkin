@@ -12,6 +12,8 @@ import {
   type LngLat,
 } from './mapStyle'
 import { usePhonePosition } from './usePhonePosition'
+import { useSheet } from '../../components/sheet/sheetContext'
+import type { PickPointOptions } from './useMapPicker'
 import './MapPicker.css'
 
 interface MapPickerProps {
@@ -261,6 +263,26 @@ export function MapPicker({ title, initial = null, onConfirm }: MapPickerProps) 
       >
         {t('map.picker.use')}
       </button>
+    </div>
+  )
+}
+
+/**
+ * The picker as the sheet's content. It asks for the sheet itself: the screen that opened it
+ * holds the sheet as it was before it opened, whose close() does nothing.
+ */
+export function MapPickerSheet({ title, initial, onPick }: PickPointOptions) {
+  const sheet = useSheet()
+  return (
+    <div className="wrap">
+      <MapPicker
+        title={title}
+        initial={initial}
+        onConfirm={(point) => {
+          sheet.close()
+          onPick(point)
+        }}
+      />
     </div>
   )
 }

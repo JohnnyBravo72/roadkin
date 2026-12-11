@@ -1,0 +1,424 @@
+/* Ride-outs (M5): the Ride tab's lists, the ride card, the posting form, "Which bike today?". */
+
+/* ---------- the Ride tab ---------- */
+.ride-plan {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ride-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ride-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ride-again {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 14px;
+}
+
+.ride-again__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ride-again__text b {
+  overflow-wrap: anywhere;
+}
+
+.ride-again__text small {
+  color: var(--muted);
+  font-size: var(--fs-body-s);
+}
+
+.ride-again .btn {
+  flex: none;
+}
+
+/* ---------- the ride card ---------- */
+.ride-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+}
+
+.ride-card--preview {
+  border-style: dashed;
+}
+
+.ride-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.ride-card__when {
+  margin-right: auto;
+  font-family: var(--f-mono);
+  font-size: var(--fs-body-s);
+  color: var(--paper-soft);
+}
+
+.ride-card__dest {
+  margin: 2px 0 0;
+  font-family: var(--f-display);
+  font-size: var(--fs-display-m);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.ride-card__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-body-s);
+  color: var(--paper-soft);
+}
+
+.ride-card__meta li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ride-card__meta li span {
+  overflow-wrap: anywhere;
+}
+
+.ride-card__meta .i {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--muted);
+}
+
+.ride-card__note {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.ride-tag,
+.ride-role {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  font-size: var(--fs-body-xs);
+  font-weight: 700;
+}
+
+.ride-tag--learners {
+  border-color: var(--moss);
+  color: var(--moss);
+}
+
+.ride-role--leader,
+.ride-role--joined {
+  border-color: var(--visor);
+  color: var(--visor);
+}
+
+.ride-role--requested {
+  border-color: var(--sun);
+  color: var(--sun);
+}
+
+.ride-role--cancelled {
+  color: var(--muted);
+}
+
+.ride-spots {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-body-s);
+  color: var(--paper-soft);
+}
+
+.ride-spots__bar {
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: var(--night-3);
+}
+
+.ride-spots__bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+/* ---------- "Which bike today?" ---------- */
+.which-bike {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 8px;
+}
+
+.which-bike .h-m,
+.which-bike .profile-note {
+  margin: 0;
+}
+
+.which-bike__row {
+  width: 100%;
+  min-height: var(--touch-min);
+  text-align: left;
+  color: inherit;
+}
+
+.which-bike__row[aria-pressed='true'] {
+  border-color: var(--paper-a35);
+  background: var(--paper-a08);
+}
+
+.which-bike__row:focus-visible {
+  outline: 2px solid var(--visor);
+  outline-offset: 2px;
+}
+
+/* ---------- the posting form ---------- */
+.ride-form__group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ride-form__group legend {
+  margin-bottom: 8px;
+  padding: 0;
+}
+
+.ride-form__pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.ride-form__small-label {
+  font-size: var(--fs-body-s);
+  color: var(--muted);
+}
+
+.ride-form input[type='date'],
+.ride-form input[type='time'] {
+  color-scheme: dark;
+}
+
+.ride-form__back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ride-form__back .field {
+  flex: 1;
+}
+
+.ride-point {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 14px;
+}
+
+.ride-point > .i {
+  flex: none;
+  color: var(--accent);
+}
+
+.ride-point__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ride-point__text small {
+  color: var(--muted);
+  font-size: var(--fs-body-s);
+}
+
+.ride-form__toggles {
+  padding: 4px 16px;
+}
+
+.ride-form__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 8px 0;
+}
+
+.ride-form__row + .ride-form__row {
+  border-top: 1px solid var(--line);
+}
+
+.ride-form__row-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.ride-form__row-text small {
+  color: var(--muted);
+  font-size: var(--fs-body-xs);
+  font-weight: 400;
+}
+
+.ride-stepper {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+
+.ride-stepper output {
+  min-width: 2ch;
+  text-align: center;
+  font-size: var(--fs-body-l);
+  font-weight: 700;
+}
+
+/* A switch: a pill that slides its knob right and turns orange when on. */
+.ride-switch {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 32px;
+  margin: 6px 0;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--night-3);
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+
+.ride-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--paper);
+  transition: transform 0.2s var(--ease-out);
+}
+
+.ride-switch:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.ride-switch:checked::after {
+  transform: translateX(20px);
+}
+
+.ride-switch:focus-visible {
+  outline: 2px solid var(--visor);
+  outline-offset: 2px;
+}
+
+.ride-switch:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* 16 px stops iOS from zooming in on focus. */
+.ride-note {
+  width: 100%;
+  min-height: 96px;
+  padding: 12px 14px;
+  resize: vertical;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--night-2-a78);
+  font: inherit;
+  font-size: 16px;
+  color: inherit;
+}
+
+.ride-note::placeholder {
+  color: var(--muted);
+}
+
+.ride-note:focus {
+  outline: none;
+  border-color: var(--visor);
+  box-shadow: 0 0 0 3px var(--visor-a14);
+}
+
+.ride-note[aria-invalid='true'] {
+  border-color: var(--sun);
+}
+
+.ride-note__hint {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ride-form__bike {
+  padding: 10px 12px 10px 10px;
+}
+
+.ride-form__preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ride-form__preview h2 {
+  margin: 0;
+}
+
+/* A small button inside a row (Change, Ride again): as wide as its text, 44 px tall. */
+.btn.ride-inline-btn {
+  flex: none;
+  width: auto;
+  height: var(--touch-min);
+  padding: 0 14px;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-body-s);
+}
