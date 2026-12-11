@@ -2,11 +2,13 @@ import type { ParseKeys } from 'i18next'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
-import { rideNewPath } from '../app/paths'
+import { rideNewPath, rideOutPath } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
 import { SoonCard } from '../components/screen/SoonCard'
 import { TabScreen } from '../components/screen/TabScreen'
 import { useAuth } from '../features/auth/authContext'
+import { SignInFirst } from '../features/auth/SignInFirst'
+import { NearbyRideOuts } from '../features/rideOut/NearbyRideOuts'
 import { RideOutCard } from '../features/rideOut/RideOutCard'
 import { rideDay } from '../features/rideOut/rideText'
 import { splitRideOuts, useMyRideOuts } from '../features/rideOut/useRideOuts'
@@ -15,7 +17,7 @@ import '../features/rideOut/RideOut.css'
 
 /**
  * Ride tab (the centre button): Plan a ride (M5: short or long; Random from M12), the rider's
- * ride-outs and "Ride again"; Ride-outs near you (M5 task 3), Start ride and riding mode (M6),
+ * ride-outs and "Ride again", Ride-outs near you (M5 task 3); Start ride and riding mode (M6),
  * recording and progress (M8) as "Soon" cards until each ships.
  */
 export function RideScreen() {
@@ -26,7 +28,11 @@ export function RideScreen() {
     <TabScreen title={t('screens.ride.title')} intro={t('screens.ride.intro')}>
       <PlanRide />
       {status === 'signedIn' && user ? <MyRideOuts riderId={user.id} /> : null}
-      <SoonCard icon="users" title={t('rideOut.near.title')} text={t('rideOut.near.text')} />
+      {status === 'signedIn' && user ? (
+        <NearbyRideOuts riderId={user.id} />
+      ) : status === 'signedOut' ? (
+        <NearSignIn />
+      ) : null}
       <SoonCard
         icon="locate"
         title={t('screens.ride.record')}
@@ -120,7 +126,7 @@ function MyRideOuts({ riderId }: { riderId: string }) {
           <ul className="ride-list">
             {upcoming.map((ride) => (
               <li key={ride.id}>
-                <RideOutCard ride={ride} now={now} />
+                <RideOutCard ride={ride} to={rideOutPath(ride.id)} now={now} />
               </li>
             ))}
           </ul>
@@ -158,5 +164,18 @@ function MyRideOuts({ riderId }: { riderId: string }) {
         </section>
       ) : null}
     </>
+  )
+}
+
+/** Ride-outs near you for a guest: the feed needs an account. */
+function NearSignIn() {
+  const { t } = useTranslation()
+  return (
+    <section className="ride-section" aria-labelledby="ride-near">
+      <h2 className="h-m" id="ride-near">
+        {t('rideOut.near.title')}
+      </h2>
+      <SignInFirst text={t('rideOut.near.signIn')} />
+    </section>
   )
 }

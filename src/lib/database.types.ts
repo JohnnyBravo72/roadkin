@@ -779,11 +779,13 @@ export type Database = {
           departs_at: string
           destination_name: string
           id: string
+          kind: string
           leader_first_name: string
           learners_welcome: boolean
           max_riders: number
           note: string
           pace: string
+          returns_at: string
           rider_count: number
         }[]
       }
@@ -814,6 +816,7 @@ export type Database = {
           bike_model: string
           decided_at: string
           display_name: string
+          is_kin: boolean
           plan_confirmed_at: string
           requested_at: string
           rider_id: string

@@ -25,7 +25,7 @@ import {
 } from './kinMock'
 import { bike, isoDay, mockGarageServer, serviceItem } from './garageMock'
 import { mockProfileServer } from './profileMock'
-import { mockRideOutServer, rideRow } from './rideOutMock'
+import { memberRow, mockRideOutServer, rideRow } from './rideOutMock'
 import { mockSupabaseAuth, RIDER, startSignedIn } from './supabaseMock'
 
 /**
@@ -73,11 +73,30 @@ async function mockGarage(page: Page) {
   })
 }
 
-/** The rider's ride-outs: a long one they lead, one they asked to join, one to ride again. */
+/** Laura's ride for everyone, near the rider: in the feed, and a ride's page. */
+const SIGULDA = rideRow('Sigulda', {
+  leader_id: LAURA.id,
+  leader_name: LAURA.display_name,
+  leader_bike_model: null,
+  visibility: 'everyone',
+  my_role: null,
+  rider_count: 3,
+  distance_km: 12,
+  learners_welcome: true,
+  note: 'Coffee at Gūtmaņala, back by sunset.',
+  departs_at: new Date(Date.now() + 3 * 86_400_000).toISOString(),
+})
+
+/**
+ * The rider's ride-outs: a long one they lead, one they asked to join, one to ride again; and
+ * Laura's ride, with Bruno on it.
+ */
 async function mockRides(page: Page) {
   const day = 86_400_000
   await mockRideOutServer(page, {
+    members: { [SIGULDA.id]: [memberRow(BRUNO, { bike_model: 'Yamaha MT-07' })] },
     rides: [
+      { ...SIGULDA },
       rideRow('Nordkapp', {
         kind: 'long',
         departs_at: new Date(Date.now() + 9 * day).toISOString(),
@@ -312,6 +331,33 @@ const STATES: Array<{ name: string; open: (page: Page, lang: string) => Promise<
       await expect(
         page.getByRole('heading', { level: 2, name: text(lang, 'rideOut.hub.again') }),
       ).toBeVisible()
+    },
+  },
+  {
+    name: 'Ride: ride-outs near you',
+    open: async (page, lang) => {
+      await page.goto('/ride')
+      // An area picked on the map before, kept on the phone.
+      await page.evaluate(
+        (rider) =>
+          localStorage.setItem(
+            'roadkin.rideArea',
+            JSON.stringify({ rider, lat: 56.95, lng: 24.11 }),
+          ),
+        RIDER.id,
+      )
+      await page.reload()
+      await expect(page.getByText(text(lang, 'rideOut.near.fromArea'))).toBeVisible()
+      await expect(page.getByRole('article').filter({ hasText: 'Sigulda' })).toBeVisible()
+    },
+  },
+  {
+    name: 'Ride: a ride-out',
+    open: async (page, lang) => {
+      await page.goto(`/ride/${SIGULDA.id}`)
+      await expect(h1(page)).toHaveText('Sigulda')
+      await expect(page.getByText(BRUNO.display_name)).toBeVisible()
+      await expect(page.getByRole('button', { name: text(lang, 'rideOut.page.ask') })).toBeEnabled()
     },
   },
   {

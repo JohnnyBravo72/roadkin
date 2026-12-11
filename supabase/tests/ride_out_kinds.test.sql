@@ -72,6 +72,9 @@ insert into public.bikes (id, owner_id, manufacturer, model, type) values
   ('00000000-0000-4000-8000-000000000de3', '00000000-0000-4000-8000-000000000db1', 'KTM', '390 Adventure', 'adventure'),
   ('00000000-0000-4000-8000-000000000de4', '00000000-0000-4000-8000-000000000db1', 'BMW', 'R 1250 GS', 'adventure'),
   ('00000000-0000-4000-8000-000000000de5', '00000000-0000-4000-8000-000000000dd1', 'Suzuki', 'SV650', 'naked');
+-- L and M show their bikes (Privacy › My bikes), which rides follow since M5 task 3.
+update public.profiles set bikes_visibility = 'everyone'
+where id in ('00000000-0000-4000-8000-000000000da1', '00000000-0000-4000-8000-000000000db1');
 
 -- ---------- posting ----------
 set local role authenticated;

@@ -20,10 +20,15 @@ export type RidePoint = [number, number]
 /** One ride-out as the app shows it. Meeting name and point only for its leader and joined riders. */
 export interface RideOut {
   id: string
+  /** Empty in a signed-out visitor's link preview. */
   leaderId: string
+  /** In the link preview, the first name only, and null unless the leader is findable by name. */
   leaderName: string | null
   leaderAvatarPath: string | null
-  /** The leader's bike for this ride ("Manufacturer Model"), shown to whoever sees the ride. */
+  /**
+   * The leader's bike for this ride ("Manufacturer Model"), only where their Privacy › My bikes
+   * lets the reader see it (since M5 task 3).
+   */
   leaderBike: string | null
   leaderIsKin: boolean
   kind: RideKind
@@ -170,6 +175,9 @@ export async function postRideOut(fields: RideOutFields): Promise<RideOutResult<
   }
 }
 
+const toRideOuts = (rows: CardRow[] | null) =>
+  (rows ?? []).map(toRideOut).filter((ride): ride is RideOut => ride !== null)
+
 /**
  * The rides the rider leads (past and cancelled too, for "Ride again") and the ones they asked to
  * join, joined, were declined from or left (until 12 h after departure), by departure.
@@ -178,10 +186,181 @@ export async function myRideOuts(): Promise<RideOutResult<RideOut[]>> {
   try {
     const { data, error } = await supabase().rpc('my_ride_outs')
     if (error) return failure(error)
+    return { ok: true, value: toRideOuts(data) }
+  } catch (error) {
+    return failure(error)
+  }
+}
+
+/** A position already rounded to about 1 km (nearArea.ts): never the phone's own. */
+export interface RoundedPosition {
+  lat: number
+  lng: number
+}
+
+/**
+ * Ride-outs near a rounded position (D68): friends' rides first, wherever they meet, then the
+ * others whose approximate area is within the radius, by departure. supabase-js posts the
+ * position in the request's body, so it is in no address that a server logs; the database
+ * measures from each ride's approximate area and stores nothing.
+ */
+export async function nearbyRideOuts(
+  at: RoundedPosition,
+  radiusKm = 50,
+): Promise<RideOutResult<RideOut[]>> {
+  try {
+    const { data, error } = await supabase().rpc('nearby_ride_outs', {
+      lat: at.lat,
+      lng: at.lng,
+      radius_km: radiusKm,
+    })
+    if (error) return failure(error)
+    return { ok: true, value: toRideOuts(data) }
+  } catch (error) {
+    return failure(error)
+  }
+}
+
+/** One ride as the rider may see it, or null when they can't (any reason looks the same). */
+export async function rideOut(rideId: string): Promise<RideOutResult<RideOut | null>> {
+  try {
+    const { data, error } = await supabase().rpc('ride_out', { ride_id: rideId })
+    if (error) return failure(error)
+    const row = Array.isArray(data) ? data[0] : data
+    return { ok: true, value: row ? toRideOut(row) : null }
+  } catch (error) {
+    return failure(error)
+  }
+}
+
+export type RideMemberStatus = 'requested' | 'joined' | 'declined' | 'left'
+
+/** One rider on a ride, as far as the reader may see them. */
+export interface RideMember {
+  riderId: string
+  displayName: string | null
+  avatarPath: string | null
+  /** Their bike for this ride, only where their Privacy › My bikes allows it. */
+  bike: string | null
+  status: RideMemberStatus
+  /** Already the reader's friend. */
+  isKin: boolean
+}
+
+const MEMBER_STATUSES: readonly RideMemberStatus[] = ['requested', 'joined', 'declined', 'left']
+
+/**
+ * The riders on a ride whom the reader may see: the leader sees everyone who asked, joined
+ * riders each other, anyone else their own row and the joined riders whose profiles they may
+ * see anyway. The rest are only counted ("+N riders").
+ */
+export async function rideOutMembers(rideId: string): Promise<RideOutResult<RideMember[]>> {
+  try {
+    const { data, error } = await supabase().rpc('ride_out_members', { ride_id: rideId })
+    if (error) return failure(error)
+    const members = (data ?? []).flatMap((row): RideMember[] =>
+      row.rider_id && MEMBER_STATUSES.includes(row.status as RideMemberStatus)
+        ? [
+            {
+              riderId: row.rider_id,
+              displayName: row.display_name,
+              avatarPath: row.avatar_path,
+              bike: row.bike_model,
+              status: row.status as RideMemberStatus,
+              isKin: row.is_kin === true,
+            },
+          ]
+        : [],
+    )
+    return { ok: true, value: members }
+  } catch (error) {
+    return failure(error)
+  }
+}
+
+/**
+ * What a signed-out visitor sees of an `everyone` ride opened by its link: the approximate card,
+ * with the leader's first name only if the leader is findable by name. Null for any other ride.
+ */
+export async function publicRideOut(rideId: string): Promise<RideOutResult<RideOut | null>> {
+  try {
+    const { data, error } = await supabase().rpc('public_ride_out', { ride_id: rideId })
+    if (error) return failure(error)
+    const row = data?.[0]
+    if (!row?.id || !row.departs_at) return { ok: true, value: null }
     return {
       ok: true,
-      value: (data ?? []).map(toRideOut).filter((ride): ride is RideOut => ride !== null),
+      value: {
+        id: row.id,
+        leaderId: '',
+        leaderName: row.leader_first_name,
+        leaderAvatarPath: null,
+        leaderBike: null,
+        leaderIsKin: false,
+        kind: oneOf<RideKind>(row.kind, ['short', 'long'], 'short'),
+        destination: row.destination_name ?? '',
+        departsAt: row.departs_at,
+        returnsAt: row.returns_at,
+        pace: oneOf<RidePace>(row.pace, ['chill', 'steady', 'spirited'], 'steady'),
+        maxRiders: row.max_riders ?? 0,
+        riderCount: row.rider_count ?? 1,
+        learnersWelcome: row.learners_welcome ?? false,
+        note: row.note,
+        visibility: 'everyone',
+        cancelled: false,
+        planChangedAt: null,
+        distanceKm: null,
+        myRole: null,
+        meetingName: null,
+        meetingPoint: null,
+      },
     }
+  } catch (error) {
+    return failure(error)
+  }
+}
+
+/** What asking to join did. */
+export type JoinResult = 'joined' | 'requested' | 'already' | 'declined' | 'full' | 'own' | 'closed'
+
+const JOIN_RESULTS: readonly JoinResult[] = [
+  'joined',
+  'requested',
+  'already',
+  'declined',
+  'full',
+  'own',
+  'closed',
+]
+
+/**
+ * Asks to join a ride, or joins at once (the leader's friends on a friends-only ride), with the
+ * rider's bike for it (null: their main bike).
+ */
+export async function requestToJoin(
+  rideId: string,
+  bikeId: string | null,
+): Promise<RideOutResult<JoinResult>> {
+  try {
+    const { data, error } = await supabase().rpc(
+      'request_to_join',
+      bikeId ? { ride_id: rideId, bike_id: bikeId } : { ride_id: rideId },
+    )
+    if (error) return failure(error)
+    return JOIN_RESULTS.includes(data as JoinResult)
+      ? { ok: true, value: data as JoinResult }
+      : { ok: false, error: 'unknown' }
+  } catch (error) {
+    return failure(error)
+  }
+}
+
+/** Withdraws a request or leaves the ride, before it departs. Whether anything changed. */
+export async function leaveRideOut(rideId: string): Promise<RideOutResult<boolean>> {
+  try {
+    const { data, error } = await supabase().rpc('leave_ride_out', { ride_id: rideId })
+    if (error) return failure(error)
+    return { ok: true, value: data === true }
   } catch (error) {
     return failure(error)
   }

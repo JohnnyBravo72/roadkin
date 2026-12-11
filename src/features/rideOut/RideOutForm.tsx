@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/icons/Icon'
 import { useToast } from '../../components/toast/toastContext'
 import { bikeLabel, type Bike } from '../../lib/api/garage'
+import type { BikesVisibility } from '../../lib/api/profile'
 import {
   postRideOut,
   type RideKind,
@@ -44,6 +45,8 @@ interface RideOutFormProps {
   /** The rider's name and id, for the preview. */
   riderName: string | null
   riderId: string
+  /** The rider's Privacy › My bikes, which decides who sees the bike; null while it loads. */
+  bikesVisibility: BikesVisibility | null
   onPosted: (rideId: string) => void
 }
 
@@ -82,7 +85,14 @@ const FORM_ERRORS: readonly string[] = [
  * meeting point on the map (never "my location"), when, the planned end, pace, who sees it, the
  * group size, learners, a note and the bike for this ride; with a preview of what riders see.
  */
-export function RideOutForm({ initial, bikes, riderName, riderId, onPosted }: RideOutFormProps) {
+export function RideOutForm({
+  initial,
+  bikes,
+  riderName,
+  riderId,
+  bikesVisibility,
+  onPosted,
+}: RideOutFormProps) {
   const { t } = useTranslation()
   const toast = useToast()
   const online = useOnline()
@@ -133,7 +143,13 @@ export function RideOutForm({ initial, bikes, riderName, riderId, onPosted }: Ri
     leaderId: riderId,
     leaderName: riderName,
     leaderAvatarPath: null,
-    leaderBike: chosenBike ? bikeLabel(chosenBike) : null,
+    // As a rider who isn't the leader's friend sees it: the bike only with My bikes on everyone
+    // (on a friends-only ride, friends see it too).
+    leaderBike:
+      chosenBike &&
+      (bikesVisibility === 'everyone' || (bikesVisibility === 'kin' && draft.visibility === 'kin'))
+        ? bikeLabel(chosenBike)
+        : null,
     leaderIsKin: false,
     kind: draft.kind,
     destination: tidyLine(draft.destination),
@@ -483,6 +499,11 @@ export function RideOutForm({ initial, bikes, riderName, riderId, onPosted }: Ri
               </button>
             ) : null}
           </div>
+          {bikesVisibility ? (
+            <p className="profile-note">
+              {t(`rideOut.form.bikeSeenBy.${bikesVisibility}` as ParseKeys)}
+            </p>
+          ) : null}
         </div>
       ) : null}
 

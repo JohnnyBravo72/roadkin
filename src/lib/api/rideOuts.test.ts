@@ -131,6 +131,109 @@ describe('ride-outs API', () => {
     })
   })
 
+  it('asks for the feed with the rounded position in the request body only', async () => {
+    client.rpc.mockResolvedValueOnce(answer([{ ...CARD, distance_km: 12, my_role: null }]))
+    const result = await api.nearbyRideOuts({ lat: 56.95, lng: 24.11 })
+    expect(client.rpc).toHaveBeenCalledWith('nearby_ride_outs', {
+      lat: 56.95,
+      lng: 24.11,
+      radius_km: 50,
+    })
+    expect(result.ok && result.value[0]).toMatchObject({ id: 'r1', distanceKm: 12, myRole: null })
+  })
+
+  it("reads one ride's page, or null when the rider can't see it", async () => {
+    client.rpc.mockResolvedValueOnce(answer([CARD]))
+    expect(await api.rideOut('r1')).toMatchObject({ ok: true, value: { id: 'r1' } })
+    expect(client.rpc).toHaveBeenCalledWith('ride_out', { ride_id: 'r1' })
+    client.rpc.mockResolvedValueOnce(answer([]))
+    expect(await api.rideOut('r1')).toEqual({ ok: true, value: null })
+  })
+
+  it('reads the riders with their bikes as allowed and whether they are friends', async () => {
+    client.rpc.mockResolvedValueOnce(
+      answer([
+        {
+          rider_id: 'u3',
+          display_name: 'Kaspars',
+          avatar_path: null,
+          bike_model: null,
+          status: 'joined',
+          requested_at: '2026-12-11T10:00:00Z',
+          decided_at: null,
+          plan_confirmed_at: null,
+          is_kin: true,
+        },
+        { rider_id: 'u4', status: 'something new' },
+      ]),
+    )
+    expect(await api.rideOutMembers('r1')).toEqual({
+      ok: true,
+      value: [
+        {
+          riderId: 'u3',
+          displayName: 'Kaspars',
+          avatarPath: null,
+          bike: null,
+          status: 'joined',
+          isKin: true,
+        },
+      ],
+    })
+  })
+
+  it('reads the link preview: first name or none, no bike, no meeting point', async () => {
+    client.rpc.mockResolvedValueOnce(
+      answer([
+        {
+          id: 'r1',
+          leader_first_name: null,
+          destination_name: 'Kolka',
+          departs_at: '2027-01-09T08:00:00+00:00',
+          pace: 'chill',
+          max_riders: 6,
+          rider_count: 2,
+          learners_welcome: true,
+          note: null,
+          area_lat: 57.75,
+          area_lng: 22.59,
+          kind: 'short',
+          returns_at: null,
+        },
+      ]),
+    )
+    const result = await api.publicRideOut('r1')
+    expect(client.rpc).toHaveBeenCalledWith('public_ride_out', { ride_id: 'r1' })
+    expect(result.ok && result.value).toMatchObject({
+      id: 'r1',
+      leaderName: null,
+      leaderBike: null,
+      destination: 'Kolka',
+      visibility: 'everyone',
+      meetingName: null,
+      meetingPoint: null,
+    })
+    client.rpc.mockResolvedValueOnce(answer([]))
+    expect(await api.publicRideOut('r2')).toEqual({ ok: true, value: null })
+  })
+
+  it('joins with the bike for the ride, or the main bike', async () => {
+    client.rpc.mockResolvedValueOnce(answer('requested'))
+    expect(await api.requestToJoin('r1', 'b2')).toEqual({ ok: true, value: 'requested' })
+    expect(client.rpc).toHaveBeenLastCalledWith('request_to_join', { ride_id: 'r1', bike_id: 'b2' })
+    client.rpc.mockResolvedValueOnce(answer('full'))
+    expect(await api.requestToJoin('r1', null)).toEqual({ ok: true, value: 'full' })
+    expect(client.rpc).toHaveBeenLastCalledWith('request_to_join', { ride_id: 'r1' })
+    client.rpc.mockResolvedValueOnce(refused('ride_out.bike'))
+    expect(await api.requestToJoin('r1', 'b9')).toEqual({ ok: false, error: 'bike' })
+  })
+
+  it('withdraws or leaves', async () => {
+    client.rpc.mockResolvedValueOnce(answer(true))
+    expect(await api.leaveRideOut('r1')).toEqual({ ok: true, value: true })
+    expect(client.rpc).toHaveBeenCalledWith('leave_ride_out', { ride_id: 'r1' })
+  })
+
   it('reads unknown values safely: a short ride, no role, no meeting point', async () => {
     client.rpc.mockResolvedValueOnce(
       answer([
