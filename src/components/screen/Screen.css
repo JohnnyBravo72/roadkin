@@ -72,7 +72,7 @@
   padding: 3px 8px;
   border-radius: var(--r-pill);
   border: 1px solid var(--line);
-  font-family: var(--f-mono);
+  font-family: var(--f-body);
   font-size: var(--fs-eyebrow);
   letter-spacing: var(--ls-eyebrow);
   text-transform: uppercase;
@@ -87,7 +87,7 @@
 
 .soon-card__parts {
   margin: 0;
-  font-family: var(--f-mono);
+  font-family: var(--f-body);
   font-size: var(--fs-body-xs);
   color: var(--muted);
 }
@@ -146,7 +146,7 @@
   border-radius: var(--r-pill);
   background: var(--sun);
   color: var(--night);
-  font-family: var(--f-mono);
+  font-family: var(--f-body);
   font-size: 12px;
   font-weight: 700;
 }

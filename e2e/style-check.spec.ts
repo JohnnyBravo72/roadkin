@@ -22,38 +22,59 @@ test.describe('style check page (390×844)', () => {
     expect(external).toEqual([])
   })
 
-  test('self-hosted fonts load, including Cyrillic fallbacks', async ({ page }) => {
+  test('the two self-hosted fonts load, Cyrillic included (D70)', async ({ page }) => {
     await page.goto('/style-check')
     const loaded = await page.evaluate(async () => {
       await document.fonts.ready
       const families = new Set<string>()
+      const files = new Set<string>()
       document.fonts.forEach((f) => {
         if (f.status === 'loaded') families.add(f.family.replace(/["']/g, ''))
       })
-      return [...families]
+      for (const entry of performance.getEntriesByType('resource')) {
+        const file = /\/([a-z-]+)-wght-normal[^/]*\.woff2/.exec(entry.name)?.[1]
+        if (file) files.add(file)
+      }
+      return { families: [...families].sort(), files: [...files].sort() }
     })
 
-    expect(loaded).toEqual(
-      expect.arrayContaining([
-        'Big Shoulders Display Variable',
-        'Instrument Sans Variable',
-        'JetBrains Mono Variable',
-        // Pulled in by the Cyrillic glyph check line.
-        'Oswald Variable',
-        'Inter Variable',
-      ]),
-    )
+    expect(loaded.families).toEqual(['Onest Variable', 'Unbounded Variable'])
+    // The Cyrillic glyph check line pulls in both fonts' Cyrillic files.
+    expect(loaded.files).toEqual(expect.arrayContaining(['onest-cyrillic', 'unbounded-cyrillic']))
   })
 
-  test('display heading uses the display font at 58 px', async ({ page }) => {
+  test('display heading uses Unbounded at 40 px, as written; body text Onest with tabular figures', async ({
+    page,
+  }) => {
     await page.goto('/style-check')
     const h1 = page.getByRole('heading', { level: 1 })
-    await expect(h1).toHaveCSS('font-size', '58px')
-    await expect(h1).toHaveCSS('font-weight', '900')
-    await expect(h1).toHaveCSS('text-transform', 'uppercase')
+    await expect(h1).toHaveCSS('font-size', '40px')
+    await expect(h1).toHaveCSS('font-weight', '700')
+    await expect(h1).toHaveCSS('text-transform', 'none')
     expect(await h1.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(
-      /^"?Big Shoulders Display Variable/,
+      /^"?Unbounded Variable/,
     )
+    const figures = await page.evaluate(() => ({
+      body: getComputedStyle(document.body).fontFamily,
+      text: getComputedStyle(document.body).fontVariantNumeric,
+      num: getComputedStyle(document.querySelector('.num')!).fontVariantNumeric,
+    }))
+    expect(figures.body).toMatch(/^"?Onest Variable/)
+    // Tabular figures for km, times and counts; running text keeps proportional ones.
+    expect(figures.num).toBe('tabular-nums')
+    expect(figures.text).toBe('normal')
+  })
+
+  test('Unbounded never draws the tab bar, buttons, chips or small labels (D70)', async ({
+    page,
+  }) => {
+    await page.goto('/style-check')
+    const inUnbounded = await page.evaluate(() =>
+      [...document.querySelectorAll('nav, nav *, button, button *, .chip, .eyebrow, label, small')]
+        .filter((el) => /Unbounded/.test(getComputedStyle(el).fontFamily))
+        .map((el) => el.outerHTML.slice(0, 80)),
+    )
+    expect(inUnbounded).toEqual([])
   })
 
   test('no horizontal overflow at phone width', async ({ page }) => {

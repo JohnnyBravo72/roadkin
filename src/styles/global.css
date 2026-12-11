@@ -55,21 +55,25 @@ h1[tabindex='-1']:focus {
 }
 
 /* ---------- type ---------- */
+/* Small labels are Onest (D70: never Unbounded), capitals spaced out. */
 .eyebrow {
-  font-family: var(--f-mono);
+  font-family: var(--f-body);
   font-size: var(--fs-eyebrow);
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: var(--ls-eyebrow);
   text-transform: uppercase;
   color: var(--muted);
 }
 
+/*
+ * Headings in Unbounded (D70), as written: Unbounded is wide, and in capitals long Latvian and
+ * Russian words would not fit a phone's width.
+ */
 .h-xl,
 .h-l,
 .h-m {
   margin: 0;
   font-family: var(--f-display);
-  text-transform: uppercase;
   text-wrap: balance;
   /* A word that can't fit (fallback font while loading, long Latvian words) breaks instead of
      being clipped. Words that fit are never broken. */
@@ -77,38 +81,41 @@ h1[tabindex='-1']:focus {
 }
 
 .h-xl {
-  font-weight: 900;
+  font-weight: 700;
   font-size: var(--fs-display-xl);
-  line-height: 0.86;
-  letter-spacing: 0.005em;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
 }
 
 .h-l {
-  font-weight: 800;
+  font-weight: 700;
   font-size: var(--fs-display-l);
-  line-height: 0.9;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
 }
 
 .h-m {
-  font-weight: 800;
+  font-weight: 600;
   font-size: var(--fs-display-m);
-  line-height: 1;
-  letter-spacing: 0.01em;
+  line-height: 1.2;
 }
 
 /*
- * The prototype's tight line height suits English capitals, which have no marks. Latvian,
- * Lithuanian, Estonian … capitals do (Ā Ē Š Ž above, Ļ Ņ Ģ Ķ Ą Ę below): at 0.86 a comma
- * under Ļ runs into the line below ("CEĻU." over "ATRODI" read as "ATŖODI"). 1.15 keeps the
- * marks clearly apart (checked with Ļ Ņ Ģ Ķ stacked over Ā Ē Š Ž at 58 px).
+ * Latvian, Lithuanian, Estonian … capitals carry marks (Ā Ē Š Ž above, Ļ Ņ Ģ Ķ Ą Ę below): on
+ * tight lines a comma under Ļ runs into the line below. A little more room keeps them apart.
  */
 .h-xl:not(:lang(en)),
 .h-l:not(:lang(en)) {
-  line-height: 1.15;
+  line-height: 1.22;
 }
 
+/*
+ * Tabular figures (D70; both fonts have them) where numbers are read as figures: km, times and
+ * counts. This class, the ride card's time, meta and places, the Garage's km and service rows,
+ * the invite code. Not running text, where a tabular 1 leaves a gap ("until 1 1 December").
+ */
 .num {
-  font-family: var(--f-mono);
+  font-family: var(--f-body);
   font-variant-numeric: tabular-nums;
 }
 
@@ -347,7 +354,7 @@ h1[tabindex='-1']:focus {
 
 /* A code from an email: spaced digits, easy to check against the email. */
 .field--code input {
-  font-family: var(--f-mono);
+  font-family: var(--f-body);
   letter-spacing: 0.3em;
 }
 

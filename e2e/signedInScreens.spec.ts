@@ -7,6 +7,7 @@ import {
   expectNoHorizontalOverflow,
   expectTabLabelsFit,
   expectTouchTargets,
+  expectUnboundedOnlyLarge,
   expectWordsFit,
   LANGUAGE_CODES,
   startInLanguage,
@@ -408,6 +409,7 @@ for (const lang of LANGUAGE_CODES) {
         await expectWordsFit(page)
         await expectTouchTargets(page)
         await expectTabLabelsFit(page)
+        await expectUnboundedOnlyLarge(page)
         expect(errors).toEqual([])
       })
     }

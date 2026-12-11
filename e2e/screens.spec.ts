@@ -5,6 +5,7 @@ import {
   expectNoHorizontalOverflow,
   expectTabLabelsFit,
   expectTouchTargets,
+  expectUnboundedOnlyLarge,
   expectWordsFit,
   LANGUAGE_CODES,
   openSosByHolding,
@@ -63,6 +64,7 @@ for (const lang of LANGUAGE_CODES) {
         await expectWordsFit(page)
         await expectTouchTargets(page)
         await expectTabLabelsFit(page)
+        await expectUnboundedOnlyLarge(page)
         expect(errors).toEqual([])
       })
     }
@@ -70,7 +72,7 @@ for (const lang of LANGUAGE_CODES) {
     test('headings never overflow sideways, even before the web fonts load', async ({ page }) => {
       // Every screen in one test: about 20 s alone, more while the whole suite runs.
       test.slow()
-      // Fallback fonts are wider than Big Shoulders Display: simulate a slow or failed font load.
+      // Fallback fonts may be wider than Unbounded and Onest: simulate a slow or failed font load.
       await page.route('**/*.woff2', (route) => route.abort())
       for (const path of SCREENS) {
         await page.goto(path)

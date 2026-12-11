@@ -567,7 +567,7 @@
       "version": "Версия",
       "licences": "Лицензии",
       "maps": "Картографические данные © участники OpenStreetMap, по лицензии Open Database License. Тайлы карты от OpenFreeMap, © OpenMapTiles. Карты отрисовывает MapLibre GL JS, © участники MapLibre и Mapbox, по лицензии BSD 3-Clause License.",
-      "fonts": "Шрифты: Big Shoulders Display, Instrument Sans, Oswald, Inter и JetBrains Mono, по лицензии SIL Open Font License.",
+      "fonts": "Шрифты: Unbounded и Onest, по лицензии SIL Open Font License.",
       "photos": "Фото во вступлении с Unsplash (maks_d, Adrian Dascal, DM David, Nick van der Vegt), по лицензии Unsplash License.",
       "software": "Сделано с помощью React, React Router, i18next, Supabase, qr и Workbox, по лицензии MIT License."
     }
