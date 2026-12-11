@@ -1,7 +1,9 @@
 /**
- * Kin invite codes (RK-155): 8 characters from an alphabet without look-alikes (no 0, 1, I, L,
- * O), shown as K7QM-4XPA. The same alphabet as private.kin_code_alphabet() in
- * supabase/migrations/*_kin_links.sql; the database decides whether a code works.
+ * Kin invite codes (RK-155): 8 characters, shown as K7QM-4XPA. The characters a code may
+ * contain (no 0, 1, I, L, O), as private.kin_code_alphabet() in supabase/migrations/*_kin_links.sql.
+ * Since 11 Dec 2026 the database makes new codes without S, B and Z too (they look like 5, 8, 2;
+ * *_kin_code_look_alikes.sql), and opens a new code typed with S, B or Z for 5, 8 or 2. The
+ * database decides whether a code works.
  */
 
 export const KIN_CODE_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'
