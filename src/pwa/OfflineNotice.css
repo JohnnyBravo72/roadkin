@@ -15,7 +15,7 @@
   background: var(--night-3);
   border-bottom: 1px solid var(--line);
   color: var(--paper);
-  font-family: var(--f-mono);
+  font-family: var(--f-body);
   font-size: var(--fs-eyebrow);
   font-weight: 500;
   letter-spacing: var(--ls-eyebrow);

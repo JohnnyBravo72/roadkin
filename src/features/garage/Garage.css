@@ -442,6 +442,7 @@
 
 .home-garage__name {
   font-family: var(--f-display);
+  font-weight: 600;
   font-size: var(--fs-display-m);
   line-height: 1.1;
   overflow-wrap: anywhere;
@@ -477,7 +478,7 @@
 .home-garage__next {
   margin: 0;
   color: var(--muted);
-  font-family: var(--f-mono);
+  font-family: var(--f-body);
   font-size: var(--fs-body-s);
 }
 

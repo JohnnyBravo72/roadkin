@@ -244,6 +244,26 @@ export async function expectTouchTargets(page: Page) {
 }
 
 /**
+ * D70: Unbounded draws only headings and big numbers. No text in it inside the tab bar, a
+ * button, a chip or a label, and none smaller than 18 px (small labels).
+ */
+export async function expectUnboundedOnlyLarge(page: Page) {
+  const misused = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('body *')]
+      .filter((el) =>
+        [...el.childNodes].some((node) => node.nodeType === 3 && node.textContent?.trim()),
+      )
+      .filter((el) => {
+        const style = getComputedStyle(el)
+        if (!/Unbounded/.test(style.fontFamily)) return false
+        return parseFloat(style.fontSize) < 18 || el.closest('nav, button, .chip, label') !== null
+      })
+      .map((el) => `${el.tagName.toLowerCase()} "${el.textContent?.trim().slice(0, 30)}"`),
+  )
+  expect(misused).toEqual([])
+}
+
+/**
  * Waits until the current history entry is no longer an open sheet's entry
  * (React Router keeps our location state in history.state.usr).
  */

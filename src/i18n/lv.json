@@ -566,7 +566,7 @@
       "version": "Versija",
       "licences": "Licences",
       "maps": "Kartes dati © OpenStreetMap līdzstrādnieki, saskaņā ar Open Database License. Kartes flīzes no OpenFreeMap, © OpenMapTiles. Kartes zīmē MapLibre GL JS, © MapLibre līdzstrādnieki un Mapbox, saskaņā ar BSD 3-Clause License.",
-      "fonts": "Fonti: Big Shoulders Display, Instrument Sans, Oswald, Inter un JetBrains Mono, saskaņā ar SIL Open Font License.",
+      "fonts": "Fonti: Unbounded un Onest, saskaņā ar SIL Open Font License.",
       "photos": "Ievada foto no Unsplash (maks_d, Adrian Dascal, DM David, Nick van der Vegt), saskaņā ar Unsplash License.",
       "software": "Veidots ar React, React Router, i18next, Supabase, qr un Workbox, saskaņā ar MIT License."
     }

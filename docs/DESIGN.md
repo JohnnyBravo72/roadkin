@@ -28,10 +28,12 @@ Night-ride, dark-first UI with a warm asphalt base and one strong accent (RoadKi
 Rules: orange = action, cyan = live, gold = reward and "needs attention soon", green = success, red = emergency only (plus the one button that deletes an account for good). Never use red for decoration, for a service that is due, or for a breakdown help request: red belongs to Call 112 and urgent SOS. Light mode is a "Could" (RK-031); keep everything on tokens so it can be added.
 
 ## 3. Typography
-- Display: **Big Shoulders Display** 800–900, uppercase, tight line height (headings, tile titles, big numbers). Fallback: Oswald.
-- Body: **Instrument Sans** 400–700 (fallback Inter).
-- Mono: **JetBrains Mono** 500–700 for eyebrows, points, km, coordinates, Plus Codes, times.
-- Russian: Big Shoulders Display and Instrument Sans have no Cyrillic, so in Russian (`:lang(ru)`) headings use **Oswald** and body text **Inter** for every letter and digit, never two fonts in one line (PROJECT_PLAN.md M2, decision Y). JetBrains Mono has Cyrillic itself. Russian runs about a quarter longer than English: check headings and buttons at 390×844.
+Two families since D70 (11 Dec 2026), self-hosted with the app (`src/styles/fonts.css`; no Google Fonts requests), each in the Latin, Latin Extended and Cyrillic subsets only, the same in every language:
+- Display: **Unbounded** 600–800, for headings, tile titles, the bike's name, a ride's destination and big numbers only. **Never** in the tab bar, buttons, chips, eyebrows, pills or any small label (the e2e check `expectUnboundedOnlyLarge` runs on every screen). Headings as written, not in capitals: Unbounded is wide, and in capitals long Latvian and Russian words wouldn't fit. Sizes: 40 px (intro, Sign in), 28 px (screen titles), 19 px (section headings, card titles), slightly tightened. The RoadKin wordmark stays in capitals, as a logo.
+- Body: **Onest** 400–800 for everything else: text, buttons, the tab bar, the SOS pill, eyebrows (600, capitals, spaced out) and what used to be mono (times, codes like `K7QM-4XPA`, @handles, counters).
+- Figures: **tabular** everywhere (`font-variant-numeric: tabular-nums` on the body), so km, times and counts line up. Both fonts have tabular figures.
+- The prototype's Big Shoulders Display, Instrument Sans and JetBrains Mono, and Oswald and Inter for Russian (decision Y), are gone. Only the recording test's plain-text report uses the phone's own monospace (`--f-code`, nothing downloaded). Russian runs about a quarter longer than English: check headings and buttons at 390×844 and 375×667.
+- Reading the rest of this document: "in mono" means Onest with tabular figures, and a large number shown "in mono" (a points balance, a blood type) is a big number in Unbounded; "the display font" is Unbounded.
 - Scale: 58 / 38 / 24 display; 16 / 15 / 13 / 12 body; eyebrows 11 px, letter-spacing .14em, uppercase.
 
 ## 4. Navigation and layout

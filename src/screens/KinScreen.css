@@ -43,7 +43,7 @@
 }
 
 .kin-code__value {
-  font-family: var(--f-mono);
+  font-family: var(--f-body);
   font-size: var(--fs-display-m);
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -132,7 +132,7 @@ a.kin-row__who {
 
 .kin-row__handle,
 .rider-head__handle {
-  font-family: var(--f-mono);
+  font-family: var(--f-body);
   font-size: var(--fs-body-s);
   color: var(--muted);
 }
@@ -211,7 +211,7 @@ a.kin-row__who {
   border-radius: var(--r-pill);
   background: var(--sun);
   color: var(--night);
-  font-family: var(--f-mono);
+  font-family: var(--f-body);
   font-size: 12px;
   font-weight: 700;
 }
@@ -289,7 +289,7 @@ a.kin-row__who {
 }
 
 .qr-card__handle {
-  font-family: var(--f-mono);
+  font-family: var(--f-body);
   font-size: var(--fs-body-l);
   font-weight: 700;
   overflow-wrap: anywhere;
