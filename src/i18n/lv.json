@@ -565,7 +565,7 @@
       "title": "Par lietotni",
       "version": "Versija",
       "licences": "Licences",
-      "maps": "Kartes dati © OpenStreetMap līdzstrādnieki, saskaņā ar Open Database License.",
+      "maps": "Kartes dati © OpenStreetMap līdzstrādnieki, saskaņā ar Open Database License. Kartes flīzes no OpenFreeMap, © OpenMapTiles. Kartes zīmē MapLibre GL JS, © MapLibre līdzstrādnieki un Mapbox, saskaņā ar BSD 3-Clause License.",
       "fonts": "Fonti: Big Shoulders Display, Instrument Sans, Oswald, Inter un JetBrains Mono, saskaņā ar SIL Open Font License.",
       "photos": "Ievada foto no Unsplash (maks_d, Adrian Dascal, DM David, Nick van der Vegt), saskaņā ar Unsplash License.",
       "software": "Veidots ar React, React Router, i18next, Supabase, qr un Workbox, saskaņā ar MIT License."
@@ -724,6 +724,166 @@
         "deleteConfirm": "Pieskaries vēlreiz, lai dzēstu",
         "deleted": "{{name}} izdzēsts."
       }
+    }
+  },
+  "map": {
+    "label": "Karte",
+    "credit": {
+      "osm": "© OpenStreetMap līdzstrādnieki"
+    },
+    "loading": "Ielādē karti…",
+    "error": "Karti neizdevās ielādēt. Pārbaudi savienojumu un mēģini vēlreiz.",
+    "retry": "Mēģināt vēlreiz",
+    "locate": "Parādīt, kur es esmu",
+    "locateDenied": "RoadKin nav atļauts izmantot tavu atrašanās vietu. Karti vari pārvietot arī tāpat.",
+    "locateFailed": "Tava atrašanās vieta šobrīd nav pieejama. Karti vari pārvietot arī tāpat.",
+    "picker": {
+      "how": "Pieskaries kartei, lai tur liktu atzīmi. Velc atzīmi, lai to pārvietotu.",
+      "none": "Atzīmes vēl nav.",
+      "placed": "Atzīme novietota.",
+      "pin": "Izvēlētā vieta",
+      "pinMiddle": "Likt atzīmi kartes vidū",
+      "use": "Izmantot šo vietu",
+      "publicPlace": "Šī atzīme ir tuvu vietai, kur tu esi tagad. Satiecieties publiskā vietā, piemēram, degvielas uzpildes stacijā vai stāvlaukumā, nevis pie mājām."
+    }
+  },
+  "rideOut": {
+    "signInFirst": "Pieslēdzies, lai publicētu izbraucienu vai lūgtu pievienoties.",
+    "retry": "Mēģināt vēlreiz",
+    "hub": {
+      "kind": "Brauciena veids",
+      "short": "Īss (ikdienas)",
+      "long": "Garš",
+      "mine": "Tavi izbraucieni",
+      "loading": "Ielādē tavus izbraucienus…",
+      "none": "Izbraucienu vēl nav. Šeit būs tie, kurus publicēsi vai kuriem lūgsi pievienoties.",
+      "again": "Braukt vēlreiz",
+      "lastTime": "Pēdējoreiz: {{day}}",
+      "againButton": "Braukt vēlreiz",
+      "againLabel": "Braukt vēlreiz uz {{destination}}"
+    },
+    "near": {
+      "title": "Izbraucieni tuvumā",
+      "text": "Citu braucēju izbraucieni tavā tuvumā, vispirms draugu."
+    },
+    "form": {
+      "newTitle": "Jauns izbrauciens",
+      "againTitle": "Braukt vēlreiz",
+      "intro": "Pastāsti, kurp brauc un kad izbrauc. Braucēji, kas redz izbraucienu, var lūgt pievienoties.",
+      "loading": "Ielādē tavu braucienu…",
+      "kind": {
+        "legend": "Brauciena veids",
+        "short": "Īss brauciens",
+        "shortHint": "Izbrauc 2 nedēļu laikā, atpakaļ tajā pašā dienā",
+        "long": "Garš brauciens",
+        "longHint": "Izbrauc 60 dienu laikā, atpakaļ 2 nedēļu laikā"
+      },
+      "destination": "Galamērķis",
+      "destinationPlaceholder": "Kurp? Pilsēta, ceļš vai vieta",
+      "meeting": "Tikšanās vieta",
+      "meetingName": "Tikšanās vietas nosaukums",
+      "meetingNamePlaceholder": "Nosauc to, piem., degvielas stacija Ulbrokā",
+      "pickPoint": "Likt atzīmi kartē",
+      "pointSet": "Atzīme kartē",
+      "change": "Mainīt",
+      "changePointLabel": "Mainīt tikšanās vietu kartē",
+      "meetingNote": "Precīzo vietu redz tikai braucēji, kas pievienojas. Satiecieties publiskā vietā, piemēram, degvielas uzpildes stacijā vai stāvlaukumā.",
+      "leaving": "Izbraukšana",
+      "date": "Datums",
+      "time": "Laiks",
+      "backShort": "Atpakaļ ap (nav obligāti)",
+      "backLong": "Atpakaļ (nav obligāti)",
+      "clearBack": "Notīrīt atgriešanās laiku",
+      "pace": "Temps",
+      "paceHints": {
+        "chill": "Mierīgi, daudz pieturu",
+        "steady": "Vienmērīgi, regulāras pieturas",
+        "spirited": "Garāki posmi, pieredzējušiem braucējiem"
+      },
+      "visibility": {
+        "legend": "Kas to redz",
+        "kin": "Draugi",
+        "kinHint": "Tikai tavi draugi. Viņi pievienojas bez lūguma.",
+        "nearby": "Braucēji tuvumā",
+        "nearbyHint": "Braucēji tikšanās vietas tuvumā un tavi draugi jebkur",
+        "everyone": "Visi",
+        "everyoneHint": "Kā braucēji tuvumā, un tu vari dalīties ar saiti"
+      },
+      "whoSees": "Braucēji, kas redz izbraucienu, redz tavu vārdu, foto un motociklu, ar kuru brauc, arī ja tavs profils ir privāts. Braucēji, kas nav tavi draugi, lūdz pievienoties, un tu izlem.",
+      "size": "Grupas lielums",
+      "sizeHint": "Ieskaitot tevi",
+      "fewer": "Mazāk braucēju",
+      "more": "Vairāk braucēju",
+      "learners": "Gaidīti jauni braucēji un 125 cm³",
+      "learnersHint": "Pievieno birku “Iesācējiem draudzīgs”",
+      "note": "Piezīme braucējiem (nav obligāti)",
+      "notePlaceholder": "Kafijas pauze Rojā, atpakaļ līdz saulrietam.",
+      "noteWarning": "To lasa visi, kas redz izbraucienu. Neraksti adresi.",
+      "noteCount": "{{used}}/{{max}}",
+      "bike": "Tavs motocikls šim braucienam",
+      "changeBikeLabel": "Mainīt motociklu šim braucienam",
+      "preview": "Kā to redzēs braucēji",
+      "post": "Publicēt izbraucienu",
+      "posted": "Izbrauciens publicēts",
+      "offline": "Tu esi bezsaistē. Publicēšanai vajag savienojumu.",
+      "errors": {
+        "destination": "Uzraksti, kurp brauc, līdz 80 rakstzīmēm.",
+        "meetingName": "Nosauc tikšanās vietu, līdz 80 rakstzīmēm.",
+        "meetingPoint": "Atzīmē tikšanās vietu kartē.",
+        "departsPast": "Izvēlies laiku, kas vēl nav pagājis.",
+        "departsTooFarShort": "Īss brauciens izbrauc 14 dienu laikā. Vēlākam izvēlies garu braucienu.",
+        "departsTooFarLong": "Garš brauciens izbrauc 60 dienu laikā.",
+        "backShort": "Atgriešanās laikam jābūt vēlākam par izbraukšanas laiku.",
+        "backLong": "Atgriešanās dienai jābūt izbraukšanas dienā vai līdz 14 dienām vēlāk.",
+        "note": "Piezīmē var būt līdz 280 rakstzīmēm."
+      }
+    },
+    "errors": {
+      "network": "Nav savienojuma. Pārbaudi internetu un mēģini vēlreiz.",
+      "tooManyUpcoming": "Tev jau ir 3 gaidāmi izbraucieni. Publicē nākamo, kad kāds no tiem būs sācies.",
+      "departsAt": "Šis izbraukšanas laiks vairs neder. Izvēlies citu.",
+      "returnsAt": "Atgriešanās laiks neder šim braucienam. Maini vai notīri to.",
+      "destination": "Uzraksti, kurp brauc, līdz 80 rakstzīmēm.",
+      "meetingName": "Nosauc tikšanās vietu, līdz 80 rakstzīmēm.",
+      "meetingPoint": "Atzīmē tikšanās vietu kartē vēlreiz.",
+      "note": "Piezīmē var būt līdz 280 rakstzīmēm.",
+      "maxRiders": "Grupā ir 2 līdz 15 braucēji.",
+      "bike": "Šī motocikla tavā garāžā vairs nav. Izvēlies citu.",
+      "unknown": "Kaut kas nogāja greizi. Mēģini vēlreiz."
+    },
+    "bike": {
+      "title": "Ar kuru motociklu šodien?",
+      "note": "Tikai šim braucienam. Tavs galvenais motocikls paliek tas pats."
+    },
+    "card": {
+      "ridingTo": "Brauc uz",
+      "noDestination": "Galamērķis vēl nav norādīts",
+      "meetingHidden": "Tikšanās vietu redz braucēji, kas pievienojas",
+      "long": "Garš brauciens",
+      "learners": "Iesācējiem draudzīgs",
+      "riders_zero": "{{joined}} no {{count}} braucējiem",
+      "riders_one": "{{joined}} no {{count}} braucēja",
+      "riders_other": "{{joined}} no {{count}} braucējiem",
+      "roles": {
+        "leader": "Tu vadi",
+        "requested": "Lūdzi pievienoties",
+        "joined": "Tu brauc līdzi",
+        "cancelled": "Atcelts"
+      }
+    },
+    "pace": {
+      "chill": "Mierīgs",
+      "steady": "Vienmērīgs",
+      "spirited": "Možs"
+    },
+    "when": {
+      "today": "Šodien",
+      "tomorrow": "Rīt",
+      "at": "{{day}} · {{time}}",
+      "backAround": "Atpakaļ ap {{time}}",
+      "backOn": "Atpakaļ {{day}}",
+      "backToday": "Atpakaļ šodien",
+      "backTomorrow": "Atpakaļ rīt"
     }
   }
 }

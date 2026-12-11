@@ -44,6 +44,12 @@ describe('PWA set-up', () => {
     expect(pwaOptions.workbox?.globIgnores).toContain('**/qrDecoder-*.js')
   })
 
+  it('leaves the map library out of the offline shell: it downloads when a map opens', () => {
+    expect(pwaOptions.workbox?.globIgnores).toEqual(
+      expect.arrayContaining(['**/maplibre-*.js', '**/maplibre-*.css']),
+    )
+  })
+
   it('serves the app shell for any address offline', () => {
     expect(pwaOptions.workbox?.navigateFallback).toBe('index.html')
   })

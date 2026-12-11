@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Icon } from '../components/icons/Icon'
 import { BIKE_TYPES, bikeTypeIcon } from '../features/garage/bikeTypes'
+import { MapPicker } from '../features/map/MapPicker'
+import type { LngLat } from '../features/map/mapStyle'
 import './StyleCheck.css'
 
 // Developer page (M0 task 2) for comparing the design system with prototype/index.html.
@@ -29,6 +31,11 @@ const TEXT = {
   glyphsLabel: 'Glyph check',
   bikesLabel: 'Bike types · filled (D66), for the team to review',
   bikesNote: 'As on the Ride button (20 px on orange) and in the Garage (32 px).',
+  mapLabel: 'Map point picker · M5.1',
+  mapNote: 'Downloaded only when opened. In the app it opens in a sheet (ride-outs from M5.2).',
+  mapOpen: 'Open the map',
+  mapTitle: 'Meeting point',
+  mapPicked: 'Chosen point:',
   glyphsLv: 'Ātri, ērti, droši: ģimene, ķivere, ļaudis, ņirgāšanās, šoseja, žogs',
   glyphsRu: 'Поехали кататься',
 } as const
@@ -49,6 +56,8 @@ const SWATCHES = [
 
 function StyleCheck() {
   const [pressed, setPressed] = useState<string>(TEXT.chips[1])
+  const [mapOpen, setMapOpen] = useState(false)
+  const [picked, setPicked] = useState<LngLat | null>(null)
 
   return (
     <main className="style-check wrap">
@@ -130,6 +139,23 @@ function StyleCheck() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="sc-section" aria-label={TEXT.mapLabel}>
+        <span className="eyebrow">{TEXT.mapLabel}</span>
+        <p className="sc-body-s muted">{TEXT.mapNote}</p>
+        {mapOpen ? (
+          <MapPicker title={TEXT.mapTitle} initial={picked} onConfirm={setPicked} />
+        ) : (
+          <button type="button" className="btn btn-ghost" onClick={() => setMapOpen(true)}>
+            {TEXT.mapOpen}
+          </button>
+        )}
+        {picked && (
+          <p className="num sc-mono">
+            {TEXT.mapPicked} {picked[1].toFixed(5)}, {picked[0].toFixed(5)}
+          </p>
+        )}
       </section>
 
       <section className="sc-section">

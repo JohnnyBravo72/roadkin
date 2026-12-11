@@ -564,7 +564,7 @@
       "title": "About",
       "version": "Version",
       "licences": "Licences",
-      "maps": "Map data © OpenStreetMap contributors, under the Open Database License.",
+      "maps": "Map data © OpenStreetMap contributors, under the Open Database License. Map tiles from OpenFreeMap, © OpenMapTiles. Maps drawn with MapLibre GL JS, © MapLibre contributors and Mapbox, under the BSD 3-Clause License.",
       "fonts": "Fonts: Big Shoulders Display, Instrument Sans, Oswald, Inter and JetBrains Mono, under the SIL Open Font License.",
       "photos": "Intro photos from Unsplash (maks_d, Adrian Dascal, DM David, Nick van der Vegt), under the Unsplash License.",
       "software": "Made with React, React Router, i18next, Supabase, qr and Workbox, under the MIT License."
@@ -723,6 +723,165 @@
         "deleteConfirm": "Tap again to delete",
         "deleted": "{{name}} deleted."
       }
+    }
+  },
+  "map": {
+    "label": "Map",
+    "credit": {
+      "osm": "© OpenStreetMap contributors"
+    },
+    "loading": "Loading the map…",
+    "error": "The map couldn't load. Check your connection and try again.",
+    "retry": "Try again",
+    "locate": "Show where I am",
+    "locateDenied": "RoadKin isn't allowed to use your location. You can still move the map.",
+    "locateFailed": "Your position isn't available right now. You can still move the map.",
+    "picker": {
+      "how": "Tap the map to put the pin there. Drag the pin to move it.",
+      "none": "No pin yet.",
+      "placed": "Pin placed.",
+      "pin": "Chosen point",
+      "pinMiddle": "Pin the middle of the map",
+      "use": "Use this point",
+      "publicPlace": "This pin is close to where you are now. Meet at a public place, such as a fuel station or a car park, rather than at home."
+    }
+  },
+  "rideOut": {
+    "signInFirst": "Sign in to post a ride-out or ask to join one.",
+    "retry": "Try again",
+    "hub": {
+      "kind": "Kind of ride",
+      "short": "Short (daily)",
+      "long": "Long",
+      "mine": "Your ride-outs",
+      "loading": "Loading your ride-outs…",
+      "none": "No ride-outs yet. The ones you post or ask to join show up here.",
+      "again": "Ride again",
+      "lastTime": "Last time: {{day}}",
+      "againButton": "Ride again",
+      "againLabel": "Ride again to {{destination}}"
+    },
+    "near": {
+      "title": "Ride-outs near you",
+      "text": "Rides other riders post near you, your friends' first."
+    },
+    "form": {
+      "newTitle": "New ride-out",
+      "againTitle": "Ride again",
+      "intro": "Say where you're riding and when you leave. Riders who can see the ride can ask to join.",
+      "loading": "Loading your ride…",
+      "kind": {
+        "legend": "Kind of ride",
+        "short": "Short ride",
+        "shortHint": "Leaves within 2 weeks, back the same day",
+        "long": "Long ride",
+        "longHint": "Leaves within 60 days, back within 2 weeks"
+      },
+      "destination": "Destination",
+      "destinationPlaceholder": "Where to? A town, road or place",
+      "meeting": "Meeting point",
+      "meetingName": "Name of the meeting point",
+      "meetingNamePlaceholder": "Name it, e.g. the fuel station in Ulbroka",
+      "pickPoint": "Put the pin on the map",
+      "pointSet": "Pin on the map",
+      "change": "Change",
+      "changePointLabel": "Change the meeting point on the map",
+      "meetingNote": "Only riders who join see the exact point. Meet at a public place, such as a fuel station or a car park.",
+      "leaving": "Leaving",
+      "date": "Date",
+      "time": "Time",
+      "backShort": "Back around (optional)",
+      "backLong": "Back on (optional)",
+      "clearBack": "Clear when you're back",
+      "pace": "Pace",
+      "paceHints": {
+        "chill": "Easy going, lots of stops",
+        "steady": "Even riding, regular stops",
+        "spirited": "Longer stretches, for experienced riders"
+      },
+      "visibility": {
+        "legend": "Who can see it",
+        "kin": "Friends",
+        "kinHint": "Only your friends. They join without asking.",
+        "nearby": "Riders nearby",
+        "nearbyHint": "Riders near the meeting point, and your friends wherever they are",
+        "everyone": "Everyone",
+        "everyoneHint": "Like riders nearby, and you can share a link to it"
+      },
+      "whoSees": "Riders who can see the ride see your name, photo and the bike you ride on it, even if your profile is private. Riders who aren't your friends ask to join, and you decide.",
+      "size": "Group size",
+      "sizeHint": "Including you",
+      "fewer": "Fewer riders",
+      "more": "More riders",
+      "learners": "New riders and 125 cc welcome",
+      "learnersHint": "Adds a learner-friendly tag",
+      "note": "Note for riders (optional)",
+      "notePlaceholder": "Coffee stop in Roja, back by sunset.",
+      "noteWarning": "Everyone who sees the ride reads this. Don't write an address.",
+      "noteCount": "{{used}}/{{max}}",
+      "bike": "Your bike for this ride",
+      "changeBikeLabel": "Change the bike for this ride",
+      "preview": "How riders will see it",
+      "post": "Post ride-out",
+      "posted": "Ride-out posted",
+      "offline": "You're offline. Posting needs a connection.",
+      "errors": {
+        "destination": "Write where you're riding, up to 80 characters.",
+        "meetingName": "Name the meeting point, up to 80 characters.",
+        "meetingPoint": "Put the meeting point on the map.",
+        "departsPast": "Pick a time later than now.",
+        "departsTooFarShort": "A short ride leaves within 14 days. For a later one, make it a long ride.",
+        "departsTooFarLong": "A long ride leaves within 60 days.",
+        "backShort": "The time you're back has to be later than the time you leave.",
+        "backLong": "The day you're back has to be the day you leave or up to 14 days later.",
+        "note": "The note can have up to 280 characters."
+      }
+    },
+    "errors": {
+      "network": "No connection. Check the internet and try again.",
+      "tooManyUpcoming": "You already have 3 ride-outs coming up. Post another once one of them has left.",
+      "departsAt": "That departure time doesn't work any more. Pick another one.",
+      "returnsAt": "The time you're back doesn't fit the ride. Change it or clear it.",
+      "destination": "Write where you're riding, up to 80 characters.",
+      "meetingName": "Name the meeting point, up to 80 characters.",
+      "meetingPoint": "Put the meeting point on the map again.",
+      "note": "The note can have up to 280 characters.",
+      "maxRiders": "A group is 2 to 15 riders.",
+      "bike": "That bike isn't in your Garage any more. Pick another one.",
+      "unknown": "Something went wrong. Try again."
+    },
+    "bike": {
+      "title": "Which bike today?",
+      "note": "Only for this ride. Your main bike stays the same."
+    },
+    "card": {
+      "ridingTo": "Riding to",
+      "noDestination": "Destination not set yet",
+      "meetingHidden": "Meeting point shown to riders who join",
+      "long": "Long ride",
+      "learners": "Learner friendly",
+      "riders_one": "{{joined}} of {{count}} rider",
+      "riders_other": "{{joined}} of {{count}} riders",
+      "roles": {
+        "leader": "You lead",
+        "requested": "Asked to join",
+        "joined": "You're in",
+        "cancelled": "Cancelled"
+      }
+    },
+    "pace": {
+      "chill": "Chill",
+      "steady": "Steady",
+      "spirited": "Spirited"
+    },
+    "when": {
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "at": "{{day}} · {{time}}",
+      "backAround": "Back around {{time}}",
+      "backOn": "Back on {{day}}",
+      "backToday": "Back today",
+      "backTomorrow": "Back tomorrow"
     }
   }
 }

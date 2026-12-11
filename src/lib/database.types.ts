@@ -426,6 +426,7 @@ export type Database = {
       }
       ride_members: {
         Row: {
+          bike_id: string | null
           created_at: string
           decided_at: string | null
           plan_confirmed_at: string | null
@@ -435,6 +436,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          bike_id?: string | null
           created_at?: string
           decided_at?: string | null
           plan_confirmed_at?: string | null
@@ -443,6 +445,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          bike_id?: string | null
           created_at?: string
           decided_at?: string | null
           plan_confirmed_at?: string | null
@@ -451,6 +454,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "ride_members_bike_id_fkey"
+            columns: ["bike_id"]
+            isOneToOne: false
+            referencedRelation: "bikes"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "ride_members_ride_out_id_fkey"
             columns: ["ride_out_id"]
@@ -475,6 +485,8 @@ export type Database = {
           destination: unknown
           destination_name: string
           id: string
+          kind: string
+          leader_bike_id: string | null
           leader_id: string
           learners_welcome: boolean
           max_riders: number
@@ -482,6 +494,7 @@ export type Database = {
           note: string | null
           pace: string
           plan_changed_at: string | null
+          returns_at: string | null
           status: string
           visibility: string
         }
@@ -493,6 +506,8 @@ export type Database = {
           destination?: unknown
           destination_name: string
           id?: string
+          kind?: string
+          leader_bike_id?: string | null
           leader_id: string
           learners_welcome?: boolean
           max_riders?: number
@@ -500,6 +515,7 @@ export type Database = {
           note?: string | null
           pace?: string
           plan_changed_at?: string | null
+          returns_at?: string | null
           status?: string
           visibility?: string
         }
@@ -510,6 +526,8 @@ export type Database = {
           destination?: unknown
           destination_name?: string
           id?: string
+          kind?: string
+          leader_bike_id?: string | null
           leader_id?: string
           learners_welcome?: boolean
           max_riders?: number
@@ -517,10 +535,18 @@ export type Database = {
           note?: string | null
           pace?: string
           plan_changed_at?: string | null
+          returns_at?: string | null
           status?: string
           visibility?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "ride_outs_leader_bike_id_fkey"
+            columns: ["leader_bike_id"]
+            isOneToOne: false
+            referencedRelation: "bikes"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "ride_outs_leader_id_fkey"
             columns: ["leader_id"]
@@ -729,8 +755,10 @@ export type Database = {
       }
       post_ride_out: {
         Args: {
+          bike_id?: string
           departs_at: string
           destination_name: string
+          kind?: string
           learners_welcome?: boolean
           max_riders?: number
           meeting_lat: number
@@ -738,6 +766,7 @@ export type Database = {
           meeting_name: string
           note?: string
           pace?: string
+          returns_at?: string
           visibility?: string
         }
         Returns: string
@@ -763,7 +792,10 @@ export type Database = {
         Args: { ride_id: string; rider_id: string }
         Returns: boolean
       }
-      request_to_join: { Args: { ride_id: string }; Returns: string }
+      request_to_join: {
+        Args: { bike_id?: string; ride_id: string }
+        Returns: string
+      }
       reset_rider_link: { Args: Record<PropertyKey, never>; Returns: string }
       ride_out: {
         Args: { lat?: number; lng?: number; ride_id: string }
@@ -837,12 +869,15 @@ export type Database = {
       unblock_rider: { Args: { rider: string }; Returns: boolean }
       update_ride_out: {
         Args: {
+          bike_id: string
           departs_at: string
           destination_name: string
+          kind: string
           learners_welcome: boolean
           max_riders: number
           note: string
           pace: string
+          returns_at: string
           ride_id: string
           visibility: string
         }
@@ -880,6 +915,8 @@ export type Database = {
         meeting_name: string | null
         meeting_lat: number | null
         meeting_lng: number | null
+        kind: string | null
+        returns_at: string | null
       }
       rider_card: {
         rider_id: string | null
