@@ -43,6 +43,7 @@
 }
 
 .kin-code__value {
+  font-variant-numeric: tabular-nums;
   font-family: var(--f-body);
   font-size: var(--fs-display-m);
   font-weight: 700;

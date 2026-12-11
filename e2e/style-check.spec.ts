@@ -54,9 +54,15 @@ test.describe('style check page (390×844)', () => {
     expect(await h1.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(
       /^"?Unbounded Variable/,
     )
-    const body = await page.evaluate(() => getComputedStyle(document.body))
-    expect(body.fontFamily).toMatch(/^"?Onest Variable/)
-    expect(body.fontVariantNumeric).toBe('tabular-nums')
+    const figures = await page.evaluate(() => ({
+      body: getComputedStyle(document.body).fontFamily,
+      text: getComputedStyle(document.body).fontVariantNumeric,
+      num: getComputedStyle(document.querySelector('.num')!).fontVariantNumeric,
+    }))
+    expect(figures.body).toMatch(/^"?Onest Variable/)
+    // Tabular figures for km, times and counts; running text keeps proportional ones.
+    expect(figures.num).toBe('tabular-nums')
+    expect(figures.text).toBe('normal')
   })
 
   test('Unbounded never draws the tab bar, buttons, chips or small labels (D70)', async ({

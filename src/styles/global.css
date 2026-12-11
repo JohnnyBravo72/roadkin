@@ -26,8 +26,6 @@ body {
   font-family: var(--f-body);
   font-size: var(--fs-body);
   line-height: var(--lh-body);
-  /* Every km, time and count lines up: digits are all one width (both fonts have them, D70). */
-  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
@@ -111,6 +109,11 @@ h1[tabindex='-1']:focus {
   line-height: 1.22;
 }
 
+/*
+ * Tabular figures (D70; both fonts have them) where numbers are read as figures: km, times and
+ * counts. This class, the ride card's time, meta and places, the Garage's km and service rows,
+ * the invite code. Not running text, where a tabular 1 leaves a gap ("until 1 1 December").
+ */
 .num {
   font-family: var(--f-body);
   font-variant-numeric: tabular-nums;

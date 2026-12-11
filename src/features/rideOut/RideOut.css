@@ -73,6 +73,7 @@
 }
 
 .ride-card__when {
+  font-variant-numeric: tabular-nums;
   margin-right: auto;
   font-family: var(--f-body);
   font-size: var(--fs-body-s);
@@ -89,6 +90,7 @@
 }
 
 .ride-card__meta {
+  font-variant-numeric: tabular-nums;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -157,6 +159,7 @@
 }
 
 .ride-spots {
+  font-variant-numeric: tabular-nums;
   display: flex;
   align-items: center;
   gap: 10px;
