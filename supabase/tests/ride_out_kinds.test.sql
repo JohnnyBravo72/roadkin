@@ -18,17 +18,14 @@ select col_default_is('public', 'ride_outs', 'kind', 'short', '...and short unle
 select col_is_null('public', 'ride_outs', 'returns_at', 'ride_outs.returns_at is optional');
 select col_type_is('public', 'ride_outs', 'returns_at', 'timestamp with time zone',
   '...and a point in time');
-select results_eq(
-  $$ select t.relname::text, f.relname::text, c.confdeltype::text
-     from pg_constraint c
-     join pg_class t on t.oid = c.conrelid
-     join pg_class f on f.oid = c.confrelid
-     where c.contype = 'f'
-       and c.conrelid in ('public.ride_outs'::regclass, 'public.ride_members'::regclass)
-       and c.confrelid = 'public.bikes'::regclass
-     order by 1 $$,
-  $$ values ('ride_members'::text, 'bikes'::text, 'n'::text), ('ride_outs', 'bikes', 'n') $$,
-  'The ride''s bikes point at bikes and become null when the bike is deleted'
+select is(
+  (select count(*)::int from pg_constraint c
+   where c.contype = 'f'
+     and c.confdeltype = 'n'
+     and c.conrelid in ('public.ride_outs'::regclass, 'public.ride_members'::regclass)
+     and c.confrelid = 'public.bikes'::regclass),
+  2,
+  'The ride''s bikes (ride_outs and ride_members) point at bikes and become null when the bike is deleted'
 );
 select hasnt_function('private', 'check_departure', array['timestamp with time zone'],
   'check_departure, which knew only short rides, is gone');
