@@ -68,6 +68,8 @@ for (const lang of LANGUAGE_CODES) {
     }
 
     test('headings never overflow sideways, even before the web fonts load', async ({ page }) => {
+      // Every screen in one test: about 20 s alone, more while the whole suite runs.
+      test.slow()
       // Fallback fonts are wider than Big Shoulders Display: simulate a slow or failed font load.
       await page.route('**/*.woff2', (route) => route.abort())
       for (const path of SCREENS) {
