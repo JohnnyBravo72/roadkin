@@ -505,7 +505,7 @@
       "signInFirst": "Piesakies, lai izvēlētos, kas ko redz.",
       "questsNote": "Misijas un nozīmītes būs pieejamas drīzumā. Šis iestatījums noteiks, kas redz tavējās.",
       "findNote": "Tavs nosūtītais uzaicinājums darbojas vienmēr, lai ko tu šeit izvēlētos.",
-      "bikesNote": "Izbrauciens, ko tu izsludini vai kuram pievienojies, rāda motociklu, ar kuru brauc, visiem, kas redz šo izbraucienu, lai ko tu šeit izvēlētos.",
+      "bikesNote": "Tas nosaka arī, kas redz motociklu, ar kuru brauc izbraucienā, ko publicē vai kuram pievienojies.",
       "audience": {
         "nobody": {
           "label": "Tikai es",
@@ -764,7 +764,19 @@
     },
     "near": {
       "title": "Izbraucieni tuvumā",
-      "text": "Citu braucēju izbraucieni tavā tuvumā, vispirms draugu."
+      "ask": "Redzi izbraucienus savā tuvumā, vispirms draugu. Tava atrašanās vieta tiek noapaļota līdz aptuveni 1 km, izmantota tikai šai meklēšanai un netiek saglabāta.",
+      "useLocation": "Izmantot manu atrašanās vietu",
+      "pickArea": "Izvēlēties apvidu kartē",
+      "pickTitle": "Kur meklēt izbraucienus",
+      "changeArea": "Mainīt apvidu",
+      "fromPhone": "Tavā tuvumā, noapaļots līdz aptuveni 1 km",
+      "fromArea": "Tevis izvēlētā apvidus tuvumā",
+      "locating": "Nosaka, kur tu esi…",
+      "denied": "RoadKin nav piekļuves tavai atrašanās vietai. Izvēlies apvidu kartē.",
+      "failed": "Neizdevās noteikt tavu atrašanās vietu. Mēģini vēlreiz vai izvēlies apvidu kartē.",
+      "loading": "Meklē izbraucienus…",
+      "none": "Šobrīd tuvumā nav izbraucienu. Publicē savu vai paskaties citā apvidū.",
+      "signIn": "Pieslēdzies, lai redzētu izbraucienus tuvumā un lūgtu pievienoties."
     },
     "form": {
       "newTitle": "Jauns izbrauciens",
@@ -809,7 +821,7 @@
         "everyone": "Visi",
         "everyoneHint": "Kā braucēji tuvumā, un tu vari dalīties ar saiti"
       },
-      "whoSees": "Braucēji, kas redz izbraucienu, redz tavu vārdu, foto un motociklu, ar kuru brauc, arī ja tavs profils ir privāts. Braucēji, kas nav tavi draugi, lūdz pievienoties, un tu izlem.",
+      "whoSees": "Braucēji, kas redz izbraucienu, redz tavu vārdu un foto, arī ja tavs profils ir privāts, un tavu motociklu, ja to atļauj Privātums › Mani motocikli. Braucēji, kas nav tavi draugi, lūdz pievienoties, un tu izlem.",
       "size": "Grupas lielums",
       "sizeHint": "Ieskaitot tevi",
       "fewer": "Mazāk braucēju",
@@ -836,6 +848,11 @@
         "backShort": "Atgriešanās laikam jābūt vēlākam par izbraukšanas laiku.",
         "backLong": "Atgriešanās dienai jābūt izbraukšanas dienā vai līdz 14 dienām vēlāk.",
         "note": "Piezīmē var būt līdz 280 rakstzīmēm."
+      },
+      "bikeSeenBy": {
+        "nobody": "Šo motociklu redzi tikai tu: sadaļā Privātums › Mani motocikli ir “Tikai es”.",
+        "kin": "Tavi draugi redz šo motociklu izbraucienā (Privātums › Mani motocikli).",
+        "everyone": "Braucēji, kas redz izbraucienu, redz šo motociklu (Privātums › Mani motocikli)."
       }
     },
     "errors": {
@@ -869,7 +886,13 @@
         "requested": "Lūdzi pievienoties",
         "joined": "Tu brauc līdzi",
         "cancelled": "Atcelts"
-      }
+      },
+      "aRider": "RoadKin braucējs",
+      "friend": "Drauga izbrauciens",
+      "away_zero": "Aptuveni {{count}} km attālumā",
+      "away_one": "Aptuveni {{count}} km attālumā",
+      "away_other": "Aptuveni {{count}} km attālumā",
+      "awayUnder1": "Tuvāk par 1 km"
     },
     "pace": {
       "chill": "Mierīgs",
@@ -884,6 +907,55 @@
       "backOn": "Atpakaļ {{day}}",
       "backToday": "Atpakaļ šodien",
       "backTomorrow": "Atpakaļ rīt"
+    },
+    "page": {
+      "title": "Izbrauciens",
+      "loading": "Ielādē izbraucienu…",
+      "unavailable": "Šo izbraucienu nevar atvērt",
+      "unavailableText": "Iespējams, tas jau ir sācies vai atcelts, vai arī tas ir tikai dažiem braucējiem.",
+      "toRide": "Uz cilni Brauciens",
+      "riders": "Braucēji",
+      "leads": "Vada izbraucienu",
+      "you": "Tu",
+      "moreRiders_zero": "+{{count}} braucēju",
+      "moreRiders_one": "+{{count}} braucējs",
+      "moreRiders_other": "+{{count}} braucēji",
+      "friend": "Draugs",
+      "addFriendLabel": "Pievienot draugos: {{name}}",
+      "join": "Pievienoties",
+      "joinNote": "Tu esi vadītāja draugs, tāpēc brauc līdzi uzreiz un redzi tikšanās vietu.",
+      "ask": "Lūgt pievienoties",
+      "askNote": "{{name}} izlems. Kad brauksi līdzi, redzēsi tikšanās vietu.",
+      "joinedToast": "Tu brauc līdzi. Tikšanās vieta ir izbrauciena lapā.",
+      "requestedToast": "Lūgums nosūtīts. {{name}} izlems.",
+      "requested": "Lūgums nosūtīts. Gaidām, ko izlems {{name}}.",
+      "leave": "Pamest izbraucienu",
+      "leaveConfirm": "Pieskaries vēlreiz, lai pamestu",
+      "withdraw": "Atsaukt lūgumu",
+      "withdrawConfirm": "Pieskaries vēlreiz, lai atsauktu",
+      "leftToast": "Tu vairs nebrauc šajā izbraucienā.",
+      "withdrawnToast": "Lūgums atsaukts.",
+      "cancelled": "Šis izbrauciens ir atcelts.",
+      "departed": "Šis izbrauciens jau ir sācies.",
+      "declined": "Tu nevari pievienoties šim izbraucienam.",
+      "full": "Pilns: visas vietas aizņemtas.",
+      "fullNow": "Pēdējo vietu kāds tikko aizņēma.",
+      "closed": "Šim izbraucienam vairs nevar pievienoties.",
+      "offline": "Tu esi bezsaistē. Lai pievienotos, vajag savienojumu."
+    },
+    "preview": {
+      "signIn": "Pieslēdzies, lai lūgtu pievienoties. Braucēji, kas brauc līdzi, redz tikšanās vietu.",
+      "unavailableText": "Iespējams, saite ir veca vai izbrauciens jau ir sācies vai atcelts.",
+      "signInOthers": "Pieslēdzies, lai atrastu citus izbraucienus tuvumā."
+    },
+    "share": {
+      "title": "Dalīties ar izbraucienu",
+      "note": "Ikviens ar saiti redz izbraucienu bez tikšanās vietas un, pieslēdzies, var lūgt pievienoties.",
+      "share": "Dalīties ar izbraucienu",
+      "copy": "Kopēt saiti",
+      "copied": "Saite nokopēta.",
+      "copyFailed": "Saiti neizdevās nokopēt.",
+      "text": "Izbrauciens: {{destination}}, {{when}}. Pievienojies RoadKin: {{link}}"
     }
   }
 }

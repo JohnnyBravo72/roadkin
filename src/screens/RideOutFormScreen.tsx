@@ -11,6 +11,7 @@ import { useMyProfile } from '../features/profile/useMyProfile'
 import { RideOutForm } from '../features/rideOut/RideOutForm'
 import { draftFrom, newDraft } from '../features/rideOut/rideOutFields'
 import { useMyRideOuts } from '../features/rideOut/useRideOuts'
+import type { BikesVisibility } from '../lib/api/profile'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import './ProfileScreen.css'
 
@@ -60,6 +61,7 @@ function PostRideOut({ riderId, kind, again }: PostRideOutProps) {
   const bikes = useMyBikes(riderId).state
   const profile = useMyProfile(riderId).state
   const name = profile.status === 'ready' ? profile.profile.displayName : null
+  const bikesVisibility = profile.status === 'ready' ? profile.profile.bikesVisibility : null
   const onPosted = () => void navigate(paths.ride, { replace: true })
 
   if (again) {
@@ -69,6 +71,7 @@ function PostRideOut({ riderId, kind, again }: PostRideOutProps) {
         rideId={again}
         bikes={bikes.status === 'ready' ? bikes.value : null}
         name={name}
+        bikesVisibility={bikesVisibility}
         onPosted={onPosted}
       />
     )
@@ -79,6 +82,7 @@ function PostRideOut({ riderId, kind, again }: PostRideOutProps) {
       riderId={riderId}
       bikes={bikes.status === 'ready' ? bikes.value : null}
       name={name}
+      bikesVisibility={bikesVisibility}
       onPosted={onPosted}
     />
   )
@@ -88,6 +92,7 @@ interface FormPartProps {
   riderId: string
   bikes: Parameters<typeof RideOutForm>[0]['bikes']
   name: string | null
+  bikesVisibility: BikesVisibility | null
   onPosted: () => void
 }
 
@@ -96,6 +101,7 @@ function NewRide({
   riderId,
   bikes,
   name,
+  bikesVisibility,
   onPosted,
 }: FormPartProps & { kind: 'short' | 'long' }) {
   const [initial] = useState(() => newDraft(new Date(), kind))
@@ -106,13 +112,21 @@ function NewRide({
       bikes={bikes}
       riderName={name}
       riderId={riderId}
+      bikesVisibility={bikesVisibility}
       onPosted={onPosted}
     />
   )
 }
 
 /** "Ride again": the form filled from one of the rider's own past rides. */
-function RideAgain({ rideId, riderId, bikes, name, onPosted }: FormPartProps & { rideId: string }) {
+function RideAgain({
+  rideId,
+  riderId,
+  bikes,
+  name,
+  bikesVisibility,
+  onPosted,
+}: FormPartProps & { rideId: string }) {
   const { t } = useTranslation()
   const { state, reload } = useMyRideOuts(riderId)
   const [now] = useState(() => new Date())
@@ -143,6 +157,7 @@ function RideAgain({ rideId, riderId, bikes, name, onPosted }: FormPartProps & {
       bikes={bikes}
       riderName={name}
       riderId={riderId}
+      bikesVisibility={bikesVisibility}
       onPosted={onPosted}
     />
   )

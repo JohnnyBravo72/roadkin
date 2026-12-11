@@ -3,6 +3,7 @@ import { AppShell } from '../components/shell/AppShell'
 import { takeAuthRedirectError } from '../features/auth/authRedirect'
 import { StartGate } from '../features/auth/StartGate'
 import { takeKinLinkFromAddress } from '../features/kin/pendingKin'
+import { takeRideLinkFromAddress } from '../features/rideOut/pendingRide'
 import { AboutScreen } from '../screens/AboutScreen'
 import { AccountScreen } from '../screens/AccountScreen'
 
@@ -28,6 +29,7 @@ import { RiderLinkScreen } from '../screens/RiderLinkScreen'
 import { RiderScreen } from '../screens/RiderScreen'
 import { RideScreen } from '../screens/RideScreen'
 import { RideOutFormScreen } from '../screens/RideOutFormScreen'
+import { RideOutScreen } from '../screens/RideOutScreen'
 import { ScanScreen } from '../screens/ScanScreen'
 import { ServiceItemScreen } from '../screens/ServiceItemScreen'
 import { SettingsScreen } from '../screens/SettingsScreen'
@@ -62,6 +64,7 @@ export const routes: RouteObject[] = [
       { path: paths.quest, element: <QuestScreen /> },
       { path: paths.ride, element: <RideScreen /> },
       { path: paths.rideNew, element: <RideOutFormScreen /> },
+      { path: paths.rideOut, element: <RideOutScreen /> },
       { path: paths.map, element: <MapScreen /> },
       { path: paths.pitstop, element: <PitstopScreen /> },
       { path: paths.garage, element: <GarageScreen /> },
@@ -117,6 +120,8 @@ export const routes: RouteObject[] = [
 export function createAppRouter() {
   // A Friends link (/#kin=<code> or /#rider=<token>) is kept for later and leaves the address.
   takeKinLinkFromAddress()
+  // A ride-out link (/?ride=<id>) becomes the ride's page, and is kept for after Sign in.
+  takeRideLinkFromAddress(import.meta.env.BASE_URL)
   // Supabase's report of a failed Google return becomes Sign in before anything reads it.
   takeAuthRedirectError()
   // BASE_URL is '/' locally and the repository path on GitHub Pages (set in M0 task 6).

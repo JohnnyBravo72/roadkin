@@ -125,8 +125,8 @@ set local request.jwt.claims to '{"sub": "00000000-0000-4000-8000-0000000006c1",
 
 select results_eq(
   $$ select leader_bike_model from public.ride_out('00000000-0000-4000-8000-0000000006f1') $$,
-  $$ values ('Yamaha MT-07'::text) $$,
-  'A ride-out shows its leader''s bike (the main bike until M5) to whoever sees the ride, whatever My bikes says (D38)'
+  $$ values (null::text) $$,
+  'A ride-out shows its leader''s bike only as My bikes allows (since M5 task 3; D38 changed)'
 );
 
 reset role;

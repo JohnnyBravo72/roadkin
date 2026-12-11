@@ -34,11 +34,14 @@ const dayIn = (days: number) => {
 async function start(
   page: Page,
   context: BrowserContext,
-  { rides = [] as RideRow[], bikes = 2 } = {},
+  { rides = [] as RideRow[], bikes = 2, bikesVisibility = 'nobody' } = {},
 ) {
   await fakeOpenFreeMap(context)
   await mockSupabaseAuth(page)
-  await mockProfileServer(page, { display_name: 'Mārtiņš Ozols' })
+  await mockProfileServer(page, {
+    display_name: 'Mārtiņš Ozols',
+    bikes_visibility: bikesVisibility,
+  })
   await mockKinServer(page, {})
   const honda = bike('Africa Twin', {
     manufacturer: 'Honda',
@@ -119,7 +122,12 @@ test('a rider posts a short ride on another bike, sees the preview and finds it 
   await expect(preview).toContainText('Tomorrow · 10:00')
   await expect(preview).toContainText('Back around 16:30')
   await expect(preview).toContainText('Meeting point shown to riders who join')
-  await expect(preview).toContainText('Mārtiņš Ozols · Yamaha MT-07')
+  // My bikes is on only me (the default): riders won't see the bike, and the form says so.
+  await expect(preview).toContainText('Mārtiņš Ozols')
+  await expect(preview).not.toContainText('Yamaha MT-07')
+  await expect(
+    page.getByText('Only you see this bike: Privacy › My bikes is set to Only me.'),
+  ).toBeVisible()
   await expect(preview).not.toContainText('Ulbroka fuel')
   await expectNoHorizontalOverflow(page)
   await expectTouchTargets(page)
@@ -246,13 +254,19 @@ test('"Ride again" fills the form from a past ride; a fourth upcoming ride is re
   await expect(h1(page)).toHaveText('Ride again')
 })
 
-test('with one bike there is nothing to choose; the bike is still on the ride', async ({
+test('with one bike there is nothing to choose; the bike is still on the ride, shown as My bikes allows', async ({
   page,
   context,
 }) => {
-  await start(page, context, { bikes: 1 })
+  await start(page, context, { bikes: 1, bikesVisibility: 'everyone' })
   await page.goto('/ride/new')
   const bikeRow = page.getByRole('group', { name: 'Your bike for this ride' })
   await expect(bikeRow).toContainText('Honda Africa Twin')
   await expect(page.getByRole('button', { name: 'Change the bike for this ride' })).toHaveCount(0)
+  await expect(
+    page.getByText('Riders who see the ride see this bike (Privacy › My bikes).'),
+  ).toBeVisible()
+  await expect(page.locator('.ride-card--preview')).toContainText(
+    'Mārtiņš Ozols · Honda Africa Twin',
+  )
 })

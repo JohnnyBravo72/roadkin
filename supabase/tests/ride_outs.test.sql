@@ -537,8 +537,8 @@ select results_eq(
 select results_eq(
   $$ select leader_name, leader_bike_model, leader_is_kin, my_role
      from public.nearby_ride_outs(56.9496, 24.1052) where destination_name = 'Cēsis' $$,
-  $$ values ('Laura Liepa'::text, 'Ténéré 700'::text, false, null::text) $$,
-  'A card shows the leader''s name and motorcycle'
+  $$ values ('Laura Liepa'::text, null::text, false, null::text) $$,
+  'A card shows the leader''s name; their bike only as Privacy › My bikes allows (M5 task 3)'
 );
 select is_empty(
   'select 1 from public.nearby_ride_outs(56.9496, 24.1052, 5)',
@@ -679,8 +679,8 @@ set local role anon;
 select results_eq(
   $$ select leader_first_name, destination_name, rider_count, round(area_lat::numeric, 6)::text
      from public.public_ride_out('00000000-0000-4000-8000-000000000303') $$,
-  $$ select 'Laura'::text, 'Kolka'::text, 4, split_part(current_setting('ride.kolka_area'), ',', 1) $$,
-  'A visitor opening an everyone ride''s link sees the approximate card, the leader''s first name only'
+  $$ select null::text, 'Kolka'::text, 4, split_part(current_setting('ride.kolka_area'), ',', 1) $$,
+  'A visitor opening an everyone ride''s link sees the approximate card; no name for a leader who isn''t findable by name (M5 task 3)'
 );
 select is_empty(
   $$ select 1 from public.public_ride_out('00000000-0000-4000-8000-000000000301')

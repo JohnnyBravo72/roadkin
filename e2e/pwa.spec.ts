@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { FAKE_SUPABASE_URL } from './fakeSupabase'
 import { openSosByHolding, sosButton } from './helpers'
 
 /**
@@ -54,6 +55,47 @@ test.describe('installable PWA under /roadkin/ (GitHub Pages build, 390×844)', 
     const notFound = await request.get(`${BASE}404.html`)
     expect(notFound.status()).toBe(200)
     expect(await notFound.text()).toBe(index)
+  })
+
+  test("a ride-out link (the root with ?ride=<id>) opens the ride's page under /roadkin/", async ({
+    page,
+  }) => {
+    const id = '0f8e2c4a-6b1d-4e3f-9a7c-5d2b8e1f4a6c'
+    const cors = {
+      'access-control-allow-origin': '*',
+      'access-control-allow-headers': '*',
+      'access-control-allow-methods': '*',
+    }
+    await page.route(`${FAKE_SUPABASE_URL}/rest/v1/rpc/public_ride_out`, (route) =>
+      route.request().method() === 'OPTIONS'
+        ? route.fulfill({ status: 204, headers: cors })
+        : route.fulfill({
+            status: 200,
+            headers: cors,
+            contentType: 'application/json',
+            body: JSON.stringify([
+              {
+                id,
+                leader_first_name: null,
+                destination_name: 'Kolka',
+                departs_at: new Date(Date.now() + 86_400_000).toISOString(),
+                pace: 'steady',
+                max_riders: 6,
+                rider_count: 2,
+                learners_welcome: false,
+                note: null,
+                area_lat: 57.75,
+                area_lng: 22.59,
+                kind: 'short',
+                returns_at: null,
+              },
+            ]),
+          }),
+    )
+    await page.goto(`./?ride=${id}`)
+    await expect(page).toHaveURL(new RegExp(`${BASE}ride/${id}$`))
+    await expect(heading(page)).toHaveText('Kolka')
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex')
   })
 
   test('looks for a new version when the app comes back to the front (one-tap updates)', async ({

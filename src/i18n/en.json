@@ -504,7 +504,7 @@
       "signInFirst": "Sign in to choose who sees what.",
       "questsNote": "Quests and badges arrive soon. This decides who sees yours.",
       "findNote": "An invite you send always works, whatever you choose here.",
-      "bikesNote": "A ride-out you post or join shows the bike you ride on it to whoever sees that ride, whatever you choose here.",
+      "bikesNote": "This also decides who sees the bike you ride on a ride-out you post or join.",
       "audience": {
         "nobody": {
           "label": "Only me",
@@ -763,7 +763,19 @@
     },
     "near": {
       "title": "Ride-outs near you",
-      "text": "Rides other riders post near you, your friends' first."
+      "ask": "See rides posted near you, your friends' first. Your position is rounded to about 1 km, used only for this search and never kept.",
+      "useLocation": "Use my location",
+      "pickArea": "Pick an area on the map",
+      "pickTitle": "Where to look for ride-outs",
+      "changeArea": "Change area",
+      "fromPhone": "Near you, rounded to about 1 km",
+      "fromArea": "Near the area you picked",
+      "locating": "Finding where you are…",
+      "denied": "Location is off for RoadKin. Pick an area on the map instead.",
+      "failed": "Your location couldn't be found. Try again, or pick an area on the map.",
+      "loading": "Looking for ride-outs…",
+      "none": "No ride-outs near here right now. Post one, or look in another area.",
+      "signIn": "Sign in to see ride-outs near you and ask to join."
     },
     "form": {
       "newTitle": "New ride-out",
@@ -808,7 +820,7 @@
         "everyone": "Everyone",
         "everyoneHint": "Like riders nearby, and you can share a link to it"
       },
-      "whoSees": "Riders who can see the ride see your name, photo and the bike you ride on it, even if your profile is private. Riders who aren't your friends ask to join, and you decide.",
+      "whoSees": "Riders who can see the ride see your name and photo, even if your profile is private, and your bike if Privacy › My bikes lets them. Riders who aren't your friends ask to join, and you decide.",
       "size": "Group size",
       "sizeHint": "Including you",
       "fewer": "Fewer riders",
@@ -835,6 +847,11 @@
         "backShort": "The time you're back has to be later than the time you leave.",
         "backLong": "The day you're back has to be the day you leave or up to 14 days later.",
         "note": "The note can have up to 280 characters."
+      },
+      "bikeSeenBy": {
+        "nobody": "Only you see this bike: Privacy › My bikes is set to Only me.",
+        "kin": "Your friends see this bike on the ride (Privacy › My bikes).",
+        "everyone": "Riders who see the ride see this bike (Privacy › My bikes)."
       }
     },
     "errors": {
@@ -867,7 +884,12 @@
         "requested": "Asked to join",
         "joined": "You're in",
         "cancelled": "Cancelled"
-      }
+      },
+      "aRider": "A RoadKin rider",
+      "friend": "Friend's ride",
+      "away_one": "About {{count}} km away",
+      "away_other": "About {{count}} km away",
+      "awayUnder1": "Less than 1 km away"
     },
     "pace": {
       "chill": "Chill",
@@ -882,6 +904,54 @@
       "backOn": "Back on {{day}}",
       "backToday": "Back today",
       "backTomorrow": "Back tomorrow"
+    },
+    "page": {
+      "title": "Ride-out",
+      "loading": "Loading the ride-out…",
+      "unavailable": "This ride-out can't be opened",
+      "unavailableText": "It may have left or been cancelled, or it's only for some riders.",
+      "toRide": "Go to the Ride tab",
+      "riders": "Riders",
+      "leads": "Leads the ride",
+      "you": "You",
+      "moreRiders_one": "+{{count}} more rider",
+      "moreRiders_other": "+{{count}} more riders",
+      "friend": "Friend",
+      "addFriendLabel": "Add {{name}} as a friend",
+      "join": "Join ride",
+      "joinNote": "You're friends with the leader, so you're in at once and see the meeting point.",
+      "ask": "Ask to join",
+      "askNote": "{{name}} decides. Once you're in, you see the meeting point.",
+      "joinedToast": "You're in. The meeting point is on the ride's page.",
+      "requestedToast": "Asked to join. {{name}} decides.",
+      "requested": "Asked to join. Waiting for {{name}}.",
+      "leave": "Leave this ride",
+      "leaveConfirm": "Tap again to leave",
+      "withdraw": "Withdraw request",
+      "withdrawConfirm": "Tap again to withdraw",
+      "leftToast": "You're no longer on this ride.",
+      "withdrawnToast": "Request withdrawn.",
+      "cancelled": "This ride-out was cancelled.",
+      "departed": "This ride-out has left.",
+      "declined": "You can't join this ride-out.",
+      "full": "Full: every place is taken.",
+      "fullNow": "Someone took the last place just now.",
+      "closed": "This ride-out can't be joined any more.",
+      "offline": "You're offline. Joining needs a connection."
+    },
+    "preview": {
+      "signIn": "Sign in to ask to join. Riders who join see where the ride meets.",
+      "unavailableText": "The link may be old, or the ride has left or was cancelled.",
+      "signInOthers": "Sign in to find other ride-outs near you."
+    },
+    "share": {
+      "title": "Share this ride",
+      "note": "Anyone with the link sees the ride without its meeting point, and signs in to ask to join.",
+      "share": "Share ride",
+      "copy": "Copy link",
+      "copied": "Link copied.",
+      "copyFailed": "The link couldn't be copied.",
+      "text": "Ride-out to {{destination}}, {{when}}. Join on RoadKin: {{link}}"
     }
   }
 }

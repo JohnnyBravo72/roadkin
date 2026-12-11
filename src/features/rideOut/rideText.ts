@@ -39,6 +39,26 @@ export function rideWhen(iso: string, t: TFunction, language: string, now = new 
   })
 }
 
+/**
+ * When a ride leaves, for a message read later: always the date, never "Today", "Sat 14 Dec ·
+ * 10:00" (with the year when it isn't this year).
+ */
+export function rideDateTime(
+  iso: string,
+  t: TFunction,
+  language: string,
+  now = new Date(),
+): string {
+  const at = new Date(iso)
+  const day = new Intl.DateTimeFormat(locale(language), {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    ...(at.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }),
+  }).format(at)
+  return t('rideOut.when.at', { day, time: rideTime(iso, language) })
+}
+
 /** The planned end: "Back around 14:00" (short), "Back on Sat 20 Dec" (long), or null. */
 export function rideBack(
   ride: Pick<RideOut, 'kind' | 'returnsAt'>,

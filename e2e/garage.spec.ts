@@ -350,7 +350,10 @@ test.describe('Service, Home and the Ride button (390×844)', () => {
     await expect(page.getByRole('link', { name: /My bikes/ })).toContainText('Only me')
     await page.getByRole('link', { name: /My bikes/ }).click()
     await expect(h1(page)).toHaveText('My bikes')
-    await expect(page.getByText(/^A ride-out you post or join shows the bike/)).toBeVisible()
+    // Since M5 task 3 the choice covers ride-outs too.
+    await expect(
+      page.getByText(/^This also decides who sees the bike you ride on a ride-out/),
+    ).toBeVisible()
     await page.getByRole('radio', { name: /My friends/ }).check({ force: true })
     await expect(toastRegion(page)).toHaveText('Saved.')
     expect(profile.saves).toEqual([{ bikes_visibility: 'kin' }])

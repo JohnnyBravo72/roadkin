@@ -11,6 +11,8 @@ export const paths = {
   pitstop: '/pitstop',
   // From Ride
   rideNew: '/ride/new',
+  /** One ride-out; also where a shared link (/roadkin/?ride=<id>) opens. */
+  rideOut: '/ride/:rideId',
   // From Home
   garage: '/garage',
   garageNew: '/garage/new',
@@ -64,6 +66,11 @@ export function rideNewPath(options: { kind?: 'short' | 'long'; again?: string }
   if (options.again) params.set('again', options.again)
   const query = params.toString()
   return query ? `${paths.rideNew}?${query}` : paths.rideNew
+}
+
+/** One ride-out's page. */
+export function rideOutPath(rideId: string): string {
+  return paths.rideOut.replace(':rideId', encodeURIComponent(rideId))
 }
 
 /** One of the rider's bikes in the Garage, or its edit form. */
