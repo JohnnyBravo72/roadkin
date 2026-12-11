@@ -62,14 +62,14 @@ begin
   if check_ride_times.departs_at is null
      or check_ride_times.departs_at <= now()
      or check_ride_times.departs_at > now()
-        + case check_ride_times.kind when 'long' then interval '60 days' else interval '14 days' end
+        + (case check_ride_times.kind when 'long' then interval '60 days' else interval '14 days' end)
   then
     raise exception 'ride_out.departs_at' using errcode = '22023';
   end if;
   if check_ride_times.returns_at is not null and (
     check_ride_times.returns_at <= check_ride_times.departs_at
     or check_ride_times.returns_at > check_ride_times.departs_at
-       + case check_ride_times.kind when 'long' then interval '15 days' else interval '24 hours' end
+       + (case check_ride_times.kind when 'long' then interval '15 days' else interval '24 hours' end)
   ) then
     raise exception 'ride_out.returns_at' using errcode = '22023';
   end if;
