@@ -89,6 +89,7 @@ describe('buildReport', () => {
     const report = buildReport(session({ fixes }), 35.5)
     expect(report.summary.distanceM).toBeGreaterThan(35_900)
     expect(report.text).toContain('Distance: 36.00 km')
+    expect(report.text).toContain('Across gaps, as straight lines: 0.00 km')
     expect(report.text).toContain('RoadKin +1.4 %')
     expect(report.text).toContain('Check 1, no gap over 1 min with the page in front: PASS')
     expect(report.text).toContain('Check 2, distance within 5 % of the reference app: PASS')
@@ -108,6 +109,8 @@ describe('buildReport', () => {
     })
     expect(buildReport(hiddenGap, null).text).toContain('page in front: PASS')
     expect(buildReport(hiddenGap, null).text).toContain('page hidden')
+    // The gap's km: the straight line from 1.8 km to 4.5 km north, whatever the road did.
+    expect(buildReport(hiddenGap, null).text).toContain('Across gaps, as straight lines: 2.70 km')
 
     const visibleGap = buildReport(session({ fixes }), null)
     expect(visibleGap.screenOnGaps).toHaveLength(1)

@@ -104,8 +104,14 @@ describe('analyseTrack', () => {
     const after = drive(60, 15, { from: 60 * 15 + 180 * 15, t: T0 + 240_000 })
     const s = analyseTrack([...after, ...before])
     expect(s.gaps).toEqual([{ from: T0 + 60_000, to: T0 + 240_000 }])
-    // Across the gap only the straight line counts.
+    // Across the gap only the straight line counts: 2.7 km, from 900 m to 3 600 m north.
     expect(s.distanceM).toBeGreaterThan(4_400)
+    expect(s.acrossGapsM).toBeGreaterThan(2_690)
+    expect(s.acrossGapsM).toBeLessThan(2_710)
+  })
+
+  it('counts nothing across gaps on a drive without one', () => {
+    expect(analyseTrack(drive(600, 20)).acrossGapsM).toBe(0)
   })
 
   it('handles no readings', () => {
