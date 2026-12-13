@@ -63,6 +63,11 @@ export interface TrackSummary {
   jumps: number
   /** The distance: used readings, without standing-still jitter and auto-paused time. */
   distanceM: number
+  /**
+   * The part of distanceM counted across gaps: steps between used readings more than gapMs
+   * apart, which can only be the straight line from before the gap to after it.
+   */
+  acrossGapsM: number
   /** Every used reading joined, for comparison. */
   rawDistanceM: number
   firstT: number | null
@@ -90,6 +95,7 @@ export function analyseTrack(fixes: readonly Fix[], rules: TrackRules = TRACK_RU
   let jumpsInRow = 0
   let used = 0
   let distance = 0
+  let acrossGaps = 0
   let raw = 0
   let firstT: number | null = null
   let lastT: number | null = null
@@ -104,6 +110,8 @@ export function analyseTrack(fixes: readonly Fix[], rules: TrackRules = TRACK_RU
       inaccurate++
       continue
     }
+    // Whether this reading comes after a gap since the last one used.
+    const afterGap = lastUsed !== null && fix.t - lastUsed.t > rules.gapMs
     if (lastUsed) {
       const dt = fix.t - lastUsed.t
       if (dt <= 0) continue
@@ -136,6 +144,7 @@ export function analyseTrack(fixes: readonly Fix[], rules: TrackRules = TRACK_RU
     const moved = distanceM(anchor, fix)
     if (moved >= Math.max(rules.minStepM, fix.acc)) {
       distance += moved
+      if (afterGap) acrossGaps += moved
       anchor = fix
       lastMoveT = fix.t
       if (pauseFrom !== null) {
@@ -156,6 +165,7 @@ export function analyseTrack(fixes: readonly Fix[], rules: TrackRules = TRACK_RU
     inaccurate,
     jumps,
     distanceM: distance,
+    acrossGapsM: acrossGaps,
     rawDistanceM: raw,
     firstT,
     lastT,

@@ -114,6 +114,8 @@ export function buildReport(
     `Started ${clock(session.startedAt)}${session.stoppedAt ? ` · stopped ${clock(session.stoppedAt)}` : ' · still recording'} · ${duration(end - session.startedAt)}`,
     `Readings: ${summary.readings} (used ${summary.used}, too inaccurate ${summary.inaccurate}, jumps ${summary.jumps})`,
     `Distance: ${km(summary.distanceM)} km (every reading joined: ${km(summary.rawDistanceM)} km)`,
+    // What the gaps cost (drive 2): their km are straight lines, never the road.
+    `Across gaps, as straight lines: ${km(summary.acrossGapsM)} km`,
     diff === null
       ? 'Reference app: not entered'
       : `Reference app: ${referenceKm!.toFixed(2)} km, RoadKin ${diff >= 0 ? '+' : ''}${diff.toFixed(1)} %`,
