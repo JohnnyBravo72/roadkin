@@ -121,13 +121,13 @@ test.describe('languages (390×844)', () => {
       page.getByRole('navigation', { name: 'Основное меню' }).getByRole('link'),
     ).toHaveText(['Главная', 'Квесты', 'Поездка', 'Карта', 'Пит-стоп'])
 
-    // Russian is drawn in Oswald (headings) and Inter (text), Latin letters and digits too.
+    // Russian uses the same two fonts as English and Latvian (D70): both have Cyrillic.
     const fonts = await page.evaluate(() => ({
       heading: getComputedStyle(document.querySelector('h1')!).fontFamily,
       body: getComputedStyle(document.body).fontFamily,
     }))
-    expect(fonts.heading).toMatch(/^"Oswald Variable"/)
-    expect(fonts.body).toMatch(/^"Inter Variable"/)
+    expect(fonts.heading).toMatch(/^"Unbounded Variable"/)
+    expect(fonts.body).toMatch(/^"Onest Variable"/)
 
     await page.reload()
     await expect(html(page)).toHaveAttribute('lang', 'ru')

@@ -303,7 +303,7 @@ Kin requests (decided 5 Dec 2026; details in ARCHITECTURE.md §4–§6):
 
 Russian (decided 5 Dec 2026):
 - **X. Emails in the rider's language.** The app saves the rider's language on the account, in Supabase user metadata (`language`), which the email templates read: at sign-up, after signing in, and when a signed-in rider switches language (every switch and every sign-in, also without a reload). A device where the rider never chose a language follows the account instead (a new phone), so signing in never overwrites it with the default. `profiles.language` stays unused for now; push (M6) reads the metadata or syncs it. Each auth email template picks Russian, Latvian or English from it; a missing or unknown value gets English. A password reset asked while signed out uses the language last saved on the account. A Send Email Hook (our own provider, a new API key) is reconsidered when D9 moves to our own domain.
-- **Y. Russian in Oswald and Inter.** Big Shoulders Display and Instrument Sans have no Cyrillic, so in Russian the whole text (Latin letters and digits too) uses Oswald for headings and Inter for body text, never two fonts in one line. Their Latin files join the offline shell (about 77 KB).
+- **Y. Russian in Oswald and Inter.** Big Shoulders Display and Instrument Sans have no Cyrillic, so in Russian the whole text (Latin letters and digits too) uses Oswald for headings and Inter for body text, never two fonts in one line. Their Latin files join the offline shell (about 77 KB). *Replaced 11 Dec 2026 by D70: Unbounded and Onest have Cyrillic, so every language uses the same two fonts.*
 - **Z. Wording.** Informal «ты». Ride-out «Выезд», rider «райдер», @handle «ник», quests «Квесты». "Kin" stayed in Latin letters with no case ending; with D12 it becomes «друзья» and that rule goes. Everything else waits for a native speaker in `docs/RU_REVIEW.md`.
 
 Tasks:
@@ -355,6 +355,7 @@ Done when: a rider adds two bikes with photos and sees the main bike's next serv
 4. **Leader and member views** (was task 10): accept or decline; meeting name and point plus a Directions link; "Plan changed" until "Got it"; who has confirmed; "Move meeting point" until 12 h after departure.
 5. **Realtime** (was task 11): requests, joins, leaves, cancellations and meeting point changes arrive live with in-app toasts (push: M6). Then the live two-phone test.
 6. **Cleanup and docs** (was task 13): nightly deletion job with pgTAP; ARCHITECTURE.md as built; note for the privacy policy (M13).
+7. **Fonts: Unbounded and Onest** (D70; the project owner's design change of 11 Dec 2026, a reserve task, F4). Two self-hosted families replace five: Unbounded for headings and big numbers only, Onest for everything else, in every language, with tabular figures. **Built 11 Dec 2026**, version 0.5.3: `src/styles/fonts.css` declares each font's Latin, Latin Extended and Cyrillic files from its Fontsource package (the packages' own CSS would bring Vietnamese and more), with the packages' unicode-ranges; six files, 278 KB, all in the offline shell. Headings as written (Unbounded is wide; in capitals long Latvian and Russian words wouldn't fit), at 40, 28 and 19 px; the wordmark stays in capitals; the SOS pill, eyebrows and every former mono text (times, codes, @handles, counters) in Onest; tabular figures for km, times and counts, not in running text (a tabular 1 leaves a gap there). Found while it was reviewed: invite codes used 5 and S, 8 and B, 2 and Z, which look alike, more so in the font of the messaging app a code is shared in. Migration `*_kin_code_look_alikes.sql`: new codes (and link tokens and generated @handles) leave out S, B and Z, 28 characters; codes given out before keep working until they expire (7 days); a new code typed with S, B or Z for 5, 8 or 2 still opens, and a code that matches neither way counts as one failed try (pgTAP `kin_code_look_alikes.test.sql`). Russian's own font block is gone. `fonts.test.ts` (two families, three subsets, the packages' ranges, every character of every language offline); `expectUnboundedOnlyLarge` on every screen in every language; the label-fit e2e in EN, LV and RU at 390×844 and 375×667; About › Licences names the fonts. Screenshots of Home, the Ride tab and the Garage in EN, LV and RU went to the project owner before merging.
 
 Done when: two phones post, find and join each other's ride (short and long), each with their bike for today, and see the member list update live.
 
@@ -614,6 +615,13 @@ Removed:
 
 ## 10. Decisions
 
+### New on 11 Dec 2026
+**Decided by the project owner** after M5 task 3:
+
+| # | Needed by | Decision |
+|---|---|---|
+| D70 | now | **Fonts: Unbounded and Onest** (option A, rather than Manrope alone). Unbounded for headings and big numbers only, never in the tab bar, buttons, chips or small labels; Onest for everything else, in every language (both have Cyrillic). Self-hosted with the app, no Google Fonts requests; only the Latin, Latin Extended and Cyrillic subsets; at most two families, so the mono font goes; tabular figures for km, times and counts. Replaces Big Shoulders Display, Instrument Sans and JetBrains Mono, and decision Y (Russian in Oswald and Inter). One task against the reserve (F4) |
+
 ### Changed on 11 Dec 2026
 **Decided by the project owner** when approving M5 task 3:
 
@@ -702,15 +710,15 @@ R1 is planned at **63 tasks**. The reserve is a fifth on top, **13 tasks** (63 �
 
 | | Planned | Found | R1 in all |
 |---|---|---|---|
-| Tasks | 63 | 3 | **66** |
+| Tasks | 63 | 4 | **67** |
 | Closed | 7 | 3 | 10 |
-| Open | 56 | 0 | 56 |
+| Open | 56 | 1 | 57 |
 
 | Reserve | Tasks |
 |---|---|
 | Reserve (76 − 63) | 13 |
-| Used by found tasks | 3 (23 %) |
-| **Left** | **10** |
+| Used by found tasks | 4 (31 %) |
+| **Left** | **9** |
 
 Planned tasks closed: 8 Dec 2026, M3 tasks 3b, 4 and 6 and M4 tasks 1, 2 and 3 (M4's merged on 9 Dec 2026, #5, and passed their live test that day); 10 Dec 2026, M4 task 4.
 
@@ -721,6 +729,7 @@ Found tasks:
 | F1 | M3 task 7: Withdraw in two taps (RK-160) | M3's live test, 8 Dec 2026 | 8 Dec 2026 |
 | F2 | M4 task 5: Bike page spacing and Delete bike (RK-165) | M4's live test, 9 Dec 2026 | 10 Dec 2026 |
 | F3 | M4 task 6: Filled bike-type icons (D66) | M4's live test, 9 Dec 2026 | 10 Dec 2026 |
+| F4 | M5 task 7: Fonts, Unbounded and Onest (D70) | The project owner's design change, 11 Dec 2026 | |
 
 ### Decided earlier
 
@@ -776,6 +785,7 @@ Newest first. The tables above hold the decisions themselves.
 
 | Date | Decided |
 |---|---|
+| 11 Dec 2026 | **D70 decided** (project owner): Unbounded and Onest replace the five fonts, as one task against the reserve (F4, M5 task 7), after M5 task 3; screenshots of Home, the Ride tab and the Garage in EN, LV and RU before merging. R1 is 67 tasks; 4 of the 13 reserve are used |
 | 11 Dec 2026 | **D68's log check passed** (project owner and Claude Code): the feed's rounded point is in no Supabase log (ARCHITECTURE.md, Ride-outs). Supabase's API logs (IP, place, ISP, user agent, user id; 1 day on the free plan, 7 on Pro) go on the privacy policy's list for the legal check (M13 task 2); log entries are never copied into the repo or a PR |
 | 11 Dec 2026 | **M5 task 3 approved with changes** (project owner): non-members' distances and the 50 km filter from the approximate area (so since M2.2; now tested against the pin), the bike on a ride follows My bikes (D38 and decision I changed), the link preview names the leader only if findable by name (decision H changed), random ride ids and `noindex` on shared rides. PR #9 (M5 tasks 1 and 2, 0.5.1) merged |
 | 10 Dec 2026 | **Recording test devices** (project owner): only an Android phone so far. Borrowing an iPhone is a dated item (project owner, by 20 December); its owner can do the parked trial alone and be the passenger on the drive. Without an iPhone by 31 December, the Android drives are done in December and the iPhone drive by 15 January 2027: an open risk (§10) |

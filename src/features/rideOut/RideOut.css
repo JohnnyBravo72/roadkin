@@ -73,8 +73,9 @@
 }
 
 .ride-card__when {
+  font-variant-numeric: tabular-nums;
   margin-right: auto;
-  font-family: var(--f-mono);
+  font-family: var(--f-body);
   font-size: var(--fs-body-s);
   color: var(--paper-soft);
 }
@@ -82,12 +83,14 @@
 .ride-card__dest {
   margin: 2px 0 0;
   font-family: var(--f-display);
+  font-weight: 600;
   font-size: var(--fs-display-m);
   line-height: 1.1;
   overflow-wrap: anywhere;
 }
 
 .ride-card__meta {
+  font-variant-numeric: tabular-nums;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -156,6 +159,7 @@
 }
 
 .ride-spots {
+  font-variant-numeric: tabular-nums;
   display: flex;
   align-items: center;
   gap: 10px;

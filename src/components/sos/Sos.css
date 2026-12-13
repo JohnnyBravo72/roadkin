@@ -18,8 +18,9 @@
   border-radius: var(--r-pill);
   background: var(--sos);
   color: var(--on-sos);
-  font-family: var(--f-display);
-  font-weight: 900;
+  /* A small label: Onest, never Unbounded (D70). */
+  font-family: var(--f-body);
+  font-weight: 800;
   font-size: 18px;
   letter-spacing: 0.06em;
   box-shadow: var(--shadow-sos-pill);

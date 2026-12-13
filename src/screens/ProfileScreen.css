@@ -29,7 +29,7 @@
 /* "@" before the handle. */
 .field__prefix {
   color: var(--muted);
-  font-family: var(--f-mono);
+  font-family: var(--f-body);
 }
 
 .field input:read-only {

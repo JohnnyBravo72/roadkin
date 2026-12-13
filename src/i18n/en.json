@@ -565,7 +565,7 @@
       "version": "Version",
       "licences": "Licences",
       "maps": "Map data © OpenStreetMap contributors, under the Open Database License. Map tiles from OpenFreeMap, © OpenMapTiles. Maps drawn with MapLibre GL JS, © MapLibre contributors and Mapbox, under the BSD 3-Clause License.",
-      "fonts": "Fonts: Big Shoulders Display, Instrument Sans, Oswald, Inter and JetBrains Mono, under the SIL Open Font License.",
+      "fonts": "Fonts: Unbounded and Onest, under the SIL Open Font License.",
       "photos": "Intro photos from Unsplash (maks_d, Adrian Dascal, DM David, Nick van der Vegt), under the Unsplash License.",
       "software": "Made with React, React Router, i18next, Supabase, qr and Workbox, under the MIT License."
     }

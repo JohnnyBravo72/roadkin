@@ -11,10 +11,11 @@
 
 .brand-row__wordmark {
   margin: 0;
+  /* The wordmark: Unbounded in capitals, as a logo (D70). */
   font-family: var(--f-display);
-  font-weight: 900;
-  font-size: 26px;
-  letter-spacing: 0.06em;
+  font-weight: 800;
+  font-size: 21px;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
 }
 

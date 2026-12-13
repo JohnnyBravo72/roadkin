@@ -51,7 +51,7 @@
 
 /* Shown in capitals, like the word; what counts is the letters (confirmWord.ts). */
 .delete-form__word input {
-  font-family: var(--f-mono);
+  font-family: var(--f-body);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }

@@ -47,7 +47,7 @@
 
 .rec-test__report pre {
   margin: 0;
-  font-family: var(--f-mono);
+  font-family: var(--f-code);
   font-size: var(--fs-body-xs);
   line-height: 1.5;
   white-space: pre-wrap;

@@ -196,18 +196,14 @@ test.describe('installable PWA under /roadkin/ (GitHub Pages build, 390×844)', 
       .filter((path) => path.endsWith('.woff2'))
       .map((path) => path.replace(/^.*\//, '').replace(/-wght-normal-.*$/, ''))
       .sort()
+    // D70: two fonts, three subsets each, nothing else.
     expect(fonts).toEqual([
-      'big-shoulders-display-latin',
-      'big-shoulders-display-latin-ext',
-      'instrument-sans-latin',
-      'instrument-sans-latin-ext',
-      'inter-cyrillic',
-      'inter-latin',
-      'jetbrains-mono-cyrillic',
-      'jetbrains-mono-latin',
-      'jetbrains-mono-latin-ext',
-      'oswald-cyrillic',
-      'oswald-latin',
+      'onest-cyrillic',
+      'onest-latin',
+      'onest-latin-ext',
+      'unbounded-cyrillic',
+      'unbounded-latin',
+      'unbounded-latin-ext',
     ])
     expect(paths).toEqual(
       expect.arrayContaining([

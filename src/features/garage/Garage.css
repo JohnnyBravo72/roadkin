@@ -52,6 +52,7 @@
 }
 
 .bike-row__text {
+  font-variant-numeric: tabular-nums;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -167,6 +168,7 @@
 }
 
 .bike-odo {
+  font-variant-numeric: tabular-nums;
   margin: 0;
   font-size: var(--fs-body-l);
 }
@@ -257,6 +259,7 @@
 }
 
 .service-row {
+  font-variant-numeric: tabular-nums;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -285,6 +288,7 @@
 }
 
 .service-when {
+  font-variant-numeric: tabular-nums;
   color: var(--muted);
   font-size: var(--fs-body-s);
 }
@@ -442,6 +446,7 @@
 
 .home-garage__name {
   font-family: var(--f-display);
+  font-weight: 600;
   font-size: var(--fs-display-m);
   line-height: 1.1;
   overflow-wrap: anywhere;
@@ -475,9 +480,10 @@
 }
 
 .home-garage__next {
+  font-variant-numeric: tabular-nums;
   margin: 0;
   color: var(--muted);
-  font-family: var(--f-mono);
+  font-family: var(--f-body);
   font-size: var(--fs-body-s);
 }
 
