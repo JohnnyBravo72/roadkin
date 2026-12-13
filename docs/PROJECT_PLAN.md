@@ -92,9 +92,10 @@ Full backlog with IDs: `FEATURES.md`.
 | Groups and chat broken down properly: 13 tasks, not 7 | +6 | 61 |
 | Real bike test of recording, in spring (M13) | +1 | 62 |
 | Riding mode (D63, M6): doesn't fit inside the push and inbox task | +1 | 63 |
-| **Open now** | | **63** |
+| Groups riders create and find, with a photo (D71, M7 task 9) | +1 | 64 |
+| **Open now** | | **64** |
 
-By milestone: M3 3 · M4 4 · M5 6 · M6 6 · M7 13 · M8 6 · M9 4 · M10 5 · M11 3 · M12 6 · M13 7. Only M7 has been broken down this closely. The others may grow too, so the dates below also show a 20 % reserve (76 tasks).
+By milestone: M3 3 · M4 4 · M5 6 · M6 6 · M7 14 · M8 6 · M9 4 · M10 5 · M11 3 · M12 6 · M13 7. Only M7 has been broken down this closely. The others may grow too, so the dates below also show a 20 % reserve (77 tasks).
 
 **Moved out** (D56, approved):
 - **Helpers nearby** (RK-104, RK-202) → R2, with phone verification. With 20–50 testers spread over Latvia hardly anyone would be within 25 km, and it brings strangers to a rider alone on the road. SOS still reaches friends and emergency contacts.
@@ -112,7 +113,7 @@ By milestone: M3 3 · M4 4 · M5 6 · M6 6 · M7 13 · M8 6 · M9 4 · M10 5 · 
 
 Three a week is a fifth of that. But nine days are a short sample, with long days and two replans in it, and what comes next is slower: M7 and M8 need two or three phones at once, M6 a domain and an email provider, M9–M13 content, partners and a lawyer. **Plan with five a week**, a third of the real pace, and measure again (pace checks, below).
 
-| Pace | 63 tasks done | 76 (with the reserve) |
+| Pace | 64 tasks done | 77 (with the reserve) |
 |---|---|---|
 | 3 a week | 9 May | 8 June |
 | 4 a week | 3 April | 25 April |
@@ -129,19 +130,19 @@ The target stays mid-April 2027, the start of the season: at five a week the bui
 ### Milestone dates and checks (D62)
 Five tasks a week from 8 December 2026, weekends included; **no work on the public holidays 24, 25, 26 and 31 December and 1 January** (D65). With the reserve, every milestone takes a fifth longer.
 
-| Milestone | Tasks | Finished by then | Planned end (63 tasks) | With the reserve (76) |
+| Milestone | Tasks | Finished by then | Planned end (64 tasks) | With the reserve (77) |
 |---|---|---|---|---|
 | M3 Five tabs, Settings, Friends (what is left) | 3 | 3 | 13 Dec 2026 | 14 Dec 2026 |
 | M4 Garage and main bike | 4 | 7 | 18 Dec | 20 Dec |
 | M5 Ride-outs, and M8's recording test (by 31 December in any case) | 6 + 1 | 14 | 2 Jan 2027 | 6 Jan 2027 |
 | M6 SOS, notifications and riding mode | 6 | 20 | 10 Jan | 16 Jan |
-| M7 Groups and chat | 13 | 33 | 29 Jan | 7 Feb |
-| M8 Record and progress (the other five) | 5 | 38 | 5 Feb | 15 Feb |
-| M9 Partners and quest content | 4 | 42 | 10 Feb | 22 Feb |
-| M10 Quest play, points and levels | 5 | 47 | 17 Feb | 2 Mar |
-| M11 Badges and challenges | 3 | 50 | 21 Feb | 7 Mar |
-| M12 Pitstop, routes and map | 6 | 56 | 2 Mar | 18 Mar |
-| M13 Beta, by task count | 7 | 63 | 12 Mar | 29 Mar |
+| M7 Groups and chat | 14 | 34 | 30 Jan | 9 Feb |
+| M8 Record and progress (the other five) | 5 | 39 | 6 Feb | 17 Feb |
+| M9 Partners and quest content | 4 | 43 | 12 Feb | 24 Feb |
+| M10 Quest play, points and levels | 5 | 48 | 19 Feb | 4 Mar |
+| M11 Badges and challenges | 3 | 51 | 23 Feb | 9 Mar |
+| M12 Pitstop, routes and map | 6 | 57 | 3 Mar | 19 Mar |
+| M13 Beta, by task count | 7 | 64 | 13 Mar | 31 Mar |
 
 M13 really ends later, on fixed dates: the bike test by 10 April, the beta on 15 April.
 
@@ -151,11 +152,11 @@ M13 really ends later, on fixed dates: the bike test by 10 April, the beta on 15
 
 | What | Owner | By | Why then |
 |---|---|---|---|
-| Two moderators named | Project owner | **10 January 2027** | They set up their sign-in codes after M7 task 2 (planned about 13 January) and are needed for M7's live test (planned end 29 January) |
+| Two moderators named | Project owner | **10 January 2027** | They set up their sign-in codes after M7 task 2 (planned about 13 January) and are needed for M7's live test (planned end 30 January) |
 | Team OK on the bike-type icons (M4 tasks 2 and 6, D16, D66) | Team | **15 January 2027** | The line icons went to the team on 9 Dec 2026; the filled set (D66) replaces them: the project owner approved it on 10 Dec 2026, and it goes to the team. M4 ships without waiting (project owner); any change the team asks for follows as a small fix |
-| Partner outreach starts | Team (partnerships) | **January 2027** | Partners need weeks to agree; their listings go in once the partner editor ships (M9 task 1, about 6 February). A category without partners shows OpenStreetMap places or stays hidden, so it doesn't block the launch (D58) |
-| Quest and route content: **8 quests and 6 routes** | Team (content) | **M12's planned end, 2 March** (18 March at the latest) | Stage 2's minimum. Routes as GPX, texts in English and Latvian (Russian optional, D25), photo rules: prepared from January, entered once the quest editor (M9 task 3, about 9 February) and the route editor (M12 task 3, about 26 February) ship. The full beta wants 15–20 quests and 10–15 routes (M13 task 1) |
-| Legal check: privacy policy, terms, 16+, chat rules | Project owner (books a lawyer in January) | **February 2027** | Stage 1 can't open without it. So M13 task 2's drafts are written right after M7, about 29 January, ahead of their milestone; the final text follows the check |
+| Partner outreach starts | Team (partnerships) | **January 2027** | Partners need weeks to agree; their listings go in once the partner editor ships (M9 task 1, about 7 February). A category without partners shows OpenStreetMap places or stays hidden, so it doesn't block the launch (D58) |
+| Quest and route content: **8 quests and 6 routes** | Team (content) | **M12's planned end, 3 March** (19 March at the latest) | Stage 2's minimum. Routes as GPX, texts in English and Latvian (Russian optional, D25), photo rules: prepared from January, entered once the quest editor (M9 task 3, about 10 February) and the route editor (M12 task 3, about 26 February) ship. The full beta wants 15–20 quests and 10–15 routes (M13 task 1) |
+| Legal check: privacy policy, terms, 16+, chat rules | Project owner (books a lawyer in January) | **February 2027** | Stage 1 can't open without it. So M13 task 2's drafts are written right after M7, about 30 January, ahead of their milestone; the final text follows the check |
 | Also needed: past-ride GPX files, with each rider's OK | Team | 20 December 2026 | The December recording test (M8 task 1) |
 | Borrow an iPhone for the recording test | Project owner | **20 December 2026** | M8 task 1 has only an Android phone so far. The iPhone's owner can do the two parked trials alone and can be the passenger on the drive. No iPhone by 31 December: see §10, Open risks |
 | Also needed: own domain and an email provider account | Project owner | 30 December 2026 | M6 task 1, planned about 3 January (D9; about €10–20 a year) |
@@ -171,10 +172,10 @@ M13 really ends later, on fixed dates: the bike test by 10 April, the beta on 15
 
 | | Planned | With the reserve | Trigger | If it isn't done by then |
 |---|---|---|---|---|
-| M7 | 29 January | 7 February | **21 February** | The April opening stops waiting for groups and chat. M7 stops at its next safe place, M8 goes first, and groups and chat open as an update once M7's live test has passed (task 13), never half-moderated |
-| M8 | 5 February | 15 February | **27 February** (by the rule 1 March; capped, below) | **The beta opens in two stages** |
+| M7 | 30 January | 9 February | **23 February** | The April opening stops waiting for groups and chat. M7 stops at its next safe place, M8 goes first, and groups and chat open as an update once M7's live test has passed (task 14), never half-moderated |
+| M8 | 6 February | 17 February | **27 February** (by the rule 3 March; capped, below) | **The beta opens in two stages** |
 
-M8's trigger can't go past 27 February, even in a re-plan: the 25 tasks of M9–M13 need six weeks with the reserve, and the last of them ends on 10 April. Since D65 that limit is the trigger itself, twelve days after M8's date with the reserve.
+M8's trigger can't go past 27 February, even in a re-plan: the 25 tasks of M9–M13 need six weeks with the reserve, and the last of them ends on 10 April. Since D65 that limit is the trigger itself, ten days after M8's date with the reserve (since D71).
 
 ### What needs recording
 The December test (M8 task 1) and the spring bike test (M13 task 6) are about Record only: an app that follows a whole ride with the screen on. A quest check-in is one GPS reading and one photo while standing still, so it doesn't depend on them.
@@ -381,14 +382,17 @@ Done when: on two phones a breakdown request reaches a friend as a help request;
 ### M7. Groups and chat (RK-204, RK-205, RK-105, RK-106 Report, RK-108, RK-190, RK-222…RK-225, RK-239, RK-247; D24, D42, D53, D54, D55)
 New in R1. The tools that keep it safe come first (tasks 1–5), then groups, then chat. It comes after M6 because messages need push and its "only safety alerts while riding" rule.
 
-**Rules for groups (D53):**
-- **Open or private.** An open group is listed in Find a group with its name, description, region and member count, and a rider asks to join. A private group is never listed; only an invite gets you in. Who is in a group is shown to members only.
+**Rules for groups (D53, refined by D71):**
+- **Riders create their own groups**, and choose how others get in. **Three join modes**: **Anyone can join** (listed in Find a group; a rider joins at once, with an account at least 7 days old and a photo), **Ask to join** (listed; an owner or admin approves; the default) and **Invite only** (never listed; only an invite gets you in). A listed group shows its name, description, photo, region and member count. Who is in a group is shown to members only.
+- **Making a group more open** (Invite only → Ask to join or Anyone can join, Ask to join → Anyone can join): every member gets an inbox notice, which waits during riding mode like everything else, and the change takes effect **24 hours later**, so members who didn't agree to strangers seeing them can leave first. Making it **less open applies at once** and cancels a change still waiting; a second change to a more open mode starts the 24 hours again.
+- **Find a group**: by name, and by a region from a fixed list (Rīga, Kurzeme, Zemgale, Vidzeme, Latgale, all of Latvia), never by a location. Signed-in riders only. A group whose owner blocked you is never listed.
+- **Name, description and photo**: name 3–40 characters, description up to 280, an optional photo re-encoded on the phone (no EXIF or GPS) and kept in its uploader's folder, so it goes with their account; the group then shows its initial.
 - **Before joining** the app says that members see each other's name, photo and @handle, even with a private profile.
-- **Roles**: an owner and up to 5 group admins. They approve and decline requests, invite, **remove** members, **ban** them (a banned rider can't ask again and isn't told) and delete messages. Members may invite their own friends to an open group.
+- **Roles**: an owner and up to 5 group admins. They approve and decline requests, invite, **remove** members, **ban** them (a banned rider can't ask again and isn't told) and delete messages. Members may invite their own friends to a listed group (Anyone can join, Ask to join).
 - **Leave** at any time, in one tap and a confirm; nobody is told. The owner hands the group over first, or it passes to the longest-serving admin, else member. The last one out deletes it.
 - **Block** works inside a group too: the two never see each other's messages or group rides, and the blocked rider doesn't see the blocker in the member list. A group whose owner blocked you doesn't exist for you.
-- **Report** a group, a group ride, a member or a message, from its own screen.
-- **Limits**: own up to 3 groups, be in up to 20; up to 100 members a group; 20 invites and 10 requests to join in 24 hours; to open an **open** group, an account at least 7 days old with a photo. A declined request stays "Requested" for 30 days, as with friends.
+- **Report** a group, a group ride, a member or a message, from its own screen; a group with reasons for its name, description or photo. Moderators can reset a group's name, description or photo, or close it, with a reason the owner can ask to have reviewed (RK-225).
+- **Limits**: own up to 3 groups, be in up to 20; up to 100 members a group; 20 invites and 10 requests to join in 24 hours, and join at most 5 groups a day where anyone can join; to make a group listed (Ask to join or Anyone can join), an account at least 7 days old with a photo. A declined request stays "Requested" for 30 days, as with friends.
 
 **Group rides**: a ride-out posted for a group is seen by its members only, who join at once, like friends on a friends' ride. The exact meeting point is still only for the leader and joined riders. Leaving a group, or being removed, also takes you off its upcoming rides; if you lead one, it is cancelled.
 
@@ -400,7 +404,7 @@ New in R1. The tools that keep it safe come first (tasks 1–5), then groups, th
 - Limits: 10 messages a minute, 300 a day. Messages are kept 12 months (D33) and go with the sender's account.
 - Notifications say who wrote and where, never the text, at most once in 10 minutes per chat. During riding mode the server holds them, and at the end the rider gets one summary ("12 messages while you rode", D63).
 
-Tasks (13; broken down on 8 Dec 2026, when the first estimate of 7 proved too low):
+Tasks (14; broken down on 8 Dec 2026, when the first estimate of 7 proved too low; task 9 added on 13 Dec 2026 with D71):
 
 *Staff accounts*
 
@@ -418,23 +422,24 @@ Tasks (13; broken down on 8 Dec 2026, when the first estimate of 7 proved too lo
 
 *Groups*
 
-6. **Groups: database** (RK-204, RK-222, RK-224): `groups`, `group_members`; functions to create, edit, find, invite, ask, answer, leave, remove, ban and hand over; group members in the profile read rule; blocks; the limits above; account deletion hands a group over. pgTAP for every rule, and races for the last place and the last owner.
-7. **Groups: app for members** (RK-204, RK-224): Home › Groups with My groups, Invitations and Find a group (by name and region); Create a group; the group's page; ask, join, leave; report a group.
-8. **Groups: app for owners and admins** (RK-222): requests, inviting friends, removing, banning, group admins, handing over; live updates and notifications.
+6. **Groups: database** (RK-204, RK-222, RK-224): `groups`, `group_members`; functions to create, edit, find, invite, ask, join, answer, leave, remove, ban and hand over; the three join modes (D71), a change to a more open one kept with the time it takes effect, 24 hours on (`groups.join_mode`, `pending_join_mode`, `pending_from`), read as the group's mode once due, so no job has to run on time; group members in the profile read rule; blocks; the limits above; account deletion hands a group over. pgTAP for every rule, and races for the last place and the last owner, and **for the delayed change**: making a group more open notifies every member (one inbox entry each, held during riding mode) and changes nothing for 24 hours (the group is neither listed nor joinable in the new mode, and a stranger's join or request is refused as before); after 24 hours it is; making it less open applies at once and cancels a change still waiting; a member who leaves meanwhile gets no further notice.
+7. **Groups: app for members** (RK-204, RK-224): Home › Groups with My groups, Invitations and Find a group (by name and region, D71); Create a group with its join mode; the group's page; join, ask, leave; the notice that a group is becoming more open, with when and Leave; report a group.
+8. **Groups: app for owners and admins** (RK-222): requests, inviting friends, removing, banning, group admins, handing over, changing the join mode (a more open one says members are told and it applies in 24 hours); live updates and notifications.
+9. **Groups: name, description and photo** (RK-204, RK-223, RK-225; D71): editing them; the photo picked, re-encoded on the phone and stored in the uploader's folder, falling back to the group's initial; Report group with reasons for its name, description or photo; moderators reset any of them in `/admin`, with a reason the owner can ask to have reviewed. pgTAP (who may change them; a reset writes the audit log) and e2e.
 
 *Group rides*
 
-9. **Group rides: database and app** (RK-204): `ride_outs.group_id` and the visibility `group`; "For a group" in the posting form; on the group's page and in Ride-outs near you for members; leaving or being removed ends them; push to members. pgTAP: a former member and a blocked member see nothing.
+10. **Group rides: database and app** (RK-204): `ride_outs.group_id` and the visibility `group`; "For a group" in the posting form; on the group's page and in Ride-outs near you for members; leaving or being removed ends them; push to members. pgTAP: a former member and a blocked member see nothing.
 
 *Chat*
 
-10. **Group chat: database** (RK-205): `conversations`, `messages`, `conversation_reads`; read rules (members, since joining, never across a block); limits; deleting; reporting a message with the five before it (**staff can read no other chat**); the 12-month job; live updates as an empty private broadcast and a fresh read, as for Friends (no message text in Realtime). pgTAP for who reads what and who is told.
-11. **Group chat: app** (RK-205, RK-223): Home › Chat with unread counts, the chat screen, delete, mute, report; notifications without the text, held back during riding mode and counted in its summary.
-12. **Direct messages: database and app** (RK-105, RK-247): between friends only; **Settings › Privacy › Direct messages** turns them off; Message on a friend's screen; what happens when a friend is removed, blocked or turns them off. pgTAP: a stranger, a former friend, a blocked rider and a rider with messages off can't be written to, whatever the app sends.
+11. **Group chat: database** (RK-205): `conversations`, `messages`, `conversation_reads`; read rules (members, since joining, never across a block); limits; deleting; reporting a message with the five before it (**staff can read no other chat**); the 12-month job; live updates as an empty private broadcast and a fresh read, as for Friends (no message text in Realtime). pgTAP for who reads what and who is told.
+12. **Group chat: app** (RK-205, RK-223): Home › Chat with unread counts, the chat screen, delete, mute, report; notifications without the text, held back during riding mode and counted in its summary.
+13. **Direct messages: database and app** (RK-105, RK-247): between friends only; **Settings › Privacy › Direct messages** turns them off; Message on a friend's screen; what happens when a friend is removed, blocked or turns them off. pgTAP: a stranger, a former friend, a blocked rider and a rider with messages off can't be written to, whatever the app sends.
 
 *Release gate*
 
-13. **Live test and hardening**: three accounts on real phones go through everything in "Done when" below and try to get around it; what they find is fixed. Until M13 task 3 groups and chat open only for accounts on the **tester list**, because the app is public and anyone can sign up (D55).
+14. **Live test and hardening**: three accounts on real phones go through everything in "Done when" below and try to get around it; what they find is fixed. Until M13 task 3 groups and chat open only for accounts on the **tester list**, because the app is public and anyone can sign up (D55).
 
 Safe places to stop: after task 5 (reports and moderation work for what is already built), after task 9 (groups and group rides, without chat).
 
@@ -622,10 +627,11 @@ Removed:
 ## 10. Decisions
 
 ### New on 13 Dec 2026
-**Decided by the project owner** after the parked trials on Android (proposed 11 Dec 2026):
+**Decided by the project owner**: D69 after the parked trials on Android (proposed 11 Dec 2026), D71 when the group rules were reviewed:
 
 | # | Needed by | Decision |
 |---|---|---|
+| D71 | M7 | **Groups riders create, and others can find** (refines D53). **Three join modes**, chosen by the owner and changeable: **Anyone can join** (listed; join at once, with an account at least 7 days old and a photo, at most 5 groups a day), **Ask to join** (listed; an admin approves; the default) and **Invite only** (never listed). **Making a group more open** (Invite only → Ask to join or Anyone can join, Ask to join → Anyone can join) notifies every member and **takes effect 24 hours later**, so members who didn't agree to strangers seeing them can leave first; the notice goes to the inbox and waits during riding mode like everything else. **Making it less open applies at once**, and cancels a change still waiting. **Discovery** by name and a region from a fixed list (Rīga, Kurzeme, Zemgale, Vidzeme, Latgale, all of Latvia), never a location; signed-in riders only; a group whose owner blocked you is never listed. **Name** 3–40 characters, **description** up to 280, an optional **photo** re-encoded on the phone and kept in its uploader's folder (gone with their account; the group then shows its initial). **Report** a group with reasons for its name, description or photo; moderators can reset any of them or close the group, with a reason the owner can ask to have reviewed. One more task in M7 (14) |
 | D69 | M8 | **In the web app a ride is recorded only while the screen is on** (tested on Android 10 Dec 2026; the iPhone the same until its drive). Start ride offers **Record this ride** (the phone on a handlebar mount and on USB power; the screen stays on) or **Just ride** (the phone in a pocket: riding mode with only safety alerts, nothing recorded), and remembers the last choice. The first time a rider picks Record, a one-time card (also in Settings › Ride and recording) says recording pauses when the screen locks, a call comes in or another app opens, that the km in between count as a straight line, to set it up before riding off, and that the phone can get hot in strong sun. On Android a "Not charging" line when the phone isn't charging (the iPhone doesn't tell a web page). **The recording screen shows no speed (RK-150) and needs no touch while moving: one large Stop, nothing else to tap.** A Just ride adds no km to the rings, the calendar, badges, challenges or service estimates; SOS and check-ins work as before; the app never nags a rider to mount the phone. Native records with the screen off |
 
 ### New on 11 Dec 2026
@@ -703,7 +709,7 @@ Removed:
 | # | Needed by | Question | Recommendation |
 |---|---|---|---|
 | D52 | M3 | Pitstop in Latvian and Russian | **LV Pitstops, RU «Пит-стоп»**: both languages already use the word. The prototype's planner calls stops "pitstops"; we say "stops" there |
-| D53 | M7 | Rules for groups | As in M7: open or private, owner and up to 5 admins, members see each other, 3 groups owned, 20 joined, 100 members |
+| D53 | M7 | Rules for groups | As in M7: open or private, owner and up to 5 admins, members see each other, 3 groups owned, 20 joined, 100 members. *Refined 13 Dec 2026 by D71: three join modes, a delayed change to a more open one, discovery, name, description and photo* |
 | D54 | M7 | Rules for chat | As in M7: text only, kept 12 months, no read receipts. *Changed on approval*: **direct messages only between friends** (both accepted), and **any rider can turn them off** |
 | D55 | M7 | Who moderates, and when groups open | *Changed on approval*: **two moderators, chosen by the project owner**. Their names stay out of this public repo, like every staff role (ARCHITECTURE.md §3); they get their role by SQL on the dashboard in M7 task 2. They look at reports every day; groups and chat only for a tester list until M13 task 3, since anyone can sign up to the public app |
 | D56 | now | R1 scope (replaces D11) | §3: helpers nearby, the ride-out picture card, road-report alerts, battery saving and the support form to R2; the duplicate-photo check to R3; the order for more cuts; the fallback of a beta in two stages (trigger, dates and stages: D62) |
@@ -719,17 +725,17 @@ Removed:
 | 10 Dec 2026 | **No iPhone for the December recording test** (M8 task 1). Only an Android phone is at hand; borrowing an iPhone is a dated item (§3, by 20 December) | If there is no iPhone by 31 December: the Android drives are done in December, the iPhone drive by **15 January 2027**. The iPhone is the stricter phone for a web app (a locked screen or another app in front stops the page), so D22's verdict on recording waits for that drive; 15 January is still well before M8 starts (planned end of M7, 29 January; M8's trigger 27 February) |
 
 ### Task count and reserve (D62)
-R1 is planned at **63 tasks**. The reserve is a fifth on top, **13 tasks** (63 × 1.2 = 75.6, so 76 in all), and the dates "with the reserve" in §3 are worked out on 76. A **found task** is work that turns up during a task or a live test: it doesn't belong to the 63, it uses the reserve, and the pace checks count planned tasks only (§3).
+R1 is planned at **64 tasks** (63 until D71 added M7 task 9 on 13 Dec 2026). The reserve is a fifth on top, **13 tasks** (64 × 1.2 = 76.8, so 77 in all), and the dates "with the reserve" in §3 are worked out on 77. A **found task** is work that turns up during a task or a live test: it doesn't belong to the 64, it uses the reserve, and the pace checks count planned tasks only (§3).
 
 | | Planned | Found | R1 in all |
 |---|---|---|---|
-| Tasks | 63 | 5 | **68** |
+| Tasks | 64 | 5 | **69** |
 | Closed | 7 | 4 | 11 |
-| Open | 56 | 1 | 57 |
+| Open | 57 | 1 | 58 |
 
 | Reserve | Tasks |
 |---|---|
-| Reserve (76 − 63) | 13 |
+| Reserve (77 − 64) | 13 |
 | Used by found tasks | 5 (38 %) |
 | **Left** | **8** |
 
@@ -799,6 +805,7 @@ Newest first. The tables above hold the decisions themselves.
 
 | Date | Decided |
 |---|---|
+| 13 Dec 2026 | **D71 decided** (project owner): riders create groups that others can find; three join modes; a change to a more open mode notifies every member and waits 24 hours, a less open one applies at once (pgTAP checks both and the notices); discovery by name and a fixed region list; name, description and an optional photo, which moderators can reset. M7 gets task 9 (14 tasks); R1 is planned at 64 tasks (77 with the reserve). By the plan's rule the dates from M7 on move by one or two days (M7 30 January, 9 February with the reserve; M13 by task count 13 March, 31 March), and M7's trigger by two, to 23 February; M8's stays capped at 27 February |
 | 13 Dec 2026 | **Drive 1 postponed, not done** (project owner): checks 1 and 2 stay open; the December deadline stands. **The "new version" card waits during riding mode and a recording** (follows from the riding-mode rule: only safety alerts interrupt; a Reload would end a recording), noted in M6 task 4 and M8 task 3 |
 | 13 Dec 2026 | **Home's bike photo shown whole** (project owner): a found task (F5, M5 task 8), its own PR beside the recording test; the card takes the photo's shape up to a height that fits at 390×844 and 375×667, a taller photo whole with a blurred fill, the Garage thumbnails as they are. R1 is 68 tasks; 5 of the 13 reserve are used |
 | 13 Dec 2026 | **D69 decided** (project owner): recording only with the screen on, Record this ride or Just ride, and the recording screen with no speed and one large Stop, nothing else to tap while moving. **The December drives split**: drive 1 for accuracy (screen on; on the iPhone the installed app keeps the screen on, not only Safari), drive 2 for interruptions, done by a passenger or by the project owner while stopped; tracks never in the repo, first and last km cut. **The report line** "Across gaps, as straight lines: N km" approved. **The spring bike test additions** approved. Then, the same day: the report line, the plan text and the Stop design approved; **Stop and SOS** at opposite ends of the recording screen and unlike each other; the battery-only ride's rule (15 % an hour; the card says "can use N % or more"); **a recording that stops by itself is saved**, never lost silently |

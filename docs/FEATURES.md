@@ -124,7 +124,7 @@ Structure sketch:
 
 | ID | Release | Priority | As a… | I want to… | So that… | JTBD |
 |---|---|---|---|---|---|---|
-| RK-204 | R1 | Must | Riding group member | create or join a riding group (open or private) and post ride-outs for it | our group rides together regularly without a separate chat app | 1. Define (1.4) |
+| RK-204 | R1 | Must | Riding group member | create or join a riding group (anyone can join, ask to join, or invite only; D71) and post ride-outs for it | our group rides together regularly without a separate chat app | 1. Define (1.4) |
 | RK-205 | R1 | Must | Riding group member | chat with my group | we sort out details like "running 5 min late" | 4. Confirm (4.5) |
 | RK-222 | R1 | Must | Group owner or admin | approve requests, remove and ban members, and delete messages | my group stays a good place | Foundation |
 | RK-223 | R1 | Must | Riding group member | report a group, a group ride or a message | someone looks at it and stops it | Foundation |
