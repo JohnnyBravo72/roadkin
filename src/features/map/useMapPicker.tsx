@@ -19,7 +19,8 @@ export function useMapPicker() {
   const sheet = useSheet()
   return useCallback(
     (options: PickPointOptions) => {
-      sheet.open(<MapPickerSheet {...options} />, { label: options.title })
+      // Full height, so "Use this point" and "Pin the middle of the map" are always on screen.
+      sheet.open(<MapPickerSheet {...options} />, { label: options.title, fill: true })
     },
     [sheet],
   )

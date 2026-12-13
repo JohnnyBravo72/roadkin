@@ -11,11 +11,20 @@ interface SheetState {
   /** How often the content of this open sheet was replaced (e.g. SOS confirm → SOS). */
   swaps: number
   label: string
+  /** The sheet takes its full height (OpenSheetOptions.fill). */
+  fill: boolean
   /** The screen the sheet was opened on, or null once it is closing. */
   openOn: string | null
 }
 
-const NO_SHEET: SheetState = { id: null, content: null, swaps: 0, label: '', openOn: null }
+const NO_SHEET: SheetState = {
+  id: null,
+  content: null,
+  swaps: 0,
+  label: '',
+  fill: false,
+  openOn: null,
+}
 
 /**
  * One shared bottom sheet for the whole app, like the prototype. While it is open,
@@ -56,7 +65,13 @@ export function SheetProvider({ children }: { children: ReactNode }) {
     (content: ReactNode, options: OpenSheetOptions) => {
       if (isOpen) {
         // Swap the content of the open sheet; it keeps its history entry.
-        setSheet((s) => ({ ...s, content, swaps: s.swaps + 1, label: options.label }))
+        setSheet((s) => ({
+          ...s,
+          content,
+          swaps: s.swaps + 1,
+          label: options.label,
+          fill: options.fill ?? false,
+        }))
         return
       }
       if (leftEntry.current === location.key) {
@@ -65,7 +80,14 @@ export function SheetProvider({ children }: { children: ReactNode }) {
       }
       count.current += 1
       const id = `${Date.now().toString(36)}-${count.current}`
-      setSheet({ id, content, swaps: 0, label: options.label, openOn: location.pathname })
+      setSheet({
+        id,
+        content,
+        swaps: 0,
+        label: options.label,
+        fill: options.fill ?? false,
+        openOn: location.pathname,
+      })
       void navigate(
         { pathname: location.pathname, search: location.search, hash: location.hash },
         { state: withSheetId(location.state, id) },
@@ -94,7 +116,7 @@ export function SheetProvider({ children }: { children: ReactNode }) {
   // render for it), and by then that new sheet is the one most recently shown.
   const clear = useCallback(() => {
     const slidDown = shownId.current
-    setSheet((s) => (s.id === slidDown ? { ...NO_SHEET, label: s.label } : s))
+    setSheet((s) => (s.id === slidDown ? { ...NO_SHEET, label: s.label, fill: s.fill } : s))
   }, [])
 
   // A sheet entry without a sheet (after a reload, or Forward onto a closed sheet):
@@ -120,6 +142,7 @@ export function SheetProvider({ children }: { children: ReactNode }) {
       <BottomSheet
         open={isOpen}
         label={sheet.label}
+        fill={sheet.fill}
         contentKey={`${sheet.id}:${sheet.swaps}`}
         onClose={close}
         onClosed={clear}

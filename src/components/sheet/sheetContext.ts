@@ -3,6 +3,12 @@ import { createContext, useContext, type ReactNode } from 'react'
 export interface OpenSheetOptions {
   /** Accessible name of the dialog, e.g. "SOS". */
   label: string
+  /**
+   * The sheet takes its full height (88 % of the screen) and its body is a column the content
+   * can stretch in, so the content keeps its actions on screen without scrolling (the map
+   * picker). Otherwise the sheet is as tall as its content, and scrolls past 88 %.
+   */
+  fill?: boolean
 }
 
 export interface SheetApi {

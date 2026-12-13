@@ -10,6 +10,8 @@ interface BottomSheetProps {
   open: boolean
   /** Accessible name of the dialog. */
   label: string
+  /** Takes its full height, its body a column the content stretches in (the map picker). */
+  fill?: boolean
   /** Changes when new content replaces the content of the open sheet: focus moves to it. */
   contentKey?: string
   onClose: () => void
@@ -27,6 +29,7 @@ interface BottomSheetProps {
 export function BottomSheet({
   open,
   label,
+  fill = false,
   contentKey,
   onClose,
   onClosed,
@@ -100,7 +103,7 @@ export function BottomSheet({
   // If the sheet closes mid-drag (Escape, navigation), it slides away at once instead of
   // staying under the finger until it lifts.
   const dragging = open && dragY !== null
-  const className = ['sheet', open && 'is-open', dragging && 'is-dragging']
+  const className = ['sheet', fill && 'sheet--fill', open && 'is-open', dragging && 'is-dragging']
     .filter(Boolean)
     .join(' ')
 

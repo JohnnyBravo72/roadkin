@@ -358,6 +358,7 @@ Done when: a rider adds two bikes with photos and sees the main bike's next serv
 6. **Cleanup and docs** (was task 13): nightly deletion job with pgTAP; ARCHITECTURE.md as built; note for the privacy policy (M13).
 7. **Fonts: Unbounded and Onest** (D70; the project owner's design change of 11 Dec 2026, a reserve task, F4). Two self-hosted families replace five: Unbounded for headings and big numbers only, Onest for everything else, in every language, with tabular figures. **Built 11 Dec 2026**, version 0.5.3: `src/styles/fonts.css` declares each font's Latin, Latin Extended and Cyrillic files from its Fontsource package (the packages' own CSS would bring Vietnamese and more), with the packages' unicode-ranges; six files, 278 KB, all in the offline shell. Headings as written (Unbounded is wide; in capitals long Latvian and Russian words wouldn't fit), at 40, 28 and 19 px; the wordmark stays in capitals; the SOS pill, eyebrows and every former mono text (times, codes, @handles, counters) in Onest; tabular figures for km, times and counts, not in running text (a tabular 1 leaves a gap there). Found while it was reviewed: invite codes used 5 and S, 8 and B, 2 and Z, which look alike, more so in the font of the messaging app a code is shared in. Migration `*_kin_code_look_alikes.sql`: new codes (and link tokens and generated @handles) leave out S, B and Z, 28 characters; codes given out before keep working until they expire (7 days); a new code typed with S, B or Z for 5, 8 or 2 still opens, and a code that matches neither way counts as one failed try (pgTAP `kin_code_look_alikes.test.sql`). Russian's own font block is gone. `fonts.test.ts` (two families, three subsets, the packages' ranges, every character of every language offline); `expectUnboundedOnlyLarge` on every screen in every language; the label-fit e2e in EN, LV and RU at 390×844 and 375×667; About › Licences names the fonts. Screenshots of Home, the Ride tab and the Garage in EN, LV and RU went to the project owner before merging.
 8. **Home: the main bike's whole photo** (found by the project owner, 13 Dec 2026; RK-163, a found task, F5). Home cropped the cover photo to a 16:7 banner, so a portrait photo showed mostly trees and the top of the bike. Now the card takes the photo's own shape up to `clamp(220px, 100dvh − 380px, 440px)` (287 px at 375×667, 440 px at 390×844; measured with a two-line greeting and a two-line "Next" in Latvian), so the whole card stays above the tab bar in every language; a taller photo shows whole with the same photo blurred on its sides; the bike is never cut off. The Garage keeps its square thumbnails. **Built 13 Dec 2026**, version 0.5.5: `HomeBikePhoto` and `useBikePhotoUrl` (shared with `BikeThumb`); e2e in `garage.spec.ts` (a portrait photo whole, with its fill, and the card above the tab bar in EN, LV and RU at 390×844 and 375×667; a landscape photo in its own shape). Found on the way, fixed before it shipped: the photo first sat in a grid cell that grew to the photo's own height, so it was still cropped; the test catches that (it fails with the old rule). **Done 13 Dec 2026**: merged (#13); on the phone (0.5.5 · 2fe3b89) Home shows the project owner's own photo whole.
+9. **Map picker: its buttons always on screen** (found by the project owner, 13 Dec 2026; a found task, F6). In the ride-out's Meeting point sheet, **Use this point** sat under the map, below the fold at 390×844, and was found only by scrolling. Now the picker's sheet is always as tall as a sheet goes (88 % of the screen), **Pin the middle of the map** (ghost) and **Use this point** (primary, disabled until there is a pin) sit at its bottom edge, and the map takes the space left (at least 140 px). Checked: "Show where I am" only moves the map, it never puts the pin down (the meeting point is a pin, never "my location"). **Built 13 Dec 2026**, version 0.5.7: the bottom sheet's `fill` option; e2e `mapPickerSheet.spec.ts` (both buttons inside the screen and uncovered, with the sheet unscrolled, in EN, LV and RU at 390×844 and 375×667; Use this point disabled until a tap places the pin; with location allowed, "Show where I am" leaves no pin). The test fails without the fix.
 
 Done when: two phones post, find and join each other's ride (short and long), each with their bike for today, and see the member list update live.
 
@@ -729,15 +730,15 @@ R1 is planned at **64 tasks** (63 until D71 added M7 task 9 on 13 Dec 2026). The
 
 | | Planned | Found | R1 in all |
 |---|---|---|---|
-| Tasks | 64 | 5 | **69** |
+| Tasks | 64 | 6 | **70** |
 | Closed | 7 | 4 | 11 |
-| Open | 57 | 1 | 58 |
+| Open | 57 | 2 | 59 |
 
 | Reserve | Tasks |
 |---|---|
 | Reserve (77 − 64) | 13 |
-| Used by found tasks | 5 (38 %) |
-| **Left** | **8** |
+| Used by found tasks | 6 (46 %) |
+| **Left** | **7** |
 
 Planned tasks closed: 8 Dec 2026, M3 tasks 3b, 4 and 6 and M4 tasks 1, 2 and 3 (M4's merged on 9 Dec 2026, #5, and passed their live test that day); 10 Dec 2026, M4 task 4.
 
@@ -750,6 +751,7 @@ Found tasks:
 | F3 | M4 task 6: Filled bike-type icons (D66) | M4's live test, 9 Dec 2026 | 10 Dec 2026 |
 | F4 | M5 task 7: Fonts, Unbounded and Onest (D70) | The project owner's design change, 11 Dec 2026 | |
 | F5 | M5 task 8: Home shows the main bike's whole photo (RK-163) | The project owner, 13 Dec 2026 | 13 Dec 2026 |
+| F6 | M5 task 9: Map picker's buttons always on screen | The project owner, 13 Dec 2026 | |
 
 ### Decided earlier
 
@@ -805,6 +807,7 @@ Newest first. The tables above hold the decisions themselves.
 
 | Date | Decided |
 |---|---|
+| 13 Dec 2026 | **The map picker's buttons stay on screen** (project owner): a found task (F6, M5 task 9), a small PR; Pin the middle of the map and Use this point at the bottom of the sheet at 390×844 and 375×667 in every language, the map in the space left; "Show where I am" never sets the pin. R1 is 70 tasks; 6 of the 13 reserve are used |
 | 13 Dec 2026 | **D71 decided** (project owner): riders create groups that others can find; three join modes; a change to a more open mode notifies every member and waits 24 hours, a less open one applies at once; a rider who joins while a change waits sees it on the join or invite screen and gets the same notice (pgTAP checks the delay and every notice); discovery by name and a fixed region list; name, description and an optional photo, which moderators can reset. M7 gets task 9 (14 tasks); R1 is planned at 64 tasks (77 with the reserve). By the plan's rule the dates from M7 on move by one or two days (M7 30 January, 9 February with the reserve; M13 by task count 13 March, 31 March), and M7's trigger by two, to 23 February; M8's stays capped at 27 February |
 | 13 Dec 2026 | **Drive 1 postponed, not done** (project owner): checks 1 and 2 stay open; the December deadline stands. **The "new version" card waits during riding mode and a recording** (follows from the riding-mode rule: only safety alerts interrupt; a Reload would end a recording), noted in M6 task 4 and M8 task 3 |
 | 13 Dec 2026 | **Home's bike photo shown whole** (project owner): a found task (F5, M5 task 8), its own PR beside the recording test; the card takes the photo's shape up to a height that fits at 390×844 and 375×667, a taller photo whole with a blurred fill, the Garage thumbnails as they are. R1 is 68 tasks; 5 of the 13 reserve are used |
