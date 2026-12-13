@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { holdUpdatePrompt } from '../../pwa/updateHold'
 import {
   clearSession,
   loadSession,
@@ -250,6 +251,11 @@ export function useRecordingTest(): RecordingTest {
       window.removeEventListener('offline', onOffline)
     }
   }, [checkSignal, keepScreenOn, note])
+
+  // While a run is open (recording, or waiting for Resume), the "new version" card waits: a Reload
+  // in the middle of a drive would break the run, and a passenger might tap it.
+  const runOpen = session !== null && session.stoppedAt === null
+  useEffect(() => (runOpen ? holdUpdatePrompt() : undefined), [runOpen])
 
   // The 5-minute signal, checked every 10 s while recording.
   useEffect(() => {
