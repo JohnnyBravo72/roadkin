@@ -12,9 +12,9 @@ import {
   toastRegion,
 } from './helpers'
 import { kinRow, ELINA, mockKinServer } from './kinMock'
-import { expectNoMetadata, inspect, phonePhoto } from './phonePhoto'
+import { expectNoMetadata, inspect, phonePhoto, storedPhoto } from './phonePhoto'
 import { mockProfileServer, type ProfileServer } from './profileMock'
-import { mockSupabaseAuth, startSignedIn } from './supabaseMock'
+import { mockSupabaseAuth, RIDER, startSignedIn } from './supabaseMock'
 
 /**
  * The Garage (M4.3, RK-165…RK-167, RK-209, RK-220, D41): adding and editing bikes, the main bike,
@@ -359,6 +359,74 @@ test.describe('Service, Home and the Ride button (390×844)', () => {
     expect(profile.saves).toEqual([{ bikes_visibility: 'kin' }])
   })
 })
+
+/** The main bike with one stored photo of this shape (as the app uploads it: re-encoded JPEG). */
+async function startWithPhoto(page: Page, lang: string, width: number, height: number) {
+  const bytes = await storedPhoto(page, width, height)
+  const main = bike('Africa Twin', { manufacturer: 'Honda', type: 'adventure', is_main: true })
+  const server = await start(page, lang, { bikes: [main] })
+  const path = `${RIDER.id}/${main.id}/1765000000000.jpg`
+  server.photos.push({ id: 'photo-1', bike_id: main.id, path, position: 0 })
+  server.files.set(path, { bytes, contentType: 'image/jpeg' })
+  await page.goto('/')
+  await expect(page.locator('.home-photo__img')).toBeVisible()
+  await page.evaluate(() =>
+    Promise.all([...document.images].map((image) => image.decode().catch(() => {}))),
+  )
+}
+
+/** Home's photo box, the photo shown in it, and where the card ends against the tab bar. */
+const photoLayout = (page: Page) =>
+  page.evaluate(() => {
+    const box = document.querySelector('.home-photo')!.getBoundingClientRect()
+    const img = document.querySelector<HTMLImageElement>('.home-photo__img')!
+    const shown = img.getBoundingClientRect()
+    return {
+      box: { width: box.width, height: box.height },
+      // Shown whole: the photo element is the box, and it is fitted in, never cut.
+      whole:
+        getComputedStyle(img).objectFit === 'contain' &&
+        shown.top >= box.top - 0.5 &&
+        shown.bottom <= box.bottom + 0.5 &&
+        shown.left >= box.left - 0.5 &&
+        shown.right <= box.right + 0.5,
+      fill: document.querySelector('.home-photo__fill') !== null,
+      cardBottom: document.querySelector('a.home-garage')!.getBoundingClientRect().bottom,
+      tabBarTop: document.querySelector('nav')!.getBoundingClientRect().top,
+    }
+  })
+
+// Found task F5: Home shows the main bike's whole photo, never cropped, and the card fits.
+for (const size of [
+  { width: 390, height: 844 },
+  { width: 375, height: 667 },
+]) {
+  test.describe(`Home's main bike photo, whole (${size.width}×${size.height})`, () => {
+    test.use({ viewport: size })
+
+    for (const lang of LANGUAGE_CODES) {
+      test(`${lang}: a portrait photo shows whole with its blurred fill, and the card stays above the tab bar`, async ({
+        page,
+      }) => {
+        await startWithPhoto(page, lang, 900, 1200)
+        const layout = await photoLayout(page)
+        expect(layout.whole).toBe(true)
+        expect(layout.fill).toBe(true)
+        // Capped: shorter than the photo's own shape at this width (900:1200).
+        expect(layout.box.height).toBeLessThan((layout.box.width * 1200) / 900 - 1)
+        expect(layout.cardBottom).toBeLessThanOrEqual(layout.tabBarTop - 12)
+      })
+    }
+
+    test('a landscape photo takes its own shape', async ({ page }) => {
+      await startWithPhoto(page, 'en', 1600, 900)
+      const layout = await photoLayout(page)
+      expect(layout.whole).toBe(true)
+      expect(Math.abs(layout.box.height - (layout.box.width * 900) / 1600)).toBeLessThan(1.5)
+      expect(layout.cardBottom).toBeLessThanOrEqual(layout.tabBarTop - 12)
+    })
+  })
+}
 
 /** Each screen of the Garage, opened with two bikes. */
 const STATES: Array<{ name: string; open: (page: Page, server: GarageServer) => Promise<void> }> = [

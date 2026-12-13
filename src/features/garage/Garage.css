@@ -425,16 +425,50 @@
   text-decoration: none;
 }
 
-.bike-thumb.home-garage__photo {
+/*
+ * The main bike's photo, whole (HomeBikePhoto, found task F5): the photo's own shape (set once
+ * it has loaded; 16:10 until then), at most as tall as keeps the whole card above the tab bar.
+ * The max height leaves 380 px of the screen for the first row, the greeting, the card's text
+ * and the tab bar (measured with a two-line greeting and a two-line "Next" in Latvian):
+ * 287 px at 375×667, the 440 px cap at 390×844. A taller photo shows whole, the same photo
+ * blurred on its sides; a very wide one gets the fill above and below rather than a thin strip.
+ */
+.home-photo {
+  position: relative;
+  display: grid;
+  place-items: center;
   width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 7;
-  border-radius: 0;
+  aspect-ratio: 16 / 10;
+  min-height: 150px;
+  max-height: clamp(220px, calc(100dvh - 380px), 440px);
+  overflow: hidden;
+  background: var(--night-3);
+  color: var(--muted);
 }
 
-.bike-thumb.home-garage__photo .i {
+.home-photo .i {
   width: 48px;
   height: 48px;
+}
+
+.home-photo__fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Scaled so the blur's soft edges stay outside the box. */
+  transform: scale(1.15);
+  filter: blur(22px) brightness(0.6);
+}
+
+/* Exactly the box (not a grid cell, which would grow to the photo's own height and crop it). */
+.home-photo__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .home-garage__body {
