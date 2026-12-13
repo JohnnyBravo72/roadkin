@@ -6,6 +6,7 @@ import { RowLink, RowList } from '../components/screen/RowLink'
 import { TabScreen } from '../components/screen/TabScreen'
 import { useAuth } from '../features/auth/authContext'
 import { BikeThumb } from '../features/garage/BikeThumb'
+import { HomeBikePhoto } from '../features/garage/HomeBikePhoto'
 import { serviceName, serviceWhen } from '../features/garage/serviceText'
 import { useHomeGarage, type HomeGarage } from '../features/garage/useGarage'
 import { useKinRequests } from '../features/kin/useKinRequests'
@@ -138,7 +139,7 @@ function MainBikeCard({ garage }: { garage: HomeGarage }) {
 
   return (
     <Link to={paths.garage} className="card home-garage">
-      <BikeThumb bike={bike} className="home-garage__photo" />
+      <HomeBikePhoto bike={bike} />
       <span className="home-garage__body">
         <span className="eyebrow">{t('garage.title')}</span>
         <b className="home-garage__name">{bikeLabel(bike)}</b>

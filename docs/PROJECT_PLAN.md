@@ -356,6 +356,7 @@ Done when: a rider adds two bikes with photos and sees the main bike's next serv
 5. **Realtime** (was task 11): requests, joins, leaves, cancellations and meeting point changes arrive live with in-app toasts (push: M6). Then the live two-phone test.
 6. **Cleanup and docs** (was task 13): nightly deletion job with pgTAP; ARCHITECTURE.md as built; note for the privacy policy (M13).
 7. **Fonts: Unbounded and Onest** (D70; the project owner's design change of 11 Dec 2026, a reserve task, F4). Two self-hosted families replace five: Unbounded for headings and big numbers only, Onest for everything else, in every language, with tabular figures. **Built 11 Dec 2026**, version 0.5.3: `src/styles/fonts.css` declares each font's Latin, Latin Extended and Cyrillic files from its Fontsource package (the packages' own CSS would bring Vietnamese and more), with the packages' unicode-ranges; six files, 278 KB, all in the offline shell. Headings as written (Unbounded is wide; in capitals long Latvian and Russian words wouldn't fit), at 40, 28 and 19 px; the wordmark stays in capitals; the SOS pill, eyebrows and every former mono text (times, codes, @handles, counters) in Onest; tabular figures for km, times and counts, not in running text (a tabular 1 leaves a gap there). Found while it was reviewed: invite codes used 5 and S, 8 and B, 2 and Z, which look alike, more so in the font of the messaging app a code is shared in. Migration `*_kin_code_look_alikes.sql`: new codes (and link tokens and generated @handles) leave out S, B and Z, 28 characters; codes given out before keep working until they expire (7 days); a new code typed with S, B or Z for 5, 8 or 2 still opens, and a code that matches neither way counts as one failed try (pgTAP `kin_code_look_alikes.test.sql`). Russian's own font block is gone. `fonts.test.ts` (two families, three subsets, the packages' ranges, every character of every language offline); `expectUnboundedOnlyLarge` on every screen in every language; the label-fit e2e in EN, LV and RU at 390×844 and 375×667; About › Licences names the fonts. Screenshots of Home, the Ride tab and the Garage in EN, LV and RU went to the project owner before merging.
+8. **Home: the main bike's whole photo** (found by the project owner, 13 Dec 2026; RK-163, a found task, F5). Home cropped the cover photo to a 16:7 banner, so a portrait photo showed mostly trees and the top of the bike. Now the card takes the photo's own shape up to `clamp(220px, 100dvh − 380px, 440px)` (287 px at 375×667, 440 px at 390×844; measured with a two-line greeting and a two-line "Next" in Latvian), so the whole card stays above the tab bar in every language; a taller photo shows whole with the same photo blurred on its sides; the bike is never cut off. The Garage keeps its square thumbnails. **Built 13 Dec 2026**, version 0.5.5: `HomeBikePhoto` and `useBikePhotoUrl` (shared with `BikeThumb`); e2e in `garage.spec.ts` (a portrait photo whole, with its fill, and the card above the tab bar in EN, LV and RU at 390×844 and 375×667; a landscape photo in its own shape). Found on the way, fixed before it shipped: the photo first sat in a grid cell that grew to the photo's own height, so it was still cropped; the test catches that (it fails with the old rule).
 
 Done when: two phones post, find and join each other's ride (short and long), each with their bike for today, and see the member list update live.
 
@@ -721,15 +722,15 @@ R1 is planned at **63 tasks**. The reserve is a fifth on top, **13 tasks** (63 �
 
 | | Planned | Found | R1 in all |
 |---|---|---|---|
-| Tasks | 63 | 4 | **67** |
+| Tasks | 63 | 5 | **68** |
 | Closed | 7 | 3 | 10 |
-| Open | 56 | 1 | 57 |
+| Open | 56 | 2 | 58 |
 
 | Reserve | Tasks |
 |---|---|
 | Reserve (76 − 63) | 13 |
-| Used by found tasks | 4 (31 %) |
-| **Left** | **9** |
+| Used by found tasks | 5 (38 %) |
+| **Left** | **8** |
 
 Planned tasks closed: 8 Dec 2026, M3 tasks 3b, 4 and 6 and M4 tasks 1, 2 and 3 (M4's merged on 9 Dec 2026, #5, and passed their live test that day); 10 Dec 2026, M4 task 4.
 
@@ -741,6 +742,7 @@ Found tasks:
 | F2 | M4 task 5: Bike page spacing and Delete bike (RK-165) | M4's live test, 9 Dec 2026 | 10 Dec 2026 |
 | F3 | M4 task 6: Filled bike-type icons (D66) | M4's live test, 9 Dec 2026 | 10 Dec 2026 |
 | F4 | M5 task 7: Fonts, Unbounded and Onest (D70) | The project owner's design change, 11 Dec 2026 | |
+| F5 | M5 task 8: Home shows the main bike's whole photo (RK-163) | The project owner, 13 Dec 2026 | |
 
 ### Decided earlier
 
@@ -796,6 +798,7 @@ Newest first. The tables above hold the decisions themselves.
 
 | Date | Decided |
 |---|---|
+| 13 Dec 2026 | **Home's bike photo shown whole** (project owner): a found task (F5, M5 task 8), its own PR beside the recording test; the card takes the photo's shape up to a height that fits at 390×844 and 375×667, a taller photo whole with a blurred fill, the Garage thumbnails as they are. R1 is 68 tasks; 5 of the 13 reserve are used |
 | 13 Dec 2026 | **D69 decided** (project owner): recording only with the screen on, Record this ride or Just ride, and the recording screen with no speed and one large Stop, nothing else to tap while moving. **The December drives split**: drive 1 for accuracy (screen on; on the iPhone the installed app keeps the screen on, not only Safari), drive 2 for interruptions, done by a passenger or by the project owner while stopped; tracks never in the repo, first and last km cut. **The report line** "Across gaps, as straight lines: N km" approved. **The spring bike test additions** approved. Then, the same day: the report line, the plan text and the Stop design approved; **Stop and SOS** at opposite ends of the recording screen and unlike each other; the battery-only ride's rule (15 % an hour; the card says "can use N % or more"); **a recording that stops by itself is saved**, never lost silently |
 | 11 Dec 2026 | **D70 decided** (project owner): Unbounded and Onest replace the five fonts, as one task against the reserve (F4, M5 task 7), after M5 task 3; screenshots of Home, the Ride tab and the Garage in EN, LV and RU before merging. R1 is 67 tasks; 4 of the 13 reserve are used |
 | 11 Dec 2026 | **D68's log check passed** (project owner and Claude Code): the feed's rounded point is in no Supabase log (ARCHITECTURE.md, Ride-outs). Supabase's API logs (IP, place, ISP, user agent, user id; 1 day on the free plan, 7 on Pro) go on the privacy policy's list for the legal check (M13 task 2); log entries are never copied into the repo or a PR |

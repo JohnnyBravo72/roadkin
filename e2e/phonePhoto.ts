@@ -60,6 +60,28 @@ export async function phonePhoto(page: Page): Promise<Buffer> {
   return Buffer.concat([jpeg.subarray(0, 2), exifSegment(), jpeg.subarray(2)])
 }
 
+/**
+ * A photo as the app stores it (already re-encoded, no EXIF), `width` × `height`: dark ground with
+ * a light band across the middle. Made by the browser, so the page must not have navigated yet.
+ */
+export async function storedPhoto(page: Page, width: number, height: number): Promise<Buffer> {
+  const dataUrl = await page.evaluate(
+    ([w, h]) => {
+      const canvas = document.createElement('canvas')
+      canvas.width = w
+      canvas.height = h
+      const context = canvas.getContext('2d')!
+      context.fillStyle = 'rgb(40, 60, 40)'
+      context.fillRect(0, 0, w, h)
+      context.fillStyle = 'rgb(220, 200, 160)'
+      context.fillRect(0, h * 0.4, w, h * 0.2)
+      return canvas.toDataURL('image/jpeg', 0.85)
+    },
+    [width, height] as const,
+  )
+  return Buffer.from(dataUrl.split(',')[1], 'base64')
+}
+
 /** Size and two sample colours (upper and lower middle) of an image, decoded by the browser. */
 export async function inspect(page: Page, bytes: Buffer, type: string) {
   return page.evaluate(
