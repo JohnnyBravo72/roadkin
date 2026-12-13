@@ -21,6 +21,11 @@ interface MapPickerProps {
   /** The point chosen before, if any: the map opens on it with the pin there. */
   initial?: LngLat | null
   onConfirm: (point: LngLat) => void
+  /**
+   * In a sheet that takes its full height: the map takes the space left, and the actions stay
+   * at the bottom, always on screen without scrolling.
+   */
+  fill?: boolean
 }
 
 type Status = 'loading' | 'ready' | 'error'
@@ -51,7 +56,7 @@ function pinElement(): HTMLElement {
  * OpenFreeMap's credit and "© OpenStreetMap contributors". A pin close to the phone's current
  * position gets the "meet at a public place" hint; that position never leaves the phone.
  */
-export function MapPicker({ title, initial = null, onConfirm }: MapPickerProps) {
+export function MapPicker({ title, initial = null, onConfirm, fill = false }: MapPickerProps) {
   const { t } = useTranslation()
   const container = useRef<HTMLDivElement>(null)
   const map = useRef<MapLibreMap | null>(null)
@@ -196,7 +201,7 @@ export function MapPicker({ title, initial = null, onConfirm }: MapPickerProps) 
   const near = isNearPhone(point, phone)
 
   return (
-    <div className="map-picker">
+    <div className={fill ? 'map-picker map-picker--fill' : 'map-picker'}>
       <h2 className="h-m map-picker__title">{title}</h2>
       <p className="map-picker__how">{t('map.picker.how')}</p>
       <div className="map-picker__frame">
@@ -246,23 +251,25 @@ export function MapPicker({ title, initial = null, onConfirm }: MapPickerProps) 
           <span>{t('map.picker.publicPlace')}</span>
         </p>
       )}
-      <button
-        type="button"
-        className="btn btn-ghost"
-        disabled={status !== 'ready'}
-        onClick={pinTheMiddle}
-      >
-        <Icon name="pin" />
-        {t('map.picker.pinMiddle')}
-      </button>
-      <button
-        type="button"
-        className="btn btn-primary"
-        disabled={!point}
-        onClick={() => point && onConfirm(point)}
-      >
-        {t('map.picker.use')}
-      </button>
+      <div className="map-picker__actions">
+        <button
+          type="button"
+          className="btn btn-ghost"
+          disabled={status !== 'ready'}
+          onClick={pinTheMiddle}
+        >
+          <Icon name="pin" />
+          {t('map.picker.pinMiddle')}
+        </button>
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={!point}
+          onClick={() => point && onConfirm(point)}
+        >
+          {t('map.picker.use')}
+        </button>
+      </div>
     </div>
   )
 }
@@ -274,8 +281,9 @@ export function MapPicker({ title, initial = null, onConfirm }: MapPickerProps) 
 export function MapPickerSheet({ title, initial, onPick }: PickPointOptions) {
   const sheet = useSheet()
   return (
-    <div className="wrap">
+    <div className="wrap map-picker-sheet">
       <MapPicker
+        fill
         title={title}
         initial={initial}
         onConfirm={(point) => {

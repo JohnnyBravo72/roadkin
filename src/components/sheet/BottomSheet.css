@@ -95,3 +95,32 @@
 .sheet__body {
   padding-top: 16px;
 }
+
+/*
+ * A sheet that takes its full height (open with { fill: true }: the map picker). Its body is a
+ * column the content stretches in, so the content can keep its actions on screen without
+ * scrolling and let one part (the map) take the space left. It still scrolls on a screen too
+ * small for even that.
+ */
+.sheet--fill {
+  display: flex;
+  flex-direction: column;
+  height: 88%;
+}
+
+.sheet--fill > .sheet__handle,
+.sheet--fill > .sheet__close {
+  flex: none;
+}
+
+.sheet--fill > .sheet__body {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.sheet--fill > .sheet__body > * {
+  flex: 1 0 auto;
+  min-height: 0;
+}

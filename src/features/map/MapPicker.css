@@ -24,6 +24,32 @@
   background: var(--night-3);
 }
 
+/*
+ * In the sheet (MapPickerSheet, a sheet that takes its full height): the actions stay at the
+ * bottom, always on screen without scrolling at 390×844 and 375×667, and the map takes the space
+ * left, at least 140 px (e2e mapPicker.spec.ts measures both).
+ */
+.map-picker-sheet {
+  display: flex;
+  flex-direction: column;
+}
+
+.map-picker--fill {
+  flex: 1 0 auto;
+}
+
+.map-picker--fill .map-picker__frame {
+  flex: 1 0 140px;
+  height: auto;
+}
+
+.map-picker__actions {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 10px;
+}
+
 /* Sized, not positioned: MapLibre's own CSS makes the map's container position: relative. */
 .map-picker__map {
   width: 100%;
