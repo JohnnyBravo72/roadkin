@@ -866,7 +866,10 @@
       "note": "Piezīmē var būt līdz 280 rakstzīmēm.",
       "maxRiders": "Grupā ir 2 līdz 15 braucēji.",
       "bike": "Šī motocikla tavā garāžā vairs nav. Izvēlies citu.",
-      "unknown": "Kaut kas nogāja greizi. Mēģini vēlreiz."
+      "unknown": "Kaut kas nogāja greizi. Mēģini vēlreiz.",
+      "maxRidersBelowJoined": "Jau pievienojušies vairāk braucēju. Grupa nevar būt mazāka par jau pievienojušos braucējiem kopā ar tevi.",
+      "closed": "Šis izbrauciens jau ir sācies vai atcelts, tāpēc to vairs nevar mainīt.",
+      "notFound": "Šo izbraucienu vairs nevar atrast."
     },
     "bike": {
       "title": "Ar kuru motociklu šodien?",
@@ -956,6 +959,71 @@
       "copied": "Saite nokopēta.",
       "copyFailed": "Saiti neizdevās nokopēt.",
       "text": "Izbrauciens: {{destination}}, {{when}}. Pievienojies RoadKin: {{link}}"
+    },
+    "edit": {
+      "title": "Labot izbraucienu",
+      "save": "Saglabāt izmaiņas",
+      "saved": "Izbrauciens saglabāts",
+      "offline": "Tu esi bezsaistē. Saglabāšanai vajag savienojumu.",
+      "planNote": "Ja maini laiku vai pārliec atzīmi, pievienojušies braucēji redz “Plāns mainīts”, līdz pieskaras “Skaidrs”.",
+      "cantEdit": "Šo izbraucienu vairs nevar labot: tas jau ir sācies vai atcelts.",
+      "toRide": "Atpakaļ uz izbraucienu"
+    },
+    "meeting": {
+      "title": "Tikšanās vieta",
+      "directions": "Norādes",
+      "directionsNote": "Norādes atver tavu karšu lietotni ar atzīmi.",
+      "move": "Pārcelt tikšanās vietu",
+      "moveTitle": "Pārcelt tikšanās vietu",
+      "moveIntro": "Pārdēvē to vai liec atzīmi citur, arī ceļā, ja braucēji ir pazaudējuši cits citu.",
+      "newPin": "Jauna atzīme kartē",
+      "planNote": "Ja pārliec atzīmi, pievienojušies braucēji redz “Plāns mainīts”, līdz pieskaras “Skaidrs”. Tikai jauns nosaukums to nedara.",
+      "save": "Saglabāt tikšanās vietu",
+      "saved": "Tikšanās vieta saglabāta",
+      "closed": "Tikšanās vietu vairs nevar pārcelt: izbrauciens ir atcelts vai sākās vairāk nekā pirms 12 stundām.",
+      "cantMove": "Tikšanās vietu vairs nevar pārcelt: izbrauciens ir atcelts vai sākās vairāk nekā pirms 12 stundām."
+    },
+    "plan": {
+      "changed": "Plāns mainīts",
+      "changedText": "{{name}} mainīja laiku vai tikšanās vietu. Pārbaudi abus, pirms dodies ceļā.",
+      "gotIt": "Skaidrs",
+      "seen": "Redzēja izmaiņas",
+      "notSeen": "Vēl nav redzējis izmaiņas",
+      "seenCount_zero": "{{seen}} no {{count}} braucējiem redzējuši pēdējās izmaiņas.",
+      "seenCount_one": "{{seen}} no {{count}} braucēja redzējis pēdējās izmaiņas.",
+      "seenCount_other": "{{seen}} no {{count}} braucējiem redzējuši pēdējās izmaiņas."
+    },
+    "lead": {
+      "youLead": "Tu vadi šo izbraucienu",
+      "edit": "Labot izbraucienu",
+      "cancel": "Atcelt izbraucienu",
+      "cancelConfirm": "Pieskaries vēlreiz, lai atceltu",
+      "cancelWhat": "Atcelšana ir galīga. Braucēji redzēs, ka izbrauciens atcelts.",
+      "cancelledToast": "Izbrauciens atcelts.",
+      "cancelled": "Tu atcēli šo izbraucienu.",
+      "closed": "Šis izbrauciens jau ir sācies vai atcelts.",
+      "offline": "Tu esi bezsaistē. Izmaiņām vajag savienojumu."
+    },
+    "requests": {
+      "title_zero": "{{count}} braucēju lūdz pievienoties",
+      "title_one": "{{count}} braucējs lūdz pievienoties",
+      "title_other": "{{count}} braucēji lūdz pievienoties",
+      "full": "Izbrauciens ir pilns. Lai uzņemtu vairāk braucēju, palielini grupu sadaļā Labot izbraucienu.",
+      "accept": "Pieņemt",
+      "decline": "Noraidīt",
+      "acceptLabel": "Pieņemt izbraucienā: {{name}}",
+      "declineLabel": "Noraidīt lūgumu: {{name}}",
+      "acceptedToast": "{{name}} brauc līdzi un redz tikšanās vietu.",
+      "declinedToast": "Noraidīts. {{name}} vairs nevarēs lūgt pievienoties šim izbraucienam.",
+      "fullNow": "Brīvu vietu vairs nav, tāpēc lūgums gaida.",
+      "notPending": "{{name}} vairs nelūdz pievienoties."
+    },
+    "riders": {
+      "remove": "Izņemt",
+      "removeConfirm": "Pieskaries vēlreiz, lai izņemtu",
+      "removeLabel": "Izņemt no izbrauciena: {{name}}",
+      "removeWhat": "{{name}} uzreiz zaudēs tikšanās vietu un vairs nevarēs lūgt pievienoties.",
+      "removedToast": "{{name}} vairs nebrauc šajā izbraucienā."
     }
   }
 }

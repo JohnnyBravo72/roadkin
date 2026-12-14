@@ -1,7 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-// A fake Supabase client: the test sets what each function answers.
-const client = { rpc: vi.fn() }
+// A fake Supabase client: the test sets what each function answers, and what a table read gives.
+const table = vi.hoisted(() => ({
+  select: vi.fn(),
+  eq: vi.fn(),
+  maybeSingle: vi.fn(),
+}))
+const client = { rpc: vi.fn(), from: vi.fn(() => table) }
 vi.mock('../supabase', () => ({ supabase: () => client }))
 
 const api = await import('./rideOuts')
@@ -56,6 +61,10 @@ const FIELDS = {
 
 beforeEach(() => {
   client.rpc.mockReset()
+  client.from.mockClear()
+  table.select.mockReset().mockReturnValue(table)
+  table.eq.mockReset().mockReturnValue(table)
+  table.maybeSingle.mockReset()
 })
 
 describe('ride-outs API', () => {
@@ -122,6 +131,7 @@ describe('ride-outs API', () => {
           visibility: 'nearby',
           cancelled: false,
           planChangedAt: null,
+          myPlanConfirmedAt: null,
           distanceKm: null,
           myRole: 'leader',
           meetingName: 'Ādaži fuel',
@@ -176,6 +186,8 @@ describe('ride-outs API', () => {
           avatarPath: null,
           bike: null,
           status: 'joined',
+          requestedAt: '2026-12-11T10:00:00Z',
+          planConfirmedAt: null,
           isKin: true,
         },
       ],
@@ -232,6 +244,140 @@ describe('ride-outs API', () => {
     client.rpc.mockResolvedValueOnce(answer(true))
     expect(await api.leaveRideOut('r1')).toEqual({ ok: true, value: true })
     expect(client.rpc).toHaveBeenCalledWith('leave_ride_out', { ride_id: 'r1' })
+  })
+
+  it('reads whether a joined rider has seen the latest change', async () => {
+    client.rpc.mockResolvedValueOnce(
+      answer([
+        {
+          ...CARD,
+          my_role: 'joined',
+          plan_changed_at: '2026-12-14T09:00:00Z',
+          my_plan_confirmed_at: null,
+        },
+      ]),
+    )
+    const result = await api.rideOut('r1')
+    expect(result.ok && result.value).toMatchObject({
+      planChangedAt: '2026-12-14T09:00:00Z',
+      myPlanConfirmedAt: null,
+    })
+  })
+
+  it('says "Got it" for the rider', async () => {
+    client.rpc.mockResolvedValueOnce(answer(true))
+    expect(await api.confirmPlan('r1')).toEqual({ ok: true, value: true })
+    expect(client.rpc).toHaveBeenCalledWith('confirm_plan', { ride_id: 'r1' })
+    client.rpc.mockResolvedValueOnce(answer(false))
+    expect(await api.confirmPlan('r1')).toEqual({ ok: true, value: false })
+  })
+
+  it("answers a rider's request and reads every answer", async () => {
+    const cases = [
+      ['joined', 'joined'],
+      ['declined', 'declined'],
+      ['full', 'full'],
+      ['not_pending', 'notPending'],
+      ['closed', 'closed'],
+    ] as const
+    for (const [data, value] of cases) {
+      client.rpc.mockResolvedValueOnce(answer(data))
+      expect(await api.answerRequest('r1', 'u4', true)).toEqual({ ok: true, value })
+    }
+    expect(client.rpc).toHaveBeenLastCalledWith('answer_request', {
+      ride_id: 'r1',
+      rider_id: 'u4',
+      accept: true,
+    })
+    client.rpc.mockResolvedValueOnce(answer('something new'))
+    expect(await api.answerRequest('r1', 'u4', false)).toEqual({ ok: false, error: 'unknown' })
+  })
+
+  it('takes a rider off the ride and cancels it', async () => {
+    client.rpc.mockResolvedValueOnce(answer(true))
+    expect(await api.removeRider('r1', 'u3')).toEqual({ ok: true, value: true })
+    expect(client.rpc).toHaveBeenCalledWith('remove_rider', { ride_id: 'r1', rider_id: 'u3' })
+    client.rpc.mockResolvedValueOnce(answer(null))
+    expect(await api.cancelRideOut('r1')).toEqual({ ok: true, value: true })
+    expect(client.rpc).toHaveBeenLastCalledWith('cancel_ride_out', { ride_id: 'r1' })
+    client.rpc.mockResolvedValueOnce({ data: null, error: { message: 'ride_out.closed' } })
+    expect(await api.cancelRideOut('r1')).toEqual({ ok: false, error: 'closed' })
+  })
+
+  it('moves the meeting point as latitude and longitude', async () => {
+    client.rpc.mockResolvedValueOnce(answer(null))
+    expect(await api.moveMeetingPoint('r1', 'Ādaži car park', [24.33, 57.08])).toEqual({
+      ok: true,
+      value: true,
+    })
+    expect(client.rpc).toHaveBeenCalledWith('move_meeting_point', {
+      ride_id: 'r1',
+      meeting_name: 'Ādaži car park',
+      meeting_lat: 57.08,
+      meeting_lng: 24.33,
+    })
+  })
+
+  it('edits the ride, and moves the meeting point only when its name or pin changed', async () => {
+    const before = {
+      meetingName: 'Ādaži fuel',
+      meetingPoint: [24.3237, 57.0745] as [number, number],
+    }
+    client.rpc.mockResolvedValueOnce(answer(null))
+    expect(await api.editRideOut('r1', FIELDS, before)).toEqual({ ok: true, value: 'r1' })
+    expect(client.rpc).toHaveBeenCalledTimes(1)
+    expect(client.rpc).toHaveBeenCalledWith('update_ride_out', {
+      ride_id: 'r1',
+      destination_name: 'Nordkapp',
+      departs_at: '2027-01-09T08:00:00.000Z',
+      visibility: 'nearby',
+      pace: 'steady',
+      max_riders: 4,
+      learners_welcome: false,
+      note: null,
+      kind: 'long',
+      returns_at: null,
+      bike_id: 'b2',
+    })
+
+    client.rpc.mockReset().mockResolvedValue(answer(null))
+    const moved = { ...FIELDS, meetingPoint: [24.33, 57.08] as [number, number] }
+    expect(await api.editRideOut('r1', moved, before)).toEqual({ ok: true, value: 'r1' })
+    expect(client.rpc).toHaveBeenLastCalledWith('move_meeting_point', {
+      ride_id: 'r1',
+      meeting_name: 'Ādaži fuel',
+      meeting_lat: 57.08,
+      meeting_lng: 24.33,
+    })
+
+    client.rpc.mockReset().mockResolvedValue(answer(null))
+    await api.editRideOut('r1', { ...FIELDS, meetingName: 'Ādaži' }, before)
+    expect(client.rpc).toHaveBeenCalledTimes(2)
+  })
+
+  it("stops at the database's first refusal of an edit", async () => {
+    const before = { meetingName: 'Somewhere else', meetingPoint: null }
+    client.rpc.mockResolvedValueOnce(refused('ride_out.max_riders_below_joined'))
+    expect(await api.editRideOut('r1', FIELDS, before)).toEqual({
+      ok: false,
+      error: 'maxRidersBelowJoined',
+    })
+    expect(client.rpc).toHaveBeenCalledTimes(1)
+
+    client.rpc.mockReset()
+    client.rpc.mockResolvedValueOnce(answer(null))
+    client.rpc.mockResolvedValueOnce({ data: null, error: { message: 'ride_out.closed' } })
+    expect(await api.editRideOut('r1', FIELDS, before)).toEqual({ ok: false, error: 'closed' })
+  })
+
+  it("reads the bike the leader picked for their ride from the table's own row", async () => {
+    table.maybeSingle.mockResolvedValueOnce({ data: { leader_bike_id: 'b2' }, error: null })
+    expect(await api.rideLeaderBikeId('r1')).toEqual({ ok: true, value: 'b2' })
+    expect(client.from).toHaveBeenCalledWith('ride_outs')
+    expect(table.select).toHaveBeenCalledWith('leader_bike_id')
+    expect(table.eq).toHaveBeenCalledWith('id', 'r1')
+    table.maybeSingle.mockResolvedValueOnce({ data: null, error: null })
+    expect(await api.rideLeaderBikeId('r1')).toEqual({ ok: true, value: null })
   })
 
   it('reads unknown values safely: a short ride, no role, no meeting point', async () => {

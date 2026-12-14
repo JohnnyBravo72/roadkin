@@ -89,22 +89,53 @@ const SIGULDA = rideRow('Sigulda', {
   departs_at: new Date(Date.now() + 3 * 86_400_000).toISOString(),
 })
 
+const DAY = 86_400_000
+
 /**
- * The rider's ride-outs: a long one they lead, one they asked to join, one to ride again; and
- * Laura's ride, with Bruno on it.
+ * The rider's long ride, after a change of time: Elīna has seen it, Andris not yet, Bruno asks
+ * to join (the leader's view, M5 task 4).
+ */
+const NORDKAPP = rideRow('Nordkapp', {
+  kind: 'long',
+  departs_at: new Date(Date.now() + 9 * DAY).toISOString(),
+  returns_at: new Date(Date.now() + 19 * DAY).toISOString(),
+  learners_welcome: true,
+  rider_count: 3,
+  plan_changed_at: new Date(Date.now() - 3_600_000).toISOString(),
+})
+
+/** Elīna's ride the rider joined, whose meeting point she has moved since. */
+const TALSI = rideRow('Talsi', {
+  leader_id: ELINA.id,
+  leader_name: ELINA.display_name,
+  leader_bike_model: 'BMW R 1250 GS',
+  my_role: 'joined',
+  rider_count: 2,
+  departs_at: new Date(Date.now() + 4 * DAY).toISOString(),
+  meeting_name: 'Kemeri station car park',
+  plan_changed_at: new Date(Date.now() - 3_600_000).toISOString(),
+  my_plan_confirmed_at: null,
+})
+
+/**
+ * The rider's ride-outs: a long one they lead, one they asked to join, one they joined, one to
+ * ride again; and Laura's ride, with Bruno on it.
  */
 async function mockRides(page: Page) {
-  const day = 86_400_000
+  const day = DAY
   await mockRideOutServer(page, {
-    members: { [SIGULDA.id]: [memberRow(BRUNO, { bike_model: 'Yamaha MT-07' })] },
+    members: {
+      [SIGULDA.id]: [memberRow(BRUNO, { bike_model: 'Yamaha MT-07' })],
+      [NORDKAPP.id]: [
+        memberRow(ELINA, { bike_model: 'BMW R 1250 GS' }),
+        memberRow(ANDRIS, { plan_confirmed_at: null }),
+        memberRow(BRUNO, { status: 'requested', plan_confirmed_at: null }),
+      ],
+    },
     rides: [
       { ...SIGULDA },
-      rideRow('Nordkapp', {
-        kind: 'long',
-        departs_at: new Date(Date.now() + 9 * day).toISOString(),
-        returns_at: new Date(Date.now() + 19 * day).toISOString(),
-        learners_welcome: true,
-      }),
+      { ...NORDKAPP },
+      { ...TALSI },
       rideRow('Cēsis pils', {
         leader_id: ELINA.id,
         leader_name: ELINA.display_name,
@@ -360,6 +391,66 @@ const STATES: Array<{ name: string; open: (page: Page, lang: string) => Promise<
       await expect(h1(page)).toHaveText('Sigulda')
       await expect(page.getByText(BRUNO.display_name)).toBeVisible()
       await expect(page.getByRole('button', { name: text(lang, 'rideOut.page.ask') })).toBeEnabled()
+    },
+  },
+  {
+    name: 'Ride: your own ride-out, with a request and a change not seen by all',
+    open: async (page, lang) => {
+      await page.goto(`/ride/${NORDKAPP.id}`)
+      await expect(h1(page)).toHaveText('Nordkapp')
+      await expect(page.getByText(text(lang, 'rideOut.lead.youLead'))).toBeVisible()
+      await expect(page.getByText(text(lang, 'rideOut.plan.notSeen'))).toBeVisible()
+      await expect(
+        page.getByRole('button', { name: text(lang, 'rideOut.requests.accept') }),
+      ).toBeVisible()
+      await expect(
+        page.getByRole('link', { name: text(lang, 'rideOut.meeting.directions') }),
+      ).toBeVisible()
+    },
+  },
+  {
+    name: 'Ride: your own ride-out, Cancel tapped once',
+    open: async (page, lang) => {
+      await page.goto(`/ride/${NORDKAPP.id}`)
+      await page.getByRole('button', { name: text(lang, 'rideOut.lead.cancel') }).click()
+      await expect(
+        page.getByRole('button', { name: text(lang, 'rideOut.lead.cancelConfirm') }),
+      ).toBeVisible()
+      await expect(page.getByText(text(lang, 'rideOut.lead.cancelWhat'))).toBeVisible()
+    },
+  },
+  {
+    name: 'Ride: a ride-out you joined, its plan changed',
+    open: async (page, lang) => {
+      await page.goto(`/ride/${TALSI.id}`)
+      await expect(h1(page)).toHaveText('Talsi')
+      await expect(
+        page.getByRole('heading', { level: 2, name: text(lang, 'rideOut.plan.changed') }),
+      ).toBeVisible()
+      await expect(
+        page.getByRole('button', { name: text(lang, 'rideOut.plan.gotIt') }),
+      ).toBeVisible()
+    },
+  },
+  {
+    name: 'Ride: Edit ride-out',
+    open: async (page, lang) => {
+      await page.goto(`/ride/${NORDKAPP.id}/edit`)
+      await expect(h1(page)).toHaveText(text(lang, 'rideOut.edit.title'))
+      await expect(page.locator('input').first()).toBeVisible()
+      await expect(
+        page.getByRole('button', { name: text(lang, 'rideOut.edit.save') }),
+      ).toBeVisible()
+    },
+  },
+  {
+    name: 'Ride: Move meeting point',
+    open: async (page, lang) => {
+      await page.goto(`/ride/${NORDKAPP.id}/meeting`)
+      await expect(h1(page)).toHaveText(text(lang, 'rideOut.meeting.moveTitle'))
+      await expect(
+        page.getByRole('button', { name: text(lang, 'rideOut.meeting.save') }),
+      ).toBeVisible()
     },
   },
   {

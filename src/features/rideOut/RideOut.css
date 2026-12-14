@@ -276,6 +276,115 @@
   flex: none;
 }
 
+/* A second tap needed (Leave, Cancel ride-out): gold, never red (red is for emergencies). */
+.ride-page .btn.is-armed {
+  color: var(--sun);
+  border-color: var(--sun);
+  background: var(--sun-a08);
+}
+
+.ride-role--changed {
+  border-color: var(--sun);
+  color: var(--sun);
+}
+
+/* The meeting point, for the leader and riders who joined. */
+.ride-meeting {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+}
+
+.ride-meeting__place {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+}
+
+.ride-meeting__place > .i {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+.ride-meeting__place > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ride-meeting__place small {
+  color: var(--muted);
+  font-size: var(--fs-body-s);
+}
+
+.ride-meeting__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ride-meeting__actions .btn {
+  flex: 1 1 140px;
+  width: auto;
+}
+
+.ride-meeting .screen-note {
+  margin: 0;
+}
+
+/* "Plan changed" until the rider taps Got it: gold, like other things that wait for them. */
+.ride-changed {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-color: var(--sun-a25);
+  background: var(--sun-a08);
+}
+
+.ride-changed p {
+  margin: 0;
+}
+
+.ride-changed__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--fs-body-l);
+  font-weight: 700;
+}
+
+.ride-changed__title .i {
+  flex: none;
+  color: var(--sun);
+}
+
+/* Who has seen a change, under each rider's name (the leader's view). */
+.ride-seen {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--sun);
+}
+
+.ride-seen--yes {
+  color: var(--moss);
+}
+
+.ride-seen .i {
+  --icon: 14px;
+}
+
+.ride-requests .screen-note {
+  margin: 0;
+}
+
 /* ---------- "Which bike today?" ---------- */
 .which-bike {
   display: flex;

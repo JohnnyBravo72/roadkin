@@ -155,6 +155,31 @@ export function draftFrom(ride: RideOut, now: Date): RideOutDraft {
   }
 }
 
+/**
+ * Editing a ride (M5 task 4): the form as the ride is now, with the leader's bike for it (null:
+ * the main bike). A long ride's return date is the day it is sent for (23:00 that day).
+ */
+export function draftForEdit(ride: RideOut, bikeId: string | null): RideOutDraft {
+  const departs = new Date(ride.departsAt)
+  const back = ride.returnsAt ? new Date(ride.returnsAt) : null
+  return {
+    kind: ride.kind,
+    destination: ride.destination,
+    meetingName: ride.meetingName ?? '',
+    meetingPoint: ride.meetingPoint,
+    date: localDate(departs),
+    time: localTime(departs),
+    backTime: ride.kind === 'short' && back ? localTime(back) : '',
+    backDate: ride.kind === 'long' && back ? localDate(back) : '',
+    visibility: ride.visibility,
+    pace: ride.pace,
+    maxRiders: ride.maxRiders,
+    learnersWelcome: ride.learnersWelcome,
+    note: ride.note ?? '',
+    bikeId,
+  }
+}
+
 /** The departure the form shows, or null while the date or time can't be read. */
 export function draftDeparture(draft: RideOutDraft): Date | null {
   return atLocal(draft.date, draft.time)

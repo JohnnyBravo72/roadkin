@@ -283,7 +283,11 @@ test('a rider asks to join on the bike picked, withdraws, adds a rider as a frie
     .getByRole('button', { name: /Honda Africa Twin/ })
     .click()
   await expect(toastRegion(page)).toContainText("You're in.")
-  await expect(page.getByText('Ulbroka fuel')).toBeVisible()
+  // Once in, the meeting place is on the ride's card and in the Meeting point card, with Directions.
+  await expect(page.getByRole('article').getByText('Ulbroka fuel')).toBeVisible()
+  const meeting = page.getByRole('region', { name: 'Meeting point' })
+  await expect(meeting).toContainText('Ulbroka fuel')
+  await expect(meeting.getByRole('link', { name: 'Directions' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Leave this ride' })).toBeVisible()
   expect(rides.calls.filter((call) => call.fn === 'request_to_join').at(-1)?.body).toEqual({
     ride_id: LIEPAJA.id,

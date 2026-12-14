@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { Icon } from '../../components/icons/Icon'
 import type { RideOut } from '../../lib/api/rideOuts'
 import { rideBack, rideWhen } from './rideText'
+import { planChangedForMe } from './rideTimes'
 import './RideOut.css'
 
 interface RideOutCardProps {
@@ -49,6 +50,9 @@ export function RideOutCard({ ride, preview = false, page = false, to, now }: Ri
           <span className={`ride-role ride-role--${role}`}>
             {t(`rideOut.card.roles.${role}` as ParseKeys)}
           </span>
+        ) : null}
+        {!preview && planChangedForMe(ride) ? (
+          <span className="ride-role ride-role--changed">{t('rideOut.plan.changed')}</span>
         ) : null}
       </div>
       <div>

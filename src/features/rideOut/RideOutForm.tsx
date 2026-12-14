@@ -10,6 +10,8 @@ import {
   type RideKind,
   type RideOut,
   type RideOutErrorKey,
+  type RideOutFields,
+  type RideOutResult,
   type RidePace,
   type RideVisibility,
 } from '../../lib/api/rideOuts'
@@ -47,6 +49,14 @@ interface RideOutFormProps {
   riderId: string
   /** The rider's Privacy › My bikes, which decides who sees the bike; null while it loads. */
   bikesVisibility: BikesVisibility | null
+  /**
+   * Editing a ride (M5 task 4) rather than posting one: how many riders have joined (the group
+   * can't be smaller than they and the leader), and how to save it.
+   */
+  editing?: {
+    joined: number
+    save: (fields: RideOutFields) => Promise<RideOutResult<string>>
+  }
   onPosted: (rideId: string) => void
 }
 
@@ -84,6 +94,7 @@ const FORM_ERRORS: readonly string[] = [
  * Posting a ride-out (M5 task 2, RK-133, RK-170; D18, D38, D46): short or long, where to, the
  * meeting point on the map (never "my location"), when, the planned end, pace, who sees it, the
  * group size, learners, a note and the bike for this ride; with a preview of what riders see.
+ * The same form edits a ride until it leaves (M5 task 4).
  */
 export function RideOutForm({
   initial,
@@ -91,6 +102,7 @@ export function RideOutForm({
   riderName,
   riderId,
   bikesVisibility,
+  editing,
   onPosted,
 }: RideOutFormProps) {
   const { t } = useTranslation()
@@ -111,6 +123,8 @@ export function RideOutForm({
   const tomorrow = addDays(today, 1)
   const chosenBike =
     bikes?.find((bike) => bike.id === draft.bikeId) ?? bikes?.find((bike) => bike.isMain) ?? null
+  // An edit can't make the group smaller than the riders already in and the leader.
+  const fewestRiders = Math.max(MIN_RIDERS, editing ? editing.joined + 1 : MIN_RIDERS)
 
   // Moves the focus to the field a problem belongs to (each has the id `<ids>-<field>`).
   const focus = (field: string | undefined) => {
@@ -127,14 +141,14 @@ export function RideOutForm({
     }
     setError(null)
     setBusy(true)
-    const result = await postRideOut(read.fields)
+    const result = editing ? await editing.save(read.fields) : await postRideOut(read.fields)
     setBusy(false)
     if (!result.ok) {
       setError(result.error)
       focus(FIELD_OF[result.error])
       return
     }
-    toast(t('rideOut.form.posted'))
+    toast(editing ? t('rideOut.edit.saved') : t('rideOut.form.posted'))
     onPosted(result.value)
   }
 
@@ -157,12 +171,13 @@ export function RideOutForm({
     returnsAt: draftReturn(draft)?.toISOString() ?? null,
     pace: draft.pace,
     maxRiders: draft.maxRiders,
-    riderCount: 1,
+    riderCount: editing ? editing.joined + 1 : 1,
     learnersWelcome: draft.learnersWelcome,
     note: draft.note.trim() || null,
     visibility: draft.visibility,
     cancelled: false,
     planChangedAt: null,
+    myPlanConfirmedAt: null,
     distanceKm: null,
     myRole: 'leader',
     meetingName: null,
@@ -414,8 +429,8 @@ export function RideOutForm({
               type="button"
               className="iconbtn"
               aria-label={t('rideOut.form.fewer')}
-              disabled={busy || draft.maxRiders <= MIN_RIDERS}
-              onClick={() => set('maxRiders', Math.max(MIN_RIDERS, draft.maxRiders - 1))}
+              disabled={busy || draft.maxRiders <= fewestRiders}
+              onClick={() => set('maxRiders', Math.max(fewestRiders, draft.maxRiders - 1))}
             >
               <Icon name="minus" />
             </button>
@@ -514,6 +529,9 @@ export function RideOutForm({
         <RideOutCard ride={preview} preview now={now} />
       </section>
 
+      {editing && editing.joined > 0 ? (
+        <p className="profile-note">{t('rideOut.edit.planNote')}</p>
+      ) : null}
       {errorText ? (
         <p className="form-msg" role="alert">
           <Icon name="alert" />
@@ -521,10 +539,14 @@ export function RideOutForm({
         </p>
       ) : null}
       <button type="submit" className="btn btn-primary" disabled={busy || !online}>
-        <Icon name="moto" />
-        {t('rideOut.form.post')}
+        <Icon name={editing ? 'check' : 'moto'} />
+        {editing ? t('rideOut.edit.save') : t('rideOut.form.post')}
       </button>
-      {!online ? <p className="profile-note">{t('rideOut.form.offline')}</p> : null}
+      {!online ? (
+        <p className="profile-note">
+          {editing ? t('rideOut.edit.offline') : t('rideOut.form.offline')}
+        </p>
+      ) : null}
     </form>
   )
 }

@@ -91,6 +91,7 @@ function ride(id: string, extra: Partial<RideOut> = {}): RideOut {
     visibility: 'nearby',
     cancelled: false,
     planChangedAt: null,
+    myPlanConfirmedAt: null,
     distanceKm: null,
     myRole: 'leader',
     meetingName: 'Ulbroka fuel',

@@ -27,6 +27,10 @@ const rideApi = vi.hoisted(() => ({
   publicRideOut: vi.fn(),
   requestToJoin: vi.fn(),
   leaveRideOut: vi.fn(),
+  confirmPlan: vi.fn(),
+  answerRequest: vi.fn(),
+  removeRider: vi.fn(),
+  cancelRideOut: vi.fn(),
 }))
 vi.mock('../lib/api/rideOuts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../lib/api/rideOuts')>()),
@@ -75,6 +79,7 @@ function ride(extra: Partial<RideOut> = {}): RideOut {
     visibility: 'everyone',
     cancelled: false,
     planChangedAt: null,
+    myPlanConfirmedAt: null,
     distanceKm: null,
     myRole: null,
     meetingName: null,
@@ -89,6 +94,8 @@ const KASPARS: RideMember = {
   avatarPath: null,
   bike: 'BMW R 1250 GS',
   status: 'joined',
+  requestedAt: '2026-12-10T10:00:00Z',
+  planConfirmedAt: '2026-12-10T10:00:00Z',
   isKin: true,
 }
 
@@ -109,6 +116,10 @@ beforeEach(() => {
   rideApi.publicRideOut.mockReset()
   rideApi.requestToJoin.mockReset()
   rideApi.leaveRideOut.mockReset()
+  rideApi.confirmPlan.mockReset()
+  rideApi.answerRequest.mockReset()
+  rideApi.removeRider.mockReset()
+  rideApi.cancelRideOut.mockReset()
   kinApi.sendKinRequest.mockReset()
 })
 
@@ -186,14 +197,54 @@ describe("a ride's page", () => {
     expect(await screen.findByText('Request withdrawn.')).toBeVisible()
   })
 
-  it('shows a joined rider the meeting place and Leave', async () => {
+  it('shows a joined rider the meeting place with Directions, and Leave', async () => {
     rideApi.rideOut.mockResolvedValue({
       ok: true,
       value: ride({ myRole: 'joined', meetingName: 'Ulbroka fuel', meetingPoint: [24.28, 56.93] }),
     })
     renderAt('/ride/r1')
-    expect(await screen.findByText('Ulbroka fuel')).toBeVisible()
+    const meeting = (await screen.findByText('Meeting point', { selector: '.eyebrow' })).closest(
+      'section',
+    )!
+    expect(meeting).toHaveTextContent('Ulbroka fuel')
+    expect(meeting).toHaveTextContent('56.93000, 24.28000')
+    // jsdom is neither a phone nor a Mac: OpenStreetMap's directions.
+    const directions = within(meeting).getByRole('link', { name: 'Directions' })
+    expect(directions).toHaveAttribute(
+      'href',
+      'https://www.openstreetmap.org/directions?route=%3B56.930000%2C24.280000#map=15/56.930000/24.280000',
+    )
+    expect(directions).toHaveAttribute('target', '_blank')
+    // Only the leader moves it.
+    expect(within(meeting).queryByRole('link', { name: 'Move meeting point' })).toBeNull()
     expect(screen.getByRole('button', { name: 'Leave this ride' })).toBeVisible()
+    expect(screen.queryByRole('heading', { name: 'Plan changed' })).toBeNull()
+  })
+
+  it('shows a joined rider "Plan changed" until they tap Got it', async () => {
+    const changed = ride({
+      myRole: 'joined',
+      meetingName: 'Ulbroka fuel',
+      meetingPoint: [24.28, 56.93],
+      planChangedAt: at(-1),
+      myPlanConfirmedAt: null,
+    })
+    rideApi.rideOut
+      .mockResolvedValueOnce({ ok: true, value: changed })
+      .mockResolvedValue({ ok: true, value: { ...changed, myPlanConfirmedAt: at(0) } })
+    rideApi.confirmPlan.mockResolvedValue({ ok: true, value: true })
+    renderAt('/ride/r1')
+    const card = (await screen.findByRole('heading', { level: 2, name: 'Plan changed' })).closest(
+      'section',
+    )!
+    expect(card).toHaveTextContent('Elīna Kalna changed the time or the meeting point.')
+    // The ride's card says it too.
+    expect(screen.getAllByText('Plan changed')).toHaveLength(2)
+    await act(async () => fireEvent.click(within(card).getByRole('button', { name: 'Got it' })))
+    expect(rideApi.confirmPlan).toHaveBeenCalledWith('r1')
+    await vi.waitFor(() => expect(screen.queryByText('Plan changed')).toBeNull())
+    // Who else has seen it is the leader's to know.
+    expect(screen.queryByText(/seen the latest change/)).toBeNull()
   })
 
   it('says when a ride is full, with nothing to tap', async () => {
@@ -238,6 +289,163 @@ describe("a ride's page", () => {
     ).toBeVisible()
     expect(screen.queryByRole('button', { name: 'Ask to join' })).toBeNull()
     expect(robots()).toBe('noindex')
+  })
+})
+
+describe("the leader's own ride", () => {
+  const ANNA: RideMember = {
+    riderId: 'u4',
+    displayName: 'Anna',
+    avatarPath: null,
+    bike: null,
+    status: 'requested',
+    requestedAt: '2026-12-11T10:00:00Z',
+    planConfirmedAt: null,
+    isKin: false,
+  }
+  const mine = (extra: Partial<RideOut> = {}) =>
+    ride({
+      leaderId: RIDER.id,
+      leaderName: 'Mārtiņš Ozols',
+      myRole: 'leader',
+      riderCount: 2,
+      meetingName: 'Ulbroka fuel',
+      meetingPoint: [24.28, 56.93],
+      ...extra,
+    })
+
+  beforeEach(() => {
+    rideApi.rideOut.mockResolvedValue({ ok: true, value: mine() })
+    rideApi.rideOutMembers.mockResolvedValue({ ok: true, value: [KASPARS, ANNA] })
+  })
+
+  it('shows the requests, the meeting point with Move, Edit and Cancel; nothing to join', async () => {
+    renderAt('/ride/r1')
+    const requests = (
+      await screen.findByRole('heading', { level: 2, name: '1 rider asking to join' })
+    ).closest('section')!
+    expect(within(requests).getByRole('listitem')).toHaveTextContent('Anna')
+    expect(within(requests).getByRole('button', { name: 'Accept Anna on the ride' })).toBeEnabled()
+
+    const meeting = screen.getByText('Meeting point', { selector: '.eyebrow' }).closest('section')!
+    expect(within(meeting).getByRole('link', { name: 'Directions' })).toBeVisible()
+    expect(within(meeting).getByRole('link', { name: 'Move meeting point' })).toHaveAttribute(
+      'href',
+      '/ride/r1/meeting',
+    )
+    expect(screen.getByText('You lead this ride-out')).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Edit ride-out' })).toHaveAttribute(
+      'href',
+      '/ride/r1/edit',
+    )
+    expect(screen.queryByRole('button', { name: /Ask to join|Join ride/ })).toBeNull()
+
+    // Anna asked; she isn't among the riders until she's accepted.
+    const riders = screen.getByRole('heading', { level: 2, name: 'Riders' }).closest('section')!
+    expect(riders).not.toHaveTextContent('Anna')
+    expect(riders).toHaveTextContent('Kaspars')
+    // No change yet, so no "seen" lines.
+    expect(riders).not.toHaveTextContent(/seen/)
+  })
+
+  it('accepts and declines requests', async () => {
+    rideApi.answerRequest.mockResolvedValueOnce({ ok: true, value: 'joined' })
+    renderAt('/ride/r1')
+    const accept = await screen.findByRole('button', { name: 'Accept Anna on the ride' })
+    await act(async () => fireEvent.click(accept))
+    expect(rideApi.answerRequest).toHaveBeenCalledWith('r1', 'u4', true)
+    expect(await screen.findByText('Anna is in and sees the meeting point.')).toBeVisible()
+    await vi.waitFor(() => expect(rideApi.rideOut).toHaveBeenCalledTimes(2))
+
+    rideApi.answerRequest.mockResolvedValueOnce({ ok: true, value: 'declined' })
+    const decline = await screen.findByRole('button', { name: 'Decline the request from Anna' })
+    await act(async () => fireEvent.click(decline))
+    expect(rideApi.answerRequest).toHaveBeenLastCalledWith('r1', 'u4', false)
+    expect(
+      await screen.findByText("Declined. Anna can't ask to join this ride again."),
+    ).toBeVisible()
+  })
+
+  it('waits with Accept while the ride is full, and says how to make room', async () => {
+    rideApi.rideOut.mockResolvedValue({ ok: true, value: mine({ riderCount: 6 }) })
+    renderAt('/ride/r1')
+    expect(await screen.findByRole('button', { name: 'Accept Anna on the ride' })).toBeDisabled()
+    expect(screen.getByText(/make the group bigger in Edit ride-out/)).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Decline the request from Anna' })).toBeEnabled()
+  })
+
+  it('cancels the ride with two taps', async () => {
+    rideApi.cancelRideOut.mockResolvedValue({ ok: true, value: true })
+    renderAt('/ride/r1')
+    fireEvent.click(await screen.findByRole('button', { name: 'Cancel ride-out' }))
+    expect(rideApi.cancelRideOut).not.toHaveBeenCalled()
+    expect(screen.getByText(/Cancelling is final/)).toBeVisible()
+    await act(async () =>
+      fireEvent.click(screen.getByRole('button', { name: 'Tap again to cancel' })),
+    )
+    expect(rideApi.cancelRideOut).toHaveBeenCalledWith('r1')
+    expect(await screen.findByText('Ride-out cancelled.')).toBeVisible()
+  })
+
+  it('shows who has seen a change, and takes a rider off with two taps', async () => {
+    const ILZE: RideMember = {
+      ...KASPARS,
+      riderId: 'u5',
+      displayName: 'Ilze',
+      planConfirmedAt: null,
+    }
+    rideApi.rideOut.mockResolvedValue({
+      ok: true,
+      value: mine({ riderCount: 3, planChangedAt: at(-1) }),
+    })
+    rideApi.rideOutMembers.mockResolvedValue({ ok: true, value: [KASPARS, ILZE] })
+    rideApi.removeRider.mockResolvedValue({ ok: true, value: true })
+    renderAt('/ride/r1')
+    const riders = (await screen.findByRole('heading', { level: 2, name: 'Riders' })).closest(
+      'section',
+    )!
+    expect(riders).toHaveTextContent('1 of 2 riders have seen the latest change.')
+    const rows = within(riders).getAllByRole('listitem')
+    expect(rows[1]).toHaveTextContent('Kaspars')
+    expect(rows[1]).toHaveTextContent('Saw the change')
+    expect(rows[2]).toHaveTextContent('Ilze')
+    expect(rows[2]).toHaveTextContent("Hasn't seen the change yet")
+    // The leader's own card never says "Plan changed": it's their change.
+    expect(screen.queryByRole('heading', { name: 'Plan changed' })).toBeNull()
+
+    fireEvent.click(within(rows[2]).getByRole('button', { name: 'Remove Ilze from the ride' }))
+    expect(rideApi.removeRider).not.toHaveBeenCalled()
+    expect(rows[2]).toHaveTextContent('Ilze loses the meeting point at once')
+    await act(async () =>
+      fireEvent.click(within(rows[2]).getByRole('button', { name: 'Tap again to remove' })),
+    )
+    expect(rideApi.removeRider).toHaveBeenCalledWith('r1', 'u5')
+    expect(await screen.findByText('Ilze is no longer on the ride.')).toBeVisible()
+  })
+
+  it('after departure: no requests, Edit or Cancel, but Move for 12 hours', async () => {
+    rideApi.rideOut.mockResolvedValue({ ok: true, value: mine({ departsAt: at(-2) }) })
+    renderAt('/ride/r1')
+    expect(await screen.findByText('This ride-out has left.')).toBeVisible()
+    expect(screen.queryByRole('heading', { name: /asking to join/ })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Edit ride-out' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Cancel ride-out' })).toBeNull()
+    expect(screen.getByRole('link', { name: 'Move meeting point' })).toBeVisible()
+  })
+
+  it('more than 12 hours after departure, or cancelled: the meeting point stays put', async () => {
+    rideApi.rideOut.mockResolvedValue({ ok: true, value: mine({ departsAt: at(-13) }) })
+    renderAt('/ride/r1')
+    expect(await screen.findByRole('link', { name: 'Directions' })).toBeVisible()
+    expect(screen.queryByRole('link', { name: 'Move meeting point' })).toBeNull()
+  })
+
+  it('a cancelled ride says so and offers nothing to change', async () => {
+    rideApi.rideOut.mockResolvedValue({ ok: true, value: mine({ cancelled: true }) })
+    renderAt('/ride/r1')
+    expect(await screen.findByText('You cancelled this ride-out.')).toBeVisible()
+    expect(screen.queryByRole('link', { name: 'Move meeting point' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Edit ride-out' })).toBeNull()
   })
 })
 
