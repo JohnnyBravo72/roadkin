@@ -632,6 +632,13 @@ Removed:
 
 ## 10. Decisions
 
+### New on 14 Dec 2026
+**Decided by the project owner**, with the last two reserve tasks kept for the gate and the regression category:
+
+| # | Needed by | Decision |
+|---|---|---|
+| D72 | now | **When the reserve runs out.** (1) **The gate**: once the reserve is used up, a found task goes into R1 only if it is about **safety** (SOS and Call 112, riding mode and what may interrupt it, Stop on the recording screen, help requests, emergency contacts: anything that could keep a rider from getting help or take their eyes off the road), **privacy or security** (data shown to someone who shouldn't see it, or kept when it shouldn't be: location, medical info, blocks, visibility settings, RLS, deletion and export, logs), **a blocked test** (a failing or flaky test or CI check that makes PRs untrustworthy, or a live test that can't be done without the fix), or **a regression** (something R1 already shipped stops working for riders: they can't sign in, post or join a ride, save a bike; polishing what works is not a regression). (2) **Everything else waits** on "Found, for R2" (below) with the date, what it is and where it was found, and gets an RK id when R2 is planned; no new batches start, and an open batch is finished as approved. (3) **The last two reserve tasks are kept for the gate**: ordinary fixes may use the reserve only until two are left. (4) Unchanged, made explicit: work a planned task needs for its own "done when" belongs to that task, not a found task; a new idea goes on the R2 list, never into R1. (5) **Past the reserve, gate tasks are counted apart** ("over the reserve"); each moves the dates with the reserve from the next milestone on by about 1.4 days (§3). The margin that counts is M8's, 10 days between its date with the reserve (17 February) and its fixed trigger (27 February), about 7 tasks: **at 4 tasks over the reserve we re-plan then**, with the cut order, rather than waiting for 15 January. (6) Claude Code's note on each finding says which it is and where it goes; the project owner can overrule either way |
+
 ### New on 13 Dec 2026
 **Decided by the project owner**: D69 after the parked trials on Android (proposed 11 Dec 2026), D71 when the group rules were reviewed:
 
@@ -743,9 +750,15 @@ R1 is planned at **64 tasks** (63 until D71 added M7 task 9 on 13 Dec 2026). The
 |---|---|
 | Reserve (77 − 64) | 13 |
 | Used by found tasks | 8 (62 %) |
-| **Left** | **5** |
+| **Left** | **5**: 3 for any fix, the last 2 only for the gate (D72) |
+| Over the reserve (D72) | 0 |
 
 Planned tasks closed: 8 Dec 2026, M3 tasks 3b, 4 and 6 and M4 tasks 1, 2 and 3 (M4's merged on 9 Dec 2026, #5, and passed their live test that day); 10 Dec 2026, M4 task 4.
+
+Found, for R2 (D72: found once the reserve is used up, or by an ordinary fix while only the last two are left, and not through the gate): none yet.
+
+| # | Found | What | Where |
+|---|---|---|---|
 
 Found tasks:
 
@@ -814,6 +827,7 @@ Newest first. The tables above hold the decisions themselves.
 
 | Date | Decided |
 |---|---|
+| 14 Dec 2026 | **D72 decided** (project owner): when the reserve runs out, found tasks pass a gate (safety, privacy or security, a blocked test, a regression) or wait on "Found, for R2"; the last two reserve tasks are kept for the gate; tasks over the reserve are counted apart, and at four over we re-plan. 8 of the 13 reserve are used: 3 left for any fix, 2 for the gate |
 | 14 Dec 2026 | **SOS never pushed off the screen is its own task, now** (project owner): F8, M5 task 11, out of batch 1 because SOS must be on every screen; `overflow: hidden` then `clip` on the frame, the cause found, and an e2e check on every screen and sheet at both sizes. Batch 1 keeps Home's bike photo and its card mounted anew; its placeholder is the card's background with a fade. R1 is 72 tasks; 8 of the 13 reserve are used |
 | 14 Dec 2026 | **The first batch of small UI fixes** (project owner): F7, M5 task 10, one found task for the batch: Home's bike photo there at once (kept on the phone, its shape stored at upload, a placeholder and a fade), the photo card mounted anew, and the app's frame scrolled by code (SOS cut off; `overflow: clip`). R1 is 71 tasks; 7 of the 13 reserve are used |
 | 14 Dec 2026 | **Failed e2e attempts keep a trace and a screenshot** (project owner), and CI uploads them also when a retry passes, so a one-off failure can be diagnosed (ARCHITECTURE.md §8). The light trace (no filmstrip or DOM snapshots) because the full one doubled the suite's time. Its first CI run diagnosed two flaky tests, fixed in the tests: the touch-target check could start while a sheet was still opening, and the Home photo check could measure while the card was mounted anew |
