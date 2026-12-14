@@ -373,9 +373,6 @@ async function startWithPhoto(page: Page, lang: string, width: number, height: n
   await page.evaluate(() =>
     Promise.all([...document.images].map((image) => image.decode().catch(() => {}))),
   )
-  // The box starts at 16:10 and takes the photo's shape once its load event has re-rendered it:
-  // measuring before that was a flaky test under load (a decoded image isn't yet a re-render).
-  await expect(page.locator('.home-photo')).toHaveAttribute('style', /aspect-ratio/)
 }
 
 /** Home's photo box, the photo shown in it, and where the card ends against the tab bar. */
@@ -412,21 +409,30 @@ for (const size of [
         page,
       }) => {
         await startWithPhoto(page, lang, 900, 1200)
-        const layout = await photoLayout(page)
-        expect(layout.whole).toBe(true)
-        expect(layout.fill).toBe(true)
-        // Capped: shorter than the photo's own shape at this width (900:1200).
-        expect(layout.box.height).toBeLessThan((layout.box.width * 1200) / 900 - 1)
-        expect(layout.cardBottom).toBeLessThanOrEqual(layout.tabBarTop - 12)
+        // Retried until it holds: the box starts at 16:10 and takes the photo's shape after the
+        // photo's load event, again whenever the card is mounted anew (a flaky test in CI).
+        await expect(async () => {
+          const layout = await photoLayout(page)
+          expect(layout.whole).toBe(true)
+          expect(layout.fill).toBe(true)
+          // The photo's shape, not the 16:10 the box starts at...
+          expect(layout.box.height).toBeGreaterThan((layout.box.width * 10) / 16 + 1)
+          // ...capped: shorter than the photo's own shape at this width (900:1200).
+          expect(layout.box.height).toBeLessThan((layout.box.width * 1200) / 900 - 1)
+          expect(layout.cardBottom).toBeLessThanOrEqual(layout.tabBarTop - 12)
+        }).toPass({ timeout: 5000 })
       })
     }
 
     test('a landscape photo takes its own shape', async ({ page }) => {
       await startWithPhoto(page, 'en', 1600, 900)
-      const layout = await photoLayout(page)
-      expect(layout.whole).toBe(true)
-      expect(Math.abs(layout.box.height - (layout.box.width * 900) / 1600)).toBeLessThan(1.5)
-      expect(layout.cardBottom).toBeLessThanOrEqual(layout.tabBarTop - 12)
+      // Retried until it holds, as above.
+      await expect(async () => {
+        const layout = await photoLayout(page)
+        expect(layout.whole).toBe(true)
+        expect(Math.abs(layout.box.height - (layout.box.width * 900) / 1600)).toBeLessThan(1.5)
+        expect(layout.cardBottom).toBeLessThanOrEqual(layout.tabBarTop - 12)
+      }).toPass({ timeout: 5000 })
     })
   })
 }
