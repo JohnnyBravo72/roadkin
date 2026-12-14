@@ -28,6 +28,7 @@ import { QuestScreen } from '../screens/QuestScreen'
 import { RiderLinkScreen } from '../screens/RiderLinkScreen'
 import { RiderScreen } from '../screens/RiderScreen'
 import { RideScreen } from '../screens/RideScreen'
+import { RideOutEditScreen } from '../screens/RideOutEditScreen'
 import { RideOutFormScreen } from '../screens/RideOutFormScreen'
 import { RideOutScreen } from '../screens/RideOutScreen'
 import { ScanScreen } from '../screens/ScanScreen'
@@ -65,6 +66,8 @@ export const routes: RouteObject[] = [
       { path: paths.ride, element: <RideScreen /> },
       { path: paths.rideNew, element: <RideOutFormScreen /> },
       { path: paths.rideOut, element: <RideOutScreen /> },
+      { path: paths.rideEdit, element: <RideOutEditScreen screen="edit" /> },
+      { path: paths.rideMeeting, element: <RideOutEditScreen screen="meeting" /> },
       { path: paths.map, element: <MapScreen /> },
       { path: paths.pitstop, element: <PitstopScreen /> },
       { path: paths.garage, element: <GarageScreen /> },

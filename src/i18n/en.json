@@ -865,7 +865,10 @@
       "note": "The note can have up to 280 characters.",
       "maxRiders": "A group is 2 to 15 riders.",
       "bike": "That bike isn't in your Garage any more. Pick another one.",
-      "unknown": "Something went wrong. Try again."
+      "unknown": "Something went wrong. Try again.",
+      "maxRidersBelowJoined": "More riders have joined than that. The group can't be smaller than the riders already in, with you.",
+      "closed": "This ride-out has left or was cancelled, so it can't be changed any more.",
+      "notFound": "This ride-out can't be found any more."
     },
     "bike": {
       "title": "Which bike today?",
@@ -952,6 +955,69 @@
       "copied": "Link copied.",
       "copyFailed": "The link couldn't be copied.",
       "text": "Ride-out to {{destination}}, {{when}}. Join on RoadKin: {{link}}"
+    },
+    "edit": {
+      "title": "Edit ride-out",
+      "save": "Save changes",
+      "saved": "Ride-out saved",
+      "offline": "You're offline. Saving needs a connection.",
+      "planNote": "If you change the time or move the pin, riders who joined see “Plan changed” until they tap Got it.",
+      "cantEdit": "This ride-out can't be edited any more: it has left or was cancelled.",
+      "toRide": "Back to the ride-out"
+    },
+    "meeting": {
+      "title": "Meeting point",
+      "directions": "Directions",
+      "directionsNote": "Directions opens your maps app with the pin.",
+      "move": "Move meeting point",
+      "moveTitle": "Move meeting point",
+      "moveIntro": "Rename it or put the pin somewhere else, also on the way if riders got separated.",
+      "newPin": "New pin on the map",
+      "planNote": "Moving the pin shows riders who joined “Plan changed” until they tap Got it. A new name alone doesn't.",
+      "save": "Save meeting point",
+      "saved": "Meeting point saved",
+      "closed": "The meeting point can't be moved any more: the ride was cancelled or left more than 12 hours ago.",
+      "cantMove": "The meeting point can't be moved any more: the ride was cancelled or left more than 12 hours ago."
+    },
+    "plan": {
+      "changed": "Plan changed",
+      "changedText": "{{name}} changed the time or the meeting point. Check both before you leave.",
+      "gotIt": "Got it",
+      "seen": "Saw the change",
+      "notSeen": "Hasn't seen the change yet",
+      "seenCount_one": "{{seen}} of {{count}} rider has seen the latest change.",
+      "seenCount_other": "{{seen}} of {{count}} riders have seen the latest change."
+    },
+    "lead": {
+      "youLead": "You lead this ride-out",
+      "edit": "Edit ride-out",
+      "cancel": "Cancel ride-out",
+      "cancelConfirm": "Tap again to cancel",
+      "cancelWhat": "Cancelling is final. Riders on it see that it was cancelled.",
+      "cancelledToast": "Ride-out cancelled.",
+      "cancelled": "You cancelled this ride-out.",
+      "closed": "This ride-out has left or was cancelled.",
+      "offline": "You're offline. Changes need a connection."
+    },
+    "requests": {
+      "title_one": "{{count}} rider asking to join",
+      "title_other": "{{count}} riders asking to join",
+      "full": "The ride is full. To take more riders, make the group bigger in Edit ride-out.",
+      "accept": "Accept",
+      "decline": "Decline",
+      "acceptLabel": "Accept {{name}} on the ride",
+      "declineLabel": "Decline the request from {{name}}",
+      "acceptedToast": "{{name}} is in and sees the meeting point.",
+      "declinedToast": "Declined. {{name}} can't ask to join this ride again.",
+      "fullNow": "No place left, so the request waits.",
+      "notPending": "{{name}} is no longer asking to join."
+    },
+    "riders": {
+      "remove": "Remove",
+      "removeConfirm": "Tap again to remove",
+      "removeLabel": "Remove {{name}} from the ride",
+      "removeWhat": "{{name}} loses the meeting point at once and can't ask to join again.",
+      "removedToast": "{{name}} is no longer on the ride."
     }
   }
 }

@@ -13,6 +13,10 @@ export const paths = {
   rideNew: '/ride/new',
   /** One ride-out; also where a shared link (/roadkin/?ride=<id>) opens. */
   rideOut: '/ride/:rideId',
+  /** The leader edits their ride (M5 task 4). */
+  rideEdit: '/ride/:rideId/edit',
+  /** The leader moves the meeting point (M5 task 4). */
+  rideMeeting: '/ride/:rideId/meeting',
   // From Home
   garage: '/garage',
   garageNew: '/garage/new',
@@ -71,6 +75,16 @@ export function rideNewPath(options: { kind?: 'short' | 'long'; again?: string }
 /** One ride-out's page. */
 export function rideOutPath(rideId: string): string {
   return paths.rideOut.replace(':rideId', encodeURIComponent(rideId))
+}
+
+/** The leader's edit form for their ride. */
+export function rideEditPath(rideId: string): string {
+  return paths.rideEdit.replace(':rideId', encodeURIComponent(rideId))
+}
+
+/** Where the leader moves their ride's meeting point. */
+export function rideMeetingPath(rideId: string): string {
+  return paths.rideMeeting.replace(':rideId', encodeURIComponent(rideId))
 }
 
 /** One of the rider's bikes in the Garage, or its edit form. */

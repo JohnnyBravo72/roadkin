@@ -8,7 +8,11 @@ import { Icon } from '../components/icons/Icon'
 import { useAuth } from '../features/auth/authContext'
 import { SignInFirst } from '../features/auth/SignInFirst'
 import { RideJoin } from '../features/rideOut/RideJoin'
+import { RideLead } from '../features/rideOut/RideLead'
+import { RideMeeting } from '../features/rideOut/RideMeeting'
 import { RideOutCard } from '../features/rideOut/RideOutCard'
+import { RidePlanChanged } from '../features/rideOut/RidePlanChanged'
+import { RideRequests } from '../features/rideOut/RideRequests'
 import { RideRiders } from '../features/rideOut/RideRiders'
 import { ShareRide } from '../features/rideOut/ShareRide'
 import { usePublicRideOut, useRideOut } from '../features/rideOut/useRideOut'
@@ -17,10 +21,12 @@ import { useDocumentTitle } from '../lib/useDocumentTitle'
 import '../features/rideOut/RideOut.css'
 
 /**
- * One ride-out (/ride/<id>, M5 task 3; RK-146, RK-147): the ride as the reader may see it (the
- * meeting point for its riders only), joining, who rides and Share. Also where a shared link
- * opens: a visitor who isn't signed in sees the link preview (decision H) and signs in to ask.
- * Marked noindex either way: a shared ride never belongs in a search engine.
+ * One ride-out (/ride/<id>, M5 tasks 3 and 4; RK-100, RK-102, RK-146, RK-147): the ride as the
+ * reader may see it (the meeting point and Directions for its riders only, "Plan changed" until
+ * they tap "Got it"), joining, who rides and Share; for its leader, the requests, Edit, Cancel,
+ * Move meeting point and who has seen a change. Also where a shared link opens: a visitor who
+ * isn't signed in sees the link preview (decision H) and signs in to ask. Marked noindex either
+ * way: a shared ride never belongs in a search engine.
  */
 export function RideOutScreen() {
   const { status, user } = useAuth()
@@ -58,8 +64,13 @@ function RidePage({ rideId, riderId }: { rideId: string; riderId: string }) {
   return (
     <>
       <RideOutCard ride={state.ride} page now={now} />
+      {/* What needs an answer first: a changed plan (riders), requests (the leader). */}
+      <RidePlanChanged ride={state.ride} onConfirmed={reload} />
+      <RideRequests ride={state.ride} members={state.members} onAnswered={reload} />
+      <RideMeeting ride={state.ride} />
+      <RideLead ride={state.ride} onChanged={reload} />
       <RideJoin ride={state.ride} riderId={riderId} onChanged={reload} />
-      <RideRiders ride={state.ride} members={state.members} riderId={riderId} />
+      <RideRiders ride={state.ride} members={state.members} riderId={riderId} onChanged={reload} />
       {state.ride.visibility === 'everyone' && !state.ride.cancelled ? (
         <ShareRide ride={state.ride} />
       ) : null}

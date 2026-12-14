@@ -14,6 +14,9 @@ import { RIDER } from './supabaseMock'
  *   distance the seed gives (the database measures it from the approximate area: pgTAP
  *   ride_out_feed.test.sql). The tests check what the app sends.
  * - ride_out, ride_out_members, public_ride_out, request_to_join, leave_ride_out.
+ * - The leader (M5 task 4): answer_request, remove_rider, cancel_ride_out, update_ride_out,
+ *   move_meeting_point (a new time or a moved pin is a plan change: every "Got it" is cleared),
+ *   and the table read of ride_outs.leader_bike_id. confirm_plan for a joined rider.
  * Register after mockSupabaseAuth and mockKinServer: it answers only these functions.
  */
 
@@ -45,6 +48,12 @@ export interface RideRow {
   my_role: string | null
   /** What the feed says, in whole km from the ride's approximate area. */
   distance_km: number | null
+  /** When the time or the meeting point last changed. */
+  plan_changed_at: string | null
+  /** The signed-in rider's "Got it", when they have joined. */
+  my_plan_confirmed_at: string | null
+  /** The bike the leader picked (ride_outs.leader_bike_id). */
+  leader_bike_id: string | null
 }
 
 /** A joined rider as ride_out_members gives them. */
@@ -54,6 +63,9 @@ export interface MemberRow {
   avatar_path: null
   bike_model: string | null
   status: string
+  requested_at: string
+  /** Their "Got it" for the current plan. */
+  plan_confirmed_at: string | null
   is_kin: boolean
 }
 
@@ -72,6 +84,8 @@ export interface RideOutServer {
   posts: Record<string, unknown>[]
   /** Every call to one of these functions, with its address and body. */
   calls: RideCall[]
+  /** Every update_ride_out body, as the app sent it. */
+  updates: Record<string, unknown>[]
 }
 
 const CORS = {
@@ -91,6 +105,12 @@ const FUNCTIONS = [
   'public_ride_out',
   'request_to_join',
   'leave_ride_out',
+  'confirm_plan',
+  'answer_request',
+  'remove_rider',
+  'cancel_ride_out',
+  'update_ride_out',
+  'move_meeting_point',
 ]
 
 function json(route: Route, status: number, body: unknown) {
@@ -127,6 +147,9 @@ export function rideRow(destination: string, extra: Partial<RideRow> = {}): Ride
     status: 'open',
     my_role: 'leader',
     distance_km: null,
+    plan_changed_at: null,
+    my_plan_confirmed_at: null,
+    leader_bike_id: null,
     ...extra,
   }
 }
@@ -142,6 +165,8 @@ export function memberRow(
     avatar_path: null,
     bike_model: null,
     status: 'joined',
+    requested_at: '2026-12-10T10:00:00Z',
+    plan_confirmed_at: '2026-12-10T10:00:00Z',
     is_kin: false,
     ...extra,
   }
@@ -166,12 +191,12 @@ const card = (ride: RideRow, withDistance = false) => ({
   visibility: ride.visibility,
   status: ride.status,
   cancelled_at: null,
-  plan_changed_at: null,
+  plan_changed_at: ride.plan_changed_at,
   area_lat: 56.93,
   area_lng: 24.29,
   distance_km: withDistance ? ride.distance_km : null,
   my_role: ride.my_role,
-  my_plan_confirmed_at: null,
+  my_plan_confirmed_at: ride.my_role === 'joined' ? ride.my_plan_confirmed_at : null,
   // The meeting place only for the leader and joined riders, as the database does.
   meeting_name: sees(ride) ? ride.meeting_name : null,
   meeting_lat: sees(ride) ? ride.meeting_lat : null,
@@ -198,13 +223,26 @@ export async function mockRideOutServer(
     members: { ...(options.members ?? {}) },
     posts: [],
     calls: [],
+    updates: [],
   }
   const bikes = options.bikes ?? []
   const byId = (id: unknown) => server.rides.find((ride) => ride.id === id)
 
   await page.route(`${FAKE_SUPABASE_URL}/**`, async (route) => {
     const request = route.request()
-    const { pathname } = new URL(request.url())
+    const { pathname, searchParams } = new URL(request.url())
+
+    // The edit form reads the leader's bike for the ride from the table (RLS: the leader's own).
+    if (pathname === '/rest/v1/ride_outs') {
+      if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS })
+      const id = searchParams.get('id')?.replace(/^eq\./, '')
+      const ride = byId(id)
+      const rows = ride ? [{ leader_bike_id: ride.leader_bike_id }] : []
+      server.calls.push({ fn: 'ride_outs', url: request.url(), body: {} })
+      const single = (request.headers()['accept'] ?? '').includes('vnd.pgrst.object')
+      return json(route, 200, single ? (rows[0] ?? null) : rows)
+    }
+
     const fn = pathname.match(/^\/rest\/v1\/rpc\/(\w+)$/)?.[1]
     if (!fn || !FUNCTIONS.includes(fn)) return route.fallback()
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS })
@@ -316,6 +354,124 @@ export async function mockRideOutServer(
         if (ride.my_role === 'joined') ride.rider_count -= 1
         ride.my_role = 'left'
         return json(route, 200, true)
+      }
+
+      case 'confirm_plan': {
+        const ride = byId(body.ride_id)
+        if (!ride || ride.my_role !== 'joined') return json(route, 200, false)
+        ride.my_plan_confirmed_at = new Date().toISOString()
+        return json(route, 200, true)
+      }
+    }
+
+    // ---------- the leader's functions: only on the signed-in rider's own ride ----------
+    if (fn !== 'post_ride_out') {
+      const ride = byId(body.ride_id)
+      const refuse = (rule: string, code = '22023') =>
+        json(route, 400, { code, message: `ride_out.${rule}` })
+      const leads = ride !== undefined && ride.my_role === 'leader'
+      const departs = ride ? Date.parse(ride.departs_at) : 0
+      const upcoming = leads && ride.status === 'open' && departs > Date.now()
+      const planChanged = () => {
+        ride!.plan_changed_at = new Date().toISOString()
+        for (const member of server.members[ride!.id] ?? []) member.plan_confirmed_at = null
+      }
+      const memberOf = (riderId: unknown) =>
+        (server.members[ride?.id ?? ''] ?? []).find((member) => member.rider_id === riderId)
+
+      switch (fn) {
+        case 'answer_request': {
+          if (!leads) return refuse('not_found', 'P0002')
+          if (!upcoming) return json(route, 200, 'closed')
+          const member = memberOf(body.rider_id)
+          if (!member || member.status !== 'requested') return json(route, 200, 'not_pending')
+          if (!body.accept) {
+            member.status = 'declined'
+            return json(route, 200, 'declined')
+          }
+          if (ride.rider_count >= ride.max_riders) return json(route, 200, 'full')
+          member.status = 'joined'
+          member.plan_confirmed_at = new Date().toISOString()
+          ride.rider_count += 1
+          return json(route, 200, 'joined')
+        }
+
+        case 'remove_rider': {
+          if (!leads) return refuse('not_found', 'P0002')
+          const member = memberOf(body.rider_id)
+          if (!member || !['joined', 'requested'].includes(member.status)) {
+            return json(route, 200, false)
+          }
+          if (member.status === 'joined') ride.rider_count -= 1
+          member.status = 'declined'
+          member.plan_confirmed_at = null
+          return json(route, 200, true)
+        }
+
+        case 'cancel_ride_out':
+          if (!leads) return refuse('not_found', 'P0002')
+          if (!upcoming) return refuse('closed', '55000')
+          ride.status = 'cancelled'
+          return json(route, 200, null)
+
+        case 'move_meeting_point': {
+          if (!leads) return refuse('not_found', 'P0002')
+          if (ride.status !== 'open' || departs <= Date.now() - 12 * 3_600_000) {
+            return refuse('closed', '55000')
+          }
+          const name = String(body.meeting_name ?? '').trim()
+          if (!name || name.length > 80) return refuse('meeting_name')
+          const moved =
+            Number(body.meeting_lat) !== ride.meeting_lat ||
+            Number(body.meeting_lng) !== ride.meeting_lng
+          ride.meeting_name = name
+          ride.meeting_lat = Number(body.meeting_lat)
+          ride.meeting_lng = Number(body.meeting_lng)
+          if (moved) planChanged()
+          return json(route, 200, null)
+        }
+
+        case 'update_ride_out': {
+          server.updates.push(body)
+          if (!leads) return refuse('not_found', 'P0002')
+          if (!upcoming) return refuse('closed', '55000')
+          const kind = String(body.kind)
+          const newDeparts = Date.parse(String(body.departs_at))
+          const returns = body.returns_at ? Date.parse(String(body.returns_at)) : null
+          if (kind !== 'short' && kind !== 'long') return refuse('kind')
+          if (
+            !(newDeparts > Date.now()) ||
+            newDeparts > Date.now() + (kind === 'long' ? 60 : 14) * DAY
+          ) {
+            return refuse('departs_at')
+          }
+          if (
+            returns !== null &&
+            (returns <= newDeparts || returns > newDeparts + (kind === 'long' ? 15 * DAY : DAY))
+          ) {
+            return refuse('returns_at')
+          }
+          if (Number(body.max_riders) < ride.rider_count) return refuse('max_riders_below_joined')
+          const bikeId = (body.bike_id as string | null | undefined) ?? null
+          const bike = bikeId ? bikes.find((b) => b.id === bikeId) : bikes.find((b) => b.isMain)
+          if (bikeId && !bike) return refuse('bike')
+          const timeChanged = newDeparts !== departs
+          Object.assign(ride, {
+            kind,
+            destination_name: String(body.destination_name),
+            departs_at: new Date(newDeparts).toISOString(),
+            returns_at: returns === null ? null : new Date(returns).toISOString(),
+            visibility: String(body.visibility),
+            pace: String(body.pace),
+            max_riders: Number(body.max_riders),
+            learners_welcome: Boolean(body.learners_welcome),
+            note: (body.note as string | null) ?? null,
+            leader_bike_id: bike?.id ?? null,
+            leader_bike_model: bike?.label ?? null,
+          })
+          if (timeChanged) planChanged()
+          return json(route, 200, null)
+        }
       }
     }
 
