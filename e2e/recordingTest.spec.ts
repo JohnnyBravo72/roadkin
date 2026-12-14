@@ -65,8 +65,11 @@ test('the recording test page records, signals, survives a reload and reports no
   await moveNorth(page, context, 0, 20, 10)
   await expect(page.locator('.rec-test__live')).toContainText('0.20 km')
 
-  // The signal goes every 5 minutes while recording.
-  await page.clock.runFor(5 * 60_000 + 15_000)
+  // The signal goes every 5 minutes while recording (checked every 10 s). The clock stops just
+  // past the check that sends it: the signal's 20 s time-out runs on the same fake clock, and the
+  // clock gives the page only a moment between timers, so jumping further would time the request
+  // out while it is still on its way through the route above (a flaky test under load).
+  await page.clock.runFor(5 * 60_000 - 8_000)
   await expect.poll(() => signals).toBe(1)
   await expect(page.locator('.rec-test__live')).toContainText('1 sent')
 

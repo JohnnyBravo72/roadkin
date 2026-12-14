@@ -373,6 +373,9 @@ async function startWithPhoto(page: Page, lang: string, width: number, height: n
   await page.evaluate(() =>
     Promise.all([...document.images].map((image) => image.decode().catch(() => {}))),
   )
+  // The box starts at 16:10 and takes the photo's shape once its load event has re-rendered it:
+  // measuring before that was a flaky test under load (a decoded image isn't yet a re-render).
+  await expect(page.locator('.home-photo')).toHaveAttribute('style', /aspect-ratio/)
 }
 
 /** Home's photo box, the photo shown in it, and where the card ends against the tab bar. */
