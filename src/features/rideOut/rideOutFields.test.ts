@@ -3,6 +3,7 @@ import type { RideOut } from '../../lib/api/rideOuts'
 import {
   addDays,
   atLocal,
+  draftForEdit,
   draftFrom,
   localDate,
   newDraft,
@@ -160,6 +161,7 @@ describe('the ride-out form', () => {
       visibility: 'kin',
       cancelled: false,
       planChangedAt: null,
+      myPlanConfirmedAt: null,
       distanceKm: null,
       myRole: 'leader',
       meetingName: 'Ulbroka fuel',
@@ -181,5 +183,64 @@ describe('the ride-out form', () => {
     })
     // At 09:50 there are under 15 minutes left before 10:00, so tomorrow.
     expect(draftFrom(past, new Date(2026, 11, 10, 9, 50)).date).toBe('2026-12-11')
+  })
+
+  it('an edit starts from the ride as it is, with the bike picked for it', () => {
+    const ride: RideOut = {
+      id: 'r1',
+      leaderId: 'me',
+      leaderName: 'Mārtiņš',
+      leaderAvatarPath: null,
+      leaderBike: 'Yamaha Ténéré 700',
+      leaderIsKin: false,
+      kind: 'long',
+      destination: 'Nordkapp',
+      departsAt: new Date(2026, 11, 19, 7, 30).toISOString(),
+      // A long ride's return date is sent as 23:00 that day.
+      returnsAt: new Date(2026, 11, 27, 23, 0).toISOString(),
+      pace: 'steady',
+      maxRiders: 5,
+      riderCount: 3,
+      learnersWelcome: false,
+      note: null,
+      visibility: 'everyone',
+      cancelled: false,
+      planChangedAt: null,
+      myPlanConfirmedAt: null,
+      distanceKm: null,
+      myRole: 'leader',
+      meetingName: 'Ādaži fuel',
+      meetingPoint: [24.3237, 57.0745],
+    }
+    const draft = draftForEdit(ride, 'b2')
+    expect(draft).toEqual({
+      kind: 'long',
+      destination: 'Nordkapp',
+      meetingName: 'Ādaži fuel',
+      meetingPoint: [24.3237, 57.0745],
+      date: '2026-12-19',
+      time: '07:30',
+      backTime: '',
+      backDate: '2026-12-27',
+      visibility: 'everyone',
+      pace: 'steady',
+      maxRiders: 5,
+      learnersWelcome: false,
+      note: '',
+      bikeId: 'b2',
+    })
+    // Sent unchanged, it is the same ride.
+    const read = readRideOutForm(draft, NOW)
+    expect(read.ok && read.fields).toMatchObject({
+      departsAt: ride.departsAt,
+      returnsAt: ride.returnsAt,
+      bikeId: 'b2',
+    })
+
+    const short = draftForEdit(
+      { ...ride, kind: 'short', returnsAt: new Date(2026, 11, 19, 16, 45).toISOString() },
+      null,
+    )
+    expect(short).toMatchObject({ backTime: '16:45', backDate: '', bikeId: null })
   })
 })
