@@ -27,7 +27,14 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: {
-    trace: 'on-first-retry',
+    // Every failed attempt keeps its trace and a screenshot in test-results/, also when a retry
+    // then passes (a flaky test), so a one-off failure can be diagnosed: CI uploads them as the
+    // "playwright-results" artifact; open a trace with `npx playwright show-trace <trace.zip>`.
+    // A light trace: each step with its timing, the network, the console and the source, but no
+    // filmstrip or DOM snapshot of every step, which doubled the suite's time and made the long
+    // every-screen tests time out. The screenshot and error-context.md show the page as it failed.
+    trace: { mode: 'retain-on-failure', screenshots: false, snapshots: false, sources: true },
+    screenshot: 'only-on-failure',
   },
   projects: [
     {

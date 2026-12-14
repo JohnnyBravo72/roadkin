@@ -204,6 +204,21 @@ export async function expectNothingBehindTabBar(page: Page) {
  */
 
 export async function expectTouchTargets(page: Page) {
+  // A sheet that is still opening or closing changes what is reachable under the check: a new
+  // sheet's content shows a moment before the router marks it open (and the screen behind it
+  // inert), so its dialog can already be found. Wait until it is open, or closed and emptied.
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const sheet = document.querySelector('.sheet')
+        return (
+          !sheet ||
+          sheet.classList.contains('is-open') ||
+          !sheet.querySelector('.sheet__body')?.hasChildNodes()
+        )
+      }),
+    )
+    .toBe(true)
   const failures = await page.evaluate(async () => {
     const MIN = 44
     const half = MIN / 2 - 0.5

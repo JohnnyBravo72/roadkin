@@ -89,15 +89,25 @@ jobs:
         run: npx playwright install-deps chromium
 
       - name: End-to-end tests
+        id: e2e
         run: npm run e2e
 
+      # The trace, screenshot and error context of every failed attempt (playwright.config.ts),
+      # uploaded when e2e failed and also when a retry passed (a flaky test, the job stays green),
+      # so a one-off failure can be diagnosed. Only those files: the review screenshots that some
+      # tests write on every run (about 22 MB) stay out, so nothing is uploaded when every test
+      # passed at once. Test data only: e2e answers a made-up Supabase address, no real key or rider.
       - name: Keep Playwright results
-        if: failure()
+        if: ${{ !cancelled() && steps.e2e.outcome != 'skipped' }}
         uses: actions/upload-artifact@v7
         with:
           name: playwright-results
-          path: test-results/
+          path: |
+            test-results/**/trace.zip
+            test-results/**/test-failed-*.png
+            test-results/**/error-context.md
           retention-days: 7
+          if-no-files-found: ignore
 
       - name: Build for GitHub Pages
         run: npm run build:pages
