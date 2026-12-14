@@ -41,9 +41,21 @@ export interface ReadingRow {
   source?: 'rider' | 'service'
 }
 
+/** A photo record; width and height null for a photo uploaded before sizes were stored (F7). */
+export interface PhotoRow {
+  id: string
+  bike_id: string
+  path: string
+  position: number
+  width?: number | null
+  height?: number | null
+}
+
 export interface GarageServer {
   bikes: BikeRow[]
-  photos: { id: string; bike_id: string; path: string; position: number }[]
+  photos: PhotoRow[]
+  /** Every photo size the app saved later (PATCH on bike_photos), by photo id. */
+  sizeSaves: { id: string; width: number; height: number }[]
   readings: ReadingRow[]
   items: ServiceItemRow[]
   files: Map<string, StoredFile>
@@ -123,6 +135,7 @@ export async function mockGarageServer(
   const server: GarageServer = {
     bikes: [...(seed.bikes ?? [])],
     photos: [],
+    sizeSaves: [],
     readings: [...(seed.readings ?? [])],
     items: [...(seed.items ?? [])],
     files: new Map(),
@@ -134,7 +147,13 @@ export async function mockGarageServer(
     ...row,
     bike_photos: server.photos
       .filter((p) => p.bike_id === row.id)
-      .map(({ id, path, position }) => ({ id, path, position })),
+      .map(({ id, path, position, width, height }) => ({
+        id,
+        path,
+        position,
+        width: width ?? null,
+        height: height ?? null,
+      })),
     odometer_readings: server.readings
       .filter((r) => r.bike_id === row.id)
       .sort((a, b) => b.read_at.localeCompare(a.read_at))
@@ -318,16 +337,35 @@ export async function mockGarageServer(
     }
     if (pathname === '/rest/v1/bike_photos') {
       if (method === 'POST') {
-        const body = request.postDataJSON() as { bike_id: string; path: string; position: number }
+        const body = request.postDataJSON() as Omit<PhotoRow, 'id'>
         const taken = server.photos.some(
           (p) => p.bike_id === body.bike_id && p.position === body.position,
         )
-        if (!ownPhoto(body.bike_id).test(body.path) || taken || body.position > 5) {
+        const size = (value: unknown) =>
+          value === undefined || value === null || (Number.isInteger(value) && Number(value) >= 1)
+        if (
+          !ownPhoto(body.bike_id).test(body.path) ||
+          taken ||
+          body.position > 5 ||
+          !size(body.width) ||
+          !size(body.height) ||
+          (body.width == null) !== (body.height == null)
+        ) {
           return json(route, 400, { code: '23514', message: 'violates check constraint' })
         }
-        const row = { id: randomUUID(), ...body }
+        const row: PhotoRow = { id: randomUUID(), width: null, height: null, ...body }
         server.photos.push(row)
         return json(route, 201, one ? row : [row])
+      }
+      if (method === 'PATCH') {
+        const body = request.postDataJSON() as { width: number; height: number }
+        const row = server.photos.find((p) => p.id === idParam)
+        if (row) {
+          row.width = body.width
+          row.height = body.height
+          server.sizeSaves.push({ id: row.id, width: body.width, height: body.height })
+        }
+        return route.fulfill({ status: 204, headers: CORS })
       }
       if (method === 'DELETE') {
         server.photos = server.photos.filter((p) => p.id !== idParam)

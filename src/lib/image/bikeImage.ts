@@ -13,7 +13,10 @@ export const BIKE_PHOTO_MAX_SIDE = 1600
 /** The bike-photos bucket's limit. */
 export const BIKE_PHOTO_MAX_BYTES = 1024 * 1024
 
-export type BikePhotoResult = { ok: true; image: AvatarImage } | { ok: false; error: PhotoErrorKey }
+/** A bike photo ready to upload, with its size in pixels (stored with it, F7). */
+export type BikeImage = AvatarImage & { width: number; height: number }
+
+export type BikePhotoResult = { ok: true; image: BikeImage } | { ok: false; error: PhotoErrorKey }
 
 /** The size a width × height photo ends up: the long side at most 1600, the shape kept. */
 export function fitSize(width: number, height: number) {
@@ -43,7 +46,9 @@ export async function makeBikePhoto(file: Blob): Promise<BikePhotoResult> {
 
     const canvas = draw(img, fitSize(img.naturalWidth, img.naturalHeight))
     const image = canvas ? await encode(canvas) : null
-    return image ? { ok: true, image } : { ok: false, error: 'photoUnreadable' }
+    return image && canvas
+      ? { ok: true, image: { ...image, width: canvas.width, height: canvas.height } }
+      : { ok: false, error: 'photoUnreadable' }
   } finally {
     URL.revokeObjectURL(url)
   }

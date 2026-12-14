@@ -14,6 +14,12 @@ export interface BikePhoto {
   path: string
   /** 0 is the cover. */
   position: number
+  /**
+   * Its size in pixels, so Home's card has its shape from the first frame (F7). Null for photos
+   * uploaded before it was stored, until the owner's app has shown them once.
+   */
+  width: number | null
+  height: number | null
 }
 
 export interface Bike {
@@ -73,7 +79,7 @@ export function needsCompleting(bike: Pick<Bike, 'manufacturer' | 'type'>): bool
 }
 
 const BIKE_COLUMNS =
-  'id, manufacturer, model, type, cc, is_main, created_at, bike_photos(id, path, position), odometer_readings(km, read_at)'
+  'id, manufacturer, model, type, cc, is_main, created_at, bike_photos(id, path, position, width, height), odometer_readings(km, read_at)'
 
 interface BikeRow {
   id: string
@@ -236,11 +242,11 @@ export function freePosition(photos: BikePhoto[]): number | null {
   return null
 }
 
-/** Uploads a photo (already made with makeBikePhoto) and records it on the bike. */
+/** Uploads a photo (already made with makeBikePhoto) and records it on the bike, with its size. */
 export async function addBikePhoto(
   riderId: string,
   bike: Pick<Bike, 'id' | 'photos'>,
-  image: AvatarImage,
+  image: AvatarImage & { width: number; height: number },
 ): Promise<GarageResult<BikePhoto>> {
   const position = freePosition(bike.photos)
   if (position === null) return { ok: false, error: 'tooMany' }
@@ -259,8 +265,8 @@ export async function addBikePhoto(
   try {
     const { data, error } = await supabase()
       .from('bike_photos')
-      .insert({ bike_id: bike.id, path, position })
-      .select('id, path, position')
+      .insert({ bike_id: bike.id, path, position, width: image.width, height: image.height })
+      .select('id, path, position, width, height')
       .single()
     if (error) throw error
     rememberPhoto(path, image.blob)
@@ -271,6 +277,25 @@ export async function addBikePhoto(
       .remove([path])
       .catch(() => undefined)
     return { ok: false, error: errorKey(error) }
+  }
+}
+
+/**
+ * Stores the size of one of the rider's photos uploaded before sizes were stored (F7), the first
+ * time their app shows it. Best effort: if it fails, the photo is measured again next time.
+ */
+export async function saveBikePhotoSize(
+  photoId: string,
+  width: number,
+  height: number,
+): Promise<void> {
+  try {
+    await supabase()
+      .from('bike_photos')
+      .update({ width: Math.round(width), height: Math.round(height) })
+      .eq('id', photoId)
+  } catch {
+    // Measured again next time.
   }
 }
 
@@ -294,29 +319,55 @@ export async function removeBikePhoto(photo: BikePhoto): Promise<GarageResult<vo
 // Photos load with the rider's session (the bucket is private; no shareable signed links).
 // A name always means the same photo, so each is loaded once per visit.
 const photoUrls = new Map<string, Promise<string | null>>()
+/** The addresses already made, to show a photo again at once (no frame without it). */
+const madeUrls = new Map<string, string>()
+
+/** A stored bike photo's file, or null if it can't be loaded. */
+export async function downloadBikePhoto(path: string): Promise<Blob | null> {
+  try {
+    const { data } = await supabase().storage.from(BUCKET).download(path)
+    return data ?? null
+  } catch {
+    return null
+  }
+}
 
 /** An address an <img> can show for a stored bike photo, or null if it can't be loaded. */
 export function bikePhotoUrl(path: string): Promise<string | null> {
   let url = photoUrls.get(path)
   if (!url) {
-    url = supabase()
-      .storage.from(BUCKET)
-      .download(path)
-      .then(({ data }) => (data ? URL.createObjectURL(data) : null))
-      .catch(() => null)
-      .then((value) => {
-        if (value === null) photoUrls.delete(path)
-        return value
-      })
+    url = downloadBikePhoto(path).then((blob) => {
+      if (!blob) {
+        photoUrls.delete(path)
+        return null
+      }
+      return photoUrlFromFile(path, blob)
+    })
     photoUrls.set(path, url)
   }
   return url
 }
 
+/** The address of a photo already loaded during this visit, or null. */
+export function loadedBikePhotoUrl(path: string): string | null {
+  return madeUrls.get(path) ?? null
+}
+
+/** An address for a photo's file found elsewhere (the phone's copy of Home's photo, F7). */
+export function photoUrlFromFile(path: string, blob: Blob): string {
+  const known = madeUrls.get(path)
+  if (known) return known
+  const url = URL.createObjectURL(blob)
+  madeUrls.set(path, url)
+  photoUrls.set(path, Promise.resolve(url))
+  return url
+}
+
 function rememberPhoto(path: string, blob: Blob) {
-  photoUrls.set(path, Promise.resolve(URL.createObjectURL(blob)))
+  photoUrlFromFile(path, blob)
 }
 
 function forgetPhoto(path: string) {
   photoUrls.delete(path)
+  madeUrls.delete(path)
 }

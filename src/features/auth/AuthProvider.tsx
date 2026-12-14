@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { onAuthChange } from '../../lib/api/auth'
 import { hasSupabaseConfig } from '../../lib/supabase'
+import { forgetHomeGarage } from '../garage/homeGarageCache'
 import { forgetMainBike } from '../garage/mainBike'
 import { forgetRideArea } from '../rideOut/rideArea'
 import { AuthContext, type AuthState } from './authContext'
@@ -19,10 +20,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return onAuthChange((user) => {
       // A signed-in rider is no longer a guest.
       if (user) setGuest(false)
-      // Signed out: the main bike's type (the Ride button) and the area picked for ride-outs
-      // near you don't stay on the phone.
+      // Signed out (also after deleting the account): the main bike's type (the Ride button),
+      // Home's Garage card with its photo, and the area picked for ride-outs near you don't stay
+      // on the phone.
       else {
         forgetMainBike()
+        void forgetHomeGarage()
         forgetRideArea()
       }
       setState(user ? { status: 'signedIn', user } : { status: 'signedOut', user: null })

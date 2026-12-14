@@ -151,7 +151,10 @@ test.describe('Garage (390×844)', () => {
     const seen = await inspect(page, file.bytes, file.contentType)
     // The phone photo is 1600 × 1200 stored sideways: shown the right way up, portrait.
     expect(seen).toMatchObject({ width: 1200, height: 1600, upper: 'red', lower: 'blue' })
-    expect(server.photos).toMatchObject([{ bike_id: id, path, position: 0 }])
+    // Recorded with its size (F7), so Home's card has its shape from the first frame.
+    expect(server.photos).toMatchObject([
+      { bike_id: id, path, position: 0, width: 1200, height: 1600 },
+    ])
 
     await page.getByRole('button', { name: 'Remove the cover photo of Honda Africa Twin' }).click()
     await expect(page.locator('.bike-photos li')).toHaveCount(0)
@@ -360,20 +363,57 @@ test.describe('Service, Home and the Ride button (390×844)', () => {
   })
 })
 
-/** The main bike with one stored photo of this shape (as the app uploads it: re-encoded JPEG). */
-async function startWithPhoto(page: Page, lang: string, width: number, height: number) {
+/**
+ * The main bike with one stored photo of this shape (as the app uploads it: re-encoded JPEG),
+ * recorded with its size unless it is an older one (F7). The photo's download waits until the
+ * test releases it, so the card can be measured before the photo is there.
+ */
+async function startWithPhoto(
+  page: Page,
+  lang: string,
+  width: number,
+  height: number,
+  { sized = true } = {},
+) {
   const bytes = await storedPhoto(page, width, height)
   const main = bike('Africa Twin', { manufacturer: 'Honda', type: 'adventure', is_main: true })
   const server = await start(page, lang, { bikes: [main] })
   const path = `${RIDER.id}/${main.id}/1765000000000.jpg`
-  server.photos.push({ id: 'photo-1', bike_id: main.id, path, position: 0 })
+  server.photos.push({
+    id: 'photo-1',
+    bike_id: main.id,
+    path,
+    position: 0,
+    width: sized ? width : null,
+    height: sized ? height : null,
+  })
   server.files.set(path, { bytes, contentType: 'image/jpeg' })
+  let release!: () => void
+  const held = new Promise<void>((resolve) => (release = resolve))
+  await page.route(/\/storage\/v1\/object\/(authenticated\/)?bike-photos\//, async (route) => {
+    await held
+    await route.fallback()
+  })
   await page.goto('/')
+  await expect(page.locator('.home-photo')).toBeVisible()
+  return { server, release }
+}
+
+/** Lets the photo come, and waits until it is shown and decoded. */
+async function photoShown(page: Page, release: () => void) {
+  release()
   await expect(page.locator('.home-photo__img')).toBeVisible()
   await page.evaluate(() =>
     Promise.all([...document.images].map((image) => image.decode().catch(() => {}))),
   )
 }
+
+/** Home's photo box. */
+const photoBox = (page: Page) =>
+  page.evaluate(() => {
+    const box = document.querySelector('.home-photo')!.getBoundingClientRect()
+    return { width: box.width, height: box.height }
+  })
 
 /** Home's photo box, the photo shown in it, and where the card ends against the tab bar. */
 const photoLayout = (page: Page) =>
@@ -396,7 +436,17 @@ const photoLayout = (page: Page) =>
     }
   })
 
+/** How many photos the phone keeps for Home (Cache Storage). */
+const keptPhotos = (page: Page) =>
+  page.evaluate(async () =>
+    (await caches.has('roadkin-home-photo'))
+      ? (await (await caches.open('roadkin-home-photo')).keys()).length
+      : 0,
+  )
+
 // Found task F5: Home shows the main bike's whole photo, never cropped, and the card fits.
+// F7: the card has the photo's shape from its first frame, so it is measured once, also before
+// the photo is there; no retry (a jump from 16:10 when the card was mounted anew made it flaky).
 for (const size of [
   { width: 390, height: 844 },
   { width: 375, height: 667 },
@@ -408,34 +458,97 @@ for (const size of [
       test(`${lang}: a portrait photo shows whole with its blurred fill, and the card stays above the tab bar`, async ({
         page,
       }) => {
-        await startWithPhoto(page, lang, 900, 1200)
-        // Retried until it holds: the box starts at 16:10 and takes the photo's shape after the
-        // photo's load event, again whenever the card is mounted anew (a flaky test in CI).
-        await expect(async () => {
-          const layout = await photoLayout(page)
-          expect(layout.whole).toBe(true)
-          expect(layout.fill).toBe(true)
-          // The photo's shape, not the 16:10 the box starts at...
-          expect(layout.box.height).toBeGreaterThan((layout.box.width * 10) / 16 + 1)
-          // ...capped: shorter than the photo's own shape at this width (900:1200).
-          expect(layout.box.height).toBeLessThan((layout.box.width * 1200) / 900 - 1)
-          expect(layout.cardBottom).toBeLessThanOrEqual(layout.tabBarTop - 12)
-        }).toPass({ timeout: 5000 })
+        const { release } = await startWithPhoto(page, lang, 900, 1200)
+        // Before the photo is there: the card's background, already in the photo's shape.
+        await expect(page.locator('.home-photo img')).toHaveCount(0)
+        const before = await photoBox(page)
+        await photoShown(page, release)
+        const layout = await photoLayout(page)
+        expect(layout.box).toEqual(before)
+        expect(layout.whole).toBe(true)
+        expect(layout.fill).toBe(true)
+        // The photo's shape, not the 16:10 the box has without one...
+        expect(layout.box.height).toBeGreaterThan((layout.box.width * 10) / 16 + 1)
+        // ...capped: shorter than the photo's own shape at this width (900:1200).
+        expect(layout.box.height).toBeLessThan((layout.box.width * 1200) / 900 - 1)
+        expect(layout.cardBottom).toBeLessThanOrEqual(layout.tabBarTop - 12)
       })
     }
 
     test('a landscape photo takes its own shape', async ({ page }) => {
-      await startWithPhoto(page, 'en', 1600, 900)
-      // Retried until it holds, as above.
-      await expect(async () => {
-        const layout = await photoLayout(page)
-        expect(layout.whole).toBe(true)
-        expect(Math.abs(layout.box.height - (layout.box.width * 900) / 1600)).toBeLessThan(1.5)
-        expect(layout.cardBottom).toBeLessThanOrEqual(layout.tabBarTop - 12)
-      }).toPass({ timeout: 5000 })
+      const { release } = await startWithPhoto(page, 'en', 1600, 900)
+      const before = await photoBox(page)
+      expect(Math.abs(before.height - (before.width * 900) / 1600)).toBeLessThan(1.5)
+      await photoShown(page, release)
+      const layout = await photoLayout(page)
+      expect(layout.box).toEqual(before)
+      expect(layout.whole).toBe(true)
+      expect(layout.cardBottom).toBeLessThanOrEqual(layout.tabBarTop - 12)
     })
   })
 }
+
+// F7: Home's bike photo there at once.
+test.describe("Home's bike photo there at once (390×844)", () => {
+  test('the first time it fades in; the next start shows the card and photo at once, with no request for the photo', async ({
+    page,
+  }) => {
+    const errors = collectErrors(page)
+    const { release } = await startWithPhoto(page, 'en', 1600, 900)
+    await photoShown(page, release)
+    // Downloaded now: it fades in over the card's background.
+    await expect(page.locator('.home-photo')).toHaveClass(/is-fresh/)
+    await expect(page.locator('.home-photo')).toHaveClass(/is-shown/)
+    await expect.poll(() => keptPhotos(page)).toBe(1)
+    const shape = await photoBox(page)
+
+    // The next start: the Garage's answers wait, and Home doesn't need them.
+    const photoRequests: string[] = []
+    page.on('request', (request) => {
+      if (/bike-photos\//.test(request.url())) photoRequests.push(request.url())
+    })
+    let answer!: () => void
+    const garageHeld = new Promise<void>((resolve) => (answer = resolve))
+    await page.route(/\/rest\/v1\/(bikes|rpc\/bike_status)/, async (route) => {
+      await garageHeld
+      await route.fallback()
+    })
+    await page.reload()
+    const card = page.getByRole('link', { name: /Honda Africa Twin/ })
+    await expect(card).toBeVisible()
+    await expect(page.locator('.home-photo__img')).toBeVisible()
+    await expect(page.locator('.home-photo')).not.toHaveClass(/is-fresh/)
+    expect(await photoBox(page)).toEqual(shape)
+    // Then the Garage answers, and the card stays as it is.
+    answer()
+    await expect(card).toContainText("Add service reminders to see what's next")
+    await expect(page.locator('.home-photo__img')).toBeVisible()
+    expect(photoRequests).toEqual([])
+    expect(errors).toEqual([])
+  })
+
+  test('an older photo without a stored size is measured once and its size saved', async ({
+    page,
+  }) => {
+    const { server, release } = await startWithPhoto(page, 'en', 1600, 900, { sized: false })
+    await photoShown(page, release)
+    await expect.poll(() => server.sizeSaves).toEqual([{ id: 'photo-1', width: 1600, height: 900 }])
+    const layout = await photoLayout(page)
+    expect(Math.abs(layout.box.height - (layout.box.width * 900) / 1600)).toBeLessThan(1.5)
+  })
+
+  test('signing out removes the kept card and photo from the phone', async ({ page }) => {
+    const { release } = await startWithPhoto(page, 'en', 1600, 900)
+    await photoShown(page, release)
+    await expect.poll(() => keptPhotos(page)).toBe(1)
+    expect(await page.evaluate(() => localStorage.getItem('roadkin.homeGarage'))).not.toBeNull()
+    await page.goto('/settings/account')
+    await page.getByRole('button', { name: 'Sign out', exact: true }).click()
+    await expect(h1(page)).toBeVisible()
+    await expect.poll(() => page.evaluate(() => caches.has('roadkin-home-photo'))).toBe(false)
+    expect(await page.evaluate(() => localStorage.getItem('roadkin.homeGarage'))).toBeNull()
+  })
+})
 
 /** Each screen of the Garage, opened with two bikes. */
 const STATES: Array<{ name: string; open: (page: Page, server: GarageServer) => Promise<void> }> = [
