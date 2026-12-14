@@ -359,6 +359,10 @@ Done when: a rider adds two bikes with photos and sees the main bike's next serv
 7. **Fonts: Unbounded and Onest** (D70; the project owner's design change of 11 Dec 2026, a reserve task, F4). Two self-hosted families replace five: Unbounded for headings and big numbers only, Onest for everything else, in every language, with tabular figures. **Built 11 Dec 2026**, version 0.5.3: `src/styles/fonts.css` declares each font's Latin, Latin Extended and Cyrillic files from its Fontsource package (the packages' own CSS would bring Vietnamese and more), with the packages' unicode-ranges; six files, 278 KB, all in the offline shell. Headings as written (Unbounded is wide; in capitals long Latvian and Russian words wouldn't fit), at 40, 28 and 19 px; the wordmark stays in capitals; the SOS pill, eyebrows and every former mono text (times, codes, @handles, counters) in Onest; tabular figures for km, times and counts, not in running text (a tabular 1 leaves a gap there). Found while it was reviewed: invite codes used 5 and S, 8 and B, 2 and Z, which look alike, more so in the font of the messaging app a code is shared in. Migration `*_kin_code_look_alikes.sql`: new codes (and link tokens and generated @handles) leave out S, B and Z, 28 characters; codes given out before keep working until they expire (7 days); a new code typed with S, B or Z for 5, 8 or 2 still opens, and a code that matches neither way counts as one failed try (pgTAP `kin_code_look_alikes.test.sql`). Russian's own font block is gone. `fonts.test.ts` (two families, three subsets, the packages' ranges, every character of every language offline); `expectUnboundedOnlyLarge` on every screen in every language; the label-fit e2e in EN, LV and RU at 390×844 and 375×667; About › Licences names the fonts. Screenshots of Home, the Ride tab and the Garage in EN, LV and RU went to the project owner before merging.
 8. **Home: the main bike's whole photo** (found by the project owner, 13 Dec 2026; RK-163, a found task, F5). Home cropped the cover photo to a 16:7 banner, so a portrait photo showed mostly trees and the top of the bike. Now the card takes the photo's own shape up to `clamp(220px, 100dvh − 380px, 440px)` (287 px at 375×667, 440 px at 390×844; measured with a two-line greeting and a two-line "Next" in Latvian), so the whole card stays above the tab bar in every language; a taller photo shows whole with the same photo blurred on its sides; the bike is never cut off. The Garage keeps its square thumbnails. **Built 13 Dec 2026**, version 0.5.5: `HomeBikePhoto` and `useBikePhotoUrl` (shared with `BikeThumb`); e2e in `garage.spec.ts` (a portrait photo whole, with its fill, and the card above the tab bar in EN, LV and RU at 390×844 and 375×667; a landscape photo in its own shape). Found on the way, fixed before it shipped: the photo first sat in a grid cell that grew to the photo's own height, so it was still cropped; the test catches that (it fails with the old rule). **Done 13 Dec 2026**: merged (#13); on the phone (0.5.5 · 2fe3b89) Home shows the project owner's own photo whole. *13 Dec 2026:* its e2e test once measured the card under load before the photo's shape was applied (the box starts at 16:10 and takes the photo's shape when it has loaded), 21 px off; it now waits for that shape.
 9. **Map picker: its buttons always on screen** (found by the project owner, 13 Dec 2026; a found task, F6). In the ride-out's Meeting point sheet, **Use this point** sat under the map, below the fold at 390×844, and was found only by scrolling. Now the picker's sheet is always as tall as a sheet goes (88 % of the screen), **Pin the middle of the map** (ghost) and **Use this point** (primary, disabled until there is a pin) sit at its bottom edge, and the map takes the space left (at least 140 px). Checked: "Show where I am" only moves the map, it never puts the pin down (the meeting point is a pin, never "my location"). **Built 13 Dec 2026**, version 0.5.7: the bottom sheet's `fill` option; e2e `mapPickerSheet.spec.ts` (both buttons inside the screen and uncovered, with the sheet unscrolled, in EN, LV and RU at 390×844 and 375×667; Use this point disabled until a tap places the pin; with location allowed, "Show where I am" leaves no pin). The test fails without the fix. **Done 13 Dec 2026**: merged (#17); on the phone (0.5.7) the Meeting point sheet shows both buttons without scrolling. The label stays "Use this point" (project owner).
+10. **Small UI fixes, batch 1** (a found task, F7; collected since 13 Dec 2026, one task for the batch). Open; done when every item is:
+    - **Home's bike photo is there at once** (project owner, 14 Dec 2026). Today the photo pops in after a moment: Home downloads it on every start and keeps it only in memory, and the card starts at 16:10 until the photo has loaded. Instead: the main bike's photo is kept on the phone under a stable key (its Storage path, which already names the upload, so a new photo is a new key; never an address), so Home shows it at once, offline too; a new photo replaces it, and signing out (also after deleting the account) clears it, like the main bike's type the phone keeps already (`mainBike.ts`). The photo's width and height are stored with it at upload (`bike_photos`, a migration; photos uploaded before get theirs the first time the owner's app shows them), so the card has the right shape from the first frame. First load or a new photo: a placeholder, then the photo fades in. *Open: the placeholder is a tiny blurred version (made at upload, stored with the photo) or the card's background.* E2e: on a second visit the photo shows with no network request for it.
+    - **Home's photo card mounted anew** (seen in e2e, 14 Dec 2026): right after Home opens the card is sometimes built again, and its photo jumps from 16:10 to its own shape for a moment. Probably the same cause as the item above; checked gone with it.
+    - **The app's frame can be scrolled by code** (seen once in e2e on Friends › Scan, 14 Dec 2026): the whole frame sat 45 px up, the SOS pill and Back cut off at the top. `.app-shell` is `overflow: hidden`, which a finger can't scroll but code (focus, scrolling into view) can; `overflow: clip` can't be scrolled at all, so SOS stays where it is.
 
 Done when: two phones post, find and join each other's ride (short and long), each with their bike for today, and see the member list update live.
 
@@ -730,15 +734,15 @@ R1 is planned at **64 tasks** (63 until D71 added M7 task 9 on 13 Dec 2026). The
 
 | | Planned | Found | R1 in all |
 |---|---|---|---|
-| Tasks | 64 | 6 | **70** |
+| Tasks | 64 | 7 | **71** |
 | Closed | 7 | 5 | 12 |
-| Open | 57 | 1 | 58 |
+| Open | 57 | 2 | 59 |
 
 | Reserve | Tasks |
 |---|---|
 | Reserve (77 − 64) | 13 |
-| Used by found tasks | 6 (46 %) |
-| **Left** | **7** |
+| Used by found tasks | 7 (54 %) |
+| **Left** | **6** |
 
 Planned tasks closed: 8 Dec 2026, M3 tasks 3b, 4 and 6 and M4 tasks 1, 2 and 3 (M4's merged on 9 Dec 2026, #5, and passed their live test that day); 10 Dec 2026, M4 task 4.
 
@@ -752,6 +756,7 @@ Found tasks:
 | F4 | M5 task 7: Fonts, Unbounded and Onest (D70) | The project owner's design change, 11 Dec 2026 | |
 | F5 | M5 task 8: Home shows the main bike's whole photo (RK-163) | The project owner, 13 Dec 2026 | 13 Dec 2026 |
 | F6 | M5 task 9: Map picker's buttons always on screen | The project owner, 13 Dec 2026 | 13 Dec 2026 |
+| F7 | M5 task 10: Small UI fixes, batch 1 (Home's bike photo at once, its card mounted anew, the frame scrolled by code) | The project owner and e2e, 14 Dec 2026 | |
 
 ### Decided earlier
 
@@ -807,6 +812,7 @@ Newest first. The tables above hold the decisions themselves.
 
 | Date | Decided |
 |---|---|
+| 14 Dec 2026 | **The first batch of small UI fixes** (project owner): F7, M5 task 10, one found task for the batch: Home's bike photo there at once (kept on the phone, its shape stored at upload, a placeholder and a fade), the photo card mounted anew, and the app's frame scrolled by code (SOS cut off; `overflow: clip`). R1 is 71 tasks; 7 of the 13 reserve are used |
 | 14 Dec 2026 | **Failed e2e attempts keep a trace and a screenshot** (project owner), and CI uploads them also when a retry passes, so a one-off failure can be diagnosed (ARCHITECTURE.md §8). The light trace (no filmstrip or DOM snapshots) because the full one doubled the suite's time. Its first CI run diagnosed two flaky tests, fixed in the tests: the touch-target check could start while a sheet was still opening, and the Home photo check could measure while the card was mounted anew |
 | 13 Dec 2026 | **Small UI findings go into one batch task** (project owner), one found task for the batch instead of one each, unless one is urgent; 6 of the 13 reserve are used. F6 closed (0.5.7 checked on the phone); the label stays "Use this point". The recording test page's flaky signal check is noted under M8 task 1 and fixed in the test before drive 2 (a fake-clock artifact, not the page) |
 | 13 Dec 2026 | **The map picker's buttons stay on screen** (project owner): a found task (F6, M5 task 9), a small PR; Pin the middle of the map and Use this point at the bottom of the sheet at 390×844 and 375×667 in every language, the map in the space left; "Show where I am" never sets the pin. R1 is 70 tasks; 6 of the 13 reserve are used |
