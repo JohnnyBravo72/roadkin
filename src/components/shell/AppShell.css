@@ -5,7 +5,15 @@
   height: 100dvh;
   max-width: var(--page-max);
   margin: 0 auto;
+  /*
+   * The frame never scrolls, so the SOS pill stays on screen. Hidden stops a finger but not code:
+   * focus(), scrollIntoView() and a test's click could scroll the frame and push SOS off the top.
+   * Clip can't be scrolled at all; browsers without it (iOS before 16) keep hidden.
+   * flow-root keeps the block formatting context hidden gave (clip doesn't make one).
+   */
+  display: flow-root;
   overflow: hidden;
+  overflow: clip;
   background: var(--night);
   /* Height of the offline bar: 0 while online. */
   --offline-bar: 0px;
