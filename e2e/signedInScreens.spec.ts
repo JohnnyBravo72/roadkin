@@ -5,6 +5,7 @@ import {
   collectErrors,
   expectNothingBehindTabBar,
   expectNoHorizontalOverflow,
+  expectSosOnScreen,
   expectTabLabelsFit,
   expectTouchTargets,
   expectUnboundedOnlyLarge,
@@ -410,6 +411,7 @@ for (const lang of LANGUAGE_CODES) {
         await expectTouchTargets(page)
         await expectTabLabelsFit(page)
         await expectUnboundedOnlyLarge(page)
+        await expectSosOnScreen(page)
         expect(errors).toEqual([])
       })
     }
@@ -465,6 +467,16 @@ for (const lang of LANGUAGE_CODES) {
         await expect(h1(page)).toBeVisible()
         await page.evaluate(() => document.fonts.ready)
         await expectNothingBehindTabBar(page)
+      }
+    })
+
+    test('the SOS pill stays whole on screen in every state and sheet', async ({ page }) => {
+      test.slow() // every state in one test
+      for (const state of STATES) {
+        await state.open(page, lang)
+        await expect(h1(page)).toBeVisible()
+        await page.evaluate(() => document.fonts.ready)
+        await expectSosOnScreen(page)
       }
     })
   })

@@ -86,6 +86,50 @@ export async function openSosByHolding(page: Page, pill: Locator = sosButton(pag
   await page.mouse.up()
 }
 
+/**
+ * The SOS pill is whole inside the viewport, as the screen or sheet opens and after each control
+ * has been focused and scrolled into view: focus() and scrollIntoView() scroll every scrollable
+ * ancestor, so a frame that code can scroll would push SOS off the top (seen on Friends › Scan).
+ * Call it last in a test: it leaves focus and scrolling changed.
+ */
+export async function expectSosOnScreen(page: Page) {
+  const problem = await page.evaluate(() => {
+    const where = () => {
+      const pill = document.querySelector('button.sos')
+      if (!pill) return 'no SOS pill'
+      const r = pill.getBoundingClientRect()
+      const whole =
+        r.width > 0 &&
+        r.height > 0 &&
+        r.left >= 0 &&
+        r.top >= 0 &&
+        r.right <= window.innerWidth &&
+        r.bottom <= window.innerHeight
+      return whole ? null : `at ${Math.round(r.left)},${Math.round(r.top)}`
+    }
+    const opened = where()
+    if (opened) return `as opened: SOS ${opened}`
+    const controls = [
+      ...document.querySelectorAll<HTMLElement>(
+        'button, a[href], input, select, textarea, [tabindex]',
+      ),
+    ].filter((el) => !el.closest('[inert]') && el.checkVisibility())
+    for (const el of controls) {
+      el.focus()
+      for (const block of ['start', 'center', 'end'] as const) {
+        el.scrollIntoView({ block, inline: 'nearest' })
+        const after = where()
+        if (after) {
+          const name = (el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 40)
+          return `after ${el.tagName.toLowerCase()} "${name}" was scrolled into view (${block}): SOS ${after}`
+        }
+      }
+    }
+    return null
+  })
+  expect(problem).toBeNull()
+}
+
 /** Nothing on the page or inside the current screen scrolls sideways. */
 export async function expectNoHorizontalOverflow(page: Page) {
   const overflow = await page.evaluate(() => {

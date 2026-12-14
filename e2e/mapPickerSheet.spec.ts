@@ -1,7 +1,7 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 import { INTRO_SEEN_STORAGE_KEY } from './fakeSupabase'
 import { bike, mockGarageServer } from './garageMock'
-import { collectErrors, LANGUAGE_CODES, startInLanguage, text } from './helpers'
+import { collectErrors, expectSosOnScreen, LANGUAGE_CODES, startInLanguage, text } from './helpers'
 import { mockKinServer } from './kinMock'
 import { fakeOpenFreeMap } from './openFreeMapMock'
 import { mockProfileServer } from './profileMock'
@@ -91,6 +91,8 @@ for (const size of [
         await page.touchscreen.tap(map.x + map.width * 0.5, map.y + map.height * 0.5)
         await expect(page.getByRole('button', { name: use, exact: true })).toBeEnabled()
         expect(await onScreen(page, use)).toMatchObject({ inside: true, uncovered: true })
+        // The full-height sheet never pushes SOS off the top (behind the backdrop, still there).
+        await expectSosOnScreen(page)
         expect(errors).toEqual([])
       })
     }

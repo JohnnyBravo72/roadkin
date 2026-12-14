@@ -3,6 +3,7 @@ import {
   collectErrors,
   expectNothingBehindTabBar,
   expectNoHorizontalOverflow,
+  expectSosOnScreen,
   expectTabLabelsFit,
   expectTouchTargets,
   expectUnboundedOnlyLarge,
@@ -40,6 +41,9 @@ const SCREENS = [
   '/sign-in',
 ]
 
+/** No SOS pill before the rider is in the app (DESIGN.md §4): "Emergency? Call 112" instead. */
+const hasSos = (path: string) => path !== '/welcome' && path !== '/sign-in'
+
 // Runs in every language the app ships (one per src/i18n/<code>.json).
 for (const lang of LANGUAGE_CODES) {
   test.describe(`every screen at 390×844 (${lang})`, () => {
@@ -65,6 +69,7 @@ for (const lang of LANGUAGE_CODES) {
         await expectTouchTargets(page)
         await expectTabLabelsFit(page)
         await expectUnboundedOnlyLarge(page)
+        if (hasSos(path)) await expectSosOnScreen(page)
         expect(errors).toEqual([])
       })
     }
@@ -85,12 +90,14 @@ for (const lang of LANGUAGE_CODES) {
       await page.goto('/')
       await openSosByHolding(page, page.locator('button.sos'))
       await expectTouchTargets(page)
+      await expectSosOnScreen(page)
 
       await page.keyboard.press('Escape')
       await expect(page.locator('.sheet')).not.toHaveClass(/is-open/)
       await page.locator('button.sos').press('Enter')
       await expect(page.locator('.sheet')).toHaveClass(/is-open/)
       await expectTouchTargets(page)
+      await expectSosOnScreen(page)
     })
   })
 }
@@ -167,6 +174,26 @@ for (const lang of LANGUAGE_CODES) {
         await page.evaluate(() => document.fonts.ready)
         await expectNothingBehindTabBar(page)
       }
+    })
+
+    test('the SOS pill stays whole on screen on every screen and in the SOS sheets', async ({
+      page,
+    }) => {
+      test.slow() // every screen in one test
+      for (const path of SCREENS.filter(hasSos)) {
+        await page.goto(path)
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+        await page.evaluate(() => document.fonts.ready)
+        await expectSosOnScreen(page)
+      }
+      await page.goto('/')
+      await openSosByHolding(page, page.locator('button.sos'))
+      await expectSosOnScreen(page)
+      await page.keyboard.press('Escape')
+      await expect(page.locator('.sheet')).not.toHaveClass(/is-open/)
+      await page.locator('button.sos').press('Enter')
+      await expect(page.locator('.sheet')).toHaveClass(/is-open/)
+      await expectSosOnScreen(page)
     })
   })
 }
