@@ -363,7 +363,7 @@ Done when: a rider adds two bikes with photos and sees the main bike's next serv
     - **Home's bike photo is there at once** (project owner, 14 Dec 2026). Today the photo pops in after a moment: Home downloads it on every start and keeps it only in memory, and the card starts at 16:10 until the photo has loaded. Instead: the main bike's photo is kept on the phone under a stable key (its Storage path, which already names the upload, so a new photo is a new key; never an address), so Home shows it at once, offline too; a new photo replaces it, and signing out (also after deleting the account) clears it, like the main bike's type the phone keeps already (`mainBike.ts`). The photo's width and height are stored with it at upload (`bike_photos`, a migration; photos uploaded before get theirs the first time the owner's app shows them), so the card has the right shape from the first frame. First load or a new photo: the card's background as the placeholder (project owner, 14 Dec 2026), then the photo fades in. E2e: on a second visit the photo shows with no network request for it.
     - **Home's photo card mounted anew** (seen in e2e, 14 Dec 2026): right after Home opens the card is sometimes built again, and its photo jumps from 16:10 to its own shape for a moment. Probably the same cause as the item above; checked gone with it.
     - *The app's frame scrolled by code was in this batch until 14 Dec 2026; it is task 11 (SOS must be on every screen).*
-11. **SOS never pushed off the screen** (a found task, F8; the project owner took it out of the batch on 14 Dec 2026: SOS must be on every screen). Seen once in e2e on Friends › Scan: the whole app frame sat 45 px up, the SOS pill and Back cut off at the top. `.app-shell` was `overflow: hidden`, which a finger can't scroll but code can: `focus()` and `scrollIntoView()` scroll every scrollable ancestor. What scrolled it, found with every frame scroll logged in 60 runs of the Friends tests: Playwright's click (when the target is covered during a screen's slide, it retries with other scroll positions) and the touch-target check's `scrollIntoView`; no app code. A rider's keyboard focus would do the same. **Built 14 Dec 2026**, version 0.5.8: the frame is `overflow: hidden` then `overflow: clip` (can't be scrolled at all; browsers without clip, iOS before 16, keep hidden) and `display: flow-root` (the layout hidden gave). E2e `expectSosOnScreen`: the pill whole inside the viewport as each screen or sheet opens and after every control has been focused and scrolled into view, on every screen (`screens.spec.ts`, signed out) and every signed-in state and sheet (`signedInScreens.spec.ts`, the SOS sheet and its confirm step, the map picker), in EN, LV and RU at 390×844 and 375×667. Without the fix 138 of those 162 tests fail, every one with the pill at y = −31.
+11. **SOS never pushed off the screen** (a found task, F8; the project owner took it out of the batch on 14 Dec 2026: SOS must be on every screen). Seen once in e2e on Friends › Scan: the whole app frame sat 45 px up, the SOS pill and Back cut off at the top. `.app-shell` was `overflow: hidden`, which a finger can't scroll but code can: `focus()` and `scrollIntoView()` scroll every scrollable ancestor. What scrolled it, found with every frame scroll logged in 60 runs of the Friends tests: Playwright's click (when the target is covered during a screen's slide, it retries with other scroll positions) and the touch-target check's `scrollIntoView`; no app code. A rider's keyboard focus would do the same. **Built 14 Dec 2026**, version 0.5.8: the frame is `overflow: hidden` then `overflow: clip` (can't be scrolled at all; browsers without clip, iOS before 16, keep hidden) and `display: flow-root` (the layout hidden gave). E2e `expectSosOnScreen`: the pill whole inside the viewport as each screen or sheet opens and after every control has been focused and scrolled into view, on every screen (`screens.spec.ts`, signed out) and every signed-in state and sheet (`signedInScreens.spec.ts`, the SOS sheet and its confirm step, the map picker), in EN, LV and RU at 390×844 and 375×667. Without the fix 138 of those 162 tests fail, every one with the pill at y = −31. **Done 14 Dec 2026**: merged (#20); on the phone (0.5.8 · 847d7b1) the SOS pill is whole on Friends › Scan and with sheets open.
 
 Done when: two phones post, find and join each other's ride (short and long), each with their bike for today, and see the member list update live.
 
@@ -743,8 +743,8 @@ R1 is planned at **64 tasks** (63 until D71 added M7 task 9 on 13 Dec 2026). The
 | | Planned | Found | R1 in all |
 |---|---|---|---|
 | Tasks | 64 | 8 | **72** |
-| Closed | 7 | 5 | 12 |
-| Open | 57 | 3 | 60 |
+| Closed | 7 | 6 | 13 |
+| Open | 57 | 2 | 59 |
 
 | Reserve | Tasks |
 |---|---|
@@ -771,7 +771,7 @@ Found tasks:
 | F5 | M5 task 8: Home shows the main bike's whole photo (RK-163) | The project owner, 13 Dec 2026 | 13 Dec 2026 |
 | F6 | M5 task 9: Map picker's buttons always on screen | The project owner, 13 Dec 2026 | 13 Dec 2026 |
 | F7 | M5 task 10: Small UI fixes, batch 1 (Home's bike photo at once, its card mounted anew) | The project owner and e2e, 14 Dec 2026 | |
-| F8 | M5 task 11: SOS never pushed off the screen | E2e, 14 Dec 2026 | |
+| F8 | M5 task 11: SOS never pushed off the screen | E2e, 14 Dec 2026 | 14 Dec 2026 |
 
 ### Decided earlier
 
@@ -827,6 +827,7 @@ Newest first. The tables above hold the decisions themselves.
 
 | Date | Decided |
 |---|---|
+| 14 Dec 2026 | **F8 closed** (project owner): 0.5.8 checked on the phone, the SOS pill whole on Friends › Scan and with sheets open. Open found tasks: F4 and F7 |
 | 14 Dec 2026 | **D72 decided** (project owner): when the reserve runs out, found tasks pass a gate (safety, privacy or security, a blocked test, a regression) or wait on "Found, for R2"; the last two reserve tasks are kept for the gate; tasks over the reserve are counted apart, and at four over we re-plan. 8 of the 13 reserve are used: 3 left for any fix, 2 for the gate |
 | 14 Dec 2026 | **SOS never pushed off the screen is its own task, now** (project owner): F8, M5 task 11, out of batch 1 because SOS must be on every screen; `overflow: hidden` then `clip` on the frame, the cause found, and an e2e check on every screen and sheet at both sizes. Batch 1 keeps Home's bike photo and its card mounted anew; its placeholder is the card's background with a fade. R1 is 72 tasks; 8 of the 13 reserve are used |
 | 14 Dec 2026 | **The first batch of small UI fixes** (project owner): F7, M5 task 10, one found task for the batch: Home's bike photo there at once (kept on the phone, its shape stored at upload, a placeholder and a fade), the photo card mounted anew, and the app's frame scrolled by code (SOS cut off; `overflow: clip`). R1 is 71 tasks; 7 of the 13 reserve are used |
