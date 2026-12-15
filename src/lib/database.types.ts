@@ -43,27 +43,33 @@ export type Database = {
         Row: {
           bike_id: string
           created_at: string
+          height: number | null
           id: string
           owner_id: string
           path: string
           position: number
+          width: number | null
         }
         ComputedFields: never
         Insert: {
           bike_id: string
           created_at?: string
+          height?: number | null
           id?: string
           owner_id?: string
           path: string
           position: number
+          width?: number | null
         }
         Update: {
           bike_id?: string
           created_at?: string
+          height?: number | null
           id?: string
           owner_id?: string
           path?: string
           position?: number
+          width?: number | null
         }
         Relationships: [
           {

@@ -13,6 +13,7 @@ import {
   type BikeService,
   type ServiceItem,
 } from '../../lib/api/service'
+import { keepHomeGarage, readHomeGarage, type KeptHomeGarage } from './homeGarageCache'
 import { rememberMainBike } from './mainBike'
 
 export type Loaded<T> =
@@ -77,26 +78,33 @@ export function useServiceItem(itemId: string) {
   return useLoad<ServiceItem>(`service-item:${itemId}`, () => getServiceItem(itemId))
 }
 
-export interface HomeGarage {
-  bike: Bike
-  /** Empty while the bike has no service items (or they didn't load). */
-  service: BikeService
-}
+/** Home's Garage card: the main bike, and its service (empty if it has none or didn't load). */
+export type HomeGarage = KeptHomeGarage
 
-/** Home's Garage card: the main bike and its service, or null while the rider has no bikes. */
+/**
+ * Home's Garage card: the main bike and its service, or null while the rider has no bikes. Shown
+ * at once as the phone kept it (F7), then loaded again and kept; while that load runs, or if it
+ * fails (offline), the kept card stays.
+ */
 export function useHomeGarage(riderId: string) {
-  return useLoad<HomeGarage | null>(`home-garage:${riderId}`, async () => {
+  const [kept] = useState(() => ({ riderId, card: readHomeGarage(riderId) }))
+  const loaded = useLoad<HomeGarage | null>(`home-garage:${riderId}`, async () => {
     const main = await getMainBike(riderId)
     if (!main.ok) return main
     rememberMainBike(riderId, main.value)
-    if (!main.value) return { ok: true, value: null }
-    const service = await getBikeService(main.value.id)
-    return {
-      ok: true,
-      value: {
+    let value: HomeGarage | null = null
+    if (main.value) {
+      const service = await getBikeService(main.value.id)
+      value = {
         bike: main.value,
         service: service.ok ? service.value : { items: [], odometerCheck: false },
-      },
+      }
     }
+    keepHomeGarage(riderId, value)
+    return { ok: true, value }
   })
+  if (loaded.state.status !== 'ready' && kept.riderId === riderId && kept.card) {
+    return { state: { status: 'ready', value: kept.card.value } as const, reload: loaded.reload }
+  }
+  return loaded
 }

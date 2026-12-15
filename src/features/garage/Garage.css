@@ -471,6 +471,23 @@
   object-fit: contain;
 }
 
+/* Downloaded now (the first time on this phone, or a new photo, F7): the card's background,
+   then the photo fades in. A photo the phone already has shows at once. */
+.home-photo.is-fresh img {
+  opacity: 0;
+  transition: opacity 0.35s var(--ease-out);
+}
+
+.home-photo.is-fresh.is-shown img {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-photo.is-fresh img {
+    transition: none;
+  }
+}
+
 .home-garage__body {
   display: flex;
   flex-direction: column;

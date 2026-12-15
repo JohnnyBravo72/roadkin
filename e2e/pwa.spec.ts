@@ -188,7 +188,8 @@ test.describe('installable PWA under /roadkin/ (GitHub Pages build, 390×844)', 
       return { cacheNames, paths }
     })
 
-    // Only Workbox's precache: nothing is cached at runtime (no API or Supabase responses).
+    // Only Workbox's precache: the service worker caches nothing at runtime (no API or Supabase
+    // responses). The app's own copy of Home's bike photo exists only for a signed-in rider (F7).
     expect(cacheNames).toHaveLength(1)
     expect(cacheNames[0]).toMatch(/^workbox-precache/)
 
