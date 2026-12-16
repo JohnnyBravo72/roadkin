@@ -301,15 +301,13 @@ select is_empty(
 );
 
 set local request.jwt.claims to '{"sub": "00000000-0000-4000-8000-0000000002d2", "role": "authenticated"}';
-select is(
-  (select array_agg(visibility order by visibility) from public.ride_outs
-   where destination_name in ('Sigulda', 'Cēsis', 'Kolka')),
-  array['everyone', 'kin', 'nearby'],
-  'A declined rider sees all three rides'
+select is_empty(
+  $$ select 1 from public.ride_outs where destination_name in ('Sigulda', 'Cēsis', 'Kolka') $$,
+  'A declined rider sees none of the three, as after a block (since M5 task 5, D74)'
 );
 select is_empty(
   'select 1 from public.ride_meeting_points',
-  '...but no meeting point'
+  '...and no meeting point'
 );
 
 set local request.jwt.claims to '{"sub": "00000000-0000-4000-8000-0000000002d3", "role": "authenticated"}';
