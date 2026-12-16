@@ -651,7 +651,7 @@ select is(public.unblock_rider('00000000-0000-4000-8000-0000000009e1'), true, 'A
 set local request.jwt.claims to '{"sub": "00000000-0000-4000-8000-0000000009e1", "role": "authenticated"}';
 
 select isnt_empty($$ select 1 from public.search_riders('@janis.b') $$, 'E can find A again');
-select is(public.request_to_join('00000000-0000-4000-8000-000000000903'), 'declined',
+select is(public.request_to_join('00000000-0000-4000-8000-000000000903'), 'closed',
   '...but places don''t come back: E can''t ask to join A''s ride again');
 
 -- ---------- block ends Kin ----------

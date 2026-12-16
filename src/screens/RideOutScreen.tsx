@@ -1,5 +1,4 @@
 import type { ParseKeys } from 'i18next'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { paths } from '../app/paths'
@@ -7,6 +6,7 @@ import { BackButton } from '../components/BackButton'
 import { Icon } from '../components/icons/Icon'
 import { useAuth } from '../features/auth/authContext'
 import { SignInFirst } from '../features/auth/SignInFirst'
+import { useLiveNow } from '../features/live/liveContext'
 import { RideJoin } from '../features/rideOut/RideJoin'
 import { RideLead } from '../features/rideOut/RideLead'
 import { RideMeeting } from '../features/rideOut/RideMeeting'
@@ -50,7 +50,7 @@ export function RideOutScreen() {
 function RidePage({ rideId, riderId }: { rideId: string; riderId: string }) {
   const { t } = useTranslation()
   const { state, reload } = useRideOut(rideId)
-  const [now] = useState(() => new Date())
+  const now = new Date(useLiveNow())
   const ride = state.status === 'ready' ? state.ride : null
   useDocumentTitle(
     ride?.destination ||
@@ -82,7 +82,7 @@ function RidePage({ rideId, riderId }: { rideId: string; riderId: string }) {
 function RidePreview({ rideId }: { rideId: string }) {
   const { t } = useTranslation()
   const { state, reload } = usePublicRideOut(rideId)
-  const [now] = useState(() => new Date())
+  const now = new Date(useLiveNow())
   const ride = state.status === 'ready' ? state.ride : null
   useDocumentTitle(
     ride?.destination ||
@@ -126,7 +126,10 @@ function LoadFailed({ error, onRetry }: { error: RideOutErrorKey; onRetry: () =>
   )
 }
 
-/** Any reason looks the same: it has left, was cancelled, is only for some riders, or never was. */
+/**
+ * Any reason looks the same: it has left, was cancelled, is only for some riders, never was, or
+ * its leader declined, removed or blocked this rider (D74).
+ */
 function Unavailable({ signedOut = false }: { signedOut?: boolean }) {
   const { t } = useTranslation()
   return (

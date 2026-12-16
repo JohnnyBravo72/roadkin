@@ -7,6 +7,7 @@ import { Icon } from '../../components/icons/Icon'
 import { useToast } from '../../components/toast/toastContext'
 import { cancelRideOut, type RideOut } from '../../lib/api/rideOuts'
 import { useOnline } from '../../pwa/useOnline'
+import { useLiveNow } from '../live/liveContext'
 import { isUpcoming } from './rideTimes'
 import './RideOut.css'
 
@@ -27,8 +28,8 @@ export function RideLead({ ride, onChanged }: RideLeadProps) {
   const [busy, setBusy] = useState(false)
   const [armed, setArmed] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
-  // Whether the ride has left, counted from when the page opened.
-  const [now] = useState(() => Date.now())
+  // Whether the ride has left, counted from when the page opened or was last read again.
+  const now = useLiveNow()
 
   if (ride.myRole !== 'leader') return null
   const upcoming = isUpcoming(ride, now)

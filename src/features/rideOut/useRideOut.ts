@@ -7,6 +7,8 @@ import {
   type RideOut,
   type RideOutErrorKey,
 } from '../../lib/api/rideOuts'
+import { nextAnswer, type Answered } from '../live/answered'
+import { useRideVersion } from '../live/liveContext'
 
 export type LoadedRide =
   | { status: 'loading' }
@@ -15,11 +17,13 @@ export type LoadedRide =
 
 /**
  * One ride's page for a signed-in rider: the ride (null when they can't see it) and the riders
- * they may see. `reload` reads both again; meanwhile the last answer stays on screen.
+ * they may see. `reload` reads both again, and so does a live change or coming back to the app;
+ * meanwhile the last answer stays on screen.
  */
 export function useRideOut(rideId: string) {
   const [attempt, setAttempt] = useState(0)
-  const [answer, setAnswer] = useState<{ rideId: string; state: LoadedRide } | null>(null)
+  const live = useRideVersion()
+  const [answer, setAnswer] = useState<(Answered<LoadedRide> & { rideId: string }) | null>(null)
 
   useEffect(() => {
     let current = true
@@ -30,12 +34,15 @@ export function useRideOut(rideId: string) {
       else if (ride.value === null) state = { status: 'ready', ride: null, members: [] }
       else if (!members.ok) state = { status: 'error', error: members.error }
       else state = { status: 'ready', ride: ride.value, members: members.value }
-      setAnswer({ rideId, state })
+      setAnswer((last) => ({
+        ...nextAnswer(last, { question: `${rideId}#${attempt}`, state }),
+        rideId,
+      }))
     })
     return () => {
       current = false
     }
-  }, [rideId, attempt])
+  }, [rideId, attempt, live])
 
   const reload = useCallback(() => setAttempt((n) => n + 1), [])
   const state: LoadedRide =

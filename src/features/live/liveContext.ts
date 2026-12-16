@@ -1,0 +1,32 @@
+import { createContext, useContext, useState } from 'react'
+
+export interface LiveVersions {
+  /** How many times the rider's Friends lists were due to be read again since the app opened. */
+  kin: number
+  /** The same for their ride-outs. */
+  ride: number
+  /** When that last happened (0: not yet). */
+  at: number
+}
+
+export const LiveContext = createContext<LiveVersions>({ kin: 0, ride: 0, at: 0 })
+
+/** Changes when the Friends lists should be asked for again (0 outside the provider). */
+export function useKinVersion(): number {
+  return useContext(LiveContext).kin
+}
+
+/** Changes when the rider's ride-outs should be asked for again (0 outside the provider). */
+export function useRideVersion(): number {
+  return useContext(LiveContext).ride
+}
+
+/**
+ * The time a screen counts from ("Tomorrow", whether a ride has left): when it opened, or when
+ * the app last came back or heard of a change. A phone that slept overnight says "Today".
+ */
+export function useLiveNow(): number {
+  const { at } = useContext(LiveContext)
+  const [opened] = useState(() => Date.now())
+  return Math.max(opened, at)
+}

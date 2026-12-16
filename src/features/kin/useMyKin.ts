@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { listMyKin, type Kin, type KinErrorKey } from '../../lib/api/kin'
-import { useKinVersion } from './kinLiveContext'
+import { nextAnswer, type Answered } from '../live/answered'
+import { useKinVersion } from '../live/liveContext'
 
 export type MyKinState =
   { status: 'loading' } | { status: 'ready'; kin: Kin[] } | { status: 'error'; error: KinErrorKey }
@@ -12,17 +13,16 @@ export type MyKinState =
 export function useMyKin(): { state: MyKinState; reload: () => void } {
   const [attempt, setAttempt] = useState(0)
   const live = useKinVersion()
-  const [state, setState] = useState<MyKinState>({ status: 'loading' })
+  const [answer, setAnswer] = useState<Answered<MyKinState> | null>(null)
 
   useEffect(() => {
     let current = true
     void listMyKin().then((result) => {
       if (!current) return
-      setState(
-        result.ok
-          ? { status: 'ready', kin: result.value }
-          : { status: 'error', error: result.error },
-      )
+      const state: MyKinState = result.ok
+        ? { status: 'ready', kin: result.value }
+        : { status: 'error', error: result.error }
+      setAnswer((last) => nextAnswer(last, { question: `${attempt}`, state }))
     })
     return () => {
       current = false
@@ -30,5 +30,5 @@ export function useMyKin(): { state: MyKinState; reload: () => void } {
   }, [attempt, live])
 
   const reload = useCallback(() => setAttempt((n) => n + 1), [])
-  return { state, reload }
+  return { state: answer?.state ?? { status: 'loading' }, reload }
 }

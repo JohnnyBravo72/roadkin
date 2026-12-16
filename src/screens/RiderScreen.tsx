@@ -8,7 +8,8 @@ import { useSheet } from '../components/sheet/sheetContext'
 import { useToast } from '../components/toast/toastContext'
 import { useAuth } from '../features/auth/authContext'
 import { SignInFirst } from '../features/auth/SignInFirst'
-import { useKinVersion } from '../features/kin/kinLiveContext'
+import { nextAnswer, type Answered } from '../features/live/answered'
+import { useKinVersion } from '../features/live/liveContext'
 import { KinMessage } from '../features/kin/KinMessage'
 import { foundWithFrom } from '../features/kin/riderLink'
 import { useLongDate } from '../features/kin/useLongDate'
@@ -72,18 +73,18 @@ function RiderCardView({ riderId, via }: { riderId: string; via?: string }) {
   const { t } = useTranslation()
   const live = useKinVersion()
   const [attempt, setAttempt] = useState(0)
-  const [state, setState] = useState<CardState>({ status: 'loading' })
+  const [answer, setAnswer] = useState<Answered<CardState> | null>(null)
+  const state: CardState = answer?.state ?? { status: 'loading' }
   const reload = useCallback(() => setAttempt((n) => n + 1), [])
 
   useEffect(() => {
     let current = true
     void riderProfile(riderId, via).then((result) => {
       if (!current) return
-      setState(
-        result.ok
-          ? { status: 'ready', rider: result.value }
-          : { status: 'error', error: result.error },
-      )
+      const state: CardState = result.ok
+        ? { status: 'ready', rider: result.value }
+        : { status: 'error', error: result.error }
+      setAnswer((last) => nextAnswer(last, { question: `${riderId}#${via}#${attempt}`, state }))
     })
     return () => {
       current = false

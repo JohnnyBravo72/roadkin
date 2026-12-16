@@ -291,10 +291,7 @@ test.describe('a rider who joined, on an Android phone', () => {
   })
 })
 
-test('a rider who was taken off sees neither the meeting point nor Directions', async ({
-  page,
-  context,
-}) => {
+test('a rider who was taken off can no longer open the ride', async ({ page, context }) => {
   const ride = rideRow('Jūrmala', {
     leader_id: LAURA.id,
     leader_name: LAURA.display_name,
@@ -303,7 +300,8 @@ test('a rider who was taken off sees neither the meeting point nor Directions', 
   })
   await start(page, context, { rides: [ride] })
   await page.goto(`/ride/${ride.id}`)
-  await expect(page.getByText("You can't join this ride-out.")).toBeVisible()
+  await expect(h1(page)).toHaveText("This ride-out can't be opened")
   await expect(page.getByRole('link', { name: 'Directions' })).toHaveCount(0)
-  await expect(page.getByText('Starts in Ulbroka')).toBeVisible()
+  await expect(page.getByText('Jūrmala')).toHaveCount(0)
+  await expect(page.getByText('Starts in Ulbroka')).toHaveCount(0)
 })

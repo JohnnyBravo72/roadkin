@@ -5,7 +5,8 @@ import { SubScreen } from '../components/screen/SubScreen'
 import { useToast } from '../components/toast/toastContext'
 import { useAuth } from '../features/auth/authContext'
 import { SignInFirst } from '../features/auth/SignInFirst'
-import { useKinVersion } from '../features/kin/kinLiveContext'
+import { nextAnswer, type Answered } from '../features/live/answered'
+import { useKinVersion } from '../features/live/liveContext'
 import { KinMessage } from '../features/kin/KinMessage'
 import { RiderRow } from '../features/kin/RiderRow'
 import { useLongDate } from '../features/kin/useLongDate'
@@ -44,18 +45,18 @@ function BlockedList() {
   const { t } = useTranslation()
   const live = useKinVersion()
   const [attempt, setAttempt] = useState(0)
-  const [state, setState] = useState<ListState>({ status: 'loading' })
+  const [answer, setAnswer] = useState<Answered<ListState> | null>(null)
+  const state: ListState = answer?.state ?? { status: 'loading' }
   const reload = useCallback(() => setAttempt((n) => n + 1), [])
 
   useEffect(() => {
     let current = true
     void myBlockedRiders().then((result) => {
       if (!current) return
-      setState(
-        result.ok
-          ? { status: 'ready', riders: result.value }
-          : { status: 'error', error: result.error },
-      )
+      const state: ListState = result.ok
+        ? { status: 'ready', riders: result.value }
+        : { status: 'error', error: result.error }
+      setAnswer((last) => nextAnswer(last, { question: `${attempt}`, state }))
     })
     return () => {
       current = false

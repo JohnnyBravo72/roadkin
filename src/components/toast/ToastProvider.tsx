@@ -6,11 +6,14 @@ import './Toast.css'
 
 /** How long a toast stays on screen (prototype: 2.4 s). */
 export const TOAST_MS = 2400
+/** The same for a toast that must not be missed (`long`). */
+export const LONG_TOAST_MS = 6000
 
 interface ToastState {
   id: number
   message: string
   icon: IconName
+  ms: number
   visible: boolean
 }
 
@@ -19,11 +22,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     id: 0,
     message: '',
     icon: 'check',
+    ms: TOAST_MS,
     visible: false,
   })
 
   const show = useCallback((message: string, options?: ToastOptions) => {
-    setToast((t) => ({ id: t.id + 1, message, icon: options?.icon ?? 'check', visible: true }))
+    setToast((t) => ({
+      id: t.id + 1,
+      message,
+      icon: options?.icon ?? 'check',
+      ms: options?.long ? LONG_TOAST_MS : TOAST_MS,
+      visible: true,
+    }))
   }, [])
 
   // Each new toast restarts the timer; the previous timer is cleared by the effect cleanup.
@@ -34,9 +44,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     const id = toast.id
     const timer = window.setTimeout(() => {
       setToast((t) => (t.id === id ? { ...t, visible: false, message: '' } : t))
-    }, TOAST_MS)
+    }, toast.ms)
     return () => window.clearTimeout(timer)
-  }, [toast.id, toast.visible])
+  }, [toast.id, toast.ms, toast.visible])
 
   return (
     <ToastContext value={show}>

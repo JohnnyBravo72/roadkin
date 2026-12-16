@@ -1,8 +1,8 @@
 import type { ParseKeys } from 'i18next'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { rideOutPath } from '../../app/paths'
 import { Icon } from '../../components/icons/Icon'
+import { useLiveNow } from '../live/liveContext'
 import { useMapPicker } from '../map/useMapPicker'
 import { RideOutCard } from './RideOutCard'
 import { useRideFeed } from './useRideFeed'
@@ -17,7 +17,7 @@ export function NearbyRideOuts({ riderId }: { riderId: string }) {
   const { t } = useTranslation()
   const feed = useRideFeed(riderId)
   const pickPoint = useMapPicker()
-  const [now] = useState(() => new Date())
+  const now = new Date(useLiveNow())
   const { where } = feed
 
   const pickArea = () =>

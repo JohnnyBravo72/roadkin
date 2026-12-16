@@ -13,7 +13,10 @@ import { RIDER } from './supabaseMock'
  * - nearby_ride_outs: other leaders' open rides, friends' first, then by departure, with the
  *   distance the seed gives (the database measures it from the approximate area: pgTAP
  *   ride_out_feed.test.sql). The tests check what the app sends.
- * - ride_out, ride_out_members, public_ride_out, request_to_join, leave_ride_out.
+ * - ride_out, ride_out_members, public_ride_out, request_to_join, leave_ride_out. A rider whom
+ *   the leader declined, removed or blocked no longer sees the ride (*_ride_outs_live.sql, D74).
+ * - my_ride_states: where the rider stands on each ride, for the app to compare (live updates;
+ *   tell the app with realtime.rideChanged).
  * - The leader (M5 task 4): answer_request, remove_rider, cancel_ride_out, update_ride_out,
  *   move_meeting_point (a new time or a moved pin is a plan change: every "Got it" is cleared),
  *   and the table read of ride_outs.leader_bike_id. confirm_plan for a joined rider.
@@ -101,6 +104,7 @@ const DAY = 86_400_000
 
 const FUNCTIONS = [
   'my_ride_outs',
+  'my_ride_states',
   'post_ride_out',
   'nearby_ride_outs',
   'ride_out',
@@ -223,8 +227,9 @@ const card = (ride: RideRow, withDistance = false) => ({
 
 /** Whether the signed-in rider can see a ride (private.can_see_ride_out, simplified). */
 const visible = (ride: RideRow) =>
-  ride.my_role !== null ||
-  (ride.status === 'open' && (ride.visibility !== 'kin' || ride.leader_is_kin))
+  ride.my_role !== 'declined' &&
+  (ride.my_role !== null ||
+    (ride.status === 'open' && (ride.visibility !== 'kin' || ride.leader_is_kin)))
 
 export async function mockRideOutServer(
   page: Page,
@@ -271,10 +276,35 @@ export async function mockRideOutServer(
           route,
           200,
           server.rides
-            .filter((ride) => ride.my_role !== null)
+            .filter((ride) => ride.my_role !== null && visible(ride))
             .sort((a, b) => a.departs_at.localeCompare(b.departs_at))
             .map((ride) => card(ride)),
         )
+
+      case 'my_ride_states': {
+        const riders = (ride: RideRow, status: string) =>
+          (server.members[ride.id] ?? [])
+            .filter((member) => ride.my_role === 'leader' && member.status === status)
+            .map((member) => member.rider_id)
+        return json(
+          route,
+          200,
+          server.rides
+            .filter((ride) => ride.my_role !== null)
+            .filter((ride) => Date.parse(ride.departs_at) > Date.now() - 12 * 3_600_000)
+            .map((ride) => ({
+              ride_id: ride.id,
+              my_status: ride.my_role,
+              destination_name: visible(ride) ? ride.destination_name : null,
+              departs_at: visible(ride) ? ride.departs_at : null,
+              cancelled: visible(ride) ? ride.status === 'cancelled' : null,
+              plan_changed_at: visible(ride) ? ride.plan_changed_at : null,
+              asking: riders(ride, 'requested'),
+              joined: riders(ride, 'joined'),
+              declined: riders(ride, 'declined'),
+            })),
+        )
+      }
 
       case 'nearby_ride_outs':
         return json(
@@ -353,7 +383,6 @@ export async function mockRideOutServer(
         if (ride.my_role === 'requested' || ride.my_role === 'joined') {
           return json(route, 200, 'already')
         }
-        if (ride.my_role === 'declined') return json(route, 200, 'declined')
         if (ride.rider_count >= ride.max_riders) return json(route, 200, 'full')
         if (ride.visibility === 'kin' && ride.leader_is_kin) {
           ride.my_role = 'joined'

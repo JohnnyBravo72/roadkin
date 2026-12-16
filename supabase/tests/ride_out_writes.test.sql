@@ -258,8 +258,8 @@ select is(public.answer_request(current_setting('w.r2')::uuid, '00000000-0000-40
   'not_pending', 'A request already answered can''t be answered again');
 
 set local request.jwt.claims to '{"sub": "00000000-0000-4000-8000-0000000005b1", "role": "authenticated"}';
-select is(public.request_to_join(current_setting('w.r2')::uuid), 'declined',
-  'A declined rider cannot ask again');
+select is(public.request_to_join(current_setting('w.r2')::uuid), 'closed',
+  'A declined rider cannot ask again: the same answer as after a block (D74)');
 select is(
   (select status from public.ride_members
    where ride_out_id = current_setting('w.r2')::uuid and user_id = '00000000-0000-4000-8000-0000000005b1'),
@@ -331,10 +331,9 @@ select is_empty(
   $$ select 1 from public.ride_meeting_points where ride_out_id = current_setting('w.r3')::uuid $$,
   'A removed rider loses the exact meeting point at once'
 );
-select results_eq(
-  $$ select meeting_name, meeting_lat, my_role from public.ride_out(current_setting('w.r3')::uuid) $$,
-  $$ values (null::text, null::double precision, 'declined'::text) $$,
-  '...also on the ride''s page, which shows them as declined'
+select is_empty(
+  $$ select 1 from public.ride_out(current_setting('w.r3')::uuid) $$,
+  '...and the whole ride, as after a block (since M5 task 5, D74)'
 );
 select is_empty(
   $$ select 1 from public.profiles where id = '00000000-0000-4000-8000-0000000005c2' $$,
@@ -345,7 +344,7 @@ select results_eq(
   $$ values ('00000000-0000-4000-8000-0000000005c1'::uuid, 'declined'::text) $$,
   '...and every member row but their own'
 );
-select is(public.request_to_join(current_setting('w.r3')::uuid), 'declined',
+select is(public.request_to_join(current_setting('w.r3')::uuid), 'closed',
   'A removed rider cannot ask again');
 
 set local request.jwt.claims to '{"sub": "00000000-0000-4000-8000-0000000005a1", "role": "authenticated"}';

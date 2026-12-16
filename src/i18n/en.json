@@ -940,7 +940,6 @@
       "withdrawnToast": "Request withdrawn.",
       "cancelled": "This ride-out was cancelled.",
       "departed": "This ride-out has left.",
-      "declined": "You can't join this ride-out.",
       "full": "Full: every place is taken.",
       "fullNow": "Someone took the last place just now.",
       "closed": "This ride-out can't be joined any more.",
@@ -1022,6 +1021,19 @@
       "removeLabel": "Remove {{name}} from the ride",
       "removeWhat": "{{name}} loses the meeting point at once and can't ask to join again.",
       "removedToast": "{{name}} is no longer on the ride."
+    },
+    "live": {
+      "request": "New request to join: {{destination}}",
+      "accepted": "You're in: {{destination}}",
+      "riderJoined": "A rider joined: {{destination}}",
+      "riderLeft": "A rider left: {{destination}}",
+      "planChanged": "Plan changed: {{destination}}",
+      "cancelled": "Ride-out cancelled: {{destination}}",
+      "removed": "You're no longer on this ride-out: {{destination}}",
+      "changes_one": "{{count}} change to your ride-outs",
+      "changes_other": "{{count}} changes to your ride-outs",
+      "more_one": "(+{{count}} more)",
+      "more_other": "(+{{count}} more)"
     }
   }
 }

@@ -1,9 +1,9 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { rideMeetingPath } from '../../app/paths'
 import { Icon } from '../../components/icons/Icon'
 import type { RideOut } from '../../lib/api/rideOuts'
+import { useLiveNow } from '../live/liveContext'
 import { directionsHere } from './directions'
 import { canMoveMeeting } from './rideTimes'
 import './RideOut.css'
@@ -15,8 +15,9 @@ import './RideOut.css'
  */
 export function RideMeeting({ ride }: { ride: RideOut }) {
   const { t } = useTranslation()
-  // Whether the point can still be moved, counted from when the page opened.
-  const [now] = useState(() => Date.now())
+  // Whether the point can still be moved, counted from when the page opened or was last read
+  // again.
+  const now = useLiveNow()
   if (!ride.meetingPoint) return null
 
   const name = ride.meetingName ?? ''

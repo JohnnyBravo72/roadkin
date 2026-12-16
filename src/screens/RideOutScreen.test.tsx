@@ -256,11 +256,29 @@ describe("a ride's page", () => {
     expect(screen.queryByRole('button', { name: 'Ask to join' })).toBeNull()
   })
 
-  it('tells a rider who was not taken that they cannot join, and nothing more', async () => {
-    rideApi.rideOut.mockResolvedValue({ ok: true, value: ride({ myRole: 'declined' }) })
+  it('is one page for a rider who was declined, removed or blocked: it cannot be opened', async () => {
+    // The database answers all three with no ride (pgTAP ride_outs_live.test.sql, D74).
+    rideApi.rideOut.mockResolvedValue({ ok: true, value: null })
+    rideApi.rideOutMembers.mockResolvedValue({
+      ok: true,
+      value: [{ ...KASPARS, riderId: 'u1', status: 'declined' }],
+    })
     renderAt('/ride/r1')
-    expect(await screen.findByText("You can't join this ride-out.")).toBeVisible()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: "This ride-out can't be opened" }),
+    ).toBeVisible()
+    expect(screen.queryByText('Cēsis')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Ask to join' })).toBeNull()
+  })
+
+  it('declined while the page was open and tapping Ask to join: the ride takes nobody more', async () => {
+    rideApi.requestToJoin.mockResolvedValue({ ok: true, value: 'closed' })
+    garageApi.listMyBikes.mockResolvedValue({ ok: true, value: [HONDA] })
+    renderAt('/ride/r1')
+    const ask = await screen.findByRole('button', { name: 'Ask to join' })
+    await vi.waitFor(() => expect(ask).toBeEnabled())
+    await act(async () => fireEvent.click(ask))
+    expect(await screen.findByText("This ride-out can't be joined any more.")).toBeVisible()
   })
 
   it('sends a friend request from the rider list', async () => {
