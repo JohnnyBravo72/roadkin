@@ -208,11 +208,11 @@ describe("a ride's page", () => {
     )!
     expect(meeting).toHaveTextContent('Ulbroka fuel')
     expect(meeting).toHaveTextContent('56.93000, 24.28000')
-    // jsdom is neither a phone nor a Mac: OpenStreetMap's directions.
+    // jsdom is neither a phone nor an iPad: Google Maps in the browser.
     const directions = within(meeting).getByRole('link', { name: 'Directions' })
     expect(directions).toHaveAttribute(
       'href',
-      'https://www.openstreetmap.org/directions?route=%3B56.930000%2C24.280000#map=15/56.930000/24.280000',
+      'https://www.google.com/maps/dir/?api=1&destination=56.930000,24.280000',
     )
     expect(directions).toHaveAttribute('target', '_blank')
     // Only the leader moves it.
