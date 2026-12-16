@@ -438,6 +438,7 @@ const STATES: Array<{ name: string; open: (page: Page, lang: string) => Promise<
       await page.goto(`/ride/${NORDKAPP.id}/edit`)
       await expect(h1(page)).toHaveText(text(lang, 'rideOut.edit.title'))
       await expect(page.locator('input').first()).toBeVisible()
+      await expect(page.getByLabel(text(lang, 'rideOut.form.startTown'))).toBeVisible()
       await expect(
         page.getByRole('button', { name: text(lang, 'rideOut.edit.save') }),
       ).toBeVisible()

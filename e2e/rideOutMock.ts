@@ -54,6 +54,9 @@ export interface RideRow {
   my_plan_confirmed_at: string | null
   /** The bike the leader picked (ride_outs.leader_bike_id). */
   leader_bike_id: string | null
+  /** The town it starts in or near (D73), for everyone who sees the ride. */
+  start_town: string | null
+  start_town_near: boolean | null
 }
 
 /** A joined rider as ride_out_members gives them. */
@@ -122,6 +125,15 @@ function json(route: Route, status: number, body: unknown) {
   })
 }
 
+/**
+ * The town the app sent. The database works out "in" or "near" itself (pgTAP start_town.test.sql,
+ * and startTown.test.ts for the app); here every sent town is "near".
+ */
+const startTown = (body: Record<string, unknown>) => ({
+  start_town: (body.start_town as string | null | undefined) ?? null,
+  start_town_near: body.start_town ? true : null,
+})
+
 /** One ride for the seed: the rider's own short ride tomorrow, unless told otherwise. */
 export function rideRow(destination: string, extra: Partial<RideRow> = {}): RideRow {
   return {
@@ -150,6 +162,8 @@ export function rideRow(destination: string, extra: Partial<RideRow> = {}): Ride
     plan_changed_at: null,
     my_plan_confirmed_at: null,
     leader_bike_id: null,
+    start_town: 'Ulbroka',
+    start_town_near: false,
     ...extra,
   }
 }
@@ -203,6 +217,8 @@ const card = (ride: RideRow, withDistance = false) => ({
   meeting_lng: sees(ride) ? ride.meeting_lng : null,
   kind: ride.kind,
   returns_at: ride.returns_at,
+  start_town: ride.start_town,
+  start_town_near: ride.start_town_near,
 })
 
 /** Whether the signed-in rider can see a ride (private.can_see_ride_out, simplified). */
@@ -320,6 +336,8 @@ export async function mockRideOutServer(
             area_lng: 24.29,
             kind: ride.kind,
             returns_at: ride.returns_at,
+            start_town: ride.start_town,
+            start_town_near: ride.start_town_near,
           },
         ])
       }
@@ -427,6 +445,7 @@ export async function mockRideOutServer(
           ride.meeting_name = name
           ride.meeting_lat = Number(body.meeting_lat)
           ride.meeting_lng = Number(body.meeting_lng)
+          Object.assign(ride, startTown(body))
           if (moved) planChanged()
           return json(route, 200, null)
         }
@@ -516,6 +535,7 @@ export async function mockRideOutServer(
       max_riders: Number(body.max_riders ?? 6),
       learners_welcome: Boolean(body.learners_welcome),
       note: (body.note as string | null) ?? null,
+      ...startTown(body),
     })
     server.rides.push(ride)
     return json(route, 200, ride.id)

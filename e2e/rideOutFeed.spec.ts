@@ -160,7 +160,7 @@ test("ride-outs near you: a friend's far ride first; the position rounded, only 
   await expect(cards.nth(0)).toContainText('About 182 km away')
   await expect(cards.nth(1)).toContainText('Cēsis pils')
   await expect(cards.nth(1)).toContainText('About 14 km away')
-  await expect(cards.nth(1)).toContainText('Meeting point shown to riders who join')
+  await expect(cards.nth(1)).toContainText('Starts in Ulbroka')
   await expect(cards.nth(2)).toContainText('Talsi')
   await expect(feed(page)).not.toContainText('Kolka')
   await expectNoHorizontalOverflow(page)
@@ -238,7 +238,7 @@ test('a rider asks to join on the bike picked, withdraws, adds a rider as a frie
   await expect(h1(page)).toHaveText('Cēsis pils')
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex')
   await expect(page.getByText('Coffee in Līgatne.')).toBeVisible()
-  await expect(page.getByText('Meeting point shown to riders who join')).toBeVisible()
+  await expect(page.getByText('Starts in Ulbroka')).toBeVisible()
 
   const riders = page.getByRole('region', { name: 'Riders' })
   await expect(riders.getByRole('listitem')).toHaveCount(2)
@@ -346,7 +346,7 @@ test('a visitor sees the link preview, kept out of search engines; after Sign in
   // Laura isn't findable by name: no name at all.
   await expect(page.getByText('A RoadKin rider')).toBeVisible()
   await expect(page.getByText(LAURA.display_name)).toHaveCount(0)
-  await expect(page.getByText('Meeting point shown to riders who join')).toBeVisible()
+  await expect(page.getByText('Starts in Ulbroka')).toBeVisible()
   await expect(page.getByRole('region', { name: 'Riders' })).toHaveCount(0)
   expect([...new Set(rides.calls.map((call) => call.fn))]).toEqual(['public_ride_out'])
   await expectNoHorizontalOverflow(page)

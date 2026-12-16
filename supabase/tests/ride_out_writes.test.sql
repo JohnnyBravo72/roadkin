@@ -23,9 +23,9 @@ select ok(
     select bool_and(prosecdef and array_to_string(proconfig, ',') like '%search_path=""%')
     from pg_proc
     where oid in (
-      'public.post_ride_out(text, timestamptz, text, double precision, double precision, text, text, integer, boolean, text, text, timestamptz, uuid)'::regprocedure,
-      'public.update_ride_out(uuid, text, timestamptz, text, text, integer, boolean, text, text, timestamptz, uuid)'::regprocedure,
-      'public.move_meeting_point(uuid, text, double precision, double precision)'::regprocedure,
+      'public.post_ride_out(text, timestamptz, text, double precision, double precision, text, text, integer, boolean, text, text, timestamptz, uuid, text)'::regprocedure,
+      'public.update_ride_out(uuid, text, timestamptz, text, text, integer, boolean, text, text, timestamptz, uuid, text)'::regprocedure,
+      'public.move_meeting_point(uuid, text, double precision, double precision, text)'::regprocedure,
       'public.cancel_ride_out(uuid)'::regprocedure,
       'public.answer_request(uuid, uuid, boolean)'::regprocedure,
       'public.remove_rider(uuid, uuid)'::regprocedure,

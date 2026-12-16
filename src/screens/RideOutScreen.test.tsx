@@ -82,6 +82,8 @@ function ride(extra: Partial<RideOut> = {}): RideOut {
     myPlanConfirmedAt: null,
     distanceKm: null,
     myRole: null,
+    startTown: 'Ulbroka',
+    startTownNear: false,
     meetingName: null,
     meetingPoint: null,
     ...extra,
@@ -133,7 +135,7 @@ describe("a ride's page", () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Cēsis' })).toBeVisible()
     expect(robots()).toBe('noindex')
     expect(document.title).toContain('Cēsis')
-    expect(screen.getByText('Meeting point shown to riders who join')).toBeVisible()
+    expect(screen.getByText('Starts in Ulbroka')).toBeVisible()
     expect(screen.getByText('Coffee in Līgatne.')).toBeVisible()
     expect(rideApi.rideOut).toHaveBeenCalledWith('r1')
 
@@ -484,7 +486,7 @@ describe('the link preview for a visitor who is not signed in', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Cēsis' })).toBeVisible()
     expect(robots()).toBe('noindex')
     expect(screen.getByText('A RoadKin rider')).toBeVisible()
-    expect(screen.getByText('Meeting point shown to riders who join')).toBeVisible()
+    expect(screen.getByText('Starts in Ulbroka')).toBeVisible()
     expect(screen.getByRole('button', { name: 'Sign in or create account' })).toBeVisible()
     expect(screen.queryByRole('heading', { name: 'Riders' })).toBeNull()
     expect(rideApi.rideOut).not.toHaveBeenCalled()

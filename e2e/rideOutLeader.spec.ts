@@ -202,6 +202,8 @@ test('after departure the leader can still move the meeting point, for 12 hours'
   await expect(page.locator('.sheet')).not.toHaveClass(/is-open/)
   await expect(page.getByText('New pin on the map')).toBeVisible()
   await page.getByLabel('Name of the meeting point').fill('Roja harbour')
+  const town = await page.getByLabel('Town riders see before they join').inputValue()
+  expect(town).not.toBe('')
   await expectTouchTargets(page)
   await page.getByRole('button', { name: 'Save meeting point' }).click()
   await expect(toastRegion(page)).toContainText('Meeting point saved')
@@ -210,6 +212,8 @@ test('after departure the leader can still move the meeting point, for 12 hours'
   const moved = server.calls.find((call) => call.fn === 'move_meeting_point')!.body
   expect(moved).toMatchObject({ ride_id: ride.id, meeting_name: 'Roja harbour' })
   expect(moved.meeting_lat).not.toBe(56.9365)
+  // The town riders see before they join went with the new pin (D73).
+  expect(moved.start_town).toBe(town)
   const meeting = page.locator('.ride-meeting')
   await expect(meeting).toContainText('Roja harbour')
   await expect(meeting).toContainText(Number(moved.meeting_lat).toFixed(5))
@@ -301,5 +305,5 @@ test('a rider who was taken off sees neither the meeting point nor Directions', 
   await page.goto(`/ride/${ride.id}`)
   await expect(page.getByText("You can't join this ride-out.")).toBeVisible()
   await expect(page.getByRole('link', { name: 'Directions' })).toHaveCount(0)
-  await expect(page.getByText('Meeting point shown to riders who join')).toBeVisible()
+  await expect(page.getByText('Starts in Ulbroka')).toBeVisible()
 })

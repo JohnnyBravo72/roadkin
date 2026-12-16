@@ -98,6 +98,8 @@ function ride(extra: Partial<RideOut> = {}): RideOut {
     myRole: 'leader',
     meetingName: 'Ulbroka fuel',
     meetingPoint: [24.2853, 56.9365],
+    startTown: 'Ulbroka',
+    startTownNear: false,
     ...extra,
   }
 }
@@ -138,14 +140,49 @@ describe('Edit ride-out', () => {
         destination: 'Cēsis',
         meetingName: 'Ulbroka fuel',
         meetingPoint: [24.2853, 56.9365],
+        startTown: 'Ulbroka',
         bikeId: 'b2',
         maxRiders: 6,
       }),
-      { meetingName: 'Ulbroka fuel', meetingPoint: [24.2853, 56.9365] },
+      { meetingName: 'Ulbroka fuel', meetingPoint: [24.2853, 56.9365], startTown: 'Ulbroka' },
     )
     expect(await screen.findByText('Ride-out saved')).toBeVisible()
     // Back to the ride's page.
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/ride/r1'))
+  })
+
+  it('shows the town riders see before they join, and the leader can pick another nearby', async () => {
+    rideApi.editRideOut.mockResolvedValue({ ok: true, value: 'r1' })
+    renderAt('/ride/r1/edit')
+    const town = await screen.findByLabelText('Town riders see before they join')
+    expect(town).toHaveDisplayValue('Starts in Ulbroka')
+    const preview = () => document.querySelector('.ride-card--preview')
+    expect(preview()).toHaveTextContent('Starts in Ulbroka')
+    // Only towns from the list, at most five.
+    const choices = [...(town as HTMLSelectElement).options].map((option) => option.text)
+    expect(choices).toHaveLength(5)
+    expect(choices).toContain('Starts near Rīga')
+
+    fireEvent.change(town, { target: { value: 'Rīga' } })
+    expect(preview()).toHaveTextContent('Starts near Rīga')
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Save changes' })))
+    expect(rideApi.editRideOut).toHaveBeenCalledWith(
+      'r1',
+      expect.objectContaining({ meetingPoint: [24.2853, 56.9365], startTown: 'Rīga' }),
+      expect.anything(),
+    )
+  })
+
+  it('works the town out again when the pin moves', async () => {
+    rideApi.rideOut.mockResolvedValue({
+      ok: true,
+      value: ride({ startTown: 'Rīga', startTownNear: true }),
+    })
+    renderAt('/ride/r1/edit')
+    const town = await screen.findByLabelText('Town riders see before they join')
+    expect(town).toHaveDisplayValue('Starts near Rīga')
+    fireEvent.click(screen.getByRole('button', { name: 'Change the meeting point on the map' }))
+    expect(town).toHaveDisplayValue('Starts in Ādaži')
   })
 
   it("can't make the group smaller than the riders already in, with the leader", async () => {
@@ -201,7 +238,12 @@ describe('Move meeting point', () => {
     await act(async () =>
       fireEvent.click(screen.getByRole('button', { name: 'Save meeting point' })),
     )
-    expect(rideApi.moveMeetingPoint).toHaveBeenCalledWith('r1', 'Ādaži car park', [24.33, 57.08])
+    expect(rideApi.moveMeetingPoint).toHaveBeenCalledWith(
+      'r1',
+      'Ādaži car park',
+      [24.33, 57.08],
+      'Ādaži',
+    )
     expect(await screen.findByText('Meeting point saved')).toBeVisible()
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/ride/r1'))
   })

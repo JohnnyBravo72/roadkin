@@ -42,6 +42,8 @@ const CARD = {
   meeting_lng: 24.3237,
   kind: 'long',
   returns_at: '2027-01-19T21:00:00+00:00',
+  start_town: 'Ādaži',
+  start_town_near: false,
 }
 
 const FIELDS = {
@@ -51,6 +53,7 @@ const FIELDS = {
   returnsAt: null,
   meetingName: 'Ādaži fuel',
   meetingPoint: [24.3237, 57.0745] as [number, number],
+  startTown: 'Ādaži',
   visibility: 'nearby' as const,
   pace: 'steady' as const,
   maxRiders: 4,
@@ -85,6 +88,7 @@ describe('ride-outs API', () => {
       kind: 'long',
       returns_at: null,
       bike_id: 'b2',
+      start_town: 'Ādaži',
     })
   })
 
@@ -134,6 +138,8 @@ describe('ride-outs API', () => {
           myPlanConfirmedAt: null,
           distanceKm: null,
           myRole: 'leader',
+          startTown: 'Ādaži',
+          startTownNear: false,
           meetingName: 'Ādaži fuel',
           meetingPoint: [24.3237, 57.0745],
         },
@@ -306,7 +312,7 @@ describe('ride-outs API', () => {
 
   it('moves the meeting point as latitude and longitude', async () => {
     client.rpc.mockResolvedValueOnce(answer(null))
-    expect(await api.moveMeetingPoint('r1', 'Ādaži car park', [24.33, 57.08])).toEqual({
+    expect(await api.moveMeetingPoint('r1', 'Ādaži car park', [24.33, 57.08], 'Ādaži')).toEqual({
       ok: true,
       value: true,
     })
@@ -315,13 +321,15 @@ describe('ride-outs API', () => {
       meeting_name: 'Ādaži car park',
       meeting_lat: 57.08,
       meeting_lng: 24.33,
+      start_town: 'Ādaži',
     })
   })
 
-  it('edits the ride, and moves the meeting point only when its name or pin changed', async () => {
+  it('edits the ride, and moves the meeting point only when its name, pin or town changed', async () => {
     const before = {
       meetingName: 'Ādaži fuel',
       meetingPoint: [24.3237, 57.0745] as [number, number],
+      startTown: 'Ādaži',
     }
     client.rpc.mockResolvedValueOnce(answer(null))
     expect(await api.editRideOut('r1', FIELDS, before)).toEqual({ ok: true, value: 'r1' })
@@ -348,15 +356,23 @@ describe('ride-outs API', () => {
       meeting_name: 'Ādaži fuel',
       meeting_lat: 57.08,
       meeting_lng: 24.33,
+      start_town: 'Ādaži',
     })
 
     client.rpc.mockReset().mockResolvedValue(answer(null))
     await api.editRideOut('r1', { ...FIELDS, meetingName: 'Ādaži' }, before)
     expect(client.rpc).toHaveBeenCalledTimes(2)
+
+    client.rpc.mockReset().mockResolvedValue(answer(null))
+    await api.editRideOut('r1', { ...FIELDS, startTown: 'Carnikava' }, before)
+    expect(client.rpc).toHaveBeenLastCalledWith(
+      'move_meeting_point',
+      expect.objectContaining({ meeting_lat: 57.0745, start_town: 'Carnikava' }),
+    )
   })
 
   it("stops at the database's first refusal of an edit", async () => {
-    const before = { meetingName: 'Somewhere else', meetingPoint: null }
+    const before = { meetingName: 'Somewhere else', meetingPoint: null, startTown: null }
     client.rpc.mockResolvedValueOnce(refused('ride_out.max_riders_below_joined'))
     expect(await api.editRideOut('r1', FIELDS, before)).toEqual({
       ok: false,

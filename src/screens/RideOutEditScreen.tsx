@@ -100,6 +100,7 @@ function EditRide({ riderId, rideId }: { riderId: string; rideId: string }) {
           editRideOut(ride.id, fields, {
             meetingName: ride.meetingName,
             meetingPoint: ride.meetingPoint,
+            startTown: ride.startTown,
           }),
       }}
       onPosted={goBack}
