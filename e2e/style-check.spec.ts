@@ -23,6 +23,9 @@ test.describe('style check page (390×844)', () => {
   })
 
   test('the two self-hosted fonts load, Cyrillic included (D70)', async ({ page }) => {
+    // The browser lists only the first 250 files a page loads, and the dev server serves every
+    // source file on its own: without this the last ones, the Cyrillic fonts, go missing.
+    await page.addInitScript(() => performance.setResourceTimingBufferSize(5000))
     await page.goto('/style-check')
     const loaded = await page.evaluate(async () => {
       await document.fonts.ready
