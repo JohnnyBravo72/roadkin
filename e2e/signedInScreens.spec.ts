@@ -475,6 +475,9 @@ const STATES: Array<{ name: string; open: (page: Page, lang: string) => Promise<
   },
 ]
 
+/** For the tests that visit every state in one go: five seconds each, so the limit grows with them. */
+const TOUR_MS = STATES.length * 5_000
+
 for (const lang of LANGUAGE_CODES) {
   test.describe(`signed-in screens at 390×844 (${lang})`, () => {
     test.beforeEach(async ({ page }) => {
@@ -510,7 +513,7 @@ for (const lang of LANGUAGE_CODES) {
 
     test('screenshots for review (test-results)', async ({ page }, testInfo) => {
       test.skip(lang === 'en', 'the English screens are the design reference')
-      test.slow() // every state in one test
+      test.setTimeout(TOUR_MS)
       for (const [index, state] of STATES.entries()) {
         await state.open(page, lang)
         await page.evaluate(() => document.fonts.ready)
@@ -523,7 +526,7 @@ for (const lang of LANGUAGE_CODES) {
     })
 
     test('nothing scrolls sideways before the web fonts load', async ({ page }) => {
-      test.slow() // every state in one test
+      test.setTimeout(TOUR_MS)
       // Fallback fonts are wider: simulate a slow or failed font load.
       await page.route('**/*.woff2', (route) => route.abort())
       for (const state of STATES) {
@@ -553,7 +556,7 @@ for (const lang of LANGUAGE_CODES) {
     test('nothing hides behind the tab bar: focused controls and the last one scroll clear of it', async ({
       page,
     }) => {
-      test.slow() // every state in one test
+      test.setTimeout(TOUR_MS)
       for (const state of STATES) {
         await state.open(page, lang)
         await expect(h1(page)).toBeVisible()
@@ -563,7 +566,7 @@ for (const lang of LANGUAGE_CODES) {
     })
 
     test('the SOS pill stays whole on screen in every state and sheet', async ({ page }) => {
-      test.slow() // every state in one test
+      test.setTimeout(TOUR_MS)
       for (const state of STATES) {
         await state.open(page, lang)
         await expect(h1(page)).toBeVisible()
