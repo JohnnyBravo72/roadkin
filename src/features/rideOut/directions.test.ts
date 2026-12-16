@@ -29,7 +29,7 @@ describe('Directions to the meeting point', () => {
       'geo:56.936500,24.285300?q=56.936500,24.285300(Ulbroka%20fuel)',
     )
     expect(directionsUrl(point, 'Ulbroka fuel', 'web')).toBe(
-      'https://www.openstreetmap.org/directions?route=%3B56.936500%2C24.285300#map=15/56.936500/24.285300',
+      'https://www.google.com/maps/dir/?api=1&destination=56.936500,24.285300',
     )
   })
 

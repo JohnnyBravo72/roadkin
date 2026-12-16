@@ -6,7 +6,7 @@ export type MapsApp = 'apple' | 'geo' | 'web'
 /**
  * The phone's own maps app, from the browser's description of itself: Apple Maps on an iPhone or
  * iPad (an iPad in desktop mode says it is a Mac with a touch screen), the rider's chosen maps
- * app through a `geo:` link on Android, and OpenStreetMap's directions anywhere else.
+ * app through a `geo:` link on Android, and Google Maps in the browser anywhere else.
  */
 export function mapsAppFor(userAgent: string, maxTouchPoints = 0): MapsApp {
   if (/iPhone|iPad|iPod/.test(userAgent)) return 'apple'
@@ -19,8 +19,8 @@ const fixed = (value: number) => value.toFixed(6)
 
 /**
  * A Directions link to a meeting point (ARCHITECTURE.md, Ride-outs): it opens the phone's maps
- * app with the coordinates, so no API key and no request from RoadKin. Only the point and its
- * name leave the app, and only when the rider taps it.
+ * app with the coordinates, so no API key and no request from RoadKin. Only the point (and, on a
+ * phone, its name) leaves the app, and only when the rider taps it.
  */
 export function directionsUrl(point: RidePoint, name: string, app: MapsApp): string {
   const lat = fixed(point[1])
@@ -37,7 +37,8 @@ export function directionsUrl(point: RidePoint, name: string, app: MapsApp): str
       return `geo:${lat},${lng}?q=${query}`
     }
     case 'web':
-      return `https://www.openstreetmap.org/directions?route=%3B${lat}%2C${lng}#map=15/${lat}/${lng}`
+      // Not openstreetmap.org: its website refuses visitors when it is busy (429, seen 16 Dec 2026).
+      return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`
   }
 }
 
