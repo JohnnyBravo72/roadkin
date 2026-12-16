@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { myRideOuts, type RideOut, type RideOutErrorKey } from '../../lib/api/rideOuts'
+import { nextAnswer, type Answered } from '../live/answered'
+import { useRideVersion } from '../live/liveContext'
 
 export type LoadedRides =
   | { status: 'loading' }
@@ -8,32 +10,32 @@ export type LoadedRides =
 
 /**
  * The signed-in rider's ride-outs (my_ride_outs): led, asked to join or joined. `reload` asks
- * again; until its answer, the state is loading.
+ * again; until its answer, the state is loading. After a live change or coming back to the app
+ * they are read again too, with the last answer on screen meanwhile.
  */
 export function useMyRideOuts(riderId: string) {
   const [attempt, setAttempt] = useState(0)
-  const request = `${riderId}#${attempt}`
-  const [answer, setAnswer] = useState<{ request: string; state: LoadedRides } | null>(null)
+  const live = useRideVersion()
+  const question = `${riderId}#${attempt}`
+  const [answer, setAnswer] = useState<Answered<LoadedRides> | null>(null)
 
   useEffect(() => {
     let current = true
     void myRideOuts().then((result) => {
       if (!current) return
-      setAnswer({
-        request,
-        state: result.ok
-          ? { status: 'ready', value: result.value }
-          : { status: 'error', error: result.error },
-      })
+      const state: LoadedRides = result.ok
+        ? { status: 'ready', value: result.value }
+        : { status: 'error', error: result.error }
+      setAnswer((last) => nextAnswer(last, { question, state }))
     })
     return () => {
       current = false
     }
-  }, [request])
+  }, [question, live])
 
   const reload = useCallback(() => setAttempt((n) => n + 1), [])
   return {
-    state: answer?.request === request ? answer.state : ({ status: 'loading' } as const),
+    state: answer?.question === question ? answer.state : ({ status: 'loading' } as const),
     reload,
   }
 }

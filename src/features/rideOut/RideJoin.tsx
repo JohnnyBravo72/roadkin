@@ -6,6 +6,7 @@ import { useToast } from '../../components/toast/toastContext'
 import { leaveRideOut, requestToJoin, type RideOut } from '../../lib/api/rideOuts'
 import { useOnline } from '../../pwa/useOnline'
 import { useMyBikes } from '../garage/useGarage'
+import { useLiveNow } from '../live/liveContext'
 import { useWhichBike } from './useWhichBike'
 import './RideOut.css'
 
@@ -32,8 +33,8 @@ export function RideJoin({ ride, riderId, onChanged }: RideJoinProps) {
   const [busy, setBusy] = useState(false)
   const [armed, setArmed] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
-  // Whether the ride has left, counted from when the page opened.
-  const [now] = useState(() => Date.now())
+  // Whether the ride has left, counted from when the page opened or was last read again.
+  const now = useLiveNow()
 
   if (ride.myRole === 'leader') return null
 
@@ -61,13 +62,11 @@ export function RideJoin({ ride, riderId, onChanged }: RideJoinProps) {
       case 'requested':
         toast(t('rideOut.page.requestedToast', { name: leader }), { icon: 'send' })
         break
-      case 'declined':
-        setMessage(t('rideOut.page.declined'))
-        break
       case 'full':
         setMessage(t('rideOut.page.fullNow'))
         break
       case 'closed':
+      case 'declined':
         setMessage(t('rideOut.page.closed'))
         break
       case 'already':
@@ -143,8 +142,6 @@ export function RideJoin({ ride, riderId, onChanged }: RideJoinProps) {
     )
   } else if (departed) {
     body = <p className="ride-join__state">{t('rideOut.page.departed')}</p>
-  } else if (ride.myRole === 'declined') {
-    body = <p className="ride-join__state">{t('rideOut.page.declined')}</p>
   } else if (full) {
     body = <p className="ride-join__state">{t('rideOut.page.full')}</p>
   } else {

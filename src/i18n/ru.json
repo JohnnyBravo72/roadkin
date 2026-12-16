@@ -948,7 +948,6 @@
       "withdrawnToast": "Запрос отозван.",
       "cancelled": "Этот выезд отменён.",
       "departed": "Этот выезд уже начался.",
-      "declined": "Ты не можешь присоединиться к этому выезду.",
       "full": "Мест нет: все заняты.",
       "fullNow": "Последнее место только что заняли.",
       "closed": "К этому выезду больше нельзя присоединиться.",
@@ -1034,6 +1033,23 @@
       "removeLabel": "Убрать из выезда: {{name}}",
       "removeWhat": "{{name}} сразу потеряет место встречи и больше не сможет попроситься.",
       "removedToast": "{{name}} больше не в этом выезде."
+    },
+    "live": {
+      "request": "Новый запрос в выезд: {{destination}}",
+      "accepted": "Ты едешь: {{destination}}",
+      "riderJoined": "Райдер присоединился: {{destination}}",
+      "riderLeft": "Райдер покинул выезд: {{destination}}",
+      "planChanged": "План изменился: {{destination}}",
+      "cancelled": "Выезд отменён: {{destination}}",
+      "removed": "Ты больше не в этом выезде: {{destination}}",
+      "changes_one": "{{count}} изменение в твоих выездах",
+      "changes_few": "{{count}} изменения в твоих выездах",
+      "changes_many": "{{count}} изменений в твоих выездах",
+      "changes_other": "{{count}} изменения в твоих выездах",
+      "more_one": "(и ещё {{count}})",
+      "more_few": "(и ещё {{count}})",
+      "more_many": "(и ещё {{count}})",
+      "more_other": "(и ещё {{count}})"
     }
   }
 }

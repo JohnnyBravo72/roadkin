@@ -8,6 +8,7 @@ import { SoonCard } from '../components/screen/SoonCard'
 import { TabScreen } from '../components/screen/TabScreen'
 import { useAuth } from '../features/auth/authContext'
 import { SignInFirst } from '../features/auth/SignInFirst'
+import { useLiveNow } from '../features/live/liveContext'
 import { NearbyRideOuts } from '../features/rideOut/NearbyRideOuts'
 import { RideOutCard } from '../features/rideOut/RideOutCard'
 import { rideDay } from '../features/rideOut/rideText'
@@ -84,7 +85,7 @@ function MyRideOuts({ riderId }: { riderId: string }) {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const { state, reload } = useMyRideOuts(riderId)
-  const [now] = useState(() => new Date())
+  const now = new Date(useLiveNow())
 
   if (state.status === 'loading') {
     return (

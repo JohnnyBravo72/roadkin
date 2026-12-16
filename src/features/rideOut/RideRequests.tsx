@@ -6,6 +6,7 @@ import { useToast } from '../../components/toast/toastContext'
 import { answerRequest, type RideMember, type RideOut } from '../../lib/api/rideOuts'
 import { useOnline } from '../../pwa/useOnline'
 import { RiderRow } from '../kin/RiderRow'
+import { useLiveNow } from '../live/liveContext'
 import { isUpcoming } from './rideTimes'
 import '../../screens/KinScreen.css'
 import './RideOut.css'
@@ -21,13 +22,13 @@ interface RideRequestsProps {
 /**
  * Riders asking to join the leader's ride (M5 task 4, RK-147), oldest first, each with Accept and
  * Decline as in Friends › Requests, until the ride leaves. A rider accepted sees the meeting
- * point at once; one declined sees "You can't join this ride-out" and can't ask again. With no
+ * point at once; one declined can't open the ride any more and can't ask again (D74). With no
  * place left, Accept waits until the group is made bigger (Edit ride).
  */
 export function RideRequests({ ride, members, onAnswered }: RideRequestsProps) {
   const { t } = useTranslation()
-  // Whether the ride has left, counted from when the page opened.
-  const [now] = useState(() => Date.now())
+  // Whether the ride has left, counted from when the page opened or was last read again.
+  const now = useLiveNow()
   const requests = members.filter((member) => member.status === 'requested')
   if (ride.myRole !== 'leader' || !isUpcoming(ride, now) || requests.length === 0) return null
   const full = ride.riderCount >= ride.maxRiders

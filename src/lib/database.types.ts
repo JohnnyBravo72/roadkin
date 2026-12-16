@@ -737,6 +737,20 @@ export type Database = {
         }
       }
       my_rider_link: { Args: Record<PropertyKey, never>; Returns: string }
+      my_ride_states: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          asking: string[]
+          cancelled: boolean
+          declined: string[]
+          departs_at: string
+          destination_name: string
+          joined: string[]
+          my_status: string
+          plan_changed_at: string
+          ride_id: string
+        }[]
+      }
       nearby_ride_outs: {
         Args: { lat: number; lng: number; radius_km?: number }
         Returns: Database["public"]["CompositeTypes"]["ride_out_card"][]

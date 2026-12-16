@@ -1,11 +1,11 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { TOAST_MS, ToastProvider } from './ToastProvider'
+import { LONG_TOAST_MS, TOAST_MS, ToastProvider } from './ToastProvider'
 import { useToast } from './toastContext'
 
-function Trigger({ message }: { message: string }) {
+function Trigger({ message, long }: { message: string; long?: boolean }) {
   const toast = useToast()
-  return <button onClick={() => toast(message)}>{message}</button>
+  return <button onClick={() => toast(message, { long })}>{message}</button>
 }
 
 function setup() {
@@ -13,6 +13,7 @@ function setup() {
     <ToastProvider>
       <Trigger message="Saved" />
       <Trigger message="Joined" />
+      <Trigger message="Removed" long />
     </ToastProvider>,
   )
   const toastEl = () => screen.getByRole('status').firstElementChild!
@@ -49,6 +50,20 @@ describe('ToastProvider', () => {
     expect(toastEl()).not.toHaveClass('is-on')
     // The old message is gone from the live region.
     expect(screen.getByRole('status')).toHaveTextContent(/^$/)
+  })
+
+  it('keeps a long one for 6 seconds, unless another replaces it', () => {
+    const { toastEl } = setup()
+    fireEvent.click(screen.getByRole('button', { name: 'Removed' }))
+    act(() => vi.advanceTimersByTime(LONG_TOAST_MS - 1))
+    expect(toastEl()).toHaveClass('is-on')
+    act(() => vi.advanceTimersByTime(1))
+    expect(toastEl()).not.toHaveClass('is-on')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Removed' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Saved' }))
+    act(() => vi.advanceTimersByTime(TOAST_MS))
+    expect(toastEl()).not.toHaveClass('is-on')
   })
 
   it('restarts the timer when a new toast replaces the current one', () => {

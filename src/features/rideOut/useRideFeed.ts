@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { nearbyRideOuts, type RoundedPosition } from '../../lib/api/rideOuts'
+import { nextAnswer, type Answered } from '../live/answered'
+import { useRideVersion } from '../live/liveContext'
 import type { LngLat } from '../map/mapStyle'
 import type { PositionProblem } from '../map/usePhonePosition'
 import { forgetRideArea, roundPosition, saveRideArea, savedRideArea } from './rideArea'
@@ -34,7 +36,8 @@ export function useRideFeed(riderId: string) {
   })
   const [problem, setProblem] = useState<PositionProblem | null>(null)
   const [attempt, setAttempt] = useState(0)
-  const [answer, setAnswer] = useState<{ request: string; state: LoadedRides } | null>(null)
+  const live = useRideVersion()
+  const [answer, setAnswer] = useState<Answered<LoadedRides> | null>(null)
 
   // No area picked: with location already allowed, look from the phone without asking; with it
   // refused, say so next to the map choice.
@@ -109,21 +112,20 @@ export function useRideFeed(riderId: string) {
     let current = true
     void nearbyRideOuts({ lat, lng }).then((result) => {
       if (!current) return
-      setAnswer({
-        request,
-        state: result.ok
-          ? { status: 'ready', value: result.value }
-          : { status: 'error', error: result.error },
-      })
+      const state: LoadedRides = result.ok
+        ? { status: 'ready', value: result.value }
+        : { status: 'error', error: result.error }
+      setAnswer((last) => nextAnswer(last, { question: request, state }))
     })
     return () => {
       current = false
     }
-  }, [request, lat, lng])
+    // Read again, from the same place, after a live change on the rider's own rides.
+  }, [request, lat, lng, live])
 
   const reload = useCallback(() => setAttempt((n) => n + 1), [])
   const rides: LoadedRides =
-    answer !== null && answer.request === request ? answer.state : { status: 'loading' }
+    answer !== null && answer.question === request ? answer.state : { status: 'loading' }
 
   return { where, problem, rides, locateMe, pickArea, reload }
 }

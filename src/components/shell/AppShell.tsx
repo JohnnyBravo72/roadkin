@@ -8,10 +8,11 @@ import { PwaUpdatePrompt } from '../../pwa/PwaUpdatePrompt'
 import { useOnline } from '../../pwa/useOnline'
 import { AuthProvider } from '../../features/auth/AuthProvider'
 import { AskOnce } from '../../features/kin/AskOnce'
-import { KinLiveProvider } from '../../features/kin/KinLiveProvider'
 import { PendingKinRedirect } from '../../features/kin/PendingKinRedirect'
 import { useAskOnce } from '../../features/kin/useAskOnce'
+import { RiderLiveProvider } from '../../features/live/RiderLiveProvider'
 import { PendingRideRedirect } from '../../features/rideOut/PendingRideRedirect'
+import { RideNewsWatcher } from '../../features/rideOut/RideNewsWatcher'
 import { SheetProvider } from '../sheet/SheetProvider'
 import { SosButton } from '../sos/SosButton'
 import { ToastProvider } from '../toast/ToastProvider'
@@ -72,7 +73,7 @@ export function AppShell() {
       {/* Outside the sheet's inert area: stays visible and announced above an open sheet. */}
       <OfflineNotice offline={!online} />
       <AuthProvider>
-        <KinLiveProvider>
+        <RiderLiveProvider>
           <ToastProvider>
             <SheetProvider>
               <ShellBody
@@ -85,7 +86,7 @@ export function AppShell() {
               />
             </SheetProvider>
           </ToastProvider>
-        </KinLiveProvider>
+        </RiderLiveProvider>
       </AuthProvider>
     </div>
   )
@@ -119,6 +120,7 @@ function ShellBody({
     <>
       <PendingKinRedirect />
       <PendingRideRedirect />
+      <RideNewsWatcher />
       {/* First in the tab order on every app screen; drawn over the screen's first row. */}
       {chrome && <SosButton />}
       <div className={scrolled ? 'top-scrim is-on' : 'top-scrim'} aria-hidden="true" />

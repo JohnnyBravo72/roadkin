@@ -8,7 +8,7 @@ RoadKin is a motorcycle riders' app with five tabs (Home · Quest · Ride · Map
 - Product plan, releases and milestones: `docs/PROJECT_PLAN.md` (replanned and approved 8 Dec 2026; milestone dates, pace check and beta stages in §3, decisions and their log in §10)
 - Architecture, data model, security: `docs/ARCHITECTURE.md`
 - Visual design system and navigation: `docs/DESIGN.md`
-- Feature backlog with stable IDs (RK-001…RK-249): `docs/FEATURES.md`
+- Feature backlog with stable IDs (RK-001…RK-250): `docs/FEATURES.md`
 - Target screens: the team's newer prototype, `docs/inputs/netlify-prototype/`, next to the team's sketches. `docs/inputs/` is local only and git-ignored: it is colleagues' work and the repo is public, so never commit it or copy its images or code into the repo. If it's missing, ask the user; DESIGN.md and PROJECT_PLAN.md §2 and §8 describe it. Where it and our docs differ, the docs win.
 - The look (tokens, type, components): `prototype/index.html`, the first prototype; its fonts were replaced by Unbounded and Onest (D70, DESIGN.md §3)
 
@@ -60,7 +60,7 @@ RoadKin is a motorcycle riders' app with five tabs (Home · Quest · Ride · Map
 - No live rider positions in the web app: no riders on the map, no "riding nearby", nobody's position shown to others (SOS sends the sender's place to the people alerted). Native only. A ride-out's meeting point is a pin, never "my location"; before joining, riders see only the town it is in or near, worked out from the ride's 2 km area, never from the pin (D73).
 - Points live in an append-only ledger written only by security-definer functions: no updates, no deletes (except the account-deletion cascade); corrections are new rows with a note.
 - Admin rights are enforced in the database: RLS through `private.is_admin()`, which also needs MFA (`aal2`). Staff roles are granted with SQL on the dashboard, never in a migration or anywhere in the repo, which also never names moderators or admins. Every admin-managed table writes to the audit log.
-- Blocks are enforced in the database (RLS and functions), everywhere: a blocked rider never finds, requests or sees the blocker, their rides, messages, challenges or help requests. A declined friend request is never shown to the sender, by any screen or API answer.
+- Blocks are enforced in the database (RLS and functions), everywhere: a blocked rider never finds, requests or sees the blocker, their rides, messages, challenges or help requests. A declined friend request is never shown to the sender, by any screen or API answer. A rider the leader declined, removed or blocked gets the same signal and the same answers about the ride ("can't be opened"), so a block never shows (D74).
 - Groups and chat: membership decides in the database, and losing it ends the chat and the group's rides at once. Direct messages only between friends, and any rider can turn them off; the database checks both on every message. Message text never goes into push, Realtime payloads or logs. Staff read only what was reported. Every way one rider reaches another needs Report, Block and a limit, and checks `private.may_post`.
 - No phone-contact import (GDPR). Who can find a rider is their own choice ("Who can find me", asked once); by default strangers can't search for them.
 - Ask before adding a new paid service or a new third-party API key.

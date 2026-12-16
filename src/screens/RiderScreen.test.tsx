@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { routes } from '../app/router'
 import type { AuthUser } from '../lib/api/auth'
 import type { KinRelationship, RiderCard } from '../lib/api/kinRequests'
-import { fireKinChange } from '../test/kinLiveFake'
+import { fireKinChange } from '../test/riderLiveFake'
 
 const fake = vi.hoisted(() => ({ user: null as AuthUser | null }))
 vi.mock('../lib/api/auth', async (importOriginal) => ({

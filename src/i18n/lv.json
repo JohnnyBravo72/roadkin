@@ -944,7 +944,6 @@
       "withdrawnToast": "Lūgums atsaukts.",
       "cancelled": "Šis izbrauciens ir atcelts.",
       "departed": "Šis izbrauciens jau ir sācies.",
-      "declined": "Tu nevari pievienoties šim izbraucienam.",
       "full": "Pilns: visas vietas aizņemtas.",
       "fullNow": "Pēdējo vietu kāds tikko aizņēma.",
       "closed": "Šim izbraucienam vairs nevar pievienoties.",
@@ -1028,6 +1027,21 @@
       "removeLabel": "Izņemt no izbrauciena: {{name}}",
       "removeWhat": "{{name}} uzreiz zaudēs tikšanās vietu un vairs nevarēs lūgt pievienoties.",
       "removedToast": "{{name}} vairs nebrauc šajā izbraucienā."
+    },
+    "live": {
+      "request": "Jauns lūgums pievienoties: {{destination}}",
+      "accepted": "Tu brauc līdzi: {{destination}}",
+      "riderJoined": "Braucējs pievienojās: {{destination}}",
+      "riderLeft": "Braucējs pameta izbraucienu: {{destination}}",
+      "planChanged": "Plāns mainīts: {{destination}}",
+      "cancelled": "Izbrauciens atcelts: {{destination}}",
+      "removed": "Tu vairs nebrauc šajā izbraucienā: {{destination}}",
+      "changes_zero": "{{count}} izmaiņu tavos izbraucienos",
+      "changes_one": "{{count}} izmaiņa tavos izbraucienos",
+      "changes_other": "{{count}} izmaiņas tavos izbraucienos",
+      "more_zero": "(un vēl {{count}})",
+      "more_one": "(un vēl {{count}})",
+      "more_other": "(un vēl {{count}})"
     }
   }
 }

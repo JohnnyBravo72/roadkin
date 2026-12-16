@@ -7,7 +7,7 @@ import { PENDING_KIN_STORAGE_KEY, resetKinRedirects } from '../features/kin/pend
 import type { AuthUser } from '../lib/api/auth'
 import type { Kin, KinInviteOpened } from '../lib/api/kin'
 import type { KinRequest, MyKinRequests, RiderCard } from '../lib/api/kinRequests'
-import { fireKinChange, watchedRiders } from '../test/kinLiveFake'
+import { fireKinChange, watchedRiders } from '../test/riderLiveFake'
 
 // Signed in (or not) as the test decides; the Friends API is faked.
 const fake = vi.hoisted(() => ({ user: null as AuthUser | null }))

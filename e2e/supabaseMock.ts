@@ -33,7 +33,7 @@ export interface AuthMock {
   /** Requests to one endpoint, oldest first. */
   calls: (endpoint: Endpoint) => RecordedRequest[]
   answer: (endpoint: Endpoint, answer: Override) => void
-  /** Realtime: a signed-in app listens there for changes to its Friends lists. */
+  /** Realtime: a signed-in app listens there for changes to its Friends lists and ride-outs. */
   realtime: RealtimeMock
 }
 
@@ -121,6 +121,10 @@ function defaultAnswer(request: RecordedRequest): Answer {
     case '/rest/v1/rpc/my_kin_requests':
       // Home counts the rider's Friends requests on every signed-in visit: none, unless the
       // test mocks the Friends server (kinMock.ts), which sees requests first.
+      return { status: 200, body: [] }
+    case '/rest/v1/rpc/my_ride_states':
+      // Where the rider stands on their rides, read at every signed-in start: none, unless the
+      // test mocks ride-outs (rideOutMock.ts), which sees requests first.
       return { status: 200, body: [] }
     case 'authorize': {
       // Google said yes: back to the app with a one-time code.

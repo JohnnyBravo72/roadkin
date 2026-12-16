@@ -2,10 +2,13 @@ import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterEach, beforeEach, vi } from 'vitest'
 import { setGuest } from '../features/auth/guest'
+import { restartKnownRidesForTests } from '../features/rideOut/knownRides'
 import i18n from '../i18n'
 
-// No test reaches Realtime: live Friends updates come from a fake the tests can fire.
-vi.mock('../lib/api/kinLive', () => import('./kinLiveFake'))
+// No test reaches Realtime: live updates come from a fake the tests can fire. The app also reads
+// where the rider stands on their rides at every start: none, unless a test says otherwise.
+vi.mock('../lib/api/riderLive', () => import('./riderLiveFake'))
+vi.mock('../lib/api/rideStates', () => ({ myRideStates: vi.fn(async () => []) }))
 
 // Photos are shown from object URLs, which jsdom lacks (and Node's version wants Node blobs):
 // stand-ins with unique, recognisable addresses.
@@ -23,5 +26,6 @@ afterEach(async () => {
   cleanup()
   // Every test starts in English with nothing remembered.
   localStorage.clear()
+  restartKnownRidesForTests()
   if (i18n.resolvedLanguage !== 'en') await i18n.changeLanguage('en')
 })
