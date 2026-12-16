@@ -40,7 +40,7 @@ select ok(
    from pg_proc
    where oid in (
      'public.post_ride_out(text, timestamptz, text, double precision, double precision, text, text, integer, boolean, text, text, timestamptz, uuid, text)'::regprocedure,
-     'public.update_ride_out(uuid, text, timestamptz, text, text, integer, boolean, text, text, timestamptz, uuid, text)'::regprocedure,
+     'public.update_ride_out(uuid, text, timestamptz, text, text, integer, boolean, text, text, timestamptz, uuid)'::regprocedure,
      'public.request_to_join(uuid, uuid)'::regprocedure
    )),
   'The three changed functions are SECURITY DEFINER with an empty search_path'

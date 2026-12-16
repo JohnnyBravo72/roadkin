@@ -24,7 +24,7 @@ select ok(
     from pg_proc
     where oid in (
       'public.post_ride_out(text, timestamptz, text, double precision, double precision, text, text, integer, boolean, text, text, timestamptz, uuid, text)'::regprocedure,
-      'public.update_ride_out(uuid, text, timestamptz, text, text, integer, boolean, text, text, timestamptz, uuid, text)'::regprocedure,
+      'public.update_ride_out(uuid, text, timestamptz, text, text, integer, boolean, text, text, timestamptz, uuid)'::regprocedure,
       'public.move_meeting_point(uuid, text, double precision, double precision, text)'::regprocedure,
       'public.cancel_ride_out(uuid)'::regprocedure,
       'public.answer_request(uuid, uuid, boolean)'::regprocedure,
