@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { LiveTopic } from '../../lib/api/riderLive'
 import {
   createLiveSchedule,
+  FOCUS_QUIET_MS,
   REJOIN_WAIT_MS,
   RETURN_DELAY_MS,
   SIGNAL_DELAY_MS,
@@ -153,6 +154,37 @@ describe('coming back', () => {
     pass(20_000)
     schedule.joined()
     pass(SIGNAL_DELAY_MS)
+    expect(reads).toEqual([['kin', 'ride']])
+  })
+})
+
+// A locked or sleeping computer doesn't always tell the page that it was hidden.
+describe('the window in use again', () => {
+  it('reads everything once, when the last read is old enough', () => {
+    pass(FOCUS_QUIET_MS)
+    schedule.focused()
+    pass(RETURN_DELAY_MS)
+    expect(reads).toEqual([['kin', 'ride']])
+
+    // To and fro between two windows.
+    schedule.focused()
+    pass(FOCUS_QUIET_MS - RETURN_DELAY_MS)
+    schedule.focused()
+    pass(RETURN_DELAY_MS - 1)
+    expect(reads).toHaveLength(1)
+    pass(1)
+    schedule.focused()
+    pass(RETURN_DELAY_MS)
+    expect(reads).toHaveLength(2)
+  })
+
+  it('together with coming to the front: still one read', () => {
+    lock()
+    pass(600_000)
+    unlock()
+    pass(50)
+    schedule.focused()
+    pass(60_000)
     expect(reads).toEqual([['kin', 'ride']])
   })
 })

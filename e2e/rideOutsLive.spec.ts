@@ -264,6 +264,34 @@ for (const lang of LANGUAGE_CODES) {
   })
 }
 
+test('a channel the server closed when the sign-in ran out is opened again', async ({ page }) => {
+  const ride = rideRow('Sigulda', {
+    leader_id: ELINA.id,
+    leader_name: ELINA.display_name,
+    my_role: 'joined',
+    departs_at: inHours(30),
+  })
+  const { realtime, open, reads, signal } = await start(page, { rides: [ride] })
+  await open('/')
+  const joins = realtime.joins.length
+  expect(realtime.close(RIDER.id)).toBe(true)
+  expect(realtime.rideChanged(RIDER.id)).toBe(false)
+
+  // Taken off the ride while nobody listened: said once the channel is back.
+  ride.my_role = 'declined'
+  await expect.poll(() => realtime.joins.length).toBe(joins + 1)
+  await expect(toast(page)).toHaveText("You're no longer on this ride-out: Sigulda")
+
+  // And it is heard again.
+  ride.my_role = 'joined'
+  const before = reads('my_ride_states')
+  await signal()
+  await expect.poll(() => reads('my_ride_states')).toBe(before + 1)
+  ride.status = 'cancelled'
+  await signal()
+  await expect(toast(page)).toHaveText('Ride-out cancelled: Sigulda')
+})
+
 test('several changes without a removal or a cancellation are counted', async ({
   page,
   context,

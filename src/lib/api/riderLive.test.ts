@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // The other tests use a stand-in (src/test/riderLiveFake.ts); this one tests the real module
 // against a fake Supabase client whose channel the test drives.
@@ -26,10 +26,12 @@ const client = {
     return channel
   }),
   removeChannel: vi.fn(async () => 'ok'),
+  realtime: { setAuth: vi.fn(async () => {}) },
 }
 vi.mock('../supabase', () => ({ supabase: () => client }))
 
-const { watchRider } = await vi.importActual<typeof import('./riderLive')>('./riderLive')
+const { REOPEN_DELAYS_MS, STEADY_MS, watchRider } =
+  await vi.importActual<typeof import('./riderLive')>('./riderLive')
 
 const broadcast = (event: string) =>
   fake.listeners.filter((l) => l.event === event).forEach((l) => l.callback())
@@ -75,5 +77,86 @@ describe("a rider's live channel", () => {
     expect(client.removeChannel).toHaveBeenCalledWith(channel)
     fake.status?.('CLOSED')
     expect(live.onLost).not.toHaveBeenCalled()
+  })
+})
+
+// When a sign-in token runs out on a sleeping phone or computer, the server closes the channel;
+// the library then forgets it and never joins it again, though its connection comes back.
+describe('a channel the server closed', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+  const pass = (ms: number) => vi.advanceTimersByTimeAsync(ms)
+  const opened = () => client.channel.mock.calls.length
+
+  it('is opened again with a fresh token, and is heard again', async () => {
+    const live = handlers()
+    watchRider('u1', live)
+    fake.status?.('SUBSCRIBED')
+    fake.listeners = []
+    fake.status?.('CLOSED')
+    expect(live.onLost).toHaveBeenCalledTimes(1)
+    expect(opened()).toBe(1)
+
+    client.realtime.setAuth.mockImplementationOnce(async () => {
+      expect(opened()).toBe(1)
+    })
+    await pass(REOPEN_DELAYS_MS[0])
+    expect(client.realtime.setAuth).toHaveBeenCalledTimes(1)
+    expect(opened()).toBe(2)
+    expect(fake.topic).toBe('rider:u1')
+    expect(fake.options).toEqual({ config: { private: true } })
+
+    fake.status?.('SUBSCRIBED')
+    expect(live.onJoined).toHaveBeenCalledTimes(2)
+    broadcast('ride')
+    expect(live.onSignal.mock.calls).toEqual([['ride']])
+  })
+
+  it('is left to the library when only the connection was lost', async () => {
+    watchRider('u1', handlers())
+    fake.status?.('SUBSCRIBED')
+    fake.status?.('CHANNEL_ERROR')
+    fake.status?.('TIMED_OUT')
+    await pass(120_000)
+    expect(opened()).toBe(1)
+  })
+
+  it('is opened again without a token too: the library tries until it is let in', async () => {
+    watchRider('u1', handlers())
+    fake.status?.('CLOSED')
+    client.realtime.setAuth.mockRejectedValueOnce(new Error('offline'))
+    await pass(REOPEN_DELAYS_MS[0])
+    expect(opened()).toBe(2)
+  })
+
+  it('waits longer each time it is closed at once, and starts over after a steady minute', async () => {
+    watchRider('u1', handlers())
+    let count = 1
+    for (const delay of [...REOPEN_DELAYS_MS, REOPEN_DELAYS_MS.at(-1)!]) {
+      fake.status?.('SUBSCRIBED')
+      fake.status?.('CLOSED')
+      await pass(delay - 1)
+      expect(opened()).toBe(count)
+      await pass(1)
+      expect(opened()).toBe(++count)
+    }
+    fake.status?.('SUBSCRIBED')
+    await pass(STEADY_MS)
+    fake.status?.('CLOSED')
+    await pass(REOPEN_DELAYS_MS[0])
+    expect(opened()).toBe(count + 1)
+  })
+
+  it('stays closed once the rider signed out', async () => {
+    const stop = watchRider('u1', handlers())
+    fake.status?.('CLOSED')
+    stop()
+    await pass(120_000)
+    expect(opened()).toBe(1)
+    expect(client.removeChannel).not.toHaveBeenCalled()
   })
 })

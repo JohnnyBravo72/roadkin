@@ -216,6 +216,35 @@ describe('a change while the phone was locked or offline', () => {
     expect(showing()).toBeNull()
   })
 
+  it('a computer unlocked without the page being told: the window in use again is enough', async () => {
+    await open()
+    act(() => fireLost())
+    removeRider()
+    await pass(120_000)
+    expect(showing()).toBeNull()
+
+    act(() => void window.dispatchEvent(new Event('focus')))
+    await pass(REJOIN_WAIT_MS)
+    expect(showing()).toBe(REMOVED_TOAST)
+    expect(heading("This ride-out can't be opened")).toBeVisible()
+  })
+
+  it('a computer locked with the page still visible: the toast is there when it is unlocked', async () => {
+    await open()
+    const focus = vi.spyOn(document, 'hasFocus').mockReturnValue(false)
+    removeRider()
+    act(() => fireRideChange('u1'))
+    await pass(600_000)
+    expect(showing()).toBe(REMOVED_TOAST)
+
+    focus.mockReturnValue(true)
+    act(() => void window.dispatchEvent(new Event('focus')))
+    await pass(LONG_TOAST_MS - 1)
+    expect(showing()).toBe(REMOVED_TOAST)
+    await pass(1)
+    expect(showing()).toBeNull()
+  })
+
   it('a phone locked again before the answer: the toast waits for the next time', async () => {
     await open()
     lock()
