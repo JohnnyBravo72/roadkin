@@ -533,8 +533,14 @@ test.describe("Home's bike photo there at once (390×844)", () => {
     const { server, release } = await startWithPhoto(page, 'en', 1600, 900, { sized: false })
     await photoShown(page, release)
     await expect.poll(() => server.sizeSaves).toEqual([{ id: 'photo-1', width: 1600, height: 900 }])
-    const layout = await photoLayout(page)
-    expect(Math.abs(layout.box.height - (layout.box.width * 900) / 1600)).toBeLessThan(1.5)
+    // Only here the card takes its shape after the photo has loaded (16:10 until it is measured), and
+    // the size is sent before the card is drawn again: so wait for the shape.
+    await expect
+      .poll(async () => {
+        const box = await photoBox(page)
+        return Math.abs(box.height - (box.width * 900) / 1600)
+      })
+      .toBeLessThan(1.5)
   })
 
   test('signing out removes the kept card and photo from the phone', async ({ page }) => {
