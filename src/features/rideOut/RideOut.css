@@ -482,6 +482,19 @@
   font-size: var(--fs-body-s);
 }
 
+/* The start town (D73): the phone's own list, in the app's colours. */
+.ride-town select {
+  color: var(--paper);
+  font-family: inherit;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.ride-town option {
+  background: var(--night-2);
+  color: var(--paper);
+}
+
 .ride-form__toggles {
   padding: 4px 16px;
 }

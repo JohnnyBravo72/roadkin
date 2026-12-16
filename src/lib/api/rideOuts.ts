@@ -51,6 +51,12 @@ export interface RideOut {
   /** From the reader's rounded position to the ride's approximate area, in whole km. */
   distanceKm: number | null
   myRole: RideRole | null
+  /**
+   * The town the ride starts in, or near (D73), for everyone who can see the ride. Null when no
+   * town in the list is within reach.
+   */
+  startTown: string | null
+  startTownNear: boolean
   meetingName: string | null
   meetingPoint: RidePoint | null
 }
@@ -63,6 +69,8 @@ export interface RideOutFields {
   returnsAt: string | null
   meetingName: string
   meetingPoint: RidePoint
+  /** The town the leader saw in the form; null: the database works it out. */
+  startTown: string | null
   visibility: RideVisibility
   pace: RidePace
   maxRiders: number
@@ -152,6 +160,8 @@ function toRideOut(row: CardRow): RideOut | null {
     myPlanConfirmedAt: row.my_plan_confirmed_at,
     distanceKm: row.distance_km,
     myRole: ROLES.includes(row.my_role as RideRole) ? (row.my_role as RideRole) : null,
+    startTown: row.start_town ?? null,
+    startTownNear: row.start_town_near ?? false,
     meetingName: row.meeting_name,
     meetingPoint:
       row.meeting_lng !== null && row.meeting_lat !== null
@@ -178,6 +188,7 @@ export async function postRideOut(fields: RideOutFields): Promise<RideOutResult<
       kind: fields.kind,
       returns_at: fields.returnsAt as string,
       bike_id: fields.bikeId as string,
+      start_town: fields.startTown as string,
     })
     if (error) return failure(error)
     return { ok: true, value: data }
@@ -329,6 +340,8 @@ export async function publicRideOut(rideId: string): Promise<RideOutResult<RideO
         myPlanConfirmedAt: null,
         distanceKm: null,
         myRole: null,
+        startTown: row.start_town ?? null,
+        startTownNear: row.start_town_near ?? false,
         meetingName: null,
         meetingPoint: null,
       },
@@ -468,13 +481,15 @@ export async function cancelRideOut(rideId: string): Promise<RideOutResult<true>
 
 /**
  * Moves the meeting point or renames it, until 12 h after departure (RK-102). Moving the pin is a
- * plan change: riders who joined see "Plan changed" until they tap "Got it"; a new name alone
- * is not.
+ * plan change: riders who joined see "Plan changed" until they tap "Got it"; a new name or another
+ * start town alone is not. startTown: the town the leader saw in the form (D73); null: the
+ * database works it out.
  */
 export async function moveMeetingPoint(
   rideId: string,
   meetingName: string,
   point: RidePoint,
+  startTown: string | null,
 ): Promise<RideOutResult<true>> {
   try {
     const { error } = await supabase().rpc('move_meeting_point', {
@@ -482,6 +497,7 @@ export async function moveMeetingPoint(
       meeting_name: meetingName,
       meeting_lat: point[1],
       meeting_lng: point[0],
+      start_town: startTown as string,
     })
     if (error) return failure(error)
     return { ok: true, value: true }
@@ -491,15 +507,19 @@ export async function moveMeetingPoint(
 }
 
 /**
- * Saves the edit form, until the ride leaves: the details, then the meeting point if its name or
- * pin changed (a function of its own in the database). If the second step fails the first has
+ * Saves the edit form, until the ride leaves: the details, then the meeting point if its name,
+ * pin or start town changed (a function of its own in the database). If the second step fails the first has
  * already been saved; sending the same form again is safe, because the same values change nothing.
  * A new time or a moved pin is a plan change.
  */
 export async function editRideOut(
   rideId: string,
   fields: RideOutFields,
-  before: { meetingName: string | null; meetingPoint: RidePoint | null },
+  before: {
+    meetingName: string | null
+    meetingPoint: RidePoint | null
+    startTown: string | null
+  },
 ): Promise<RideOutResult<string>> {
   try {
     const { error } = await supabase().rpc('update_ride_out', {
@@ -522,10 +542,16 @@ export async function editRideOut(
   }
   const moved =
     fields.meetingName !== before.meetingName ||
+    fields.startTown !== before.startTown ||
     fields.meetingPoint[0] !== before.meetingPoint?.[0] ||
     fields.meetingPoint[1] !== before.meetingPoint?.[1]
   if (moved) {
-    const result = await moveMeetingPoint(rideId, fields.meetingName, fields.meetingPoint)
+    const result = await moveMeetingPoint(
+      rideId,
+      fields.meetingName,
+      fields.meetingPoint,
+      fields.startTown,
+    )
     if (!result.ok) return result
   }
   return { ok: true, value: rideId }

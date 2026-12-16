@@ -501,6 +501,8 @@ export type Database = {
           pace: string
           plan_changed_at: string | null
           returns_at: string | null
+          start_town: string | null
+          start_town_near: boolean | null
           status: string
           visibility: string
         }
@@ -522,6 +524,8 @@ export type Database = {
           pace?: string
           plan_changed_at?: string | null
           returns_at?: string | null
+          start_town?: string | null
+          start_town_near?: boolean | null
           status?: string
           visibility?: string
         }
@@ -542,6 +546,8 @@ export type Database = {
           pace?: string
           plan_changed_at?: string | null
           returns_at?: string | null
+          start_town?: string | null
+          start_town_near?: boolean | null
           status?: string
           visibility?: string
         }
@@ -652,6 +658,7 @@ export type Database = {
           meeting_lng: number
           meeting_name: string
           ride_id: string
+          start_town?: string
         }
         Returns: undefined
       }
@@ -773,6 +780,7 @@ export type Database = {
           note?: string
           pace?: string
           returns_at?: string
+          start_town?: string
           visibility?: string
         }
         Returns: string
@@ -793,6 +801,8 @@ export type Database = {
           pace: string
           returns_at: string
           rider_count: number
+          start_town: string
+          start_town_near: boolean
         }[]
       }
       remove_kin: { Args: { rider: string }; Returns: boolean }
@@ -926,6 +936,8 @@ export type Database = {
         meeting_lng: number | null
         kind: string | null
         returns_at: string | null
+        start_town: string | null
+        start_town_near: boolean | null
       }
       rider_card: {
         rider_id: string | null

@@ -6,6 +6,7 @@ import type {
   RidePoint,
   RideVisibility,
 } from '../../lib/api/rideOuts'
+import { startTownFor } from './startTown'
 
 /**
  * The posting form's values and its checks (M5 task 2). The database checks the same rules
@@ -30,6 +31,8 @@ export interface RideOutDraft {
   destination: string
   meetingName: string
   meetingPoint: RidePoint | null
+  /** The start town the leader picked (D73); null: the one worked out from the pin. */
+  startTown: string | null
   /** YYYY-MM-DD, the phone's date. */
   date: string
   /** HH:MM, the phone's time. */
@@ -114,6 +117,7 @@ export function newDraft(now: Date, kind: RideKind = 'short'): RideOutDraft {
     destination: '',
     meetingName: '',
     meetingPoint: null,
+    startTown: null,
     date: slot.date,
     time: slot.time,
     backTime: '',
@@ -144,6 +148,7 @@ export function draftFrom(ride: RideOut, now: Date): RideOutDraft {
     destination: ride.destination,
     meetingName: ride.meetingName ?? '',
     meetingPoint: ride.meetingPoint,
+    startTown: ride.startTown,
     date,
     time,
     backTime: ride.kind === 'short' && ride.returnsAt ? localTime(new Date(ride.returnsAt)) : '',
@@ -167,6 +172,7 @@ export function draftForEdit(ride: RideOut, bikeId: string | null): RideOutDraft
     destination: ride.destination,
     meetingName: ride.meetingName ?? '',
     meetingPoint: ride.meetingPoint,
+    startTown: ride.startTown,
     date: localDate(departs),
     time: localTime(departs),
     backTime: ride.kind === 'short' && back ? localTime(back) : '',
@@ -238,6 +244,7 @@ export function readRideOutForm(draft: RideOutDraft, now: Date): ReadRideOut {
       returnsAt: back ? back.toISOString() : null,
       meetingName,
       meetingPoint: draft.meetingPoint,
+      startTown: startTownFor(draft.meetingPoint, draft.startTown)?.town ?? null,
       visibility: draft.visibility,
       pace: draft.pace,
       maxRiders: Math.min(MAX_RIDERS, Math.max(MIN_RIDERS, Math.round(draft.maxRiders))),

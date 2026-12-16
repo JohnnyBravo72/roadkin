@@ -7,6 +7,8 @@ import { moveMeetingPoint, type RideOut, type RidePoint } from '../../lib/api/ri
 import { useOnline } from '../../pwa/useOnline'
 import { useMapPicker } from '../map/useMapPicker'
 import { MEETING_NAME_MAX, tidyLine } from './rideOutFields'
+import { startTownFor } from './startTown'
+import { StartTownField } from './StartTownField'
 import './RideOut.css'
 
 interface MeetingPointFormProps {
@@ -19,7 +21,7 @@ type MeetingError = 'meetingName' | 'meetingPoint'
 /**
  * Move meeting point (M5 task 4, RK-102): the leader renames it or puts the pin somewhere else,
  * until 12 hours after departure, also when riders got separated on the way. A pin, never "my
- * location" (D46). Moving the pin is a plan change; a new name alone is not.
+ * location" (D46). Moving the pin is a plan change; a new name or another start town alone is not.
  */
 export function MeetingPointForm({ ride, onSaved }: MeetingPointFormProps) {
   const { t } = useTranslation()
@@ -29,6 +31,8 @@ export function MeetingPointForm({ ride, onSaved }: MeetingPointFormProps) {
   const ids = useId()
   const [name, setName] = useState(ride.meetingName ?? '')
   const [point, setPoint] = useState<RidePoint | null>(ride.meetingPoint)
+  // The town riders see before they join (D73): the ride's, until the pin moves.
+  const [startTown, setStartTown] = useState(ride.startTown)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<MeetingError | null>(null)
   const [failed, setFailed] = useState<string | null>(null)
@@ -52,7 +56,12 @@ export function MeetingPointForm({ ride, onSaved }: MeetingPointFormProps) {
     setError(null)
     setFailed(null)
     setBusy(true)
-    const result = await moveMeetingPoint(ride.id, clean, point)
+    const result = await moveMeetingPoint(
+      ride.id,
+      clean,
+      point,
+      startTownFor(point, startTown)?.town ?? null,
+    )
     setBusy(false)
     if (!result.ok) {
       setFailed(
@@ -110,13 +119,23 @@ export function MeetingPointForm({ ride, onSaved }: MeetingPointFormProps) {
             pickPoint({
               title: t('rideOut.form.meeting'),
               initial: point,
-              onPick: (picked) => setPoint(picked),
+              onPick: (picked) => {
+                setPoint(picked)
+                setStartTown(null)
+              },
             })
           }
         >
           {t('rideOut.form.change')}
         </button>
       </div>
+      <StartTownField
+        id={`${ids}-town`}
+        pin={point}
+        picked={startTown}
+        onPick={setStartTown}
+        disabled={busy}
+      />
       <p className="profile-note">{t('rideOut.form.meetingNote')}</p>
       {ride.riderCount > 1 ? <p className="profile-note">{t('rideOut.meeting.planNote')}</p> : null}
       {errorText ? (

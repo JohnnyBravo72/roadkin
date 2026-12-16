@@ -40,6 +40,7 @@ export function AboutScreen() {
       <GroupHeading>{t('settings.about.licences')}</GroupHeading>
       <div className="card text-card">
         <p>{t('settings.about.maps')}</p>
+        <p>{t('settings.about.towns')}</p>
         <p>{t('settings.about.fonts')}</p>
         <p>{t('settings.about.photos')}</p>
         <p>{t('settings.about.software')}</p>

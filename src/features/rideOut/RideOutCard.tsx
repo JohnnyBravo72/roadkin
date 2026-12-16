@@ -10,8 +10,8 @@ import './RideOut.css'
 interface RideOutCardProps {
   ride: RideOut
   /**
-   * The posting form's preview: the ride as riders see it before they join, so without the
-   * meeting place, and with the note.
+   * The posting form's preview: the ride as riders see it before they join, so with the town it
+   * starts in or near and not the meeting place, and with the note.
    */
   preview?: boolean
   /** The ride's own page: the destination is the page's heading, and the note is shown. */
@@ -23,13 +23,19 @@ interface RideOutCardProps {
 }
 
 /**
- * One ride-out: when, where to, the meeting place (for its riders), how far (in the feed, from
+ * One ride-out: when, where to, the meeting place (for its riders; the town it starts in or near
+ * for everyone else, D73), how far (in the feed, from
  * the ride's approximate area), pace, leader and bike (as their privacy allows) and places.
  */
 export function RideOutCard({ ride, preview = false, page = false, to, now }: RideOutCardProps) {
   const { t, i18n } = useTranslation()
   const back = rideBack(ride, t, i18n.language, now)
-  const meeting = !preview && ride.meetingName ? ride.meetingName : t('rideOut.card.meetingHidden')
+  const start = ride.startTown
+    ? t(ride.startTownNear ? 'rideOut.card.startsNear' : 'rideOut.card.startsIn', {
+        town: ride.startTown,
+      })
+    : t('rideOut.card.meetingHidden')
+  const meeting = !preview && ride.meetingName ? ride.meetingName : start
   const role = ride.cancelled ? 'cancelled' : preview ? null : ride.myRole
   const filled = Math.min(100, Math.round((ride.riderCount / Math.max(1, ride.maxRiders)) * 100))
   const leader = [ride.leaderName ?? t('rideOut.card.aRider'), ride.leaderBike]

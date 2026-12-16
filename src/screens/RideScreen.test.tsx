@@ -96,6 +96,8 @@ function ride(id: string, extra: Partial<RideOut> = {}): RideOut {
     myRole: 'leader',
     meetingName: 'Ulbroka fuel',
     meetingPoint: [24.2853, 56.9365],
+    startTown: 'Ulbroka',
+    startTownNear: false,
     ...extra,
   }
 }
@@ -203,7 +205,7 @@ describe('the Ride tab', () => {
       'Cape Kolka',
     ])
     expect(cards[0]).toHaveTextContent('Asked to join')
-    expect(cards[0]).toHaveTextContent('Meeting point shown to riders who join')
+    expect(cards[0]).toHaveTextContent('Starts in Ulbroka')
     expect(cards[1]).toHaveTextContent('You lead')
     expect(cards[1]).toHaveTextContent('Long ride')
     expect(cards[1]).toHaveTextContent('Ulbroka fuel')
@@ -277,7 +279,7 @@ describe('the Ride tab', () => {
     ])
     expect(cards[0]).toHaveTextContent("Friend's ride")
     expect(cards[0]).toHaveTextContent('About 182 km away')
-    expect(cards[0]).toHaveTextContent('Meeting point shown to riders who join')
+    expect(cards[0]).toHaveTextContent('Starts in Ulbroka')
     expect(cards[1]).toHaveTextContent('Less than 1 km away')
     expect(within(cards[1]).getByRole('link', { name: 'Jūrmala' })).toHaveAttribute(
       'href',

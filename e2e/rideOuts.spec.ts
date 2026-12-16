@@ -121,7 +121,15 @@ test('a rider posts a short ride on another bike, sees the preview and finds it 
   await expect(preview).toContainText('Cape Kolka')
   await expect(preview).toContainText('Tomorrow · 10:00')
   await expect(preview).toContainText('Back around 16:30')
-  await expect(preview).toContainText('Meeting point shown to riders who join')
+  // The town it starts in or near, worked out from the pin; the leader picks the next one (D73).
+  const town = page.getByLabel('Town riders see before they join')
+  const choices = await town.getByRole('option').allTextContents()
+  expect(choices.length).toBeGreaterThan(1)
+  for (const choice of choices) expect(choice).toMatch(/^Starts (in|near) \S/)
+  await expect(preview).toContainText(choices[0])
+  await town.selectOption({ index: 1 })
+  await expect(preview).toContainText(choices[1])
+  const picked = await town.inputValue()
   // My bikes is on only me (the default): riders won't see the bike, and the form says so.
   await expect(preview).toContainText('Mārtiņš Ozols')
   await expect(preview).not.toContainText('Yamaha MT-07')
@@ -150,6 +158,7 @@ test('a rider posts a short ride on another bike, sees the preview and finds it 
     visibility: 'nearby',
     pace: 'steady',
     max_riders: 6,
+    start_town: picked,
   })
   expect(typeof sent.meeting_lat).toBe('number')
   expect(new Date(String(sent.departs_at)).getHours()).toBe(10)
@@ -169,6 +178,7 @@ test('a rider posts a short ride on another bike, sees the preview and finds it 
       'note',
       'pace',
       'returns_at',
+      'start_town',
       'visibility',
     ].sort(),
   )

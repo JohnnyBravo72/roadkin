@@ -22,6 +22,7 @@ function filled(extra: Partial<RideOutDraft> = {}): RideOutDraft {
     destination: 'Cape Kolka',
     meetingName: 'Fuel station, Ulbroka',
     meetingPoint: [24.2853, 56.9365],
+    startTown: null,
     ...extra,
   }
 }
@@ -63,6 +64,7 @@ describe('the ride-out form', () => {
         returnsAt: null,
         meetingName: 'Fuel station, Ulbroka',
         meetingPoint: [24.2853, 56.9365],
+        startTown: 'Ulbroka',
         visibility: 'nearby',
         pace: 'steady',
         maxRiders: 6,
@@ -166,12 +168,15 @@ describe('the ride-out form', () => {
       myRole: 'leader',
       meetingName: 'Ulbroka fuel',
       meetingPoint: [24.2853, 56.9365],
+      startTown: 'Rīga',
+      startTownNear: true,
     }
     expect(draftFrom(past, NOW)).toMatchObject({
       kind: 'short',
       destination: 'Sigulda',
       meetingName: 'Ulbroka fuel',
       meetingPoint: [24.2853, 56.9365],
+      startTown: 'Rīga',
       date: '2026-12-10',
       time: '10:00',
       backTime: '16:30',
@@ -211,6 +216,8 @@ describe('the ride-out form', () => {
       myRole: 'leader',
       meetingName: 'Ādaži fuel',
       meetingPoint: [24.3237, 57.0745],
+      startTown: 'Carnikava',
+      startTownNear: true,
     }
     const draft = draftForEdit(ride, 'b2')
     expect(draft).toEqual({
@@ -218,6 +225,7 @@ describe('the ride-out form', () => {
       destination: 'Nordkapp',
       meetingName: 'Ādaži fuel',
       meetingPoint: [24.3237, 57.0745],
+      startTown: 'Carnikava',
       date: '2026-12-19',
       time: '07:30',
       backTime: '',

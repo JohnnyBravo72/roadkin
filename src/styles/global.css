@@ -338,7 +338,8 @@ h1[tabindex='-1']:focus {
 }
 
 /* 16 px stops iOS from zooming in on focus. The field draws the focus ring. */
-.field input {
+.field input,
+.field select {
   flex: 1;
   min-width: 0;
   height: 100%;

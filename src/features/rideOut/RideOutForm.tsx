@@ -13,6 +13,7 @@ import {
   type RideOutFields,
   type RideOutResult,
   type RidePace,
+  type RidePoint,
   type RideVisibility,
 } from '../../lib/api/rideOuts'
 import { useOnline } from '../../pwa/useOnline'
@@ -37,6 +38,8 @@ import {
   type RideOutFieldError,
 } from './rideOutFields'
 import { RideOutCard } from './RideOutCard'
+import { startTownFor } from './startTown'
+import { StartTownField } from './StartTownField'
 import { useWhichBike } from './useWhichBike'
 import './RideOut.css'
 
@@ -119,6 +122,10 @@ export function RideOutForm({
 
   const set = <K extends keyof RideOutDraft>(key: K, value: RideOutDraft[K]) =>
     setDraft((current) => ({ ...current, [key]: value }))
+  // A new pin: the town is worked out again (D73).
+  const setPoint = (point: RidePoint) =>
+    setDraft((current) => ({ ...current, meetingPoint: point, startTown: null }))
+  const startTown = startTownFor(draft.meetingPoint, draft.startTown)
   const today = localDate(now)
   const tomorrow = addDays(today, 1)
   const chosenBike =
@@ -180,6 +187,8 @@ export function RideOutForm({
     myPlanConfirmedAt: null,
     distanceKm: null,
     myRole: 'leader',
+    startTown: startTown?.town ?? null,
+    startTownNear: startTown?.near ?? false,
     meetingName: null,
     meetingPoint: null,
   }
@@ -277,7 +286,7 @@ export function RideOutForm({
                 pickPoint({
                   title: t('rideOut.form.meeting'),
                   initial: draft.meetingPoint,
-                  onPick: (point) => set('meetingPoint', point),
+                  onPick: setPoint,
                 })
               }
             >
@@ -294,7 +303,7 @@ export function RideOutForm({
             onClick={() =>
               pickPoint({
                 title: t('rideOut.form.meeting'),
-                onPick: (point) => set('meetingPoint', point),
+                onPick: setPoint,
               })
             }
           >
@@ -302,6 +311,13 @@ export function RideOutForm({
             {t('rideOut.form.pickPoint')}
           </button>
         )}
+        <StartTownField
+          id={`${ids}-town`}
+          pin={draft.meetingPoint}
+          picked={draft.startTown}
+          onPick={(town) => set('startTown', town)}
+          disabled={busy}
+        />
         <p className="profile-note">{t('rideOut.form.meetingNote')}</p>
       </fieldset>
 
