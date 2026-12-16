@@ -40,9 +40,9 @@ select ok(
   not exists (
     select 1
     from unnest(array[
-      'public.post_ride_out(text, timestamptz, text, double precision, double precision, text, text, integer, boolean, text, text, timestamptz, uuid)',
+      'public.post_ride_out(text, timestamptz, text, double precision, double precision, text, text, integer, boolean, text, text, timestamptz, uuid, text)',
       'public.update_ride_out(uuid, text, timestamptz, text, text, integer, boolean, text, text, timestamptz, uuid)',
-      'public.move_meeting_point(uuid, text, double precision, double precision)',
+      'public.move_meeting_point(uuid, text, double precision, double precision, text)',
       'public.cancel_ride_out(uuid)',
       'public.answer_request(uuid, uuid, boolean)',
       'public.remove_rider(uuid, uuid)',
