@@ -44,9 +44,10 @@ function open() {
 }
 
 beforeEach(() => {
-  api.pushChoices
-    .mockReset()
-    .mockResolvedValue({ ok: true, value: { friends: true, rideOuts: true } })
+  api.pushChoices.mockReset().mockResolvedValue({
+    ok: true,
+    value: { friends: true, rideOuts: true, onlySafetyWhileRiding: true },
+  })
   api.savePushChoices.mockReset().mockResolvedValue({ ok: true, value: null })
   api.savePushSubscription.mockReset().mockResolvedValue(true)
   api.removePushSubscription.mockReset().mockResolvedValue(true)
@@ -117,7 +118,11 @@ describe('what is pushed', () => {
     const friends = await toggle('Friends')
     fireEvent.click(friends)
     await waitFor(() =>
-      expect(api.savePushChoices).toHaveBeenCalledWith('u1', { friends: false, rideOuts: true }),
+      expect(api.savePushChoices).toHaveBeenCalledWith('u1', {
+        friends: false,
+        rideOuts: true,
+        onlySafetyWhileRiding: true,
+      }),
     )
     expect(friends).not.toBeChecked()
 

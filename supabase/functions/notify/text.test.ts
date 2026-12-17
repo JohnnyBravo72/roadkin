@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import en from '../../../src/i18n/en.json'
 import lv from '../../../src/i18n/lv.json'
 import ru from '../../../src/i18n/ru.json'
-import { A_RIDER, LINES, pushMessage, type PushRow } from './text.ts'
+import { A_RIDER, LINES, pushMessage, summaryMessage, type PushRow } from './text.ts'
 
 const KEYS = {
   friend_request: 'friendRequest',
@@ -48,6 +48,20 @@ describe('the text of a push', () => {
       body: "You're no longer on this ride-out: Talsi",
       path: 'inbox',
     })
+  })
+
+  it.each([
+    ['en', 1, '1 notification while you rode'],
+    ['en', 12, '12 notifications while you rode'],
+    ['lv', 1, '1 paziņojums, kamēr brauci'],
+    ['lv', 2, '2 paziņojumi, kamēr brauci'],
+    ['lv', 10, '10 paziņojumu, kamēr brauci'],
+    ['ru', 1, '1 уведомление за время поездки'],
+    ['ru', 3, '3 уведомления за время поездки'],
+    ['ru', 5, '5 уведомлений за время поездки'],
+  ])('sums up a ride in the right plural (%s, %i)', (language, count, body) => {
+    const message = summaryMessage({ ...row({ language }), held_other: count })
+    expect(message).toMatchObject({ body, path: 'inbox' })
   })
 
   it('is English for a language it has no lines for, and nothing for an unknown kind', () => {

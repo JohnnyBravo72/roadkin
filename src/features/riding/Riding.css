@@ -1,0 +1,86 @@
+/* Start ride: the Ride tab's one big action (DESIGN.md §4). */
+.riding {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.riding-start {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 180px;
+  height: 180px;
+  padding: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--fs-body-l);
+  font-weight: 800;
+  text-align: center;
+  box-shadow: var(--shadow-accent);
+  transition: transform 0.15s var(--ease-out);
+}
+
+.riding-start .i {
+  --icon: 52px;
+}
+
+.riding-start:active {
+  transform: scale(var(--press-scale));
+}
+
+.riding-start:disabled {
+  opacity: 0.6;
+}
+
+.riding__note {
+  max-width: 34ch;
+  text-align: center;
+}
+
+/* While riding: live, so cyan. */
+.riding-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding: 16px;
+  border-color: var(--visor);
+}
+
+.riding-card p {
+  margin: 0;
+}
+
+.riding-card__state {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-weight: 700;
+}
+
+.riding-card__dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--visor);
+}
+
+.riding-card__ride {
+  overflow-wrap: anywhere;
+}
+
+.riding-card__for {
+  font-size: var(--fs-body-s);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.riding-card .btn {
+  margin-top: 4px;
+}

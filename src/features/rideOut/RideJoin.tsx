@@ -7,6 +7,8 @@ import { leaveRideOut, requestToJoin, type RideOut } from '../../lib/api/rideOut
 import { useOnline } from '../../pwa/useOnline'
 import { useMyBikes } from '../garage/useGarage'
 import { useLiveNow } from '../live/liveContext'
+import { ridingUntil } from '../riding/ridingTimes'
+import { rideTime } from './rideText'
 import { useWhichBike } from './useWhichBike'
 import './RideOut.css'
 
@@ -25,7 +27,7 @@ interface RideJoinProps {
  * cancelled and departed rides say so. Nothing for the leader (their view comes in M5 task 4).
  */
 export function RideJoin({ ride, riderId, onChanged }: RideJoinProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const toast = useToast()
   const online = useOnline()
   const pickBike = useWhichBike()
@@ -115,6 +117,12 @@ export function RideJoin({ ride, riderId, onChanged }: RideJoinProps) {
     </button>
   )
 
+  // Riding mode starts by itself at the departure (D63): said once the rider is in.
+  const ridingNote = t('riding.joined', {
+    from: rideTime(ride.departsAt, i18n.language),
+    until: rideTime(ridingUntil(ride.departsAt, ride.returnsAt).toISOString(), i18n.language),
+  })
+
   let body
   if (ride.cancelled) {
     body = <p className="ride-join__state">{t('rideOut.page.cancelled')}</p>
@@ -125,6 +133,7 @@ export function RideJoin({ ride, riderId, onChanged }: RideJoinProps) {
           <Icon name="check" />
           {t('rideOut.card.roles.joined')}
         </p>
+        {!departed ? <p className="screen-note">{ridingNote}</p> : null}
         {!departed ? leaveButton(t('rideOut.page.leave'), t('rideOut.page.leaveConfirm')) : null}
       </>
     )

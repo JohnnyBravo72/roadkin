@@ -588,7 +588,10 @@
       "signInFirst": "Pieraksties, lai izvēlētos paziņojumus.",
       "denied": "RoadKin paziņojumi ir bloķēti šī telefona iestatījumos. Atļauj tos tur un atgriezies.",
       "install": "iPhone telefonā paziņojumi darbojas tikai instalētā lietotnē: pieskaries Kopīgot, tad Pievienot sākuma ekrānam, un atver RoadKin no turienes.",
-      "unsupported": "Šī pārlūkprogramma nevar rādīt paziņojumus."
+      "unsupported": "Šī pārlūkprogramma nevar rādīt paziņojumus.",
+      "whileRiding": "Kamēr brauc",
+      "onlySafety": "Tikai drošības brīdinājumi",
+      "onlySafetyHint": "Kad pieskaries Sākt braucienu, un izbraucienos, kuros piedalies. Pārējais pagaida un pienāk vienā kopsavilkumā."
     }
   },
   "pwa": {
@@ -1081,5 +1084,19 @@
     "kept": "Glabājas 30 dienas.",
     "markAll": "Atzīmēt visus kā lasītus",
     "signInFirst": "Pieraksties, lai redzētu paziņojumus."
+  },
+  "riding": {
+    "title": "Braukšanas režīms",
+    "start": "Sākt braucienu",
+    "startNote": "Kamēr brauc, pienāk tikai drošības brīdinājumi. Pārējais pagaida, līdz esi galā.",
+    "on": "Tu brauc · tikai drošības brīdinājumi līdz {{time}}",
+    "rideOut": "Izbrauciens: {{destination}}",
+    "for": "Ieslēgts {{time}}",
+    "end": "Beigt braucienu",
+    "started": "Braukšanas režīms ir ieslēgts.",
+    "ended": "Braukšanas režīms ir izslēgts.",
+    "failed": "Neizdevās. Mēģini vēlreiz.",
+    "offline": "Lai sāktu vai beigtu braukšanas režīmu, vajadzīgs savienojums.",
+    "joined": "No {{from}} līdz {{until}} būsi braukšanas režīmā: pienāks tikai drošības brīdinājumi."
   }
 }

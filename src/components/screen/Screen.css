@@ -29,6 +29,11 @@
   color: var(--muted);
 }
 
+/* Clear of riding mode's larger SOS pill, which reaches below the first row. */
+:root[data-riding] .screen-intro {
+  margin-top: 14px;
+}
+
 /* ---------- "Soon" cards: dashed and muted, never tappable ---------- */
 .soon-card {
   display: flex;

@@ -14,6 +14,7 @@ import { RiderLiveProvider } from '../../features/live/RiderLiveProvider'
 import { PushWatcher } from '../../features/push/PushWatcher'
 import { PendingRideRedirect } from '../../features/rideOut/PendingRideRedirect'
 import { RideNewsWatcher } from '../../features/rideOut/RideNewsWatcher'
+import { RidingProvider } from '../../features/riding/RidingProvider'
 import { SheetProvider } from '../sheet/SheetProvider'
 import { SosButton } from '../sos/SosButton'
 import { ToastProvider } from '../toast/ToastProvider'
@@ -75,18 +76,20 @@ export function AppShell() {
       <OfflineNotice offline={!online} />
       <AuthProvider>
         <RiderLiveProvider>
-          <ToastProvider>
-            <SheetProvider>
-              <ShellBody
-                chrome={chrome}
-                scrolled={scrolled}
-                screenKey={pathname}
-                screenRef={screenRef}
-                onScrolled={onScrolled}
-                onReselect={scrollToTop}
-              />
-            </SheetProvider>
-          </ToastProvider>
+          <RidingProvider>
+            <ToastProvider>
+              <SheetProvider>
+                <ShellBody
+                  chrome={chrome}
+                  scrolled={scrolled}
+                  screenKey={pathname}
+                  screenRef={screenRef}
+                  onScrolled={onScrolled}
+                  onReselect={scrollToTop}
+                />
+              </SheetProvider>
+            </ToastProvider>
+          </RidingProvider>
         </RiderLiveProvider>
       </AuthProvider>
     </div>

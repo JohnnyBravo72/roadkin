@@ -4,6 +4,7 @@ import { useToast } from '../../components/toast/toastContext'
 import { myRideStates } from '../../lib/api/rideStates'
 import { useAuth } from '../auth/authContext'
 import { useRideVersion } from '../live/liveContext'
+import { useRiding } from '../riding/ridingContext'
 import { keepRides, knownRides } from './knownRides'
 import { knownRidesOf, rideNews, rideNewsToast } from './rideNews'
 
@@ -18,9 +19,12 @@ export function RideNewsWatcher() {
   const riderId = status === 'signedIn' ? (user?.id ?? null) : null
   const live = useRideVersion()
   const toast = useToast()
+  const riding = useRiding().riding !== null
 
   useEffect(() => {
-    if (!riderId) return
+    // In riding mode nothing but a safety alert interrupts (D63). What changed meanwhile is said
+    // when it ends: the rides are compared with what the phone knew before.
+    if (!riderId || riding) return
     let current = true
     void myRideStates().then((states) => {
       // No answer, or the phone was locked meanwhile and nobody would see the toast: the next
@@ -34,7 +38,7 @@ export function RideNewsWatcher() {
     return () => {
       current = false
     }
-  }, [riderId, live, t, toast])
+  }, [riderId, riding, live, t, toast])
 
   return null
 }

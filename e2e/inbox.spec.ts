@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { INTRO_SEEN_STORAGE_KEY } from './fakeSupabase'
-import { collectErrors, startInLanguage } from './helpers'
+import { collectErrors, expectWordsFit, startInLanguage } from './helpers'
 import { inboxRow, mockInboxServer, type InboxRow } from './inboxMock'
 import { BRUNO, mockKinServer } from './kinMock'
 import { mockProfileServer } from './profileMock'
@@ -12,9 +12,9 @@ import { mockSupabaseAuth, RIDER, startSignedIn } from './supabaseMock'
  */
 test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
 
-async function start(page: Page, rows: InboxRow[]) {
+async function start(page: Page, rows: InboxRow[], name = 'Mārtiņš Ozols') {
   const auth = await mockSupabaseAuth(page)
-  await mockProfileServer(page, { display_name: 'Mārtiņš Ozols' })
+  await mockProfileServer(page, { display_name: name })
   await mockKinServer(page, {
     requests: [
       { sender: BRUNO.id, recipient: RIDER.id, status: 'pending', sent_at: '2026-12-16T10:00:00Z' },
@@ -71,6 +71,16 @@ test('Mark all read; a ride the rider was taken off opens nothing', async ({ pag
   await expect(removed).toBeVisible()
   expect(inbox.marked).toEqual([null])
 })
+
+for (const name of ['Aleksandrs', 'Konstantīns', 'Mārtiņš', 'Jo']) {
+  test(`beside the bell, Home greets ${name} without breaking the name`, async ({ page }) => {
+    await start(page, [request()], `${name} Ozols`)
+    await page.goto('/')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(`Hi, ${name}`)
+    await page.evaluate(() => document.fonts.ready)
+    await expectWordsFit(page)
+  })
+}
 
 test('an empty inbox says what will show up there', async ({ page }) => {
   await start(page, [])

@@ -29,6 +29,9 @@ export const fireRideChange = (riderId?: string) => signal('ride', riderId)
 /** The 'inbox' broadcast to a rider (default: everyone watching). */
 export const fireInboxChange = (riderId?: string) => signal('inbox', riderId)
 
+/** The 'riding' broadcast to a rider (default: everyone watching). */
+export const fireRidingChange = (riderId?: string) => signal('riding', riderId)
+
 /** The channel was joined (again). */
 export function fireJoined() {
   for (const handlers of watchers.keys()) handlers.onJoined()

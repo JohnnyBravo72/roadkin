@@ -5,7 +5,8 @@
  */
 .sos {
   position: absolute;
-  top: calc(var(--offline-bar) + var(--first-row));
+  /* Centred on the first row, also when it is larger than the row (riding mode). */
+  top: calc(var(--offline-bar) + var(--first-row) + (var(--touch-min) - var(--sos-pill-h)) / 2);
   right: var(--gut-r);
   z-index: var(--z-sos);
   display: flex;

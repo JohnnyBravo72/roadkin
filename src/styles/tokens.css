@@ -138,3 +138,9 @@
   --dur-chrome: 400ms; /* tab bar hide/show */
   --press-scale: 0.97;
 }
+
+/* Riding mode (RidingProvider): a larger SOS pill, in the same place. --sos-reserve grows with it. */
+:root[data-riding] {
+  --sos-pill-w: 96px;
+  --sos-pill-h: 60px;
+}

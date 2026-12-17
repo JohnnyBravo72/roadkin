@@ -34,7 +34,7 @@ const row = (name: string): PushRow => ({
 
 function setUp(rows: PushRow[] | null, statuses: Record<string, number | 'offline'> = {}) {
   const rpc = vi.fn(async (fn: string) => ({
-    data: fn === 'push_job' ? rows : null,
+    data: fn === 'push_result' ? null : rows,
     error: rows ? null : { message: 'no' },
   }))
   const send = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(async (url) => {
@@ -99,6 +99,14 @@ describe('notify', () => {
     expect((await post(undefined, 'sharee')).status).toBe(401)
     expect((await handler(new Request('https://functions.test/notify'))).status).toBe(405)
     expect(rpc).not.toHaveBeenCalled()
+  })
+
+  it('sends one summary when riding mode has ended', async () => {
+    const { rpc, send, post } = setUp([{ ...row('one'), held_other: 3 } as PushRow])
+    expect(await (await post({ summary: ID })).json()).toEqual({ sent: 1, gone: 0, failed: 0 })
+    expect(rpc).toHaveBeenCalledWith('push_summary_job', { session: ID })
+    expect(rpc).not.toHaveBeenCalledWith('push_job', expect.anything())
+    expect(send).toHaveBeenCalledTimes(1)
   })
 
   it('refuses a body without an id, and says when the database fails', async () => {

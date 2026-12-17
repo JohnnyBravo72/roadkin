@@ -92,3 +92,8 @@
   color: var(--on-accent);
   box-shadow: var(--shadow-accent-bub);
 }
+
+/* Riding mode is on: a cyan ring, on every screen. */
+:root[data-riding] .tab__bub {
+  border-color: var(--visor);
+}

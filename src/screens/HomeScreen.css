@@ -23,3 +23,13 @@
 .home-hello__text {
   overflow-wrap: anywhere;
 }
+
+/* A long name, or riding mode: the greeting under the photo and the bell. */
+.home-hello.is-below {
+  flex-wrap: wrap;
+}
+
+.home-hello.is-below .home-hello__text {
+  order: 1;
+  flex: 1 0 100%;
+}

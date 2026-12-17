@@ -7,6 +7,8 @@ import { call, type KinApiResult } from './kin'
 export interface PushChoices {
   friends: boolean
   rideOuts: boolean
+  /** While riding, everything but safety alerts waits (RK-123). */
+  onlySafetyWhileRiding: boolean
 }
 
 /** Saves this phone for the signed-in rider, with the language its notifications come in. */
@@ -26,8 +28,15 @@ export async function removePushSubscription(endpoint: string): Promise<boolean>
 }
 
 export async function pushChoices(): Promise<KinApiResult<PushChoices>> {
-  const result = await call<{ friends: boolean; ride_outs: boolean }>(() =>
-    supabase().from('notification_prefs').select('friends, ride_outs').maybeSingle(),
+  const result = await call<{
+    friends: boolean
+    ride_outs: boolean
+    only_safety_while_riding: boolean
+  }>(() =>
+    supabase()
+      .from('notification_prefs')
+      .select('friends, ride_outs, only_safety_while_riding')
+      .maybeSingle(),
   )
   if (!result.ok) return result
   // No row yet: everything is on.
@@ -36,6 +45,7 @@ export async function pushChoices(): Promise<KinApiResult<PushChoices>> {
     value: {
       friends: result.value?.friends ?? true,
       rideOuts: result.value?.ride_outs ?? true,
+      onlySafetyWhileRiding: result.value?.only_safety_while_riding ?? true,
     },
   }
 }
@@ -45,8 +55,11 @@ export async function savePushChoices(
   choices: PushChoices,
 ): Promise<KinApiResult<null>> {
   return call(() =>
-    supabase()
-      .from('notification_prefs')
-      .upsert({ rider_id: riderId, friends: choices.friends, ride_outs: choices.rideOuts }),
+    supabase().from('notification_prefs').upsert({
+      rider_id: riderId,
+      friends: choices.friends,
+      ride_outs: choices.rideOuts,
+      only_safety_while_riding: choices.onlySafetyWhileRiding,
+    }),
   )
 }

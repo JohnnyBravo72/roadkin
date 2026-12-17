@@ -12,14 +12,15 @@ import { useLiveNow } from '../features/live/liveContext'
 import { NearbyRideOuts } from '../features/rideOut/NearbyRideOuts'
 import { RideOutCard } from '../features/rideOut/RideOutCard'
 import { rideDay } from '../features/rideOut/rideText'
+import { StartRide } from '../features/riding/StartRide'
 import { splitRideOuts, useMyRideOuts } from '../features/rideOut/useRideOuts'
 import type { RideKind } from '../lib/api/rideOuts'
 import '../features/rideOut/RideOut.css'
 
 /**
  * Ride tab (the centre button): Plan a ride (M5: short or long; Random from M12), the rider's
- * ride-outs and "Ride again", Ride-outs near you (M5 task 3); Start ride and riding mode (M6),
- * recording and progress (M8) as "Soon" cards until each ships.
+ * ride-outs and "Ride again", Ride-outs near you (M5 task 3), Start ride and riding mode (M6 task
+ * 4); recording and progress (M8) as "Soon" cards until each ships.
  */
 export function RideScreen() {
   const { t } = useTranslation()
@@ -28,6 +29,7 @@ export function RideScreen() {
   return (
     <TabScreen title={t('screens.ride.title')} intro={t('screens.ride.intro')}>
       <PlanRide />
+      {status === 'signedIn' ? <StartRide /> : null}
       {status === 'signedIn' && user ? <MyRideOuts riderId={user.id} /> : null}
       {status === 'signedIn' && user ? (
         <NearbyRideOuts riderId={user.id} />

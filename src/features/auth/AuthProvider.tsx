@@ -6,6 +6,7 @@ import { forgetMainBike } from '../garage/mainBike'
 import { endPushOnThisPhone } from '../push/thisPhone'
 import { forgetRides } from '../rideOut/knownRides'
 import { forgetRideArea } from '../rideOut/rideArea'
+import { forgetRiding } from '../riding/keptRiding'
 import { AuthContext, type AuthState } from './authContext'
 import { setGuest } from './guest'
 import { useAccountLanguage } from './useAccountLanguage'
@@ -30,6 +31,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         void forgetHomeGarage()
         forgetRideArea()
         forgetRides()
+        forgetRiding()
         // Its notifications were for the rider who just left.
         void endPushOnThisPhone()
       }
