@@ -32,12 +32,7 @@ export function RidingProvider({ children }: { children: ReactNode }) {
       if (!current) return
       setNow(Date.now())
       // Without an answer the last one stands, until its time is up.
-      if (!result.ok) {
-        setKnown((last) =>
-          last?.riderId === riderId ? last : { riderId, riding: keptRiding(riderId, Date.now()) },
-        )
-        return
-      }
+      if (!result.ok) return
       keepRiding(riderId, result.value)
       setKnown({ riderId, riding: result.value })
     })
@@ -46,7 +41,9 @@ export function RidingProvider({ children }: { children: ReactNode }) {
     }
   }, [riderId, live, attempt])
 
-  const last = known && known.riderId === riderId ? known.riding : null
+  // What the phone knew last, until the server answers: without a network that can take long.
+  const kept = useMemo(() => (riderId ? keptRiding(riderId, now) : null), [riderId, now])
+  const last = known && known.riderId === riderId ? known.riding : kept
   const riding = last && Date.parse(last.until) > now ? last : null
 
   // Its time is up: off at once, without a network too.

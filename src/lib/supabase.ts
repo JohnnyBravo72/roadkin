@@ -9,6 +9,15 @@ export function hasSupabaseConfig(): boolean {
 }
 
 /**
+ * Where the session is kept on the phone. The library's own default, named here because the app
+ * looks there when the library can't renew a session without a network (src/lib/api/auth.ts).
+ */
+export function sessionStorageKey(): string {
+  const url = import.meta.env.VITE_SUPABASE_URL
+  return url ? `sb-${new URL(url).hostname.split('.')[0]}-auth-token` : ''
+}
+
+/**
  * The one Supabase client, created on first use from the public URL and key (never a secret).
  * Sign-in uses the PKCE flow: Google returns with a one-time `?code=` that the client exchanges
  * and then removes from the address. Email sign-in uses codes typed into the app, so it works
@@ -24,6 +33,7 @@ export function supabase(): SupabaseClient<Database> {
   client = createClient<Database>(url, key, {
     auth: {
       flowType: 'pkce',
+      storageKey: sessionStorageKey(),
       persistSession: true,
       autoRefreshToken: true,
       detectSessionInUrl: true,

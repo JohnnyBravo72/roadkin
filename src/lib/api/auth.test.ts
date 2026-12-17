@@ -15,7 +15,11 @@ const auth = {
   signOut: vi.fn(),
   onAuthStateChange: vi.fn(),
 }
-vi.mock('../supabase', () => ({ supabase: () => ({ auth }), hasSupabaseConfig: () => true }))
+vi.mock('../supabase', () => ({
+  supabase: () => ({ auth }),
+  hasSupabaseConfig: () => true,
+  sessionStorageKey: () => 'sb-test-auth-token',
+}))
 
 const api = await import('./auth')
 
@@ -340,6 +344,48 @@ describe('auth API', () => {
     await api.signOut('global')
     expect(auth.signOut).toHaveBeenNthCalledWith(1, { scope: 'local' })
     expect(auth.signOut).toHaveBeenNthCalledWith(2, { scope: 'global' })
+  })
+
+  it('keeps the rider signed in when the app opens without a network, until the server says no', () => {
+    const keep = (expiresAt: number) =>
+      localStorage.setItem(
+        'sb-test-auth-token',
+        JSON.stringify({
+          user: { id: 'u1', email: 'a@b.lv', user_metadata: { language: 'lv' } },
+          refresh_token: 'r',
+          expires_at: Math.floor(expiresAt / 1000),
+        }),
+      )
+    let callback: (event: string, session: unknown) => void = () => {}
+    auth.onAuthStateChange.mockImplementation((cb) => {
+      callback = cb
+      return { data: { subscription: { unsubscribe: vi.fn() } } }
+    })
+    const rider = { id: 'u1', email: 'a@b.lv', language: 'lv' }
+
+    // The token has run out: the rider is known at once, and still when renewing it failed.
+    keep(Date.now() - 3_600_000)
+    const listener = vi.fn()
+    api.onAuthChange(listener)
+    expect(listener.mock.calls).toEqual([[rider]])
+    callback('INITIAL_SESSION', null)
+    expect(listener).toHaveBeenLastCalledWith(rider)
+
+    // The server ended the session: the library removes it and says so.
+    localStorage.removeItem('sb-test-auth-token')
+    callback('SIGNED_OUT', null)
+    expect(listener).toHaveBeenLastCalledWith(null)
+
+    // A token that is still good is left to the library.
+    keep(Date.now() + 3_600_000)
+    const later = vi.fn()
+    api.onAuthChange(later)
+    expect(later).not.toHaveBeenCalled()
+
+    // Nothing kept: nobody is signed in.
+    localStorage.clear()
+    callback('INITIAL_SESSION', null)
+    expect(later).toHaveBeenLastCalledWith(null)
   })
 
   it('reports the signed-in rider (or nobody) on every change', () => {

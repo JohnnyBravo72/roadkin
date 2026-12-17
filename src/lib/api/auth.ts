@@ -6,7 +6,7 @@ import {
 } from '@supabase/supabase-js'
 import i18n from '../../i18n'
 import { DEFAULT_LANGUAGE } from '../../i18n/languages'
-import { supabase } from '../supabase'
+import { sessionStorageKey, supabase } from '../supabase'
 
 /**
  * Sign-in for RoadKin (docs/ARCHITECTURE.md §6). Email sign-up confirmation, passwordless
@@ -288,24 +288,57 @@ export function saveAccountLanguage(code: string): Promise<AuthResult> {
   return run(() => supabase().auth.updateUser({ data: { language: code } }))
 }
 
-/** Calls the listener with the signed-in rider (or null) now and after every change. */
+/** The parts of a Supabase user the app reads. */
+interface SessionUser {
+  id: string
+  email?: string
+  user_metadata?: Record<string, unknown>
+  app_metadata?: Record<string, unknown>
+}
+
+function toAuthUser({ id, email, user_metadata, app_metadata }: SessionUser): AuthUser {
+  const language = user_metadata?.language
+  const providers = app_metadata?.providers
+  return {
+    id,
+    email: email ?? null,
+    ...(typeof language === 'string' ? { language } : {}),
+    ...(Array.isArray(providers)
+      ? { providers: providers.filter((p): p is string => typeof p === 'string') }
+      : {}),
+  }
+}
+
+/** The session the library keeps on this phone: whose it is, and whether its token has run out. */
+function keptSession(): { user: SessionUser; expired: boolean } | null {
+  try {
+    const kept = JSON.parse(localStorage.getItem(sessionStorageKey()) ?? 'null') as {
+      user?: SessionUser
+      expires_at?: number
+      refresh_token?: string
+    } | null
+    if (!kept?.user?.id || !kept.refresh_token) return null
+    return { user: kept.user, expired: (kept.expires_at ?? 0) * 1000 <= Date.now() }
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Calls the listener with the signed-in rider (or null) now and after every change.
+ *
+ * A token lasts an hour. Opened later without a network, the library can't renew it: it tries for
+ * half a minute and then reports no session, though it keeps the session on the phone and goes on
+ * trying. The rider is still signed in then, and needs SOS: they are told apart here by the kept
+ * session, at once. A session the server has ended is removed from the phone, so that signs out.
+ */
 export function onAuthChange(listener: (user: AuthUser | null) => void): () => void {
-  const { data } = supabase().auth.onAuthStateChange((_event, session) => {
-    if (!session) {
-      listener(null)
-      return
-    }
-    const { id, email, user_metadata: metadata, app_metadata: appMetadata } = session.user
-    const language: unknown = metadata?.language
-    const providers: unknown = appMetadata?.providers
-    listener({
-      id,
-      email: email ?? null,
-      ...(typeof language === 'string' ? { language } : {}),
-      ...(Array.isArray(providers)
-        ? { providers: providers.filter((p): p is string => typeof p === 'string') }
-        : {}),
-    })
+  const kept = keptSession()
+  if (kept?.expired) listener(toAuthUser(kept.user))
+
+  const { data } = supabase().auth.onAuthStateChange((event, session) => {
+    const user = session?.user ?? (event === 'INITIAL_SESSION' ? keptSession()?.user : null)
+    listener(user ? toAuthUser(user) : null)
   })
   return () => data.subscription.unsubscribe()
 }
