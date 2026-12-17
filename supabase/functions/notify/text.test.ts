@@ -12,6 +12,7 @@ const KEYS = {
   ride_plan_changed: 'ridePlanChanged',
   ride_cancelled: 'rideCancelled',
   ride_removed: 'rideRemoved',
+  contact_opted_out: 'contactOptedOut',
 } as const
 
 const row = (extra: Partial<PushRow>): PushRow => ({

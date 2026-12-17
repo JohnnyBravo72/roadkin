@@ -15,6 +15,7 @@ const KINDS = {
   ride_plan_changed: 'ridePlanChanged',
   ride_cancelled: 'rideCancelled',
   ride_removed: 'rideRemoved',
+  contact_opted_out: 'contactOptedOut',
 } as const
 
 export type InboxKind = (typeof KINDS)[keyof typeof KINDS]

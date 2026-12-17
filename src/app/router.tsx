@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
 import { AppShell } from '../components/shell/AppShell'
 import { takeAuthRedirectError } from '../features/auth/authRedirect'
 import { StartGate } from '../features/auth/StartGate'
+import { takeContactLinkFromAddress } from '../features/contacts/contactLink'
 import { takeKinLinkFromAddress } from '../features/kin/pendingKin'
 import { takeRideLinkFromAddress } from '../features/rideOut/pendingRide'
 import { AboutScreen } from '../screens/AboutScreen'
@@ -10,6 +11,8 @@ import { AccountScreen } from '../screens/AccountScreen'
 import { BikeFormScreen } from '../screens/BikeFormScreen'
 import { BikeScreen } from '../screens/BikeScreen'
 import { BlockedRidersScreen } from '../screens/BlockedRidersScreen'
+import { ContactNoticeScreen } from '../screens/ContactNoticeScreen'
+import { ContactsScreen } from '../screens/ContactsScreen'
 import { DeleteAccountScreen } from '../screens/DeleteAccountScreen'
 import { GarageScreen } from '../screens/GarageScreen'
 import { HomeScreen } from '../screens/HomeScreen'
@@ -106,6 +109,7 @@ export const routes: RouteObject[] = [
       { path: paths.privacyBikes, element: <PrivacyChoiceScreen setting="bikesVisibility" /> },
       { path: paths.privacyBlocked, element: <BlockedRidersScreen /> },
       { path: paths.sos, element: <SosSettingsScreen /> },
+      { path: paths.sosContacts, element: <ContactsScreen /> },
       { path: paths.sosMedical, element: <MedicalInfoScreen /> },
       { path: paths.notifications, element: <NotificationsScreen /> },
       { path: paths.language, element: <LanguageScreen /> },
@@ -120,6 +124,11 @@ export const routes: RouteObject[] = [
         element: <SignInScreen />,
         handle: { chrome: false } satisfies RouteHandle,
       },
+      {
+        path: paths.contact,
+        element: <ContactNoticeScreen />,
+        handle: { chrome: false } satisfies RouteHandle,
+      },
       // Screens that moved or went in M3: bookmarks, history and outside links still land.
       ...Object.entries(movedPaths).map(([from, to]) => ({ path: from, element: redirectTo(to) })),
       // Unknown addresses go Home, like the prototype (no slide: it's where the app starts).
@@ -129,6 +138,8 @@ export const routes: RouteObject[] = [
 ]
 
 export function createAppRouter() {
+  // An emergency contact's link (/#contact=<token>) becomes its page, and the token leaves the address.
+  takeContactLinkFromAddress(import.meta.env.BASE_URL)
   // A Friends link (/#kin=<code> or /#rider=<token>) is kept for later and leaves the address.
   takeKinLinkFromAddress()
   // A ride-out link (/?ride=<id>) becomes the ride's page, and is kept for after Sign in.

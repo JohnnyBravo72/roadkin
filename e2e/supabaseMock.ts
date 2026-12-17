@@ -130,6 +130,10 @@ function defaultAnswer(request: RecordedRequest): Answer {
       // Where the rider stands on their rides, read at every signed-in start: none, unless the
       // test mocks ride-outs (rideOutMock.ts), which sees requests first.
       return { status: 200, body: [] }
+    case '/rest/v1/emergency_contacts':
+      // Kept on the phone for an SOS, so read at every signed-in start: none, unless the test
+      // mocks them (contactsMock.ts).
+      return { status: 200, body: [] }
     case '/rest/v1/rpc/my_riding':
       // Riding mode, read at every signed-in start: off, unless the test mocks it (ridingMock.ts).
       return { status: 200, body: [] }

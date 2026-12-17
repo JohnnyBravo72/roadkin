@@ -1127,7 +1127,8 @@
     "empty": "Nothing new. Friend requests and ride-out changes show up here.",
     "kept": "Kept for 30 days.",
     "markAll": "Mark all read",
-    "signInFirst": "Sign in to see your inbox."
+    "signInFirst": "Sign in to see your inbox.",
+    "contactOptedOut": "One of your emergency contacts opted out"
   },
   "riding": {
     "title": "Riding mode",
@@ -1142,5 +1143,70 @@
     "failed": "That didn't work. Try again.",
     "offline": "Starting or ending riding mode needs a connection.",
     "joined": "From {{from}} you'll be in riding mode until {{until}}: only safety alerts come through."
+  },
+  "contacts": {
+    "title": "Emergency contacts",
+    "intro": "Up to five people who can help when something goes wrong. Only you see them, and they are used only for SOS.",
+    "loading": "Loading your contacts…",
+    "empty": "No contacts yet.",
+    "add": "Add contact",
+    "name": "Name",
+    "phone": "Phone number",
+    "phoneHint": "With the country code, such as +371",
+    "language": "Write to them in",
+    "save": "Add",
+    "cancel": "Cancel",
+    "tell": "Tell {{name}}",
+    "tellAgain": "Tell {{name}} again",
+    "tellWhy": "{{name}} doesn't know yet. This opens a text on your phone, with a link to say no. You send it.",
+    "told": "You opened the text to them.",
+    "remove": "Remove",
+    "removeConfirm": "Tap again to remove",
+    "removeLabel": "Remove {{name}} from your contacts",
+    "optedOut": "Doesn't want to be your emergency contact. The number is deleted.",
+    "full": "You have five contacts. Remove one to add another.",
+    "added": "{{name}} is added. Now tell them.",
+    "removed": "{{name}} is removed.",
+    "offline": "Changing your contacts needs a connection.",
+    "signInFirst": "Sign in to add emergency contacts.",
+    "errors": {
+      "name": "Give the contact a name, up to 60 letters.",
+      "phone": "That isn't a full phone number. Start with + and the country code.",
+      "already": "You already have this number.",
+      "optedOut": "This person asked not to be your emergency contact.",
+      "full": "You already have five contacts.",
+      "network": "No connection. Try again when you are online.",
+      "unknown": "That didn't work. Try again."
+    },
+    "notice": "{{name}} added you as an emergency contact in RoadKin, an app for motorcycle riders. If {{name}} needs help, you may get a text with their position. If you don't want this: {{link}}",
+    "sos": {
+      "title": "Your emergency contacts",
+      "all": "Text all of them",
+      "allHint": "Opens a text on your phone, with your position if it is known. You send it. It works without internet.",
+      "call": "Call {{name}}",
+      "text": "Text {{name}}",
+      "accident": "I've had an accident and need help.",
+      "breakdown": "My motorcycle has broken down and I need help.",
+      "outOfFuel": "I've run out of fuel and need help.",
+      "other": "I need help.",
+      "position": "My position, within about {{meters}} m: {{link}} Plus Code {{code}}"
+    },
+    "page": {
+      "title": "You are an emergency contact",
+      "text": "{{name}} added you in RoadKin, an app for motorcycle riders. If {{name}} needs help, you may get a message with their position.",
+      "privacy": "Only {{name}} sees your phone number in RoadKin, and it is used for nothing else.",
+      "ok": "If that's fine, you don't need to do anything.",
+      "optOut": "I don't want this",
+      "loading": "Opening your link…",
+      "doneTitle": "You won't be asked",
+      "doneText": "Your phone number is deleted from RoadKin, and {{name}} is told.",
+      "mistake": "That was a mistake",
+      "backTitle": "You can be added again",
+      "backText": "Your number was deleted, so ask {{name}} to add you again.",
+      "goneTitle": "This link has ended",
+      "goneText": "You are no longer an emergency contact through it. There is nothing left to do.",
+      "retry": "Try again",
+      "failed": "That didn't work. Check your connection and try again."
+    }
   }
 }
