@@ -8,7 +8,7 @@ RoadKin is a motorcycle riders' app with five tabs (Home · Quest · Ride · Map
 - Product plan, releases and milestones: `docs/PROJECT_PLAN.md` (replanned and approved 8 Dec 2026; milestone dates, pace check and beta stages in §3, decisions and their log in §10)
 - Architecture, data model, security: `docs/ARCHITECTURE.md`
 - Visual design system and navigation: `docs/DESIGN.md`
-- Feature backlog with stable IDs (RK-001…RK-250): `docs/FEATURES.md`
+- Feature backlog with stable IDs (RK-001…RK-251): `docs/FEATURES.md`
 - Target screens: the team's newer prototype, `docs/inputs/netlify-prototype/`, next to the team's sketches. `docs/inputs/` is local only and git-ignored: it is colleagues' work and the repo is public, so never commit it or copy its images or code into the repo. If it's missing, ask the user; DESIGN.md and PROJECT_PLAN.md §2 and §8 describe it. Where it and our docs differ, the docs win.
 - The look (tokens, type, components): `prototype/index.html`, the first prototype; its fonts were replaced by Unbounded and Onest (D70, DESIGN.md §3)
 
