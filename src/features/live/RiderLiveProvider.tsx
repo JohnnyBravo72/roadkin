@@ -35,9 +35,11 @@ export function RiderLiveProvider({ children }: { children: ReactNode }) {
     }
     document.addEventListener('visibilitychange', onVisibility)
     window.addEventListener('online', schedule.back)
+    window.addEventListener('focus', schedule.focused)
     return () => {
       document.removeEventListener('visibilitychange', onVisibility)
       window.removeEventListener('online', schedule.back)
+      window.removeEventListener('focus', schedule.focused)
       schedule.stop()
       stop()
     }

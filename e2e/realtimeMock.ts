@@ -25,6 +25,11 @@ export interface RealtimeMock {
   rideChanged: (riderId: string) => boolean
   /** The connection breaks, as while a phone sleeps. The app connects again by itself. */
   drop: () => Promise<void>
+  /**
+   * The server closes a rider's channel but not the connection, as when the sign-in token runs
+   * out. Resolves false if no page has joined it.
+   */
+  close: (riderId: string) => boolean
 }
 
 export const riderTopic = (riderId: string) => `realtime:rider:${riderId}`
@@ -32,6 +37,8 @@ export const riderTopic = (riderId: string) => `realtime:rider:${riderId}`
 export async function mockRealtime(page: Page): Promise<RealtimeMock> {
   // Topics joined now, and the socket each was joined on.
   const channels = new Map<string, WebSocketRoute>()
+  /** The reference each topic was joined with: the server closes a channel by it. */
+  const joinRefs = new Map<string, string | null>()
   const signal = (event: 'kin' | 'ride') => (riderId: string) => {
     const topic = riderTopic(riderId)
     const socket = channels.get(topic)
@@ -49,6 +56,15 @@ export async function mockRealtime(page: Page): Promise<RealtimeMock> {
       channels.clear()
       for (const socket of sockets) await socket.close({ code: 1012, reason: 'e2e drop' })
     },
+    close: (riderId) => {
+      const topic = riderTopic(riderId)
+      const socket = channels.get(topic)
+      if (!socket) return false
+      channels.delete(topic)
+      const ref = joinRefs.get(topic) ?? null
+      socket.send(JSON.stringify([ref, ref, topic, 'phx_close', {}] satisfies Frame))
+      return true
+    },
   }
 
   await page.routeWebSocket(/\/realtime\/v1\/websocket/, (socket) => {
@@ -58,6 +74,7 @@ export async function mockRealtime(page: Page): Promise<RealtimeMock> {
       if (event === 'phx_join') {
         mock.joins.push({ topic, payload })
         channels.set(topic, socket)
+        joinRefs.set(topic, joinRef)
       } else if (event === 'phx_leave') {
         channels.delete(topic)
       }

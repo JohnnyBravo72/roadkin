@@ -736,7 +736,6 @@ export type Database = {
           isSetofReturn: true
         }
       }
-      my_rider_link: { Args: Record<PropertyKey, never>; Returns: string }
       my_ride_states: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -751,6 +750,7 @@ export type Database = {
           ride_id: string
         }[]
       }
+      my_rider_link: { Args: Record<PropertyKey, never>; Returns: string }
       nearby_ride_outs: {
         Args: { lat: number; lng: number; radius_km?: number }
         Returns: Database["public"]["CompositeTypes"]["ride_out_card"][]

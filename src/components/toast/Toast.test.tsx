@@ -66,6 +66,26 @@ describe('ToastProvider', () => {
     expect(toastEl()).not.toHaveClass('is-on')
   })
 
+  it('keeps a long one until the window is in use, then for 6 seconds; others go as usual', () => {
+    const focus = vi.spyOn(document, 'hasFocus').mockReturnValue(false)
+    const { toastEl } = setup()
+    for (const sign of ['focus', 'pointerdown', 'keydown']) {
+      fireEvent.click(screen.getByRole('button', { name: 'Removed' }))
+      act(() => vi.advanceTimersByTime(600_000))
+      expect(toastEl()).toHaveClass('is-on')
+      act(() => void window.dispatchEvent(new Event(sign)))
+      act(() => vi.advanceTimersByTime(LONG_TOAST_MS - 1))
+      expect(toastEl()).toHaveClass('is-on')
+      act(() => vi.advanceTimersByTime(1))
+      expect(toastEl()).not.toHaveClass('is-on')
+    }
+
+    fireEvent.click(screen.getByRole('button', { name: 'Saved' }))
+    act(() => vi.advanceTimersByTime(TOAST_MS))
+    expect(toastEl()).not.toHaveClass('is-on')
+    expect(focus).toHaveBeenCalled()
+  })
+
   it('restarts the timer when a new toast replaces the current one', () => {
     const { toastEl } = setup()
     fireEvent.click(screen.getByRole('button', { name: 'Saved' }))

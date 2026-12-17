@@ -4,7 +4,10 @@ import type { IconName } from '../icons/iconNames'
 export interface ToastOptions {
   /** Icon before the message (default: a check mark, for confirmations). */
   icon?: IconName
-  /** Stays 6 seconds: a removal or a cancellation the rider must not miss. */
+  /**
+   * A removal or a cancellation the rider must not miss: stays 6 seconds, counted from when the
+   * window is in use (a computer can be locked while the page still counts as visible).
+   */
   long?: boolean
 }
 

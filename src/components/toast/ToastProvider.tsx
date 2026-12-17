@@ -8,12 +8,14 @@ import './Toast.css'
 export const TOAST_MS = 2400
 /** The same for a toast that must not be missed (`long`). */
 export const LONG_TOAST_MS = 6000
+/** Signs that somebody is at the window: a `long` toast waits for one when it isn't in use. */
+const IN_USE = ['focus', 'pointerdown', 'keydown'] as const
 
 interface ToastState {
   id: number
   message: string
   icon: IconName
-  ms: number
+  long: boolean
   visible: boolean
 }
 
@@ -22,7 +24,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     id: 0,
     message: '',
     icon: 'check',
-    ms: TOAST_MS,
+    long: false,
     visible: false,
   })
 
@@ -31,7 +33,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       id: t.id + 1,
       message,
       icon: options?.icon ?? 'check',
-      ms: options?.long ? LONG_TOAST_MS : TOAST_MS,
+      long: options?.long ?? false,
       visible: true,
     }))
   }, [])
@@ -42,11 +44,25 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!toast.visible) return
     const id = toast.id
-    const timer = window.setTimeout(() => {
-      setToast((t) => (t.id === id ? { ...t, visible: false, message: '' } : t))
-    }, toast.ms)
-    return () => window.clearTimeout(timer)
-  }, [toast.id, toast.ms, toast.visible])
+    let timer: number | undefined
+    const stopWaiting = () => {
+      for (const event of IN_USE) window.removeEventListener(event, count, true)
+    }
+    function count() {
+      stopWaiting()
+      timer = window.setTimeout(
+        () => setToast((t) => (t.id === id ? { ...t, visible: false, message: '' } : t)),
+        toast.long ? LONG_TOAST_MS : TOAST_MS,
+      )
+    }
+    if (toast.long && !document.hasFocus()) {
+      for (const event of IN_USE) window.addEventListener(event, count, true)
+    } else count()
+    return () => {
+      stopWaiting()
+      window.clearTimeout(timer)
+    }
+  }, [toast.id, toast.long, toast.visible])
 
   return (
     <ToastContext value={show}>
