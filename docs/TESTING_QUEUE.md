@@ -51,10 +51,16 @@ Version 0.6.3 · **Waiting** · the Android phone
 3. Turn flight mode off. Within a minute Home and Friends show your data again, without signing in.
 
 ### 5. The SOS sheet and medical information (M6 task 5, RK-200, RK-088, RK-211)
-Version 0.6.4 · **Not live yet** · the Android phone, and an iPhone if there is one. **Don't call 112**
+Version 0.6.4 · **Waiting** · the Android phone, and an iPhone if there is one. **Don't call 112**
 
 1. Outdoors, hold SOS. Tap Show my position if it's there and allow it. The position, the Plus Code and the metres show, and follow you when you walk. Paste a copied position into a map app: it is where you stand.
 2. Tap Breakdown: Call 112 is still first, in outline. Tap Accident: large and red again.
 3. Tap Call 112: the phone's dialer opens with 112 filled in. **Go back without calling.** On an iPhone, check it from the installed app.
 4. Settings › SOS and emergency › Medical information: choose a blood type, add a note, Save. Turn on flight mode and hold SOS: it shows at the bottom.
 5. Sign out and in again: the medical information is gone.
+
+### 6. Small fixes, batch 2: Decline takes two taps on ride-outs (D76)
+Version 0.6.5 · **Not live yet** · two accounts
+
+1. A leads a ride-out for everyone, B asks to join. On A, tap Decline once: the button asks for a second tap and a line says that B can't ask again. Tap somewhere else: it goes back.
+2. Tap Decline twice: the request is gone. In Friends › Requests, Decline still takes one tap.

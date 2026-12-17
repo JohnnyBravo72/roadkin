@@ -769,15 +769,15 @@ R1 is planned at **65 tasks** (63 until D71 added M7 task 9 on 13 Dec 2026, 64 u
 
 | | Planned | Found | R1 in all |
 |---|---|---|---|
-| Tasks | 65 | 8 | **73** |
+| Tasks | 65 | 10 | **75** |
 | Closed | 13 | 8 | 21 |
-| Open | 52 | 0 | 52 |
+| Open | 52 | 2 | 54 |
 
 | Reserve | Tasks |
 |---|---|
 | Reserve (78 − 65) | 13 |
-| Used by found tasks | 8 (62 %) |
-| **Left** | **5**: 3 for any fix, the last 2 only for the gate (D72) |
+| Used by found tasks | 10 (77 %) |
+| **Left** | **3**: 1 for any fix, the last 2 only for the gate (D72) |
 | Over the reserve (D72) | 0 |
 
 Planned tasks closed: 8 Dec 2026, M3 tasks 3b, 4 and 6 and M4 tasks 1, 2 and 3 (M4's merged on 9 Dec 2026, #5, and passed their live test that day); 10 Dec 2026, M4 task 4; 16 Dec 2026, M5 tasks 4 and 12; 17 Dec 2026, M5 tasks 1, 2, 3 and 5.
@@ -799,6 +799,8 @@ Found tasks:
 | F6 | M5 task 9: Map picker's buttons always on screen | The project owner, 13 Dec 2026 | 13 Dec 2026 |
 | F7 | M5 task 10: Small UI fixes, batch 1 (Home's bike photo at once, its card mounted anew) | The project owner and e2e, 14 Dec 2026 | 15 Dec 2026 |
 | F8 | M5 task 11: SOS never pushed off the screen | E2e, 14 Dec 2026 | 14 Dec 2026 |
+| F9 | Small fixes, batch 2 (open until M6's live test): Decline in two taps on ride-outs (0.6.5) | The project owner, 17 Dec 2026 | |
+| F10 | Stay signed in, with SOS, when the app opens without a network (0.6.3). | Claude Code, 17 Dec 2026 | |
 
 ### Decided earlier
 

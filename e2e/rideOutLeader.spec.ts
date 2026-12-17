@@ -93,6 +93,7 @@ test('the leader accepts one request, declines another and takes a rider off', a
   await expect(page.locator('.ride-card')).toContainText('3 of 6 riders')
 
   await page.getByRole('button', { name: `Decline the request from ${BRUNO.display_name}` }).click()
+  await page.getByRole('button', { name: 'Tap again to decline' }).click()
   await expect(toastRegion(page)).toContainText(
     `Declined. ${BRUNO.display_name} can't ask to join this ride again.`,
   )

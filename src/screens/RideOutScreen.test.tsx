@@ -379,7 +379,16 @@ describe("the leader's own ride", () => {
 
     rideApi.answerRequest.mockResolvedValueOnce({ ok: true, value: 'declined' })
     const decline = await screen.findByRole('button', { name: 'Decline the request from Anna' })
-    await act(async () => fireEvent.click(decline))
+    // It is final (D74), so the first tap only says what it does.
+    fireEvent.click(decline)
+    expect(screen.getByText("Anna can't ask to join this ride again.")).toBeVisible()
+    expect(rideApi.answerRequest).toHaveBeenCalledTimes(1)
+    fireEvent.blur(decline)
+    expect(screen.queryByText("Anna can't ask to join this ride again.")).toBeNull()
+
+    fireEvent.click(decline)
+    const again = screen.getByRole('button', { name: 'Tap again to decline' })
+    await act(async () => fireEvent.click(again))
     expect(rideApi.answerRequest).toHaveBeenLastCalledWith('r1', 'u4', false)
     expect(
       await screen.findByText("Declined. Anna can't ask to join this ride again."),

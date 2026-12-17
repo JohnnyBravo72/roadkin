@@ -21,8 +21,9 @@ interface RideRequestsProps {
 
 /**
  * Riders asking to join the leader's ride (M5 task 4, RK-147), oldest first, each with Accept and
- * Decline as in Friends › Requests, until the ride leaves. A rider accepted sees the meeting
- * point at once; one declined can't open the ride any more and can't ask again (D74). With no
+ * Decline, until the ride leaves. A rider accepted sees the meeting point at once; one declined
+ * can't open the ride any more and can't ask again (D74), so Decline takes two taps (D76), unlike
+ * in Friends › Requests, where a rider can ask again. With no
  * place left, Accept waits until the group is made bigger (Edit ride).
  */
 export function RideRequests({ ride, members, onAnswered }: RideRequestsProps) {
@@ -69,10 +70,12 @@ function RequestRow({
   const toast = useToast()
   const online = useOnline()
   const [busy, setBusy] = useState(false)
+  const [armed, setArmed] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const name = member.displayName ?? t('kin.aRider')
 
   async function answer(accept: boolean) {
+    setArmed(false)
     setBusy(true)
     setMessage(null)
     const result = await answerRequest(rideId, member.riderId, accept)
@@ -122,13 +125,27 @@ function RequestRow({
       </button>
       <button
         type="button"
-        className="btn btn-ghost"
+        className={armed ? 'btn btn-ghost is-armed' : 'btn btn-ghost'}
         disabled={!online || busy}
-        aria-label={t('rideOut.requests.declineLabel', { name })}
-        onClick={() => void answer(false)}
+        aria-label={
+          armed
+            ? t('rideOut.requests.declineConfirm')
+            : t('rideOut.requests.declineLabel', { name })
+        }
+        aria-describedby={armed ? `${member.riderId}-decline-what` : undefined}
+        onClick={() => {
+          if (armed) void answer(false)
+          else setArmed(true)
+        }}
+        onBlur={() => setArmed(false)}
       >
-        {t('rideOut.requests.decline')}
+        {armed ? t('rideOut.requests.declineConfirm') : t('rideOut.requests.decline')}
       </button>
+      {armed ? (
+        <p className="kin-note" id={`${member.riderId}-decline-what`}>
+          {t('rideOut.requests.declineWhat', { name })}
+        </p>
+      ) : null}
       {message ? (
         <p className="form-msg" role="alert">
           <Icon name="alert" />
