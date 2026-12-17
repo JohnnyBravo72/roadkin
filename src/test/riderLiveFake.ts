@@ -2,7 +2,7 @@ import type { LiveTopic, RiderLiveHandlers } from '../lib/api/riderLive'
 
 /**
  * Stands in for src/lib/api/riderLive.ts in every unit test (src/test/setup.ts): no test reaches
- * Realtime. `fireKinChange()` and `fireRideChange()` play the database's broadcasts for whoever is
+ * Realtime. `fireKinChange()`, `fireRideChange()` and `fireInboxChange()` play the database's broadcasts for whoever is
  * watching; `fireJoined()` and `fireLost()` the channel.
  */
 const watchers = new Map<RiderLiveHandlers, string>()
@@ -25,6 +25,9 @@ export const fireKinChange = (riderId?: string) => signal('kin', riderId)
 
 /** The 'ride' broadcast to a rider (default: everyone watching). */
 export const fireRideChange = (riderId?: string) => signal('ride', riderId)
+
+/** The 'inbox' broadcast to a rider (default: everyone watching). */
+export const fireInboxChange = (riderId?: string) => signal('inbox', riderId)
 
 /** The channel was joined (again). */
 export function fireJoined() {

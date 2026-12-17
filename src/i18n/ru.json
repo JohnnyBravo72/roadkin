@@ -1051,5 +1051,25 @@
       "more_many": "(и ещё {{count}})",
       "more_other": "(и ещё {{count}})"
     }
+  },
+  "inbox": {
+    "title": "Уведомления",
+    "unread_one": "{{count}} новое",
+    "unread_few": "{{count}} новых",
+    "unread_many": "{{count}} новых",
+    "unread_other": "{{count}} новых",
+    "unreadOne": "Новое",
+    "friendRequest": "{{name}} хочет добавить тебя в друзья",
+    "friendAccepted": "{{name}} теперь у тебя в друзьях",
+    "rideRequest": "{{name}} просится в выезд: {{destination}}",
+    "rideAccepted": "Ты едешь: {{destination}}",
+    "ridePlanChanged": "План изменился: {{destination}}",
+    "rideCancelled": "Выезд отменён: {{destination}}",
+    "rideRemoved": "Ты больше не в этом выезде: {{destination}}",
+    "loading": "Загружаем уведомления…",
+    "empty": "Ничего нового. Здесь появятся запросы в друзья и изменения выездов.",
+    "kept": "Хранятся 30 дней.",
+    "markAll": "Отметить всё прочитанным",
+    "signInFirst": "Войди, чтобы увидеть уведомления."
   }
 }

@@ -242,6 +242,8 @@ insert into public.ride_members (ride_out_id, user_id, status, decided_at) value
 delete from public.ride_outs where id = '00000000-0000-4000-8000-000000001b02';
 select is_empty($$ select 1 from pg_temp.inbox_of('a05') where destination = 'Talsi' $$,
   'A ride that is over goes without a word, as in the nightly cleanup');
+-- As the delete-account function does it: with no rider signed in.
+select pg_temp.act_as(null);
 delete from auth.users where id = '00000000-0000-4000-8000-000000001a06';
 select set_eq($$ select kind from pg_temp.inbox_of('a05') where destination = 'Kolka' $$,
   $$ values ('ride_cancelled') $$, 'A leader who deletes their account cancels the ride');

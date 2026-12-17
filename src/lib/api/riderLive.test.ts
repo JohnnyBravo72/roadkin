@@ -44,13 +44,14 @@ beforeEach(() => {
 })
 
 describe("a rider's live channel", () => {
-  it("is the rider's own private topic, listening only for the two broadcasts", () => {
+  it("is the rider's own private topic, listening only for the three broadcasts", () => {
     watchRider('u1', handlers())
     expect(fake.topic).toBe('rider:u1')
     expect(fake.options).toEqual({ config: { private: true } })
     expect(fake.listeners.map(({ type, event }) => ({ type, event }))).toEqual([
       { type: 'broadcast', event: 'kin' },
       { type: 'broadcast', event: 'ride' },
+      { type: 'broadcast', event: 'inbox' },
     ])
   })
 

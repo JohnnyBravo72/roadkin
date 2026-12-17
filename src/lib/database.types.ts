@@ -682,6 +682,22 @@ export type Database = {
           rider_id: string
         }[]
       }
+      my_notifications: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          avatar_path: string
+          created_at: string
+          destination_name: string
+          display_name: string
+          id: string
+          kind: string
+          read_at: string
+          ride_out_id: string
+          rider_id: string
+        }[]
+      }
+      my_unread_notifications: { Args: Record<PropertyKey, never>; Returns: number }
+      mark_notifications_read: { Args: { notification?: string }; Returns: number }
       my_kin_requests: {
         Args: Record<PropertyKey, never>
         Returns: {

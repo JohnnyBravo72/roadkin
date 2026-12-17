@@ -1,7 +1,10 @@
 import { supabase } from '../supabase'
 
-/** What changed: the rider's Friends lists, or the ride-outs they lead, joined or asked to join. */
-export type LiveTopic = 'kin' | 'ride'
+/**
+ * What changed: the rider's Friends lists, the ride-outs they lead, joined or asked to join, or
+ * their inbox.
+ */
+export type LiveTopic = 'kin' | 'ride' | 'inbox'
 
 export interface RiderLiveHandlers {
   /** The database says something changed. It never says what. */
@@ -18,8 +21,9 @@ export const REOPEN_DELAYS_MS = [1000, 2000, 5000, 10_000, 30_000] as const
 export const STEADY_MS = 60_000
 
 /**
- * The signed-in rider's live channel (supabase/migrations/*_kin_live.sql and *_ride_outs_live.sql,
- * docs/ARCHITECTURE.md §5). The database sends an empty private broadcast, event 'kin' or 'ride',
+ * The signed-in rider's live channel (supabase/migrations/*_kin_live.sql, *_ride_outs_live.sql and
+ * *_notifications.sql, docs/ARCHITECTURE.md §5). The database sends an empty private broadcast,
+ * event 'kin', 'ride' or 'inbox',
  * to the rider's own topic (rider:<id>); only that rider may join it. The broadcast carries
  * nothing: the app asks the functions again, which apply every rule. Nobody is told that a friend
  * request was declined or that they were blocked; a rider taken off a ride gets the same signal
@@ -45,6 +49,7 @@ export function watchRider(riderId: string, handlers: RiderLiveHandlers): () => 
     channel
       .on('broadcast', { event: 'kin' }, () => handlers.onSignal('kin'))
       .on('broadcast', { event: 'ride' }, () => handlers.onSignal('ride'))
+      .on('broadcast', { event: 'inbox' }, () => handlers.onSignal('inbox'))
       .subscribe((status) => {
         if (stopped || closed) return
         if (status === 'SUBSCRIBED') {

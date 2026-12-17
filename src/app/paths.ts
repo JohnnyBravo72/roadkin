@@ -30,6 +30,8 @@ export const paths = {
   /** Where an opened personal link (/#rider=…) waits and is answered. */
   kinLink: '/friends/link',
   kinRider: '/friends/:riderId',
+  /** Behind Home's bell (RK-212). */
+  inbox: '/inbox',
   progress: '/progress',
   settings: '/settings',
   // Settings

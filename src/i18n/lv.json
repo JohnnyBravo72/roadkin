@@ -1043,5 +1043,24 @@
       "more_one": "(un vēl {{count}})",
       "more_other": "(un vēl {{count}})"
     }
+  },
+  "inbox": {
+    "title": "Paziņojumi",
+    "unread_zero": "{{count}} nelasītu",
+    "unread_one": "{{count}} nelasīts",
+    "unread_other": "{{count}} nelasīti",
+    "unreadOne": "Nelasīts",
+    "friendRequest": "{{name}} vēlas būt tavs draugs",
+    "friendAccepted": "{{name}} pieņēma tavu draudzības pieprasījumu",
+    "rideRequest": "{{name}} lūdz pievienoties: {{destination}}",
+    "rideAccepted": "Tu brauc līdzi: {{destination}}",
+    "ridePlanChanged": "Plāns mainīts: {{destination}}",
+    "rideCancelled": "Izbrauciens atcelts: {{destination}}",
+    "rideRemoved": "Tu vairs nebrauc šajā izbraucienā: {{destination}}",
+    "loading": "Ielādē paziņojumus…",
+    "empty": "Nekā jauna. Šeit parādās draudzības pieprasījumi un izbraucienu izmaiņas.",
+    "kept": "Glabājas 30 dienas.",
+    "markAll": "Atzīmēt visus kā lasītus",
+    "signInFirst": "Pieraksties, lai redzētu paziņojumus."
   }
 }

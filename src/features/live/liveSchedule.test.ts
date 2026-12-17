@@ -8,6 +8,9 @@ import {
   SIGNAL_DELAY_MS,
 } from './liveSchedule'
 
+/** What is read on the way back. */
+const EVERYTHING: LiveTopic[] = ['inbox', 'kin', 'ride']
+
 const state = { visibility: 'visible' as DocumentVisibilityState, online: true }
 let reads: LiveTopic[][]
 let schedule: ReturnType<typeof createLiveSchedule>
@@ -65,7 +68,7 @@ describe('signals', () => {
     expect(reads).toEqual([])
     unlock()
     pass(RETURN_DELAY_MS)
-    expect(reads).toEqual([['kin', 'ride']])
+    expect(reads).toEqual([EVERYTHING])
   })
 })
 
@@ -75,7 +78,7 @@ describe('coming back', () => {
     pass(600_000)
     unlock()
     pass(RETURN_DELAY_MS)
-    expect(reads).toEqual([['kin', 'ride']])
+    expect(reads).toEqual([EVERYTHING])
     pass(60_000)
     expect(reads).toHaveLength(1)
   })
@@ -93,7 +96,7 @@ describe('coming back', () => {
     expect(reads).toEqual([])
     schedule.joined()
     pass(SIGNAL_DELAY_MS)
-    expect(reads).toEqual([['kin', 'ride']])
+    expect(reads).toEqual([EVERYTHING])
     pass(60_000)
     expect(reads).toHaveLength(1)
   })
@@ -107,7 +110,7 @@ describe('coming back', () => {
     expect(reads).toEqual([])
     schedule.joined()
     pass(SIGNAL_DELAY_MS)
-    expect(reads).toEqual([['kin', 'ride']])
+    expect(reads).toEqual([EVERYTHING])
     pass(60_000)
     expect(reads).toHaveLength(1)
   })
@@ -154,7 +157,7 @@ describe('coming back', () => {
     pass(20_000)
     schedule.joined()
     pass(SIGNAL_DELAY_MS)
-    expect(reads).toEqual([['kin', 'ride']])
+    expect(reads).toEqual([EVERYTHING])
   })
 })
 
@@ -164,7 +167,7 @@ describe('the window in use again', () => {
     pass(FOCUS_QUIET_MS)
     schedule.focused()
     pass(RETURN_DELAY_MS)
-    expect(reads).toEqual([['kin', 'ride']])
+    expect(reads).toEqual([EVERYTHING])
 
     // To and fro between two windows.
     schedule.focused()
@@ -185,7 +188,7 @@ describe('the window in use again', () => {
     pass(50)
     schedule.focused()
     pass(60_000)
-    expect(reads).toEqual([['kin', 'ride']])
+    expect(reads).toEqual([EVERYTHING])
   })
 })
 
