@@ -34,7 +34,7 @@ Version 0.6.1 · **Waiting, and needs the push keys set up first** (ARCHITECTURE
 7. iPhone: in Safari the screen says the app must be installed. In the installed app, steps 1 to 3 work.
 
 ### 3. Riding mode (M6 task 4, RK-123, RK-248)
-Version 0.6.2 · **Not live yet** · the Android phone and the computer; steps 2, 4 and 5 need push (entry 2) to work first
+Version 0.6.2 · **Waiting** · the Android phone and the computer; steps 2, 4 and 5 need push (entry 2) to work first
 
 1. Phone: Ride › Start ride. The card says until when, the SOS pill is larger in the same place, and the Ride button has a cyan ring on every screen.
 2. Close RoadKin on the phone. From the computer, ask the phone's account to be friends. No push comes. Open the app: the inbox has it.
@@ -42,3 +42,10 @@ Version 0.6.2 · **Not live yet** · the Android phone and the computer; steps 2
 4. Right after End ride, one push says "1 notification while you rode".
 5. Post a ride-out on the computer that leaves in a few minutes and is back 10 minutes later; join it with the phone and close the app. The ride's page says from when until when riding mode will be on. At the departure it starts by itself; a change on another ride gives no push until the planned end, then one summary comes.
 6. One evening: leave Start ride on past midnight. It is off by itself at midnight.
+
+### 4. Opened without a network, hours later (bug found while building M6 task 5)
+Version 0.6.3 · **Not live yet** · the Android phone
+
+1. Signed in, close RoadKin completely and leave it for more than an hour.
+2. Turn on flight mode and open RoadKin. Home opens at once, not Sign in, and the SOS pill is there. Hold it: Call 112 shows (don't call).
+3. Turn flight mode off. Within a minute Home and Friends show your data again, without signing in.
