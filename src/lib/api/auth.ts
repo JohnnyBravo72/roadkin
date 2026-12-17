@@ -265,9 +265,18 @@ export function signInWithGoogle(): Promise<AuthResult> {
 
 /**
  * 'local' signs out this device, even offline (the session is removed before the server is
- * told). 'global' also ends every other session, which needs the network.
+ * told). 'global' also ends every other session, which needs the network, and first forgets every
+ * phone of the rider's, so a lost one gets no more notifications. (This phone's own subscription
+ * ends in AuthProvider, however the session ended.)
  */
-export function signOut(scope: SignOutScope): Promise<AuthResult> {
+export async function signOut(scope: SignOutScope): Promise<AuthResult> {
+  if (scope === 'global') {
+    try {
+      await supabase().rpc('remove_push_subscription', {})
+    } catch {
+      // Signing out matters more, and needs the same network.
+    }
+  }
   return run(() => supabase().auth.signOut({ scope }))
 }
 

@@ -297,6 +297,13 @@ export type Database = {
           },
         ]
       }
+      notification_prefs: {
+        Row: { friends: boolean; ride_outs: boolean; rider_id: string }
+        ComputedFields: never
+        Insert: { friends?: boolean; ride_outs?: boolean; rider_id: string }
+        Update: { friends?: boolean; ride_outs?: boolean; rider_id?: string }
+        Relationships: []
+      }
       notifications: {
         Row: {
           actor_id: string | null
@@ -708,6 +715,11 @@ export type Database = {
         }
       }
       leave_ride_out: { Args: { ride_id: string }; Returns: boolean }
+      remove_push_subscription: { Args: { endpoint?: string }; Returns: boolean }
+      save_push_subscription: {
+        Args: { auth: string; endpoint: string; language?: string; p256dh: string }
+        Returns: undefined
+      }
       mark_notifications_read: {
         Args: { notification?: string }
         Returns: number

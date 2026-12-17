@@ -50,6 +50,11 @@ describe('PWA set-up', () => {
     )
   })
 
+  it('loads the push part of the service worker, and keeps it out of the offline shell', () => {
+    expect(pwaOptions.workbox?.importScripts).toEqual(['push-sw.js'])
+    expect(pwaOptions.workbox?.globIgnores).toContain('**/push-sw.js')
+  })
+
   it('serves the app shell for any address offline', () => {
     expect(pwaOptions.workbox?.navigateFallback).toBe('index.html')
   })

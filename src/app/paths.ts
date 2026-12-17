@@ -45,6 +45,7 @@ export const paths = {
   privacyFind: '/settings/privacy/find',
   privacyBikes: '/settings/privacy/bikes',
   privacyBlocked: '/settings/privacy/blocked',
+  notifications: '/settings/notifications',
   language: '/settings/language',
   about: '/settings/about',
   // The December recording test (M8 task 1): five taps on the version in About.

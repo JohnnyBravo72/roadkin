@@ -19,6 +19,7 @@ import { KinScreen } from '../screens/KinScreen'
 import { LanguageScreen } from '../screens/LanguageScreen'
 import { MapScreen } from '../screens/MapScreen'
 import { MyQrScreen } from '../screens/MyQrScreen'
+import { NotificationsScreen } from '../screens/NotificationsScreen'
 import { PasswordScreen } from '../screens/PasswordScreen'
 import { PitstopScreen } from '../screens/PitstopScreen'
 import { PrivacyChoiceScreen } from '../screens/PrivacyChoiceScreen'
@@ -102,6 +103,7 @@ export const routes: RouteObject[] = [
       { path: paths.privacyFind, element: <PrivacyChoiceScreen setting="findableBy" /> },
       { path: paths.privacyBikes, element: <PrivacyChoiceScreen setting="bikesVisibility" /> },
       { path: paths.privacyBlocked, element: <BlockedRidersScreen /> },
+      { path: paths.notifications, element: <NotificationsScreen /> },
       { path: paths.language, element: <LanguageScreen /> },
       { path: paths.about, element: <AboutScreen /> },
       {

@@ -21,3 +21,14 @@ Version 0.6.0 · **Not live yet** · two devices, A and B, each with its own acc
 4. A moves the meeting point twice. B's inbox has one "Plan changed" entry, not two.
 5. A takes B off the ride. B's inbox says "You're no longer on this ride-out", without a name or a reason, and that entry opens nothing.
 6. Tap Mark all read. The dots and the number go.
+
+### 2. Push notifications (M6 task 3, RK-206, RK-122)
+Version 0.6.1 · **Not live yet, and needs the push keys set up first** (ARCHITECTURE.md §7, Push) · the Android phone, the computer, and an iPhone if there is one
+
+1. Phone: Settings › Notifications › Notifications on this phone. The phone asks; allow it. Close RoadKin completely.
+2. Computer: ask the phone's account to be friends. The phone shows "{name} wants to be your friend" within a few seconds. Tap it: Friends › Requests opens.
+3. With RoadKin open on the phone on another screen, cause a second one. Tapping it goes to its screen without a reload.
+4. A ride the phone's account joined: take it off the ride, then (on another ride) block it. Both pushes say "You're no longer on this ride-out: {destination}", with no difference between them. Decline a request to join: no push.
+5. Turn Friends off in Settings › Notifications. A new friend request gives no push, but is in the inbox.
+6. Sign out on the phone. Nothing arrives any more.
+7. iPhone: in Safari the screen says the app must be installed. In the installed app, steps 1 to 3 work.

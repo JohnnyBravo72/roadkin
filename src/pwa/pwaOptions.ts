@@ -42,6 +42,8 @@ export const pwaOptions: Partial<VitePWAOptions> = {
     icons: ICONS,
   },
   workbox: {
+    // Push (RK-206): shows notifications and opens the app from them (public/push-sw.js).
+    importScripts: ['push-sw.js'],
     // webp: the intro's photos, so the first launch looks right offline too.
     globPatterns: ['**/*.{js,css,html,ico,png,svg,webp}', ...PRECACHED_FONTS],
     // 404.html is a copy of index.html for GitHub Pages deep links; don't cache it twice.
@@ -52,6 +54,7 @@ export const pwaOptions: Partial<VitePWAOptions> = {
     // isn't matched by globPatterns.
     globIgnores: [
       '**/404.html',
+      '**/push-sw.js',
       '**/email/**',
       '**/qrDecoder-*.js',
       '**/maplibre-*.js',

@@ -171,6 +171,7 @@ describe('Settings', () => {
     expect(rows.map((row) => row.textContent)).toEqual([
       'Account and profile',
       'Privacy',
+      'Notifications',
       'Units and languageEnglish',
       'About',
     ])

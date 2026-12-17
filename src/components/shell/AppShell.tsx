@@ -11,6 +11,7 @@ import { AskOnce } from '../../features/kin/AskOnce'
 import { PendingKinRedirect } from '../../features/kin/PendingKinRedirect'
 import { useAskOnce } from '../../features/kin/useAskOnce'
 import { RiderLiveProvider } from '../../features/live/RiderLiveProvider'
+import { PushWatcher } from '../../features/push/PushWatcher'
 import { PendingRideRedirect } from '../../features/rideOut/PendingRideRedirect'
 import { RideNewsWatcher } from '../../features/rideOut/RideNewsWatcher'
 import { SheetProvider } from '../sheet/SheetProvider'
@@ -121,6 +122,7 @@ function ShellBody({
       <PendingKinRedirect />
       <PendingRideRedirect />
       <RideNewsWatcher />
+      <PushWatcher />
       {/* First in the tab order on every app screen; drawn over the screen's first row. */}
       {chrome && <SosButton />}
       <div className={scrolled ? 'top-scrim is-on' : 'top-scrim'} aria-hidden="true" />

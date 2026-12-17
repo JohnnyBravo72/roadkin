@@ -5,8 +5,7 @@ import { SubScreen } from '../components/screen/SubScreen'
 
 /**
  * Settings (from Home), as in the team's Settings sketch: only the sections that work so far
- * (D39). SOS and emergency, Ride and recording, Notifications, Help and support join when their
- * milestones ship.
+ * (D39). SOS and emergency, Ride and recording, Help and support join when their milestones ship.
  */
 export function SettingsScreen() {
   const { t } = useTranslation()
@@ -16,6 +15,7 @@ export function SettingsScreen() {
       <RowList>
         <RowLink to={paths.account} icon="user" label={t('settings.account.title')} />
         <RowLink to={paths.privacy} icon="lock" label={t('settings.privacy.title')} />
+        <RowLink to={paths.notifications} icon="bell" label={t('settings.notifications.title')} />
         <RowLink
           to={paths.language}
           icon="globe"

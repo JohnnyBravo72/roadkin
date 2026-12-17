@@ -127,8 +127,9 @@ begin
 end;
 $$;
 
--- Forgets this phone (turned off, or signed out). Only the rider's own.
-create function public.remove_push_subscription(endpoint text)
+-- Forgets this phone (turned off), or without an address every phone of the rider: "Sign out on all
+-- devices" must also stop the notifications on a phone that was lost. Only the rider's own.
+create function public.remove_push_subscription(endpoint text default null)
 returns boolean
 language plpgsql
 volatile
@@ -138,7 +139,10 @@ as $$
 begin
   delete from public.push_subscriptions s
   where s.rider_id = private.current_rider()
-    and s.endpoint = remove_push_subscription.endpoint;
+    and (
+      remove_push_subscription.endpoint is null
+      or s.endpoint = remove_push_subscription.endpoint
+    );
   return found;
 end;
 $$;

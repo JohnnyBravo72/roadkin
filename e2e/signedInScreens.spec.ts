@@ -220,6 +220,15 @@ const STATES: Array<{ name: string; open: (page: Page, lang: string) => Promise<
     },
   },
   {
+    name: 'Notifications',
+    open: async (page, lang) => {
+      await page.goto('/settings/notifications')
+      await expect(
+        page.getByRole('switch', { name: text(lang, 'settings.notifications.rideOuts') }),
+      ).toBeChecked()
+    },
+  },
+  {
     name: 'Privacy',
     open: async (page, lang) => {
       await page.goto('/settings/privacy')

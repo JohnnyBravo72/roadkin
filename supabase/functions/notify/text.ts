@@ -1,0 +1,79 @@
+/**
+ * What a push says and opens (RK-206). The lines are the inbox's own (src/i18n, `inbox.*`);
+ * text.test.ts keeps the two the same. One row of push_job() in, one notification out.
+ */
+
+export interface PushRow {
+  endpoint: string
+  p256dh: string
+  auth: string
+  language: string
+  kind: string
+  display_name: string | null
+  rider_id: string | null
+  ride_out_id: string | null
+  destination_name: string | null
+}
+
+type Line = (name: string, destination: string) => string
+
+export const LINES: Record<string, Record<string, Line>> = {
+  en: {
+    friend_request: (name) => `${name} wants to be your friend`,
+    friend_accepted: (name) => `${name} accepted your friend request`,
+    ride_request: (name, destination) => `${name} asks to join: ${destination}`,
+    ride_accepted: (_, destination) => `You're in: ${destination}`,
+    ride_plan_changed: (_, destination) => `Plan changed: ${destination}`,
+    ride_cancelled: (_, destination) => `Ride-out cancelled: ${destination}`,
+    ride_removed: (_, destination) => `You're no longer on this ride-out: ${destination}`,
+  },
+  lv: {
+    friend_request: (name) => `${name} vēlas būt tavs draugs`,
+    friend_accepted: (name) => `${name} pieņēma tavu draudzības pieprasījumu`,
+    ride_request: (name, destination) => `${name} lūdz pievienoties: ${destination}`,
+    ride_accepted: (_, destination) => `Tu brauc līdzi: ${destination}`,
+    ride_plan_changed: (_, destination) => `Plāns mainīts: ${destination}`,
+    ride_cancelled: (_, destination) => `Izbrauciens atcelts: ${destination}`,
+    ride_removed: (_, destination) => `Tu vairs nebrauc šajā izbraucienā: ${destination}`,
+  },
+  ru: {
+    friend_request: (name) => `${name} хочет добавить тебя в друзья`,
+    friend_accepted: (name) => `${name} теперь у тебя в друзьях`,
+    ride_request: (name, destination) => `${name} просится в выезд: ${destination}`,
+    ride_accepted: (_, destination) => `Ты едешь: ${destination}`,
+    ride_plan_changed: (_, destination) => `План изменился: ${destination}`,
+    ride_cancelled: (_, destination) => `Выезд отменён: ${destination}`,
+    ride_removed: (_, destination) => `Ты больше не в этом выезде: ${destination}`,
+  },
+}
+
+export const A_RIDER: Record<string, string> = { en: 'A rider', lv: 'Kāds braucējs', ru: 'Райдер' }
+
+/** What the service worker gets (public/push-sw.js). */
+export interface PushMessage {
+  body: string
+  /** Where a tap goes, below the app's own address. */
+  path: string
+  /** The same news again replaces the notification on the phone instead of adding one. */
+  tag: string
+}
+
+/** Null for a kind this version doesn't know. */
+export function pushMessage(row: PushRow): PushMessage | null {
+  const language = row.language in LINES ? row.language : 'en'
+  const line = LINES[language][row.kind]
+  if (!line) return null
+  return {
+    body: line(row.display_name ?? A_RIDER[language], row.destination_name ?? ''),
+    path: pathOf(row),
+    tag: `${row.kind}:${row.ride_out_id ?? ''}:${row.rider_id ?? ''}`,
+  }
+}
+
+function pathOf(row: PushRow): string {
+  if (row.kind === 'friend_request') return 'friends?tab=requests'
+  if (row.kind === 'friend_accepted' && row.rider_id) return `friends/${row.rider_id}`
+  // A ride the rider was taken off can't be opened: the inbox says what happened.
+  if (row.ride_out_id) return `ride/${row.ride_out_id}`
+  return 'inbox'
+}

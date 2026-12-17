@@ -8,7 +8,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(33);
+select plan(35);
 
 -- ---------- structure ----------
 select ok(
@@ -168,6 +168,13 @@ select is_empty('select 1 from public.push_subscriptions', 'A browser that is go
 
 select pg_temp.subscribe('h-' || n) from generate_series(1, 11) n;
 select is((select count(*)::int from public.push_subscriptions), 10, 'At most ten phones a rider');
+
+select ok(public.remove_push_subscription(), 'Sign out on all devices forgets every phone');
+select is_empty(
+  $$ select 1 from public.push_subscriptions
+     where rider_id = '00000000-0000-4000-8000-000000001c02' $$,
+  '...so a lost phone gets nothing more'
+);
 
 select * from finish();
 rollback;

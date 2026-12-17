@@ -3,6 +3,7 @@ import { onAuthChange } from '../../lib/api/auth'
 import { hasSupabaseConfig } from '../../lib/supabase'
 import { forgetHomeGarage } from '../garage/homeGarageCache'
 import { forgetMainBike } from '../garage/mainBike'
+import { endPushOnThisPhone } from '../push/thisPhone'
 import { forgetRides } from '../rideOut/knownRides'
 import { forgetRideArea } from '../rideOut/rideArea'
 import { AuthContext, type AuthState } from './authContext'
@@ -29,6 +30,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         void forgetHomeGarage()
         forgetRideArea()
         forgetRides()
+        // Its notifications were for the rider who just left.
+        void endPushOnThisPhone()
       }
       setState(user ? { status: 'signedIn', user } : { status: 'signedOut', user: null })
     })
