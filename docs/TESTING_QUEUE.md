@@ -66,7 +66,7 @@ Version 0.6.5 · **Waiting** · two accounts
 2. Tap Decline twice: the request is gone. In Friends › Requests, Decline still takes one tap.
 
 ### 7. Emergency contacts, without email yet (M6 task 2, RK-089, RK-203, D76)
-Version 0.6.6 · **Not live yet** · the Android phone, an iPhone, and two people who agree to get test texts. **Don't call 112**
+Version 0.6.6 · **Waiting** · the Android phone, an iPhone, and two people who agree to get test texts. **Don't call 112**
 
 1. Settings › SOS and emergency › Emergency contacts: add both people. Tap Tell for one: your SMS app opens with the words and a link. Send it.
 2. They open the link on their own phone, without RoadKin: the page says who added them, in the language you chose. They tap "I don't want this". Your bell counts, and the contact shows without the number. Adding the same number again is refused.
