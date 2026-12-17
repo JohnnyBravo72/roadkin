@@ -7,6 +7,7 @@ import { endPushOnThisPhone } from '../push/thisPhone'
 import { forgetRides } from '../rideOut/knownRides'
 import { forgetRideArea } from '../rideOut/rideArea'
 import { forgetRiding } from '../riding/keptRiding'
+import { forgetMedicalInfo } from '../sos/medical'
 import { AuthContext, type AuthState } from './authContext'
 import { setGuest } from './guest'
 import { useAccountLanguage } from './useAccountLanguage'
@@ -32,6 +33,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         forgetRideArea()
         forgetRides()
         forgetRiding()
+        // Health data stays with whoever typed it (D35).
+        forgetMedicalInfo()
         // Its notifications were for the rider who just left.
         void endPushOnThisPhone()
       }

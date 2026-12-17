@@ -18,6 +18,7 @@ import { IntroScreen } from '../screens/IntroScreen'
 import { KinScreen } from '../screens/KinScreen'
 import { LanguageScreen } from '../screens/LanguageScreen'
 import { MapScreen } from '../screens/MapScreen'
+import { MedicalInfoScreen } from '../screens/MedicalInfoScreen'
 import { MyQrScreen } from '../screens/MyQrScreen'
 import { NotificationsScreen } from '../screens/NotificationsScreen'
 import { PasswordScreen } from '../screens/PasswordScreen'
@@ -37,6 +38,7 @@ import { ScanScreen } from '../screens/ScanScreen'
 import { ServiceItemScreen } from '../screens/ServiceItemScreen'
 import { SettingsScreen } from '../screens/SettingsScreen'
 import { SignInScreen } from '../screens/SignInScreen'
+import { SosSettingsScreen } from '../screens/SosSettingsScreen'
 import StyleCheck from '../screens/StyleCheck'
 import { RecordingTestScreen } from '../screens/RecordingTestScreen'
 import { trackNavDirection, type NavDirectionState } from './navDirection'
@@ -103,6 +105,8 @@ export const routes: RouteObject[] = [
       { path: paths.privacyFind, element: <PrivacyChoiceScreen setting="findableBy" /> },
       { path: paths.privacyBikes, element: <PrivacyChoiceScreen setting="bikesVisibility" /> },
       { path: paths.privacyBlocked, element: <BlockedRidersScreen /> },
+      { path: paths.sos, element: <SosSettingsScreen /> },
+      { path: paths.sosMedical, element: <MedicalInfoScreen /> },
       { path: paths.notifications, element: <NotificationsScreen /> },
       { path: paths.language, element: <LanguageScreen /> },
       { path: paths.about, element: <AboutScreen /> },

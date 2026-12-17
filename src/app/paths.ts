@@ -45,6 +45,8 @@ export const paths = {
   privacyFind: '/settings/privacy/find',
   privacyBikes: '/settings/privacy/bikes',
   privacyBlocked: '/settings/privacy/blocked',
+  sos: '/settings/sos',
+  sosMedical: '/settings/sos/medical',
   notifications: '/settings/notifications',
   language: '/settings/language',
   about: '/settings/about',

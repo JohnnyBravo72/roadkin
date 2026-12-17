@@ -273,3 +273,14 @@
   font-size: var(--fs-body-s);
   color: var(--muted);
 }
+
+/* Settings › Medical information: the blood types. */
+.medical-blood {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.medical-blood legend {
+  margin-bottom: 8px;
+}

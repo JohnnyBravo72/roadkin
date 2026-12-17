@@ -20,7 +20,7 @@ test.describe('SOS bottom sheet (390×844)', () => {
     await expect(sheet.getByRole('link', { name: 'Call 112' })).toHaveAttribute('href', 'tel:112')
     await expect(sheet).toContainText('Life in danger? Call 112 directly.')
     await expect(sheet).toContainText('It never replaces emergency services.')
-    await expect(sheet).toContainText("For now it doesn't alert anyone.")
+    await expect(sheet).toContainText("RoadKin doesn't alert anyone yet.")
     // Everything behind the sheet is inert.
     await expect(page.locator('.sheet-host')).toHaveAttribute('inert', '')
   })

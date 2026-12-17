@@ -104,3 +104,89 @@
 .sos-sheet__note strong {
   color: var(--paper);
 }
+
+/* Call 112: always first. Calm (nobody hurt): still red, in outline, never smaller to hit. */
+.sos-call--calm {
+  border: 2px solid var(--sos);
+  color: var(--sos-text);
+  text-decoration: none;
+}
+
+.sos-part,
+.sos-where {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sos-where {
+  padding: 14px 16px;
+}
+
+.sos-where h3,
+.sos-part h3 {
+  margin: 0;
+}
+
+/* Read out over the phone, so large figures of the same width. */
+.sos-where__point {
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.sos-where__code b {
+  white-space: nowrap;
+}
+
+.sos-where__accuracy,
+.sos-where__copied {
+  font-size: var(--fs-body-s);
+  color: var(--muted);
+}
+
+.sos-where__copied:empty {
+  display: none;
+}
+
+.sos-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.sos-choice {
+  min-height: var(--btn-h);
+  padding: 8px 12px;
+  border: 1px solid var(--paper-a25);
+  border-radius: var(--r-md);
+  background: var(--night-3);
+  font-weight: 700;
+  overflow-wrap: break-word;
+}
+
+.sos-choice[aria-pressed='true'] {
+  border-color: var(--paper);
+  background: var(--paper);
+  color: var(--night);
+}
+
+.sos-hurt {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.sos-hurt > span {
+  grid-column: 1 / -1;
+  font-weight: 700;
+}
+
+.sos-blood {
+  font-size: 24px;
+}
+
+.sos-medical-notes {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

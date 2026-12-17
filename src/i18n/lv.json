@@ -29,10 +29,41 @@
     "cancel": "Atcelt",
     "eyebrow": "Saņemt palīdzību",
     "title": "SOS",
-    "placeholder": "Drīzumā SOS lūgs palīdzību arī tavām ārkārtas kontaktpersonām, taviem draugiem un braucējiem tuvumā. Pagaidām tas nevienu nebrīdina.",
     "call112": "Zvanīt 112",
     "noteStrong": "Apdraudēta dzīvība? Zvani uzreiz 112.",
-    "note": "RoadKin piesaista palīdzību no braucējiem un servisiem, bet nekad neaizstāj glābšanas dienestus."
+    "note": "RoadKin piesaista palīdzību no braucējiem un servisiem, bet nekad neaizstāj glābšanas dienestus.",
+    "urgentText": "Kāds ir cietis, vai neesi drošs? Vispirms zvani. Nolasi viņiem atrašanās vietu zemāk.",
+    "calmText": "Neviens nav cietis? Zvanīt 112 vari jebkurā brīdī.",
+    "where": {
+      "title": "Kur tu esi",
+      "show": "Rādīt manu atrašanās vietu",
+      "locating": "Nosaka atrašanās vietu…",
+      "denied": "RoadKin atrašanās vieta ir izslēgta šī telefona iestatījumos. Nosauc ceļu, tuvāko pilsētu vai ceļa zīmi.",
+      "unavailable": "Šobrīd telefons nezina atrašanās vietu. Nosauc ceļu, tuvāko pilsētu vai ceļa zīmi.",
+      "plusCode": "Plus Code",
+      "accuracy": "Aptuveni {{meters}} m robežās",
+      "copy": "Kopēt atrašanās vietu",
+      "copied": "Nokopēts.",
+      "copyFailed": "Neizdevās nokopēt. Nolasi to skaļi."
+    },
+    "what": {
+      "title": "Kas notika",
+      "accident": "Negadījums",
+      "breakdown": "Bojājums",
+      "outOfFuel": "Beigusies degviela",
+      "other": "Kas cits"
+    },
+    "hurt": {
+      "question": "Vai kāds ir cietis?",
+      "yes": "Jā",
+      "no": "Nē"
+    },
+    "alertsNobody": "RoadKin pagaidām nevienu nebrīdina. Zvani vai parādi atrašanās vietu kādam, kurš var palīdzēt.",
+    "helpers": {
+      "title": "Tam, kurš tev palīdz",
+      "bloodType": "Asinsgrupa",
+      "onlyHere": "Glabājas tikai šajā telefonā."
+    }
   },
   "sheet": {
     "close": "Aizvērt"
@@ -592,6 +623,26 @@
       "whileRiding": "Kamēr brauc",
       "onlySafety": "Tikai drošības brīdinājumi",
       "onlySafetyHint": "Kad pieskaries Sākt braucienu, un izbraucienos, kuros piedalies. Pārējais pagaida un pienāk vienā kopsavilkumā."
+    },
+    "sos": {
+      "title": "SOS un ārkārtas gadījumi",
+      "signInFirst": "Pieraksties, lai iestatītu SOS un ārkārtas gadījumus.",
+      "medical": {
+        "title": "Medicīniskā informācija",
+        "intro": "Glabājas tikai šajā telefonā un redzama tavā SOS ekrānā tam, kurš tev palīdz. RoadKin to nekad nesaņem. Izrakstoties tā tiek dzēsta.",
+        "bloodType": "Asinsgrupa",
+        "notes": "Piezīmes",
+        "notesHint": "Alerģijas, zāles, slimības",
+        "save": "Saglabāt",
+        "saved": "Saglabāts šajā telefonā.",
+        "failed": "Telefons to nevarēja saglabāt.",
+        "remove": "Dzēst no šī telefona",
+        "removed": "Dzēsts.",
+        "idTitle": "Aizpildi arī telefona medicīnisko karti",
+        "idText": "Mediķi to var atvērt arī bloķētā telefonā. RoadKin tur atvērt nevar.",
+        "idIphone": "iPhone: lietotne Veselība, tavs attēls, medicīniskais ID. Ieslēdz rādīšanu bloķētā ekrānā.",
+        "idAndroid": "Android: Iestatījumi, Drošība un ārkārtas situācijas, Medicīniskā informācija. Dažādos telefonos nosaukumi nedaudz atšķiras."
+      }
     }
   },
   "pwa": {
