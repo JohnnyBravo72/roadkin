@@ -297,6 +297,62 @@ export type Database = {
           },
         ]
       }
+      notifications: {
+        Row: {
+          actor_id: string | null
+          created_at: string
+          destination_name: string | null
+          id: string
+          kind: string
+          read_at: string | null
+          ride_out_id: string | null
+          rider_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          created_at?: string
+          destination_name?: string | null
+          id?: string
+          kind: string
+          read_at?: string | null
+          ride_out_id?: string | null
+          rider_id: string
+        }
+        Update: {
+          actor_id?: string | null
+          created_at?: string
+          destination_name?: string | null
+          id?: string
+          kind?: string
+          read_at?: string | null
+          ride_out_id?: string | null
+          rider_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_ride_out_id_fkey"
+            columns: ["ride_out_id"]
+            isOneToOne: false
+            referencedRelation: "ride_outs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_rider_id_fkey"
+            columns: ["rider_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       odometer_readings: {
         Row: {
           bike_id: string
@@ -652,6 +708,10 @@ export type Database = {
         }
       }
       leave_ride_out: { Args: { ride_id: string }; Returns: boolean }
+      mark_notifications_read: {
+        Args: { notification?: string }
+        Returns: number
+      }
       move_meeting_point: {
         Args: {
           meeting_lat: number
@@ -682,6 +742,19 @@ export type Database = {
           rider_id: string
         }[]
       }
+      my_kin_requests: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          avatar_path: string
+          bike_model: string
+          direction: string
+          display_name: string
+          expires_at: string
+          handle: string
+          rider_id: string
+          sent_at: string
+        }[]
+      }
       my_notifications: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -694,21 +767,6 @@ export type Database = {
           read_at: string
           ride_out_id: string
           rider_id: string
-        }[]
-      }
-      my_unread_notifications: { Args: Record<PropertyKey, never>; Returns: number }
-      mark_notifications_read: { Args: { notification?: string }; Returns: number }
-      my_kin_requests: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          avatar_path: string
-          bike_model: string
-          direction: string
-          display_name: string
-          expires_at: string
-          handle: string
-          rider_id: string
-          sent_at: string
         }[]
       }
       my_profile: {
@@ -767,6 +825,10 @@ export type Database = {
         }[]
       }
       my_rider_link: { Args: Record<PropertyKey, never>; Returns: string }
+      my_unread_notifications: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       nearby_ride_outs: {
         Args: { lat: number; lng: number; radius_km?: number }
         Returns: Database["public"]["CompositeTypes"]["ride_out_card"][]
