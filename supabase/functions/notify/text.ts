@@ -15,6 +15,15 @@ export interface PushRow {
   destination_name: string | null
 }
 
+/** One row of push_summary_job(): how much waited while the rider rode (D63). */
+export interface SummaryRow {
+  endpoint: string
+  p256dh: string
+  auth: string
+  language: string
+  held_other: number
+}
+
 type Line = (name: string, destination: string) => string
 
 export const LINES: Record<string, Record<string, Line>> = {
@@ -67,6 +76,34 @@ export function pushMessage(row: PushRow): PushMessage | null {
     body: line(row.display_name ?? A_RIDER[language], row.destination_name ?? ''),
     path: pathOf(row),
     tag: `${row.kind}:${row.ride_out_id ?? ''}:${row.rider_id ?? ''}`,
+  }
+}
+
+/** In each language's own plural forms (Intl.PluralRules). */
+const SUMMARIES: Record<string, Partial<Record<Intl.LDMLPluralRule, string>>> = {
+  en: { one: 'notification while you rode', other: 'notifications while you rode' },
+  lv: {
+    zero: 'paziņojumu, kamēr brauci',
+    one: 'paziņojums, kamēr brauci',
+    other: 'paziņojumi, kamēr brauci',
+  },
+  ru: {
+    one: 'уведомление за время поездки',
+    few: 'уведомления за время поездки',
+    many: 'уведомлений за время поездки',
+    other: 'уведомления за время поездки',
+  },
+}
+
+/** "2 notifications while you rode": one push when riding mode ends, instead of each. */
+export function summaryMessage(row: SummaryRow): PushMessage {
+  const language = row.language in SUMMARIES ? row.language : 'en'
+  const forms = SUMMARIES[language]
+  const form = new Intl.PluralRules(language).select(row.held_other)
+  return {
+    body: `${row.held_other} ${forms[form] ?? forms.other}`,
+    path: 'inbox',
+    tag: 'riding-summary',
   }
 }
 

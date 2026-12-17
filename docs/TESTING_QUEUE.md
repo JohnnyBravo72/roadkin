@@ -13,7 +13,7 @@ How to use it: check that Settings › About shows at least the version of the e
 ## Entries
 
 ### 1. The inbox behind Home's bell (M6 task 3, RK-212)
-Version 0.6.0 · **Not live yet** · two devices, A and B, each with its own account
+Version 0.6.0 · **Waiting** · two devices, A and B, each with its own account
 
 1. A asks B to be friends (end the friendship first if needed). On B, Home's bell shows a gold number without a reload. Tap the bell, then the entry: Friends › Requests opens.
 2. B accepts. A's bell counts, and the entry says that B accepted.
@@ -23,7 +23,7 @@ Version 0.6.0 · **Not live yet** · two devices, A and B, each with its own acc
 6. Tap Mark all read. The dots and the number go.
 
 ### 2. Push notifications (M6 task 3, RK-206, RK-122)
-Version 0.6.1 · **Not live yet, and needs the push keys set up first** (ARCHITECTURE.md §7, Push) · the Android phone, the computer, and an iPhone if there is one
+Version 0.6.1 · **Waiting, and needs the push keys set up first** (ARCHITECTURE.md §7, Push) · the Android phone, the computer, and an iPhone if there is one
 
 1. Phone: Settings › Notifications › Notifications on this phone. The phone asks; allow it. Close RoadKin completely.
 2. Computer: ask the phone's account to be friends. The phone shows "{name} wants to be your friend" within a few seconds. Tap it: Friends › Requests opens.
@@ -32,3 +32,13 @@ Version 0.6.1 · **Not live yet, and needs the push keys set up first** (ARCHITE
 5. Turn Friends off in Settings › Notifications. A new friend request gives no push, but is in the inbox.
 6. Sign out on the phone. Nothing arrives any more.
 7. iPhone: in Safari the screen says the app must be installed. In the installed app, steps 1 to 3 work.
+
+### 3. Riding mode (M6 task 4, RK-123, RK-248)
+Version 0.6.2 · **Not live yet** · the Android phone and the computer; steps 2, 4 and 5 need push (entry 2) to work first
+
+1. Phone: Ride › Start ride. The card says until when, the SOS pill is larger in the same place, and the Ride button has a cyan ring on every screen.
+2. Close RoadKin on the phone. From the computer, ask the phone's account to be friends. No push comes. Open the app: the inbox has it.
+3. Close and open RoadKin: riding mode is still on. Tap End ride: the pill and the ring are back to normal.
+4. Right after End ride, one push says "1 notification while you rode".
+5. Post a ride-out on the computer that leaves in a few minutes and is back 10 minutes later; join it with the phone and close the app. The ride's page says from when until when riding mode will be on. At the departure it starts by itself; a change on another ride gives no push until the planned end, then one summary comes.
+6. One evening: leave Start ride on past midnight. It is off by itself at midnight.

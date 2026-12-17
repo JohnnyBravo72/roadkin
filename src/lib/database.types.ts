@@ -300,18 +300,24 @@ export type Database = {
       notification_prefs: {
         Row: {
           friends: boolean
+          only_safety_while_riding: boolean
           ride_outs: boolean
+          time_zone: string
           rider_id: string
         }
         ComputedFields: never
         Insert: {
           friends?: boolean
+          only_safety_while_riding?: boolean
           ride_outs?: boolean
+          time_zone?: string
           rider_id: string
         }
         Update: {
           friends?: boolean
+          only_safety_while_riding?: boolean
           ride_outs?: boolean
+          time_zone?: string
           rider_id?: string
         }
         Relationships: [
@@ -824,6 +830,17 @@ export type Database = {
           sent_at: string
         }[]
       }
+      my_riding: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          destination_name: string
+          ends_at: string
+          ride_out_id: string
+          started_at: string
+        }[]
+      }
+      start_riding: { Args: Record<PropertyKey, never>; Returns: undefined }
+      end_riding: { Args: Record<PropertyKey, never>; Returns: undefined }
       my_notifications: {
         Args: Record<PropertyKey, never>
         Returns: {

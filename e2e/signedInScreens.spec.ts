@@ -29,6 +29,7 @@ import { bike, isoDay, mockGarageServer, serviceItem } from './garageMock'
 import { inboxRow, mockInboxServer } from './inboxMock'
 import { mockProfileServer } from './profileMock'
 import { memberRow, mockRideOutServer, rideRow } from './rideOutMock'
+import { mockRidingServer, ridingRow } from './ridingMock'
 import { mockSupabaseAuth, RIDER, startSignedIn } from './supabaseMock'
 
 /**
@@ -185,6 +186,32 @@ const STATES: Array<{ name: string; open: (page: Page, lang: string) => Promise<
     open: async (page, lang) => {
       await page.goto('/inbox')
       await expect(page.getByRole('button', { name: text(lang, 'inbox.markAll') })).toBeVisible()
+    },
+  },
+  {
+    name: 'Home, riding',
+    open: async (page, lang) => {
+      await mockRidingServer(page, ridingRow())
+      await page.goto('/')
+      await expect(page.locator('html[data-riding]')).toHaveCount(1)
+      await expect(page.getByText(text(lang, 'garage.service.status.soon'))).toBeVisible()
+    },
+  },
+  {
+    name: 'Ride, riding',
+    open: async (page, lang) => {
+      await mockRidingServer(page, ridingRow({ destination_name: 'Kuldīgas rumba' }))
+      await page.goto('/ride')
+      await expect(page.getByRole('button', { name: text(lang, 'riding.end') })).toBeVisible()
+    },
+  },
+  {
+    name: 'Riding is over',
+    open: async (page, lang) => {
+      // The tours go on without riding mode.
+      await mockRidingServer(page, null)
+      await page.goto('/ride')
+      await expect(page.getByRole('button', { name: text(lang, 'riding.start') })).toBeVisible()
     },
   },
   {

@@ -130,6 +130,9 @@ function defaultAnswer(request: RecordedRequest): Answer {
       // Where the rider stands on their rides, read at every signed-in start: none, unless the
       // test mocks ride-outs (rideOutMock.ts), which sees requests first.
       return { status: 200, body: [] }
+    case '/rest/v1/rpc/my_riding':
+      // Riding mode, read at every signed-in start: off, unless the test mocks it (ridingMock.ts).
+      return { status: 200, body: [] }
     case '/rest/v1/notification_prefs':
       // Settings › Notifications: no row yet, everything on; saving answers with nothing.
       return request.method === 'GET' ? { status: 200, body: [] } : { status: 201 }

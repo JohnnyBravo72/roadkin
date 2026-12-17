@@ -1,17 +1,24 @@
 /**
  * notify (RK-206): sends one inbox entry to the rider's phones. docs/ARCHITECTURE.md §6.
  *
- * Called only by the database (supabase/migrations/*_push.sql): POST {"notification": id} with the
- * shared secret in x-notify-secret. push_job() says which phones and what, and applies every rule;
- * nothing in the request can name a rider, a phone or a text.
+ * Called only by the database (supabase/migrations/*_push.sql, *_riding_mode.sql): POST
+ * {"notification": id}, or {"summary": id} when riding mode has ended, with the shared secret in
+ * x-notify-secret. push_job() and push_summary_job() say which phones and what, and apply every
+ * rule; nothing in the request can name a rider, a phone or a text.
  *
  * Answers 200 {"sent", "gone", "failed"}: how many phones; 400 body; 401 secret; 405 method; 500.
  * Logs say how many and which status, never who, where or what.
  *
  * No Deno or Supabase imports: unit tests run it with fakes (handler.test.ts).
  */
-import { pushMessage, type PushRow } from './text.ts'
-import { encryptMessage, vapidHeader, type VapidKeys } from './webPush.ts'
+import {
+  pushMessage,
+  summaryMessage,
+  type PushMessage,
+  type PushRow,
+  type SummaryRow,
+} from './text.ts'
+import { encryptMessage, vapidHeader, type PushTarget, type VapidKeys } from './webPush.ts'
 
 interface Failure {
   message?: string
@@ -23,6 +30,10 @@ export interface AdminClient {
     fn: 'push_job',
     args: { notification: string },
   ): PromiseLike<{ data: PushRow[] | null; error: Failure | null }>
+  rpc(
+    fn: 'push_summary_job',
+    args: { session: string },
+  ): PromiseLike<{ data: SummaryRow[] | null; error: Failure | null }>
   rpc(
     fn: 'push_result',
     args: { endpoint: string; gone: boolean },
@@ -55,8 +66,20 @@ export function createHandler({
       headers: { 'content-type': 'application/json' },
     })
 
-  async function deliver(row: PushRow): Promise<'sent' | 'gone' | 'failed'> {
-    const message = pushMessage(row)
+  /** What to send to which phone, or null when the database can't say. */
+  async function work(job: Job): Promise<[PushTarget, PushMessage | null][] | null> {
+    if (job.kind === 'summary') {
+      const { data, error } = await admin.rpc('push_summary_job', { session: job.id })
+      return error || !data ? null : data.map((row) => [row, summaryMessage(row)])
+    }
+    const { data, error } = await admin.rpc('push_job', { notification: job.id })
+    return error || !data ? null : data.map((row) => [row, pushMessage(row)])
+  }
+
+  async function deliver(
+    row: PushTarget,
+    message: PushMessage | null,
+  ): Promise<'sent' | 'gone' | 'failed'> {
     if (!message) return 'failed'
     try {
       const response = await send(row.endpoint, {
@@ -92,27 +115,36 @@ export function createHandler({
     if (!sameText(request.headers.get('x-notify-secret') ?? '', secret)) {
       return answer(401, { error: 'unauthorized' })
     }
-    const id = await notificationId(request)
-    if (!id) return answer(400, { error: 'body' })
+    const job = await jobOf(request)
+    if (!job) return answer(400, { error: 'body' })
 
-    const { data, error } = await admin.rpc('push_job', { notification: id })
-    if (error || !data) {
-      log('notify: push_job failed')
+    const messages = await work(job)
+    if (!messages) {
+      log('notify: the database could not say what to send')
       return answer(500, { error: 'database' })
     }
-    const results = await Promise.all(data.map(deliver))
+    const results = await Promise.all(messages.map(([row, message]) => deliver(row, message)))
     const count = (what: string) => results.filter((result) => result === what).length
     return answer(200, { sent: count('sent'), gone: count('gone'), failed: count('failed') })
   }
 }
 
-async function notificationId(request: Request): Promise<string | null> {
+interface Job {
+  kind: 'notification' | 'summary'
+  id: string
+}
+
+async function jobOf(request: Request): Promise<Job | null> {
   try {
-    const { notification } = (await request.json()) as { notification?: unknown }
-    return typeof notification === 'string' && UUID.test(notification) ? notification : null
+    const body = (await request.json()) as Record<string, unknown>
+    for (const kind of ['notification', 'summary'] as const) {
+      const id = body[kind]
+      if (typeof id === 'string' && UUID.test(id)) return { kind, id }
+    }
   } catch {
-    return null
+    // Not JSON.
   }
+  return null
 }
 
 /** Compares without stopping at the first difference. An empty secret never matches. */

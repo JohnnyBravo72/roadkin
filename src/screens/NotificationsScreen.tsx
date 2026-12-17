@@ -145,6 +145,18 @@ function Choices({ riderId }: { riderId: string }) {
               onChange={(rideOuts) => void choose({ ...choices, rideOuts })}
             />
           </div>
+          <GroupHeading>{t('settings.notifications.whileRiding')}</GroupHeading>
+          <div className="card">
+            <SwitchRow
+              label={t('settings.notifications.onlySafety')}
+              hint={t('settings.notifications.onlySafetyHint')}
+              checked={choices.onlySafetyWhileRiding}
+              disabled={busy || !online}
+              onChange={(onlySafetyWhileRiding) =>
+                void choose({ ...choices, onlySafetyWhileRiding })
+              }
+            />
+          </div>
         </>
       ) : null}
       <p className="screen-note">

@@ -13,7 +13,13 @@ import { createLiveSchedule } from './liveSchedule'
 export function RiderLiveProvider({ children }: { children: ReactNode }) {
   const { status, user } = useAuth()
   const riderId = status === 'signedIn' ? (user?.id ?? null) : null
-  const [versions, setVersions] = useState<LiveVersions>({ kin: 0, ride: 0, inbox: 0, at: 0 })
+  const [versions, setVersions] = useState<LiveVersions>({
+    kin: 0,
+    ride: 0,
+    inbox: 0,
+    riding: 0,
+    at: 0,
+  })
 
   useEffect(() => {
     if (!riderId) return
@@ -22,6 +28,7 @@ export function RiderLiveProvider({ children }: { children: ReactNode }) {
         kin: due.has('kin') ? v.kin + 1 : v.kin,
         ride: due.has('ride') ? v.ride + 1 : v.ride,
         inbox: due.has('inbox') ? v.inbox + 1 : v.inbox,
+        riding: due.has('riding') ? v.riding + 1 : v.riding,
         at: Date.now(),
       }))
     })

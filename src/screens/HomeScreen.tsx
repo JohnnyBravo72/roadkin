@@ -13,6 +13,7 @@ import { HomeBell } from '../features/inbox/HomeBell'
 import { useKinRequests } from '../features/kin/useKinRequests'
 import { Avatar } from '../features/profile/Avatar'
 import { useMyProfile } from '../features/profile/useMyProfile'
+import { useRiding } from '../features/riding/ridingContext'
 import { bikeLabel } from '../lib/api/garage'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import '../components/screen/Screen.css'
@@ -43,10 +44,13 @@ function RiderHome({ riderId }: { riderId: string }) {
   const { state } = useMyProfile(riderId)
   const profile = state.status === 'ready' ? state.profile : null
   const name = profile?.displayName?.split(' ')[0]
+  // Between the photo, the bell and the SOS pill there is room for about eight letters, and for
+  // fewer beside riding mode's larger pill. Then the greeting takes the line below.
+  const below = useRiding().riding !== null || (name?.length ?? 0) > 7
 
   return (
     <div className="wrap inner">
-      <div className="first-row home-hello">
+      <div className={below ? 'first-row home-hello is-below' : 'first-row home-hello'}>
         <Link
           to={paths.account}
           className="home-hello__photo"
