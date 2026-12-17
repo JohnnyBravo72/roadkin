@@ -8,6 +8,7 @@ RoadKin is a motorcycle riders' app with five tabs (Home · Quest · Ride · Map
 - Product plan, releases and milestones: `docs/PROJECT_PLAN.md` (replanned and approved 8 Dec 2026; milestone dates, pace check and beta stages in §3, decisions and their log in §10)
 - Architecture, data model, security: `docs/ARCHITECTURE.md`
 - Visual design system and navigation: `docs/DESIGN.md`
+- Live tests waiting for the owner: `docs/TESTING_QUEUE.md`
 - Feature backlog with stable IDs (RK-001…RK-251): `docs/FEATURES.md`
 - Target screens: the team's newer prototype, `docs/inputs/netlify-prototype/`, next to the team's sketches. `docs/inputs/` is local only and git-ignored: it is colleagues' work and the repo is public, so never commit it or copy its images or code into the repo. If it's missing, ask the user; DESIGN.md and PROJECT_PLAN.md §2 and §8 describe it. Where it and our docs differ, the docs win.
 - The look (tokens, type, components): `prototype/index.html`, the first prototype; its fonts were replaced by Unbounded and Onest (D70, DESIGN.md §3)
@@ -29,13 +30,17 @@ RoadKin is a motorcycle riders' app with five tabs (Home · Quest · Ride · Map
 - `npm run test:db`: pgTAP database tests in `supabase/tests/` (needs Docker locally; CI runs them on every push)
 - Supabase CLI 3 targets the local database unless you pass `--remote` (the linked project, RoadKin):
   - `npx supabase migration list --remote`: which migrations the hosted project has
-  - `npx supabase db push --remote`: apply migrations to the hosted project (the user runs it; it may ask for the database password)
+  - `npx supabase db push --remote`: apply migrations to the hosted project (Claude Code runs additive ones, after `npm run dump:live`; see How to work)
   - `npx supabase gen types typescript --remote > src/lib/database.types.ts`: regenerate DB types after a push
   - `npx supabase db query --remote --read-only "<sql>"`: read-only checks against the hosted project
+- `npm run dump:live`: saves every row of our own tables on the hosted project into `backups/` (git-ignored, personal data, never shared)
 - `gh pr create`, `gh pr checks <number> --watch`: open a pull request and follow its CI (`gh` is signed in as the repo's owner; see Guardrails)
 
 ## How to work in this repo
-- Work one milestone task at a time (see `docs/PROJECT_PLAN.md`). Before coding, restate the task and its acceptance criteria; after coding, run tests and show what changed.
+- Build continuously (D75, 17 Dec 2026): tasks back to back in the plan's order, one PR each, no stops for live tests. Each task adds its live-test steps to `docs/TESTING_QUEUE.md` with the version; a failed live test becomes a bug task and goes before new features.
+- Decisions: take the recommendation, record it in the decision log marked "pending review" and carry on. **Stop and ask** for a new privacy or safety rule (positions, SOS, chat, minors, what other riders can see) and for anything that needs the owner's accounts, money or devices.
+- Migrations on the hosted project: `npm run dump:live` first, then `npx supabase db push --remote` for additive ones (new tables, columns, functions, triggers, rules that restrict), then verify read-only. **Stop and ask** before one that deletes or changes existing data, or loosens who can read or write something.
+- Once a day, a short summary for the owner: what's merged, the testing queue, pending decisions, what is blocked on the owner.
 - Reference feature IDs in commits and PRs: `feat(quests): GPS check-in (RK-176)`.
 - Database changes only through SQL migrations in `supabase/migrations/`. Never edit the live schema by hand. Removing a column is expand/contract: the app stops using it on `main` first, then a migration drops it.
 - Every new table gets Row Level Security enabled and explicit policies in the same migration.
@@ -48,13 +53,13 @@ RoadKin is a motorcycle riders' app with five tabs (Home · Quest · Ride · Map
 - Keep components small; data access lives in `src/lib/api/*`, not in components.
 
 ## Guardrails
-- Claude Code may create pull requests and read CI with gh, but never merges a PR, never pushes to main, and never deletes branches without the owner's explicit OK. (`.claude/settings.json` also denies `gh pr merge`.)
+- Claude Code creates pull requests and, since 17 Dec 2026 (D75), merges its own with a merge commit once CI is green. It never pushes to main and never deletes branches without the owner's explicit OK. As long as `.claude/settings.json` denies `gh pr merge`, it doesn't merge at all, by any route: only the owner changes that rule.
 - Never commit secrets. `.env.local` is git-ignored. Only `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and `VITE_VAPID_PUBLIC_KEY` may reach the browser; the service-role key is used only in Edge Functions / CI secrets.
 - Location data is personal data (GDPR). Store the minimum, honour visibility settings in RLS, and support export and delete (RK-027, RK-028). Check-ins store the distance to the checkpoint, not the rider's position; recorded tracks are kept 30 days, then only totals. Anyone but the rider sees a track without its first and last 500 m unless the rider turns that off ("Hide ride start and end near home"); no home address is ever asked for or stored. Real GPS tracks for testing: only with that rider's OK, the first and last km cut off, never in the repo.
 - Medical info (blood type, medical notes) is GDPR special-category data: it stays on the rider's phone and never reaches Supabase, logs, analytics or exports. Emergency contacts are third parties' data: owner only, used only for SOS.
 - In riding mode (Start ride on the Ride tab, a joined ride-out's time, from M8 a recording), only safety alerts may interrupt (push or banner). It ends at midnight or after 10 hours, except while a recording runs; a recording always stops by itself after 30–60 minutes without moving. The server holds everything else, so it works with the app closed: notifications wait in the inbox, messages in their chats, and the rider gets one summary at the end. Nobody else can tell that a rider is riding.
 - Every rider-owned Storage file sits under `<rider id>/` (account deletion relies on it), and photos are re-encoded on the phone so no EXIF or GPS leaves it.
-- SOS always shows "Call 112" and never implies RoadKin replaces emergency services. Call 112 comes first only for an accident or when someone may be hurt; breakdown and out-of-fuel requests ask friends (from R2 also helpers nearby) for help without emergency wording. An SOS goes only to the people the rider allows in "Who receives my SOS", and the sheet says who before sending. It works for every rider, also a suspended one.
+- SOS always shows "Call 112" and never implies RoadKin replaces emergency services. Call 112 comes first only for an accident or when someone may be hurt; breakdown and out-of-fuel requests ask friends (from R2 also helpers nearby) for help without emergency wording. An SOS goes only to the people the rider allows in "Who receives my SOS", and the sheet says who before sending. It works for every rider, also a suspended one, and is never refused for a daily limit: an account that sends more than 5 a day is flagged for a moderator instead (D76). Emergency contacts are told who added them and can opt out; an SOS goes only to those who haven't.
 - Quest check-ins are validated server-side (PostGIS, 200 m radius, accuracy ≤ 50 m) and need a photo taken in the app's own camera at the checkpoint (no gallery uploads). Never trust a client-sent "done" flag.
 - Nothing rewards or shows speed (RK-150): no speed or average speed anywhere (friends see a ride's km, not its time), no races, timed challenges or rankings by km or time, no ride-time goals, no badges for km in one day, night riding or daily streaks, no radar or speed-camera layer, report or warning. Km goals are the rider's own and earn nothing; a missed week is never shown as a failure, and the off-season pause is respected (also by R2's streaks, which count weeks, never days).
 - No live rider positions in the web app: no riders on the map, no "riding nearby", nobody's position shown to others (SOS sends the sender's place to the people alerted). Native only. A ride-out's meeting point is a pin, never "my location"; before joining, riders see only the town it is in or near, worked out from the ride's 2 km area, never from the pin (D73).

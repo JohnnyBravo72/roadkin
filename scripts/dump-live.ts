@@ -1,0 +1,58 @@
+/**
+ * Saves every row of our own tables on the hosted project, before a migration runs there:
+ *
+ *   npm run dump:live
+ *
+ * One JSON file per table in backups/{time}/, which Git ignores: the rows are riders' personal
+ * data and never leave this computer. Delete old folders once the migration has proved itself.
+ *
+ * `supabase db dump` needs Docker, which this project's computer doesn't have, so this reads
+ * through `supabase db query --read-only`. It covers the schemas public and private and the
+ * migration history. Not in it: the schema itself (supabase/migrations is its source),
+ * Supabase's own tables (auth, storage, cron) and Storage files. Our migrations don't touch them.
+ */
+import { execFileSync, execSync } from 'node:child_process'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+const folder = join('backups', new Date().toISOString().slice(0, 19).replaceAll(':', '-'))
+
+// Refuse to write anywhere Git could pick it up.
+execFileSync('git', ['check-ignore', '--quiet', join(folder, 'probe.json')])
+mkdirSync(folder, { recursive: true })
+
+/** One read-only statement; the answer's rows. */
+function query<Row>(sql: string): Row[] {
+  const file = join(folder, 'query.sql')
+  writeFileSync(file, sql)
+  try {
+    // Through the shell: on Windows npx is a .cmd file. Nothing in the command comes from outside.
+    const answer = execSync(
+      `npx supabase db query --remote --read-only --output-format json --file "${file}"`,
+      { encoding: 'utf8', maxBuffer: 512 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] },
+    )
+    return (JSON.parse(answer.slice(answer.indexOf('{'))) as { rows: Row[] }).rows
+  } finally {
+    rmSync(file, { force: true })
+  }
+}
+
+const tables = query<{ name: string }>(
+  `select format('%I.%I', schemaname, tablename) as name
+   from pg_catalog.pg_tables
+   where schemaname in ('public', 'private')
+      or (schemaname = 'supabase_migrations' and tablename = 'schema_migrations')
+   order by 1`,
+).map((row) => row.name)
+
+let total = 0
+for (const table of tables) {
+  const [row] = query<{ total: number; data: unknown[] }>(
+    `select count(*)::int as total, coalesce(jsonb_agg(to_jsonb(t)), '[]'::jsonb) as data from ${table} t`,
+  )
+  if (!row || row.data.length !== row.total) throw new Error(`${table}: rows are missing`)
+  writeFileSync(join(folder, `${table}.json`), JSON.stringify(row.data, null, 1))
+  total += row.total
+  console.log(`${table}: ${row.total}`)
+}
+console.log(`${tables.length} tables, ${total} rows in ${folder}`)
