@@ -520,6 +520,20 @@ const STATES: Array<{ name: string; open: (page: Page, lang: string) => Promise<
     },
   },
   {
+    name: 'Ride: your own ride-out, Decline tapped once',
+    open: async (page, lang) => {
+      await page.goto(`/ride/${NORDKAPP.id}`)
+      await page
+        .getByRole('button', {
+          name: text(lang, 'rideOut.requests.declineLabel').replace('{{name}}', BRUNO.display_name),
+        })
+        .click()
+      await expect(
+        page.getByRole('button', { name: text(lang, 'rideOut.requests.declineConfirm') }),
+      ).toBeVisible()
+    },
+  },
+  {
     name: 'Ride: a ride-out you joined, its plan changed',
     open: async (page, lang) => {
       await page.goto(`/ride/${TALSI.id}`)

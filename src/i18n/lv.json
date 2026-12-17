@@ -1092,7 +1092,9 @@
       "acceptedToast": "{{name}} brauc līdzi un redz tikšanās vietu.",
       "declinedToast": "Noraidīts. {{name}} vairs nevarēs lūgt pievienoties šim izbraucienam.",
       "fullNow": "Brīvu vietu vairs nav, tāpēc lūgums gaida.",
-      "notPending": "{{name}} vairs nelūdz pievienoties."
+      "notPending": "{{name}} vairs nelūdz pievienoties.",
+      "declineConfirm": "Pieskaries vēlreiz, lai noraidītu",
+      "declineWhat": "{{name}} vairs nevarēs lūgt pievienoties šim izbraucienam."
     },
     "riders": {
       "remove": "Izņemt",

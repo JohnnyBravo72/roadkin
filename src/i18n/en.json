@@ -1086,7 +1086,9 @@
       "acceptedToast": "{{name}} is in and sees the meeting point.",
       "declinedToast": "Declined. {{name}} can't ask to join this ride again.",
       "fullNow": "No place left, so the request waits.",
-      "notPending": "{{name}} is no longer asking to join."
+      "notPending": "{{name}} is no longer asking to join.",
+      "declineConfirm": "Tap again to decline",
+      "declineWhat": "{{name}} can't ask to join this ride again."
     },
     "riders": {
       "remove": "Remove",
