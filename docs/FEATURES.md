@@ -1,6 +1,6 @@
 # RoadKin feature backlog
 
-Source: `RoadKin_update.xlsx` (153 user stories, RK-001…RK-153); stories found during the build continue from RK-154; the replan of 5 Dec 2026 added RK-163…RK-206 (structure sketch) and RK-207…RK-219 (Settings sketch); the replan of 8 Dec 2026 added RK-220…RK-248 (the newer prototype); RK-249 came from M5 task 4's live test on 16 Dec 2026 (D73), RK-250 from M5 task 5 the same day (D74). IDs are stable: refer to them in commits, issues and Claude Code prompts (e.g. "implement RK-021"). A removed story keeps its ID and row, so old commits still make sense.
+Source: `RoadKin_update.xlsx` (153 user stories, RK-001…RK-153); stories found during the build continue from RK-154; the replan of 5 Dec 2026 added RK-163…RK-206 (structure sketch) and RK-207…RK-219 (Settings sketch); the replan of 8 Dec 2026 added RK-220…RK-248 (the newer prototype); RK-249 came from M5 task 4's live test on 16 Dec 2026 (D73), RK-250 from M5 task 5 the same day (D74), RK-251 from M5 task 6 on 17 Dec 2026. IDs are stable: refer to them in commits, issues and Claude Code prompts (e.g. "implement RK-021"). A removed story keeps its ID and row, so old commits still make sense.
 
 **Release key** (relabelled 5 Dec 2026: the old R2 Touring is now R4; the old R3 Business is now R3 Rewards and partners)
 
@@ -44,8 +44,8 @@ Structure sketch:
 
 | Release | Must | Should | Could | Total |
 |---|---|---|---|---|
-| R1 | 53 | 61 | 0 | 114 |
-| R2 | 2 | 21 | 0 | 23 |
+| R1 | 53 | 62 | 0 | 115 |
+| R2 | 2 | 21 | 2 | 25 |
 | R3 | 6 | 9 | 2 | 17 |
 | R4 | 19 | 34 | 0 | 53 |
 | Native | 3 | 2 | 1 | 6 |
@@ -210,6 +210,7 @@ Structure sketch:
 | RK-147 | R1 | Should | Rider looking for company | see who is joining (and, from R2, message them first) | I know who I'm going to ride with | 4. Confirm |
 | RK-249 | R1 | Should | Rider looking for company | see which town a ride-out starts in or near before I ask to join (the exact place only after; D73) | I know whether the start suits me, and the leader's meeting point stays private | 2. Locate |
 | RK-250 | R2 | Could | Ride leader | let a rider I declined or took off my ride back in, as an invitation they accept (D74) | a wrong tap or a changed plan doesn't cost them the ride | 4. Confirm |
+| RK-251 | R2 | Could | Ride leader | repeat a ride I led months ago, from a copy that keeps only its destination, kind and pace (no meeting point, no riders) | Ride again isn't empty after winter, though ride-outs are deleted after 30 days | 5. Execute |
 | RK-149 | R1 | Must | Solo rider | choose who can see my quest progress | other riders only see what I want them to | Foundation |
 | RK-150 | R1 | Must | Beginner rider | take part in challenges, points, badges and Top lists that never reward speed or skipping rest | I don't feel pushed to keep up | Foundation |
 | RK-151 | R1 | Should | Experienced rider | challenge friends to complete the same quest | we can compete in a friendly way, even if we ride on different days | 1. Define |
