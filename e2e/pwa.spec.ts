@@ -98,6 +98,65 @@ test.describe('installable PWA under /roadkin/ (GitHub Pages build, 390×844)', 
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex')
   })
 
+  test('a push shows a notification, and a tap opens its screen without a reload', async ({
+    page,
+    context,
+  }) => {
+    const devtools = await context.newCDPSession(page)
+    const registrationId = new Promise<string>((resolve) => {
+      devtools.on('ServiceWorker.workerRegistrationUpdated', ({ registrations }) => {
+        const ours = registrations.find((one) => one.scopeURL.endsWith(BASE) && !one.isDeleted)
+        if (ours) resolve(ours.registrationId)
+      })
+    })
+    await devtools.send('ServiceWorker.enable')
+    await page.goto('./')
+    await serviceWorkerReady(page)
+
+    // A browser without a screen shows no notifications: note what the worker asks it to show.
+    const [worker] = context.serviceWorkers()
+    await worker.evaluate(() => {
+      const scope = self as unknown as {
+        shown: object[]
+        registration: { showNotification: (title: string, options: object) => Promise<void> }
+      }
+      scope.shown = []
+      scope.registration.showNotification = async (title, options) => {
+        scope.shown.push({ title, ...options })
+      }
+    })
+    await devtools.send('ServiceWorker.deliverPushMessage', {
+      origin: new URL(page.url()).origin,
+      registrationId: await registrationId,
+      data: JSON.stringify({ body: 'Plan changed: Talsi', path: 'inbox', tag: 'plan' }),
+    })
+    await expect
+      .poll(() => worker.evaluate(() => (self as unknown as { shown: object[] }).shown))
+      .toEqual([
+        {
+          title: 'RoadKin',
+          body: 'Plan changed: Talsi',
+          tag: 'plan',
+          icon: 'pwa-192x192.png',
+          data: { path: 'inbox' },
+        },
+      ])
+
+    // A tap: the worker tells the open app where to go (it can't be tapped from here).
+    await page.evaluate(() => Object.assign(window, { sameVisit: true }))
+    await worker.evaluate(async () => {
+      const scope = self as unknown as {
+        clients: {
+          matchAll: (options: object) => Promise<{ postMessage: (message: object) => void }[]>
+        }
+      }
+      const [app] = await scope.clients.matchAll({ type: 'window', includeUncontrolled: true })
+      app.postMessage({ type: 'roadkin:open', path: 'inbox' })
+    })
+    await expect(page).toHaveURL(new RegExp(`${BASE}inbox$`))
+    expect(await page.evaluate(() => 'sameVisit' in window)).toBe(true)
+  })
+
   test('looks for a new version when the app comes back to the front (one-tap updates)', async ({
     page,
   }) => {

@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest'
+import en from '../../../src/i18n/en.json'
+import lv from '../../../src/i18n/lv.json'
+import ru from '../../../src/i18n/ru.json'
+import { A_RIDER, LINES, pushMessage, type PushRow } from './text.ts'
+
+const KEYS = {
+  friend_request: 'friendRequest',
+  friend_accepted: 'friendAccepted',
+  ride_request: 'rideRequest',
+  ride_accepted: 'rideAccepted',
+  ride_plan_changed: 'ridePlanChanged',
+  ride_cancelled: 'rideCancelled',
+  ride_removed: 'rideRemoved',
+} as const
+
+const row = (extra: Partial<PushRow>): PushRow => ({
+  endpoint: 'https://fcm.googleapis.com/fcm/send/x',
+  p256dh: '',
+  auth: '',
+  language: 'en',
+  kind: 'friend_request',
+  display_name: 'Anna',
+  rider_id: 'a1',
+  ride_out_id: null,
+  destination_name: null,
+  ...extra,
+})
+
+describe('the text of a push', () => {
+  it.each([
+    ['en', en],
+    ['lv', lv],
+    ['ru', ru],
+  ])('is the inbox line (%s)', (language, texts) => {
+    expect(Object.keys(LINES[language]).sort()).toEqual(Object.keys(KEYS).sort())
+    for (const [kind, key] of Object.entries(KEYS)) {
+      expect(LINES[language][kind]('{{name}}', '{{destination}}')).toBe(texts.inbox[key])
+    }
+    expect(A_RIDER[language]).toBe(texts.kin.aRider)
+  })
+
+  it('opens what it is about; a ride the rider was taken off opens the inbox', () => {
+    expect(pushMessage(row({}))?.path).toBe('friends?tab=requests')
+    expect(pushMessage(row({ kind: 'friend_accepted' }))?.path).toBe('friends/a1')
+    expect(pushMessage(row({ kind: 'ride_accepted', ride_out_id: 'r1' }))?.path).toBe('ride/r1')
+    expect(pushMessage(row({ kind: 'ride_removed', destination_name: 'Talsi' }))).toMatchObject({
+      body: "You're no longer on this ride-out: Talsi",
+      path: 'inbox',
+    })
+  })
+
+  it('is English for a language it has no lines for, and nothing for an unknown kind', () => {
+    expect(pushMessage(row({ language: 'et' }))?.body).toBe('Anna wants to be your friend')
+    expect(pushMessage(row({ kind: 'weather' }))).toBeNull()
+  })
+})

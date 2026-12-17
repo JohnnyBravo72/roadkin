@@ -241,3 +241,30 @@
   font-size: var(--fs-body-s);
   color: var(--muted);
 }
+
+/* A setting that is on or off: what it does on the left, the switch on the right. */
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: var(--btn-h);
+  padding: 10px 16px;
+}
+
+.switch-row__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.switch-row__text b {
+  font-weight: 600;
+}
+
+.switch-row__text small {
+  font-size: var(--fs-body-s);
+  color: var(--muted);
+}

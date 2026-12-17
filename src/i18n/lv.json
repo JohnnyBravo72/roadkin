@@ -570,6 +570,25 @@
       "fonts": "Fonti: Unbounded un Onest, saskaņā ar SIL Open Font License.",
       "photos": "Ievada foto no Unsplash (maks_d, Adrian Dascal, DM David, Nick van der Vegt), saskaņā ar Unsplash License.",
       "software": "Veidots ar React, React Router, i18next, Supabase, qr un Workbox, saskaņā ar MIT License."
+    },
+    "notifications": {
+      "title": "Paziņojumi",
+      "phone": "Šis telefons",
+      "onPhone": "Paziņojumi šajā telefonā",
+      "onPhoneHint": "Arī tad, kad RoadKin ir aizvērts. To vari izslēgt jebkurā laikā.",
+      "social": "Saziņa",
+      "friends": "Draugi",
+      "friendsHint": "Pieprasījumi un tas, kurš pieņēma tavējo",
+      "rideOuts": "Izbraucieni",
+      "rideOutsHint": "Lūgumi pievienoties, plāna izmaiņas, atcelšana un tas, ka vairs nebrauc kādā izbraucienā",
+      "inboxNote": "Viss nonāk arī tavos paziņojumos aiz zvaniņa sākumlapā.",
+      "saved": "Saglabāts.",
+      "offline": "Lai to mainītu, vajadzīgs savienojums.",
+      "failed": "Neizdevās. Mēģini vēlreiz.",
+      "signInFirst": "Pieraksties, lai izvēlētos paziņojumus.",
+      "denied": "RoadKin paziņojumi ir bloķēti šī telefona iestatījumos. Atļauj tos tur un atgriezies.",
+      "install": "iPhone telefonā paziņojumi darbojas tikai instalētā lietotnē: pieskaries Kopīgot, tad Pievienot sākuma ekrānam, un atver RoadKin no turienes.",
+      "unsupported": "Šī pārlūkprogramma nevar rādīt paziņojumus."
     }
   },
   "pwa": {

@@ -569,6 +569,25 @@
       "fonts": "Fonts: Unbounded and Onest, under the SIL Open Font License.",
       "photos": "Intro photos from Unsplash (maks_d, Adrian Dascal, DM David, Nick van der Vegt), under the Unsplash License.",
       "software": "Made with React, React Router, i18next, Supabase, qr and Workbox, under the MIT License."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "phone": "This phone",
+      "onPhone": "Notifications on this phone",
+      "onPhoneHint": "Also when RoadKin is closed. You can turn this off at any time.",
+      "social": "Social",
+      "friends": "Friends",
+      "friendsHint": "Requests, and who accepted yours",
+      "rideOuts": "Ride-outs",
+      "rideOutsHint": "Requests to join, changes of plan, cancellations, and when you are taken off a ride",
+      "inboxNote": "Everything also lands in your inbox, behind the bell on Home.",
+      "saved": "Saved.",
+      "offline": "Changing this needs a connection.",
+      "failed": "That didn't work. Try again.",
+      "signInFirst": "Sign in to choose your notifications.",
+      "denied": "Notifications for RoadKin are blocked in this phone's settings. Allow them there, then come back.",
+      "install": "On an iPhone, notifications only work in the installed app: tap Share, then Add to Home Screen, and open RoadKin from there.",
+      "unsupported": "This browser can't show notifications."
     }
   },
   "pwa": {
