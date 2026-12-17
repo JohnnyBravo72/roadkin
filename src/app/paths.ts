@@ -46,6 +46,7 @@ export const paths = {
   privacyBikes: '/settings/privacy/bikes',
   privacyBlocked: '/settings/privacy/blocked',
   sos: '/settings/sos',
+  sosContacts: '/settings/sos/contacts',
   sosMedical: '/settings/sos/medical',
   notifications: '/settings/notifications',
   language: '/settings/language',
@@ -55,6 +56,8 @@ export const paths = {
   // Before the app
   intro: '/welcome',
   signIn: '/sign-in',
+  /** Behind an emergency contact's link: for someone without an account (D76). */
+  contact: '/contact',
   styleCheck: '/style-check',
 } as const
 

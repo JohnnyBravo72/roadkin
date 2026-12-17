@@ -7,6 +7,7 @@ import { OfflineNotice } from '../../pwa/OfflineNotice'
 import { PwaUpdatePrompt } from '../../pwa/PwaUpdatePrompt'
 import { useOnline } from '../../pwa/useOnline'
 import { AuthProvider } from '../../features/auth/AuthProvider'
+import { KeepContacts } from '../../features/contacts/KeepContacts'
 import { AskOnce } from '../../features/kin/AskOnce'
 import { PendingKinRedirect } from '../../features/kin/PendingKinRedirect'
 import { useAskOnce } from '../../features/kin/useAskOnce'
@@ -126,6 +127,7 @@ function ShellBody({
       <PendingRideRedirect />
       <RideNewsWatcher />
       <PushWatcher />
+      <KeepContacts />
       {/* First in the tab order on every app screen; drawn over the screen's first row. */}
       {chrome && <SosButton />}
       <div className={scrolled ? 'top-scrim is-on' : 'top-scrim'} aria-hidden="true" />

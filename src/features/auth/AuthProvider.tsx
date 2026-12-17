@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { onAuthChange } from '../../lib/api/auth'
 import { hasSupabaseConfig } from '../../lib/supabase'
+import { forgetContacts } from '../contacts/keptContacts'
 import { forgetHomeGarage } from '../garage/homeGarageCache'
 import { forgetMainBike } from '../garage/mainBike'
 import { endPushOnThisPhone } from '../push/thisPhone'
@@ -35,6 +36,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         forgetRiding()
         // Health data stays with whoever typed it (D35).
         forgetMedicalInfo()
+        forgetContacts()
         // Its notifications were for the rider who just left.
         void endPushOnThisPhone()
       }

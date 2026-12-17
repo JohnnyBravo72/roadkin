@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next'
-import { kinTabPath, rideOutPath, riderPath } from '../../app/paths'
+import { kinTabPath, paths, rideOutPath, riderPath } from '../../app/paths'
 import type { IconName } from '../../components/icons/iconNames'
 import type { InboxEntry, InboxKind } from '../../lib/api/inbox'
 
@@ -11,6 +11,7 @@ export const INBOX_ICONS: Record<InboxKind, IconName> = {
   ridePlanChanged: 'alert',
   rideCancelled: 'info',
   rideRemoved: 'info',
+  contactOptedOut: 'alert',
 }
 
 /** One line, e.g. "Anna asks to join: Sigulda". */
@@ -28,6 +29,8 @@ export function inboxTarget(entry: InboxEntry): string | null {
       return kinTabPath('requests')
     case 'friendAccepted':
       return entry.riderId ? riderPath(entry.riderId) : null
+    case 'contactOptedOut':
+      return paths.sosContacts
     default:
       return entry.rideId ? rideOutPath(entry.rideId) : null
   }

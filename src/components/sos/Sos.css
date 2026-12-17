@@ -190,3 +190,64 @@
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
+
+/* ---------- emergency contacts: in the sheet and in Settings ---------- */
+.sos-contacts,
+.contact-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sos-contact,
+.contact-card__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sos-contact__who {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sos-contact__who small {
+  font-size: var(--fs-body-s);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.contact-card,
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+.contact-card p {
+  margin: 0;
+}
+
+.contact-card .btn,
+.sos-where .btn {
+  /* Room beside a long name. */
+  padding-inline: 16px;
+  text-decoration: none;
+}
+
+.contact-card__remove {
+  text-align: right;
+}
+
+/* Needs the rider's attention: gold, not red. */
+.contact-card__remove.is-armed,
+.contact-card__no {
+  color: var(--sun);
+}

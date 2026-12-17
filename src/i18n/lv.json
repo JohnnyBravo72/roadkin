@@ -1136,7 +1136,8 @@
     "empty": "Nekā jauna. Šeit parādās draudzības pieprasījumi un izbraucienu izmaiņas.",
     "kept": "Glabājas 30 dienas.",
     "markAll": "Atzīmēt visus kā lasītus",
-    "signInFirst": "Pieraksties, lai redzētu paziņojumus."
+    "signInFirst": "Pieraksties, lai redzētu paziņojumus.",
+    "contactOptedOut": "Viena no tavām ārkārtas kontaktpersonām atteicās"
   },
   "riding": {
     "title": "Braukšanas režīms",
@@ -1151,5 +1152,70 @@
     "failed": "Neizdevās. Mēģini vēlreiz.",
     "offline": "Lai sāktu vai beigtu braukšanas režīmu, vajadzīgs savienojums.",
     "joined": "No {{from}} līdz {{until}} būsi braukšanas režīmā: pienāks tikai drošības brīdinājumi."
+  },
+  "contacts": {
+    "title": "Ārkārtas kontaktpersonas",
+    "intro": "Līdz pieciem cilvēkiem, kuri var palīdzēt, ja kas notiek. Tās redzi tikai tu, un tās izmanto tikai SOS.",
+    "loading": "Ielādē kontaktpersonas…",
+    "empty": "Vēl nav nevienas kontaktpersonas.",
+    "add": "Pievienot kontaktpersonu",
+    "name": "Vārds",
+    "phone": "Tālruņa numurs",
+    "phoneHint": "Ar valsts kodu, piemēram, +371",
+    "language": "Rakstīt valodā",
+    "save": "Pievienot",
+    "cancel": "Atcelt",
+    "tell": "Pastāstīt: {{name}}",
+    "tellAgain": "Pastāstīt vēlreiz: {{name}}",
+    "tellWhy": "{{name}} par to vēl nezina. Tavā telefonā atvērsies īsziņa ar saiti, kur var atteikties. To nosūti tu.",
+    "told": "Tu atvēri īsziņu šai personai.",
+    "remove": "Noņemt",
+    "removeConfirm": "Pieskaries vēlreiz, lai noņemtu",
+    "removeLabel": "Noņemt no kontaktpersonām: {{name}}",
+    "optedOut": "Nevēlas būt tava ārkārtas kontaktpersona. Numurs ir dzēsts.",
+    "full": "Tev ir piecas kontaktpersonas. Lai pievienotu citu, kādu noņem.",
+    "added": "Pievienots: {{name}}. Tagad pastāsti par to.",
+    "removed": "Noņemts: {{name}}.",
+    "offline": "Lai mainītu kontaktpersonas, vajadzīgs savienojums.",
+    "signInFirst": "Pieraksties, lai pievienotu ārkārtas kontaktpersonas.",
+    "errors": {
+      "name": "Ieraksti vārdu, līdz 60 burtiem.",
+      "phone": "Tas nav pilns tālruņa numurs. Sāc ar + un valsts kodu.",
+      "already": "Šis numurs tev jau ir.",
+      "optedOut": "Šis cilvēks lūdza nebūt tava ārkārtas kontaktpersona.",
+      "full": "Tev jau ir piecas kontaktpersonas.",
+      "network": "Nav savienojuma. Mēģini vēlreiz, kad būsi tiešsaistē.",
+      "unknown": "Neizdevās. Mēģini vēlreiz."
+    },
+    "notice": "{{name}} pievienoja tevi kā ārkārtas kontaktpersonu RoadKin, motobraucēju lietotnē. Ja {{name}} lūgs palīdzību, vari saņemt īsziņu ar atrašanās vietu. Ja to nevēlies: {{link}}",
+    "sos": {
+      "title": "Tavas ārkārtas kontaktpersonas",
+      "all": "Rakstīt visām",
+      "allHint": "Tavā telefonā atvērsies īsziņa, ar atrašanās vietu, ja tā ir zināma. To nosūti tu. Darbojas bez interneta.",
+      "call": "Zvanīt: {{name}}",
+      "text": "Rakstīt: {{name}}",
+      "accident": "Man notika negadījums, un man vajag palīdzību.",
+      "breakdown": "Man salūza motocikls, un man vajag palīdzību.",
+      "outOfFuel": "Man beidzās degviela, un man vajag palīdzību.",
+      "other": "Man vajag palīdzību.",
+      "position": "Es esmu šeit, aptuveni {{meters}} m robežās: {{link}} Plus Code {{code}}"
+    },
+    "page": {
+      "title": "Tu esi ārkārtas kontaktpersona",
+      "text": "{{name}} pievienoja tevi RoadKin, motobraucēju lietotnē. Ja {{name}} lūgs palīdzību, vari saņemt ziņu ar atrašanās vietu.",
+      "privacy": "Tavu tālruņa numuru RoadKin redz tikai {{name}}, un nekam citam to neizmanto.",
+      "ok": "Ja tas der, nekas nav jādara.",
+      "optOut": "Es to nevēlos",
+      "loading": "Atver tavu saiti…",
+      "doneTitle": "Tev vairs nerakstīs",
+      "doneText": "Tavs tālruņa numurs ir dzēsts no RoadKin, un {{name}} par to uzzinās.",
+      "mistake": "Tā bija kļūda",
+      "backTitle": "Tevi var pievienot vēlreiz",
+      "backText": "Tavs numurs tika dzēsts, tāpēc palūdz, lai {{name}} pievieno tevi vēlreiz.",
+      "goneTitle": "Šī saite vairs nedarbojas",
+      "goneText": "Caur to tu vairs neesi ārkārtas kontaktpersona. Nekas vairs nav jādara.",
+      "retry": "Mēģināt vēlreiz",
+      "failed": "Neizdevās. Pārbaudi savienojumu un mēģini vēlreiz."
+    }
   }
 }

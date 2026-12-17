@@ -1,7 +1,12 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { medicalInfo } from '../../features/sos/medical'
-import { useSosPosition, type SosPosition } from '../../features/sos/useSosPosition'
+import { TextContacts } from '../../features/contacts/TextContacts'
+import {
+  useSosPosition,
+  type SosPosition,
+  type SosPositionState,
+} from '../../features/sos/useSosPosition'
 import { plusCode } from '../../lib/geo/plusCode'
 import { Icon } from '../icons/Icon'
 
@@ -20,6 +25,7 @@ export function SosSheet() {
   const { t } = useTranslation()
   const [category, setCategory] = useState<Category | null>(null)
   const [hurt, setHurt] = useState<boolean | null>(null)
+  const { state: where, locate } = useSosPosition()
 
   // Until the rider says otherwise, someone may be hurt.
   const calm =
@@ -35,7 +41,7 @@ export function SosSheet() {
       </a>
       <p className="sos-sheet__text">{t(calm ? 'sos.calmText' : 'sos.urgentText')}</p>
 
-      <Where />
+      <Where state={where} locate={locate} />
 
       <section className="sos-part" aria-labelledby="sos-what">
         <h3 className="eyebrow" id="sos-what">
@@ -76,6 +82,11 @@ export function SosSheet() {
         <p className="sos-sheet__text">{t('sos.alertsNobody')}</p>
       </section>
 
+      <TextContacts
+        what={category ?? 'other'}
+        position={where.status === 'found' ? where.position : null}
+      />
+
       <ForHelpers />
 
       <p className="sos-sheet__note">
@@ -86,9 +97,8 @@ export function SosSheet() {
 }
 
 /** 1. Where: the position to read out or show, kept up to date while the sheet is open. */
-function Where() {
+function Where({ state, locate }: { state: SosPositionState; locate: () => void }) {
   const { t } = useTranslation()
-  const { state, locate } = useSosPosition()
 
   return (
     <section className="card sos-where" aria-labelledby="sos-where">

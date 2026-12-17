@@ -60,7 +60,16 @@ Version 0.6.4 · **Waiting** · the Android phone, and an iPhone if there is one
 5. Sign out and in again: the medical information is gone.
 
 ### 6. Small fixes, batch 2: Decline takes two taps on ride-outs (D76)
-Version 0.6.5 · **Not live yet** · two accounts
+Version 0.6.5 · **Waiting** · two accounts
 
 1. A leads a ride-out for everyone, B asks to join. On A, tap Decline once: the button asks for a second tap and a line says that B can't ask again. Tap somewhere else: it goes back.
 2. Tap Decline twice: the request is gone. In Friends › Requests, Decline still takes one tap.
+
+### 7. Emergency contacts, without email yet (M6 task 2, RK-089, RK-203, D76)
+Version 0.6.6 · **Not live yet** · the Android phone, an iPhone, and two people who agree to get test texts. **Don't call 112**
+
+1. Settings › SOS and emergency › Emergency contacts: add both people. Tap Tell for one: your SMS app opens with the words and a link. Send it.
+2. They open the link on their own phone, without RoadKin: the page says who added them, in the language you chose. They tap "I don't want this". Your bell counts, and the contact shows without the number. Adding the same number again is refused.
+3. They tap "That was a mistake" on the same page. Now you can add them again.
+4. **Several people in one text, on Android and on the iPhone** (they behave differently): turn off Wi-Fi and mobile data, hold SOS, show your position, tap Text all of them. Are both numbers in the SMS app, with the words and the map link? If not, write down what is there instead. Try Text and Call beside one name as well.
+5. Send it to the two people who agreed. The map link opens where you are.

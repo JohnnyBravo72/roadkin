@@ -178,6 +178,51 @@ export type Database = {
           },
         ]
       }
+      emergency_contacts: {
+        Row: {
+          created_at: string
+          id: string
+          language: string
+          name: string
+          notice_opened_at: string | null
+          opted_out_at: string | null
+          owner_id: string
+          phone: string | null
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          language?: string
+          name: string
+          notice_opened_at?: string | null
+          opted_out_at?: string | null
+          owner_id: string
+          phone?: string | null
+          token: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          language?: string
+          name?: string
+          notice_opened_at?: string | null
+          opted_out_at?: string | null
+          owner_id?: string
+          phone?: string | null
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emergency_contacts_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       kin_invites: {
         Row: {
           code_hash: string
@@ -793,6 +838,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      add_emergency_contact: {
+        Args: { language?: string; name: string; phone: string }
+        Returns: {
+          contact_id: string
+          result: string
+        }[]
+      }
       answer_find_me: { Args: { find_me: boolean }; Returns: string }
       answer_kin_request: {
         Args: { accept: boolean; sender: string }
@@ -820,6 +872,14 @@ export type Database = {
       block_rider: { Args: { rider: string }; Returns: boolean }
       cancel_ride_out: { Args: { ride_id: string }; Returns: undefined }
       confirm_plan: { Args: { ride_id: string }; Returns: boolean }
+      contact_notice: {
+        Args: { contact_token: string }
+        Returns: {
+          opted_out: boolean
+          rider_name: string
+        }[]
+      }
+      contact_notice_opened: { Args: { contact: string }; Returns: undefined }
       create_kin_invite: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -989,6 +1049,7 @@ export type Database = {
           rider_id: string
         }[]
       }
+      opt_out_as_contact: { Args: { contact_token: string }; Returns: boolean }
       peek_kin_invite: {
         Args: { code: string }
         Returns: {
@@ -1065,6 +1126,7 @@ export type Database = {
           p256dh: string
         }[]
       }
+      remove_emergency_contact: { Args: { contact: string }; Returns: boolean }
       remove_kin: { Args: { rider: string }; Returns: boolean }
       remove_push_subscription: {
         Args: { endpoint?: string }
@@ -1159,6 +1221,7 @@ export type Database = {
       set_handle: { Args: { handle: string }; Returns: string }
       set_main_bike: { Args: { bike: string }; Returns: boolean }
       start_riding: { Args: Record<PropertyKey, never>; Returns: undefined }
+      take_back_opt_out: { Args: { contact_token: string }; Returns: boolean }
       unblock_rider: { Args: { rider: string }; Returns: boolean }
       update_ride_out: {
         Args: {

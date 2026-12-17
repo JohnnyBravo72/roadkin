@@ -50,6 +50,7 @@ export const ICON_NAMES = [
   'logout',
   'camera',
   'chat',
+  'phone',
   'send',
   'post',
   'copy',

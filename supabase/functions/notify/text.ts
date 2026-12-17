@@ -35,6 +35,7 @@ export const LINES: Record<string, Record<string, Line>> = {
     ride_plan_changed: (_, destination) => `Plan changed: ${destination}`,
     ride_cancelled: (_, destination) => `Ride-out cancelled: ${destination}`,
     ride_removed: (_, destination) => `You're no longer on this ride-out: ${destination}`,
+    contact_opted_out: () => 'One of your emergency contacts opted out',
   },
   lv: {
     friend_request: (name) => `${name} vēlas būt tavs draugs`,
@@ -44,6 +45,7 @@ export const LINES: Record<string, Record<string, Line>> = {
     ride_plan_changed: (_, destination) => `Plāns mainīts: ${destination}`,
     ride_cancelled: (_, destination) => `Izbrauciens atcelts: ${destination}`,
     ride_removed: (_, destination) => `Tu vairs nebrauc šajā izbraucienā: ${destination}`,
+    contact_opted_out: () => 'Viena no tavām ārkārtas kontaktpersonām atteicās',
   },
   ru: {
     friend_request: (name) => `${name} хочет добавить тебя в друзья`,
@@ -53,6 +55,7 @@ export const LINES: Record<string, Record<string, Line>> = {
     ride_plan_changed: (_, destination) => `План изменился: ${destination}`,
     ride_cancelled: (_, destination) => `Выезд отменён: ${destination}`,
     ride_removed: (_, destination) => `Ты больше не в этом выезде: ${destination}`,
+    contact_opted_out: () => 'Один из твоих экстренных контактов отказался',
   },
 }
 
@@ -109,6 +112,7 @@ export function summaryMessage(row: SummaryRow): PushMessage {
 
 function pathOf(row: PushRow): string {
   if (row.kind === 'friend_request') return 'friends?tab=requests'
+  if (row.kind === 'contact_opted_out') return 'settings/sos/contacts'
   if (row.kind === 'friend_accepted' && row.rider_id) return `friends/${row.rider_id}`
   // A ride the rider was taken off can't be opened: the inbox says what happened.
   if (row.ride_out_id) return `ride/${row.ride_out_id}`

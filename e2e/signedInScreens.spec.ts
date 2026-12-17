@@ -28,6 +28,7 @@ import {
 } from './kinMock'
 import { bike, isoDay, mockGarageServer, serviceItem } from './garageMock'
 import { inboxRow, mockInboxServer } from './inboxMock'
+import { contactRow, mockContactsServer } from './contactsMock'
 import { mockProfileServer } from './profileMock'
 import { memberRow, mockRideOutServer, rideRow } from './rideOutMock'
 import { mockRidingServer, ridingRow } from './ridingMock'
@@ -254,6 +255,30 @@ const STATES: Array<{ name: string; open: (page: Page, lang: string) => Promise<
       await expect(
         page.getByRole('link', { name: text(lang, 'settings.sos.medical.title') }),
       ).toBeVisible()
+    },
+  },
+  {
+    name: 'Emergency contacts',
+    open: async (page) => {
+      await mockContactsServer(page, [
+        contactRow('Mamma'),
+        contactRow('Aleksandrs Konstantinovs', {
+          phone: '+37126000002',
+          token: 'BCDEFGHJKMNPQRTV',
+          notice_opened_at: '2026-12-17T10:00:00Z',
+        }),
+        contactRow('Ilga', { phone: null, opted_out_at: '2026-12-17T10:00:00Z' }),
+      ])
+      await page.goto('/settings/sos/contacts')
+      await expect(page.getByText('+371 26 000 002')).toBeVisible()
+    },
+  },
+  {
+    name: 'Emergency contacts, adding one',
+    open: async (page, lang) => {
+      await page.goto('/settings/sos/contacts')
+      await page.getByRole('button', { name: text(lang, 'contacts.add') }).click()
+      await expect(page.getByLabel(text(lang, 'contacts.phone'))).toBeVisible()
     },
   },
   {
