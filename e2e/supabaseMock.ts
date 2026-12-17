@@ -77,9 +77,13 @@ function authUser(confirmed = true) {
   }
 }
 
+let sessionsIssued = 0
+
 function session() {
   const exp = Math.floor(Date.now() / 1000) + 3600
   const claims = {
+    // No two tokens are the same, also within one second.
+    jti: `e2e-${++sessionsIssued}`,
     sub: RIDER.id,
     email: RIDER.email,
     role: 'authenticated',
@@ -155,6 +159,24 @@ export async function startSignedIn(page: Page, userMetadata?: Record<string, un
       if (localStorage.getItem(key) === null) localStorage.setItem(key, json)
     },
     [SESSION_STORAGE_KEY, value] as const,
+  )
+}
+
+/** The sign-in token runs out, as it does an hour after it was issued. Resolves to that token. */
+export async function expireSession(page: Page): Promise<string> {
+  return page.evaluate((key) => {
+    const stored = JSON.parse(localStorage.getItem(key)!) as { access_token: string }
+    const expired = { ...stored, expires_at: Math.floor(Date.now() / 1000) - 60, expires_in: 0 }
+    localStorage.setItem(key, JSON.stringify(expired))
+    return stored.access_token
+  }, SESSION_STORAGE_KEY)
+}
+
+/** The sign-in token the app holds now. */
+export async function currentToken(page: Page): Promise<string> {
+  return page.evaluate(
+    (key) => (JSON.parse(localStorage.getItem(key)!) as { access_token: string }).access_token,
+    SESSION_STORAGE_KEY,
   )
 }
 

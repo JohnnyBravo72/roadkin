@@ -13,7 +13,7 @@ import {
 import { ANDRIS, BRUNO, ELINA, LAURA, mockKinServer } from './kinMock'
 import { mockProfileServer } from './profileMock'
 import { memberRow, mockRideOutServer, rideRow, type MemberRow, type RideRow } from './rideOutMock'
-import { mockSupabaseAuth, RIDER, startSignedIn } from './supabaseMock'
+import { currentToken, expireSession, mockSupabaseAuth, RIDER, startSignedIn } from './supabaseMock'
 
 /**
  * Ride-outs arrive live (M5 task 5, D74): what another rider does shows on the open screen and as
@@ -45,6 +45,7 @@ async function start(
   const reads = (fn: string) => server.calls.filter((call) => call.fn === fn).length
   return {
     server,
+    auth,
     realtime: auth.realtime,
     reads,
     /** Opens a screen and waits until the phone knows its rides and listens. */
@@ -290,6 +291,23 @@ test('a channel the server closed when the sign-in ran out is opened again', asy
   ride.status = 'cancelled'
   await signal()
   await expect(toast(page)).toHaveText('Ride-out cancelled: Sigulda')
+})
+
+test('the closed channel is joined with a new token, never with the one that ran out', async ({
+  page,
+}) => {
+  const { auth, realtime, open } = await start(page, { rides: [] })
+  await open('/')
+  const ranOut = await expireSession(page)
+  expect(realtime.joins.at(-1)?.payload.access_token).toBe(ranOut)
+
+  const joins = realtime.joins.length
+  expect(realtime.close(RIDER.id)).toBe(true)
+  await expect.poll(() => realtime.joins.length).toBe(joins + 1)
+  expect(auth.calls('token:refresh_token')).toHaveLength(1)
+  const fresh = await currentToken(page)
+  expect(fresh).not.toBe(ranOut)
+  expect(realtime.joins.at(-1)?.payload.access_token).toBe(fresh)
 })
 
 test('several changes without a removal or a cancellation are counted', async ({

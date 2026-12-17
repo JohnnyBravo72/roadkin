@@ -101,11 +101,18 @@ describe('a channel the server closed', () => {
     expect(live.onLost).toHaveBeenCalledTimes(1)
     expect(opened()).toBe(1)
 
-    client.realtime.setAuth.mockImplementationOnce(async () => {
-      expect(opened()).toBe(1)
-    })
-    await pass(REOPEN_DELAYS_MS[0])
+    // Not before the token is there, however long that takes.
+    let tokenIsHere = () => {}
+    client.realtime.setAuth.mockReturnValueOnce(
+      new Promise<void>((resolve) => {
+        tokenIsHere = resolve
+      }),
+    )
+    await pass(REOPEN_DELAYS_MS[0] + 5000)
     expect(client.realtime.setAuth).toHaveBeenCalledTimes(1)
+    expect(opened()).toBe(1)
+    tokenIsHere()
+    await pass(0)
     expect(opened()).toBe(2)
     expect(fake.topic).toBe('rider:u1')
     expect(fake.options).toEqual({ config: { private: true } })
