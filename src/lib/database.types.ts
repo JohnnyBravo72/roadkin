@@ -302,23 +302,23 @@ export type Database = {
           friends: boolean
           only_safety_while_riding: boolean
           ride_outs: boolean
-          time_zone: string
           rider_id: string
+          time_zone: string
         }
         ComputedFields: never
         Insert: {
           friends?: boolean
           only_safety_while_riding?: boolean
           ride_outs?: boolean
-          time_zone?: string
           rider_id: string
+          time_zone?: string
         }
         Update: {
           friends?: boolean
           only_safety_while_riding?: boolean
           ride_outs?: boolean
-          time_zone?: string
           rider_id?: string
+          time_zone?: string
         }
         Relationships: [
           {
@@ -335,6 +335,7 @@ export type Database = {
           actor_id: string | null
           created_at: string
           destination_name: string | null
+          held: boolean
           id: string
           kind: string
           read_at: string | null
@@ -346,6 +347,7 @@ export type Database = {
           actor_id?: string | null
           created_at?: string
           destination_name?: string | null
+          held?: boolean
           id?: string
           kind: string
           read_at?: string | null
@@ -356,6 +358,7 @@ export type Database = {
           actor_id?: string | null
           created_at?: string
           destination_name?: string | null
+          held?: boolean
           id?: string
           kind?: string
           read_at?: string | null
@@ -733,6 +736,58 @@ export type Database = {
           },
         ]
       }
+      riding_sessions: {
+        Row: {
+          ended_at: string | null
+          ends_at: string
+          held_other: number
+          id: string
+          ride_out_id: string | null
+          rider_id: string
+          source: string
+          started_at: string
+          summary_sent_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          ended_at?: string | null
+          ends_at: string
+          held_other?: number
+          id?: string
+          ride_out_id?: string | null
+          rider_id: string
+          source: string
+          started_at?: string
+          summary_sent_at?: string | null
+        }
+        Update: {
+          ended_at?: string | null
+          ends_at?: string
+          held_other?: number
+          id?: string
+          ride_out_id?: string | null
+          rider_id?: string
+          source?: string
+          started_at?: string
+          summary_sent_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "riding_sessions_ride_out_id_fkey"
+            columns: ["ride_out_id"]
+            isOneToOne: false
+            referencedRelation: "ride_outs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "riding_sessions_rider_id_fkey"
+            columns: ["rider_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -772,6 +827,7 @@ export type Database = {
           expires_at: string
         }[]
       }
+      end_riding: { Args: Record<PropertyKey, never>; Returns: undefined }
       kin_suggestions: {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["CompositeTypes"]["rider_card"][]
@@ -830,17 +886,6 @@ export type Database = {
           sent_at: string
         }[]
       }
-      my_riding: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          destination_name: string
-          ends_at: string
-          ride_out_id: string
-          started_at: string
-        }[]
-      }
-      start_riding: { Args: Record<PropertyKey, never>; Returns: undefined }
-      end_riding: { Args: Record<PropertyKey, never>; Returns: undefined }
       my_notifications: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -911,6 +956,15 @@ export type Database = {
         }[]
       }
       my_rider_link: { Args: Record<PropertyKey, never>; Returns: string }
+      my_riding: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          destination_name: string
+          ends_at: string
+          ride_out_id: string
+          started_at: string
+        }[]
+      }
       my_unread_notifications: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -1000,6 +1054,16 @@ export type Database = {
       push_result: {
         Args: { endpoint: string; gone: boolean }
         Returns: undefined
+      }
+      push_summary_job: {
+        Args: { session: string }
+        Returns: {
+          auth: string
+          endpoint: string
+          held_other: number
+          language: string
+          p256dh: string
+        }[]
       }
       remove_kin: { Args: { rider: string }; Returns: boolean }
       remove_push_subscription: {
@@ -1094,6 +1158,7 @@ export type Database = {
       }
       set_handle: { Args: { handle: string }; Returns: string }
       set_main_bike: { Args: { bike: string }; Returns: boolean }
+      start_riding: { Args: Record<PropertyKey, never>; Returns: undefined }
       unblock_rider: { Args: { rider: string }; Returns: boolean }
       update_ride_out: {
         Args: {
