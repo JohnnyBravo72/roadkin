@@ -13,6 +13,7 @@ import { BlockedRidersScreen } from '../screens/BlockedRidersScreen'
 import { DeleteAccountScreen } from '../screens/DeleteAccountScreen'
 import { GarageScreen } from '../screens/GarageScreen'
 import { HomeScreen } from '../screens/HomeScreen'
+import { InboxScreen } from '../screens/InboxScreen'
 import { IntroScreen } from '../screens/IntroScreen'
 import { KinScreen } from '../screens/KinScreen'
 import { LanguageScreen } from '../screens/LanguageScreen'
@@ -81,6 +82,7 @@ export const routes: RouteObject[] = [
       { path: paths.kinScan, element: <ScanScreen /> },
       { path: paths.kinLink, element: <RiderLinkScreen /> },
       { path: paths.kinRider, element: <RiderScreen /> },
+      { path: paths.inbox, element: <InboxScreen /> },
       { path: paths.progress, element: <ProgressScreen /> },
       { path: paths.settings, element: <SettingsScreen /> },
       { path: paths.account, element: <AccountScreen /> },

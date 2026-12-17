@@ -1,0 +1,46 @@
+import { describe, expect, it } from 'vitest'
+import type { InboxEntry } from '../../lib/api/inbox'
+import { inboxAge, inboxTarget } from './inboxEntry'
+
+const entry = (extra: Partial<InboxEntry>): InboxEntry => ({
+  id: 'n1',
+  kind: 'rideRemoved',
+  at: '2026-12-17T12:00:00Z',
+  read: false,
+  riderId: null,
+  riderName: null,
+  avatarPath: null,
+  rideId: null,
+  destination: 'Sigulda',
+  ...extra,
+})
+
+describe('what an entry opens', () => {
+  it('a friend request opens Requests, an accepted one the friend', () => {
+    expect(inboxTarget(entry({ kind: 'friendRequest', riderId: 'b1' }))).toBe(
+      '/friends?tab=requests',
+    )
+    expect(inboxTarget(entry({ kind: 'friendAccepted', riderId: 'b1' }))).toBe('/friends/b1')
+  })
+
+  it('a ride-out opens only while the rider can see it', () => {
+    expect(inboxTarget(entry({ kind: 'ridePlanChanged', rideId: 'r1' }))).toBe('/ride/r1')
+    expect(inboxTarget(entry({ kind: 'rideRemoved' }))).toBeNull()
+  })
+})
+
+describe('how long ago', () => {
+  const at = '2026-12-17T12:00:00Z'
+  const after = (minutes: number) => inboxAge(at, Date.parse(at) + minutes * 60_000, 'en')
+
+  it('counts minutes, hours, then days', () => {
+    expect(after(0)).toBe('now')
+    expect(after(5)).toMatch(/^5 min/)
+    expect(after(3 * 60 + 59)).toMatch(/^3 hr/)
+    expect(after(24 * 60)).toBe('yesterday')
+  })
+
+  it("never says the future when the phone's clock is behind", () => {
+    expect(after(-10)).toBe('now')
+  })
+})

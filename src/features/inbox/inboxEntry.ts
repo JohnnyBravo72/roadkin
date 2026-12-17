@@ -1,0 +1,51 @@
+import type { TFunction } from 'i18next'
+import { kinTabPath, rideOutPath, riderPath } from '../../app/paths'
+import type { IconName } from '../../components/icons/iconNames'
+import type { InboxEntry, InboxKind } from '../../lib/api/inbox'
+
+export const INBOX_ICONS: Record<InboxKind, IconName> = {
+  friendRequest: 'users',
+  friendAccepted: 'check',
+  rideRequest: 'users',
+  rideAccepted: 'check',
+  ridePlanChanged: 'alert',
+  rideCancelled: 'info',
+  rideRemoved: 'info',
+}
+
+/** One line, e.g. "Anna asks to join: Sigulda". */
+export function inboxText(entry: InboxEntry, t: TFunction): string {
+  return t(`inbox.${entry.kind}`, {
+    name: entry.riderName ?? t('kin.aRider'),
+    destination: entry.destination ?? '',
+  })
+}
+
+/** What tapping it opens, or null when there is nothing left to open. */
+export function inboxTarget(entry: InboxEntry): string | null {
+  switch (entry.kind) {
+    case 'friendRequest':
+      return kinTabPath('requests')
+    case 'friendAccepted':
+      return entry.riderId ? riderPath(entry.riderId) : null
+    default:
+      return entry.rideId ? rideOutPath(entry.rideId) : null
+  }
+}
+
+const MINUTE = 60_000
+const HOUR = 60 * MINUTE
+const DAY = 24 * HOUR
+
+/** How long ago, as the rider's language says it: "now", "5 min ago", "3 hr ago", "yesterday". */
+export function inboxAge(at: string, now: number, language: string): string {
+  const format = new Intl.RelativeTimeFormat(language === 'en' ? 'en-GB' : language, {
+    numeric: 'auto',
+    style: 'short',
+  })
+  const ago = Math.max(0, now - Date.parse(at))
+  if (ago < MINUTE) return format.format(0, 'second')
+  if (ago < HOUR) return format.format(-Math.floor(ago / MINUTE), 'minute')
+  if (ago < DAY) return format.format(-Math.floor(ago / HOUR), 'hour')
+  return format.format(-Math.floor(ago / DAY), 'day')
+}

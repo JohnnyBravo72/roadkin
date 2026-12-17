@@ -9,6 +9,7 @@ import { BikeThumb } from '../features/garage/BikeThumb'
 import { HomeBikePhoto } from '../features/garage/HomeBikePhoto'
 import { serviceName, serviceWhen } from '../features/garage/serviceText'
 import { useHomeGarage, type HomeGarage } from '../features/garage/useGarage'
+import { HomeBell } from '../features/inbox/HomeBell'
 import { useKinRequests } from '../features/kin/useKinRequests'
 import { Avatar } from '../features/profile/Avatar'
 import { useMyProfile } from '../features/profile/useMyProfile'
@@ -19,7 +20,7 @@ import '../features/garage/Garage.css'
 import './HomeScreen.css'
 
 /**
- * Home (RK-163, DESIGN.md §4): the rider's photo and greeting, the Garage card for the main bike
+ * Home (RK-163, DESIGN.md §4): the rider's photo, greeting and bell (RK-212), the Garage card for the main bike
  * with its service status, then Friends (with the requests waiting, live), Progress and
  * Settings. Groups, Chat and Saved routes join the list only when they ship.
  */
@@ -56,6 +57,7 @@ function RiderHome({ riderId }: { riderId: string }) {
         <h1 className="h-l screen-title home-hello__text">
           {name ? t('screens.home.hi', { name }) : t('screens.home.hiNoName')}
         </h1>
+        <HomeBell />
       </div>
       <div className="screen-stack">
         <GarageCard riderId={riderId} />

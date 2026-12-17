@@ -26,6 +26,7 @@ import {
   type KinSeed,
 } from './kinMock'
 import { bike, isoDay, mockGarageServer, serviceItem } from './garageMock'
+import { inboxRow, mockInboxServer } from './inboxMock'
 import { mockProfileServer } from './profileMock'
 import { memberRow, mockRideOutServer, rideRow } from './rideOutMock'
 import { mockSupabaseAuth, RIDER, startSignedIn } from './supabaseMock'
@@ -90,6 +91,26 @@ const SIGULDA = rideRow('Sigulda', {
 })
 
 const DAY = 86_400_000
+
+/** Two unread entries, two read ones; the ride the rider was taken off can't be opened. */
+async function mockInbox(page: Page) {
+  await mockInboxServer(page, [
+    inboxRow('friend_request', { rider_id: BRUNO.id, display_name: BRUNO.display_name }),
+    inboxRow('ride_removed', { destination_name: 'Kuldīgas rumba' }),
+    inboxRow('ride_plan_changed', {
+      ride_out_id: TALSI.id,
+      destination_name: 'Talsi',
+      read_at: new Date().toISOString(),
+      created_at: new Date(Date.now() - 3 * 3_600_000).toISOString(),
+    }),
+    inboxRow('friend_accepted', {
+      rider_id: ELINA.id,
+      display_name: ELINA.display_name,
+      read_at: new Date().toISOString(),
+      created_at: new Date(Date.now() - 2 * DAY).toISOString(),
+    }),
+  ])
+}
 
 /**
  * The rider's long ride, after a change of time: Elīna has seen it, Andris not yet, Bruno asks
@@ -157,6 +178,13 @@ const STATES: Array<{ name: string; open: (page: Page, lang: string) => Promise<
       await page.goto('/')
       await expect(page.getByRole('link', { name: text(lang, 'settings.title') })).toBeVisible()
       await expect(page.getByText(text(lang, 'garage.service.status.soon'))).toBeVisible()
+    },
+  },
+  {
+    name: 'Inbox',
+    open: async (page, lang) => {
+      await page.goto('/inbox')
+      await expect(page.getByRole('button', { name: text(lang, 'inbox.markAll') })).toBeVisible()
     },
   },
   {
@@ -486,6 +514,7 @@ for (const lang of LANGUAGE_CODES) {
       await mockKinServer(page, KIN_SEED)
       await mockGarage(page)
       await mockRides(page)
+      await mockInbox(page)
       await mockCamera(page)
       await page.addInitScript((key) => localStorage.setItem(key, '1'), INTRO_SEEN_STORAGE_KEY)
       await startInLanguage(page, lang)
@@ -547,6 +576,7 @@ for (const lang of LANGUAGE_CODES) {
       await mockKinServer(page, KIN_SEED)
       await mockGarage(page)
       await mockRides(page)
+      await mockInbox(page)
       await mockCamera(page)
       await page.addInitScript((key) => localStorage.setItem(key, '1'), INTRO_SEEN_STORAGE_KEY)
       await startInLanguage(page, lang)

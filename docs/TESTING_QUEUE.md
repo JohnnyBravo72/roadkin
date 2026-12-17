@@ -12,4 +12,12 @@ How to use it: check that Settings › About shows at least the version of the e
 
 ## Entries
 
-None yet.
+### 1. The inbox behind Home's bell (M6 task 3, RK-212)
+Version 0.6.0 · **Not live yet** · two devices, A and B, each with its own account
+
+1. A asks B to be friends (end the friendship first if needed). On B, Home's bell shows a gold number without a reload. Tap the bell, then the entry: Friends › Requests opens.
+2. B accepts. A's bell counts, and the entry says that B accepted.
+3. A posts a ride-out for everyone, B asks to join, A accepts. Each sees the other's step in the inbox.
+4. A moves the meeting point twice. B's inbox has one "Plan changed" entry, not two.
+5. A takes B off the ride. B's inbox says "You're no longer on this ride-out", without a name or a reason, and that entry opens nothing.
+6. Tap Mark all read. The dots and the number go.

@@ -130,6 +130,9 @@ function defaultAnswer(request: RecordedRequest): Answer {
       // Where the rider stands on their rides, read at every signed-in start: none, unless the
       // test mocks ride-outs (rideOutMock.ts), which sees requests first.
       return { status: 200, body: [] }
+    case '/rest/v1/rpc/my_unread_notifications':
+      // Home's bell, on every signed-in visit: nothing new, unless the test mocks the inbox.
+      return { status: 200, body: 0 }
     case 'authorize': {
       // Google said yes: back to the app with a one-time code.
       const back = new URL(request.query.redirect_to)

@@ -1035,5 +1035,23 @@
       "more_one": "(+{{count}} more)",
       "more_other": "(+{{count}} more)"
     }
+  },
+  "inbox": {
+    "title": "Inbox",
+    "unread_one": "{{count}} unread",
+    "unread_other": "{{count}} unread",
+    "unreadOne": "Unread",
+    "friendRequest": "{{name}} wants to be your friend",
+    "friendAccepted": "{{name}} accepted your friend request",
+    "rideRequest": "{{name}} asks to join: {{destination}}",
+    "rideAccepted": "You're in: {{destination}}",
+    "ridePlanChanged": "Plan changed: {{destination}}",
+    "rideCancelled": "Ride-out cancelled: {{destination}}",
+    "rideRemoved": "You're no longer on this ride-out: {{destination}}",
+    "loading": "Loading your inbox…",
+    "empty": "Nothing new. Friend requests and ride-out changes show up here.",
+    "kept": "Kept for 30 days.",
+    "markAll": "Mark all read",
+    "signInFirst": "Sign in to see your inbox."
   }
 }

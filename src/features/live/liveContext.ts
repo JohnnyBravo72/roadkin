@@ -5,11 +5,13 @@ export interface LiveVersions {
   kin: number
   /** The same for their ride-outs. */
   ride: number
+  /** The same for their inbox. */
+  inbox: number
   /** When that last happened (0: not yet). */
   at: number
 }
 
-export const LiveContext = createContext<LiveVersions>({ kin: 0, ride: 0, at: 0 })
+export const LiveContext = createContext<LiveVersions>({ kin: 0, ride: 0, inbox: 0, at: 0 })
 
 /** Changes when the Friends lists should be asked for again (0 outside the provider). */
 export function useKinVersion(): number {
@@ -19,6 +21,11 @@ export function useKinVersion(): number {
 /** Changes when the rider's ride-outs should be asked for again (0 outside the provider). */
 export function useRideVersion(): number {
   return useContext(LiveContext).ride
+}
+
+/** Changes when the rider's inbox should be asked for again (0 outside the provider). */
+export function useInboxVersion(): number {
+  return useContext(LiveContext).inbox
 }
 
 /**

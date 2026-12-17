@@ -53,6 +53,7 @@ export function createLiveSchedule(read: (due: ReadonlySet<LiveTopic>) => void) 
   function everything() {
     due.add('kin')
     due.add('ride')
+    due.add('inbox')
   }
 
   /** The app is in front again, or the phone is back online. */
