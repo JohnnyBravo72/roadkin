@@ -29,10 +29,41 @@
     "cancel": "Cancel",
     "eyebrow": "Get help",
     "title": "SOS",
-    "placeholder": "Soon SOS will also ask your emergency contacts, your friends and riders nearby for help. For now it doesn't alert anyone.",
     "call112": "Call 112",
     "noteStrong": "Life in danger? Call 112 directly.",
-    "note": "RoadKin adds help from riders and garages. It never replaces emergency services."
+    "note": "RoadKin adds help from riders and garages. It never replaces emergency services.",
+    "urgentText": "Someone hurt, or not sure? Call first. Read them the position below.",
+    "calmText": "Nobody hurt? You can still call 112 at any time.",
+    "where": {
+      "title": "Where you are",
+      "show": "Show my position",
+      "locating": "Finding your position…",
+      "denied": "Location is off for RoadKin in this phone's settings. Tell them the road, the nearest town or a road sign.",
+      "unavailable": "This phone has no position right now. Tell them the road, the nearest town or a road sign.",
+      "plusCode": "Plus Code",
+      "accuracy": "Within about {{meters}} m",
+      "copy": "Copy position",
+      "copied": "Copied.",
+      "copyFailed": "Copying didn't work. Read it out instead."
+    },
+    "what": {
+      "title": "What happened",
+      "accident": "Accident",
+      "breakdown": "Breakdown",
+      "outOfFuel": "Out of fuel",
+      "other": "Something else"
+    },
+    "hurt": {
+      "question": "Is anyone hurt?",
+      "yes": "Yes",
+      "no": "No"
+    },
+    "alertsNobody": "RoadKin doesn't alert anyone yet. Call, or show your position to someone who can help.",
+    "helpers": {
+      "title": "For whoever helps you",
+      "bloodType": "Blood type",
+      "onlyHere": "Kept only on this phone."
+    }
   },
   "sheet": {
     "close": "Close"
@@ -591,6 +622,26 @@
       "whileRiding": "While riding",
       "onlySafety": "Only safety alerts",
       "onlySafetyHint": "When you tap Start ride, and during ride-outs you joined. The rest waits and comes as one summary."
+    },
+    "sos": {
+      "title": "SOS and emergency",
+      "signInFirst": "Sign in to set up SOS and emergency.",
+      "medical": {
+        "title": "Medical information",
+        "intro": "Kept only on this phone and shown in your SOS screen for whoever helps you. RoadKin never receives it. Signing out deletes it.",
+        "bloodType": "Blood type",
+        "notes": "Notes",
+        "notesHint": "Allergies, medicines, conditions",
+        "save": "Save",
+        "saved": "Saved on this phone.",
+        "failed": "This phone couldn't save it.",
+        "remove": "Delete from this phone",
+        "removed": "Deleted.",
+        "idTitle": "Also fill in your phone's own medical ID",
+        "idText": "Paramedics can open it on a locked phone. They can’t open RoadKin there.",
+        "idIphone": "iPhone: the Health app, your picture, Medical ID. Turn on Show When Locked.",
+        "idAndroid": "Android: Settings, Safety and emergency, Medical information. The names differ a little between phones."
+      }
     }
   },
   "pwa": {

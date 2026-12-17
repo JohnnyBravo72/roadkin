@@ -11,6 +11,7 @@ import {
   expectUnboundedOnlyLarge,
   expectWordsFit,
   LANGUAGE_CODES,
+  openSosByHolding,
   startInLanguage,
   text,
 } from './helpers'
@@ -244,6 +245,41 @@ const STATES: Array<{ name: string; open: (page: Page, lang: string) => Promise<
     open: async (page, lang) => {
       await page.goto('/settings/delete-account')
       await expect(page.getByText(text(lang, 'deleteAccount.final'))).toBeVisible()
+    },
+  },
+  {
+    name: 'SOS and emergency',
+    open: async (page, lang) => {
+      await page.goto('/settings/sos')
+      await expect(
+        page.getByRole('link', { name: text(lang, 'settings.sos.medical.title') }),
+      ).toBeVisible()
+    },
+  },
+  {
+    name: 'Medical information',
+    open: async (page, lang) => {
+      await page.goto('/settings/sos/medical')
+      await page.getByRole('button', { name: 'A+', exact: true }).click()
+      await page.getByRole('button', { name: text(lang, 'settings.sos.medical.save') }).click()
+      await expect(
+        page.getByRole('button', { name: text(lang, 'settings.sos.medical.remove') }),
+      ).toBeVisible()
+    },
+  },
+  {
+    name: 'SOS sheet, Something else',
+    open: async (page, lang) => {
+      await page.goto('/')
+      await page.evaluate(() =>
+        localStorage.setItem(
+          'roadkin.medical',
+          JSON.stringify({ bloodType: 'A+', notes: 'Penicillin' }),
+        ),
+      )
+      await openSosByHolding(page, page.locator('button.sos'))
+      await page.getByRole('button', { name: text(lang, 'sos.what.other'), exact: true }).click()
+      await expect(page.getByText(text(lang, 'sos.hurt.question'))).toBeVisible()
     },
   },
   {
