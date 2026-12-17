@@ -298,11 +298,31 @@ export type Database = {
         ]
       }
       notification_prefs: {
-        Row: { friends: boolean; ride_outs: boolean; rider_id: string }
+        Row: {
+          friends: boolean
+          ride_outs: boolean
+          rider_id: string
+        }
         ComputedFields: never
-        Insert: { friends?: boolean; ride_outs?: boolean; rider_id: string }
-        Update: { friends?: boolean; ride_outs?: boolean; rider_id?: string }
-        Relationships: []
+        Insert: {
+          friends?: boolean
+          ride_outs?: boolean
+          rider_id: string
+        }
+        Update: {
+          friends?: boolean
+          ride_outs?: boolean
+          rider_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_prefs_rider_id_fkey"
+            columns: ["rider_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       notifications: {
         Row: {
@@ -462,6 +482,48 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          language: string
+          last_ok_at: string | null
+          p256dh: string
+          rider_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          language?: string
+          last_ok_at?: string | null
+          p256dh: string
+          rider_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          language?: string
+          last_ok_at?: string | null
+          p256dh?: string
+          rider_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_subscriptions_rider_id_fkey"
+            columns: ["rider_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       ride_meeting_points: {
         Row: {
@@ -715,11 +777,6 @@ export type Database = {
         }
       }
       leave_ride_out: { Args: { ride_id: string }; Returns: boolean }
-      remove_push_subscription: { Args: { endpoint?: string }; Returns: boolean }
-      save_push_subscription: {
-        Args: { auth: string; endpoint: string; language?: string; p256dh: string }
-        Returns: undefined
-      }
       mark_notifications_read: {
         Args: { notification?: string }
         Returns: number
@@ -909,7 +966,29 @@ export type Database = {
           start_town_near: boolean
         }[]
       }
+      push_job: {
+        Args: { notification: string }
+        Returns: {
+          auth: string
+          destination_name: string
+          display_name: string
+          endpoint: string
+          kind: string
+          language: string
+          p256dh: string
+          ride_out_id: string
+          rider_id: string
+        }[]
+      }
+      push_result: {
+        Args: { endpoint: string; gone: boolean }
+        Returns: undefined
+      }
       remove_kin: { Args: { rider: string }; Returns: boolean }
+      remove_push_subscription: {
+        Args: { endpoint?: string }
+        Returns: boolean
+      }
       remove_rider: {
         Args: { ride_id: string; rider_id: string }
         Returns: boolean
@@ -969,6 +1048,15 @@ export type Database = {
           bucket_id: string
           name: string
         }[]
+      }
+      save_push_subscription: {
+        Args: {
+          auth: string
+          endpoint: string
+          language?: string
+          p256dh: string
+        }
+        Returns: undefined
       }
       search_riders: {
         Args: { query: string }
