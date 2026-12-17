@@ -176,7 +176,8 @@ select is_empty(
 
 -- ---------- what stays ----------
 select set_eq(
-  $$ select right(r.id::text, 3), count(m.user_id)::int, count(distinct p.ride_out_id)::int
+  $$ select right(r.id::text, 3) as ride, count(m.user_id)::int as riders,
+            count(distinct p.ride_out_id)::int as points
      from public.ride_outs r
      left join public.ride_members m on m.ride_out_id = r.id
      left join public.ride_meeting_points p on p.ride_out_id = r.id
