@@ -381,7 +381,7 @@ Done when: two phones post, find and join each other's ride (short and long), ea
 ### M6. SOS, notifications and riding mode (RK-003, RK-087, RK-088, RK-089, RK-122, RK-123, RK-200, RK-201, RK-203, RK-206, RK-210…RK-212, RK-248; D9, D19, D21, D35, D51, D56, D63)
 Safety comes before the game: SOS is promised on every screen. Helpers nearby (RK-104, RK-202, D20) come in R2.
 1. **Own domain and email provider** (D9): Brevo or Resend on the free tier, auth emails moved over, Supabase's hourly email limit raised. SOS emails need it.
-2. **Emergency contacts** (RK-089): up to 5 (name, phone, email, language); owner only; Settings › SOS and emergency, with "Tell them you added them". The form asks for an email as well as the phone, because in R1 only email reaches a contact automatically (D21).
+2. **Emergency contacts** (RK-089): up to 5 (name, phone, email, language); owner only; Settings › SOS and emergency. **Each contact is told who added them, with a way to opt out, and an SOS goes only to those who haven't** (D76; by email, so this needs task 1 first). The form asks for an email as well as the phone, because in R1 only email reaches a contact automatically (D21).
 3. **Web push and the inbox** (RK-206, RK-122, RK-123, RK-212): our own VAPID key pair (function secret), `push_subscriptions`, Edge Function `notify`; permission asked when it first matters. Settings › Notifications grouped as in the sketch (Safety, Social, Quest and progress, Garage and Pitstop, While riding). **While riding: only safety alerts**, on by default (riding mode, task 4); everything else waits in the inbox behind the Home bell. First uses: friend requests, ride-out requests and plan changes.
 4. **Riding mode** (RK-123, RK-248; D63). "Riding" no longer has to mean a recording, so the rule works before M8, in a stage 1 without Record, and if the bike test fails.
    - **Start ride**: the big round button on the Ride tab (the centre Ride button opens the tab; the button on it is one more tap) turns riding mode on. From M8 the same tap also starts recording. The tab bar button itself only opens the tab: a tap meant to read the ride-outs must never start a ride.
@@ -643,6 +643,14 @@ Removed:
 
 ## 10. Decisions
 
+### New on 17 Dec 2026
+**Decided by the project owner**, with M6's order:
+
+| # | Needed by | Decision |
+|---|---|---|
+| D76 | M6 | **SOS and ride-out pushes.** (1) **A removed rider gets a push** with the toast's neutral text, "You're no longer on this ride-out: Sigulda", also when a block took them off: they must not ride to a meeting point they can no longer see (D74). A declined rider gets none, as there is no toast. (2) **An SOS is never refused for a daily limit.** An account that sends more than 5 a day is flagged for a moderator instead. (3) **An emergency contact is told who added them**, in a short message with a way to opt out; an SOS goes only to contacts who haven't opted out. (4) "Text my contacts" without internet is tested on Android and iPhone: they treat a text to several people differently. (5) Email provider: **Brevo** (D9), whose data stays in the EU. The domain is for email only; the app's address stays. (6) Decline takes two taps on ride-outs only, where it is final |
+| D75 | now | **Build continuously.** Tasks back to back, one PR each, merged by Claude Code with a merge commit once CI is green. Live tests don't block: their steps go to `docs/TESTING_QUEUE.md`, and a failure becomes a bug task that goes before new features. Additive migrations are applied by Claude Code after a dump of the live database; one that deletes or changes data, or loosens access, waits for the owner. Decisions follow the recommendation, marked "pending review" in the log, except new privacy or safety rules and what needs the owner's accounts, money or devices. A short summary once a day |
+
 ### New on 16 Dec 2026
 **Decided by the project owner**, D73 in M5 task 4's live test and D74 with M5 task 5's plan:
 
@@ -846,6 +854,8 @@ Newest first. The tables above hold the decisions themselves.
 
 | Date | Decided |
 |---|---|
+| 17 Dec 2026 | **Pending review: the dump before a migration** (D75) is made by `npm run dump:live`, through read-only queries, because `supabase db dump` needs Docker, which the project's computer doesn't have. It holds every row of our own tables and the migration history, not Supabase's own (sign-in accounts, Storage files), which our migrations don't touch |
+| 17 Dec 2026 | **D75 and D76 decided** (project owner): the new way of working, and SOS and ride-out pushes. **M6's order**: task 3 (push and inbox), 4 (riding mode), 2 (emergency contacts), 5 (SOS sheet, with "Text my contacts" from task 6), 1 (domain and email), 6 (dispatch), then the batch of small fixes and the live test. M6 starts before M5's last check, the cleanup's first night. *Because contacts are now told by email (D76), task 2 needs task 1's domain and Brevo account first* |
 | 17 Dec 2026 | **Old ride-outs** (project owner), with M5 task 6: decision M keeps its 30 days, and a cancelled ride also stays until 12 h after its planned departure. "Ride again" keeps to those 30 days in R1, so it will often be empty in winter. The idea of a copy of the leader's own past rides with only destination, kind and pace is RK-251 (R2). It has no decision number yet; it needs one when R2 is planned, because it keeps data longer than decision M allows |
 | 16 Dec 2026 | **D74 decided** (project owner), with M5 task 5's plan: a declined, removed or blocked rider gets the same signal and the same "can't be opened" page; a removed rider is told by a toast without a reason; a decline or a removal is final in R1, and letting a rider back in is RK-250 (R2). Part of M5 task 5, no reserve used |
 | 16 Dec 2026 | **D73 decided** (project owner): before joining, riders see the town a ride starts in or near, from a list with the app (2,000 people or more), worked out from the 2 km area and never from the pin. An exception to D72: M5 gets task 12 (7 tasks), R1 is planned at 65 tasks (78 with the reserve). By the plan's rule every date from M5 on moves by one or two days (M5 3 January, 8 January with the reserve; M13 by task count 14 March, 2 April), and M7's trigger by one, to 24 February; M8's stays capped at 27 February, 8 days after its date with the reserve |

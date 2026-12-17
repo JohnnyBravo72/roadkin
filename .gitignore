@@ -14,3 +14,6 @@ playwright/.cache/
 
 # Team sketches and other inputs: colleagues' work, kept locally only (the repo is public).
 docs/inputs/
+
+# Dumps of the live database, taken before a migration: riders' personal data, never committed.
+backups/
