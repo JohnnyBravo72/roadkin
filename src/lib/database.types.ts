@@ -1013,9 +1013,14 @@ export type Database = {
         }
       }
       leave_ride_out: { Args: { ride_id: string }; Returns: boolean }
+      lift_suspension: { Args: { rider: string }; Returns: boolean }
       mark_notifications_read: {
         Args: { notification?: string }
         Returns: number
+      }
+      moderate: {
+        Args: { action: string; days?: number; reason?: string; report: string }
+        Returns: string
       }
       move_meeting_point: {
         Args: {
@@ -1140,6 +1145,14 @@ export type Database = {
         }[]
       }
       my_staff_role: { Args: Record<PropertyKey, never>; Returns: string }
+      my_suspension: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          from_at: string
+          reason: string
+          until: string
+        }[]
+      }
       my_unread_notifications: {
         Args: Record<PropertyKey, never>
         Returns: number
