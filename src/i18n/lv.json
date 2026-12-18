@@ -214,7 +214,8 @@
       "photoRefused": "Foto neizdevās saglabāt. Mēģini vēlreiz vai izvēlies citu.",
       "loadFailed": "Tavs profils neielādējās.",
       "network": "Nav savienojuma. Pārbaudi internetu un mēģini vēlreiz.",
-      "unknown": "Kaut kas nogāja greizi. Mēģini vēlreiz."
+      "unknown": "Kaut kas nogāja greizi. Mēģini vēlreiz.",
+      "suspended": "Tavs konts ir apturēts, tāpēc to tagad nevar izdarīt. Sākumā redzams, kāpēc un līdz kuram laikam."
     }
   },
   "deleteAccount": {
@@ -439,7 +440,8 @@
     "errors": {
       "loadFailed": "Draugu saraksts neielādējās.",
       "network": "Nav savienojuma. Pārbaudi internetu un mēģini vēlreiz.",
-      "unknown": "Kaut kas nogāja greizi. Mēģini vēlreiz."
+      "unknown": "Kaut kas nogāja greizi. Mēģini vēlreiz.",
+      "suspended": "Tavs konts ir apturēts, tāpēc to tagad nevar izdarīt. Sākumā redzams, kāpēc un līdz kuram laikam."
     }
   },
   "screens": {
@@ -959,7 +961,8 @@
       "unknown": "Kaut kas nogāja greizi. Mēģini vēlreiz.",
       "maxRidersBelowJoined": "Jau pievienojušies vairāk braucēju. Grupa nevar būt mazāka par jau pievienojušos braucējiem kopā ar tevi.",
       "closed": "Šis izbrauciens jau ir sācies vai atcelts, tāpēc to vairs nevar mainīt.",
-      "notFound": "Šo izbraucienu vairs nevar atrast."
+      "notFound": "Šo izbraucienu vairs nevar atrast.",
+      "suspended": "Tavs konts ir apturēts, tāpēc to tagad nevar izdarīt. Sākumā redzams, kāpēc un līdz kuram laikam."
     },
     "bike": {
       "title": "Ar kuru motociklu šodien?",
@@ -1152,7 +1155,12 @@
     "kept": "Glabājas 30 dienas.",
     "markAll": "Atzīmēt visus kā lasītus",
     "signInFirst": "Pieraksties, lai redzētu paziņojumus.",
-    "contactOptedOut": "Viena no tavām ārkārtas kontaktpersonām atteicās"
+    "contactOptedOut": "Viena no tavām ārkārtas kontaktpersonām atteicās",
+    "accountSuspended": "Tavs konts ir apturēts",
+    "suspensionLifted": "Tavs konts vairs nav apturēts",
+    "suspensionKept": "Pārskatīšana pabeigta: apturēšana paliek spēkā",
+    "staffReportNew": "Jauni ziņojumi izskatīšanai",
+    "staffReviewAsked": "Lūgums pārskatīt apturēšanu"
   },
   "riding": {
     "title": "Braukšanas režīms",
@@ -1200,7 +1208,8 @@
       "optedOut": "Šis cilvēks lūdza nebūt tava ārkārtas kontaktpersona.",
       "full": "Tev jau ir piecas kontaktpersonas.",
       "network": "Nav savienojuma. Mēģini vēlreiz, kad būsi tiešsaistē.",
-      "unknown": "Neizdevās. Mēģini vēlreiz."
+      "unknown": "Neizdevās. Mēģini vēlreiz.",
+      "suspended": "Tavs konts ir apturēts, tāpēc to tagad nevar izdarīt. Sākumā redzams, kāpēc un līdz kuram laikam."
     },
     "notice": "{{name}} pievienoja tevi kā ārkārtas kontaktpersonu RoadKin, motobraucēju lietotnē. Ja {{name}} lūgs palīdzību, vari saņemt īsziņu ar atrašanās vietu. Ja to nevēlies: {{link}}",
     "sos": {
@@ -1239,7 +1248,6 @@
     "loading": "Ielādē…",
     "failed": "Neizdevās. Pārbaudi savienojumu un mēģini vēlreiz.",
     "retry": "Mēģināt vēlreiz",
-    "moderatorSoon": "Šeit parādīsies ziņojumi, kas jāizskata.",
     "mfa": {
       "why": "Komanda pierakstās divos soļos: ar sešu ciparu kodu no autentifikācijas lietotnes telefonā, piemēram, Google Authenticator, Microsoft Authenticator vai 1Password.",
       "devices": "Kad pabeigsi, RoadKin tevi izrakstīs citās ierīcēs.",
@@ -1270,6 +1278,66 @@
       "nobody": "Vadības panelis, automātisks darbs vai dzēsts konts",
       "details": "Sīkāk",
       "more": "Rādīt vecākus"
+    },
+    "queue": {
+      "title": "Ziņojumi",
+      "intro": "Neizskatītie ziņojumi, vecākie vispirms. Kas ziņoja, netiek rādīts.",
+      "empty": "Nav ziņojumu, kas gaida.",
+      "context": {
+        "profile": "Profils",
+        "rideOut": "Izbrauciens",
+        "other": "Cits"
+      },
+      "nameThen": "Vārds ziņošanas brīdī: {{name}}",
+      "ride": "Izbrauciens: {{destination}}, {{date}}",
+      "rideNote": "Izbrauciena piezīme: {{note}}",
+      "note": "Piezīme ziņojumā",
+      "noNote": "Bez piezīmes.",
+      "openReports_zero": "{{count}} atvērtu ziņojumu",
+      "openReports_one": "{{count}} atvērts ziņojums",
+      "openReports_other": "{{count}} atvērti ziņojumi",
+      "handledReports_zero": "{{count}} iepriekšēju ziņojumu",
+      "handledReports_one": "{{count}} iepriekšējs ziņojums",
+      "handledReports_other": "{{count}} iepriekšēji ziņojumi",
+      "suspensions_zero": "{{count}} apturēšanu līdz šim",
+      "suspensions_one": "{{count}} apturēšana līdz šim",
+      "suspensions_other": "{{count}} apturēšanas līdz šim",
+      "suspendedUntil": "Konts apturēts līdz {{date}}",
+      "suspendedForGood": "Konts apturēts bez beigu datuma",
+      "dismiss": "Noraidīt",
+      "dismissConfirm": "Pieskaries vēlreiz, lai noraidītu",
+      "suspend": "Apturēt…",
+      "dismissed": "Ziņojums noraidīts",
+      "suspended": "Konts apturēts. Iemesls tiks parādīts kontā.",
+      "notOpen": "Šis ziņojums jau ir izskatīts."
+    },
+    "suspend": {
+      "title": "Apturēt: {{name}}",
+      "howLong": "Uz cik ilgu laiku",
+      "days_zero": "{{count}} dienu",
+      "days_one": "{{count}} diena",
+      "days_other": "{{count}} dienas",
+      "forGood": "Bez beigu datuma",
+      "reason": "Iemesls (tiks parādīts kontā)",
+      "hint": "Skaidri pasaki, kas nebija kārtībā. Nenosauc, kas ziņoja.",
+      "send": "Apturēt",
+      "cancel": "Atcelt"
+    },
+    "suspensions": {
+      "title": "Apturētie konti",
+      "empty": "Neviens konts nav apturēts.",
+      "since": "Kopš {{date}}",
+      "mine": "Tavs lēmums",
+      "mineReview": "Šis ir tavs lēmums. Ja iespējams, lai to pārskata kāds cits.",
+      "review": "Lūdz pārskatīt",
+      "keep": "Atstāt spēkā",
+      "liftReview": "Atcelt apturēšanu",
+      "lift": "Atcelt pirms laika",
+      "liftConfirm": "Pieskaries vēlreiz, lai atceltu",
+      "kept": "Atstāts spēkā. Paziņojums nosūtīts.",
+      "lifted": "Apturēšana atcelta. Paziņojums nosūtīts.",
+      "reviewKept": "Pārskatīts: atstāts spēkā",
+      "notWaiting": "Uz to jau ir atbildēts, vai apturēšana ir beigusies."
     }
   },
   "report": {
@@ -1294,6 +1362,28 @@
     "errors": {
       "dailyLimit": "Šodien jau nosūtīti 10 ziņojumi. Mēģini rīt.",
       "notFound": "Par to vairs nevar ziņot.",
+      "network": "Nav savienojuma. Mēģini vēlreiz, kad būsi tiešsaistē.",
+      "unknown": "Neizdevās. Mēģini vēlreiz.",
+      "suspended": "Tavs konts ir apturēts, tāpēc to tagad nevar izdarīt. Sākumā redzams, kāpēc un līdz kuram laikam."
+    }
+  },
+  "suspension": {
+    "title": "Tavs konts ir apturēts",
+    "until": "Līdz {{date}}",
+    "forGood": "Bez beigu datuma",
+    "why": "Iemesls",
+    "rules": "Līdz tam tu nevari publicēt izbraucienus vai tiem pievienoties, sūtīt draudzības pieprasījumus vai ielūgumus, kā arī mainīt vārdu, foto vai @lietotājvārdu. Tu joprojām vari lasīt, iziet, noraidīt, bloķēt un ziņot, un SOS vienmēr darbojas.",
+    "ask": "Lūgt pārskatīt",
+    "askIntro": "Lēmumu izskatīs vēlreiz. To var lūgt vienu reizi.",
+    "askNote": "Kāpēc lēmums būtu jāmaina? (nav obligāti)",
+    "send": "Sūtīt",
+    "cancel": "Atcelt",
+    "asked": "Pārskatīšana lūgta {{date}}. Atbilde pienāks paziņojumos.",
+    "kept": "Pārskatīšana pabeigta: apturēšana paliek spēkā.",
+    "sent": "Nosūtīts. Atbilde pienāks paziņojumos.",
+    "errors": {
+      "already": "Šīs apturēšanas pārskatīšana jau ir lūgta.",
+      "none": "Tavs konts vairs nav apturēts.",
       "network": "Nav savienojuma. Mēģini vēlreiz, kad būsi tiešsaistē.",
       "unknown": "Neizdevās. Mēģini vēlreiz."
     }

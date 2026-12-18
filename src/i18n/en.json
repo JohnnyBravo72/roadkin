@@ -214,7 +214,8 @@
       "photoRefused": "The photo couldn't be saved. Try again, or choose another one.",
       "loadFailed": "Your profile didn't load.",
       "network": "No connection. Check your internet and try again.",
-      "unknown": "Something went wrong. Try again."
+      "unknown": "Something went wrong. Try again.",
+      "suspended": "Your account is suspended, so you can't do this now. Home says why and until when."
     }
   },
   "deleteAccount": {
@@ -438,7 +439,8 @@
     "errors": {
       "loadFailed": "Your friends didn't load.",
       "network": "No connection. Check your internet and try again.",
-      "unknown": "Something went wrong. Try again."
+      "unknown": "Something went wrong. Try again.",
+      "suspended": "Your account is suspended, so you can't do this now. Home says why and until when."
     }
   },
   "screens": {
@@ -958,7 +960,8 @@
       "unknown": "Something went wrong. Try again.",
       "maxRidersBelowJoined": "More riders have joined than that. The group can't be smaller than the riders already in, with you.",
       "closed": "This ride-out has left or was cancelled, so it can't be changed any more.",
-      "notFound": "This ride-out can't be found any more."
+      "notFound": "This ride-out can't be found any more.",
+      "suspended": "Your account is suspended, so you can't do this now. Home says why and until when."
     },
     "bike": {
       "title": "Which bike today?",
@@ -1143,7 +1146,12 @@
     "kept": "Kept for 30 days.",
     "markAll": "Mark all read",
     "signInFirst": "Sign in to see your inbox.",
-    "contactOptedOut": "One of your emergency contacts opted out"
+    "contactOptedOut": "One of your emergency contacts opted out",
+    "accountSuspended": "Your account is suspended",
+    "suspensionLifted": "Your account is no longer suspended",
+    "suspensionKept": "Your review is done: the suspension stays",
+    "staffReportNew": "New reports to review",
+    "staffReviewAsked": "A request to review a suspension"
   },
   "riding": {
     "title": "Riding mode",
@@ -1191,7 +1199,8 @@
       "optedOut": "This person asked not to be your emergency contact.",
       "full": "You already have five contacts.",
       "network": "No connection. Try again when you are online.",
-      "unknown": "That didn't work. Try again."
+      "unknown": "That didn't work. Try again.",
+      "suspended": "Your account is suspended, so you can't do this now. Home says why and until when."
     },
     "notice": "{{name}} added you as an emergency contact in RoadKin, an app for motorcycle riders. If {{name}} needs help, you may get a text with their position. If you don't want this: {{link}}",
     "sos": {
@@ -1230,7 +1239,6 @@
     "loading": "Loading…",
     "failed": "That didn't work. Check your connection and try again.",
     "retry": "Try again",
-    "moderatorSoon": "Reports to look at will show up here.",
     "mfa": {
       "why": "Staff sign in with a second step: a six-digit code from an authenticator app on your phone, such as Google Authenticator, Microsoft Authenticator or 1Password.",
       "devices": "When you finish, RoadKin signs you out on your other devices.",
@@ -1261,6 +1269,62 @@
       "nobody": "Dashboard, a job or a deleted account",
       "details": "Details",
       "more": "Show older"
+    },
+    "queue": {
+      "title": "Reports",
+      "intro": "Open reports, oldest first. Who reported is never shown.",
+      "empty": "No reports waiting.",
+      "context": {
+        "profile": "Profile",
+        "rideOut": "Ride-out",
+        "other": "Other"
+      },
+      "nameThen": "Name when reported: {{name}}",
+      "ride": "Ride-out: {{destination}}, {{date}}",
+      "rideNote": "Ride-out note: {{note}}",
+      "note": "Note with the report",
+      "noNote": "No note.",
+      "openReports_one": "{{count}} open report",
+      "openReports_other": "{{count}} open reports",
+      "handledReports_one": "{{count}} earlier report",
+      "handledReports_other": "{{count}} earlier reports",
+      "suspensions_one": "{{count}} suspension so far",
+      "suspensions_other": "{{count}} suspensions so far",
+      "suspendedUntil": "Account suspended until {{date}}",
+      "suspendedForGood": "Account suspended with no end date",
+      "dismiss": "Dismiss",
+      "dismissConfirm": "Tap again to dismiss",
+      "suspend": "Suspend…",
+      "dismissed": "Report dismissed",
+      "suspended": "Account suspended. The reason shows in that account.",
+      "notOpen": "This report has already been handled."
+    },
+    "suspend": {
+      "title": "Suspend {{name}}",
+      "howLong": "For how long",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "forGood": "No end date",
+      "reason": "Reason, shown in their account",
+      "hint": "Say plainly what was wrong. Don't say who reported.",
+      "send": "Suspend",
+      "cancel": "Cancel"
+    },
+    "suspensions": {
+      "title": "Suspended accounts",
+      "empty": "No account is suspended.",
+      "since": "Since {{date}}",
+      "mine": "Your decision",
+      "mineReview": "This is your decision. If you can, let someone else review it.",
+      "review": "Asks for a review",
+      "keep": "Keep it",
+      "liftReview": "Lift it",
+      "lift": "Lift early",
+      "liftConfirm": "Tap again to lift",
+      "kept": "Kept. They are told.",
+      "lifted": "Lifted. They are told.",
+      "reviewKept": "Review answered: kept",
+      "notWaiting": "This was already answered, or the suspension has ended."
     }
   },
   "report": {
@@ -1285,6 +1349,28 @@
     "errors": {
       "dailyLimit": "You've sent 10 reports today. Try again tomorrow.",
       "notFound": "This can't be reported any more.",
+      "network": "No connection. Try again when you are online.",
+      "unknown": "That didn't work. Try again.",
+      "suspended": "Your account is suspended, so you can't do this now. Home says why and until when."
+    }
+  },
+  "suspension": {
+    "title": "Your account is suspended",
+    "until": "Until {{date}}",
+    "forGood": "With no end date",
+    "why": "Why",
+    "rules": "Until then you can't post or join ride-outs, send friend requests or invites, or change your name, photo or @handle. You can still read, leave, decline, block and report, and SOS always works.",
+    "ask": "Ask for a review",
+    "askIntro": "A moderator looks at the decision again. You can ask once.",
+    "askNote": "Why should it change? (optional)",
+    "send": "Send",
+    "cancel": "Cancel",
+    "asked": "Review asked for on {{date}}. The answer comes to your inbox.",
+    "kept": "Your review is done: the suspension stays.",
+    "sent": "Sent. The answer comes to your inbox.",
+    "errors": {
+      "already": "You've already asked for a review of this suspension.",
+      "none": "Your account isn't suspended any more.",
       "network": "No connection. Try again when you are online.",
       "unknown": "That didn't work. Try again."
     }

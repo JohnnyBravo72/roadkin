@@ -36,6 +36,11 @@ export const LINES: Record<string, Record<string, Line>> = {
     ride_cancelled: (_, destination) => `Ride-out cancelled: ${destination}`,
     ride_removed: (_, destination) => `You're no longer on this ride-out: ${destination}`,
     contact_opted_out: () => 'One of your emergency contacts opted out',
+    account_suspended: () => 'Your account is suspended',
+    suspension_lifted: () => 'Your account is no longer suspended',
+    suspension_kept: () => 'Your review is done: the suspension stays',
+    staff_report_new: () => 'New reports to review',
+    staff_review_asked: () => 'A request to review a suspension',
   },
   lv: {
     friend_request: (name) => `${name} vēlas būt tavs draugs`,
@@ -46,6 +51,11 @@ export const LINES: Record<string, Record<string, Line>> = {
     ride_cancelled: (_, destination) => `Izbrauciens atcelts: ${destination}`,
     ride_removed: (_, destination) => `Tu vairs nebrauc šajā izbraucienā: ${destination}`,
     contact_opted_out: () => 'Viena no tavām ārkārtas kontaktpersonām atteicās',
+    account_suspended: () => 'Tavs konts ir apturēts',
+    suspension_lifted: () => 'Tavs konts vairs nav apturēts',
+    suspension_kept: () => 'Pārskatīšana pabeigta: apturēšana paliek spēkā',
+    staff_report_new: () => 'Jauni ziņojumi izskatīšanai',
+    staff_review_asked: () => 'Lūgums pārskatīt apturēšanu',
   },
   ru: {
     friend_request: (name) => `${name} хочет добавить тебя в друзья`,
@@ -56,6 +66,11 @@ export const LINES: Record<string, Record<string, Line>> = {
     ride_cancelled: (_, destination) => `Выезд отменён: ${destination}`,
     ride_removed: (_, destination) => `Ты больше не в этом выезде: ${destination}`,
     contact_opted_out: () => 'Один из твоих экстренных контактов отказался',
+    account_suspended: () => 'Твой аккаунт приостановлен',
+    suspension_lifted: () => 'Твой аккаунт больше не приостановлен',
+    suspension_kept: () => 'Решение пересмотрено: приостановка остаётся в силе',
+    staff_report_new: () => 'Новые жалобы на рассмотрение',
+    staff_review_asked: () => 'Просьба пересмотреть приостановку',
   },
 }
 
@@ -113,6 +128,9 @@ export function summaryMessage(row: SummaryRow): PushMessage {
 function pathOf(row: PushRow): string {
   if (row.kind === 'friend_request') return 'friends?tab=requests'
   if (row.kind === 'contact_opted_out') return 'settings/sos/contacts'
+  // Home shows a suspension: why, until when, and the review.
+  if (row.kind === 'account_suspended' || row.kind === 'suspension_kept') return ''
+  if (row.kind.startsWith('staff_')) return 'admin'
   if (row.kind === 'friend_accepted' && row.rider_id) return `friends/${row.rider_id}`
   // A ride the rider was taken off can't be opened: the inbox says what happened.
   if (row.ride_out_id) return `ride/${row.ride_out_id}`

@@ -43,7 +43,8 @@ export interface Kin {
 }
 
 /** What went wrong (keys under kin.errors in the language files). */
-export type KinErrorKey = 'network' | 'unknown'
+/** suspended: the rider's account is suspended (account.suspended), so this can't be done now. */
+export type KinErrorKey = 'network' | 'suspended' | 'unknown'
 
 export type KinApiResult<T> = { ok: true; value: T } | { ok: false; error: KinErrorKey }
 
@@ -62,9 +63,13 @@ function isNetworkError(error: unknown): boolean {
   return /failed to fetch|networkerror|load failed|network request failed/i.test(text)
 }
 
+/** The database's refusal to a suspended rider (supabase/migrations/*_moderation.sql). */
+export const isSuspended = (error: unknown) =>
+  (error as { message?: unknown } | null)?.message === 'account.suspended'
+
 export const failure = (error: unknown): { ok: false; error: KinErrorKey } => ({
   ok: false,
-  error: isNetworkError(error) ? 'network' : 'unknown',
+  error: isNetworkError(error) ? 'network' : isSuspended(error) ? 'suspended' : 'unknown',
 })
 
 /** Runs one database call: its data, or what went wrong (also for the other Kin modules). */

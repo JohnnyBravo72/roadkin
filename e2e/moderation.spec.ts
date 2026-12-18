@@ -1,0 +1,287 @@
+import { expect, test, type Page } from '@playwright/test'
+import { mockAdminServer, RIGHT_CODE } from './adminMock'
+import { FAKE_SUPABASE_URL, INTRO_SEEN_STORAGE_KEY } from './fakeSupabase'
+import {
+  collectErrors,
+  expectNoHorizontalOverflow,
+  expectSosOnScreen,
+  expectTouchTargets,
+  expectWordsFit,
+  LANGUAGE_CODES,
+  startInLanguage,
+  text,
+  toastRegion,
+} from './helpers'
+import { LAURA, mockKinServer } from './kinMock'
+import {
+  mockModerationServer,
+  type MySuspensionRow,
+  type QueueRow,
+  type SuspensionRow,
+} from './moderationMock'
+import { mockProfileServer } from './profileMock'
+import { mockSupabaseAuth, startSignedIn } from './supabaseMock'
+
+/**
+ * Moderation (M7 task 5, RK-108, RK-225): the queue and the suspended accounts in /admin, and the
+ * card a suspended rider sees on Home. Who may moderate, and that nobody sees their own case or
+ * who reported, is the database's rule (supabase/tests/moderation_queue.test.sql).
+ */
+test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
+
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
+
+async function start(page: Page, lang = 'en') {
+  await mockSupabaseAuth(page)
+  await mockProfileServer(page, { display_name: 'Anna Ozola' })
+  await mockKinServer(page, {})
+  await page.addInitScript((key) => localStorage.setItem(key, '1'), INTRO_SEEN_STORAGE_KEY)
+  await startInLanguage(page, lang)
+  await startSignedIn(page)
+}
+
+async function enterCode(page: Page) {
+  await page.goto('/admin')
+  await page.getByLabel('Six-digit code').fill(RIGHT_CODE)
+  await page.getByRole('button', { name: 'Continue' }).click()
+}
+
+const PROFILE_REPORT: QueueRow = {
+  id: 'r1',
+  created_at: '2026-12-18T08:00:00Z',
+  context: 'profile',
+  context_id: null,
+  reason: 'harassment',
+  note: 'Threatened me after the ride',
+  evidence: { display_name: 'Kaspars', handle: 'kaspars' },
+  rider_id: 'b1',
+  display_name: 'Kaspars B.',
+  handle: 'kaspars.b',
+  open_reports: 2,
+  handled_reports: 0,
+  suspensions: 0,
+  suspended: false,
+  suspended_until: null,
+}
+
+const RIDE_REPORT: QueueRow = {
+  id: 'r2',
+  created_at: '2026-12-18T09:30:00Z',
+  context: 'ride_out',
+  context_id: 'ride-1',
+  reason: 'spam',
+  note: null,
+  evidence: {
+    destination_name: 'Sigulda',
+    note: 'Cheap tyres at my shop!',
+    departs_at: '2026-12-20T09:00:00Z',
+  },
+  rider_id: 'b2',
+  display_name: 'Ivars',
+  handle: null,
+  open_reports: 1,
+  handled_reports: 1,
+  suspensions: 1,
+  suspended: true,
+  suspended_until: null,
+}
+
+const WAITING_REVIEW: SuspensionRow = {
+  id: 's1',
+  rider_id: 'b3',
+  display_name: 'Dace',
+  handle: 'dace',
+  from_at: '2026-12-17T12:00:00Z',
+  until: '2026-12-24T12:00:00Z',
+  reason: 'Spam in ride-outs',
+  mine: true,
+  review_asked_at: '2026-12-18T07:00:00Z',
+  review_note: 'It was a club ride, not an ad',
+  review_answer: null,
+}
+
+const SUSPENDED: MySuspensionRow = {
+  reason: 'Threats to another rider',
+  until: '2026-12-25T10:00:00Z',
+  from_at: '2026-12-18T10:00:00Z',
+  review_asked_at: null,
+  review_answer: null,
+}
+
+test('a moderator suspends a rider for a week with a reason, and dismisses a report in two taps', async ({
+  page,
+}) => {
+  const errors = collectErrors(page)
+  await start(page)
+  await mockAdminServer(page, 'moderator', { verified: true })
+  const server = await mockModerationServer(page, { reports: [PROFILE_REPORT, RIDE_REPORT] })
+  await enterCode(page)
+
+  await expect(page.getByRole('heading', { name: 'Reports' })).toBeVisible()
+  const first = page.getByRole('listitem').filter({ hasText: 'Kaspars B.' })
+  await expect(first).toContainText('Harassment or threats · Profile')
+  await expect(first).toContainText('@kaspars.b')
+  await expect(first).toContainText('Name when reported: Kaspars @kaspars')
+  await expect(first).toContainText('Threatened me after the ride')
+  await expect(first).toContainText('2 open reports · 0 earlier reports · 0 suspensions so far')
+  const second = page.getByRole('listitem').filter({ hasText: 'Ivars' })
+  await expect(second).toContainText('Ride-out: Sigulda')
+  await expect(second).toContainText('Ride-out note: Cheap tyres at my shop!')
+  await expect(second).toContainText('No note.')
+  await expect(second).toContainText('Account suspended with no end date')
+  // Who reported is never shown: the database doesn't say.
+  await expect(page.getByRole('heading', { name: 'Suspended accounts' })).toBeVisible()
+  await expect(page.getByText('No account is suspended.')).toBeVisible()
+
+  await first.getByRole('button', { name: 'Suspend…' }).click()
+  const sheet = page.locator('.sheet')
+  await expect(sheet.getByRole('heading', { name: 'Suspend Kaspars B.' })).toBeVisible()
+  const send = button(page, 'Suspend')
+  await expect(send).toBeDisabled()
+  await sheet.getByRole('radio', { name: '7 days' }).click()
+  await expect(send).toBeDisabled()
+  await sheet.getByLabel('Reason, shown in their account').fill('  Threats to another rider  ')
+  await send.click()
+  await expect(toastRegion(page)).toContainText('Account suspended.')
+  expect(server.calls.filter((c) => c.fn === 'moderate').map((c) => c.body)).toEqual([
+    { report: 'r1', action: 'suspend', reason: 'Threats to another rider', days: 7 },
+  ])
+  await expect(page.getByRole('listitem').filter({ hasText: 'Kaspars B.' })).toContainText(
+    'Your decision',
+  )
+
+  await second.getByRole('button', { name: 'Dismiss' }).click()
+  expect(server.calls.filter((c) => c.fn === 'moderate')).toHaveLength(1)
+  await second.getByRole('button', { name: 'Tap again to dismiss' }).click()
+  await expect(toastRegion(page)).toContainText('Report dismissed')
+  expect(server.calls.filter((c) => c.fn === 'moderate').at(-1)?.body).toEqual({
+    report: 'r2',
+    action: 'dismiss',
+  })
+  await expect(page.getByText('No reports waiting.')).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('a review waits first; the moderator who decided is asked to leave it to someone else', async ({
+  page,
+}) => {
+  await start(page)
+  await mockAdminServer(page, 'moderator', { verified: true })
+  const server = await mockModerationServer(page, { suspensions: [WAITING_REVIEW] })
+  await enterCode(page)
+
+  const card = page.getByRole('listitem').filter({ hasText: 'Dace' })
+  await expect(card).toContainText('Asks for a review')
+  await expect(card).toContainText('It was a club ride, not an ad')
+  await expect(card).toContainText('If you can, let someone else review it.')
+  await card.getByRole('button', { name: 'Keep it' }).click()
+  await expect(toastRegion(page)).toContainText('Kept. They are told.')
+  expect(server.calls.filter((c) => c.fn === 'answer_review').map((c) => c.body)).toEqual([
+    { suspension: 's1', lift: false },
+  ])
+  await expect(card).toContainText('Review answered: kept')
+
+  // Lifting early takes two taps.
+  await card.getByRole('button', { name: 'Lift early' }).click()
+  await card.getByRole('button', { name: 'Tap again to lift' }).click()
+  await expect(toastRegion(page)).toContainText('Lifted. They are told.')
+  expect(server.calls.filter((c) => c.fn === 'lift_suspension').map((c) => c.body)).toEqual([
+    { rider: 'b3' },
+  ])
+  await expect(page.getByText('No account is suspended.')).toBeVisible()
+})
+
+test('a suspended rider sees why on Home, asks once for a review, and is told why a friend request is refused', async ({
+  page,
+}) => {
+  const errors = collectErrors(page)
+  await start(page)
+  const server = await mockModerationServer(page, { mine: SUSPENDED })
+  await page.goto('/')
+
+  const card = page.getByRole('region', { name: 'Your account is suspended' })
+  await expect(card).toContainText('Threats to another rider')
+  await expect(card).toContainText(/Until 25 Dec 2026/)
+  await expect(card).toContainText('SOS always works')
+  await expectSosOnScreen(page)
+  await card.getByRole('button', { name: 'Ask for a review' }).click()
+  await page
+    .locator('.sheet')
+    .getByLabel('Why should it change? (optional)')
+    .fill('I was defending myself')
+  await button(page, 'Send').click()
+  await expect(toastRegion(page)).toContainText('Sent. The answer comes to your inbox.')
+  expect(server.calls.filter((c) => c.fn === 'ask_review').map((c) => c.body)).toEqual([
+    { note: 'I was defending myself' },
+  ])
+  await expect(card).toContainText(/Review asked for on/)
+  await expect(card.getByRole('button', { name: 'Ask for a review' })).toHaveCount(0)
+
+  // The database refuses what reaches another rider; the app says why.
+  await page.route(`${FAKE_SUPABASE_URL}/rest/v1/rpc/send_kin_request`, (route) =>
+    route.request().method() === 'OPTIONS'
+      ? route.fulfill({
+          status: 204,
+          headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' },
+        })
+      : route.fulfill({
+          status: 403,
+          headers: { 'access-control-allow-origin': '*' },
+          contentType: 'application/json',
+          body: JSON.stringify({
+            code: '42501',
+            message: 'account.suspended',
+            details: null,
+            hint: null,
+          }),
+        }),
+  )
+  await page.goto('/friends?tab=find')
+  await page.getByRole('searchbox', { name: 'Name or @handle' }).fill('@laura.v')
+  await button(page, 'Search').click()
+  await page.getByRole('link', { name: /Laura Vītola/ }).click()
+  await expect(page).toHaveURL(`/friends/${LAURA.id}?via=laura.v`)
+  await button(page, 'Add friend').click()
+  await expect(page.getByRole('alert')).toContainText(
+    "Your account is suspended, so you can't do this now.",
+  )
+  expect(errors.filter((e) => !e.includes('403'))).toEqual([])
+})
+
+for (const lang of LANGUAGE_CODES) {
+  test(`moderation and the suspension card fit a phone (${lang})`, async ({ page }, testInfo) => {
+    await start(page, lang)
+    await mockAdminServer(page, 'moderator', { verified: true })
+    await mockModerationServer(page, {
+      reports: [PROFILE_REPORT, RIDE_REPORT],
+      suspensions: [WAITING_REVIEW],
+      mine: SUSPENDED,
+    })
+    const fits = async (name: string) => {
+      await page.evaluate(() => document.fonts.ready)
+      await expectNoHorizontalOverflow(page)
+      await expectWordsFit(page)
+      await expectTouchTargets(page)
+      await page.screenshot({ path: testInfo.outputPath(`${name}-${lang}.png`), fullPage: true })
+      await expectSosOnScreen(page)
+    }
+
+    await page.goto('/')
+    await expect(page.getByRole('region', { name: text(lang, 'suspension.title') })).toBeVisible()
+    await fits('suspended-home')
+
+    await page.goto('/admin')
+    await page.getByLabel(text(lang, 'admin.mfa.code')).fill(RIGHT_CODE)
+    await page.getByRole('button', { name: text(lang, 'admin.mfa.send') }).click()
+    await expect(page.getByRole('heading', { name: text(lang, 'admin.queue.title') })).toBeVisible()
+    await expect(page.getByText('It was a club ride, not an ad')).toBeVisible()
+    await fits('moderation')
+
+    await page
+      .getByRole('button', { name: text(lang, 'admin.queue.suspend') })
+      .first()
+      .click()
+    await expect(page.locator('.sheet').getByRole('radiogroup')).toBeVisible()
+    await fits('suspend-sheet')
+  })
+}

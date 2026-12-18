@@ -5,6 +5,7 @@ import { paths } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
 import { SubScreen } from '../components/screen/SubScreen'
 import { AuditLog } from '../features/admin/AuditLog'
+import { Moderation } from '../features/admin/Moderation'
 import { SecondFactorGate } from '../features/admin/SecondFactorGate'
 import { useStaffRole } from '../features/admin/useStaffRole'
 import { useAuth } from '../features/auth/authContext'
@@ -12,7 +13,8 @@ import { SignInFirst } from '../features/auth/SignInFirst'
 import '../features/admin/Admin.css'
 
 /**
- * The admin area (RK-190, D24). For anyone who isn't staff the address leads
+ * The admin area (RK-190, D24): moderation for moderators and admins (RK-108), the audit log for
+ * admins. For anyone who isn't staff the address leads
  * Home, like any that doesn't exist. This only picks what to show: the database refuses everything
  * without a role and the second factor.
  */
@@ -46,11 +48,8 @@ export default function AdminScreen() {
       ) : null}
       {status === 'signedIn' && user && staff.status === 'ready' ? (
         <SecondFactorGate>
-          {staff.role === 'admin' ? (
-            <AuditLog ownId={user.id} />
-          ) : (
-            <p className="screen-text">{t('admin.moderatorSoon')}</p>
-          )}
+          <Moderation />
+          {staff.role === 'admin' ? <AuditLog ownId={user.id} /> : null}
         </SecondFactorGate>
       ) : null}
     </SubScreen>

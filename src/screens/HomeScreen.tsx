@@ -11,6 +11,7 @@ import { serviceName, serviceWhen } from '../features/garage/serviceText'
 import { useHomeGarage, type HomeGarage } from '../features/garage/useGarage'
 import { HomeBell } from '../features/inbox/HomeBell'
 import { useKinRequests } from '../features/kin/useKinRequests'
+import { SuspensionCard } from '../features/moderation/SuspensionCard'
 import { Avatar } from '../features/profile/Avatar'
 import { useMyProfile } from '../features/profile/useMyProfile'
 import { useRiding } from '../features/riding/ridingContext'
@@ -64,6 +65,7 @@ function RiderHome({ riderId }: { riderId: string }) {
         <HomeBell />
       </div>
       <div className="screen-stack">
+        <SuspensionCard riderId={riderId} />
         <GarageCard riderId={riderId} />
         <HomeRows signedIn />
       </div>

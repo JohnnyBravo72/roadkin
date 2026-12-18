@@ -73,9 +73,9 @@ export async function sendSecondFactor(factorId: string, code: string): Promise<
       return 'wrong'
     }
     if (error.status === 429) return 'wait'
-    return failure(error).error
+    return failure(error).error === 'network' ? 'network' : 'unknown'
   } catch (error) {
-    return failure(error).error
+    return failure(error).error === 'network' ? 'network' : 'unknown'
   }
 }
 

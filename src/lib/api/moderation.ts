@@ -1,0 +1,217 @@
+import { supabase } from '../supabase'
+import { call, type KinApiResult } from './kin'
+import type { ReportReason } from './reports'
+
+/**
+ * Moderation (RK-108, RK-225, D55; supabase/migrations/*_moderation.sql and *_moderation_queue.sql).
+ * The database decides who may moderate (a moderator with the second factor who isn't suspended),
+ * never shows a moderator their own case, and never shows who reported. The app only shows it.
+ */
+
+/** The rider's own suspension now. `until` null: for good. */
+export interface MySuspension {
+  reason: string
+  until: string | null
+  from: string
+  reviewAskedAt: string | null
+  /** How the review went, once a moderator answered it. */
+  reviewAnswer: 'kept' | 'lifted' | null
+}
+
+export async function mySuspension(): Promise<KinApiResult<MySuspension | null>> {
+  const result = await call(() => supabase().rpc('my_suspension'))
+  if (!result.ok) return result
+  const row = result.value?.[0]
+  if (!row) return { ok: true, value: null }
+  return {
+    ok: true,
+    value: {
+      reason: row.reason,
+      until: row.until,
+      from: row.from_at,
+      reviewAskedAt: row.review_asked_at,
+      reviewAnswer:
+        row.review_answer === 'kept' || row.review_answer === 'lifted' ? row.review_answer : null,
+    },
+  }
+}
+
+/** 'already': asked before, once per suspension. 'none': not suspended any more. */
+export type ReviewAnswer = 'sent' | 'already' | 'none'
+
+export async function askReview(note: string): Promise<KinApiResult<ReviewAnswer>> {
+  const result = await call(() => supabase().rpc('ask_review', { note: note.trim() || undefined }))
+  if (!result.ok) return result
+  const answer = result.value
+  return answer === 'sent' || answer === 'already' || answer === 'none'
+    ? { ok: true, value: answer }
+    : { ok: false, error: 'unknown' }
+}
+
+/** What was reported, as it was then. Only what the report functions keep. */
+export interface ReportEvidence {
+  displayName?: string
+  handle?: string
+  destination?: string
+  rideNote?: string
+  departsAt?: string
+}
+
+export type ReportContext = 'profile' | 'rideOut' | 'other'
+
+/** One open report in the queue. */
+export interface QueuedReport {
+  id: string
+  at: string
+  context: ReportContext
+  reason: ReportReason
+  /** The reporter's own words. */
+  note: string | null
+  evidence: ReportEvidence
+  riderId: string
+  riderName: string | null
+  riderHandle: string | null
+  /** About the same rider: open reports (this one too), handled before, suspended before. */
+  openReports: number
+  handledReports: number
+  suspensions: number
+  suspended: boolean
+  /** While suspended; null: for good. */
+  suspendedUntil: string | null
+}
+
+const REASONS: readonly ReportReason[] = [
+  'spam',
+  'harassment',
+  'illegal',
+  'fake',
+  'unsafe',
+  'other',
+]
+
+const text = (value: unknown) => (typeof value === 'string' && value ? value : undefined)
+
+function toEvidence(raw: unknown): ReportEvidence {
+  const value = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
+  return {
+    displayName: text(value.display_name),
+    handle: text(value.handle),
+    destination: text(value.destination_name),
+    rideNote: text(value.note),
+    departsAt: text(value.departs_at),
+  }
+}
+
+export async function moderationQueue(): Promise<KinApiResult<QueuedReport[]>> {
+  const result = await call(() => supabase().rpc('moderation_queue'))
+  if (!result.ok) return result
+  return {
+    ok: true,
+    value: (result.value ?? []).map((row) => ({
+      id: row.id,
+      at: row.created_at,
+      context:
+        row.context === 'profile' ? 'profile' : row.context === 'ride_out' ? 'rideOut' : 'other',
+      reason: REASONS.includes(row.reason as ReportReason) ? (row.reason as ReportReason) : 'other',
+      note: row.note,
+      evidence: toEvidence(row.evidence),
+      riderId: row.rider_id,
+      riderName: row.display_name,
+      riderHandle: row.handle,
+      openReports: row.open_reports,
+      handledReports: row.handled_reports,
+      suspensions: row.suspensions,
+      suspended: row.suspended,
+      suspendedUntil: row.suspended_until,
+    })),
+  }
+}
+
+/** How long: 1, 7 or 30 days, or null for good. */
+export const SUSPENSION_DAYS = [1, 7, 30, null] as const
+export type SuspensionDays = (typeof SUSPENSION_DAYS)[number]
+
+/** 'notOpen': another moderator handled it meanwhile. */
+export type ModerateAnswer = 'done' | 'notOpen'
+
+async function moderate(args: {
+  report: string
+  action: 'dismiss' | 'suspend'
+  reason?: string
+  days?: number
+}): Promise<KinApiResult<ModerateAnswer>> {
+  const result = await call(() => supabase().rpc('moderate', args))
+  if (!result.ok) return result
+  if (result.value === 'done') return { ok: true, value: 'done' }
+  if (result.value === 'not_open') return { ok: true, value: 'notOpen' }
+  return { ok: false, error: 'unknown' }
+}
+
+export function dismissReport(report: string) {
+  return moderate({ report, action: 'dismiss' })
+}
+
+/** The reason is shown to the rider. */
+export function suspendRider(report: string, reason: string, days: SuspensionDays) {
+  return moderate({ report, action: 'suspend', reason: reason.trim(), days: days ?? undefined })
+}
+
+/** A running suspension, as moderators see it. */
+export interface RunningSuspension {
+  id: string
+  riderId: string
+  riderName: string | null
+  riderHandle: string | null
+  from: string
+  until: string | null
+  reason: string
+  /** This moderator made the decision: a review is better left to another one. */
+  mine: boolean
+  reviewAskedAt: string | null
+  reviewNote: string | null
+  reviewAnswer: 'kept' | 'lifted' | null
+}
+
+export async function runningSuspensions(): Promise<KinApiResult<RunningSuspension[]>> {
+  const result = await call(() => supabase().rpc('moderation_suspensions'))
+  if (!result.ok) return result
+  return {
+    ok: true,
+    value: (result.value ?? []).map((row) => ({
+      id: row.id,
+      riderId: row.rider_id,
+      riderName: row.display_name,
+      riderHandle: row.handle,
+      from: row.from_at,
+      until: row.until,
+      reason: row.reason,
+      mine: row.mine,
+      reviewAskedAt: row.review_asked_at,
+      reviewNote: row.review_note,
+      reviewAnswer:
+        row.review_answer === 'kept' || row.review_answer === 'lifted' ? row.review_answer : null,
+    })),
+  }
+}
+
+/** Whether a review still waits for an answer. */
+export const reviewWaiting = (suspension: RunningSuspension) =>
+  suspension.reviewAskedAt !== null && suspension.reviewAnswer === null
+
+/** 'notWaiting': answered meanwhile, or the suspension ended. */
+export async function answerReview(
+  suspension: string,
+  lift: boolean,
+): Promise<KinApiResult<'done' | 'notWaiting'>> {
+  const result = await call(() => supabase().rpc('answer_review', { suspension, lift }))
+  if (!result.ok) return result
+  if (result.value === 'done') return { ok: true, value: 'done' }
+  if (result.value === 'not_waiting') return { ok: true, value: 'notWaiting' }
+  return { ok: false, error: 'unknown' }
+}
+
+/** Ends a rider's suspension early. False: there was none any more. */
+export async function liftSuspension(rider: string): Promise<KinApiResult<boolean>> {
+  const result = await call(() => supabase().rpc('lift_suspension', { rider }))
+  return result.ok ? { ok: true, value: result.value === true } : result
+}

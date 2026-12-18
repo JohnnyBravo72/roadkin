@@ -13,6 +13,11 @@ const KEYS = {
   ride_cancelled: 'rideCancelled',
   ride_removed: 'rideRemoved',
   contact_opted_out: 'contactOptedOut',
+  account_suspended: 'accountSuspended',
+  suspension_lifted: 'suspensionLifted',
+  suspension_kept: 'suspensionKept',
+  staff_report_new: 'staffReportNew',
+  staff_review_asked: 'staffReviewAsked',
 } as const
 
 const row = (extra: Partial<PushRow>): PushRow => ({
@@ -49,6 +54,18 @@ describe('the text of a push', () => {
       body: "You're no longer on this ride-out: Talsi",
       path: 'inbox',
     })
+  })
+
+  it('opens Home for a suspension, the admin area for staff work', () => {
+    const own = { display_name: null, rider_id: null }
+    expect(pushMessage(row({ ...own, kind: 'account_suspended' }))).toMatchObject({
+      body: 'Your account is suspended',
+      path: '',
+    })
+    expect(pushMessage(row({ ...own, kind: 'suspension_kept' }))?.path).toBe('')
+    expect(pushMessage(row({ ...own, kind: 'suspension_lifted' }))?.path).toBe('inbox')
+    expect(pushMessage(row({ ...own, kind: 'staff_report_new' }))?.path).toBe('admin')
+    expect(pushMessage(row({ ...own, kind: 'staff_review_asked' }))?.path).toBe('admin')
   })
 
   it.each([

@@ -92,9 +92,20 @@ Version 0.7.1 · **Waiting** · two accounts, A and B; your admin account from e
 3. In the SQL Editor (no names in the repo): `select context, reason, note, evidence from public.reports order by created_at desc;` shows the reports as sent, with no meeting point in them. Reading them in the admin area comes with task 5.
 
 ### 10. 16 or older (M7 task 3, RK-239, D77)
-Version 0.7.2 · **Not live yet** · a phone with your own account, and the app without an account
+Version 0.7.2 · **Waiting** · a phone with your own account, and the app without an account
 
 1. Open RoadKin signed in: before anything else, "Are you 16 or older?". There is no close button; the SOS pill is still there and opens. Answer Yes: the app opens, and the question doesn't come again, also after closing and opening it.
 2. On another account you don't need, answer No: "RoadKin isn't for you yet" offers Delete my account (two taps) and Sign out. Try Sign out only, unless that account may go.
 3. Signed out, tap Continue as guest: the same question first. No keeps you on Sign in; Yes opens Home.
 
+### 11. Moderation: reports, suspensions and reviews (M7 tasks 4 and 5, RK-108, RK-225)
+Version 0.7.3 · **Not live yet** · your admin account from entry 8 on the computer and the Android phone, and a test account B that may be suspended for a day. **Before step 1**, so the new kinds also come as a push, redeploy the function from the project folder: `npx supabase functions deploy notify --remote --no-verify-jwt --use-api`
+
+1. On B, ask your account to be friends; accept on yours. On your account, open B's screen and Report B (any reason, a note). Your phone gets "New reports to review" and the bell counts. Tap it: Admin opens and asks for the code.
+2. Reports shows B's report: the reason, B's name and @handle, your note, "1 open report". It doesn't say who reported. A report about yourself never shows here (that one would wait for another moderator).
+3. Tap Suspend…, pick 1 day, write a reason, Suspend. B's phone gets "Your account is suspended". B's Home shows a card with the reason, until when, and Ask for a review.
+4. On B: change the name, post a ride-out, or ask someone to be friends. Each is refused with "Your account is suspended, so you can't do this now". Hold SOS: the sheet opens as always (don't call 112). Blocking and reporting still work.
+5. On B: Ask for a review, write a line, Send. The card says it was asked, and the button is gone. Your phone gets "A request to review a suspension".
+6. Admin › Suspended accounts: B's suspension comes first, with B's words, and says it was your decision. Tap Keep it. B gets "Your review is done: the suspension stays", and the card says so.
+7. Tap Lift early twice. B gets "Your account is no longer suspended"; the card is gone, and B can change the name again.
+8. If you have a third account, report B from it within an hour of step 1: no second push about new reports (the same rider reporting the same thing again within a day adds nothing at all). The audit log, at the bottom of Admin, shows the suspension, the review and the report's change, with you as the one who made them.
