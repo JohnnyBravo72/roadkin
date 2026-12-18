@@ -511,6 +511,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          age_confirmed_at: string | null
           avatar_path: string | null
           bikes_visibility: string
           created_at: string
@@ -982,6 +983,7 @@ export type Database = {
       block_rider: { Args: { rider: string }; Returns: boolean }
       cancel_ride_out: { Args: { ride_id: string }; Returns: undefined }
       confirm_plan: { Args: { ride_id: string }; Returns: boolean }
+      confirm_age: { Args: Record<PropertyKey, never>; Returns: undefined }
       contact_notice: {
         Args: { contact_token: string }
         Returns: {
@@ -1073,6 +1075,7 @@ export type Database = {
       my_profile: {
         Args: Record<PropertyKey, never>
         Returns: {
+          age_confirmed_at: string | null
           avatar_path: string | null
           bikes_visibility: string
           created_at: string

@@ -2,8 +2,11 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/icons/Icon'
 import { useToast } from '../../components/toast/toastContext'
+import { deleteMyAccount } from '../../lib/api/account'
+import { signOut } from '../../lib/api/auth'
 import {
   answerFindMe,
+  confirmAge,
   setHandle,
   type HandleErrorKey,
   type MyProfile,
@@ -17,7 +20,7 @@ import '../../components/screen/Screen.css'
 import '../../screens/ProfileScreen.css'
 import './AskOnce.css'
 
-type Step = 'handle' | 'find'
+type Step = 'age' | 'young' | 'handle' | 'find'
 
 interface AskOnceProps {
   profile: MyProfile
@@ -38,11 +41,44 @@ export function AskOnce({ profile, onDone }: AskOnceProps) {
   const ids = useId()
   const headingRef = useRef<HTMLHeadingElement>(null)
   const handleInput = useRef<HTMLInputElement>(null)
-  const steps: Step[] = profile.handleChangedAt === null ? ['handle', 'find'] : ['find']
+  const steps: Step[] = [
+    ...(profile.ageConfirmedAt === null ? (['age'] as const) : []),
+    ...(profile.findMeAskedAt === null
+      ? profile.handleChangedAt === null
+        ? (['handle', 'find'] as const)
+        : (['find'] as const)
+      : []),
+  ]
   const [step, setStep] = useState<Step>(steps[0])
   const [handle, setHandleText] = useState(profile.handle)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<HandleErrorKey | ProfileErrorKey | null>(null)
+  const [deleteArmed, setDeleteArmed] = useState(false)
+  // 16 or older comes first and can't be closed: RoadKin isn't for anyone younger (D77).
+  const closable = step !== 'age' && step !== 'young'
+
+  function next() {
+    const after = steps[steps.indexOf(step) + 1]
+    if (after) setStep(after)
+    else onDone()
+  }
+
+  async function sayAge() {
+    setBusy(true)
+    setError(null)
+    const result = await confirmAge()
+    setBusy(false)
+    if (!result.ok) return setError(result.error)
+    next()
+  }
+
+  async function deleteAll() {
+    if (!deleteArmed) return setDeleteArmed(true)
+    setBusy(true)
+    const result = await deleteMyAccount()
+    setBusy(false)
+    if (!result.ok) setError(result.error === 'network' ? 'network' : 'unknown')
+  }
 
   // Each step starts with its heading in focus, so a screen reader reads the question.
   useEffect(() => {
@@ -77,7 +113,7 @@ export function AskOnce({ profile, onDone }: AskOnceProps) {
       }
       setHandleText(picked.value)
     }
-    setStep('find')
+    next()
   }
 
   async function answer(findMe: boolean) {
@@ -104,20 +140,22 @@ export function AskOnce({ profile, onDone }: AskOnceProps) {
       aria-labelledby={titleId}
       // On the card only: Escape in the SOS sheet over it closes the sheet, not the card.
       onKeyDown={(event) => {
-        if (event.key === 'Escape' && !busy) close()
+        if (event.key === 'Escape' && !busy && closable) close()
       }}
     >
       <div className="wrap inner">
         <div className="first-row backbar">
-          <button
-            type="button"
-            className="iconbtn"
-            aria-label={t('kin.askOnce.close')}
-            onClick={close}
-            disabled={busy}
-          >
-            <Icon name="x" />
-          </button>
+          {closable ? (
+            <button
+              type="button"
+              className="iconbtn"
+              aria-label={t('kin.askOnce.close')}
+              onClick={close}
+              disabled={busy}
+            >
+              <Icon name="x" />
+            </button>
+          ) : null}
         </div>
 
         <header className="sub-head">
@@ -127,14 +165,66 @@ export function AskOnce({ profile, onDone }: AskOnceProps) {
               : t('kin.askOnce.label')}
           </span>
           <h2 className="h-l" id={titleId} ref={headingRef} tabIndex={-1}>
-            {step === 'handle' ? t('kin.askOnce.handleTitle') : t('kin.askOnce.findTitle')}
+            {t(`kin.askOnce.${step}Title`)}
           </h2>
-          <p className="sub-head__intro">
-            {step === 'handle' ? t('kin.askOnce.handleText') : t('kin.askOnce.findText')}
-          </p>
+          <p className="sub-head__intro">{t(`kin.askOnce.${step}Text`)}</p>
         </header>
 
-        {step === 'handle' ? (
+        {step === 'age' ? (
+          <div className="ask-once__body">
+            <div className="ask-once__answers">
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={busy || !online}
+                onClick={() => void sayAge()}
+              >
+                {t('kin.askOnce.ageYes')}
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost"
+                disabled={busy}
+                onClick={() => setStep('young')}
+              >
+                {t('kin.askOnce.ageNo')}
+              </button>
+            </div>
+            <ProfileMessage error={error} />
+          </div>
+        ) : step === 'young' ? (
+          <div className="ask-once__body">
+            <button
+              type="button"
+              className={deleteArmed ? 'btn btn-danger' : 'btn btn-ghost'}
+              disabled={busy || !online}
+              aria-busy={busy}
+              onClick={() => void deleteAll()}
+            >
+              {deleteArmed ? t('kin.askOnce.youngDeleteConfirm') : t('kin.askOnce.youngDelete')}
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              disabled={busy}
+              onClick={() => void signOut('local')}
+            >
+              {t('kin.askOnce.youngSignOut')}
+            </button>
+            <button
+              type="button"
+              className="link-btn"
+              disabled={busy}
+              onClick={() => {
+                setDeleteArmed(false)
+                setStep('age')
+              }}
+            >
+              {t('kin.askOnce.youngBack')}
+            </button>
+            <ProfileMessage error={error} />
+          </div>
+        ) : step === 'handle' ? (
           <form className="ask-once__body" noValidate onSubmit={(event) => void saveHandle(event)}>
             <div className="profile-field">
               <label className="profile-label" htmlFor={`${ids}-handle`}>

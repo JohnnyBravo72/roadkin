@@ -118,7 +118,7 @@ New Storage buckets keep every rider-owned file under `<rider id>/`, so `public.
 - `rides_visibility text check in ('nobody','kin') default 'nobody'` (M8, RK-208): Privacy › My rides.
 - `hide_ride_ends bool default true` (M8, RK-207): Privacy › Hide ride start and end near home.
 - `sos_to_contacts`, `sos_to_friends bool default true` (M6, RK-210): SOS and emergency › Who receives my SOS.
-- `age_confirmed_at timestamptz null` (M7, RK-239): the rider said they are 16 or older. Groups and chat need it.
+- `age_confirmed_at timestamptz null` (**built in M7 task 3**, `*_age_16.sql`, tests `age_16.test.sql`; RK-239, D77): the rider said they are 16 or older. Set only by `confirm_age()`, never cleared; riders have no column privilege. **The whole app asks for it** (D77): Ask once starts with it, for new riders after their first sign-in and once for every rider already here, and it can't be closed; No offers Delete my account (two taps) and Sign out. A guest answers it on Continue as guest, on the device. The SOS pill stays above it all. Groups and chat will also check it in the database.
 - `direct_messages bool default true` (M7, RK-247): Privacy › Direct messages. Off: nobody can write to the rider directly, nor the rider to anyone.
 - R2, with helpers nearby: `helps_nearby bool default false` (D20), `sos_to_nearby bool default true`.
 - Dropped: `bike_model` and `fuel_range_km` on 10 Dec 2026 (M4 task 4, `*_drop_bike_model.sql`; bikes replace the first, RK-026 removed the second); `role` leaves in M7. `location_visibility` stays unused and hidden until live location (Native, RK-032; D39).

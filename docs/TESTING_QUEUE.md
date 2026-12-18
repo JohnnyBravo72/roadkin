@@ -23,7 +23,7 @@ Version 0.6.0 · **Waiting** · two devices, A and B, each with its own account
 6. Tap Mark all read. The dots and the number go.
 
 ### 2. Push notifications (M6 task 3, RK-206, RK-122)
-Version 0.6.1 · **Waiting, and needs the push keys set up first** (ARCHITECTURE.md §7, Push) · the Android phone, the computer, and an iPhone if there is one
+Version 0.6.1 · **Waiting**: the push keys were set up on 18 Dec 2026 (the notify secret rotated the same day), and the live app has the public key since the rebuild of 0.7.1 · the Android phone, the computer, and an iPhone if there is one
 
 1. Phone: Settings › Notifications › Notifications on this phone. The phone asks; allow it. Close RoadKin completely.
 2. Computer: ask the phone's account to be friends. The phone shows "{name} wants to be your friend" within a few seconds. Tap it: Friends › Requests opens.
@@ -34,7 +34,7 @@ Version 0.6.1 · **Waiting, and needs the push keys set up first** (ARCHITECTURE
 7. iPhone: in Safari the screen says the app must be installed. In the installed app, steps 1 to 3 work.
 
 ### 3. Riding mode (M6 task 4, RK-123, RK-248)
-Version 0.6.2 · **Waiting** · the Android phone and the computer; steps 2, 4 and 5 need push (entry 2) to work first
+Version 0.6.2 · **Waiting** · the Android phone and the computer; push works now, so all six steps can be tested
 
 1. Phone: Ride › Start ride. The card says until when, the SOS pill is larger in the same place, and the Ride button has a cyan ring on every screen.
 2. Close RoadKin on the phone. From the computer, ask the phone's account to be friends. No push comes. Open the app: the inbox has it.
@@ -85,8 +85,16 @@ Version 0.7.0 · **Waiting** · the computer, a phone with an authenticator app 
 5. On an account that isn't staff, open `/roadkin/admin`: Home opens instead.
 
 ### 9. Report (M7 task 3, RK-106, RK-223, D74)
-Version 0.7.1 · **Not live yet** · two accounts, A and B; your admin account from entry 8 to look
+Version 0.7.1 · **Waiting** · two accounts, A and B; your admin account from entry 8 to look
 
 1. On B, open A's screen: Report A, pick a reason, add a note, send. Only "Thanks" comes back. A is told nothing.
 2. A leads a ride-out for everyone, B joins, A takes B off. On B: the inbox entry "You're no longer on this ride-out" has Report this ride-out, and so has the ride's page, which can't be opened. Both send.
 3. In the SQL Editor (no names in the repo): `select context, reason, note, evidence from public.reports order by created_at desc;` shows the reports as sent, with no meeting point in them. Reading them in the admin area comes with task 5.
+
+### 10. 16 or older (M7 task 3, RK-239, D77)
+Version 0.7.2 · **Not live yet** · a phone with your own account, and the app without an account
+
+1. Open RoadKin signed in: before anything else, "Are you 16 or older?". There is no close button; the SOS pill is still there and opens. Answer Yes: the app opens, and the question doesn't come again, also after closing and opening it.
+2. On another account you don't need, answer No: "RoadKin isn't for you yet" offers Delete my account (two taps) and Sign out. Try Sign out only, unless that account may go.
+3. Signed out, tap Continue as guest: the same question first. No keeps you on Sign in; Yes opens Home.
+

@@ -38,6 +38,7 @@ const NEW_RIDER: MyProfile = {
   questProgressVisibility: 'kin',
   findableBy: 'link',
   findMeAskedAt: null,
+  ageConfirmedAt: '2026-12-02T09:00:00Z',
 }
 
 function renderAt(path = '/settings') {

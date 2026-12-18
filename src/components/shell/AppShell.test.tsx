@@ -171,6 +171,7 @@ describe('AppShell', () => {
     expect(screen.queryByRole('button', { name: 'SOS, get help', hidden: true })).toBeNull()
 
     fireEvent.click(screen.getByRole('button', { name: 'Continue as guest' }))
+    fireEvent.click(await screen.findByRole('button', { name: "Yes, I'm 16 or older" }))
     await h1('Home')
     expect(nav()).not.toHaveAttribute('inert')
     expect(sos().closest('[inert]')).toBeNull()

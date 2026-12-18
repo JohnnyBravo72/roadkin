@@ -54,6 +54,7 @@ test.describe('where the app opens (390×844)', () => {
     await expect(page).toHaveURL('/sign-in')
 
     await button(page, 'Continue as guest').click()
+    await button(page, "Yes, I'm 16 or older").click()
     await expect(title(page, HOME_TITLE)).toBeVisible()
     await expect(tabBar(page)).toBeInViewport()
 
@@ -298,6 +299,7 @@ test.describe('signing in (390×844)', () => {
     await expect(button(page, 'Continue with Google')).toBeDisabled()
     await expect(button(page, 'Sign in & ride')).toBeDisabled()
     await button(page, 'Continue as guest').click()
+    await button(page, "Yes, I'm 16 or older").click()
     await expect(title(page, HOME_TITLE)).toBeVisible()
     await context.setOffline(false)
   })
