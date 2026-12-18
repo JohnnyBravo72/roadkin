@@ -1247,5 +1247,31 @@
       "details": "Details",
       "more": "Show older"
     }
+  },
+  "report": {
+    "rider": "Report {{name}}",
+    "ride": "Report this ride-out",
+    "reason": "Why",
+    "intro": "Tell us what is wrong. A moderator will look at it.",
+    "reasons": {
+      "spam": "Spam or ads",
+      "harassment": "Harassment or threats",
+      "illegal": "Something illegal",
+      "fake": "Fake or misleading",
+      "unsafe": "Dangerous riding",
+      "other": "Something else"
+    },
+    "note": "What happened? (optional)",
+    "private": "The rider isn't told who reported them.",
+    "send": "Send report",
+    "cancel": "Cancel",
+    "sent": "Thanks. A moderator will look at it.",
+    "emergency": "In danger right now? Hold SOS or call 112.",
+    "errors": {
+      "dailyLimit": "You've sent 10 reports today. Try again tomorrow.",
+      "notFound": "This can't be reported any more.",
+      "network": "No connection. Try again when you are online.",
+      "unknown": "That didn't work. Try again."
+    }
   }
 }

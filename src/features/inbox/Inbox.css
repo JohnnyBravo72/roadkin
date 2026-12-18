@@ -80,6 +80,14 @@ a.inbox-row:focus-visible {
   color: var(--muted);
 }
 
+.inbox-row:has(.report-button) {
+  flex-wrap: wrap;
+}
+
+.inbox-row .report-button {
+  margin-left: 38px;
+}
+
 .inbox-row__dot {
   flex: none;
   width: 10px;

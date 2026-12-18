@@ -7,7 +7,9 @@ import { Icon } from '../components/icons/Icon'
 import { useAuth } from '../features/auth/authContext'
 import { SignInFirst } from '../features/auth/SignInFirst'
 import { useLiveNow } from '../features/live/liveContext'
+import { ReportButton } from '../features/report/ReportSheet'
 import { RideJoin } from '../features/rideOut/RideJoin'
+import { reportRideOut } from '../lib/api/reports'
 import { RideLead } from '../features/rideOut/RideLead'
 import { RideMeeting } from '../features/rideOut/RideMeeting'
 import { RideOutCard } from '../features/rideOut/RideOutCard'
@@ -59,7 +61,7 @@ function RidePage({ rideId, riderId }: { rideId: string; riderId: string }) {
 
   if (state.status === 'loading') return <Loading />
   if (state.status === 'error') return <LoadFailed error={state.error} onRetry={reload} />
-  if (!state.ride) return <Unavailable />
+  if (!state.ride) return <Unavailable rideId={rideId} />
 
   return (
     <>
@@ -74,6 +76,7 @@ function RidePage({ rideId, riderId }: { rideId: string; riderId: string }) {
       {state.ride.visibility === 'everyone' && !state.ride.cancelled ? (
         <ShareRide ride={state.ride} />
       ) : null}
+      {state.ride.myRole !== 'leader' ? <ReportRide rideId={rideId} /> : null}
     </>
   )
 }
@@ -98,6 +101,16 @@ function RidePreview({ rideId }: { rideId: string }) {
       <RideOutCard ride={state.ride} page now={now} />
       <SignInFirst text={t('rideOut.preview.signIn')} />
     </>
+  )
+}
+
+function ReportRide({ rideId }: { rideId: string }) {
+  const { t } = useTranslation()
+  return (
+    <ReportButton
+      label={t('report.ride')}
+      send={(reason, note) => reportRideOut(rideId, reason, note)}
+    />
   )
 }
 
@@ -130,7 +143,7 @@ function LoadFailed({ error, onRetry }: { error: RideOutErrorKey; onRetry: () =>
  * Any reason looks the same: it has left, was cancelled, is only for some riders, never was, or
  * its leader declined, removed or blocked this rider (D74).
  */
-function Unavailable({ signedOut = false }: { signedOut?: boolean }) {
+function Unavailable({ signedOut = false, rideId }: { signedOut?: boolean; rideId?: string }) {
   const { t } = useTranslation()
   return (
     <div className="ride-section">
@@ -145,6 +158,8 @@ function Unavailable({ signedOut = false }: { signedOut?: boolean }) {
           {t('rideOut.page.toRide')}
         </Link>
       )}
+      {/* D74: a rider who was taken off it can still report it, whatever the reason. */}
+      {rideId ? <ReportRide rideId={rideId} /> : null}
     </div>
   )
 }

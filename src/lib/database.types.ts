@@ -1058,6 +1058,12 @@ export type Database = {
         }[]
       }
       my_rider_link: { Args: Record<PropertyKey, never>; Returns: string }
+      report_rider: { Args: { note?: string; reason: string; rider: string }; Returns: string }
+      report_ride_out: { Args: { note?: string; reason: string; ride: string }; Returns: string }
+      report_from_inbox: {
+        Args: { note?: string; notification: string; reason: string }
+        Returns: string
+      }
       my_riding: {
         Args: Record<PropertyKey, never>
         Returns: {
