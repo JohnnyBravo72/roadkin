@@ -9,8 +9,13 @@
 -- Membership decides everything, in the database: who sees the group, its members and, later, its
 -- rides and chat (private.is_group_member). A group whose owner and the rider have blocked each
 -- other doesn't exist for that rider. A declined or banned rider is never told: their request
--- looks open. Until M13 task 3 only riders on the tester list who said they are 16 or older may
--- create, find, ask, join or invite (D55, D77); leaving, declining and answering always work.
+-- looks open. Members of one group see each other's name, photo and @handle and may ask each other
+-- to be friends, even with private profiles; owners and admins also see who asks to join. Invited
+-- riders stay private until they accept, a block made by either rider ends it, and so does leaving
+-- or being removed (the owner approved this on 18 Dec 2026, on these three conditions; tests in
+-- groups_privacy.test.sql). Until M13 task 3 only riders on the tester list who said they are 16
+-- or older may create, find, ask, join or invite (D55, D77); leaving, declining and answering
+-- always work.
 --
 -- Group rides (task 10) and chat (tasks 11-13) build on this. Name, description and photo editing,
 -- and Report group, come with task 9; notifications about invites and requests with task 8.
@@ -272,9 +277,13 @@ as $$
 $$;
 
 -- ---------- who sees whom ----------
--- Members of one active group see each other; owners and admins see who asks to join or is
--- invited. The block rules apply as everywhere.
-create function private.group_shows_profile(rider uuid)
+-- The owner approved these on 18 Dec 2026 on three conditions, each tested in
+-- groups_privacy.test.sql: a block made by either rider ends it; invited riders stay private until
+-- they accept; leaving or being removed ends it at once for both sides (nothing here is kept).
+
+-- The signed-in rider and this rider are members of one active group, and neither has blocked the
+-- other. They see each other's profile and may ask each other to be friends.
+create function private.shares_group(rider uuid)
 returns boolean
 language sql
 stable
@@ -285,16 +294,39 @@ as $$
     select 1
     from public.group_members theirs
     join public.group_members mine on mine.group_id = theirs.group_id
-    where theirs.rider_id = group_shows_profile.rider
+    where theirs.rider_id = shares_group.rider
+      and theirs.status = 'member'
       and mine.rider_id = (select auth.uid())
       and mine.status = 'member'
       and private.is_group_member(mine.group_id)
-      and (
-        theirs.status = 'member'
-        or (mine.role in ('owner', 'admin')
-            and (theirs.status = 'invited' or private.group_request_open(theirs)))
-      )
   )
+  and not private.blocks_between(shares_group.rider, (select auth.uid()))
+$$;
+
+-- Whose profile groups show the signed-in rider: fellow members, and to an owner or admin the riders
+-- asking to join. An invited rider isn't shown, nor anyone across a block.
+create function private.group_shows_profile(rider uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select private.shares_group(group_shows_profile.rider)
+    or (
+      exists (
+        select 1
+        from public.group_members theirs
+        join public.group_members mine on mine.group_id = theirs.group_id
+        where theirs.rider_id = group_shows_profile.rider
+          and private.group_request_open(theirs)
+          and mine.rider_id = (select auth.uid())
+          and mine.status = 'member'
+          and mine.role in ('owner', 'admin')
+          and private.is_group_member(mine.group_id)
+      )
+      and not private.blocks_between(group_shows_profile.rider, (select auth.uid()))
+    )
 $$;
 
 -- As before (20261205100000_kin_requests.sql), and group members (above).
@@ -356,7 +388,7 @@ as $$
             )
             or private.ride_shows_profile(p.id)
             or private.rode_together((select auth.uid()), p.id)
-            or private.group_shows_profile(p.id)
+            or private.shares_group(p.id)
           )
         )
       )
@@ -387,8 +419,9 @@ create policy "Members, invited riders and moderators see a group"
   to authenticated
   using (private.is_group_member(id) or private.is_group_invited(id) or private.may_moderate());
 
--- Members see members; owners and admins also who is invited or asks. A rider's own request is
--- never read here, so a declined one can't be told from an open one.
+-- Members see members; owners and admins also who asks, and an invited rider only where they could
+-- see that rider anyway (the friend who invited them): invited riders stay private until they
+-- accept. A rider's own request is never read here, so a declined one can't be told from an open one.
 create policy "Members see their group's members"
   on public.group_members
   for select
@@ -399,19 +432,26 @@ create policy "Members see their group's members"
     or (
       private.group_role(group_id) in ('owner', 'admin')
       and (
-        status = 'invited'
+        (status = 'invited' and private.can_see_profile(rider_id))
         or (status = 'requested' and withdrawn_at is null and asked_at > now() - interval '30 days')
       )
     )
   );
 
--- As for ride-outs: a rider who blocked the reader is never in a list the reader sees.
-create policy "Riders don't see members who blocked them"
+-- A block made by either rider keeps them out of each other's member lists (a rider reads their
+-- own blocks; has_blocked_me reads the others).
+create policy "Riders don't see members on the other side of a block"
   on public.group_members
   as restrictive
   for select
   to authenticated
-  using (not private.has_blocked_me(rider_id));
+  using (
+    not private.has_blocked_me(rider_id)
+    and not exists (
+      select 1 from public.rider_blocks rb
+      where rb.blocker_id = (select auth.uid()) and rb.blocked_id = group_members.rider_id
+    )
+  );
 
 -- ---------- telling members about a more open mode ----------
 alter table public.notifications
@@ -1014,12 +1054,12 @@ as $$
   join public.profiles p on p.id = m.rider_id
   where m.group_id = group_member_list.group_id
     and private.is_group_member(group_member_list.group_id)
-    and not private.has_blocked_me(m.rider_id)
+    and not private.blocks_between(m.rider_id, (select auth.uid()))
     and (
       m.status = 'member'
       or (
         private.group_role(group_member_list.group_id) in ('owner', 'admin')
-        and (m.status = 'invited' or private.group_request_open(m))
+        and ((m.status = 'invited' and private.can_see_profile(m.rider_id)) or private.group_request_open(m))
       )
     )
   order by case m.role when 'owner' then 0 when 'admin' then 1 else 2 end,
@@ -1521,6 +1561,7 @@ revoke all on function private.group_request_open(public.group_members) from pub
 revoke all on function private.group_member_count(uuid) from public, anon, authenticated;
 revoke all on function private.groups_joined(uuid) from public, anon, authenticated;
 revoke all on function private.lock_group_rider(uuid) from public, anon, authenticated;
+revoke all on function private.shares_group(uuid) from public, anon, authenticated;
 revoke all on function private.group_shows_profile(uuid) from public, anon, authenticated;
 revoke all on function private.notify_group(uuid, text, uuid) from public, anon, authenticated;
 revoke all on function private.group_members_notify() from public, anon, authenticated;

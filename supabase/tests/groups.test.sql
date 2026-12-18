@@ -270,7 +270,7 @@ select is((select count(*)::integer from public.group_member_list(pg_temp.g('g1'
            where rider_id = pg_temp.rider('3008')), 0, 'M no longer sees Z in the group');
 select pg_temp.act_as('3008');
 select is((select count(*)::integer from public.group_member_list(pg_temp.g('g1'))
-           where rider_id = pg_temp.rider('3003')), 1, '...Z still sees M');
+           where rider_id = pg_temp.rider('3003')), 0, '...nor does Z, who blocked M, see M');
 select pg_temp.act_as('3007');
 select ok(public.block_rider(pg_temp.rider('3001')), 'B blocks O, the owner');
 select is_empty($$ select 1 from public.group_page(pg_temp.g('g1')) $$,
