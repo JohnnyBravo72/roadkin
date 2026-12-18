@@ -4,6 +4,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router'
 import { paths } from '../app/paths'
 import { BrandRow } from '../components/BrandRow'
 import { Icon } from '../components/icons/Icon'
+import { useSheet } from '../components/sheet/sheetContext'
 import { useToast } from '../components/toast/toastContext'
 import { useAuth } from '../features/auth/authContext'
 import { GOOGLE_RETURN_PARAM } from '../features/auth/authRedirect'
@@ -20,6 +21,7 @@ import { setGuest } from '../features/auth/guest'
 import { sendPasswordResetCode, sendSignInCode } from '../lib/api/auth'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { useOnline } from '../pwa/useOnline'
+import './KinScreen.css'
 import './SignInScreen.css'
 
 type Step =
@@ -50,6 +52,7 @@ export function SignInScreen() {
   const { status } = useAuth()
   const online = useOnline()
   const toast = useToast()
+  const sheet = useSheet()
   const [step, setStep] = useState<Step>({ kind: 'signIn' })
   const [email, setEmail] = useState('')
   const heading = useRef<HTMLHeadingElement>(null)
@@ -86,9 +89,17 @@ export function SignInScreen() {
       : 'google'
   const toSignIn = () => setStep({ kind: 'signIn' })
 
+  /** Guests too are 16 or older (D77): asked on this device, before they look around. */
   function continueAsGuest() {
-    setGuest(true)
-    void navigate(paths.home, { replace: true })
+    sheet.open(
+      <GuestAge
+        onYes={() => {
+          setGuest(true)
+          void navigate(paths.home, { replace: true })
+        }}
+      />,
+      { label: t('auth.guestAgeTitle') },
+    )
   }
 
   function passwordChanged() {
@@ -253,6 +264,32 @@ export function SignInScreen() {
           {t('auth.emergency')}
         </a>
       </p>
+    </div>
+  )
+}
+
+/**
+ * "Continue as guest" asks first (D77). Younger: told so, and nothing happens. Yes leaves for Home
+ * with `replace`, so Home takes the sheet's place in history (sheetContext.ts).
+ */
+function GuestAge({ onYes }: { onYes: () => void }) {
+  const { t } = useTranslation()
+  const [young, setYoung] = useState(false)
+  return (
+    <div className="wrap kin-sheet">
+      <h2 className="h-m">{t('auth.guestAgeTitle')}</h2>
+      <p className="kin-note">{t('auth.guestAgeText')}</p>
+      {young ? (
+        <p className="form-msg" role="status">
+          {t('auth.guestAgeYoung')}
+        </p>
+      ) : null}
+      <button type="button" className="btn btn-primary" onClick={onYes}>
+        {t('auth.guestAgeYes')}
+      </button>
+      <button type="button" className="btn btn-ghost" onClick={() => setYoung(true)}>
+        {t('auth.guestAgeNo')}
+      </button>
     </div>
   )
 }

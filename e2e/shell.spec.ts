@@ -219,6 +219,7 @@ test.describe('app shell (390×844)', () => {
 
     // In the app as a guest: the tab bar, and the pill in its usual place.
     await page.getByRole('button', { name: 'Continue as guest' }).click()
+    await page.getByRole('button', { name: "Yes, I'm 16 or older" }).click()
     await expect(page).toHaveURL('/')
     await expect(nav).not.toHaveAttribute('inert')
     await expect(nav).toBeInViewport()

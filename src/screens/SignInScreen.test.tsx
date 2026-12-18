@@ -138,6 +138,8 @@ describe('where the app opens', () => {
     renderAt('/')
     await h1()
     fireEvent.click(button('Continue as guest'))
+    // 16 or older, also as a guest (D77).
+    fireEvent.click(await screen.findByRole('button', { name: "Yes, I'm 16 or older" }))
     await titled('Home')
     expect(localStorage.getItem(GUEST_STORAGE_KEY)).toBe('1')
   })

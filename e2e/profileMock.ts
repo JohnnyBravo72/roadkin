@@ -9,7 +9,7 @@ import { RIDER } from './supabaseMock'
  * at most, WebP or JPEG only; set_handle() with the rules of *_kin_requests.sql; answer_find_me()
  * as in *_find_me_asked.sql. The row has no motorcycle or fuel range: the app stopped using
  * them in M4 (task 4 drops the columns). Use together with mockSupabaseAuth (sign-in). The rider has answered
- * Ask once unless a test passes find_me_asked_at: null.
+ * Ask once unless a test passes find_me_asked_at or age_confirmed_at: null.
  */
 
 export interface ProfileRow {
@@ -24,6 +24,7 @@ export interface ProfileRow {
   findable_by: string
   bikes_visibility: string
   find_me_asked_at: string | null
+  age_confirmed_at: string | null
 }
 
 /** @handles another rider already has, and ones RoadKin keeps (set_handle() refuses both). */
@@ -116,6 +117,7 @@ export async function mockProfileServer(
       findable_by: 'link',
       bikes_visibility: 'nobody',
       find_me_asked_at: '2026-12-02T09:00:00Z',
+      age_confirmed_at: '2026-12-02T09:00:00Z',
       ...initial,
     },
     files: new Map(Object.entries(files)),
@@ -160,6 +162,10 @@ export async function mockProfileServer(
       server.row.handle = wanted
       server.row.handle_changed_at = new Date().toISOString()
       return json(route, 200, wanted)
+    }
+    if (pathname === '/rest/v1/rpc/confirm_age' && method === 'POST') {
+      server.row.age_confirmed_at ??= new Date().toISOString()
+      return route.fulfill({ status: 204, headers: CORS })
     }
     if (pathname === '/rest/v1/rpc/answer_find_me' && method === 'POST') {
       const { find_me } = request.postDataJSON() as { find_me: boolean }

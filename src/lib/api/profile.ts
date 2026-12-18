@@ -39,6 +39,8 @@ export interface MyProfile {
   bikesVisibility: BikesVisibility
   /** When "Can riders find you by name?" was answered (D13); null: the app asks once. */
   findMeAskedAt: string | null
+  /** When the rider said they are 16 or older (D77); null: the app asks once, before anything. */
+  ageConfirmedAt: string | null
 }
 
 /** What Edit profile saves besides the photo and the @handle. */
@@ -95,6 +97,17 @@ function toProfile(row: Tables<'profiles'>): MyProfile {
     findableBy: oneOf(FINDABLE_BY, row.findable_by, 'link'),
     bikesVisibility: oneOf(BIKES_VISIBILITIES, row.bikes_visibility, 'nobody'),
     findMeAskedAt: row.find_me_asked_at,
+    ageConfirmedAt: row.age_confirmed_at,
+  }
+}
+
+/** "I'm 16 or older" (D77): kept on the account, once. */
+export async function confirmAge(): Promise<ProfileResult<null>> {
+  try {
+    const { error } = await supabase().rpc('confirm_age')
+    return error ? { ok: false, error: errorKey(error) } : { ok: true, value: null }
+  } catch (error) {
+    return { ok: false, error: errorKey(error) }
   }
 }
 

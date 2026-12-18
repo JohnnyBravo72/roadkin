@@ -166,7 +166,12 @@
       "signedOut": "Tu esi izrakstījies.",
       "signedOutEverywhere": "Izrakstījies visās ierīcēs.",
       "deleteAccount": "Dzēst kontu"
-    }
+    },
+    "guestAgeTitle": "Vai tev ir 16 vai vairāk gadu?",
+    "guestAgeText": "RoadKin ir braucējiem, kuriem ir 16 vai vairāk gadu, arī viesiem.",
+    "guestAgeYes": "Jā, man ir 16 vai vairāk",
+    "guestAgeNo": "Nē, esmu jaunāks",
+    "guestAgeYoung": "RoadKin tev vēl nav paredzēts. To varēsi lietot no savas 16. dzimšanas dienas."
   },
   "profile": {
     "title": "Rediģēt profilu",
@@ -256,7 +261,17 @@
       "findYes": "Jā, atrodiet mani pēc vārda",
       "findNo": "Tikai pēc mana @lietotājvārda vai QR",
       "later": "To vari jebkurā laikā mainīt sadaļā Iestatījumi › Privātums.",
-      "saved": "Saglabāts. To vari mainīt sadaļā Iestatījumi › Privātums."
+      "saved": "Saglabāts. To vari mainīt sadaļā Iestatījumi › Privātums.",
+      "ageTitle": "Vai tev ir 16 vai vairāk gadu?",
+      "ageText": "RoadKin ir braucējiem, kuriem ir 16 vai vairāk gadu.",
+      "ageYes": "Jā, man ir 16 vai vairāk",
+      "ageNo": "Nē, esmu jaunāks",
+      "youngTitle": "RoadKin tev vēl nav paredzēts",
+      "youngText": "To varēsi lietot no savas 16. dzimšanas dienas. Tagad vari dzēst savu kontu ar visu tā saturu vai vienkārši izrakstīties.",
+      "youngDelete": "Dzēst manu kontu",
+      "youngDeleteConfirm": "Pieskaries vēlreiz, lai dzēstu visu",
+      "youngSignOut": "Izrakstīties",
+      "youngBack": "Atpakaļ"
     },
     "tabs": {
       "label": "Draugi",

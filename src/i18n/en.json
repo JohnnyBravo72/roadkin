@@ -166,7 +166,12 @@
       "signedOut": "Signed out.",
       "signedOutEverywhere": "Signed out on all devices.",
       "deleteAccount": "Delete account"
-    }
+    },
+    "guestAgeTitle": "Are you 16 or older?",
+    "guestAgeText": "RoadKin is for riders who are 16 or older, also as a guest.",
+    "guestAgeYes": "Yes, I'm 16 or older",
+    "guestAgeNo": "No, I'm younger",
+    "guestAgeYoung": "RoadKin isn't for you yet. You can use it from your 16th birthday."
   },
   "profile": {
     "title": "Edit profile",
@@ -256,7 +261,17 @@
       "findYes": "Yes, find me by name",
       "findNo": "Only by my @handle or QR",
       "later": "You can change this any time in Settings › Privacy.",
-      "saved": "Saved. You can change it in Settings › Privacy."
+      "saved": "Saved. You can change it in Settings › Privacy.",
+      "ageTitle": "Are you 16 or older?",
+      "ageText": "RoadKin is for riders who are 16 or older.",
+      "ageYes": "Yes, I'm 16 or older",
+      "ageNo": "No, I'm younger",
+      "youngTitle": "RoadKin isn't for you yet",
+      "youngText": "You can use it from your 16th birthday. You can delete your account and everything in it now, or just sign out.",
+      "youngDelete": "Delete my account",
+      "youngDeleteConfirm": "Tap again to delete everything",
+      "youngSignOut": "Sign out",
+      "youngBack": "Back"
     },
     "tabs": {
       "label": "Friends",

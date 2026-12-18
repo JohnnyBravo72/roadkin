@@ -40,6 +40,7 @@ const ROW = {
   quest_progress_visibility: 'everyone',
   findable_by: 'nobody',
   find_me_asked_at: '2026-12-02T09:00:00Z',
+  age_confirmed_at: '2026-12-02T09:00:00Z',
 }
 const PROFILE = {
   id: RIDER_ID,
@@ -52,6 +53,7 @@ const PROFILE = {
   findableBy: 'nobody',
   bikesVisibility: 'kin',
   findMeAskedAt: '2026-12-02T09:00:00Z',
+  ageConfirmedAt: '2026-12-02T09:00:00Z',
 } as const
 const FIELDS = { displayName: 'Mārtiņš Ozols' } as const
 const IMAGE: AvatarImage = {

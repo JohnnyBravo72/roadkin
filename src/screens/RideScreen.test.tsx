@@ -55,6 +55,7 @@ const PROFILE: MyProfile = {
   questProgressVisibility: 'kin',
   findableBy: 'link',
   findMeAskedAt: '2026-12-02T09:00:00Z',
+  ageConfirmedAt: '2026-12-02T09:00:00Z',
 }
 const BIKE: Bike = {
   id: 'b1',
