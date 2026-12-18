@@ -4,6 +4,8 @@ import { useLocation, useParams, useSearchParams } from 'react-router'
 import { paths } from '../app/paths'
 import { BackButton } from '../components/BackButton'
 import { Icon } from '../components/icons/Icon'
+import { ReportButton } from '../features/report/ReportSheet'
+import { reportRider } from '../lib/api/reports'
 import { useSheet } from '../components/sheet/sheetContext'
 import { useToast } from '../components/toast/toastContext'
 import { useAuth } from '../features/auth/authContext'
@@ -143,6 +145,12 @@ function RiderCardView({ riderId, via }: { riderId: string; via?: string }) {
         <RiderAction rider={rider} name={name} via={via} onChanged={reload} />
         {rider.relationship !== 'blocked' && rider.relationship !== 'self' ? (
           <BlockRow rider={rider} name={name} onBlocked={reload} />
+        ) : null}
+        {rider.relationship !== 'self' ? (
+          <ReportButton
+            label={t('report.rider', { name })}
+            send={(reason, note) => reportRider(rider.id, reason, note)}
+          />
         ) : null}
       </div>
     </>

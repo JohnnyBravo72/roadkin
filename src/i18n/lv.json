@@ -1256,5 +1256,31 @@
       "details": "Sīkāk",
       "more": "Rādīt vecākus"
     }
+  },
+  "report": {
+    "rider": "Ziņot par: {{name}}",
+    "ride": "Ziņot par šo izbraucienu",
+    "reason": "Kāpēc",
+    "intro": "Pastāsti, kas nav kārtībā. To izskatīs moderators.",
+    "reasons": {
+      "spam": "Surogātpasts vai reklāma",
+      "harassment": "Uzmākšanās vai draudi",
+      "illegal": "Kaut kas nelikumīgs",
+      "fake": "Viltus vai maldinoši",
+      "unsafe": "Bīstama braukšana",
+      "other": "Kas cits"
+    },
+    "note": "Kas notika? (nav obligāti)",
+    "private": "Braucējam neteiks, kurš ziņoja.",
+    "send": "Nosūtīt ziņojumu",
+    "cancel": "Atcelt",
+    "sent": "Paldies. To izskatīs moderators.",
+    "emergency": "Tieši tagad esi briesmās? Turi nospiestu SOS vai zvani 112.",
+    "errors": {
+      "dailyLimit": "Šodien jau nosūtīti 10 ziņojumi. Mēģini rīt.",
+      "notFound": "Par to vairs nevar ziņot.",
+      "network": "Nav savienojuma. Mēģini vēlreiz, kad būsi tiešsaistē.",
+      "unknown": "Neizdevās. Mēģini vēlreiz."
+    }
   }
 }

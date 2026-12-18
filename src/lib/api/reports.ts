@@ -1,0 +1,45 @@
+import { supabase } from '../supabase'
+import { call, type KinApiResult } from './kin'
+
+/**
+ * Report (RK-106, RK-223, D74; supabase/migrations/*_reports.sql). The database decides who may
+ * report what and keeps the report from everyone but moderators; the reporter only hears it went.
+ */
+export const REPORT_REASONS = ['spam', 'harassment', 'illegal', 'fake', 'unsafe', 'other'] as const
+export type ReportReason = (typeof REPORT_REASONS)[number]
+
+/** 'notFound': it can't be reported (any more), or never could be by this rider. */
+export type ReportAnswer = 'sent' | 'dailyLimit' | 'notFound'
+
+const ANSWERS: Record<string, ReportAnswer | undefined> = {
+  sent: 'sent',
+  daily_limit: 'dailyLimit',
+  not_found: 'notFound',
+}
+
+async function report(
+  run: () => PromiseLike<{ data: unknown; error: unknown }>,
+): Promise<KinApiResult<ReportAnswer>> {
+  const result = await call(run)
+  if (!result.ok) return result
+  const answer = ANSWERS[String(result.value)]
+  return answer ? { ok: true, value: answer } : { ok: false, error: 'unknown' }
+}
+
+/** No note: the key is left out, and the database takes null. */
+const tidy = (note: string) => note.trim() || undefined
+
+export function reportRider(rider: string, reason: ReportReason, note: string) {
+  return report(() => supabase().rpc('report_rider', { rider, reason, note: tidy(note) }))
+}
+
+export function reportRideOut(ride: string, reason: ReportReason, note: string) {
+  return report(() => supabase().rpc('report_ride_out', { ride, reason, note: tidy(note) }))
+}
+
+/** From an inbox entry, whatever it still shows (D74). */
+export function reportFromInbox(notification: string, reason: ReportReason, note: string) {
+  return report(() =>
+    supabase().rpc('report_from_inbox', { notification, reason, note: tidy(note) }),
+  )
+}

@@ -75,7 +75,7 @@ Version 0.6.6 · **Waiting** · the Android phone, an iPhone, and two people who
 5. Send it to the two people who agreed. The map link opens where you are.
 
 ### 8. The admin area and its code (M7 task 2, RK-190, D24)
-Version 0.7.0 · **Not live yet** · the computer, a phone with an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password or similar), and your own account
+Version 0.7.0 · **Waiting** · the computer, a phone with an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password or similar), and your own account
 
 1. Supabase dashboard › SQL Editor, signed in as the owner. Run, with your own address in place of `{your email}` (this goes nowhere in the repo):
    `insert into private.staff (user_id, role) select id, 'admin' from auth.users where email = '{your email}';`
@@ -83,3 +83,10 @@ Version 0.7.0 · **Not live yet** · the computer, a phone with an authenticator
 3. Your phone, signed in to RoadKin before step 2, is signed out: setting up the code ends your other sessions.
 4. Sign in again on the phone and open Settings › Admin: only the code is asked. A wrong code is refused.
 5. On an account that isn't staff, open `/roadkin/admin`: Home opens instead.
+
+### 9. Report (M7 task 3, RK-106, RK-223, D74)
+Version 0.7.1 · **Not live yet** · two accounts, A and B; your admin account from entry 8 to look
+
+1. On B, open A's screen: Report A, pick a reason, add a note, send. Only "Thanks" comes back. A is told nothing.
+2. A leads a ride-out for everyone, B joins, A takes B off. On B: the inbox entry "You're no longer on this ride-out" has Report this ride-out, and so has the ride's page, which can't be opened. Both send.
+3. In the SQL Editor (no names in the repo): `select context, reason, note, evidence from public.reports order by created_at desc;` shows the reports as sent, with no meeting point in them. Reading them in the admin area comes with task 5.
