@@ -963,15 +963,15 @@ export type Database = {
         Args: { accept: boolean; sender: string }
         Returns: string
       }
+      answer_request: {
+        Args: { accept: boolean; ride_id: string; rider_id: string }
+        Returns: string
+      }
       answer_review: {
         Args: { lift: boolean; suspension: string }
         Returns: string
       }
       ask_review: { Args: { note?: string }; Returns: string }
-      answer_request: {
-        Args: { accept: boolean; ride_id: string; rider_id: string }
-        Returns: string
-      }
       bike_status: {
         Args: { bike: string }
         Returns: {
