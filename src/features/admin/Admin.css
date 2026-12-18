@@ -1,0 +1,68 @@
+/* The admin area (DESIGN.md §4): plain and dense, on the same tokens. */
+.admin-qr {
+  width: min(260px, 100%);
+  overflow: hidden;
+  border-radius: var(--r-md);
+  background: var(--paper);
+  color: var(--night);
+}
+
+.admin-qr .qr-code {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.admin-key {
+  font-family: var(--f-code);
+  font-size: var(--fs-body-s);
+  color: var(--paper);
+  overflow-wrap: anywhere;
+  -webkit-user-select: all;
+  user-select: all;
+}
+
+.admin-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-section > * {
+  margin: 0;
+}
+
+.admin-log {
+  padding: 0;
+  list-style: none;
+}
+
+.admin-log__row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 16px;
+  overflow-wrap: anywhere;
+}
+
+.admin-log__meta {
+  font-size: var(--fs-body-s);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-log__row summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  font-size: var(--fs-body-s);
+  cursor: pointer;
+}
+
+.admin-log__row pre {
+  margin: 0;
+  overflow-x: auto;
+  font-family: var(--f-code);
+  font-size: var(--fs-body-xs);
+  white-space: pre-wrap;
+}

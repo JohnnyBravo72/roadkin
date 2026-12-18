@@ -2,6 +2,8 @@ import { useTranslation } from 'react-i18next'
 import { paths } from '../app/paths'
 import { RowLink, RowList } from '../components/screen/RowLink'
 import { SubScreen } from '../components/screen/SubScreen'
+import { useStaffRole } from '../features/admin/useStaffRole'
+import { useAuth } from '../features/auth/authContext'
 
 /**
  * Settings (from Home), as in the team's Settings sketch: only the sections that work so far
@@ -9,6 +11,8 @@ import { SubScreen } from '../components/screen/SubScreen'
  */
 export function SettingsScreen() {
   const { t } = useTranslation()
+  const { status, user } = useAuth()
+  const staff = useStaffRole(status === 'signedIn' ? (user?.id ?? null) : null)
 
   return (
     <SubScreen title={t('settings.title')} fallback={paths.home}>
@@ -25,6 +29,11 @@ export function SettingsScreen() {
         />
         <RowLink to={paths.about} icon="info" label={t('settings.about.title')} />
       </RowList>
+      {staff.status === 'ready' && staff.role ? (
+        <RowList>
+          <RowLink to={paths.admin} icon="lock" label={t('admin.title')} />
+        </RowList>
+      ) : null}
     </SubScreen>
   )
 }

@@ -1,0 +1,58 @@
+import { useTranslation } from 'react-i18next'
+import { Navigate } from 'react-router'
+import type { NavDirectionState } from '../app/navDirection'
+import { paths } from '../app/paths'
+import { Icon } from '../components/icons/Icon'
+import { SubScreen } from '../components/screen/SubScreen'
+import { AuditLog } from '../features/admin/AuditLog'
+import { SecondFactorGate } from '../features/admin/SecondFactorGate'
+import { useStaffRole } from '../features/admin/useStaffRole'
+import { useAuth } from '../features/auth/authContext'
+import { SignInFirst } from '../features/auth/SignInFirst'
+import '../features/admin/Admin.css'
+
+/**
+ * The admin area (RK-190, D24). For anyone who isn't staff the address leads
+ * Home, like any that doesn't exist. This only picks what to show: the database refuses everything
+ * without a role and the second factor.
+ */
+export default function AdminScreen() {
+  const { t } = useTranslation()
+  const { status, user } = useAuth()
+  const staff = useStaffRole(status === 'signedIn' ? (user?.id ?? null) : null)
+
+  if (status === 'signedIn' && staff.status === 'ready' && staff.role === null) {
+    return (
+      <Navigate
+        to={paths.home}
+        replace
+        state={{ navDirection: 'none' } satisfies NavDirectionState}
+      />
+    )
+  }
+  return (
+    <SubScreen title={t('admin.title')} eyebrow="RoadKin" fallback={paths.settings}>
+      {status === 'signedOut' ? <SignInFirst text={t('admin.signInFirst')} /> : null}
+      {status === 'signedIn' && staff.status === 'loading' ? (
+        <p className="screen-note" aria-busy="true">
+          {t('admin.loading')}
+        </p>
+      ) : null}
+      {status === 'signedIn' && staff.status === 'error' ? (
+        <p className="form-msg" role="alert">
+          <Icon name="alert" />
+          {t('admin.failed')}
+        </p>
+      ) : null}
+      {status === 'signedIn' && user && staff.status === 'ready' ? (
+        <SecondFactorGate>
+          {staff.role === 'admin' ? (
+            <AuditLog ownId={user.id} />
+          ) : (
+            <p className="screen-text">{t('admin.moderatorSoon')}</p>
+          )}
+        </SecondFactorGate>
+      ) : null}
+    </SubScreen>
+  )
+}
