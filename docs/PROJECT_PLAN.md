@@ -428,7 +428,7 @@ Tasks (14; broken down on 8 Dec 2026, when the first estimate of 7 proved too lo
 *Staff accounts*
 
 1. **Staff and MFA: database** (RK-190): `private.staff` (admin, moderator), granted only by SQL on the dashboard, never in a migration (the repo is public); `private.is_admin()` and `private.is_moderator()`, which also require MFA (TOTP, `aal2`); `admin_audit_log` written by triggers; the tester list. pgTAP with a rider, a moderator and an admin, each with and without MFA. **Built 17 Dec 2026**, applied on the hosted project the same day; nothing to see in the app, and nobody is staff yet.
-2. **Staff sign-in and the admin area: app** (RK-190): `/admin` as a separate, lazy-loaded part of the app (its route guard is a convenience; RLS decides); setting up and entering the TOTP code; the audit log screen. `profiles.role` is dropped once nothing reads it. The two moderators (D55) set up their codes. **Built 18 Dec 2026**, version 0.7.0, except dropping `profiles.role` (waits for the owner's OK, as it deletes data). Not done until entry 8 of TESTING_QUEUE.md has passed and both moderators have set up their codes.
+2. **Staff sign-in and the admin area: app** (RK-190): `/admin` as a separate, lazy-loaded part of the app (its route guard is a convenience; RLS decides); setting up and entering the TOTP code; the audit log screen. `profiles.role` is dropped once nothing reads it. The two moderators (D55) set up their codes. **Built 18 Dec 2026**, version 0.7.0; `profiles.role` dropped the same day on the owner's OK (D77), after a dump and a check that nothing used it. Not done until entry 8 of TESTING_QUEUE.md has passed and both moderators have set up their codes.
 
 *Reporting*
 

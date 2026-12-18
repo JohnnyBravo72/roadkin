@@ -528,7 +528,6 @@ export type Database = {
           phone_verified: boolean
           profile_visibility: string
           quest_progress_visibility: string
-          role: string
           units: string
           updated_at: string
         }
@@ -551,7 +550,6 @@ export type Database = {
           phone_verified?: boolean
           profile_visibility?: string
           quest_progress_visibility?: string
-          role?: string
           units?: string
           updated_at?: string
         }
@@ -573,7 +571,6 @@ export type Database = {
           phone_verified?: boolean
           profile_visibility?: string
           quest_progress_visibility?: string
-          role?: string
           units?: string
           updated_at?: string
         }
@@ -615,6 +612,77 @@ export type Database = {
           {
             foreignKeyName: "push_subscriptions_rider_id_fkey"
             columns: ["rider_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reports: {
+        Row: {
+          action: string | null
+          context: string
+          context_id: string | null
+          created_at: string
+          evidence: Json | null
+          handled_at: string | null
+          handled_by: string | null
+          id: string
+          note: string | null
+          reason: string
+          reporter_id: string | null
+          status: string
+          target_rider_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action?: string | null
+          context: string
+          context_id?: string | null
+          created_at?: string
+          evidence?: Json | null
+          handled_at?: string | null
+          handled_by?: string | null
+          id?: string
+          note?: string | null
+          reason: string
+          reporter_id?: string | null
+          status?: string
+          target_rider_id: string
+        }
+        Update: {
+          action?: string | null
+          context?: string
+          context_id?: string | null
+          created_at?: string
+          evidence?: Json | null
+          handled_at?: string | null
+          handled_by?: string | null
+          id?: string
+          note?: string | null
+          reason?: string
+          reporter_id?: string | null
+          status?: string
+          target_rider_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reports_handled_by_fkey"
+            columns: ["handled_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reports_reporter_id_fkey"
+            columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reports_target_rider_id_fkey"
+            columns: ["target_rider_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -1022,7 +1090,6 @@ export type Database = {
           phone_verified: boolean
           profile_visibility: string
           quest_progress_visibility: string
-          role: string
           units: string
           updated_at: string
         }
@@ -1058,12 +1125,6 @@ export type Database = {
         }[]
       }
       my_rider_link: { Args: Record<PropertyKey, never>; Returns: string }
-      report_rider: { Args: { note?: string; reason: string; rider: string }; Returns: string }
-      report_ride_out: { Args: { note?: string; reason: string; ride: string }; Returns: string }
-      report_from_inbox: {
-        Args: { note?: string; notification: string; reason: string }
-        Returns: string
-      }
       my_riding: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1184,6 +1245,18 @@ export type Database = {
       remove_rider: {
         Args: { ride_id: string; rider_id: string }
         Returns: boolean
+      }
+      report_from_inbox: {
+        Args: { note?: string; notification: string; reason: string }
+        Returns: string
+      }
+      report_ride_out: {
+        Args: { note?: string; reason: string; ride: string }
+        Returns: string
+      }
+      report_rider: {
+        Args: { note?: string; reason: string; rider: string }
+        Returns: string
       }
       request_to_join: {
         Args: { bike_id?: string; ride_id: string }
