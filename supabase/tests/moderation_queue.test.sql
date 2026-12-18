@@ -28,7 +28,7 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-8000-000000002803', 'qm@example.test', '{"full_name": "Marta"}'),
   ('00000000-0000-4000-8000-000000002804', 'qn@example.test', '{"full_name": "Nils"}'),
   ('00000000-0000-4000-8000-000000002805', 'qi@example.test', '{"full_name": "Inga"}');
-update public.profiles set findable_by = 'everyone'
+update public.profiles set findable_by = 'everyone', profile_visibility = 'public'
 where id::text like '00000000-0000-4000-8000-00000000280%';
 insert into private.staff (user_id, role) values
   ('00000000-0000-4000-8000-000000002803', 'moderator'),
@@ -80,6 +80,9 @@ reset role;
 select pg_temp.act_as(null);
 select is(pg_temp.staff_entries('2804', 'staff_report_new'), 1, 'N hears of it');
 select is(pg_temp.staff_entries('2803', 'staff_report_new'), 0, '...M doesn''t');
+-- Inside one transaction every report has the same time: the harassment report came first.
+update public.reports set created_at = now() - interval '2 hours' where reason = 'harassment';
+update public.reports set created_at = now() - interval '1 hour' where reason = 'spam';
 select set_config('t.about_m', (select id::text from public.reports where target_rider_id = pg_temp.rider('2803')), true);
 select set_config('t.first', (select id::text from public.reports
   where target_rider_id = pg_temp.rider('2801') and reason = 'harassment'), true);
@@ -120,8 +123,8 @@ select results_eq(
 -- ---------- the review ----------
 select pg_temp.act_as('2801');
 select results_eq(
-  $$ select reason, review_asked_at is null, review_answer from public.my_suspension() $$,
-  $$ values ('Threats to another rider'::text, true, null::text) $$,
+  $ select reason, review_asked_at is null, coalesce(review_answer, 'none') from public.my_suspension() $,
+  $ values ('Threats to another rider'::text, true, 'none'::text) $,
   'S sees why, and no review yet'
 );
 select throws_ok($$ select public.ask_review(repeat('x', 501)) $$, '22023', 'moderation.note',
@@ -138,8 +141,8 @@ select is(pg_temp.staff_entries('2803', 'staff_review_asked') + pg_temp.staff_en
 set local role authenticated;
 select pg_temp.act_as('2803', 'aal2');
 select results_eq(
-  $$ select display_name, mine, review_note, review_answer from public.moderation_suspensions() $$,
-  $$ values ('Sandra'::text, true, 'I was defending myself'::text, null::text) $$,
+  $ select display_name, mine, review_note, coalesce(review_answer, 'none') from public.moderation_suspensions() $,
+  $ values ('Sandra'::text, true, 'I was defending myself'::text, 'none'::text) $,
   'M sees the suspension she made, with the note'
 );
 select pg_temp.act_as('2804', 'aal2');
