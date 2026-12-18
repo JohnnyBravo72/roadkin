@@ -265,6 +265,105 @@ export type Database = {
           },
         ]
       }
+      group_members: {
+        Row: {
+          asked_at: string | null
+          created_at: string
+          group_id: string
+          invited_by: string | null
+          joined_at: string | null
+          rider_id: string
+          role: string
+          status: string
+          withdrawn_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          asked_at?: string | null
+          created_at?: string
+          group_id: string
+          invited_by?: string | null
+          joined_at?: string | null
+          rider_id: string
+          role?: string
+          status: string
+          withdrawn_at?: string | null
+        }
+        Update: {
+          asked_at?: string | null
+          created_at?: string
+          group_id?: string
+          invited_by?: string | null
+          joined_at?: string | null
+          rider_id?: string
+          role?: string
+          status?: string
+          withdrawn_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "group_members_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_members_invited_by_fkey"
+            columns: ["invited_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_members_rider_id_fkey"
+            columns: ["rider_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      groups: {
+        Row: {
+          closed_reason: string | null
+          created_at: string
+          description: string | null
+          id: string
+          join_mode: string
+          name: string
+          pending_from: string | null
+          pending_join_mode: string | null
+          region: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          closed_reason?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          join_mode?: string
+          name: string
+          pending_from?: string | null
+          pending_join_mode?: string | null
+          region: string
+          status?: string
+        }
+        Update: {
+          closed_reason?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          join_mode?: string
+          name?: string
+          pending_from?: string | null
+          pending_join_mode?: string | null
+          region?: string
+          status?: string
+        }
+        Relationships: []
+      }
       kin_invites: {
         Row: {
           code_hash: string
@@ -422,6 +521,7 @@ export type Database = {
           actor_id: string | null
           created_at: string
           destination_name: string | null
+          group_id: string | null
           held: boolean
           id: string
           kind: string
@@ -434,6 +534,7 @@ export type Database = {
           actor_id?: string | null
           created_at?: string
           destination_name?: string | null
+          group_id?: string | null
           held?: boolean
           id?: string
           kind: string
@@ -445,6 +546,7 @@ export type Database = {
           actor_id?: string | null
           created_at?: string
           destination_name?: string | null
+          group_id?: string | null
           held?: boolean
           id?: string
           kind?: string
@@ -458,6 +560,13 @@ export type Database = {
             columns: ["actor_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
             referencedColumns: ["id"]
           },
           {
@@ -959,6 +1068,14 @@ export type Database = {
         }[]
       }
       answer_find_me: { Args: { find_me: boolean }; Returns: string }
+      answer_group_invite: {
+        Args: { accept: boolean; group_id: string }
+        Returns: string
+      }
+      answer_join_request: {
+        Args: { accept: boolean; group_id: string; rider: string }
+        Returns: string
+      }
       answer_kin_request: {
         Args: { accept: boolean; sender: string }
         Returns: string
@@ -972,6 +1089,13 @@ export type Database = {
         Returns: string
       }
       ask_review: { Args: { note?: string }; Returns: string }
+      ask_to_join: {
+        Args: { group_id: string }
+        Returns: {
+          ask_again_at: string
+          result: string
+        }[]
+      }
       bike_status: {
         Args: { bike: string }
         Returns: {
@@ -999,6 +1123,15 @@ export type Database = {
         }[]
       }
       contact_notice_opened: { Args: { contact: string }; Returns: undefined }
+      create_group: {
+        Args: {
+          description: string
+          join_mode?: string
+          name: string
+          region: string
+        }
+        Returns: string
+      }
       create_kin_invite: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1007,6 +1140,60 @@ export type Database = {
         }[]
       }
       end_riding: { Args: Record<PropertyKey, never>; Returns: undefined }
+      find_groups: {
+        Args: { in_region?: string; query?: string }
+        Returns: {
+          description: string
+          id: string
+          join_mode: string
+          members: number
+          my_status: string
+          name: string
+          pending_from: string
+          pending_join_mode: string
+          region: string
+        }[]
+      }
+      group_member_list: {
+        Args: { group_id: string }
+        Returns: {
+          asked_at: string
+          avatar_path: string
+          display_name: string
+          handle: string
+          joined_at: string
+          rider_id: string
+          role: string
+          status: string
+        }[]
+      }
+      group_page: {
+        Args: { group_id: string }
+        Returns: {
+          ask_again_at: string
+          closed_reason: string
+          description: string
+          id: string
+          join_mode: string
+          members: number
+          my_role: string
+          my_status: string
+          name: string
+          pending_from: string
+          pending_join_mode: string
+          region: string
+          status: string
+        }[]
+      }
+      hand_over_group: {
+        Args: { group_id: string; rider: string }
+        Returns: string
+      }
+      invite_to_group: {
+        Args: { group_id: string; rider: string }
+        Returns: string
+      }
+      join_group: { Args: { group_id: string }; Returns: string }
       kin_suggestions: {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["CompositeTypes"]["rider_card"][]
@@ -1016,6 +1203,13 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
+      }
+      leave_group: {
+        Args: { group_id: string }
+        Returns: {
+          ask_again_at: string
+          result: string
+        }[]
       }
       leave_ride_out: { Args: { ride_id: string }; Returns: boolean }
       lift_suspension: { Args: { rider: string }; Returns: boolean }
@@ -1083,6 +1277,23 @@ export type Database = {
           rider_id: string
         }[]
       }
+      my_groups: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          closed_reason: string
+          description: string
+          id: string
+          join_mode: string
+          members: number
+          my_role: string
+          my_status: string
+          name: string
+          pending_from: string
+          pending_join_mode: string
+          region: string
+          status: string
+        }[]
+      }
       my_kin: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1113,6 +1324,7 @@ export type Database = {
           created_at: string
           destination_name: string
           display_name: string
+          group_id: string
           id: string
           kind: string
           read_at: string
@@ -1276,6 +1488,7 @@ export type Database = {
           destination_name: string
           display_name: string
           endpoint: string
+          group_id: string
           kind: string
           language: string
           p256dh: string
@@ -1298,6 +1511,10 @@ export type Database = {
         }[]
       }
       remove_emergency_contact: { Args: { contact: string }; Returns: boolean }
+      remove_from_group: {
+        Args: { ban?: boolean; group_id: string; rider: string }
+        Returns: string
+      }
       remove_kin: { Args: { rider: string }; Returns: boolean }
       remove_push_subscription: {
         Args: { endpoint?: string }
@@ -1401,7 +1618,18 @@ export type Database = {
           result: string
         }[]
       }
+      set_group_role: {
+        Args: { group_id: string; rider: string; role: string }
+        Returns: string
+      }
       set_handle: { Args: { handle: string }; Returns: string }
+      set_join_mode: {
+        Args: { group_id: string; join_mode: string }
+        Returns: {
+          applies_at: string
+          result: string
+        }[]
+      }
       set_main_bike: { Args: { bike: string }; Returns: boolean }
       start_riding: { Args: Record<PropertyKey, never>; Returns: undefined }
       take_back_opt_out: { Args: { contact_token: string }; Returns: boolean }
