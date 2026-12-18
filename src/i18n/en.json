@@ -443,6 +443,167 @@
       "suspended": "Your account is suspended, so you can't do this now. Home says why and until when."
     }
   },
+  "groups": {
+    "title": "Groups",
+    "intro": "Ride with the same riders. Members see each other's name, photo and @handle.",
+    "signInFirst": "Sign in to see your groups.",
+    "notYet": "Groups are open to a few test riders first. Everyone gets them with the beta.",
+    "create": "Create a group",
+    "loading": "Loading groups…",
+    "retry": "Try again",
+    "homeBadge_one": "{{count}} invitation",
+    "homeBadge_other": "{{count}} invitations",
+    "tabs": {
+      "label": "Groups",
+      "mine": "My groups",
+      "invites": "Invitations",
+      "find": "Find"
+    },
+    "members_one": "{{count}} member",
+    "members_other": "{{count}} members",
+    "regions": {
+      "riga": "Rīga",
+      "kurzeme": "Kurzeme",
+      "zemgale": "Zemgale",
+      "vidzeme": "Vidzeme",
+      "latgale": "Latgale",
+      "latvia": "All of Latvia"
+    },
+    "modes": {
+      "anyone": "Anyone can join",
+      "ask": "Ask to join",
+      "invite": "Invite only"
+    },
+    "modeHints": {
+      "anyone": "Listed in Find. Riders join at once.",
+      "ask": "Listed in Find. You or an admin let riders in.",
+      "invite": "Not listed. Only riders you or an admin invite get in."
+    },
+    "roles": {
+      "owner": "Owner",
+      "admin": "Admin"
+    },
+    "status": {
+      "member": "Member",
+      "requested": "Requested",
+      "closed": "Closed"
+    },
+    "pending": {
+      "anyone": "This group becomes open to anyone on {{date}}",
+      "ask": "From {{date}}, riders can find this group and ask to join"
+    },
+    "mine": {
+      "empty": "You're not in a group yet.",
+      "find": "Find a group"
+    },
+    "invites": {
+      "empty": "No invitations right now.",
+      "by": "{{name}} invited you",
+      "anonymous": "You're invited",
+      "accept": "Accept",
+      "decline": "Decline",
+      "declined": "Invitation declined"
+    },
+    "find": {
+      "label": "Group name",
+      "placeholder": "Search by name",
+      "search": "Search",
+      "regionLabel": "Region",
+      "anyRegion": "Any region",
+      "empty": "No groups found. Try another name or region.",
+      "join": "Join",
+      "ask": "Ask to join"
+    },
+    "form": {
+      "title": "Create a group",
+      "name": "Name",
+      "namePlaceholder": "Vidzeme weekend riders",
+      "nameHint": "3 to 40 characters. Riders see it when they look for a group.",
+      "description": "About the group (optional)",
+      "descriptionHint": "Who it's for and how you ride.",
+      "count": "{{used}}/{{max}}",
+      "region": "Region",
+      "regionHint": "A region, never a place.",
+      "mode": "Who can get in",
+      "listedNote": "A listed group needs an account at least 7 days old with a photo.",
+      "create": "Create group",
+      "created": "Group created"
+    },
+    "page": {
+      "title": "Group",
+      "unavailable": "This group can't be opened",
+      "unavailableText": "It may be gone, or open to its members only.",
+      "toGroups": "Back to Groups",
+      "members": "Members",
+      "you": "You",
+      "youAre": {
+        "owner": "This group is yours",
+        "admin": "You have admin rights here"
+      },
+      "closed": "A moderator closed this group: {{reason}}",
+      "closedNoReason": "A moderator closed this group.",
+      "requested": "Request sent. The owner or an admin decides.",
+      "askAgainOn": "You can ask to join again from {{date}}.",
+      "invited": "You're invited to this group.",
+      "join": "Join group",
+      "ask": "Ask to join",
+      "accept": "Accept invitation",
+      "leave": "Leave group",
+      "withdraw": "Withdraw request",
+      "openingNote": "Members who don't want that can leave before then.",
+      "openingOwner": "Members were told, so anyone who doesn't want that can leave first."
+    },
+    "join": {
+      "title": "Join {{group}}",
+      "titleAsk": "Ask to join {{group}}",
+      "privacy": "Members will see your name, photo and @handle, even if your profile is private, and you'll see theirs.",
+      "askNote": "The owner or an admin decides.",
+      "join": "Join",
+      "ask": "Send request",
+      "accept": "Join",
+      "cancel": "Cancel",
+      "joined": "You're in the group",
+      "requested": "Request sent",
+      "answers": {
+        "unavailable": "This group can't be joined now.",
+        "notReady": "Joining at once needs an account at least 7 days old with a photo.",
+        "limit": "You're in 20 groups, the most there can be.",
+        "dailyLimit": "That's enough for today. Try again tomorrow.",
+        "full": "This group is full.",
+        "tooSoon": "You can ask to join again from {{date}}.",
+        "notInvited": "This invitation isn't open any more.",
+        "invited": "You're invited to this group: accept the invitation instead."
+      }
+    },
+    "leave": {
+      "title": "Leave {{group}}?",
+      "text": "Nobody is told. You'll no longer see its members, and they won't see you.",
+      "owner": "The group is yours: it passes to the longest-serving admin, or else member.",
+      "last": "Nobody else is in it: the group will be deleted.",
+      "confirm": "Leave group",
+      "cancel": "Stay",
+      "left": "You're no longer in the group",
+      "withdrawTitle": "Withdraw your request?",
+      "withdrawText": "You can ask again only 30 days after you asked.",
+      "withdrawConfirm": "Withdraw request",
+      "withdrawn": "Request withdrawn"
+    },
+    "errors": {
+      "network": "No connection. Check your internet and try again.",
+      "name": "A name has 3 to 40 characters.",
+      "nameReserved": "That name can't be used: it sounds like RoadKin, its staff or an emergency service.",
+      "description": "Up to 280 characters.",
+      "region": "Pick a region.",
+      "joinMode": "Pick who can get in.",
+      "notReady": "A listed group needs an account at least 7 days old with a photo. Make it invite only, or add a photo first.",
+      "tooManyOwned": "You have 3 groups of your own, the most there can be.",
+      "tooManyJoined": "You're in 20 groups, the most there can be.",
+      "testersOnly": "Groups are open to a few test riders first.",
+      "age": "Groups are for riders 16 or older.",
+      "suspended": "Your account is suspended, so you can't do this now. Home says why and until when.",
+      "unknown": "Something went wrong. Try again."
+    }
+  },
   "screens": {
     "soon": "Soon",
     "home": {
@@ -1151,7 +1312,8 @@
     "suspensionLifted": "Your account is no longer suspended",
     "suspensionKept": "Your review is done: the suspension stays",
     "staffReportNew": "New reports to review",
-    "staffReviewAsked": "A request to review a suspension"
+    "staffReviewAsked": "A request to review a suspension",
+    "groupOpening": "Group becoming more open: {{destination}}"
   },
   "riding": {
     "title": "Riding mode",
@@ -1277,7 +1439,8 @@
       "context": {
         "profile": "Profile",
         "rideOut": "Ride-out",
-        "other": "Other"
+        "other": "Other",
+        "group": "Group"
       },
       "nameThen": "Name when reported: {{name}}",
       "ride": "Ride-out: {{destination}}, {{date}}",
@@ -1297,7 +1460,9 @@
       "suspend": "Suspend…",
       "dismissed": "Report dismissed",
       "suspended": "Account suspended. The reason shows in that account.",
-      "notOpen": "This report has already been handled."
+      "notOpen": "This report has already been handled.",
+      "group": "Group: {{name}} (its owner is named above)",
+      "groupDescription": "Group description: {{description}}"
     },
     "suspend": {
       "title": "Suspend {{name}}",
@@ -1352,7 +1517,8 @@
       "network": "No connection. Try again when you are online.",
       "unknown": "That didn't work. Try again.",
       "suspended": "Your account is suspended, so you can't do this now. Home says why and until when."
-    }
+    },
+    "group": "Report this group"
   },
   "suspension": {
     "title": "Your account is suspended",

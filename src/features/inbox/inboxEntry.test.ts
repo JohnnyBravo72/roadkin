@@ -12,6 +12,7 @@ const entry = (extra: Partial<InboxEntry>): InboxEntry => ({
   avatarPath: null,
   rideId: null,
   destination: 'Sigulda',
+  groupId: null,
   ...extra,
 })
 
@@ -26,6 +27,11 @@ describe('what an entry opens', () => {
   it('a ride-out opens only while the rider can see it', () => {
     expect(inboxTarget(entry({ kind: 'ridePlanChanged', rideId: 'r1' }))).toBe('/ride/r1')
     expect(inboxTarget(entry({ kind: 'rideRemoved' }))).toBeNull()
+  })
+
+  it("a group becoming more open opens the group's page, which says when and offers Leave", () => {
+    expect(inboxTarget(entry({ kind: 'groupOpening', groupId: 'g1' }))).toBe('/groups/g1')
+    expect(inboxTarget(entry({ kind: 'groupOpening', groupId: null }))).toBeNull()
   })
 })
 

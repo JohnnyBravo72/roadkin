@@ -10,7 +10,7 @@ import { FAKE_SUPABASE_URL } from './fakeSupabase'
 export interface QueueRow {
   id: string
   created_at: string
-  context: 'profile' | 'ride_out'
+  context: 'profile' | 'ride_out' | 'group'
   context_id: string | null
   reason: string
   note: string | null

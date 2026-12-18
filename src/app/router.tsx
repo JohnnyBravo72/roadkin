@@ -15,6 +15,9 @@ import { ContactNoticeScreen } from '../screens/ContactNoticeScreen'
 import { ContactsScreen } from '../screens/ContactsScreen'
 import { DeleteAccountScreen } from '../screens/DeleteAccountScreen'
 import { GarageScreen } from '../screens/GarageScreen'
+import { GroupFormScreen } from '../screens/GroupFormScreen'
+import { GroupScreen } from '../screens/GroupScreen'
+import { GroupsScreen } from '../screens/GroupsScreen'
 import { HomeScreen } from '../screens/HomeScreen'
 import { InboxScreen } from '../screens/InboxScreen'
 import { IntroScreen } from '../screens/IntroScreen'
@@ -84,6 +87,9 @@ export const routes: RouteObject[] = [
       { path: paths.garageBikeEdit, element: <BikeFormScreen /> },
       { path: paths.garageServiceNew, element: <ServiceItemScreen /> },
       { path: paths.garageService, element: <ServiceItemScreen /> },
+      { path: paths.groups, element: <GroupsScreen /> },
+      { path: paths.groupNew, element: <GroupFormScreen /> },
+      { path: paths.group, element: <GroupScreen /> },
       { path: paths.kin, element: <KinScreen /> },
       { path: paths.kinQr, element: <MyQrScreen /> },
       { path: paths.kinScan, element: <ScanScreen /> },

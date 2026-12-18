@@ -146,6 +146,10 @@ function defaultAnswer(request: RecordedRequest): Answer {
     case '/rest/v1/rpc/my_suspension':
       // Home asks whether the account is suspended: it isn't, unless the test mocks moderation.
       return { status: 200, body: [] }
+    case '/rest/v1/rpc/groups_open_to_me':
+      // Home asks whether to show Groups: not yet (the tester list), unless the test mocks groups
+      // (groupsMock.ts).
+      return { status: 200, body: false }
     case '/rest/v1/rpc/my_unread_notifications':
       // Home's bell, on every signed-in visit: nothing new, unless the test mocks the inbox.
       return { status: 200, body: 0 }

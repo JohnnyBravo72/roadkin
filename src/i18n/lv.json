@@ -444,6 +444,169 @@
       "suspended": "Tavs konts ir apturēts, tāpēc to tagad nevar izdarīt. Sākumā redzams, kāpēc un līdz kuram laikam."
     }
   },
+  "groups": {
+    "title": "Grupas",
+    "intro": "Brauc ar tiem pašiem braucējiem. Dalībnieki redz cits cita vārdu, foto un @lietotājvārdu.",
+    "signInFirst": "Pieslēdzies, lai redzētu savas grupas.",
+    "notYet": "Grupas vispirms ir pieejamas dažiem testa braucējiem. Visiem tās būs ar beta versiju.",
+    "create": "Izveidot grupu",
+    "loading": "Ielādē grupas…",
+    "retry": "Mēģināt vēlreiz",
+    "homeBadge_zero": "{{count}} ielūgumu",
+    "homeBadge_one": "{{count}} ielūgums",
+    "homeBadge_other": "{{count}} ielūgumi",
+    "tabs": {
+      "label": "Grupas",
+      "mine": "Manas grupas",
+      "invites": "Ielūgumi",
+      "find": "Meklēt"
+    },
+    "members_zero": "{{count}} dalībnieku",
+    "members_one": "{{count}} dalībnieks",
+    "members_other": "{{count}} dalībnieki",
+    "regions": {
+      "riga": "Rīga",
+      "kurzeme": "Kurzeme",
+      "zemgale": "Zemgale",
+      "vidzeme": "Vidzeme",
+      "latgale": "Latgale",
+      "latvia": "Visa Latvija"
+    },
+    "modes": {
+      "anyone": "Var pievienoties ikviens",
+      "ask": "Pēc lūguma",
+      "invite": "Tikai ar ielūgumu"
+    },
+    "modeHints": {
+      "anyone": "Redzama meklēšanā. Braucēji pievienojas uzreiz.",
+      "ask": "Redzama meklēšanā. Braucējus ielaiž tu vai administrators.",
+      "invite": "Nav redzama meklēšanā. Iekļūst tikai tie, ko ielūdz tu vai administrators."
+    },
+    "roles": {
+      "owner": "Īpašnieks",
+      "admin": "Administrators"
+    },
+    "status": {
+      "member": "Dalībnieks",
+      "requested": "Pieprasīts",
+      "closed": "Slēgta"
+    },
+    "pending": {
+      "anyone": "Grupa kļūs atvērta ikvienam: {{date}}",
+      "ask": "Grupu varēs atrast un lūgt pievienoties: {{date}}"
+    },
+    "mine": {
+      "empty": "Tu vēl neesi nevienā grupā.",
+      "find": "Atrast grupu"
+    },
+    "invites": {
+      "empty": "Pašlaik ielūgumu nav.",
+      "by": "{{name}} tevi ielūdza",
+      "anonymous": "Tev ir ielūgums",
+      "accept": "Pieņemt",
+      "decline": "Noraidīt",
+      "declined": "Ielūgums noraidīts"
+    },
+    "find": {
+      "label": "Grupas nosaukums",
+      "placeholder": "Meklēt pēc nosaukuma",
+      "search": "Meklēt",
+      "regionLabel": "Reģions",
+      "anyRegion": "Jebkurš reģions",
+      "empty": "Neviena grupa netika atrasta. Pamēģini citu nosaukumu vai reģionu.",
+      "join": "Pievienoties",
+      "ask": "Lūgt pievienoties"
+    },
+    "form": {
+      "title": "Izveidot grupu",
+      "name": "Nosaukums",
+      "namePlaceholder": "Vidzemes nedēļas nogales braucēji",
+      "nameHint": "3 līdz 40 rakstzīmes. Braucēji to redz, meklējot grupu.",
+      "description": "Par grupu (nav obligāti)",
+      "descriptionHint": "Kam tā domāta un kā jūs braucat.",
+      "count": "{{used}}/{{max}}",
+      "region": "Reģions",
+      "regionHint": "Reģions, nekad ne konkrēta vieta.",
+      "mode": "Kas var iekļūt",
+      "listedNote": "Meklēšanā redzamai grupai vajag kontu, kas ir vismaz 7 dienas vecs un ar foto.",
+      "create": "Izveidot grupu",
+      "created": "Grupa izveidota"
+    },
+    "page": {
+      "title": "Grupa",
+      "unavailable": "Šo grupu nevar atvērt",
+      "unavailableText": "Iespējams, tās vairs nav vai tā ir atvērta tikai dalībniekiem.",
+      "toGroups": "Atpakaļ uz grupām",
+      "members": "Dalībnieki",
+      "you": "Tu",
+      "youAre": {
+        "owner": "Šī grupa pieder tev",
+        "admin": "Tev šeit ir administratora tiesības"
+      },
+      "closed": "Moderators šo grupu slēdza: {{reason}}",
+      "closedNoReason": "Moderators šo grupu slēdza.",
+      "requested": "Pieprasījums nosūtīts. Izlemj īpašnieks vai administrators.",
+      "askAgainOn": "Atkārtoti lūgt pievienoties varēs: {{date}}.",
+      "invited": "Tev ir ielūgums uz šo grupu.",
+      "join": "Pievienoties grupai",
+      "ask": "Lūgt pievienoties",
+      "accept": "Pieņemt ielūgumu",
+      "leave": "Pamest grupu",
+      "withdraw": "Atsaukt pieprasījumu",
+      "openingNote": "Dalībnieki, kas to nevēlas, līdz tam var aiziet.",
+      "openingOwner": "Dalībniekiem tas ir paziņots, tāpēc tie, kas to nevēlas, var aiziet laikus."
+    },
+    "join": {
+      "title": "Pievienoties: {{group}}",
+      "titleAsk": "Lūgt pievienoties: {{group}}",
+      "privacy": "Dalībnieki redzēs tavu vārdu, foto un @lietotājvārdu, pat ja tavs profils ir privāts, un tu redzēsi to pašu par viņiem.",
+      "askNote": "Izlemj īpašnieks vai administrators.",
+      "join": "Pievienoties",
+      "ask": "Nosūtīt pieprasījumu",
+      "accept": "Pievienoties",
+      "cancel": "Atcelt",
+      "joined": "Tu esi grupā",
+      "requested": "Pieprasījums nosūtīts",
+      "answers": {
+        "unavailable": "Šai grupai pašlaik nevar pievienoties.",
+        "notReady": "Lai pievienotos uzreiz, vajag kontu, kas ir vismaz 7 dienas vecs un ar foto.",
+        "limit": "Tu jau esi 20 grupās, un vairāk nevar.",
+        "dailyLimit": "Šodienai pietiek. Pamēģini rīt.",
+        "full": "Šī grupa ir pilna.",
+        "tooSoon": "Atkārtoti lūgt pievienoties varēs: {{date}}.",
+        "notInvited": "Šis ielūgums vairs nav spēkā.",
+        "invited": "Tev ir ielūgums uz šo grupu: pieņem to."
+      }
+    },
+    "leave": {
+      "title": "Pamest grupu “{{group}}”?",
+      "text": "Nevienam netiek paziņots. Tu vairs neredzēsi tās dalībniekus, un viņi neredzēs tevi.",
+      "owner": "Grupa pieder tev: tā pāries administratoram, kurš ir grupā visilgāk, citādi dalībniekam.",
+      "last": "Grupā vairs neviena cita nav: tā tiks izdzēsta.",
+      "confirm": "Pamest grupu",
+      "cancel": "Palikt",
+      "left": "Tu vairs neesi grupā",
+      "withdrawTitle": "Atsaukt pieprasījumu?",
+      "withdrawText": "Atkārtoti lūgt varēsi tikai 30 dienas pēc lūguma.",
+      "withdrawConfirm": "Atsaukt pieprasījumu",
+      "withdrawn": "Pieprasījums atsaukts"
+    },
+    "errors": {
+      "network": "Nav savienojuma. Pārbaudi internetu un mēģini vēlreiz.",
+      "name": "Nosaukumā jābūt 3 līdz 40 rakstzīmēm.",
+      "nameReserved": "Šo nosaukumu nevar izmantot: tas izklausās pēc RoadKin, tā darbiniekiem vai glābšanas dienesta.",
+      "description": "Ne vairāk kā 280 rakstzīmes.",
+      "region": "Izvēlies reģionu.",
+      "joinMode": "Izvēlies, kas var iekļūt.",
+      "notReady": "Meklēšanā redzamai grupai vajag kontu, kas ir vismaz 7 dienas vecs un ar foto. Padari to tikai ar ielūgumu vai vispirms pievieno foto.",
+      "tooManyOwned": "Tev jau ir 3 savas grupas, un vairāk nevar.",
+      "tooManyJoined": "Tu jau esi 20 grupās, un vairāk nevar.",
+      "testersOnly": "Grupas vispirms ir pieejamas dažiem testa braucējiem.",
+      "age": "Grupas ir braucējiem no 16 gadu vecuma.",
+      "suspended": "Tavs konts ir apturēts, tāpēc to tagad nevar izdarīt. Sākumā redzams, kāpēc un līdz kuram laikam.",
+      "unknown": "Kaut kas nogāja greizi. Mēģini vēlreiz."
+    }
+  },
   "screens": {
     "soon": "Drīzumā",
     "home": {
@@ -1160,7 +1323,8 @@
     "suspensionLifted": "Tavs konts vairs nav apturēts",
     "suspensionKept": "Pārskatīšana pabeigta: apturēšana paliek spēkā",
     "staffReportNew": "Jauni ziņojumi izskatīšanai",
-    "staffReviewAsked": "Lūgums pārskatīt apturēšanu"
+    "staffReviewAsked": "Lūgums pārskatīt apturēšanu",
+    "groupOpening": "Grupa kļūs atvērtāka: {{destination}}"
   },
   "riding": {
     "title": "Braukšanas režīms",
@@ -1286,7 +1450,8 @@
       "context": {
         "profile": "Profils",
         "rideOut": "Izbrauciens",
-        "other": "Cits"
+        "other": "Cits",
+        "group": "Grupa"
       },
       "nameThen": "Vārds ziņošanas brīdī: {{name}}",
       "ride": "Izbrauciens: {{destination}}, {{date}}",
@@ -1309,7 +1474,9 @@
       "suspend": "Apturēt…",
       "dismissed": "Ziņojums noraidīts",
       "suspended": "Konts apturēts. Iemesls tiks parādīts kontā.",
-      "notOpen": "Šis ziņojums jau ir izskatīts."
+      "notOpen": "Šis ziņojums jau ir izskatīts.",
+      "group": "Grupa: {{name}} (augstāk minēts tās īpašnieks)",
+      "groupDescription": "Grupas apraksts: {{description}}"
     },
     "suspend": {
       "title": "Apturēt: {{name}}",
@@ -1365,7 +1532,8 @@
       "network": "Nav savienojuma. Mēģini vēlreiz, kad būsi tiešsaistē.",
       "unknown": "Neizdevās. Mēģini vēlreiz.",
       "suspended": "Tavs konts ir apturēts, tāpēc to tagad nevar izdarīt. Sākumā redzams, kāpēc un līdz kuram laikam."
-    }
+    },
+    "group": "Ziņot par šo grupu"
   },
   "suspension": {
     "title": "Tavs konts ir apturēts",

@@ -1185,6 +1185,7 @@ export type Database = {
           status: string
         }[]
       }
+      groups_open_to_me: { Args: Record<PropertyKey, never>; Returns: boolean }
       hand_over_group: {
         Args: { group_id: string; rider: string }
         Returns: string
@@ -1283,6 +1284,8 @@ export type Database = {
           closed_reason: string
           description: string
           id: string
+          invited_by: string
+          invited_by_name: string
           join_mode: string
           members: number
           my_role: string
@@ -1526,6 +1529,10 @@ export type Database = {
       }
       report_from_inbox: {
         Args: { note?: string; notification: string; reason: string }
+        Returns: string
+      }
+      report_group: {
+        Args: { grp: string; note?: string; reason: string }
         Returns: string
       }
       report_ride_out: {

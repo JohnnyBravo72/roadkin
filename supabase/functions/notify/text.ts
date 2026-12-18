@@ -13,6 +13,7 @@ export interface PushRow {
   rider_id: string | null
   ride_out_id: string | null
   destination_name: string | null
+  group_id: string | null
 }
 
 /** One row of push_summary_job(): how much waited while the rider rode (D63). */
@@ -41,6 +42,7 @@ export const LINES: Record<string, Record<string, Line>> = {
     suspension_kept: () => 'Your review is done: the suspension stays',
     staff_report_new: () => 'New reports to review',
     staff_review_asked: () => 'A request to review a suspension',
+    group_opening: (_, group) => `Group becoming more open: ${group}`,
   },
   lv: {
     friend_request: (name) => `${name} vēlas būt tavs draugs`,
@@ -56,6 +58,7 @@ export const LINES: Record<string, Record<string, Line>> = {
     suspension_kept: () => 'Pārskatīšana pabeigta: apturēšana paliek spēkā',
     staff_report_new: () => 'Jauni ziņojumi izskatīšanai',
     staff_review_asked: () => 'Lūgums pārskatīt apturēšanu',
+    group_opening: (_, group) => `Grupa kļūs atvērtāka: ${group}`,
   },
   ru: {
     friend_request: (name) => `${name} хочет добавить тебя в друзья`,
@@ -71,6 +74,7 @@ export const LINES: Record<string, Record<string, Line>> = {
     suspension_kept: () => 'Решение пересмотрено: приостановка остаётся в силе',
     staff_report_new: () => 'Новые жалобы на рассмотрение',
     staff_review_asked: () => 'Просьба пересмотреть приостановку',
+    group_opening: (_, group) => `Группа станет открытее: ${group}`,
   },
 }
 
@@ -93,7 +97,7 @@ export function pushMessage(row: PushRow): PushMessage | null {
   return {
     body: line(row.display_name ?? A_RIDER[language], row.destination_name ?? ''),
     path: pathOf(row),
-    tag: `${row.kind}:${row.ride_out_id ?? ''}:${row.rider_id ?? ''}`,
+    tag: `${row.kind}:${row.ride_out_id ?? row.group_id ?? ''}:${row.rider_id ?? ''}`,
   }
 }
 
@@ -132,6 +136,8 @@ function pathOf(row: PushRow): string {
   if (row.kind === 'account_suspended' || row.kind === 'suspension_kept') return ''
   if (row.kind.startsWith('staff_')) return 'admin'
   if (row.kind === 'friend_accepted' && row.rider_id) return `friends/${row.rider_id}`
+  // The group's page says when it becomes more open, and offers Leave.
+  if (row.kind === 'group_opening' && row.group_id) return `groups/${row.group_id}`
   // A ride the rider was taken off can't be opened: the inbox says what happened.
   if (row.ride_out_id) return `ride/${row.ride_out_id}`
   return 'inbox'

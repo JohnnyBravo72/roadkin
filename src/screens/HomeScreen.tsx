@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { kinTabPath, paths } from '../app/paths'
+import { groupsTabPath, kinTabPath, paths } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
 import { RowLink, RowList } from '../components/screen/RowLink'
 import { TabScreen } from '../components/screen/TabScreen'
@@ -9,6 +9,7 @@ import { BikeThumb } from '../features/garage/BikeThumb'
 import { HomeBikePhoto } from '../features/garage/HomeBikePhoto'
 import { serviceName, serviceWhen } from '../features/garage/serviceText'
 import { useHomeGarage, type HomeGarage } from '../features/garage/useGarage'
+import { useGroupsOpen, useMyGroups } from '../features/groups/useGroups'
 import { HomeBell } from '../features/inbox/HomeBell'
 import { useKinRequests } from '../features/kin/useKinRequests'
 import { SuspensionCard } from '../features/moderation/SuspensionCard'
@@ -23,8 +24,9 @@ import './HomeScreen.css'
 
 /**
  * Home (RK-163, DESIGN.md §4): the rider's photo, greeting and bell (RK-212), the Garage card for the main bike
- * with its service status, then Friends (with the requests waiting, live), Progress and
- * Settings. Groups, Chat and Saved routes join the list only when they ship.
+ * with its service status, then Groups (once they are open to the rider, with the invitations
+ * waiting), Friends (with the requests waiting, live), Progress and Settings. Chat and Saved
+ * routes join the list only when they ship.
  */
 export function HomeScreen() {
   const { t } = useTranslation()
@@ -79,6 +81,7 @@ function HomeRows({ signedIn }: { signedIn: boolean }) {
   const waiting = signedIn && state.status === 'ready' ? state.requests.incoming.length : 0
   return (
     <RowList>
+      {signedIn ? <GroupsRow /> : null}
       <RowLink
         to={waiting > 0 ? kinTabPath('requests') : paths.kin}
         icon="users"
@@ -89,6 +92,30 @@ function HomeRows({ signedIn }: { signedIn: boolean }) {
       <RowLink to={paths.progress} icon="trophy" label={t('screens.progress.title')} />
       <RowLink to={paths.settings} icon="gear" label={t('settings.title')} />
     </RowList>
+  )
+}
+
+/**
+ * Groups (M7 task 7): only once groups are open to the rider (the tester list until the beta,
+ * and 16 or older), so the row never leads nowhere. Invitations waiting are a gold pill.
+ */
+function GroupsRow() {
+  const { t } = useTranslation()
+  const open = useGroupsOpen(true)
+  const { state } = useMyGroups(open === true)
+  if (!open) return null
+  const invites =
+    state.status === 'ready'
+      ? state.value.filter((group) => group.myStatus === 'invited').length
+      : 0
+  return (
+    <RowLink
+      to={invites > 0 ? groupsTabPath('invites') : paths.groups}
+      icon="groups"
+      label={t('groups.title')}
+      badge={invites}
+      badgeLabel={t('groups.homeBadge', { count: invites })}
+    />
   )
 }
 
