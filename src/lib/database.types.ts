@@ -486,6 +486,7 @@ export type Database = {
       notification_prefs: {
         Row: {
           friends: boolean
+          groups: boolean
           only_safety_while_riding: boolean
           ride_outs: boolean
           rider_id: string
@@ -494,6 +495,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           friends?: boolean
+          groups?: boolean
           only_safety_while_riding?: boolean
           ride_outs?: boolean
           rider_id: string
@@ -501,6 +503,7 @@ export type Database = {
         }
         Update: {
           friends?: boolean
+          groups?: boolean
           only_safety_while_riding?: boolean
           ride_outs?: boolean
           rider_id?: string
@@ -526,6 +529,7 @@ export type Database = {
           id: string
           kind: string
           read_at: string | null
+          report_id: string | null
           ride_out_id: string | null
           rider_id: string
         }
@@ -539,6 +543,7 @@ export type Database = {
           id?: string
           kind: string
           read_at?: string | null
+          report_id?: string | null
           ride_out_id?: string | null
           rider_id: string
         }
@@ -551,6 +556,7 @@ export type Database = {
           id?: string
           kind?: string
           read_at?: string | null
+          report_id?: string | null
           ride_out_id?: string | null
           rider_id?: string
         }
@@ -567,6 +573,13 @@ export type Database = {
             columns: ["group_id"]
             isOneToOne: false
             referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "reports"
             referencedColumns: ["id"]
           },
           {
@@ -1088,6 +1101,10 @@ export type Database = {
         Args: { lift: boolean; suspension: string }
         Returns: string
       }
+      ask_report_review: {
+        Args: { note?: string; notification: string }
+        Returns: string
+      }
       ask_review: { Args: { note?: string }; Returns: string }
       ask_to_join: {
         Args: { group_id: string }
@@ -1185,6 +1202,14 @@ export type Database = {
           status: string
         }[]
       }
+      groups_a_block_ends: {
+        Args: { rider: string }
+        Returns: {
+          group_id: string
+          name: string
+          who_leaves: string
+        }[]
+      }
       groups_open_to_me: { Args: Record<PropertyKey, never>; Returns: boolean }
       hand_over_group: {
         Args: { group_id: string; rider: string }
@@ -1228,7 +1253,9 @@ export type Database = {
           context: string
           context_id: string
           created_at: string
+          decided_by_me: boolean
           display_name: string
+          earlier_status: string
           evidence: Json
           handle: string
           handled_reports: number
@@ -1236,6 +1263,8 @@ export type Database = {
           note: string
           open_reports: number
           reason: string
+          review_asked_at: string
+          review_note: string
           rider_id: string
           suspended: boolean
           suspended_until: string

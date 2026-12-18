@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
-import { INTRO_SEEN_STORAGE_KEY } from './fakeSupabase'
-import { collectErrors, expectWordsFit, startInLanguage } from './helpers'
+import { FAKE_SUPABASE_URL, INTRO_SEEN_STORAGE_KEY } from './fakeSupabase'
+import { collectErrors, expectWordsFit, startInLanguage, toastRegion } from './helpers'
 import { inboxRow, mockInboxServer, type InboxRow } from './inboxMock'
 import { BRUNO, mockKinServer } from './kinMock'
 import { mockProfileServer } from './profileMock'
@@ -70,6 +70,55 @@ test('Mark all read; a ride the rider was taken off opens nothing', async ({ pag
   await expect(page.getByRole('button', { name: 'Mark all read' })).toHaveCount(0)
   await expect(removed).toBeVisible()
   expect(inbox.marked).toEqual([null])
+})
+
+test("a report's outcome says what was decided, and the reporter may ask once for another look", async ({
+  page,
+}) => {
+  const errors = collectErrors(page)
+  const dismissed = inboxRow('report_dismissed')
+  await start(page, [dismissed, inboxRow('report_actioned')])
+  const asked: Record<string, unknown>[] = []
+  const cors = {
+    'access-control-allow-origin': '*',
+    'access-control-allow-headers': '*',
+    'access-control-allow-methods': '*',
+  }
+  await page.route(`${FAKE_SUPABASE_URL}/rest/v1/rpc/ask_report_review`, (route) => {
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
+    asked.push(route.request().postDataJSON() as Record<string, unknown>)
+    return route.fulfill({
+      status: 200,
+      headers: cors,
+      contentType: 'application/json',
+      body: JSON.stringify(asked.length === 1 ? 'sent' : 'already'),
+    })
+  })
+  await page.goto('/inbox')
+  await expect(page.getByText('We looked at your report and took no action')).toBeVisible()
+  await expect(
+    page.getByText('We looked at your report and took action', { exact: true }),
+  ).toBeVisible()
+  await expect(page.getByRole('link', { name: /your report/ })).toHaveCount(0)
+
+  const disagree = page.getByRole('button', { name: 'Disagree? Ask for another look' })
+  await expect(disagree).toHaveCount(2)
+  await disagree.first().click()
+  const sheet = page.getByRole('dialog', { name: 'Ask for another look' })
+  await expect(sheet).toContainText(
+    'A moderator looks at your report again. You can ask once for each report.',
+  )
+  await sheet.getByLabel('Why do you disagree? (optional)').fill('They kept on in messages')
+  await sheet.getByRole('button', { name: 'Send' }).click()
+  await expect(toastRegion(page)).toContainText('Sent. A moderator will look again.')
+  expect(asked).toEqual([{ notification: dismissed.id, note: 'They kept on in messages' }])
+
+  await disagree.first().click()
+  await sheet.getByRole('button', { name: 'Send' }).click()
+  await expect(sheet.getByRole('alert')).toHaveText(
+    "You've already asked for another look at this report.",
+  )
+  expect(errors).toEqual([])
 })
 
 for (const name of ['Aleksandrs', 'Konstantīns', 'Mārtiņš', 'Jo']) {

@@ -30,6 +30,11 @@ const phone = vi.hoisted(() => ({
   endPushOnThisPhone: vi.fn(),
 }))
 vi.mock('../features/push/thisPhone', () => phone)
+const groups = vi.hoisted(() => ({ groupsOpenToMe: vi.fn() }))
+vi.mock('../lib/api/groups', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../lib/api/groups')>()),
+  ...groups,
+}))
 
 const SUBSCRIPTION = { endpoint: 'https://fcm.googleapis.com/fcm/send/x' }
 const toggle = (name: string) => screen.findByRole('switch', { name })
@@ -46,8 +51,9 @@ function open() {
 beforeEach(() => {
   api.pushChoices.mockReset().mockResolvedValue({
     ok: true,
-    value: { friends: true, rideOuts: true, onlySafetyWhileRiding: true },
+    value: { friends: true, rideOuts: true, groups: true, onlySafetyWhileRiding: true },
   })
+  groups.groupsOpenToMe.mockReset().mockResolvedValue({ ok: true, value: false })
   api.savePushChoices.mockReset().mockResolvedValue({ ok: true, value: null })
   api.savePushSubscription.mockReset().mockResolvedValue(true)
   api.removePushSubscription.mockReset().mockResolvedValue(true)
@@ -121,6 +127,7 @@ describe('what is pushed', () => {
       expect(api.savePushChoices).toHaveBeenCalledWith('u1', {
         friends: false,
         rideOuts: true,
+        groups: true,
         onlySafetyWhileRiding: true,
       }),
     )
@@ -132,5 +139,33 @@ describe('what is pushed', () => {
     fireEvent.click(rideOuts)
     await waitFor(() => expect(toast()).toHaveTextContent("That didn't work. Try again."))
     expect(rideOuts).toBeChecked()
+  })
+})
+
+describe('groups', () => {
+  it('has no Groups switch until groups are open to the rider', async () => {
+    open()
+    expect(await toggle('Friends')).toBeVisible()
+    expect(screen.queryByRole('switch', { name: 'Groups' })).toBeNull()
+  })
+
+  it('then saves it like the others, and says what always comes anyway', async () => {
+    groups.groupsOpenToMe.mockResolvedValue({ ok: true, value: true })
+    open()
+    const switchRow = await toggle('Groups')
+    expect(
+      screen.getByText(
+        'Invitations and requests. A group becoming more open always comes, so you can leave first.',
+      ),
+    ).toBeVisible()
+    fireEvent.click(switchRow)
+    await waitFor(() =>
+      expect(api.savePushChoices).toHaveBeenCalledWith('u1', {
+        friends: true,
+        rideOuts: true,
+        groups: false,
+        onlySafetyWhileRiding: true,
+      }),
+    )
   })
 })

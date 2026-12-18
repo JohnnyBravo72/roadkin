@@ -43,6 +43,8 @@ export const LINES: Record<string, Record<string, Line>> = {
     staff_report_new: () => 'New reports to review',
     staff_review_asked: () => 'A request to review a suspension',
     group_opening: (_, group) => `Group becoming more open: ${group}`,
+    report_actioned: () => 'We looked at your report and took action',
+    report_dismissed: () => 'We looked at your report and took no action',
   },
   lv: {
     friend_request: (name) => `${name} vēlas būt tavs draugs`,
@@ -59,6 +61,8 @@ export const LINES: Record<string, Record<string, Line>> = {
     staff_report_new: () => 'Jauni ziņojumi izskatīšanai',
     staff_review_asked: () => 'Lūgums pārskatīt apturēšanu',
     group_opening: (_, group) => `Grupa kļūs atvērtāka: ${group}`,
+    report_actioned: () => 'Mēs izskatījām tavu ziņojumu un rīkojāmies',
+    report_dismissed: () => 'Mēs izskatījām tavu ziņojumu un nerīkojāmies',
   },
   ru: {
     friend_request: (name) => `${name} хочет добавить тебя в друзья`,
@@ -75,6 +79,8 @@ export const LINES: Record<string, Record<string, Line>> = {
     staff_report_new: () => 'Новые жалобы на рассмотрение',
     staff_review_asked: () => 'Просьба пересмотреть приостановку',
     group_opening: (_, group) => `Группа станет открытее: ${group}`,
+    report_actioned: () => 'Мы рассмотрели твою жалобу и приняли меры',
+    report_dismissed: () => 'Мы рассмотрели твою жалобу и не стали принимать меры',
   },
 }
 

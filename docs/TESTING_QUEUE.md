@@ -99,7 +99,7 @@ Version 0.7.2 · **Waiting** · a phone with your own account, and the app witho
 3. Signed out, tap Continue as guest: the same question first. No keeps you on Sign in; Yes opens Home.
 
 ### 11. Moderation: reports, suspensions and reviews (M7 tasks 4 and 5, RK-108, RK-225)
-Version 0.7.3 · **Waiting** · your admin account from entry 8 on the computer and the Android phone, and a test account B that may be suspended for a day. **Before step 1**, so the new kinds also come as a push, redeploy the function from the project folder: `npx supabase functions deploy notify --remote --no-verify-jwt --use-api`
+Version 0.7.3 · **Waiting** · your admin account from entry 8 on the computer and the Android phone, and a test account B that may be suspended for a day. The function `notify` was redeployed on 18 Dec 2026, so the new kinds also come as a push.
 
 1. On B, ask your account to be friends; accept on yours. On your account, open B's screen and Report B (any reason, a note). Your phone gets "New reports to review" and the bell counts. Tap it: Admin opens and asks for the code.
 2. Reports shows B's report: the reason, B's name and @handle, your note, "1 open report". It doesn't say who reported. A report about yourself never shows here (that one would wait for another moderator).
@@ -122,3 +122,13 @@ Version 0.7.4 · **Waiting** · two accounts: A (yours, which is also the modera
 7. On A, in Admin: the report shows as Group, with "Group: Testa grupa" and B, its owner, as the rider it is about.
 8. On A: Leave group, Leave group: back to Groups. On B, reload the group: A is gone from Members.
 9. On B: Leave group in both groups. The sheet says "Nobody else is in it: the group will be deleted." Afterwards Find doesn't list them. The tester list stays for task 8.
+
+### 13. The three changes after the decisions review (F12)
+Version 0.7.5 · **Waiting** · your account A (the moderator), B and a third account C; for step 5, a group like entry 12's that B owns and A is in (do it before entry 12's step 8), with A and B on the tester list
+
+1. On B, open C's screen (B and C friends, or C's profile public) and Report C (any reason). On A, in Admin, tap Dismiss twice. B gets "We looked at your report and took no action", also as a push, and the inbox entry has **Disagree? Ask for another look**. C is told nothing.
+2. On B, tap it, write a line, Send: "Sent. A moderator will look again." Tapping it again and sending says it was already asked.
+3. On A, in Admin: the report is back, with "The reporter asks for another look", B's words, "Earlier: no action taken", and that you decided it earlier. It never says that B reported it. Suspend C for 1 day: B's entry now says "We looked at your report and took action" (one entry, not two). Then lift C's suspension in Suspended accounts.
+4. At the bottom of Admin, the audit log shows your two decisions on the report and the suspension; none of its entries name B.
+5. On A, open B's screen and tap Block this rider: the sheet says "You'll also leave Testa grupa, as you're blocking its owner." Cancel. On B, open A's screen, Block this rider: "{A's name} will also leave your group Testa grupa." Cancel. Block nobody.
+6. Settings › Notifications on A and B: a **Groups** switch, with the line that a group becoming more open always comes. On C, which isn't on the tester list, there is no Groups switch.

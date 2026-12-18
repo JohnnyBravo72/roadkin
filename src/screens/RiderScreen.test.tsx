@@ -34,6 +34,11 @@ vi.mock('../lib/api/kinRequests', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../lib/api/kinRequests')>()),
   ...api,
 }))
+const groups = vi.hoisted(() => ({ groupsABlockEnds: vi.fn() }))
+vi.mock('../lib/api/groups', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../lib/api/groups')>()),
+  ...groups,
+}))
 vi.mock('../lib/api/profile', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../lib/api/profile')>()),
   getMyProfile: vi.fn(() => new Promise(() => {})),
@@ -67,6 +72,7 @@ beforeEach(() => {
   api.answerKinRequest.mockReset().mockResolvedValue(ok('kin'))
   api.withdrawKinRequest.mockReset().mockResolvedValue(ok(true))
   api.blockRider.mockReset().mockResolvedValue(ok(true))
+  groups.groupsABlockEnds.mockReset().mockResolvedValue(ok([]))
   api.unblockRider.mockReset().mockResolvedValue(ok(true))
   api.myKinRequests.mockReset().mockResolvedValue(ok({ incoming: [], outgoing: [] }))
   api.myBlockedRiders.mockReset().mockResolvedValue(ok([]))
@@ -191,6 +197,36 @@ describe('blocking', () => {
     fireEvent.click(button('Unblock'))
     await waitFor(() => expect(toast()).toHaveTextContent('Bruno is unblocked.'))
     expect(api.unblockRider).toHaveBeenCalledWith('b1')
+  })
+
+  it('names the groups a block ends a place in, before the rider confirms', async () => {
+    groups.groupsABlockEnds.mockResolvedValue(
+      ok([
+        { groupId: 'g1', name: 'Gaujas līkumi', whoLeaves: 'me' },
+        { groupId: 'g2', name: 'Tuvākie', whoLeaves: 'them' },
+      ]),
+    )
+    renderAt('/friends/b1')
+    fireEvent.click(await screen.findByRole('button', { name: 'Block this rider' }))
+    const sheet = await screen.findByRole('dialog', { name: 'Block Bruno?' })
+    expect(
+      await screen.findByText("You'll also leave Gaujas līkumi, as you're blocking its owner."),
+    ).toBeVisible()
+    expect(sheet).toHaveTextContent('Bruno will also leave your group Tuvākie.')
+    expect(groups.groupsABlockEnds).toHaveBeenCalledWith('b1')
+    expect(screen.getByRole('button', { name: 'Block' })).toBeEnabled()
+  })
+
+  it("says what a block does to groups when it can't tell which", async () => {
+    groups.groupsABlockEnds.mockResolvedValue({ ok: false, error: 'network' })
+    renderAt('/friends/b1')
+    fireEvent.click(await screen.findByRole('button', { name: 'Block this rider' }))
+    expect(
+      await screen.findByText(
+        "If you block a group's owner, you leave that group. If you block a member of your own group, they leave it.",
+      ),
+    ).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Block' })).toBeEnabled()
   })
 
   it('Cancel blocks nobody', async () => {

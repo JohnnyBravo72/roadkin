@@ -18,6 +18,8 @@ export const INBOX_ICONS: Record<InboxKind, IconName> = {
   staffReportNew: 'alert',
   staffReviewAsked: 'info',
   groupOpening: 'groups',
+  reportActioned: 'check',
+  reportDismissed: 'info',
 }
 
 /** One line, e.g. "Anna asks to join: Sigulda". */
@@ -42,6 +44,10 @@ export function inboxTarget(entry: InboxEntry): string | null {
     case 'suspensionKept':
       return paths.home
     case 'suspensionLifted':
+      return null
+    // What was decided about the rider's report: said in the entry, with Ask for another look.
+    case 'reportActioned':
+    case 'reportDismissed':
       return null
     case 'staffReportNew':
     case 'staffReviewAsked':

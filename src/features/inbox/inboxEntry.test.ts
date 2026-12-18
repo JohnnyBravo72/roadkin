@@ -33,6 +33,11 @@ describe('what an entry opens', () => {
     expect(inboxTarget(entry({ kind: 'groupOpening', groupId: 'g1' }))).toBe('/groups/g1')
     expect(inboxTarget(entry({ kind: 'groupOpening', groupId: null }))).toBeNull()
   })
+
+  it("a report's outcome opens nothing: asking for another look is in the entry itself", () => {
+    expect(inboxTarget(entry({ kind: 'reportActioned' }))).toBeNull()
+    expect(inboxTarget(entry({ kind: 'reportDismissed' }))).toBeNull()
+  })
 })
 
 describe('how long ago', () => {

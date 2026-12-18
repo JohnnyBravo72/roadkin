@@ -345,7 +345,10 @@
       "blockConfirm": "Bloķēt",
       "blocking": "Bloķē…",
       "blockedToast": "Braucējs bloķēts: {{name}}.",
-      "cancel": "Atcelt"
+      "cancel": "Atcelt",
+      "blockLeavesGroup": "Tu pametīsi arī grupu “{{group}}”, jo bloķē tās īpašnieku.",
+      "blockRemovesFromGroup": "{{name}} pametīs arī tavu grupu “{{group}}”.",
+      "blockGroupsUnknown": "Ja bloķē grupas īpašnieku, tu pamet šo grupu. Ja bloķē savas grupas dalībnieku, tas pamet tavu grupu."
     },
     "qr": {
       "title": "Mans QR",
@@ -802,7 +805,9 @@
       "unsupported": "Šī pārlūkprogramma nevar rādīt paziņojumus.",
       "whileRiding": "Kamēr brauc",
       "onlySafety": "Tikai drošības brīdinājumi",
-      "onlySafetyHint": "Kad pieskaries Sākt braucienu, un izbraucienos, kuros piedalies. Pārējais pagaida un pienāk vienā kopsavilkumā."
+      "onlySafetyHint": "Kad pieskaries Sākt braucienu, un izbraucienos, kuros piedalies. Pārējais pagaida un pienāk vienā kopsavilkumā.",
+      "groups": "Grupas",
+      "groupsHint": "Ielūgumi un pieprasījumi. Ziņa, ka grupa kļūs atvērtāka, pienāk vienmēr, lai vari laikus aiziet."
     },
     "sos": {
       "title": "SOS un ārkārtas gadījumi",
@@ -1324,7 +1329,9 @@
     "suspensionKept": "Pārskatīšana pabeigta: apturēšana paliek spēkā",
     "staffReportNew": "Jauni ziņojumi izskatīšanai",
     "staffReviewAsked": "Lūgums pārskatīt apturēšanu",
-    "groupOpening": "Grupa kļūs atvērtāka: {{destination}}"
+    "groupOpening": "Grupa kļūs atvērtāka: {{destination}}",
+    "reportActioned": "Mēs izskatījām tavu ziņojumu un rīkojāmies",
+    "reportDismissed": "Mēs izskatījām tavu ziņojumu un nerīkojāmies"
   },
   "riding": {
     "title": "Braukšanas režīms",
@@ -1476,7 +1483,13 @@
       "suspended": "Konts apturēts. Iemesls tiks parādīts kontā.",
       "notOpen": "Šis ziņojums jau ir izskatīts.",
       "group": "Grupa: {{name}} (augstāk minēts tās īpašnieks)",
-      "groupDescription": "Grupas apraksts: {{description}}"
+      "groupDescription": "Grupas apraksts: {{description}}",
+      "review": {
+        "asked": "Ziņotājs lūdz izskatīt vēlreiz",
+        "actioned": "Iepriekš: lēmums rīkoties",
+        "dismissed": "Iepriekš: lēmums nerīkoties",
+        "byMe": "Iepriekšējais lēmums bija tavs: labāk, lai to izskata cits moderators."
+      }
     },
     "suspend": {
       "title": "Apturēt: {{name}}",
@@ -1533,7 +1546,18 @@
       "unknown": "Neizdevās. Mēģini vēlreiz.",
       "suspended": "Tavs konts ir apturēts, tāpēc to tagad nevar izdarīt. Sākumā redzams, kāpēc un līdz kuram laikam."
     },
-    "group": "Ziņot par šo grupu"
+    "group": "Ziņot par šo grupu",
+    "again": {
+      "button": "Nepiekrīti? Lūdz izskatīt vēlreiz",
+      "title": "Lūgt izskatīt vēlreiz",
+      "intro": "Moderators izskatīs tavu ziņojumu vēlreiz. Katram ziņojumam to var lūgt vienu reizi.",
+      "note": "Kāpēc tu nepiekrīti? (nav obligāti)",
+      "send": "Nosūtīt",
+      "cancel": "Atcelt",
+      "sent": "Nosūtīts. Moderators izskatīs vēlreiz.",
+      "already": "Tu jau lūdzi šo ziņojumu izskatīt vēlreiz.",
+      "none": "Šo ziņojumu vairs nevar izskatīt vēlreiz."
+    }
   },
   "suspension": {
     "title": "Tavs konts ir apturēts",

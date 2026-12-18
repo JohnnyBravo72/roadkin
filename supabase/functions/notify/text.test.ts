@@ -19,6 +19,8 @@ const KEYS = {
   staff_report_new: 'staffReportNew',
   staff_review_asked: 'staffReviewAsked',
   group_opening: 'groupOpening',
+  report_actioned: 'reportActioned',
+  report_dismissed: 'reportDismissed',
 } as const
 
 const row = (extra: Partial<PushRow>): PushRow => ({

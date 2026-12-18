@@ -6,6 +6,7 @@ import { SubScreen } from '../components/screen/SubScreen'
 import { useToast } from '../components/toast/toastContext'
 import { useAuth } from '../features/auth/authContext'
 import { SignInFirst } from '../features/auth/SignInFirst'
+import { useGroupsOpen } from '../features/groups/useGroups'
 import {
   currentSubscription,
   endPushOnThisPhone,
@@ -49,6 +50,8 @@ function Choices({ riderId }: { riderId: string }) {
   const online = useOnline()
   const [phone, setPhone] = useState<PhonePush | null>(null)
   const [choices, setChoices] = useState<PushChoices | null>(null)
+  // Groups gets its switch once groups are open to the rider (the tester list until the beta).
+  const groupsOpen = useGroupsOpen(true) === true
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
@@ -144,6 +147,15 @@ function Choices({ riderId }: { riderId: string }) {
               disabled={busy || !online}
               onChange={(rideOuts) => void choose({ ...choices, rideOuts })}
             />
+            {groupsOpen ? (
+              <SwitchRow
+                label={t('settings.notifications.groups')}
+                hint={t('settings.notifications.groupsHint')}
+                checked={choices.groups}
+                disabled={busy || !online}
+                onChange={(groups) => void choose({ ...choices, groups })}
+              />
+            ) : null}
           </div>
           <GroupHeading>{t('settings.notifications.whileRiding')}</GroupHeading>
           <div className="card">
