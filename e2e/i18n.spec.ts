@@ -44,6 +44,8 @@ test.describe('languages (390×844)', () => {
     expect(await savedLanguage(page)).toBe('lv')
 
     await page.getByRole('button', { name: 'Turpināt kā viesis' }).click()
+    // 16 or older, also as a guest (D77).
+    await page.getByRole('button', { name: 'Jā, man ir 16 vai vairāk' }).click()
     await expect(heading(page)).toHaveText('Sākums')
     await expect(page.getByRole('navigation', { name: 'Galvenā' }).getByRole('link')).toHaveText([
       'Sākums',
@@ -116,6 +118,7 @@ test.describe('languages (390×844)', () => {
     expect(await savedLanguage(page)).toBe('ru')
 
     await page.getByRole('button', { name: 'Продолжить как гость' }).click()
+    await page.getByRole('button', { name: 'Да, мне 16 или больше' }).click()
     await expect(heading(page)).toHaveText('Главная')
     await expect(
       page.getByRole('navigation', { name: 'Основное меню' }).getByRole('link'),
