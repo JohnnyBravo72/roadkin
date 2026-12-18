@@ -28,7 +28,8 @@ select set_eq(
   $$ select c.relname::text from pg_trigger t join pg_class c on c.oid = t.tgrelid
      where t.tgfoid = 'private.refuse_if_suspended()'::regprocedure $$,
   $$ values ('kin_requests'), ('kin_invites'), ('kin_links'), ('ride_outs'),
-            ('ride_meeting_points'), ('ride_members'), ('profiles') $$,
+            ('ride_meeting_points'), ('ride_members'), ('profiles'), ('groups'),
+            ('group_members') $$,
   'Every table through which one rider reaches another refuses a suspended rider'
 );
 
