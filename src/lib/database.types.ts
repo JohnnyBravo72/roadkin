@@ -529,6 +529,7 @@ export type Database = {
           id: string
           kind: string
           read_at: string | null
+          report_id: string | null
           ride_out_id: string | null
           rider_id: string
         }
@@ -542,6 +543,7 @@ export type Database = {
           id?: string
           kind: string
           read_at?: string | null
+          report_id?: string | null
           ride_out_id?: string | null
           rider_id: string
         }
@@ -554,6 +556,7 @@ export type Database = {
           id?: string
           kind?: string
           read_at?: string | null
+          report_id?: string | null
           ride_out_id?: string | null
           rider_id?: string
         }
@@ -570,6 +573,13 @@ export type Database = {
             columns: ["group_id"]
             isOneToOne: false
             referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "reports"
             referencedColumns: ["id"]
           },
           {
@@ -1091,6 +1101,10 @@ export type Database = {
         Args: { lift: boolean; suspension: string }
         Returns: string
       }
+      ask_report_review: {
+        Args: { note?: string; notification: string }
+        Returns: string
+      }
       ask_review: { Args: { note?: string }; Returns: string }
       ask_to_join: {
         Args: { group_id: string }
@@ -1113,10 +1127,6 @@ export type Database = {
           name: string
           odometer_check: boolean
         }[]
-      }
-      ask_report_review: {
-        Args: { note?: string; notification: string }
-        Returns: string
       }
       block_rider: { Args: { rider: string }; Returns: boolean }
       cancel_ride_out: { Args: { ride_id: string }; Returns: undefined }
