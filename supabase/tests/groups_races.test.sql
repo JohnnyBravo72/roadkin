@@ -48,7 +48,7 @@ select dblink_exec('setup', $sql$
   from generate_series(1, 98) n;
 
   update public.profiles
-  set age_confirmed_at = now(), avatar_path = id::text || '/avatar.webp', created_at = now() - interval '10 days'
+  set age_confirmed_at = now(), avatar_path = id::text || '/avatar-1.webp', created_at = now() - interval '10 days'
   where id::text like '00000000-0000-4000-8000-0000000032%';
   insert into private.testers (rider_id)
   select id from public.profiles where id::text like '00000000-0000-4000-8000-0000000032%';

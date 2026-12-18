@@ -99,7 +99,7 @@ Version 0.7.2 · **Waiting** · a phone with your own account, and the app witho
 3. Signed out, tap Continue as guest: the same question first. No keeps you on Sign in; Yes opens Home.
 
 ### 11. Moderation: reports, suspensions and reviews (M7 tasks 4 and 5, RK-108, RK-225)
-Version 0.7.3 · **Not live yet** · your admin account from entry 8 on the computer and the Android phone, and a test account B that may be suspended for a day. **Before step 1**, so the new kinds also come as a push, redeploy the function from the project folder: `npx supabase functions deploy notify --remote --no-verify-jwt --use-api`
+Version 0.7.3 · **Waiting** · your admin account from entry 8 on the computer and the Android phone, and a test account B that may be suspended for a day. **Before step 1**, so the new kinds also come as a push, redeploy the function from the project folder: `npx supabase functions deploy notify --remote --no-verify-jwt --use-api`
 
 1. On B, ask your account to be friends; accept on yours. On your account, open B's screen and Report B (any reason, a note). Your phone gets "New reports to review" and the bell counts. Tap it: Admin opens and asks for the code.
 2. Reports shows B's report: the reason, B's name and @handle, your note, "1 open report". It doesn't say who reported. A report about yourself never shows here (that one would wait for another moderator).

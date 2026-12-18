@@ -65,7 +65,7 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-8000-000000003010', 'gw@example.test', '{"full_name": "Vilis"}');
 update public.profiles set age_confirmed_at = now()
 where id::text like '00000000-0000-4000-8000-0000000030%' and id <> pg_temp.rider('3006');
-update public.profiles set avatar_path = id::text || '/avatar.webp', created_at = now() - interval '10 days'
+update public.profiles set avatar_path = id::text || '/avatar-1.webp', created_at = now() - interval '10 days'
 where id in (pg_temp.rider('3001'), pg_temp.rider('3002'), pg_temp.rider('3003'), pg_temp.rider('3007'),
              pg_temp.rider('3009'));
 insert into private.testers (rider_id)
