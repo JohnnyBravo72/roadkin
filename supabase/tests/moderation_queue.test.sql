@@ -123,8 +123,8 @@ select results_eq(
 -- ---------- the review ----------
 select pg_temp.act_as('2801');
 select results_eq(
-  $ select reason, review_asked_at is null, coalesce(review_answer, 'none') from public.my_suspension() $,
-  $ values ('Threats to another rider'::text, true, 'none'::text) $,
+  $$ select reason, review_asked_at is null, coalesce(review_answer, 'none') from public.my_suspension() $$,
+  $$ values ('Threats to another rider'::text, true, 'none'::text) $$,
   'S sees why, and no review yet'
 );
 select throws_ok($$ select public.ask_review(repeat('x', 501)) $$, '22023', 'moderation.note',
@@ -141,8 +141,8 @@ select is(pg_temp.staff_entries('2803', 'staff_review_asked') + pg_temp.staff_en
 set local role authenticated;
 select pg_temp.act_as('2803', 'aal2');
 select results_eq(
-  $ select display_name, mine, review_note, coalesce(review_answer, 'none') from public.moderation_suspensions() $,
-  $ values ('Sandra'::text, true, 'I was defending myself'::text, 'none'::text) $,
+  $$ select display_name, mine, review_note, coalesce(review_answer, 'none') from public.moderation_suspensions() $$,
+  $$ values ('Sandra'::text, true, 'I was defending myself'::text, 'none'::text) $$,
   'M sees the suspension she made, with the note'
 );
 select pg_temp.act_as('2804', 'aal2');
