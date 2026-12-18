@@ -1,0 +1,146 @@
+import type { Page, Route } from '@playwright/test'
+import { FAKE_SUPABASE_URL } from './fakeSupabase'
+import { RIDER } from './supabaseMock'
+
+/**
+ * Staff sign-in (M7 tasks 1 and 2) answered inside the test like Supabase: my_staff_role, the
+ * authenticator app's factor (set up, challenge, verify) and the audit log, which answers only a
+ * session with the second factor. The rules are the database's: supabase/tests/staff.test.sql.
+ * Register after mockSupabaseAuth.
+ */
+export const RIGHT_CODE = '246810'
+export const SECRET = 'JBSWY3DPEHPK3PXP'
+
+export interface AdminServer {
+  /** The authenticator app is set up. */
+  verified: boolean
+  /** Unfinished set-ups that were cleared away. */
+  cleared: number
+  log: Record<string, unknown>[]
+}
+
+const CORS = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-headers': '*',
+  'access-control-allow-methods': '*',
+}
+const FACTOR_ID = '0f8e2c4a-6b1d-4e3f-9a7c-5d2b8e1f4a6c'
+const base64url = (value: object) => Buffer.from(JSON.stringify(value)).toString('base64url')
+
+export async function mockAdminServer(
+  page: Page,
+  role: 'admin' | 'moderator',
+  { verified = false, unfinished = false }: { verified?: boolean; unfinished?: boolean } = {},
+): Promise<AdminServer> {
+  const server: AdminServer = { verified, cleared: 0, log: [] }
+  let pending = unfinished
+  const factor = (status: string) => ({
+    id: FACTOR_ID,
+    factor_type: 'totp',
+    friendly_name: 'RoadKin',
+    status,
+    created_at: '2026-12-17T10:00:00Z',
+    updated_at: '2026-12-17T10:00:00Z',
+  })
+  const user = () => ({
+    id: RIDER.id,
+    aud: 'authenticated',
+    role: 'authenticated',
+    email: RIDER.email,
+    email_confirmed_at: '2026-12-01T10:00:00Z',
+    app_metadata: { provider: 'email', providers: ['email'] },
+    user_metadata: { language: 'en' },
+    identities: [],
+    factors: server.verified ? [factor('verified')] : pending ? [factor('unverified')] : [],
+    created_at: '2026-12-01T10:00:00Z',
+    updated_at: '2026-12-01T10:00:00Z',
+  })
+  const json = (route: Route, body: unknown, status = 200) =>
+    route.fulfill({
+      status,
+      headers: CORS,
+      contentType: 'application/json',
+      body: JSON.stringify(body),
+    })
+
+  await page.route(
+    /\/(auth\/v1\/(user|factors.*)|rest\/v1\/(rpc\/my_staff_role|admin_audit_log.*))$/,
+    (route) => {
+      const request = route.request()
+      if (!request.url().startsWith(FAKE_SUPABASE_URL)) return route.fallback()
+      if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS })
+      const path = new URL(request.url()).pathname
+      const claims = request.headers().authorization?.split('.')[1] ?? ''
+      const level = claims
+        ? (JSON.parse(Buffer.from(claims, 'base64url').toString()) as { aal?: string }).aal
+        : undefined
+
+      if (path.endsWith('/rpc/my_staff_role')) return json(route, role)
+      if (path.endsWith('/admin_audit_log')) {
+        return json(route, level === 'aal2' && role === 'admin' ? server.log : [])
+      }
+      if (path.endsWith('/user')) {
+        return request.method() === 'GET' ? json(route, user()) : route.fallback()
+      }
+      if (path.endsWith('/challenge')) {
+        return json(route, {
+          id: 'c1',
+          type: 'totp',
+          expires_at: Math.floor(Date.now() / 1000) + 300,
+        })
+      }
+      if (path.endsWith('/verify')) {
+        const { code } = request.postDataJSON() as { code: string }
+        if (code !== RIGHT_CODE) {
+          return json(
+            route,
+            { code: 'mfa_verification_failed', error_code: 'mfa_verification_failed', msg: 'no' },
+            422,
+          )
+        }
+        server.verified = true
+        const exp = Math.floor(Date.now() / 1000) + 3600
+        const token = [
+          base64url({ alg: 'HS256', typ: 'JWT' }),
+          base64url({
+            sub: RIDER.id,
+            role: 'authenticated',
+            aud: 'authenticated',
+            aal: 'aal2',
+            exp,
+          }),
+          'e2e-signature-madeup',
+        ].join('.')
+        return json(route, {
+          access_token: token,
+          token_type: 'bearer',
+          expires_in: 3600,
+          expires_at: exp,
+          refresh_token: 'e2e-refresh-aal2',
+          user: user(),
+        })
+      }
+      if (request.method() === 'DELETE') {
+        pending = false
+        server.cleared += 1
+        return json(route, { id: FACTOR_ID })
+      }
+      // Set-up: refused while an unfinished one is there, as Supabase does.
+      if (pending) {
+        return json(route, { code: 'mfa_factor_name_conflict', msg: 'exists' }, 422)
+      }
+      pending = true
+      return json(route, {
+        id: FACTOR_ID,
+        type: 'totp',
+        friendly_name: 'RoadKin',
+        totp: {
+          qr_code: '<svg></svg>',
+          secret: SECRET,
+          uri: `otpauth://totp/RoadKin:rider?secret=${SECRET}&issuer=RoadKin`,
+        },
+      })
+    },
+  )
+  return server
+}

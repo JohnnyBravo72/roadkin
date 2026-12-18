@@ -73,3 +73,13 @@ Version 0.6.6 · **Waiting** · the Android phone, an iPhone, and two people who
 3. They tap "That was a mistake" on the same page. Now you can add them again.
 4. **Several people in one text, on Android and on the iPhone** (they behave differently): turn off Wi-Fi and mobile data, hold SOS, show your position, tap Text all of them. Are both numbers in the SMS app, with the words and the map link? If not, write down what is there instead. Try Text and Call beside one name as well.
 5. Send it to the two people who agreed. The map link opens where you are.
+
+### 8. The admin area and its code (M7 task 2, RK-190, D24)
+Version 0.7.0 · **Not live yet** · the computer, a phone with an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password or similar), and your own account
+
+1. Supabase dashboard › SQL Editor, signed in as the owner. Run, with your own address in place of `{your email}` (this goes nowhere in the repo):
+   `insert into private.staff (user_id, role) select id, 'admin' from auth.users where email = '{your email}';`
+2. In RoadKin on the computer: Settings now has an Admin row at the bottom. Open it, tap Set it up, scan the QR with the authenticator app, type its code. The audit log shows one entry: you added as admin, by "Dashboard, a job or a deleted account". If Set it up says it didn't work: Authentication › Multi-Factor in the dashboard, turn on TOTP, and try again.
+3. Your phone, signed in to RoadKin before step 2, is signed out: setting up the code ends your other sessions.
+4. Sign in again on the phone and open Settings › Admin: only the code is asked. A wrong code is refused.
+5. On an account that isn't staff, open `/roadkin/admin`: Home opens instead.

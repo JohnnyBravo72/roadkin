@@ -1208,5 +1208,44 @@
       "retry": "Try again",
       "failed": "That didn't work. Check your connection and try again."
     }
+  },
+  "admin": {
+    "title": "Admin",
+    "signInFirst": "Sign in to open the admin area.",
+    "loading": "Loading…",
+    "failed": "That didn't work. Check your connection and try again.",
+    "retry": "Try again",
+    "moderatorSoon": "Reports to look at will show up here.",
+    "mfa": {
+      "why": "Staff sign in with a second step: a six-digit code from an authenticator app on your phone, such as Google Authenticator, Microsoft Authenticator or 1Password.",
+      "devices": "When you finish, RoadKin signs you out on your other devices.",
+      "start": "Set it up",
+      "scan": "Scan this with your authenticator app.",
+      "qr": "QR code for your authenticator app",
+      "key": "Can't scan it? Type this key into the app:",
+      "first": "Then type the code the app shows.",
+      "enter": "Type the code from your authenticator app.",
+      "code": "Six-digit code",
+      "send": "Continue",
+      "lost": "Lost the app? The project owner can reset it.",
+      "errors": {
+        "wrong": "That code isn't right. Type the one the app shows now.",
+        "wait": "Too many tries. Wait a minute, then try again.",
+        "network": "No connection. Try again when you are online.",
+        "unknown": "That didn't work. Try again."
+      }
+    },
+    "log": {
+      "title": "Audit log",
+      "intro": "What staff changed. Nobody can edit it; entries are kept for 24 months.",
+      "empty": "Nothing has been changed yet.",
+      "insert": "Added",
+      "update": "Changed",
+      "delete": "Deleted",
+      "you": "You",
+      "nobody": "Dashboard, a job or a deleted account",
+      "details": "Details",
+      "more": "Show older"
+    }
   }
 }

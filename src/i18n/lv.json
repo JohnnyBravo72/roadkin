@@ -1217,5 +1217,44 @@
       "retry": "Mēģināt vēlreiz",
       "failed": "Neizdevās. Pārbaudi savienojumu un mēģini vēlreiz."
     }
+  },
+  "admin": {
+    "title": "Administrēšana",
+    "signInFirst": "Pieraksties, lai atvērtu administrēšanu.",
+    "loading": "Ielādē…",
+    "failed": "Neizdevās. Pārbaudi savienojumu un mēģini vēlreiz.",
+    "retry": "Mēģināt vēlreiz",
+    "moderatorSoon": "Šeit parādīsies ziņojumi, kas jāizskata.",
+    "mfa": {
+      "why": "Komanda pierakstās divos soļos: ar sešu ciparu kodu no autentifikācijas lietotnes telefonā, piemēram, Google Authenticator, Microsoft Authenticator vai 1Password.",
+      "devices": "Kad pabeigsi, RoadKin tevi izrakstīs citās ierīcēs.",
+      "start": "Iestatīt",
+      "scan": "Noskenē to ar autentifikācijas lietotni.",
+      "qr": "QR kods autentifikācijas lietotnei",
+      "key": "Nevari noskenēt? Ieraksti lietotnē šo atslēgu:",
+      "first": "Tad ieraksti kodu, ko rāda lietotne.",
+      "enter": "Ieraksti kodu no autentifikācijas lietotnes.",
+      "code": "Sešu ciparu kods",
+      "send": "Turpināt",
+      "lost": "Lietotne pazudusi? To var atiestatīt projekta īpašnieks.",
+      "errors": {
+        "wrong": "Kods nav pareizs. Ieraksti to, ko lietotne rāda tagad.",
+        "wait": "Pārāk daudz mēģinājumu. Pagaidi minūti un mēģini vēlreiz.",
+        "network": "Nav savienojuma. Mēģini vēlreiz, kad būsi tiešsaistē.",
+        "unknown": "Neizdevās. Mēģini vēlreiz."
+      }
+    },
+    "log": {
+      "title": "Izmaiņu žurnāls",
+      "intro": "Ko mainījusi komanda. To neviens nevar labot; ierakstus glabā 24 mēnešus.",
+      "empty": "Vēl nekas nav mainīts.",
+      "insert": "Pievienots",
+      "update": "Mainīts",
+      "delete": "Dzēsts",
+      "you": "Tu",
+      "nobody": "Vadības panelis, automātisks darbs vai dzēsts konts",
+      "details": "Sīkāk",
+      "more": "Rādīt vecākus"
+    }
   }
 }

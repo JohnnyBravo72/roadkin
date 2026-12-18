@@ -53,6 +53,8 @@ export const paths = {
   about: '/settings/about',
   // The December recording test (M8 task 1): five taps on the version in About.
   recordingTest: '/settings/about/recording-test',
+  /** For staff (RK-190). Leads Home for everyone else. */
+  admin: '/admin',
   // Before the app
   intro: '/welcome',
   signIn: '/sign-in',
