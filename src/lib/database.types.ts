@@ -1320,6 +1320,7 @@ export type Database = {
           my_role: string
           my_status: string
           name: string
+          open_requests: number
           pending_from: string
           pending_join_mode: string
           region: string

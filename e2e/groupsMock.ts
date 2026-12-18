@@ -24,6 +24,8 @@ export interface GroupRow {
   invited_by: string | null
   invited_by_name: string | null
   ask_again_at: string | null
+  /** For an owner or admin: requests waiting (my_groups). */
+  open_requests: number | null
 }
 
 export interface MemberRow {
@@ -62,6 +64,7 @@ export function groupRow(extra: Partial<GroupRow> & Pick<GroupRow, 'id' | 'name'
     invited_by: null,
     invited_by_name: null,
     ask_again_at: null,
+    open_requests: null,
     ...extra,
   }
 }
@@ -97,6 +100,12 @@ const FUNCTIONS = [
   'answer_group_invite',
   'leave_group',
   'report_group',
+  'answer_join_request',
+  'invite_to_group',
+  'remove_from_group',
+  'set_group_role',
+  'hand_over_group',
+  'set_join_mode',
 ]
 
 export async function mockGroupsServer(
@@ -210,6 +219,54 @@ export async function mockGroupsServer(
       }
       case 'report_group':
         return json(route, 'sent')
+      // Owners and admins (task 8): the member list changes as the database's would.
+      case 'answer_join_request': {
+        const list = server.members[String(body.group_id)] ?? []
+        const rider = list.find((one) => one.rider_id === body.rider && one.status === 'requested')
+        if (!rider) return json(route, 'not_pending')
+        if (!body.accept) {
+          server.members[String(body.group_id)] = list.filter((one) => one !== rider)
+          return json(route, 'declined')
+        }
+        Object.assign(rider, {
+          status: 'member',
+          joined_at: new Date().toISOString(),
+          asked_at: null,
+        })
+        return json(route, 'joined')
+      }
+      case 'invite_to_group': {
+        const list = (server.members[String(body.group_id)] ??= [])
+        list.push(memberRow({ rider_id: String(body.rider), status: 'invited', joined_at: null }))
+        return json(route, 'invited')
+      }
+      case 'remove_from_group': {
+        const list = server.members[String(body.group_id)] ?? []
+        server.members[String(body.group_id)] = list.filter((one) => one.rider_id !== body.rider)
+        return json(route, body.ban ? 'banned' : 'removed')
+      }
+      case 'set_group_role': {
+        const rider = (server.members[String(body.group_id)] ?? []).find(
+          (one) => one.rider_id === body.rider,
+        )
+        if (rider) rider.role = body.role as MemberRow['role']
+        return json(route, 'done')
+      }
+      case 'hand_over_group':
+        return json(route, 'done')
+      case 'set_join_mode': {
+        const group = any(body.group_id)
+        const rank = { invite: 0, ask: 1, anyone: 2 }
+        const mode = body.join_mode as GroupRow['join_mode']
+        if (!group) return json(route, [])
+        if (rank[mode] <= rank[group.join_mode]) {
+          Object.assign(group, { join_mode: mode, pending_join_mode: null, pending_from: null })
+          return json(route, [{ result: 'applied', applies_at: new Date().toISOString() }])
+        }
+        const at = new Date(Date.now() + 86_400_000).toISOString()
+        Object.assign(group, { pending_join_mode: mode, pending_from: at })
+        return json(route, [{ result: 'pending', applies_at: at }])
+      }
     }
     return route.fallback()
   })

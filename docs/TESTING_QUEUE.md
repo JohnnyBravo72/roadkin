@@ -132,3 +132,16 @@ Version 0.7.5 · **Waiting** · your account A (the moderator), B and a third ac
 4. At the bottom of Admin, the audit log shows your two decisions on the report and the suspension; none of its entries name B.
 5. On A, open B's screen and tap Block this rider: the sheet says "You'll also leave Testa grupa, as you're blocking its owner." Cancel. On B, open A's screen, Block this rider: "{A's name} will also leave your group Testa grupa." Cancel. Block nobody.
 6. Settings › Notifications on A and B: a **Groups** switch, with the line that a group becoming more open always comes. On C, which isn't on the tester list, there is no Groups switch.
+
+### 14. Groups for owners and admins (M7 task 8, RK-222)
+Version 0.7.6 · **Waiting** · two accounts on the tester list, A and B, friends, both at least 7 days old with a photo; your phone with notifications on for at least one of them
+
+1. On B: create "Testa grupa 2" with **Ask to join**. On A: find it and Ask to join. B gets "A asks to join Testa grupa 2" (a push, and in the inbox); Home's Groups row on B shows a gold 1. B's group page shows "1 rider asks to join" on top.
+2. On B: Accept. A gets "You're in the group: Testa grupa 2"; B's pill is gone. A is in Members.
+3. On B: Manage A, Make admin. On A, the group's page says "You have admin rights here", there is no Manage on B, the owner, and no "Who can get in".
+4. On B: create an **Invite only** group "Testa grupa 3", Invite friends: A is offered; Invite. A gets "B invited you to Testa grupa 3"; Groups › Invitations shows it with B's name. On B, the group's page lists A under Invited, with Cancel invite. On A: Accept.
+5. On B, in Testa grupa 3: Who can get in, Change, Anyone can join: the sheet says every member is told and it applies in 24 hours. Save: "Members are told. It applies on" tomorrow's date. A gets "Group becoming more open: Testa grupa 3", and the group's page offers Leave.
+6. On B: Manage A, Remove from group, Remove. A is told nothing; the group is gone from A's list. Then invite A again, A accepts, and B bans A (Ban from group, the red button): again nothing for A.
+7. On B: Settings › Notifications, turn Groups off, and repeat step 1 with A in a new group: the inbox gets it, the phone doesn't. Turn it back on.
+8. Clean up: on B, leave both groups (the last one out deletes each).
+

@@ -104,17 +104,17 @@ function GroupsRow() {
   const open = useGroupsOpen(true)
   const { state } = useMyGroups(open === true)
   if (!open) return null
-  const invites =
-    state.status === 'ready'
-      ? state.value.filter((group) => group.myStatus === 'invited').length
-      : 0
+  // Invitations and, for owners and admins, requests: what waits for an answer.
+  const groups = state.status === 'ready' ? state.value : []
+  const invites = groups.filter((group) => group.myStatus === 'invited').length
+  const waiting = invites + groups.reduce((sum, group) => sum + (group.openRequests ?? 0), 0)
   return (
     <RowLink
       to={invites > 0 ? groupsTabPath('invites') : paths.groups}
       icon="groups"
       label={t('groups.title')}
-      badge={invites}
-      badgeLabel={t('groups.homeBadge', { count: invites })}
+      badge={waiting}
+      badgeLabel={t('groups.homeBadge', { count: waiting })}
     />
   )
 }
