@@ -1,0 +1,21 @@
+.report-reasons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.report-reasons .sos-choice[aria-checked='true'] {
+  border-color: var(--paper);
+  background: var(--paper);
+  color: var(--night);
+}
+
+.report-sheet .profile-label {
+  margin: 4px 0 -4px;
+}
+
+/* Quiet, at the end of a screen, like Block. */
+.report-button {
+  align-self: flex-start;
+  color: var(--muted);
+}

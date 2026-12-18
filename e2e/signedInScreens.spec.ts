@@ -445,6 +445,19 @@ const STATES: Array<{ name: string; open: (page: Page, lang: string) => Promise<
     },
   },
   {
+    name: 'A rider: Report',
+    open: async (page, lang) => {
+      await page.goto(`/friends/${BRUNO.id}`)
+      await page
+        .getByRole('button', {
+          name: text(lang, 'report.rider').replace('{{name}}', BRUNO.display_name),
+        })
+        .click()
+      await page.getByRole('radio', { name: text(lang, 'report.reasons.harassment') }).click()
+      await expect(page.getByRole('button', { name: text(lang, 'report.send') })).toBeEnabled()
+    },
+  },
+  {
     name: 'A rider who asked',
     open: async (page, lang) => {
       await page.goto(`/friends/${BRUNO.id}`)

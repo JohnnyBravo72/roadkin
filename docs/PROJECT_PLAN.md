@@ -158,7 +158,7 @@ M13 really ends later, on fixed dates: the bike test by 10 April, the beta on 15
 | Team OK on the bike-type icons (M4 tasks 2 and 6, D16, D66) | Team | **15 January 2027** | The line icons went to the team on 9 Dec 2026; the filled set (D66) replaces them: the project owner approved it on 10 Dec 2026, and it goes to the team. M4 ships without waiting (project owner); any change the team asks for follows as a small fix |
 | Partner outreach starts | Team (partnerships) | **January 2027** | Partners need weeks to agree; their listings go in once the partner editor ships (M9 task 1, about 9 February). A category without partners shows OpenStreetMap places or stays hidden, so it doesn't block the launch (D58) |
 | Quest and route content: **8 quests and 6 routes** | Team (content) | **M12's planned end, 5 March** (21 March at the latest) | Stage 2's minimum. Routes as GPX, texts in English and Latvian (Russian optional, D25), photo rules: prepared from January, entered once the quest editor (M9 task 3, about 12 February) and the route editor (M12 task 3, about 28 February) ship. The full beta wants 15–20 quests and 10–15 routes (M13 task 1) |
-| Legal check: privacy policy, terms, 16+, chat rules | Project owner (books a lawyer in January) | **February 2027** | Stage 1 can't open without it. So M13 task 2's drafts are written right after M7, about 31 January, ahead of their milestone; the final text follows the check |
+| Legal check: privacy policy, terms, 16+ for the whole app (D77), chat rules | Project owner (books a lawyer in January) | **February 2027** | Stage 1 can't open without it. So M13 task 2's drafts are written right after M7, about 31 January, ahead of their milestone; the final text follows the check |
 | Also needed: past-ride GPX files, with each rider's OK | Team | 20 December 2026 | The December recording test (M8 task 1) |
 | Borrow an iPhone for the recording test | Project owner | **20 December 2026** | M8 task 1 has only an Android phone so far. The iPhone's owner can do the two parked trials alone and can be the passenger on the drive. No iPhone by 31 December: see §10, Open risks |
 | Also needed: own domain and an email provider account | Project owner | 30 December 2026 | M6 task 1, planned about 5 January (D9; about €10–20 a year) |
@@ -432,7 +432,7 @@ Tasks (14; broken down on 8 Dec 2026, when the first estimate of 7 proved too lo
 
 *Reporting*
 
-3. **Report** (RK-106 Report, RK-223, RK-239): `reports` and its functions; the report sheet (reason chips, optional note) on a rider, a ride-out and a help request; "I'm 16 or older" at sign-up, asked once of existing riders. **Also for a rider the leader removed, declined or blocked** (D74): they can't open the ride any more, nor a private leader's profile from it, so Report needs a way in that doesn't go through either, and one that doesn't show which of the three it was. pgTAP and e2e.
+3. **Report** (RK-106 Report, RK-223, RK-239): `reports` and its functions; the report sheet (reason chips, optional note) on a rider, a ride-out and a help request; "I'm 16 or older" at sign-up, asked once of existing riders. **Also for a rider the leader removed, declined or blocked** (D74): they can't open the ride any more, nor a private leader's profile from it, so Report needs a way in that doesn't go through either, and one that doesn't show which of the three it was. pgTAP and e2e. **Report built 18 Dec 2026**, version 0.7.1 (migration applied on the hosted project the same day); **16 or older follows, for the whole app** (D77).
 
 *Moderation*
 
@@ -644,6 +644,13 @@ Removed:
 - The location setting moves out of R1 (RK-032 → Native): the stored `location_visibility` stays for live location.
 
 ## 10. Decisions
+
+### New on 18 Dec 2026
+**Decided by the project owner**, answering what M6 task 6 and M7 tasks 2 and 3 asked:
+
+| # | Needed by | Decision |
+|---|---|---|
+| D77 | M6, M7 | (1) **An SOS ends by itself after 24 hours**, and its position is deleted then; the rest goes after 30 days, as before. Everyone it reached is told that it **ended automatically**, never "I'm OK". (2) **The rider sees how many phones it really reached**, as a number, never who; **with none, the sheet says so plainly and puts Call 112 first**. (3) `profiles.role` is dropped, after a dump, once nothing reads it. (4) **16 or older to use RoadKin at all in R1**, not only for groups and chat; it goes to February's legal check (§3) |
 
 ### New on 17 Dec 2026
 **Decided by the project owner**, with M6's order:
@@ -858,6 +865,7 @@ Newest first. The tables above hold the decisions themselves.
 
 | Date | Decided |
 |---|---|
+| 18 Dec 2026 | **D77 decided** (project owner): an SOS ends by itself after 24 hours with its position deleted, its recipients told it ended automatically; the rider sees how many phones it reached, with Call 112 first when none; `profiles.role` dropped once unused; 16 or older for the whole app in R1, in February's legal check. **Pending review: Report** (M7 task 3): a rider is reported from their screen, also after blocking them; a ride-out by anyone who sees it or was ever on it; a ride the rider was taken off from its inbox entry or the "can't be opened" page, the same way whether it was a removal or a block (D74). Ten reports a day; the same report again within a day adds nothing |
 | 18 Dec 2026 | **M5 done** (checked by Claude Code read-only, as the project owner asked): task 6's last condition, the cleanup's first night, passed at 03:37 UTC and deleted nothing, as expected. The jobs added since, for the inbox and the audit log, ran the same night without errors. 14 planned tasks closed in the 10 days since 8 December, where five a week asks for about 7; the 15 January check expects 23 |
 | 17 Dec 2026 | **Pending review: the admin area before it has work** (M7 task 2). Staff can set up their code and admins read the audit log now; moderators see where reports will be (task 5). **Waits for the project owner**: dropping `profiles.role`, which nothing reads any more, because a migration that deletes data needs the owner's OK (D75). Making the owner admin is one line of SQL on the dashboard (TESTING_QUEUE.md, entry 8) |
 | 17 Dec 2026 | **Pending review: M7 starts before M6 is finished.** What is left of M6 waits for the project owner: the push keys, the domain and Brevo, and two rules for an SOS to friends (when it ends by itself, and what the rider sees when friends can't be reached). M7's first tasks need none of them. **The audit log can't be changed by anyone**, the database owner included, until an entry is 24 months old; when a staff member deletes their account, what they did stays without their name |

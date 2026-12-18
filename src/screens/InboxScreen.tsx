@@ -10,7 +10,9 @@ import { INBOX_ICONS, inboxAge, inboxTarget, inboxText } from '../features/inbox
 import { useInbox } from '../features/inbox/useInbox'
 import { KinMessage } from '../features/kin/KinMessage'
 import { useLiveNow } from '../features/live/liveContext'
+import { ReportButton } from '../features/report/ReportSheet'
 import { markInboxRead, type InboxEntry } from '../lib/api/inbox'
+import { reportFromInbox } from '../lib/api/reports'
 import type { KinErrorKey } from '../lib/api/kin'
 import { useOnline } from '../pwa/useOnline'
 import '../features/inbox/Inbox.css'
@@ -109,7 +111,20 @@ function InboxRow({ entry }: { entry: InboxEntry }) {
     </>
   )
 
-  if (!target) return <div className={className}>{content}</div>
+  if (!target) {
+    return (
+      <div className={className}>
+        {content}
+        {entry.kind === 'rideRemoved' ? (
+          // D74: the ride can't be opened any more, so it is reported from here.
+          <ReportButton
+            label={t('report.ride')}
+            send={(reason, note) => reportFromInbox(entry.id, reason, note)}
+          />
+        ) : null}
+      </div>
+    )
+  }
   return (
     <Link
       to={target}
