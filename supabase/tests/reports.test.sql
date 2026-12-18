@@ -9,7 +9,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(30);
+select plan(31);
 
 -- ---------- structure ----------
 select ok((select relrowsecurity from pg_class where oid = 'public.reports'::regclass), 'Row Level Security is on');
@@ -89,7 +89,7 @@ select pg_temp.act_as('2203');
 select is(public.report_ride_out('00000000-0000-4000-8000-000000002301', 'unsafe'), 'sent',
   'B, who was blocked, reports it the same way, with the same answer');
 select is(
-  public.report_from_inbox((select n.id from public.notifications n limit 1), 'harassment'),
+  public.report_from_inbox((select n.id from public.my_notifications() n where n.kind = 'ride_removed'), 'harassment'),
   'sent', '...also from the inbox entry that names nobody'
 );
 select pg_temp.act_as('2205');
