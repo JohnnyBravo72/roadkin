@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { BottomSheet } from './BottomSheet'
 import { SheetContext, type OpenSheetOptions } from './sheetContext'
@@ -147,7 +147,9 @@ export function SheetProvider({ children }: { children: ReactNode }) {
         onClose={close}
         onClosed={clear}
       >
-        {sheet.content}
+        {/* Its own identity for every sheet and swap: content opened while the last one is still
+            sliding down never takes over that one's state (a report's reason, a typed note). */}
+        <Fragment key={`${sheet.id}:${sheet.swaps}`}>{sheet.content}</Fragment>
       </BottomSheet>
     </SheetContext>
   )

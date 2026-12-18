@@ -778,15 +778,15 @@ R1 is planned at **65 tasks** (63 until D71 added M7 task 9 on 13 Dec 2026, 64 u
 
 | | Planned | Found | R1 in all |
 |---|---|---|---|
-| Tasks | 65 | 10 | **75** |
-| Closed | 14 | 8 | 22 |
+| Tasks | 65 | 11 | **76** |
+| Closed | 14 | 9 | 23 |
 | Open | 51 | 2 | 53 |
 
 | Reserve | Tasks |
 |---|---|
 | Reserve (78 − 65) | 13 |
-| Used by found tasks | 10 (77 %) |
-| **Left** | **3**: 1 for any fix, the last 2 only for the gate (D72) |
+| Used by found tasks | 11 (85 %) |
+| **Left** | **2**, only for the gate (D72): from now on a finding that isn't about safety, privacy, a blocked test or a regression waits for R2 |
 | Over the reserve (D72) | 0 |
 
 Planned tasks closed: 8 Dec 2026, M3 tasks 3b, 4 and 6 and M4 tasks 1, 2 and 3 (M4's merged on 9 Dec 2026, #5, and passed their live test that day); 10 Dec 2026, M4 task 4; 16 Dec 2026, M5 tasks 4 and 12; 17 Dec 2026, M5 tasks 1, 2, 3 and 5; 18 Dec 2026, M5 task 6.
@@ -810,6 +810,7 @@ Found tasks:
 | F8 | M5 task 11: SOS never pushed off the screen | E2e, 14 Dec 2026 | 14 Dec 2026 |
 | F9 | Small fixes, batch 2 (open until M6's live test): Decline in two taps on ride-outs (0.6.5) | The project owner, 17 Dec 2026 | |
 | F10 | Stay signed in, with SOS, when the app opens without a network (0.6.3). | Claude Code, 17 Dec 2026 | |
+| F11 | A sheet opened while the last one slides down gets content of its own: a second report started with the first one's reason (a flaky e2e test, and a real bug; through D72's gate) | CI, 18 Dec 2026 | 18 Dec 2026 |
 
 ### Decided earlier
 
