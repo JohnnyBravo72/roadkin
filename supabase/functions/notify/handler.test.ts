@@ -30,6 +30,7 @@ const row = (name: string): PushRow => ({
   rider_id: 'a1',
   ride_out_id: null,
   destination_name: null,
+  group_id: null,
 })
 
 function setUp(rows: PushRow[] | null, statuses: Record<string, number | 'offline'> = {}) {

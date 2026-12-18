@@ -27,6 +27,7 @@ export const ICON_NAMES = [
   'share',
   'bolt',
   'users',
+  'groups',
   'trophy',
   'flame',
   'ticket',

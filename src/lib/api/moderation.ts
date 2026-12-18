@@ -55,9 +55,12 @@ export interface ReportEvidence {
   destination?: string
   rideNote?: string
   departsAt?: string
+  /** A reported group's name and description then (M7 task 7). */
+  groupName?: string
+  groupDescription?: string
 }
 
-export type ReportContext = 'profile' | 'rideOut' | 'other'
+export type ReportContext = 'profile' | 'rideOut' | 'group' | 'other'
 
 /** One open report in the queue. */
 export interface QueuedReport {
@@ -99,6 +102,8 @@ function toEvidence(raw: unknown): ReportEvidence {
     destination: text(value.destination_name),
     rideNote: text(value.note),
     departsAt: text(value.departs_at),
+    groupName: text(value.group_name),
+    groupDescription: text(value.group_description),
   }
 }
 
@@ -111,7 +116,13 @@ export async function moderationQueue(): Promise<KinApiResult<QueuedReport[]>> {
       id: row.id,
       at: row.created_at,
       context:
-        row.context === 'profile' ? 'profile' : row.context === 'ride_out' ? 'rideOut' : 'other',
+        row.context === 'profile'
+          ? 'profile'
+          : row.context === 'ride_out'
+            ? 'rideOut'
+            : row.context === 'group'
+              ? 'group'
+              : 'other',
       reason: REASONS.includes(row.reason as ReportReason) ? (row.reason as ReportReason) : 'other',
       note: row.note,
       evidence: toEvidence(row.evidence),

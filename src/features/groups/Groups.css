@@ -1,0 +1,124 @@
+/* Groups (M7 task 7; DESIGN.md, Groups). Rows and tabs reuse Friends' (KinScreen.css). */
+
+/* A group's initials on night-3 until groups have photos (D71). */
+.group-badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--night-3);
+  border: 1px solid var(--line);
+  font-family: var(--f-display);
+  font-size: 15px;
+  letter-spacing: 0.02em;
+}
+
+.group-badge--l {
+  width: 64px;
+  height: 64px;
+  font-size: 22px;
+}
+
+/* Owner, Admin, Requested: muted, never a colour that asks for something. */
+.group-tag {
+  flex: none;
+  align-self: flex-start;
+  margin-left: auto;
+  padding: 2px 10px;
+  border: 1px solid var(--paper-a25);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-body-s);
+  color: var(--muted);
+}
+
+/* A change still waiting (D71): the date the group becomes more open. */
+.group-row__pending,
+.group-pending {
+  margin: 0;
+  font-size: var(--fs-body-s);
+  color: var(--sun);
+}
+
+/* The card that says so to members, with Leave. */
+.group-opening {
+  border-color: var(--sun-a25);
+}
+
+.group-opening p {
+  margin: 0;
+}
+
+.group-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.group-head__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.group-head__facts {
+  font-size: var(--fs-body-s);
+  color: var(--muted);
+}
+
+.group-about {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.group-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.group-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.group-actions .link-btn {
+  min-height: var(--touch-min);
+  color: var(--muted);
+}
+
+.group-find {
+  display: flex;
+  gap: 10px;
+}
+
+/* The field gives way to the button, which keeps its whole word (Искать). */
+.group-find .field {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.group-find .btn {
+  flex: none;
+  width: auto;
+  padding: 0 18px;
+}
+
+.group-create {
+  align-self: flex-start;
+  width: auto;
+  padding: 0 18px;
+}
+
+.group-sheet__lines {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}

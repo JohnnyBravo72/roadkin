@@ -18,6 +18,8 @@ export interface InboxRow {
   avatar_path: null
   ride_out_id: string | null
   destination_name: string | null
+  /** A group's entry (M7 task 7). */
+  group_id?: string | null
 }
 
 export interface InboxServer {

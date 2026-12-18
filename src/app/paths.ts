@@ -24,6 +24,11 @@ export const paths = {
   garageBikeEdit: '/garage/:bikeId/edit',
   garageServiceNew: '/garage/:bikeId/service/new',
   garageService: '/garage/:bikeId/service/:itemId',
+  /** Home › Groups (M7 task 7): My groups, Invitations, Find. */
+  groups: '/groups',
+  groupNew: '/groups/new',
+  /** One group's page. */
+  group: '/groups/:groupId',
   kin: '/friends',
   kinQr: '/friends/qr',
   kinScan: '/friends/scan',
@@ -68,6 +73,18 @@ export type KinTab = 'friends' | 'requests' | 'find'
 
 export function kinTabPath(tab: KinTab): string {
   return tab === 'friends' ? paths.kin : `${paths.kin}?tab=${tab}`
+}
+
+/** Home › Groups' sections (M7 task 7): My groups (no parameter), Invitations, Find. */
+export type GroupsTab = 'mine' | 'invites' | 'find'
+
+export function groupsTabPath(tab: GroupsTab): string {
+  return tab === 'mine' ? paths.groups : `${paths.groups}?tab=${tab}`
+}
+
+/** One group's page. */
+export function groupPath(groupId: string): string {
+  return paths.group.replace(':groupId', encodeURIComponent(groupId))
 }
 
 /**

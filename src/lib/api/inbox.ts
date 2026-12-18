@@ -21,6 +21,7 @@ const KINDS = {
   suspension_kept: 'suspensionKept',
   staff_report_new: 'staffReportNew',
   staff_review_asked: 'staffReviewAsked',
+  group_opening: 'groupOpening',
 } as const
 
 export type InboxKind = (typeof KINDS)[keyof typeof KINDS]
@@ -36,7 +37,10 @@ export interface InboxEntry {
   avatarPath: string | null
   /** The ride-out, while the rider can open it. */
   rideId: string | null
+  /** On a ride-out, its destination; on a group's entry, the group's name. */
   destination: string | null
+  /** The group, on a group's entry (M7 task 7). */
+  groupId: string | null
 }
 
 /** A row as it comes. The generated types don't know that these can be null. */
@@ -50,6 +54,7 @@ interface InboxRow {
   avatar_path: string | null
   ride_out_id: string | null
   destination_name: string | null
+  group_id?: string | null
 }
 
 /** The rider's inbox, newest first. Kinds this version of the app doesn't know are left out. */
@@ -72,6 +77,7 @@ export async function myInbox(): Promise<KinApiResult<InboxEntry[]>> {
           avatarPath: row.avatar_path,
           rideId: row.ride_out_id,
           destination: row.destination_name,
+          groupId: row.group_id ?? null,
         },
       ]
     }),

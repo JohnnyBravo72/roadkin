@@ -17,7 +17,8 @@ const ANSWERS: Record<string, ReportAnswer | undefined> = {
   not_found: 'notFound',
 }
 
-async function report(
+/** One report function's answer (also for groups.ts). */
+export async function report(
   run: () => PromiseLike<{ data: unknown; error: unknown }>,
 ): Promise<KinApiResult<ReportAnswer>> {
   const result = await call(run)

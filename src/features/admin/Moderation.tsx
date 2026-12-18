@@ -173,6 +173,14 @@ function ReportCard({ report, onChanged }: { report: QueuedReport; onChanged: ()
           })}
         </p>
       ) : null}
+      {report.context === 'group' && evidence.groupName ? (
+        <p className="mod-card__line">{t('admin.queue.group', { name: evidence.groupName })}</p>
+      ) : null}
+      {report.context === 'group' && evidence.groupDescription ? (
+        <p className="mod-card__line">
+          {t('admin.queue.groupDescription', { description: evidence.groupDescription })}
+        </p>
+      ) : null}
       {evidence.rideNote ? (
         <p className="mod-card__line">{t('admin.queue.rideNote', { note: evidence.rideNote })}</p>
       ) : null}

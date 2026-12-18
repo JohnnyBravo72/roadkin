@@ -109,3 +109,16 @@ Version 0.7.3 · **Waiting** · your admin account from entry 8 on the computer 
 6. Admin › Suspended accounts: B's suspension comes first, with B's words, and says it was your decision. Tap Keep it. B gets "Your review is done: the suspension stays", and the card says so.
 7. Tap Lift early twice. B gets "Your account is no longer suspended"; the card is gone, and B can change the name again.
 8. If you have a third account, report B from it within an hour of step 1: no second push about new reports (the same rider reporting the same thing again within a day adds nothing at all). The audit log, at the bottom of Admin, shows the suspension, the review and the report's change, with you as the one who made them.
+
+### 12. Groups for members (M7 task 7, RK-204, RK-224, D53, D71)
+Version 0.7.4 · **Waiting** · two accounts: A (yours, which is also the moderator from entry 8) and B; both at least 7 days old with a photo. Inviting, answering requests and making a group more open come with task 8, so they are not in this entry.
+
+1. **Before anything else**, in the SQL Editor, put both accounts on the tester list (no names or emails go into the repo): `insert into private.testers (rider_id) select id from auth.users where email in ('{A's email}', '{B's email}');`. Reload the app on both: Home's first row is now **Groups**. An account that isn't on the list doesn't have the row.
+2. On B: Groups › Create a group, name "Testa grupa", region Rīga, **Anyone can join**, Create group. The group's page opens: "This group is yours", and B is its only member. (Without 7 days and a photo, the form says a listed group needs both; Invite only would work.)
+3. On A: Groups › Find, tap Rīga: "Testa grupa, 1 member". Tap Join: the sheet says members will see your name, photo and @handle, even with a private profile. Join. "You're in the group"; the page lists B as Owner and A as You.
+4. On A, tap B in Members: B's screen opens, even if B's profile is private. On B, open the group: A is in Members.
+5. On B, create a second group with **Ask to join**. On A, find it and Ask to join, Send request: the page says "Request sent. The owner or an admin decides." Then Withdraw request, Withdraw request: the page says when A may ask again (30 days after asking).
+6. On A, in Testa grupa: Report this group, any reason, Send report. Only "Thanks" comes back. B is told nothing.
+7. On A, in Admin: the report shows as Group, with "Group: Testa grupa" and B, its owner, as the rider it is about.
+8. On A: Leave group, Leave group: back to Groups. On B, reload the group: A is gone from Members.
+9. On B: Leave group in both groups. The sheet says "Nobody else is in it: the group will be deleted." Afterwards Find doesn't list them. The tester list stays for task 8.

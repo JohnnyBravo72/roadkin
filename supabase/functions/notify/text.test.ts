@@ -18,6 +18,7 @@ const KEYS = {
   suspension_kept: 'suspensionKept',
   staff_report_new: 'staffReportNew',
   staff_review_asked: 'staffReviewAsked',
+  group_opening: 'groupOpening',
 } as const
 
 const row = (extra: Partial<PushRow>): PushRow => ({
@@ -30,6 +31,7 @@ const row = (extra: Partial<PushRow>): PushRow => ({
   rider_id: 'a1',
   ride_out_id: null,
   destination_name: null,
+  group_id: null,
   ...extra,
 })
 
@@ -66,6 +68,21 @@ describe('the text of a push', () => {
     expect(pushMessage(row({ ...own, kind: 'suspension_lifted' }))?.path).toBe('inbox')
     expect(pushMessage(row({ ...own, kind: 'staff_report_new' }))?.path).toBe('admin')
     expect(pushMessage(row({ ...own, kind: 'staff_review_asked' }))?.path).toBe('admin')
+  })
+
+  it("opens the group's page for a group becoming more open, which says when and offers Leave", () => {
+    const opening = row({
+      kind: 'group_opening',
+      display_name: null,
+      rider_id: null,
+      group_id: 'g1',
+      destination_name: 'Gaujas līkumi',
+    })
+    expect(pushMessage(opening)).toMatchObject({
+      body: 'Group becoming more open: Gaujas līkumi',
+      path: 'groups/g1',
+      tag: 'group_opening:g1:',
+    })
   })
 
   it.each([
