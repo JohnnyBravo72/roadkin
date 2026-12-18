@@ -91,7 +91,7 @@ function session() {
     exp,
   }
   return {
-    access_token: `${base64url({ alg: 'HS256', typ: 'JWT' })}.${base64url(claims)}.e2e-signature`,
+    access_token: `${base64url({ alg: 'HS256', typ: 'JWT' })}.${base64url(claims)}.e2e-signature-madeup`,
     token_type: 'bearer',
     expires_in: 3600,
     expires_at: exp,
@@ -130,6 +130,9 @@ function defaultAnswer(request: RecordedRequest): Answer {
       // Where the rider stands on their rides, read at every signed-in start: none, unless the
       // test mocks ride-outs (rideOutMock.ts), which sees requests first.
       return { status: 200, body: [] }
+    case '/rest/v1/rpc/my_staff_role':
+      // Settings asks whether to show the admin row: a rider, unless the test says otherwise.
+      return { status: 200, body: null }
     case '/rest/v1/emergency_contacts':
       // Kept on the phone for an SOS, so read at every signed-in start: none, unless the test
       // mocks them (contactsMock.ts).

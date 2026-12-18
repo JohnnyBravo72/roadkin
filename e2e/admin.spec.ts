@@ -1,0 +1,140 @@
+import { expect, test, type Page } from '@playwright/test'
+import { mockAdminServer, RIGHT_CODE, SECRET } from './adminMock'
+import { INTRO_SEEN_STORAGE_KEY } from './fakeSupabase'
+import {
+  collectErrors,
+  expectNoHorizontalOverflow,
+  expectSosOnScreen,
+  expectTouchTargets,
+  expectWordsFit,
+  LANGUAGE_CODES,
+  startInLanguage,
+  text,
+} from './helpers'
+import { mockKinServer } from './kinMock'
+import { mockProfileServer } from './profileMock'
+import { mockSupabaseAuth, RIDER, startSignedIn } from './supabaseMock'
+
+/**
+ * The admin area (M7 task 2, RK-190, D24): not there for riders, and behind a code from an
+ * authenticator app for staff. What staff may do is the database's rule.
+ */
+test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
+
+async function start(page: Page, lang = 'en') {
+  await mockSupabaseAuth(page)
+  await mockProfileServer(page, { display_name: 'Anna Ozola' })
+  await mockKinServer(page, {})
+  await page.addInitScript((key) => localStorage.setItem(key, '1'), INTRO_SEEN_STORAGE_KEY)
+  await startInLanguage(page, lang)
+  await startSignedIn(page)
+}
+
+const LOG = [
+  {
+    id: 2,
+    at: '2026-12-17T20:15:00Z',
+    actor_id: RIDER.id,
+    action: 'update',
+    table_name: 'quests',
+    row_id: 'q1',
+    before: { title: 'Castles' },
+    after: { title: 'Castle trail' },
+  },
+  {
+    id: 1,
+    at: '2026-12-17T19:00:00Z',
+    actor_id: null,
+    action: 'insert',
+    table_name: 'staff',
+    row_id: RIDER.id,
+    before: null,
+    after: { role: 'admin' },
+  },
+]
+
+test('a rider finds no admin area: no row in Settings, and its address leads Home', async ({
+  page,
+}) => {
+  await start(page)
+  await page.goto('/settings')
+  await expect(page.getByRole('link', { name: 'About' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Admin' })).toHaveCount(0)
+  await page.goto('/admin')
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.getByRole('link', { name: 'Settings' })).toBeVisible()
+})
+
+test('an admin sets up the code once, and only then sees the log', async ({ page }) => {
+  const errors = collectErrors(page)
+  await start(page)
+  const server = await mockAdminServer(page, 'admin', { unfinished: true })
+  server.log = LOG
+  await page.goto('/settings')
+  await page.getByRole('link', { name: 'Admin' }).click()
+  await expect(page.getByText(/signs you out on your other devices/)).toBeVisible()
+  await expect(page.getByText('Castle trail')).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Set it up' }).click()
+  await expect(page.getByRole('img', { name: 'QR code for your authenticator app' })).toBeVisible()
+  await expect(page.getByText(SECRET)).toBeVisible()
+  // One left over from an earlier try doesn't stand in the way.
+  expect(server.cleared).toBe(1)
+
+  await page.getByLabel('Six-digit code').fill(RIGHT_CODE)
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByRole('heading', { name: 'Audit log' })).toBeVisible()
+  await expect(page.getByText('Changed · quests')).toBeVisible()
+  await expect(page.getByText('Added · staff')).toBeVisible()
+  await page.getByText('Details').first().click()
+  await expect(page.getByText(/"title": "Castle trail"/)).toBeVisible()
+  // The key is shown once and kept nowhere.
+  expect(
+    await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage })),
+  ).not.toContain(SECRET)
+  expect(errors).toEqual([])
+})
+
+test('later only the code is asked; a wrong one is refused', async ({ page }) => {
+  await start(page)
+  await mockAdminServer(page, 'moderator', { verified: true })
+  await page.goto('/admin')
+  const code = page.getByLabel('Six-digit code')
+  await code.fill('12a34')
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByRole('alert')).toContainText("That code isn't right")
+  await code.fill('111111')
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByRole('alert')).toContainText("That code isn't right")
+  await expect(code).toHaveValue('')
+
+  await code.fill(RIGHT_CODE)
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByText('Reports to look at will show up here.')).toBeVisible()
+  // The log is for admins.
+  await expect(page.getByRole('heading', { name: 'Audit log' })).toHaveCount(0)
+})
+
+for (const lang of LANGUAGE_CODES) {
+  test(`the admin area fits a phone (${lang})`, async ({ page }, testInfo) => {
+    await start(page, lang)
+    const server = await mockAdminServer(page, 'admin')
+    server.log = LOG
+    const fits = async (name: string) => {
+      await page.evaluate(() => document.fonts.ready)
+      await expectNoHorizontalOverflow(page)
+      await expectWordsFit(page)
+      await expectTouchTargets(page)
+      await page.screenshot({ path: testInfo.outputPath(`${name}-${lang}.png`) })
+      await expectSosOnScreen(page)
+    }
+    await page.goto('/admin')
+    await page.getByRole('button', { name: text(lang, 'admin.mfa.start') }).click()
+    await expect(page.getByText(SECRET)).toBeVisible()
+    await fits('set-up')
+    await page.getByLabel(text(lang, 'admin.mfa.code')).fill(RIGHT_CODE)
+    await page.getByRole('button', { name: text(lang, 'admin.mfa.send') }).click()
+    await expect(page.getByRole('heading', { name: text(lang, 'admin.log.title') })).toBeVisible()
+    await fits('log')
+  })
+}
