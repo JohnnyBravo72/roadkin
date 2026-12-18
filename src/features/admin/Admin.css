@@ -66,3 +66,84 @@
   font-size: var(--fs-body-xs);
   white-space: pre-wrap;
 }
+
+/* Moderation (RK-108): one card per report or suspension. */
+.mod-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mod-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  overflow-wrap: anywhere;
+}
+
+.mod-card p,
+.mod-card h3,
+.mod-card h4 {
+  margin: 0;
+}
+
+.mod-card__meta {
+  font-size: var(--fs-body-s);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.mod-card__who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  font-size: var(--fs-body);
+}
+
+.mod-card__handle {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.mod-card__label {
+  font-size: var(--fs-body-s);
+  color: var(--muted);
+}
+
+.mod-card__quote {
+  padding-left: 10px;
+  border-left: 2px solid var(--paper-a25);
+  white-space: pre-line;
+}
+
+.mod-card__line--sun {
+  color: var(--sun);
+}
+
+.mod-card__review {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mod-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.mod-card__actions .btn {
+  flex: 1 1 140px;
+}
+
+/* A second tap needed: gold, never red (red is for emergencies). */
+.mod-card .btn.is-armed {
+  color: var(--sun);
+  border-color: var(--sun);
+  background: var(--sun-a08);
+}

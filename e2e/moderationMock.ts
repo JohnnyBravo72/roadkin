@@ -1,0 +1,164 @@
+import type { Page, Route } from '@playwright/test'
+import { FAKE_SUPABASE_URL } from './fakeSupabase'
+
+/**
+ * Moderation (M7 tasks 4 and 5) answered inside the test like Supabase: the queue and the running
+ * suspensions answer only a session with the second factor, as the database does
+ * (supabase/tests/moderation_queue.test.sql); every call is recorded. `mine` is the signed-in
+ * rider's own suspension (my_suspension). Register after mockSupabaseAuth.
+ */
+export interface QueueRow {
+  id: string
+  created_at: string
+  context: 'profile' | 'ride_out'
+  context_id: string | null
+  reason: string
+  note: string | null
+  evidence: Record<string, unknown>
+  rider_id: string
+  display_name: string | null
+  handle: string | null
+  open_reports: number
+  handled_reports: number
+  suspensions: number
+  suspended: boolean
+  suspended_until: string | null
+}
+
+export interface SuspensionRow {
+  id: string
+  rider_id: string
+  display_name: string | null
+  handle: string | null
+  from_at: string
+  until: string | null
+  reason: string
+  mine: boolean
+  review_asked_at: string | null
+  review_note: string | null
+  review_answer: 'kept' | 'lifted' | null
+}
+
+export interface MySuspensionRow {
+  reason: string
+  until: string | null
+  from_at: string
+  review_asked_at: string | null
+  review_answer: 'kept' | 'lifted' | null
+}
+
+export interface ModerationServer {
+  reports: QueueRow[]
+  suspensions: SuspensionRow[]
+  mine: MySuspensionRow | null
+  calls: { fn: string; body: Record<string, unknown> }[]
+}
+
+const CORS = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-headers': '*',
+  'access-control-allow-methods': '*',
+}
+
+const FUNCTIONS = [
+  'moderation_queue',
+  'moderation_suspensions',
+  'moderate',
+  'answer_review',
+  'lift_suspension',
+  'my_suspension',
+  'ask_review',
+]
+
+export async function mockModerationServer(
+  page: Page,
+  init: Partial<Omit<ModerationServer, 'calls'>> = {},
+): Promise<ModerationServer> {
+  const server: ModerationServer = {
+    reports: init.reports ?? [],
+    suspensions: init.suspensions ?? [],
+    mine: init.mine ?? null,
+    calls: [],
+  }
+  const json = (route: Route, body: unknown, status = 200) =>
+    route.fulfill({
+      status,
+      headers: CORS,
+      contentType: 'application/json',
+      body: JSON.stringify(body),
+    })
+
+  await page.route(new RegExp(`/rest/v1/rpc/(${FUNCTIONS.join('|')})$`), (route) => {
+    const request = route.request()
+    if (!request.url().startsWith(FAKE_SUPABASE_URL)) return route.fallback()
+    if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS })
+    const fn = new URL(request.url()).pathname.replace('/rest/v1/rpc/', '')
+    const body = (request.postDataJSON() ?? {}) as Record<string, unknown>
+    server.calls.push({ fn, body })
+    const claims = request.headers().authorization?.split('.')[1] ?? ''
+    const level = claims
+      ? (JSON.parse(Buffer.from(claims, 'base64url').toString()) as { aal?: string }).aal
+      : undefined
+    const forbidden = () =>
+      json(
+        route,
+        { code: '42501', message: 'moderation.forbidden', details: null, hint: null },
+        403,
+      )
+
+    switch (fn) {
+      case 'my_suspension':
+        return json(route, server.mine ? [server.mine] : [])
+      case 'ask_review': {
+        if (!server.mine) return json(route, 'none')
+        if (server.mine.review_asked_at) return json(route, 'already')
+        server.mine = { ...server.mine, review_asked_at: new Date().toISOString() }
+        return json(route, 'sent')
+      }
+    }
+    if (level !== 'aal2') return forbidden()
+    switch (fn) {
+      case 'moderation_queue':
+        return json(route, server.reports)
+      case 'moderation_suspensions':
+        return json(route, server.suspensions)
+      case 'moderate': {
+        const report = server.reports.find((r) => r.id === body.report)
+        if (!report) return json(route, 'not_open')
+        server.reports = server.reports.filter((r) => r !== report)
+        if (body.action === 'suspend') {
+          const days = typeof body.days === 'number' ? body.days : null
+          server.suspensions.unshift({
+            id: `s-${report.id}`,
+            rider_id: report.rider_id,
+            display_name: report.display_name,
+            handle: report.handle,
+            from_at: new Date().toISOString(),
+            until: days ? new Date(Date.now() + days * 86_400_000).toISOString() : null,
+            reason: String(body.reason),
+            mine: true,
+            review_asked_at: null,
+            review_note: null,
+            review_answer: null,
+          })
+        }
+        return json(route, 'done')
+      }
+      case 'answer_review': {
+        const suspension = server.suspensions.find((s) => s.id === body.suspension)
+        if (!suspension?.review_asked_at || suspension.review_answer)
+          return json(route, 'not_waiting')
+        if (body.lift) server.suspensions = server.suspensions.filter((s) => s !== suspension)
+        else suspension.review_answer = 'kept'
+        return json(route, 'done')
+      }
+      case 'lift_suspension': {
+        const before = server.suspensions.length
+        server.suspensions = server.suspensions.filter((s) => s.rider_id !== body.rider)
+        return json(route, server.suspensions.length < before)
+      }
+    }
+    return route.fallback()
+  })
+  return server
+}

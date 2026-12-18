@@ -16,6 +16,11 @@ const KINDS = {
   ride_cancelled: 'rideCancelled',
   ride_removed: 'rideRemoved',
   contact_opted_out: 'contactOptedOut',
+  account_suspended: 'accountSuspended',
+  suspension_lifted: 'suspensionLifted',
+  suspension_kept: 'suspensionKept',
+  staff_report_new: 'staffReportNew',
+  staff_review_asked: 'staffReviewAsked',
 } as const
 
 export type InboxKind = (typeof KINDS)[keyof typeof KINDS]

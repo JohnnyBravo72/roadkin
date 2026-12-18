@@ -95,6 +95,7 @@ export type RideOutErrorKey =
   | 'maxRidersBelowJoined'
   | 'closed'
   | 'notFound'
+  | 'suspended'
   | 'unknown'
 
 export type RideOutResult<T> = { ok: true; value: T } | { ok: false; error: RideOutErrorKey }
@@ -113,6 +114,8 @@ const RULES: Record<string, RideOutErrorKey> = {
   // The ride was cancelled or has left (edits, moves and cancelling), or isn't the rider's own.
   'ride_out.closed': 'closed',
   'ride_out.not_found': 'notFound',
+  // The rider's account is suspended (supabase/migrations/*_moderation.sql).
+  'account.suspended': 'suspended',
 }
 
 function isNetworkError(error: unknown): boolean {

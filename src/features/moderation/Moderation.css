@@ -1,0 +1,41 @@
+/* The suspended rider's card on Home (RK-108): gold, never red (red is for emergencies). */
+.suspension-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border-color: var(--sun-a25);
+}
+
+.suspension-card > *,
+.suspension-card h3,
+.suspension-card p {
+  margin: 0;
+}
+
+.suspension-card__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.suspension-card__title .i {
+  flex: none;
+  color: var(--sun);
+}
+
+.suspension-card__until {
+  color: var(--sun);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.suspension-card__label {
+  font-size: var(--fs-body-s);
+  color: var(--muted);
+}
+
+.suspension-card__reason {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}

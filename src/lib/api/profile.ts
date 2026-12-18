@@ -1,6 +1,7 @@
 import type { Tables } from '../database.types'
 import type { AvatarImage } from '../image/avatarImage'
 import { supabase } from '../supabase'
+import { isSuspended } from './kin'
 
 /**
  * The signed-in rider's profile and photo (docs/ARCHITECTURE.md §4 to §6). Photos live in the
@@ -56,7 +57,7 @@ export type PhotoChange =
   { kind: 'keep' } | { kind: 'remove' } | { kind: 'new'; image: AvatarImage }
 
 /** What went wrong (keys under profile.errors in the language files). */
-export type ProfileErrorKey = 'network' | 'photoRefused' | 'unknown'
+export type ProfileErrorKey = 'network' | 'photoRefused' | 'suspended' | 'unknown'
 
 /** Why the database refused an @handle (set_handle(): 'profile.handle_format' and so on). */
 export type HandleErrorKey = 'handleFormat' | 'handleReserved' | 'handleTooSoon' | 'handleTaken'
@@ -73,7 +74,7 @@ function isNetworkError(error: unknown): boolean {
 }
 
 const errorKey = (error: unknown): ProfileErrorKey =>
-  isNetworkError(error) ? 'network' : 'unknown'
+  isNetworkError(error) ? 'network' : isSuspended(error) ? 'suspended' : 'unknown'
 
 function oneOf<T extends string>(choices: readonly T[], value: string, fallback: T): T {
   return (choices as readonly string[]).includes(value) ? (value as T) : fallback

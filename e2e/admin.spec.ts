@@ -12,6 +12,7 @@ import {
   text,
 } from './helpers'
 import { mockKinServer } from './kinMock'
+import { mockModerationServer } from './moderationMock'
 import { mockProfileServer } from './profileMock'
 import { mockSupabaseAuth, RIDER, startSignedIn } from './supabaseMock'
 
@@ -25,6 +26,7 @@ async function start(page: Page, lang = 'en') {
   await mockSupabaseAuth(page)
   await mockProfileServer(page, { display_name: 'Anna Ozola' })
   await mockKinServer(page, {})
+  await mockModerationServer(page)
   await page.addInitScript((key) => localStorage.setItem(key, '1'), INTRO_SEEN_STORAGE_KEY)
   await startInLanguage(page, lang)
   await startSignedIn(page)
@@ -110,7 +112,8 @@ test('later only the code is asked; a wrong one is refused', async ({ page }) =>
 
   await code.fill(RIGHT_CODE)
   await page.getByRole('button', { name: 'Continue' }).click()
-  await expect(page.getByText('Reports to look at will show up here.')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Reports' })).toBeVisible()
+  await expect(page.getByText('No reports waiting.')).toBeVisible()
   // The log is for admins.
   await expect(page.getByRole('heading', { name: 'Audit log' })).toHaveCount(0)
 })

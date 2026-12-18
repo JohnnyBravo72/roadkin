@@ -12,6 +12,11 @@ export const INBOX_ICONS: Record<InboxKind, IconName> = {
   rideCancelled: 'info',
   rideRemoved: 'info',
   contactOptedOut: 'alert',
+  accountSuspended: 'alert',
+  suspensionLifted: 'check',
+  suspensionKept: 'info',
+  staffReportNew: 'alert',
+  staffReviewAsked: 'info',
 }
 
 /** One line, e.g. "Anna asks to join: Sigulda". */
@@ -31,6 +36,15 @@ export function inboxTarget(entry: InboxEntry): string | null {
       return entry.riderId ? riderPath(entry.riderId) : null
     case 'contactOptedOut':
       return paths.sosContacts
+    // Home shows the suspension: why, until when, and the review.
+    case 'accountSuspended':
+    case 'suspensionKept':
+      return paths.home
+    case 'suspensionLifted':
+      return null
+    case 'staffReportNew':
+    case 'staffReviewAsked':
+      return paths.admin
     default:
       return entry.rideId ? rideOutPath(entry.rideId) : null
   }

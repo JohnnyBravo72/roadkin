@@ -967,6 +967,11 @@ export type Database = {
         Args: { accept: boolean; ride_id: string; rider_id: string }
         Returns: string
       }
+      answer_review: {
+        Args: { lift: boolean; suspension: string }
+        Returns: string
+      }
+      ask_review: { Args: { note?: string }; Returns: string }
       bike_status: {
         Args: { bike: string }
         Returns: {
@@ -1021,6 +1026,42 @@ export type Database = {
       moderate: {
         Args: { action: string; days?: number; reason?: string; report: string }
         Returns: string
+      }
+      moderation_queue: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          context: string
+          context_id: string
+          created_at: string
+          display_name: string
+          evidence: Json
+          handle: string
+          handled_reports: number
+          id: string
+          note: string
+          open_reports: number
+          reason: string
+          rider_id: string
+          suspended: boolean
+          suspended_until: string
+          suspensions: number
+        }[]
+      }
+      moderation_suspensions: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          display_name: string
+          from_at: string
+          handle: string
+          id: string
+          mine: boolean
+          reason: string
+          review_answer: string
+          review_asked_at: string
+          review_note: string
+          rider_id: string
+          until: string
+        }[]
       }
       move_meeting_point: {
         Args: {
@@ -1150,6 +1191,8 @@ export type Database = {
         Returns: {
           from_at: string
           reason: string
+          review_answer: string
+          review_asked_at: string
           until: string
         }[]
       }

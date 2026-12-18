@@ -143,6 +143,9 @@ function defaultAnswer(request: RecordedRequest): Answer {
     case '/rest/v1/notification_prefs':
       // Settings › Notifications: no row yet, everything on; saving answers with nothing.
       return request.method === 'GET' ? { status: 200, body: [] } : { status: 201 }
+    case '/rest/v1/rpc/my_suspension':
+      // Home asks whether the account is suspended: it isn't, unless the test mocks moderation.
+      return { status: 200, body: [] }
     case '/rest/v1/rpc/my_unread_notifications':
       // Home's bell, on every signed-in visit: nothing new, unless the test mocks the inbox.
       return { status: 200, body: 0 }
