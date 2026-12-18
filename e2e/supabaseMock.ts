@@ -150,6 +150,9 @@ function defaultAnswer(request: RecordedRequest): Answer {
       // Home asks whether to show Groups: not yet (the tester list), unless the test mocks groups
       // (groupsMock.ts).
       return { status: 200, body: false }
+    case '/rest/v1/rpc/groups_a_block_ends':
+      // The block sheet asks which groups a block ends a place in: none, unless the test says.
+      return { status: 200, body: [] }
     case '/rest/v1/rpc/my_unread_notifications':
       // Home's bell, on every signed-in visit: nothing new, unless the test mocks the inbox.
       return { status: 200, body: 0 }

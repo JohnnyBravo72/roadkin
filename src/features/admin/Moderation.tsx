@@ -184,6 +184,16 @@ function ReportCard({ report, onChanged }: { report: QueuedReport; onChanged: ()
       {evidence.rideNote ? (
         <p className="mod-card__line">{t('admin.queue.rideNote', { note: evidence.rideNote })}</p>
       ) : null}
+      {report.review ? (
+        <div>
+          <h4 className="mod-card__label">{t('admin.queue.review.asked')}</h4>
+          <p className="mod-card__line">{t(`admin.queue.review.${report.review.earlier}`)}</p>
+          {report.review.note ? <p className="mod-card__quote">{report.review.note}</p> : null}
+          {report.review.byMe ? (
+            <p className="mod-card__line mod-card__line--sun">{t('admin.queue.review.byMe')}</p>
+          ) : null}
+        </div>
+      ) : null}
       <div>
         <h4 className="mod-card__label">{t('admin.queue.note')}</h4>
         <p className="mod-card__quote">{report.note ?? t('admin.queue.noNote')}</p>

@@ -3,9 +3,11 @@ import {
   findGroups,
   groupMembers,
   groupPage,
+  groupsABlockEnds,
   groupsOpenToMe,
   myGroups,
   type Group,
+  type GroupABlockEnds,
   type GroupErrorKey,
   type GroupMember,
   type GroupPage,
@@ -78,4 +80,9 @@ export function useGroupPage(groupId: string) {
 /** Its members, once the rider is one. */
 export function useGroupMembers(groupId: string, member: boolean) {
   return useLoaded<GroupMember[]>(member ? `members:${groupId}` : null, () => groupMembers(groupId))
+}
+
+/** For the block sheet: the groups a block with this rider ends a place in. */
+export function useGroupsABlockEnds(riderId: string) {
+  return useLoaded<GroupABlockEnds[]>(`block:${riderId}`, () => groupsABlockEnds(riderId))
 }

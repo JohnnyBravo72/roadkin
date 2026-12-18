@@ -44,3 +44,24 @@ export function reportFromInbox(notification: string, reason: ReportReason, note
     supabase().rpc('report_from_inbox', { notification, reason, note: tidy(note) }),
   )
 }
+
+/** 'already': asked before, or not decided yet; 'none': not the rider's entry, or the report is gone. */
+export type AskAgainAnswer = 'sent' | 'already' | 'none'
+
+/**
+ * The reporter disagrees with what a moderator decided (DSA Art. 16, 20): from the inbox entry
+ * that said it, once per report, with an optional note. Staff never learn who asked.
+ */
+export async function askReportReview(
+  notification: string,
+  note: string,
+): Promise<KinApiResult<AskAgainAnswer>> {
+  const result = await call(() =>
+    supabase().rpc('ask_report_review', { notification, note: tidy(note) }),
+  )
+  if (!result.ok) return result
+  const answer = result.value
+  return answer === 'sent' || answer === 'already' || answer === 'none'
+    ? { ok: true, value: answer }
+    : { ok: false, error: 'unknown' }
+}

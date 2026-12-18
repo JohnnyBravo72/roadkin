@@ -81,6 +81,13 @@ export interface QueuedReport {
   suspended: boolean
   /** While suspended; null: for good. */
   suspendedUntil: string | null
+  /** The reporter disagreed and asked for another look: their words, and what was decided. */
+  review: {
+    askedAt: string
+    note: string | null
+    earlier: 'actioned' | 'dismissed'
+    byMe: boolean
+  } | null
 }
 
 const REASONS: readonly ReportReason[] = [
@@ -134,6 +141,14 @@ export async function moderationQueue(): Promise<KinApiResult<QueuedReport[]>> {
       suspensions: row.suspensions,
       suspended: row.suspended,
       suspendedUntil: row.suspended_until,
+      review: row.review_asked_at
+        ? {
+            askedAt: row.review_asked_at,
+            note: row.review_note,
+            earlier: row.earlier_status === 'actioned' ? 'actioned' : 'dismissed',
+            byMe: row.decided_by_me === true,
+          }
+        : null,
     })),
   }
 }

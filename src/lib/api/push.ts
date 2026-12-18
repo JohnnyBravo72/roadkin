@@ -7,6 +7,8 @@ import { call, type KinApiResult } from './kin'
 export interface PushChoices {
   friends: boolean
   rideOuts: boolean
+  /** Invitations, requests and, later, group rides and chat. A group opening up always comes. */
+  groups: boolean
   /** While riding, everything but safety alerts waits (RK-123). */
   onlySafetyWhileRiding: boolean
 }
@@ -31,11 +33,12 @@ export async function pushChoices(): Promise<KinApiResult<PushChoices>> {
   const result = await call<{
     friends: boolean
     ride_outs: boolean
+    groups: boolean
     only_safety_while_riding: boolean
   }>(() =>
     supabase()
       .from('notification_prefs')
-      .select('friends, ride_outs, only_safety_while_riding')
+      .select('friends, ride_outs, groups, only_safety_while_riding')
       .maybeSingle(),
   )
   if (!result.ok) return result
@@ -45,6 +48,7 @@ export async function pushChoices(): Promise<KinApiResult<PushChoices>> {
     value: {
       friends: result.value?.friends ?? true,
       rideOuts: result.value?.ride_outs ?? true,
+      groups: result.value?.groups ?? true,
       onlySafetyWhileRiding: result.value?.only_safety_while_riding ?? true,
     },
   }
@@ -59,6 +63,7 @@ export async function savePushChoices(
       rider_id: riderId,
       friends: choices.friends,
       ride_outs: choices.rideOuts,
+      groups: choices.groups,
       only_safety_while_riding: choices.onlySafetyWhileRiding,
     }),
   )

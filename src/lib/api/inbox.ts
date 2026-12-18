@@ -22,6 +22,8 @@ const KINDS = {
   staff_report_new: 'staffReportNew',
   staff_review_asked: 'staffReviewAsked',
   group_opening: 'groupOpening',
+  report_actioned: 'reportActioned',
+  report_dismissed: 'reportDismissed',
 } as const
 
 export type InboxKind = (typeof KINDS)[keyof typeof KINDS]

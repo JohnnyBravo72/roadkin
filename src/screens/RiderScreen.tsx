@@ -10,6 +10,8 @@ import { useSheet } from '../components/sheet/sheetContext'
 import { useToast } from '../components/toast/toastContext'
 import { useAuth } from '../features/auth/authContext'
 import { SignInFirst } from '../features/auth/SignInFirst'
+import { BlockGroupsNote } from '../features/groups/BlockGroupsNote'
+import { useGroupsABlockEnds } from '../features/groups/useGroups'
 import { nextAnswer, type Answered } from '../features/live/answered'
 import { useKinVersion } from '../features/live/liveContext'
 import { KinMessage } from '../features/kin/KinMessage'
@@ -417,6 +419,8 @@ function BlockSheet({
   const online = useOnline()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<KinErrorKey | null>(null)
+  // Which groups the block ends a place in, said before the rider confirms.
+  const groups = useGroupsABlockEnds(rider.id).state
 
   async function block() {
     setBusy(true)
@@ -436,10 +440,11 @@ function BlockSheet({
     <div className="wrap kin-sheet">
       <h2 className="h-m">{t('kin.rider.blockTitle', { name })}</h2>
       <p className="kin-note">{t('kin.rider.blockText')}</p>
+      <BlockGroupsNote state={groups} name={name} />
       <button
         type="button"
         className="btn btn-danger"
-        disabled={!online || busy}
+        disabled={!online || busy || groups.status === 'loading'}
         aria-busy={busy}
         onClick={() => void block()}
       >

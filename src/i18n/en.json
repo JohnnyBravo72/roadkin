@@ -344,7 +344,10 @@
       "blockConfirm": "Block",
       "blocking": "Blocking…",
       "blockedToast": "{{name}} is blocked.",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "blockLeavesGroup": "You'll also leave {{group}}, as you're blocking its owner.",
+      "blockRemovesFromGroup": "{{name}} will also leave your group {{group}}.",
+      "blockGroupsUnknown": "If you block a group's owner, you leave that group. If you block a member of your own group, they leave it."
     },
     "qr": {
       "title": "My QR",
@@ -799,7 +802,9 @@
       "unsupported": "This browser can't show notifications.",
       "whileRiding": "While riding",
       "onlySafety": "Only safety alerts",
-      "onlySafetyHint": "When you tap Start ride, and during ride-outs you joined. The rest waits and comes as one summary."
+      "onlySafetyHint": "When you tap Start ride, and during ride-outs you joined. The rest waits and comes as one summary.",
+      "groups": "Groups",
+      "groupsHint": "Invitations and requests. A group becoming more open always comes, so you can leave first."
     },
     "sos": {
       "title": "SOS and emergency",
@@ -1313,7 +1318,9 @@
     "suspensionKept": "Your review is done: the suspension stays",
     "staffReportNew": "New reports to review",
     "staffReviewAsked": "A request to review a suspension",
-    "groupOpening": "Group becoming more open: {{destination}}"
+    "groupOpening": "Group becoming more open: {{destination}}",
+    "reportActioned": "We looked at your report and took action",
+    "reportDismissed": "We looked at your report and took no action"
   },
   "riding": {
     "title": "Riding mode",
@@ -1462,7 +1469,13 @@
       "suspended": "Account suspended. The reason shows in that account.",
       "notOpen": "This report has already been handled.",
       "group": "Group: {{name}} (its owner is named above)",
-      "groupDescription": "Group description: {{description}}"
+      "groupDescription": "Group description: {{description}}",
+      "review": {
+        "asked": "The reporter asks for another look",
+        "actioned": "Earlier: action taken",
+        "dismissed": "Earlier: no action taken",
+        "byMe": "You decided it earlier: better left to another moderator."
+      }
     },
     "suspend": {
       "title": "Suspend {{name}}",
@@ -1518,7 +1531,18 @@
       "unknown": "That didn't work. Try again.",
       "suspended": "Your account is suspended, so you can't do this now. Home says why and until when."
     },
-    "group": "Report this group"
+    "group": "Report this group",
+    "again": {
+      "button": "Disagree? Ask for another look",
+      "title": "Ask for another look",
+      "intro": "A moderator looks at your report again. You can ask once for each report.",
+      "note": "Why do you disagree? (optional)",
+      "send": "Send",
+      "cancel": "Cancel",
+      "sent": "Sent. A moderator will look again.",
+      "already": "You've already asked for another look at this report.",
+      "none": "This report can't be looked at again any more."
+    }
   },
   "suspension": {
     "title": "Your account is suspended",

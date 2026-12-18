@@ -122,3 +122,27 @@
   flex-direction: column;
   gap: 10px;
 }
+
+/* The block sheet: the groups a block ends a place in, before the rider confirms. */
+.block-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.block-groups li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.block-groups .i {
+  --icon: 20px;
+  margin-top: 2px;
+  color: var(--sun);
+}

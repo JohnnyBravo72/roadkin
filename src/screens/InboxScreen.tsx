@@ -10,6 +10,7 @@ import { INBOX_ICONS, inboxAge, inboxTarget, inboxText } from '../features/inbox
 import { useInbox } from '../features/inbox/useInbox'
 import { KinMessage } from '../features/kin/KinMessage'
 import { useLiveNow } from '../features/live/liveContext'
+import { AskAgainButton } from '../features/report/AskAgainSheet'
 import { ReportButton } from '../features/report/ReportSheet'
 import { markInboxRead, type InboxEntry } from '../lib/api/inbox'
 import { reportFromInbox } from '../lib/api/reports'
@@ -121,6 +122,10 @@ function InboxRow({ entry }: { entry: InboxEntry }) {
             label={t('report.ride')}
             send={(reason, note) => reportFromInbox(entry.id, reason, note)}
           />
+        ) : null}
+        {entry.kind === 'reportActioned' || entry.kind === 'reportDismissed' ? (
+          // DSA Art. 16(5): the outcome, and how to disagree.
+          <AskAgainButton entryId={entry.id} />
         ) : null}
       </div>
     )

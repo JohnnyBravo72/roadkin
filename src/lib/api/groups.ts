@@ -354,3 +354,29 @@ export function reportGroup(groupId: string, reason: ReportReason, note: string)
     supabase().rpc('report_group', { grp: groupId, reason, note: note.trim() || undefined }),
   )
 }
+
+/** A group a block would end a place in: the rider's own ('me') or the other rider's ('them'). */
+export interface GroupABlockEnds {
+  groupId: string
+  name: string
+  whoLeaves: 'me' | 'them'
+}
+
+/**
+ * Before a block (the owner's change of 18 Dec 2026): groups the rider is in that the other owns,
+ * and groups the rider owns that the other is in. A block with a group's owner ends the place.
+ */
+export async function groupsABlockEnds(riderId: string): Promise<GroupResult<GroupABlockEnds[]>> {
+  const result = await run(() => supabase().rpc('groups_a_block_ends', { rider: riderId }))
+  if (!result.ok) return result
+  return {
+    ok: true,
+    value: ((result.value ?? []) as { group_id: string; name: string; who_leaves: string }[]).map(
+      (row) => ({
+        groupId: row.group_id,
+        name: row.name,
+        whoLeaves: row.who_leaves === 'them' ? 'them' : 'me',
+      }),
+    ),
+  }
+}
