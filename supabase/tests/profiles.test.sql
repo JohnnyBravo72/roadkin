@@ -179,11 +179,9 @@ select throws_ok(
   null,
   'A rider cannot verify themselves'
 );
-select throws_ok(
-  $$ update public.profiles set role = 'moderator' where id = '00000000-0000-4000-8000-00000000000c' $$,
-  '42501',
-  null,
-  'A rider cannot give themselves a role'
+select hasnt_column(
+  'public', 'profiles', 'role',
+  'A profile carries no role: staff roles are only in private.staff, which no rider can write'
 );
 select throws_ok(
   $$ update public.profiles set phone_verified = true where id = '00000000-0000-4000-8000-00000000000c' $$,

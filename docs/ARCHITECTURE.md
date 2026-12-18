@@ -72,7 +72,7 @@ Every reference to `auth.users` or `profiles` is `on delete cascade` (or `set nu
 
 ### Built (M1–M2)
 **profiles**: 1:1 with `auth.users` (`id` = user id). Created by the sign-up trigger `private.handle_new_user()`, deleted with the account (`on delete cascade`). Migration: `supabase/migrations/*_profiles.sql`.
-- Public fields: `display_name text` (1–60 chars, tidy), `avatar_path text` (the photo in the private `avatars` bucket: `<id>/avatar-<milliseconds>.webp` or `.jpg`, never another rider's folder), `is_verified_rider bool default false`, `role text default 'rider'` (`rider`, `moderator`, `partner`; *dropped in M7: `private.staff` replaces it*)
+- Public fields: `display_name text` (1–60 chars, tidy), `avatar_path text` (the photo in the private `avatars` bucket: `<id>/avatar-<milliseconds>.webp` or `.jpg`, never another rider's folder), `is_verified_rider bool default false`, `role` *(dropped 18 Dec 2026, `*_drop_profile_role.sql`; staff roles are in `private.staff`)*
 - `avatar_path` replaced the first migration's `avatar_url` (expand and contract); `*_drop_profile_avatar_url.sql` dropped it once the app that uses `avatar_path` was live (M1 task 6)
 - Private fields: `language text default 'en'`, `units text default 'km'`, `phone_verified bool default false`
 - `profile_visibility text check in ('public','private') default 'private'`: who sees the public fields
