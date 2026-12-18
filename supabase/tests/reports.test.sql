@@ -139,7 +139,8 @@ select is_empty('select 1 from public.reports', 'The rider reported doesn''t lea
 select pg_temp.act_as('2206', 'aal1');
 select is_empty('select 1 from public.reports', 'A moderator without the code reads nothing');
 select pg_temp.act_as('2206', 'aal2');
-select is((select count(*)::int from public.reports), 16, 'A moderator with it reads them all');
+select is((select count(*)::int from public.reports), 14,
+  'A moderator with it reads them all: B''s second report of the same ride counted once');
 select results_eq(
   $$ select reason, note, evidence ->> 'destination_name', evidence ? 'meeting_name'
      from public.reports
