@@ -29,6 +29,8 @@ export const paths = {
   groupNew: '/groups/new',
   /** One group's page. */
   group: '/groups/:groupId',
+  /** Its owner changes the name, about and photo (task 9). */
+  groupEdit: '/groups/:groupId/edit',
   kin: '/friends',
   kinQr: '/friends/qr',
   kinScan: '/friends/scan',
@@ -85,6 +87,11 @@ export function groupsTabPath(tab: GroupsTab): string {
 /** One group's page. */
 export function groupPath(groupId: string): string {
   return paths.group.replace(':groupId', encodeURIComponent(groupId))
+}
+
+/** Where its owner edits the group. */
+export function groupEditPath(groupId: string): string {
+  return paths.groupEdit.replace(':groupId', encodeURIComponent(groupId))
 }
 
 /**

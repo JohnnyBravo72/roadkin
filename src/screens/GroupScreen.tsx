@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
-import { paths } from '../app/paths'
+import { groupEditPath, paths } from '../app/paths'
 import { BackButton } from '../components/BackButton'
 import { Icon } from '../components/icons/Icon'
 import { useSheet } from '../components/sheet/sheetContext'
@@ -103,7 +103,7 @@ function GroupBody({
   return (
     <div className="screen-stack">
       <header className="group-head">
-        <GroupBadge name={group.name} large />
+        <GroupBadge name={group.name} photoPath={group.photoPath} large />
         <span className="group-head__text">
           <h1 className="h-l">{group.name}</h1>
           <span className="group-head__facts">
@@ -127,7 +127,13 @@ function GroupBody({
       {admin ? <GroupRequests group={group} members={list} onChanged={changed} /> : null}
       {member && group.pending ? <Opening group={group} onLeft={reload} /> : null}
       {group.myRole === 'owner' && !group.closed ? (
-        <JoinModeRow group={group} onChanged={changed} />
+        <>
+          <Link to={groupEditPath(group.id)} className="btn btn-ghost group-create">
+            <Icon name="post" />
+            {t('groups.edit.open')}
+          </Link>
+          <JoinModeRow group={group} onChanged={changed} />
+        </>
       ) : null}
       {member ? (
         <Members

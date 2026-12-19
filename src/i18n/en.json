@@ -609,7 +609,9 @@
       "notOwner": "Only the group's owner can do this.",
       "notAllowed": "You can't do this in this group.",
       "notMember": "You're no longer in this group.",
-      "closed": "This group is closed."
+      "closed": "This group is closed.",
+      "photo": "That photo can't be the group's. Choose it again.",
+      "photoRefused": "The photo couldn't be saved. Try again, or choose another one."
     },
     "admin": {
       "requests_one": "{{count}} rider asks to join",
@@ -665,6 +667,18 @@
       "modePending": "Members are told. It applies on {{date}}.",
       "modeApplied": "Saved.",
       "modeChange": "Change"
+    },
+    "edit": {
+      "open": "Edit group",
+      "title": "Edit group",
+      "photo": "Photo",
+      "photoNote": "Before it leaves your phone, we make it a 512 × 512 square and remove its location and camera details. Without a photo, the group shows its initials.",
+      "choosePhoto": "Choose photo",
+      "changePhoto": "Change photo",
+      "removePhoto": "Remove photo",
+      "save": "Save",
+      "saved": "Saved",
+      "onlyOwner": "Only the group's owner can change its name, description and photo."
     }
   },
   "screens": {

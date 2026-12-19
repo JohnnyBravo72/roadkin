@@ -170,3 +170,36 @@
   gap: 4px;
   min-width: 0;
 }
+
+/* A group's photo fills its badge (task 9). */
+.group-badge {
+  overflow: hidden;
+}
+
+.group-badge img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.group-photo-picker__row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.group-photo-picker__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.group-photo-picker__actions .btn {
+  width: auto;
+  padding: 0 18px;
+}
+
+.group-photo-picker__actions .link-btn {
+  min-height: var(--touch-min);
+}

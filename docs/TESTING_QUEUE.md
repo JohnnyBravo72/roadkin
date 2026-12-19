@@ -145,3 +145,12 @@ Version 0.7.6 · **Waiting** · two accounts on the tester list, A and B, friend
 7. On B: Settings › Notifications, turn Groups off, and repeat step 1 with A in a new group: the inbox gets it, the phone doesn't. Turn it back on.
 8. Clean up: on B, leave both groups (the last one out deletes each).
 
+### 15. A group's name, description and photo (M7 task 9, part 1, RK-204)
+Version 0.7.7 · **Waiting** · two accounts on the tester list, A and B, both at least 7 days old with a photo
+
+1. On A: create a group with **Ask to join**. On its page, tap Edit group: change the name and what it is about, Choose photo from the phone's gallery, Save. The page shows the new name and the photo in its round badge.
+2. On B: Groups › Find, the group's row shows the photo; open it: the page too. Ask to join and, on A, Accept: B still sees it as a member.
+3. On B, open `/roadkin/groups/<the group's id>/edit` (the address from A's edit screen, with B's account): "Only the group's owner can change its name, description and photo."
+4. On A: Edit group, Remove photo, Save: the badge shows the initials again, also for B after a reload.
+5. Clean up: leave the group on both.
+

@@ -43,6 +43,8 @@ export interface Group {
   myStatus: MyGroupStatus
   /** While the rider is a member. */
   myRole: GroupRole | null
+  /** Its photo in the group-photos bucket, or null: the group shows its initials. */
+  photoPath: string | null
 }
 
 /** One of the rider's own groups; an invite says who sent it, while the rider may see them. */
@@ -88,6 +90,8 @@ export type GroupErrorKey =
   | 'notAllowed'
   | 'notMember'
   | 'closed'
+  | 'photo'
+  | 'photoRefused'
   | 'suspended'
   | 'unknown'
 
@@ -110,6 +114,8 @@ const RULES: Record<string, GroupErrorKey> = {
   'group.not_allowed': 'notAllowed',
   'group.not_member': 'notMember',
   'group.closed': 'closed',
+  // The photo isn't one the owner just put in their folder (task 9).
+  'group.photo': 'photo',
 }
 
 function isNetworkError(error: unknown): boolean {
@@ -156,6 +162,7 @@ interface GroupRow {
   closed_reason?: string | null
   my_status: string | null
   my_role?: string | null
+  photo_path?: string | null
 }
 
 function toGroup(row: GroupRow): Group {
@@ -172,6 +179,7 @@ function toGroup(row: GroupRow): Group {
     closedReason: row.closed_reason ?? null,
     myStatus: oneOf(row.my_status, ['member', 'invited', 'requested'] as const),
     myRole: oneOf(row.my_role, ['owner', 'admin', 'member'] as const),
+    photoPath: row.photo_path ?? null,
   }
 }
 
@@ -495,4 +503,30 @@ export async function setJoinMode(
     return { ok: false, error: 'unknown' }
   }
   return { ok: true, value: { result: row.result, appliesAt: row.applies_at } }
+}
+
+// ---------- name, description and photo (task 9) ----------
+
+/** The owner renames the group and says what it is about, with the rules of create_group. */
+export async function editGroup(
+  groupId: string,
+  name: string,
+  description: string,
+): Promise<GroupResult<null>> {
+  const result = await run(() =>
+    supabase().rpc('edit_group', { group_id: groupId, name, description: description.trim() }),
+  )
+  return result.ok ? { ok: true, value: null } : result
+}
+
+/** The owner points the group at a photo just put in their folder, or at none. */
+export async function setGroupPhoto(
+  groupId: string,
+  path: string | null,
+): Promise<GroupResult<null>> {
+  const result = await run(() =>
+    // Null takes the photo down. The function has no default, so the key must be sent.
+    supabase().rpc('set_group_photo', { group_id: groupId, path: path as string }),
+  )
+  return result.ok ? { ok: true, value: null } : result
 }
