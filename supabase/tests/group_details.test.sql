@@ -9,6 +9,8 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
+-- The account deletion below removes files as the Storage API would (allowed in tests only).
+set local storage.allow_delete_query to 'true';
 
 select plan(23);
 
