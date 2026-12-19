@@ -1,5 +1,6 @@
 import type { Page, Route } from '@playwright/test'
 import { FAKE_SUPABASE_URL } from './fakeSupabase'
+import { uploadedFile } from './profileMock'
 
 /**
  * Groups (M7 task 7) answered inside the test like the database's functions. Who may see what,
@@ -26,6 +27,7 @@ export interface GroupRow {
   ask_again_at: string | null
   /** For an owner or admin: requests waiting (my_groups). */
   open_requests: number | null
+  photo_path: string | null
 }
 
 export interface MemberRow {
@@ -47,6 +49,8 @@ export interface GroupsServer {
   /** What the next call of a function answers instead (its error message, for create_group). */
   next: Partial<Record<string, unknown>>
   calls: { fn: string; body: Record<string, unknown> }[]
+  /** Files in the group-photos bucket, by name. */
+  photos: Map<string, { bytes: Buffer; contentType: string }>
 }
 
 export function groupRow(extra: Partial<GroupRow> & Pick<GroupRow, 'id' | 'name'>): GroupRow {
@@ -65,6 +69,7 @@ export function groupRow(extra: Partial<GroupRow> & Pick<GroupRow, 'id' | 'name'
     invited_by_name: null,
     ask_again_at: null,
     open_requests: null,
+    photo_path: null,
     ...extra,
   }
 }
@@ -106,6 +111,8 @@ const FUNCTIONS = [
   'set_group_role',
   'hand_over_group',
   'set_join_mode',
+  'edit_group',
+  'set_group_photo',
 ]
 
 export async function mockGroupsServer(
@@ -119,6 +126,7 @@ export async function mockGroupsServer(
     members: init.members ?? {},
     next: {},
     calls: [],
+    photos: new Map(),
   }
   const json = (route: Route, body: unknown, status = 200) =>
     route.fulfill({
@@ -254,6 +262,24 @@ export async function mockGroupsServer(
       }
       case 'hand_over_group':
         return json(route, 'done')
+      case 'edit_group': {
+        const group = any(body.group_id)
+        if (group) Object.assign(group, { name: body.name, description: body.description || null })
+        return json(route, 'done')
+      }
+      case 'set_group_photo': {
+        const group = any(body.group_id)
+        const path = (body.path as string | undefined) ?? null
+        if (path && !server.photos.has(path)) {
+          return json(
+            route,
+            { code: '22023', message: 'group.photo', details: null, hint: null },
+            400,
+          )
+        }
+        if (group) group.photo_path = path
+        return json(route, 'done')
+      }
       case 'set_join_mode': {
         const group = any(body.group_id)
         const rank = { invite: 0, ask: 1, anyone: 2 }
@@ -271,4 +297,63 @@ export async function mockGroupsServer(
     return route.fallback()
   })
   return server
+}
+
+/**
+ * The group-photos bucket answered inside the test like Supabase Storage: upload, list, remove
+ * and download. Register after mockGroupsServer (with the same server).
+ */
+export async function mockGroupPhotos(page: Page, server: GroupsServer) {
+  const json = (route: Route, body: unknown, status = 200) =>
+    route.fulfill({
+      status,
+      headers: CORS,
+      contentType: 'application/json',
+      body: JSON.stringify(body),
+    })
+  await page.route(new RegExp('/storage/v1/object/(list/)?group-photos'), (route) => {
+    const request = route.request()
+    if (!request.url().startsWith(FAKE_SUPABASE_URL)) return route.fallback()
+    const method = request.method()
+    if (method === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS })
+    const { pathname } = new URL(request.url())
+    if (pathname === '/storage/v1/object/list/group-photos' && method === 'POST') {
+      const { prefix } = request.postDataJSON() as { prefix: string }
+      return json(
+        route,
+        [...server.photos.keys()]
+          .filter((name) => name.startsWith(prefix + '/'))
+          .map((name) => ({ name: name.slice(prefix.length + 1), id: name })),
+      )
+    }
+    if (pathname === '/storage/v1/object/group-photos' && method === 'DELETE') {
+      const { prefixes } = request.postDataJSON() as { prefixes: string[] }
+      const removed = prefixes.filter((name) => server.photos.delete(name))
+      return json(
+        route,
+        removed.map((name) => ({ name })),
+      )
+    }
+    const name = decodeURIComponent(pathname.replace('/storage/v1/object/group-photos/', ''))
+    if (method === 'POST') {
+      server.photos.set(name, uploadedFile(request))
+      return json(route, { Key: 'group-photos/' + name })
+    }
+    if (method === 'GET') {
+      const file = server.photos.get(name)
+      if (!file)
+        return json(
+          route,
+          { statusCode: '404', error: 'not_found', message: 'Object not found' },
+          400,
+        )
+      return route.fulfill({
+        status: 200,
+        headers: CORS,
+        contentType: file.contentType,
+        body: file.bytes,
+      })
+    }
+    return route.fallback()
+  })
 }

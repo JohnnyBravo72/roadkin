@@ -1211,6 +1211,10 @@ export type Database = {
         }[]
       }
       groups_open_to_me: { Args: Record<PropertyKey, never>; Returns: boolean }
+      edit_group: {
+        Args: { description: string; group_id: string; name: string }
+        Returns: string
+      }
       hand_over_group: {
         Args: { group_id: string; rider: string }
         Returns: string
@@ -1655,6 +1659,7 @@ export type Database = {
           result: string
         }[]
       }
+      set_group_photo: { Args: { group_id: string; path?: string }; Returns: string }
       set_group_role: {
         Args: { group_id: string; rider: string; role: string }
         Returns: string

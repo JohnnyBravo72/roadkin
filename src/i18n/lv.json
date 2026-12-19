@@ -612,7 +612,9 @@
       "notOwner": "To var tikai grupas īpašnieks.",
       "notAllowed": "Šajā grupā tu to nevari.",
       "notMember": "Tu vairs neesi šajā grupā.",
-      "closed": "Šī grupa ir slēgta."
+      "closed": "Šī grupa ir slēgta.",
+      "photo": "Šo foto nevar izmantot grupai. Izvēlies to vēlreiz.",
+      "photoRefused": "Foto neizdevās saglabāt. Mēģini vēlreiz vai izvēlies citu."
     },
     "admin": {
       "requests_zero": "{{count}} braucēju lūdz pievienoties",
@@ -669,6 +671,18 @@
       "modePending": "Dalībniekiem paziņots. Stāsies spēkā: {{date}}.",
       "modeApplied": "Saglabāts.",
       "modeChange": "Mainīt"
+    },
+    "edit": {
+      "open": "Rediģēt grupu",
+      "title": "Rediģēt grupu",
+      "photo": "Foto",
+      "photoNote": "Pirms tas pamet tavu telefonu, mēs to pārveidojam par 512 × 512 kvadrātu un noņemam atrašanās vietu un kameras datus. Bez foto grupai redzami tās iniciāļi.",
+      "choosePhoto": "Izvēlēties foto",
+      "changePhoto": "Mainīt foto",
+      "removePhoto": "Noņemt foto",
+      "save": "Saglabāt",
+      "saved": "Saglabāts",
+      "onlyOwner": "Grupas nosaukumu, aprakstu un foto var mainīt tikai tās īpašnieks."
     }
   },
   "screens": {

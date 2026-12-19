@@ -1,6 +1,13 @@
 import { expect, test, type Page } from '@playwright/test'
 import { INTRO_SEEN_STORAGE_KEY } from './fakeSupabase'
-import { groupRow, memberRow, mockGroupsServer, type GroupRow, type MemberRow } from './groupsMock'
+import {
+  groupRow,
+  memberRow,
+  mockGroupPhotos,
+  mockGroupsServer,
+  type GroupRow,
+  type MemberRow,
+} from './groupsMock'
 import {
   expectNoHorizontalOverflow,
   expectSosOnScreen,
@@ -12,6 +19,7 @@ import {
   toastRegion,
 } from './helpers'
 import { BRUNO, ELINA, kinRow, LAURA, mockKinServer } from './kinMock'
+import { expectNoMetadata, phonePhoto } from './phonePhoto'
 import { mockProfileServer } from './profileMock'
 import { mockSupabaseAuth, RIDER, startSignedIn } from './supabaseMock'
 
@@ -249,6 +257,70 @@ test("Home's pill counts invitations and requests together", async ({ page }) =>
   await expect(page.getByRole('img', { name: '2 riders ask to join' })).toBeVisible()
 })
 
+test('the owner edits the name, what it is about and the photo', async ({ page }) => {
+  await start(page)
+  const server = await mockGroupsServer(page, {
+    groups: [OWNED({ open_requests: 0 })],
+    members: { g1: members() },
+  })
+  await mockGroupPhotos(page, server)
+  await page.goto('/groups/g1')
+  await page.getByRole('link', { name: 'Edit group' }).click()
+  await expect(page).toHaveURL('/groups/g1/edit')
+  await page.getByLabel('Name', { exact: true }).fill('Gaujas līkumi un krasti')
+  await page.getByLabel('About the group (optional)').fill('Sunday rides, steady pace.')
+  const photo = await phonePhoto(page)
+  await page.locator('input[type="file"]').setInputFiles({
+    name: 'IMG_2041.jpg',
+    mimeType: 'image/jpeg',
+    buffer: photo,
+  })
+  await expect(page.locator('.group-badge img')).toBeVisible()
+  await button(page, 'Save').click()
+  await expect(page).toHaveURL('/groups/g1')
+  await expect(toastRegion(page)).toContainText('Saved')
+  await expect(
+    page.getByRole('heading', { name: 'Gaujas līkumi un krasti', level: 1 }),
+  ).toBeVisible()
+  await expect(page.locator('.group-head .group-badge img')).toBeVisible()
+
+  const [name] = [...server.photos.keys()]
+  expect(name).toMatch(new RegExp(`^${RIDER.id}/g1/\\d{13}\\.webp$`))
+  expectNoMetadata(server.photos.get(name)!.bytes)
+  expect(server.calls.filter((call) => call.fn === 'edit_group').map((call) => call.body)).toEqual([
+    { group_id: 'g1', name: 'Gaujas līkumi un krasti', description: 'Sunday rides, steady pace.' },
+  ])
+  expect(
+    server.calls.filter((call) => call.fn === 'set_group_photo').map((call) => call.body),
+  ).toEqual([{ group_id: 'g1', path: name }])
+})
+
+test('taking the photo down deletes the file; only the owner edits', async ({ page }) => {
+  await start(page)
+  const path = `${RIDER.id}/g1/1766000000000.webp`
+  const server = await mockGroupsServer(page, {
+    groups: [OWNED({ open_requests: 0, photo_path: path })],
+    members: { g1: members() },
+  })
+  server.photos.set(path, { bytes: Buffer.from('RIFF'), contentType: 'image/webp' })
+  await mockGroupPhotos(page, server)
+  await page.goto('/groups/g1/edit')
+  await button(page, 'Remove photo').click()
+  await button(page, 'Save').click()
+  await expect(page).toHaveURL('/groups/g1')
+  expect(server.photos.has(path)).toBe(false)
+  expect(
+    server.calls.filter((call) => call.fn === 'set_group_photo').map((call) => call.body),
+  ).toEqual([{ group_id: 'g1' }])
+
+  server.groups[0].my_role = 'admin'
+  await page.goto('/groups/g1/edit')
+  await expect(
+    page.getByText("Only the group's owner can change its name, description and photo."),
+  ).toBeVisible()
+  await expect(button(page, 'Save')).toHaveCount(0)
+})
+
 for (const lang of LANGUAGE_CODES) {
   test(`owners' and admins' screens fit a phone (${lang})`, async ({ page }, testInfo) => {
     await start(page, lang)
@@ -287,5 +359,8 @@ for (const lang of LANGUAGE_CODES) {
     await page.getByRole('button', { name: text(lang, 'groups.admin.modeChange') }).click()
     await sheet(page).getByText(text(lang, 'groups.modes.anyone'), { exact: true }).click()
     await fits('mode-sheet')
+    await page.goto('/groups/g1/edit')
+    await expect(page.getByRole('heading', { name: text(lang, 'groups.edit.title') })).toBeVisible()
+    await fits('edit')
   })
 }

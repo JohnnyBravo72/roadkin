@@ -14,6 +14,7 @@ const group = (extra: Partial<Group>): Group => ({
   closedReason: null,
   myStatus: null,
   myRole: null,
+  photoPath: null,
   ...extra,
 })
 

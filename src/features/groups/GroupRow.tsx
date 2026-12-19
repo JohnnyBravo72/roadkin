@@ -5,14 +5,30 @@ import { groupPath } from '../../app/paths'
 import type { Group } from '../../lib/api/groups'
 import { useLongDate } from '../kin/useLongDate'
 import { groupFacts, groupInitials, pendingText } from './groupText'
+import { useGroupPhoto } from './useGroupPhoto'
 import '../../screens/KinScreen.css'
 import './Groups.css'
 
-/** A group's round badge: its initials on night-3 until groups have photos (D71, task 9). */
-export function GroupBadge({ name, large = false }: { name: string; large?: boolean }) {
+/**
+ * A group's round badge (D71): its photo, or its initials on night-3 without one or until the
+ * photo has loaded. `src`: a photo just chosen, not saved yet.
+ */
+export function GroupBadge({
+  name,
+  photoPath = null,
+  src = null,
+  large = false,
+}: {
+  name: string
+  photoPath?: string | null
+  src?: string | null
+  large?: boolean
+}) {
+  const stored = useGroupPhoto(src ? null : photoPath)
+  const url = src ?? stored
   return (
     <span className={large ? 'group-badge group-badge--l' : 'group-badge'} aria-hidden="true">
-      {groupInitials(name)}
+      {url ? <img src={url} alt="" /> : groupInitials(name)}
     </span>
   )
 }
@@ -56,7 +72,7 @@ export function GroupRow({
   return (
     <li className="card kin-row group-row">
       <Link to={groupPath(group.id)} className="kin-row__who">
-        <GroupBadge name={group.name} />
+        <GroupBadge name={group.name} photoPath={group.photoPath} />
         <span className="kin-row__text">
           <b className="kin-row__name">{group.name}</b>
           <span className="kin-row__since">{groupFacts(group, t)}</span>

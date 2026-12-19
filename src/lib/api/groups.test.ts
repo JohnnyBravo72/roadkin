@@ -47,6 +47,7 @@ describe('reading groups', () => {
           closedReason: null,
           myStatus: 'invited',
           myRole: null,
+          photoPath: null,
           invitedBy: { id: 'a1', name: 'Alise' },
           openRequests: null,
         },
