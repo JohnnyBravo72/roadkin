@@ -211,7 +211,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   me uuid := (select auth.uid());
   reaches boolean := false;
@@ -264,7 +264,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 -- ---------- the photo in what riders read ----------
 -- As before, each with the group's photo.
@@ -286,7 +286,7 @@ language plpgsql
 stable
 security definer
 set search_path = ''
-as $
+as $$
 declare
   me uuid := private.group_rider();
   wanted text := lower(btrim(coalesce(find_groups.query, '')));
@@ -308,7 +308,7 @@ begin
   order by private.group_member_count(g.id) desc, g.created_at desc, g.id
   limit 50;
 end;
-$;
+$$;
 
 drop function public.group_page(uuid);
 create function public.group_page(group_id uuid)
@@ -332,7 +332,7 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $$
   select g.id, g.name, g.description, g.region, private.group_member_count(g.id),
     private.join_mode_now(g),
     case when g.pending_from > now() then g.pending_join_mode end,
@@ -356,7 +356,7 @@ as $
         )
       )
     )
-$;
+$$;
 
 drop function public.my_groups();
 create function public.my_groups()
@@ -382,7 +382,7 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $$
   select g.id, g.name, g.description, g.region, private.group_member_count(g.id),
     private.join_mode_now(g),
     case when g.pending_from > now() then g.pending_join_mode end,
@@ -412,7 +412,7 @@ as $
     and private.group_status_seen(m) is not null
     and not private.blocks_between(private.group_owner(g.id), (select auth.uid()))
   order by (m.status = 'member') desc, g.name, g.id
-$;
+$$;
 
 revoke all on function public.edit_group(uuid, text, text) from public, anon;
 revoke all on function public.set_group_photo(uuid, text) from public, anon;
