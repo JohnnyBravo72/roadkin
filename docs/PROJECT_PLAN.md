@@ -813,6 +813,7 @@ Found tasks:
 | F10 | Stay signed in, with SOS, when the app opens without a network (0.6.3). | Claude Code, 17 Dec 2026 | |
 | F11 | A sheet opened while the last one slides down gets content of its own: a second report started with the first one's reason (a flaky e2e test, and a real bug; through D72's gate) | CI, 18 Dec 2026 | 18 Dec 2026 |
 | F12 | The project owner's three changes after reviewing the pending decisions: the reporter hears the outcome and may ask for another look, the block sheet names the groups a block ends a place in, a Groups switch in Settings › Notifications (0.7.5) | The project owner, 18 Dec 2026 | |
+| F13 | The moderation fit test is flaky: after the code, the queue sometimes shows no report (it passes on a retry). Perhaps the queue is asked for with the session from before the second factor, answered "forbidden" and not asked again; to look into with the small-fixes batch, through D72's gate | CI, 18 and 19 Dec 2026 | |
 
 ### Decided earlier
 
