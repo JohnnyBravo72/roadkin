@@ -282,6 +282,21 @@ test('Report group, from its page', async ({ page }) => {
   ])
 })
 
+test('Report group says which part is wrong', async ({ page }) => {
+  await start(page)
+  const server = await mockGroupsServer(page, { listed: [LISTED()] })
+  await page.goto('/groups/g1')
+  await button(page, 'Report this group').click()
+  await expect(sheet(page).getByRole('radio', { name: 'Its photo' })).toHaveCount(0)
+  await sheet(page).getByRole('radio', { name: 'Its description' }).click()
+  await sheet(page).getByRole('radio', { name: 'Harassment or threats' }).click()
+  await sheet(page).getByRole('button', { name: 'Send report' }).click()
+  await expect(toastRegion(page)).toContainText('Thanks. A moderator will look at it.')
+  expect(
+    server.calls.filter((call) => call.fn === 'report_group').map((call) => call.body),
+  ).toEqual([{ grp: 'g1', reason: 'harassment', part: 'description' }])
+})
+
 test("a group the rider can't open says only that", async ({ page }) => {
   await start(page)
   await mockGroupsServer(page)

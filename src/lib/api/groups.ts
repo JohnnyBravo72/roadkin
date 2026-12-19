@@ -375,10 +375,23 @@ export function leaveGroup(groupId: string) {
   return dated(() => supabase().rpc('leave_group', { group_id: groupId }))
 }
 
-/** Report group (RK-223): about its owner, with its name and description as they are now. */
-export function reportGroup(groupId: string, reason: ReportReason, note: string) {
+/**
+ * Report group (RK-223): about its owner, with its name, description and photo as they are now,
+ * and which part is wrong, if one is (task 9).
+ */
+export function reportGroup(
+  groupId: string,
+  reason: ReportReason,
+  note: string,
+  part: 'name' | 'description' | 'photo' | null = null,
+) {
   return report(() =>
-    supabase().rpc('report_group', { grp: groupId, reason, note: note.trim() || undefined }),
+    supabase().rpc('report_group', {
+      grp: groupId,
+      reason,
+      note: note.trim() || undefined,
+      part: part ?? undefined,
+    }),
   )
 }
 
@@ -529,4 +542,54 @@ export async function setGroupPhoto(
     supabase().rpc('set_group_photo', { group_id: groupId, path: path as string }),
   )
   return result.ok ? { ok: true, value: null } : result
+}
+
+// ---------- a moderator's reset, for the owner (task 9) ----------
+
+export interface GroupReset {
+  id: string
+  part: 'name' | 'description' | 'photo'
+  reason: string
+  at: string
+  reviewAskedAt: string | null
+  reviewAnswer: 'kept' | 'restored' | null
+}
+
+/** The resets of a group the rider owns, from the last 30 days, newest first. */
+export async function myGroupResets(groupId: string): Promise<GroupResult<GroupReset[]>> {
+  const result = await run(() => supabase().rpc('my_group_resets', { group_id: groupId }))
+  if (!result.ok) return result
+  return {
+    ok: true,
+    value: (
+      (result.value ?? []) as {
+        id: string
+        part: string
+        reason: string
+        created_at: string
+        review_asked_at: string | null
+        review_answer: string | null
+      }[]
+    ).map((row) => ({
+      id: row.id,
+      part: oneOf(row.part, ['name', 'description', 'photo'] as const) ?? 'name',
+      reason: row.reason,
+      at: row.created_at,
+      reviewAskedAt: row.review_asked_at,
+      reviewAnswer: oneOf(row.review_answer, ['kept', 'restored'] as const),
+    })),
+  }
+}
+
+/** Once a reset, with a note. 'already': asked before; 'none': not the owner's any more. */
+export async function askGroupResetReview(
+  resetId: string,
+  note: string,
+): Promise<GroupResult<'sent' | 'already' | 'none'>> {
+  const result = await run(() =>
+    supabase().rpc('ask_group_reset_review', { reset: resetId, note: note.trim() || undefined }),
+  )
+  if (!result.ok) return result
+  const answer = oneOf(result.value, ['sent', 'already', 'none'] as const)
+  return answer ? { ok: true, value: answer } : { ok: false, error: 'unknown' }
 }

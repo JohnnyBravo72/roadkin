@@ -51,6 +51,17 @@ export interface GroupsServer {
   calls: { fn: string; body: Record<string, unknown> }[]
   /** Files in the group-photos bucket, by name. */
   photos: Map<string, { bytes: Buffer; contentType: string }>
+  /** A moderator's resets, by group: what the owner reads (my_group_resets). */
+  resets: Record<string, ResetSeen[]>
+}
+
+export interface ResetSeen {
+  id: string
+  part: 'name' | 'description' | 'photo'
+  reason: string
+  created_at: string
+  review_asked_at: string | null
+  review_answer: 'kept' | 'restored' | null
 }
 
 export function groupRow(extra: Partial<GroupRow> & Pick<GroupRow, 'id' | 'name'>): GroupRow {
@@ -113,11 +124,13 @@ const FUNCTIONS = [
   'set_join_mode',
   'edit_group',
   'set_group_photo',
+  'my_group_resets',
+  'ask_group_reset_review',
 ]
 
 export async function mockGroupsServer(
   page: Page,
-  init: Partial<Omit<GroupsServer, 'calls' | 'next'>> = {},
+  init: Partial<Omit<GroupsServer, 'calls' | 'next' | 'photos'>> = {},
 ): Promise<GroupsServer> {
   const server: GroupsServer = {
     open: init.open ?? true,
@@ -127,6 +140,7 @@ export async function mockGroupsServer(
     next: {},
     calls: [],
     photos: new Map(),
+    resets: init.resets ?? {},
   }
   const json = (route: Route, body: unknown, status = 200) =>
     route.fulfill({
@@ -266,6 +280,17 @@ export async function mockGroupsServer(
         const group = any(body.group_id)
         if (group) Object.assign(group, { name: body.name, description: body.description || null })
         return json(route, 'done')
+      }
+      case 'my_group_resets':
+        return json(route, server.resets[String(body.group_id)] ?? [])
+      case 'ask_group_reset_review': {
+        const reset = Object.values(server.resets)
+          .flat()
+          .find((one) => one.id === body.reset)
+        if (!reset) return json(route, 'none')
+        if (reset.review_asked_at) return json(route, 'already')
+        reset.review_asked_at = new Date().toISOString()
+        return json(route, 'sent')
       }
       case 'set_group_photo': {
         const group = any(body.group_id)

@@ -154,3 +154,12 @@ Version 0.7.7 · **Waiting** · two accounts on the tester list, A and B, both a
 4. On A: Edit group, Remove photo, Save: the badge shows the initials again, also for B after a reload.
 5. Clean up: leave the group on both.
 
+### 16. A moderator resets part of a group, and the owner asks for a review (M7 task 9, part 2, RK-223, RK-225)
+Version 0.7.8 · **Waiting** · your account A (the moderator), B (on the tester list) and a third account C; B owns a listed group with a photo, as in entry 15
+
+1. On C: find B's group, Report this group: "What is wrong" offers its name, description (if it has one) and photo; choose its name, a reason, Send.
+2. On A, in Admin: the report shows "Reported: Name" and the photo. Reset part…, Name is chosen, write a reason, Reset. C gets "We looked at your report and took action". B gets "A moderator changed your group", also as a push, and the group is now called # and six characters.
+3. On B, the group's page shows "A moderator changed the group's name" with your reason. Ask for a review, write a line, Send; asking again isn't offered.
+4. On A, in Admin: "Group changes to review" shows the old name, your reason and B's words, and that you made the change. Put it back: B gets "Your review is done", and the old name is back.
+5. Repeat 1 and 2 for the photo: the group shows its initials. The audit log, at the bottom of Admin, has the resets as yours. Clean up: B leaves the group.
+

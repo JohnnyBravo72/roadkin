@@ -4,13 +4,18 @@ import { Icon } from '../../components/icons/Icon'
 import { useSheet } from '../../components/sheet/sheetContext'
 import { useToast } from '../../components/toast/toastContext'
 import {
+  answerGroupResetReview,
   answerReview,
   dismissReport,
   liftSuspension,
   reviewWaiting,
+  type GroupPart,
+  type GroupResetReview,
   type QueuedReport,
   type RunningSuspension,
 } from '../../lib/api/moderation'
+import { GroupBadge } from '../groups/GroupRow'
+import { ResetGroupSheet } from './ResetGroupSheet'
 import { useOnline } from '../../pwa/useOnline'
 import { SuspendSheet } from './SuspendSheet'
 import { useModeration } from './useModeration'
@@ -67,6 +72,18 @@ export function Moderation() {
           </ul>
         ) : null}
       </section>
+      {state.status === 'ready' && state.resets.length > 0 ? (
+        <section className="admin-section" aria-labelledby="admin-resets">
+          <h2 className="h-m" id="admin-resets">
+            {t('admin.resets.title')}
+          </h2>
+          <ul className="mod-list">
+            {state.resets.map((reset) => (
+              <ResetCard key={reset.id} reset={reset} onChanged={reload} />
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {state.status === 'ready' ? (
         <section className="admin-section" aria-labelledby="admin-suspensions">
           <h2 className="h-m" id="admin-suspensions">
@@ -176,6 +193,17 @@ function ReportCard({ report, onChanged }: { report: QueuedReport; onChanged: ()
       {report.context === 'group' && evidence.groupName ? (
         <p className="mod-card__line">{t('admin.queue.group', { name: evidence.groupName })}</p>
       ) : null}
+      {report.context === 'group' && evidence.groupPart ? (
+        <p className="mod-card__line mod-card__line--sun">
+          {t('admin.queue.groupPart', { part: t(`admin.reset.parts.${evidence.groupPart}`) })}
+        </p>
+      ) : null}
+      {report.context === 'group' && evidence.groupPhoto ? (
+        <div className="mod-card__photo">
+          <GroupBadge name={evidence.groupName ?? '?'} photoPath={evidence.groupPhoto} large />
+          <span className="mod-card__line">{t('admin.queue.groupPhoto')}</span>
+        </div>
+      ) : null}
       {report.context === 'group' && evidence.groupDescription ? (
         <p className="mod-card__line">
           {t('admin.queue.groupDescription', { description: evidence.groupDescription })}
@@ -235,6 +263,30 @@ function ReportCard({ report, onChanged }: { report: QueuedReport; onChanged: ()
         >
           {t('admin.queue.suspend')}
         </button>
+        {report.context === 'group' ? (
+          <button
+            type="button"
+            className="btn btn-ghost"
+            disabled={busy || !online}
+            onClick={() =>
+              sheet.open(
+                <ResetGroupSheet
+                  report={report.id}
+                  parts={(['name', 'description', 'photo'] as GroupPart[]).filter(
+                    (part) =>
+                      (part !== 'description' || evidence.groupDescription) &&
+                      (part !== 'photo' || evidence.groupPhoto),
+                  )}
+                  reported={evidence.groupPart}
+                  onDone={onChanged}
+                />,
+                { label: t('admin.reset.title') },
+              )
+            }
+          >
+            {t('admin.queue.reset')}
+          </button>
+        ) : null}
       </div>
     </li>
   )
@@ -332,6 +384,80 @@ function SuspensionCard({
             }
           />
         )}
+      </div>
+    </li>
+  )
+}
+
+/**
+ * A group's reset its owner asked to have reviewed (task 9): what it replaced, why, the owner's
+ * words; Keep or Restore. Better left to a moderator who didn't make it.
+ */
+function ResetCard({ reset, onChanged }: { reset: GroupResetReview; onChanged: () => void }) {
+  const { t } = useTranslation()
+  const toast = useToast()
+  const online = useOnline()
+  const when = useDateTime()
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+
+  async function answer(restore: boolean) {
+    setBusy(true)
+    setFailed(false)
+    const result = await answerGroupResetReview(reset.id, restore)
+    setBusy(false)
+    if (!result.ok) return setFailed(true)
+    toast(
+      t(result.value === 'notAsked' ? 'admin.resets.notAsked' : `admin.resets.${result.value}`),
+      { icon: result.value === 'notAsked' ? 'info' : 'check' },
+    )
+    onChanged()
+  }
+
+  const before =
+    reset.part === 'photo'
+      ? t('admin.resets.photoBefore')
+      : (reset.before ?? t('admin.resets.nothingBefore'))
+
+  return (
+    <li className="card mod-card">
+      <p className="mod-card__meta">
+        {t(`admin.reset.parts.${reset.part}`)} ·{' '}
+        <time dateTime={reset.askedAt}>{when(reset.askedAt)}</time>
+      </p>
+      <p className="mod-card__line">{t('admin.resets.group', { name: reset.groupName })}</p>
+      <p className="mod-card__line">{t('admin.resets.before', { before })}</p>
+      <p className="mod-card__line">{t('admin.resets.reason', { reason: reset.reason })}</p>
+      <div>
+        <h4 className="mod-card__label">{t('admin.resets.note')}</h4>
+        <p className="mod-card__quote">{reset.note ?? t('admin.queue.noNote')}</p>
+      </div>
+      {reset.mine ? (
+        <p className="mod-card__line mod-card__line--sun">{t('admin.resets.mine')}</p>
+      ) : null}
+      {failed ? (
+        <p className="form-msg" role="alert">
+          <Icon name="alert" />
+          {t('admin.failed')}
+        </p>
+      ) : null}
+      <div className="mod-card__actions">
+        <button
+          type="button"
+          className="btn btn-ghost"
+          disabled={busy || !online}
+          onClick={() => void answer(false)}
+        >
+          {t('admin.resets.keep')}
+        </button>
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={busy || !online}
+          onClick={() => void answer(true)}
+        >
+          {t('admin.resets.restore')}
+        </button>
       </div>
     </li>
   )

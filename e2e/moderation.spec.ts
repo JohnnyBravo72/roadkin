@@ -17,6 +17,7 @@ import {
   mockModerationServer,
   type MySuspensionRow,
   type QueueRow,
+  type ResetRow,
   type SuspensionRow,
 } from './moderationMock'
 import { mockProfileServer } from './profileMock'
@@ -107,6 +108,72 @@ const SUSPENDED: MySuspensionRow = {
   review_asked_at: null,
   review_answer: null,
 }
+
+const GROUP_REPORT: QueueRow = {
+  id: 'r3',
+  created_at: '2026-12-18T11:00:00Z',
+  context: 'group',
+  context_id: 'g1',
+  reason: 'harassment',
+  note: 'The name insults a town',
+  evidence: { group_name: 'Ogres idioti', group_description: 'Mēs braucam', group_part: 'name' },
+  rider_id: 'b4',
+  display_name: 'Oskars',
+  handle: null,
+  open_reports: 1,
+  handled_reports: 0,
+  suspensions: 0,
+  suspended: false,
+  suspended_until: null,
+}
+
+const GROUP_RESET: ResetRow = {
+  id: 'z1',
+  group_id: 'g2',
+  group_name: '#3FA2C1',
+  part: 'name',
+  before: 'Melnie vilki',
+  reason: 'Insults in the name',
+  created_at: '2026-12-18T12:00:00Z',
+  review_asked_at: '2026-12-18T13:00:00Z',
+  review_note: 'It is a band name',
+  mine: false,
+}
+
+test('a group report names the part; the moderator resets it with a reason, and answers a review', async ({
+  page,
+}) => {
+  const errors = collectErrors(page)
+  await start(page)
+  await mockAdminServer(page, 'moderator', { verified: true })
+  const server = await mockModerationServer(page, {
+    reports: [GROUP_REPORT],
+    resets: [GROUP_RESET],
+  })
+  await enterCode(page)
+
+  const card = page.getByRole('listitem').filter({ hasText: 'Ogres idioti' })
+  await expect(card).toContainText('Reported: Name')
+  await card.getByRole('button', { name: 'Reset part…' }).click()
+  const sheet = page.getByRole('dialog', { name: 'Reset part of the group' })
+  await expect(sheet.getByRole('radio', { name: 'Name' })).toHaveAttribute('aria-checked', 'true')
+  await expect(sheet.getByRole('radio', { name: 'Photo' })).toHaveCount(0)
+  await expect(sheet).toContainText('The name becomes neutral')
+  await sheet.getByLabel("Why (shown to the group's owner)").fill('Insults a town')
+  await sheet.getByRole('button', { name: 'Reset', exact: true }).click()
+  await expect(toastRegion(page)).toContainText('Reset. The owner is told.')
+  expect(
+    server.calls.filter((call) => call.fn === 'reset_group_detail').map((call) => call.body),
+  ).toEqual([{ report: 'r3', part: 'name', reason: 'Insults a town' }])
+
+  const review = page.getByRole('region', { name: 'Group changes to review' })
+  await expect(review).toContainText('Before: Melnie vilki')
+  await expect(review).toContainText('It is a band name')
+  await review.getByRole('button', { name: 'Put it back' }).click()
+  await expect(toastRegion(page)).toContainText('Put back. The owner is told.')
+  await expect(review).toHaveCount(0)
+  expect(errors).toEqual([])
+})
 
 test('a moderator suspends a rider for a week with a reason, and dismisses a report in two taps', async ({
   page,

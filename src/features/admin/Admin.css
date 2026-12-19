@@ -147,3 +147,10 @@
   border-color: var(--sun);
   background: var(--sun-a08);
 }
+
+/* A reported group's photo, as reported (task 9). */
+.mod-card__photo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}

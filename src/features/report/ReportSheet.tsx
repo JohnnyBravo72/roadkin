@@ -10,7 +10,17 @@ import '../../screens/KinScreen.css'
 import '../rideOut/RideOut.css'
 import './Report.css'
 
-export type SendReport = (reason: ReportReason, note: string) => Promise<KinApiResult<ReportAnswer>>
+export type SendReport = (
+  reason: ReportReason,
+  note: string,
+  part: string | null,
+) => Promise<KinApiResult<ReportAnswer>>
+
+/** What the report may be about, a part of a group (task 9): the value sent, and its label. */
+export interface ReportPart {
+  value: string
+  label: string
+}
 
 const MAX_NOTE = 500
 
@@ -18,13 +28,23 @@ const MAX_NOTE = 500
  * The report sheet (RK-106): a reason, an optional note, Send. The reporter hears only that it went;
  * the rider isn't told who. Not a way to get help: SOS is.
  */
-export function ReportSheet({ title, send }: { title: string; send: SendReport }) {
+export function ReportSheet({
+  title,
+  send,
+  parts,
+}: {
+  title: string
+  send: SendReport
+  /** "What is wrong", for a group: one of these, or the whole thing (null). */
+  parts?: readonly ReportPart[]
+}) {
   const { t } = useTranslation()
   const { close } = useSheet()
   const toast = useToast()
   const online = useOnline()
   const id = useId()
   const [reason, setReason] = useState<ReportReason | null>(null)
+  const [part, setPart] = useState<string | null>(null)
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
@@ -33,7 +53,7 @@ export function ReportSheet({ title, send }: { title: string; send: SendReport }
     if (!reason) return
     setBusy(true)
     setProblem(null)
-    const result = await send(reason, note)
+    const result = await send(reason, note, part)
     setBusy(false)
     if (!result.ok) return setProblem(t(`report.errors.${result.error}`))
     if (result.value !== 'sent') return setProblem(t(`report.errors.${result.value}`))
@@ -59,6 +79,27 @@ export function ReportSheet({ title, send }: { title: string; send: SendReport }
           </button>
         ))}
       </div>
+      {parts ? (
+        <>
+          <span className="profile-label" id={`${id}-part`}>
+            {t('report.part')}
+          </span>
+          <div className="report-reasons" role="radiogroup" aria-labelledby={`${id}-part`}>
+            {[...parts, { value: null, label: t('report.partWhole') }].map((choice) => (
+              <button
+                key={choice.value ?? 'whole'}
+                type="button"
+                role="radio"
+                className="sos-choice"
+                aria-checked={part === choice.value}
+                onClick={() => setPart(choice.value)}
+              >
+                {choice.label}
+              </button>
+            ))}
+          </div>
+        </>
+      ) : null}
       <label className="profile-label" htmlFor={id}>
         {t('report.note')}
       </label>
@@ -94,7 +135,15 @@ export function ReportSheet({ title, send }: { title: string; send: SendReport }
 }
 
 /** A quiet "Report …" that opens the sheet. */
-export function ReportButton({ label, send }: { label: string; send: SendReport }) {
+export function ReportButton({
+  label,
+  send,
+  parts,
+}: {
+  label: string
+  send: SendReport
+  parts?: readonly ReportPart[]
+}) {
   const sheet = useSheet()
   const online = useOnline()
   return (
@@ -102,7 +151,7 @@ export function ReportButton({ label, send }: { label: string; send: SendReport 
       type="button"
       className="link-btn report-button"
       disabled={!online}
-      onClick={() => sheet.open(<ReportSheet title={label} send={send} />, { label })}
+      onClick={() => sheet.open(<ReportSheet title={label} send={send} parts={parts} />, { label })}
     >
       {label}
     </button>

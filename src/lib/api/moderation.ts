@@ -58,7 +58,14 @@ export interface ReportEvidence {
   /** A reported group's name and description then (M7 task 7). */
   groupName?: string
   groupDescription?: string
+  /** Its photo then, and the part reported (task 9). */
+  groupPhoto?: string
+  groupPart?: GroupPart
 }
+
+/** A part of a group a report names and a moderator may reset (task 9). */
+export type GroupPart = 'name' | 'description' | 'photo'
+export const GROUP_PARTS: readonly GroupPart[] = ['name', 'description', 'photo']
 
 export type ReportContext = 'profile' | 'rideOut' | 'group' | 'other'
 
@@ -111,6 +118,8 @@ function toEvidence(raw: unknown): ReportEvidence {
     departsAt: text(value.departs_at),
     groupName: text(value.group_name),
     groupDescription: text(value.group_description),
+    groupPhoto: text(value.group_photo),
+    groupPart: GROUP_PARTS.find((part) => part === value.group_part),
   }
 }
 
@@ -240,4 +249,71 @@ export async function answerReview(
 export async function liftSuspension(rider: string): Promise<KinApiResult<boolean>> {
   const result = await call(() => supabase().rpc('lift_suspension', { rider }))
   return result.ok ? { ok: true, value: result.value === true } : result
+}
+
+// ---------- a group's name, description or photo (task 9) ----------
+
+/** 'notOpen': handled meanwhile; 'gone': the group is. */
+export async function resetGroupDetail(
+  report: string,
+  part: GroupPart,
+  reason: string,
+): Promise<KinApiResult<'done' | 'notOpen' | 'gone'>> {
+  const result = await call(() =>
+    supabase().rpc('reset_group_detail', { report, part, reason: reason.trim() }),
+  )
+  if (!result.ok) return result
+  if (result.value === 'done') return { ok: true, value: 'done' }
+  if (result.value === 'not_open') return { ok: true, value: 'notOpen' }
+  if (result.value === 'gone') return { ok: true, value: 'gone' }
+  return { ok: false, error: 'unknown' }
+}
+
+/** A reset whose group's owner asked for a review. */
+export interface GroupResetReview {
+  id: string
+  groupId: string
+  groupName: string
+  part: GroupPart
+  /** What the reset replaced: the name, the description or the photo's path. */
+  before: string | null
+  reason: string
+  at: string
+  askedAt: string
+  note: string | null
+  /** This moderator made the reset: a review is better left to another one. */
+  mine: boolean
+}
+
+export async function groupResetReviews(): Promise<KinApiResult<GroupResetReview[]>> {
+  const result = await call(() => supabase().rpc('moderation_group_resets'))
+  if (!result.ok) return result
+  return {
+    ok: true,
+    value: (result.value ?? []).map((row) => ({
+      id: row.id,
+      groupId: row.group_id,
+      groupName: row.group_name,
+      part: GROUP_PARTS.find((part) => part === row.part) ?? 'name',
+      before: row.before,
+      reason: row.reason,
+      at: row.created_at,
+      askedAt: row.review_asked_at,
+      note: row.review_note,
+      mine: row.mine === true,
+    })),
+  }
+}
+
+/** Keep the reset, or put back what it replaced. 'notAsked': answered meanwhile. */
+export async function answerGroupResetReview(
+  reset: string,
+  restore: boolean,
+): Promise<KinApiResult<'kept' | 'restored' | 'notAsked'>> {
+  const result = await call(() => supabase().rpc('answer_group_reset_review', { reset, restore }))
+  if (!result.ok) return result
+  if (result.value === 'kept' || result.value === 'restored')
+    return { ok: true, value: result.value }
+  if (result.value === 'not_asked') return { ok: true, value: 'notAsked' }
+  return { ok: false, error: 'unknown' }
 }

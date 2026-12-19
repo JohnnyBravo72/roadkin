@@ -203,3 +203,12 @@
 .group-photo-picker__actions .link-btn {
   min-height: var(--touch-min);
 }
+
+/* A moderator's change, for the owner (task 9): framed in gold, as Home's suspension card. */
+.group-reset {
+  border-color: var(--sun-a25);
+}
+
+.group-reset .h-m {
+  margin: 0;
+}
