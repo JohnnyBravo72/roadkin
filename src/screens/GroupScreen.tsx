@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 import { paths } from '../app/paths'
@@ -8,12 +8,25 @@ import { useSheet } from '../components/sheet/sheetContext'
 import { useToast } from '../components/toast/toastContext'
 import { useAuth } from '../features/auth/authContext'
 import { SignInFirst } from '../features/auth/SignInFirst'
+import {
+  GroupInvited,
+  GroupRequests,
+  InviteFriendsButton,
+  JoinModeRow,
+  ManageMember,
+} from '../features/groups/GroupAdmin'
 import { GroupBadge } from '../features/groups/GroupRow'
 import { GroupsFailed, GroupsLoading } from '../features/groups/GroupsPanels'
 import { LeaveSheet } from '../features/groups/GroupSheets'
 import { useJoinSheet } from '../features/groups/useJoinSheet'
-import { groupFacts, joinWayOf, pendingText } from '../features/groups/groupText'
-import { useGroupMembers, useGroupPage } from '../features/groups/useGroups'
+import {
+  groupFacts,
+  joinWayOf,
+  mayInvite,
+  mayManage,
+  pendingText,
+} from '../features/groups/groupText'
+import { useGroupMembers, useGroupPage, type Loaded } from '../features/groups/useGroups'
 import { RiderRow } from '../features/kin/RiderRow'
 import { useLongDate } from '../features/kin/useLongDate'
 import { Avatar } from '../features/profile/Avatar'
@@ -62,8 +75,31 @@ function GroupView({ groupId, riderId }: { groupId: string; riderId: string }) {
   if (state.status === 'loading') return <GroupsLoading />
   if (state.status === 'error') return <GroupsFailed error={state.error} onRetry={reload} />
   if (!group) return <Unavailable />
+  return <GroupBody group={group} riderId={riderId} reload={reload} />
+}
 
+/**
+ * The page itself. Its member list is read once and serves the requests card, the members, the
+ * invites and Invite friends; any change reads both again.
+ */
+function GroupBody({
+  group,
+  riderId,
+  reload,
+}: {
+  group: GroupPage
+  riderId: string
+  reload: () => void
+}) {
+  const { t } = useTranslation()
   const member = group.myStatus === 'member'
+  const admin = member && (group.myRole === 'owner' || group.myRole === 'admin')
+  const members = useGroupMembers(group.id, member)
+  const list = members.state.status === 'ready' ? members.state.value : []
+  const changed = () => {
+    reload()
+    members.reload()
+  }
   return (
     <div className="screen-stack">
       <header className="group-head">
@@ -88,8 +124,24 @@ function GroupView({ groupId, riderId }: { groupId: string; riderId: string }) {
         </p>
       ) : null}
       <Standing group={group} onChanged={reload} />
+      {admin ? <GroupRequests group={group} members={list} onChanged={changed} /> : null}
       {member && group.pending ? <Opening group={group} onLeft={reload} /> : null}
-      {member ? <Members groupId={group.id} riderId={riderId} /> : null}
+      {group.myRole === 'owner' && !group.closed ? (
+        <JoinModeRow group={group} onChanged={changed} />
+      ) : null}
+      {member ? (
+        <Members
+          group={group}
+          riderId={riderId}
+          state={members.state}
+          reload={members.reload}
+          onChanged={changed}
+        />
+      ) : null}
+      {admin ? <GroupInvited group={group} members={list} onChanged={changed} /> : null}
+      {mayInvite(group) && members.state.status === 'ready' ? (
+        <InviteFriendsButton group={group} members={list} onChanged={changed} />
+      ) : null}
       <Actions group={group} onChanged={reload} />
     </div>
   )
@@ -191,9 +243,20 @@ function Opening({ group, onLeft }: { group: GroupPage; onLeft: () => void }) {
   )
 }
 
-function Members({ groupId, riderId }: { groupId: string; riderId: string }) {
+function Members({
+  group,
+  riderId,
+  state,
+  reload,
+  onChanged,
+}: {
+  group: GroupPage
+  riderId: string
+  state: Loaded<GroupMember[]>
+  reload: () => void
+  onChanged: () => void
+}) {
   const { t } = useTranslation()
-  const { state, reload } = useGroupMembers(groupId, true)
   return (
     <section className="group-section" aria-labelledby="group-members">
       <h2 className="eyebrow" id="group-members">
@@ -208,7 +271,11 @@ function Members({ groupId, riderId }: { groupId: string; riderId: string }) {
           {state.value
             .filter((member) => member.status === 'member')
             .map((member) => (
-              <MemberRow key={member.id} member={member} own={member.id === riderId} />
+              <MemberRow key={member.id} member={member} own={member.id === riderId}>
+                {mayManage(group, member, riderId) ? (
+                  <ManageMember group={group} member={member} onChanged={onChanged} />
+                ) : null}
+              </MemberRow>
             ))}
         </ul>
       )}
@@ -216,7 +283,15 @@ function Members({ groupId, riderId }: { groupId: string; riderId: string }) {
   )
 }
 
-function MemberRow({ member, own }: { member: GroupMember; own: boolean }) {
+function MemberRow({
+  member,
+  own,
+  children,
+}: {
+  member: GroupMember
+  own: boolean
+  children?: ReactNode
+}) {
   const { t } = useTranslation()
   const role = member.role === 'member' ? null : t(`groups.roles.${member.role}`)
   if (own) {
@@ -243,7 +318,9 @@ function MemberRow({ member, own }: { member: GroupMember; own: boolean }) {
         avatarPath: member.avatarPath,
       }}
       detail={role ?? undefined}
-    />
+    >
+      {children}
+    </RiderRow>
   )
 }
 

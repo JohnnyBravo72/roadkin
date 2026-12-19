@@ -1,5 +1,12 @@
 import type { TFunction } from 'i18next'
-import { groupPath, kinTabPath, paths, rideOutPath, riderPath } from '../../app/paths'
+import {
+  groupPath,
+  groupsTabPath,
+  kinTabPath,
+  paths,
+  rideOutPath,
+  riderPath,
+} from '../../app/paths'
 import type { IconName } from '../../components/icons/iconNames'
 import type { InboxEntry, InboxKind } from '../../lib/api/inbox'
 
@@ -18,6 +25,9 @@ export const INBOX_ICONS: Record<InboxKind, IconName> = {
   staffReportNew: 'alert',
   staffReviewAsked: 'info',
   groupOpening: 'groups',
+  groupInvite: 'groups',
+  groupRequest: 'users',
+  groupJoined: 'check',
   reportActioned: 'check',
   reportDismissed: 'info',
 }
@@ -54,7 +64,11 @@ export function inboxTarget(entry: InboxEntry): string | null {
       return paths.admin
     // The group's page says when, and offers Leave.
     case 'groupOpening':
+    case 'groupRequest':
+    case 'groupJoined':
       return entry.groupId ? groupPath(entry.groupId) : null
+    case 'groupInvite':
+      return groupsTabPath('invites')
     default:
       return entry.rideId ? rideOutPath(entry.rideId) : null
   }

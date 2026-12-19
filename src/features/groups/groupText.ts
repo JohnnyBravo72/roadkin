@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next'
-import type { Group } from '../../lib/api/groups'
+import type { Group, GroupMember } from '../../lib/api/groups'
 
 /**
  * A group's initials for its badge while it has no photo (D71; the photo comes with task 9): the
@@ -41,4 +41,18 @@ export function joinWayOf(group: Group): JoinWay | null {
   if (group.myStatus === 'invited') return 'accept'
   if (group.myStatus !== null) return null
   return group.joinMode === 'anyone' ? 'join' : group.joinMode === 'ask' ? 'ask' : null
+}
+
+/** Whether the signed-in owner or admin may act on this member: admins never on the owner or admins. */
+export function mayManage(group: Group, member: GroupMember, riderId: string): boolean {
+  if (member.id === riderId || member.status !== 'member') return false
+  if (group.myRole === 'owner') return true
+  return group.myRole === 'admin' && member.role === 'member'
+}
+
+/** Whether the rider may invite: the owner and admins always, members while the group is listed. */
+export function mayInvite(group: Group): boolean {
+  if (group.closed || group.myStatus !== 'member') return false
+  if (group.myRole === 'owner' || group.myRole === 'admin') return true
+  return group.joinMode !== 'invite'
 }

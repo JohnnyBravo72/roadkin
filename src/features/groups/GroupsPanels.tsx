@@ -69,7 +69,7 @@ export function MyGroupsPanel({
   return (
     <ul className="kin-list__items">
       {groups.map((group) => (
-        <GroupRow key={group.id} group={group} />
+        <GroupRow key={group.id} group={group} requests={group.openRequests ?? 0} />
       ))}
     </ul>
   )

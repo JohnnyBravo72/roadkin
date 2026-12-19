@@ -48,6 +48,7 @@ describe('reading groups', () => {
           myStatus: 'invited',
           myRole: null,
           invitedBy: { id: 'a1', name: 'Alise' },
+          openRequests: null,
         },
       ],
     })
@@ -163,5 +164,61 @@ describe('Report group', () => {
       reason: 'spam',
       note: 'A rude name',
     })
+  })
+})
+
+describe('owners and admins', () => {
+  it('reads what each action came to', async () => {
+    client.rpc.mockResolvedValue(answer('not_pending'))
+    expect(await api.answerJoinRequest('g1', 'r1', true)).toEqual({ ok: true, value: 'notPending' })
+    expect(client.rpc).toHaveBeenLastCalledWith('answer_join_request', {
+      group_id: 'g1',
+      rider: 'r1',
+      accept: true,
+    })
+    client.rpc.mockResolvedValue(answer('too_many_admins'))
+    expect(await api.setGroupRole('g1', 'r1', 'admin')).toEqual({
+      ok: true,
+      value: 'tooManyAdmins',
+    })
+    client.rpc.mockResolvedValue(answer('banned'))
+    expect(await api.removeFromGroup('g1', 'r1', true)).toEqual({ ok: true, value: 'banned' })
+    expect(client.rpc).toHaveBeenLastCalledWith('remove_from_group', {
+      group_id: 'g1',
+      rider: 'r1',
+      ban: true,
+    })
+  })
+
+  it('says when a more open mode applies', async () => {
+    client.rpc.mockResolvedValue(
+      answer([{ result: 'pending', applies_at: '2027-01-15T10:00:00Z' }]),
+    )
+    expect(await api.setJoinMode('g1', 'anyone')).toEqual({
+      ok: true,
+      value: { result: 'pending', appliesAt: '2027-01-15T10:00:00Z' },
+    })
+  })
+
+  it("says it when the rider's role changed meanwhile", async () => {
+    client.rpc.mockResolvedValue(refused('group.not_owner'))
+    expect(await api.handOverGroup('g1', 'r1')).toEqual({ ok: false, error: 'notOwner' })
+  })
+
+  it('counts the requests waiting for an owner or admin', async () => {
+    client.rpc.mockResolvedValue(
+      answer([
+        {
+          ...ROW,
+          my_status: 'member',
+          my_role: 'owner',
+          invited_by: null,
+          invited_by_name: null,
+          open_requests: 2,
+        },
+      ]),
+    )
+    const result = await api.myGroups()
+    expect(result.ok && result.value[0].openRequests).toBe(2)
   })
 })

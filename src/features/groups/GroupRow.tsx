@@ -23,6 +23,8 @@ interface GroupRowProps {
   showMode?: boolean
   /** A muted line ("Ieva invited you"). */
   detail?: ReactNode
+  /** For an owner or admin: requests waiting, as a gold pill. */
+  requests?: number
   /** The row's buttons, under it. */
   children?: ReactNode
 }
@@ -31,7 +33,13 @@ interface GroupRowProps {
  * One group in a list (DESIGN.md, Groups): badge, name, members and region, where the rider stands
  * as a quiet tag, and a change still waiting. Opens the group's page.
  */
-export function GroupRow({ group, showMode = false, detail, children }: GroupRowProps) {
+export function GroupRow({
+  group,
+  showMode = false,
+  detail,
+  requests = 0,
+  children,
+}: GroupRowProps) {
   const { t } = useTranslation()
   const date = useLongDate()
   const pending = pendingText(group, t, date)
@@ -59,6 +67,15 @@ export function GroupRow({ group, showMode = false, detail, children }: GroupRow
           {pending ? <span className="group-row__pending">{pending}</span> : null}
         </span>
         {tag ? <span className="group-tag">{tag}</span> : null}
+        {requests > 0 ? (
+          <span
+            className="kin-tabs__count"
+            role="img"
+            aria-label={t('groups.admin.requests', { count: requests })}
+          >
+            {requests}
+          </span>
+        ) : null}
       </Link>
       {children ? <div className="kin-row__actions">{children}</div> : null}
     </li>

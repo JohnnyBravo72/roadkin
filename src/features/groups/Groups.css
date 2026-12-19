@@ -146,3 +146,27 @@
   margin-top: 2px;
   color: var(--sun);
 }
+
+/* Owners and admins (task 8): requests on top, framed like an invite being answered in Friends. */
+.group-requests {
+  border-color: var(--accent);
+}
+
+.group-requests .h-m {
+  margin: 0;
+}
+
+/* The owner's "Who can get in" row: the mode, and Change. */
+.group-mode {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.group-mode__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}

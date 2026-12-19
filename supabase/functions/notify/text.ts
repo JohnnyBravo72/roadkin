@@ -43,6 +43,9 @@ export const LINES: Record<string, Record<string, Line>> = {
     staff_report_new: () => 'New reports to review',
     staff_review_asked: () => 'A request to review a suspension',
     group_opening: (_, group) => `Group becoming more open: ${group}`,
+    group_invite: (name, group) => `${name} invited you to ${group}`,
+    group_request: (name, group) => `${name} asks to join ${group}`,
+    group_joined: (_, group) => `You're in the group: ${group}`,
     report_actioned: () => 'We looked at your report and took action',
     report_dismissed: () => 'We looked at your report and took no action',
   },
@@ -61,6 +64,9 @@ export const LINES: Record<string, Record<string, Line>> = {
     staff_report_new: () => 'Jauni ziņojumi izskatīšanai',
     staff_review_asked: () => 'Lūgums pārskatīt apturēšanu',
     group_opening: (_, group) => `Grupa kļūs atvērtāka: ${group}`,
+    group_invite: (name, group) => `${name} tevi ielūdza grupā: ${group}`,
+    group_request: (name, group) => `${name} lūdz pievienoties grupai: ${group}`,
+    group_joined: (_, group) => `Tu esi grupā: ${group}`,
     report_actioned: () => 'Mēs izskatījām tavu ziņojumu un rīkojāmies',
     report_dismissed: () => 'Mēs izskatījām tavu ziņojumu un nerīkojāmies',
   },
@@ -79,6 +85,9 @@ export const LINES: Record<string, Record<string, Line>> = {
     staff_report_new: () => 'Новые жалобы на рассмотрение',
     staff_review_asked: () => 'Просьба пересмотреть приостановку',
     group_opening: (_, group) => `Группа станет открытее: ${group}`,
+    group_invite: (name, group) => `${name} приглашает тебя в группу: ${group}`,
+    group_request: (name, group) => `${name} просится в группу: ${group}`,
+    group_joined: (_, group) => `Ты в группе: ${group}`,
     report_actioned: () => 'Мы рассмотрели твою жалобу и приняли меры',
     report_dismissed: () => 'Мы рассмотрели твою жалобу и не стали принимать меры',
   },
@@ -142,8 +151,9 @@ function pathOf(row: PushRow): string {
   if (row.kind === 'account_suspended' || row.kind === 'suspension_kept') return ''
   if (row.kind.startsWith('staff_')) return 'admin'
   if (row.kind === 'friend_accepted' && row.rider_id) return `friends/${row.rider_id}`
-  // The group's page says when it becomes more open, and offers Leave.
-  if (row.kind === 'group_opening' && row.group_id) return `groups/${row.group_id}`
+  // The group's page: when it becomes more open (with Leave), the requests, the group joined.
+  if (row.kind === 'group_invite') return 'groups?tab=invites'
+  if (row.kind.startsWith('group_') && row.group_id) return `groups/${row.group_id}`
   // A ride the rider was taken off can't be opened: the inbox says what happened.
   if (row.ride_out_id) return `ride/${row.ride_out_id}`
   return 'inbox'

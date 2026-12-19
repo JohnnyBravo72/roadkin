@@ -19,6 +19,9 @@ const KEYS = {
   staff_report_new: 'staffReportNew',
   staff_review_asked: 'staffReviewAsked',
   group_opening: 'groupOpening',
+  group_invite: 'groupInvite',
+  group_request: 'groupRequest',
+  group_joined: 'groupJoined',
   report_actioned: 'reportActioned',
   report_dismissed: 'reportDismissed',
 } as const
@@ -85,6 +88,18 @@ describe('the text of a push', () => {
       path: 'groups/g1',
       tag: 'group_opening:g1:',
     })
+  })
+
+  it('opens Invitations for an invite, and the group for a request or a request let in', () => {
+    const group = { group_id: 'g1', destination_name: 'Gaujas līkumi' }
+    expect(pushMessage(row({ ...group, kind: 'group_invite' }))).toMatchObject({
+      body: 'Anna invited you to Gaujas līkumi',
+      path: 'groups?tab=invites',
+    })
+    expect(pushMessage(row({ ...group, kind: 'group_request' }))?.path).toBe('groups/g1')
+    expect(pushMessage(row({ ...group, kind: 'group_joined', rider_id: null }))?.path).toBe(
+      'groups/g1',
+    )
   })
 
   it.each([

@@ -34,6 +34,12 @@ describe('what an entry opens', () => {
     expect(inboxTarget(entry({ kind: 'groupOpening', groupId: null }))).toBeNull()
   })
 
+  it('an invite opens Invitations; a request, or a request let in, the group', () => {
+    expect(inboxTarget(entry({ kind: 'groupInvite', groupId: 'g1' }))).toBe('/groups?tab=invites')
+    expect(inboxTarget(entry({ kind: 'groupRequest', groupId: 'g1' }))).toBe('/groups/g1')
+    expect(inboxTarget(entry({ kind: 'groupJoined', groupId: 'g1' }))).toBe('/groups/g1')
+  })
+
   it("a report's outcome opens nothing: asking for another look is in the entry itself", () => {
     expect(inboxTarget(entry({ kind: 'reportActioned' }))).toBeNull()
     expect(inboxTarget(entry({ kind: 'reportDismissed' }))).toBeNull()

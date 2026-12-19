@@ -85,7 +85,7 @@ test('Home counts the invitations; accepting says who will see what', async ({ p
   await start(page)
   const server = await mockGroupsServer(page, { groups: [{ ...INVITE }] })
   await page.goto('/')
-  await page.getByRole('link', { name: 'Groups, 1 invitation' }).click()
+  await page.getByRole('link', { name: 'Groups, 1 to answer' }).click()
   await expect(page).toHaveURL('/groups?tab=invites')
   await expect(page.getByRole('tab', { name: /Invitations/ })).toHaveAttribute(
     'aria-selected',

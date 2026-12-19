@@ -48,6 +48,8 @@ export interface Group {
 /** One of the rider's own groups; an invite says who sent it, while the rider may see them. */
 export interface MyGroup extends Group {
   invitedBy: { id: string; name: string | null } | null
+  /** For an owner or admin: the requests waiting for an answer. */
+  openRequests: number | null
 }
 
 /** One group's page. `askAgainAt`: the rider took a request back and may ask again from then. */
@@ -64,6 +66,8 @@ export interface GroupMember {
   /** Owners and admins also get invites they may see and open requests (task 8). */
   status: 'member' | 'invited' | 'requested'
   joinedAt: string | null
+  /** A request: when the rider asked. */
+  askedAt: string | null
 }
 
 /** What went wrong (keys under groups.errors in the language files). */
@@ -79,6 +83,11 @@ export type GroupErrorKey =
   | 'tooManyJoined'
   | 'testersOnly'
   | 'age'
+  | 'notAdmin'
+  | 'notOwner'
+  | 'notAllowed'
+  | 'notMember'
+  | 'closed'
   | 'suspended'
   | 'unknown'
 
@@ -95,6 +104,12 @@ const RULES: Record<string, GroupErrorKey> = {
   'group.too_many_joined': 'tooManyJoined',
   'group.testers_only': 'testersOnly',
   'group.age': 'age',
+  // Owners and admins (task 8): the rider's role changed meanwhile, or the group closed.
+  'group.not_admin': 'notAdmin',
+  'group.not_owner': 'notOwner',
+  'group.not_allowed': 'notAllowed',
+  'group.not_member': 'notMember',
+  'group.closed': 'closed',
 }
 
 function isNetworkError(error: unknown): boolean {
@@ -176,10 +191,12 @@ export async function myGroups(): Promise<GroupResult<MyGroup[]>> {
       (result.value ?? []) as (GroupRow & {
         invited_by: string | null
         invited_by_name: string | null
+        open_requests: number | null
       })[]
     ).map((row) => ({
       ...toGroup(row),
       invitedBy: row.invited_by ? { id: row.invited_by, name: row.invited_by_name } : null,
+      openRequests: row.open_requests ?? null,
     })),
   }
 }
@@ -222,6 +239,7 @@ export async function groupMembers(groupId: string): Promise<GroupResult<GroupMe
         role: string
         status: string
         joined_at: string | null
+        asked_at: string | null
       }[]
     ).map((row) => ({
       id: row.rider_id,
@@ -231,6 +249,7 @@ export async function groupMembers(groupId: string): Promise<GroupResult<GroupMe
       role: oneOf(row.role, ['owner', 'admin', 'member'] as const) ?? 'member',
       status: oneOf(row.status, ['member', 'invited', 'requested'] as const) ?? 'member',
       joinedAt: row.joined_at,
+      askedAt: row.asked_at,
     })),
   }
 }
@@ -379,4 +398,101 @@ export async function groupsABlockEnds(riderId: string): Promise<GroupResult<Gro
       }),
     ),
   }
+}
+
+// ---------- owners and admins (task 8) ----------
+
+/** What an owner's or admin's action came to. */
+export type AdminAnswer =
+  | 'joined'
+  | 'declined'
+  | 'notPending'
+  | 'limit'
+  | 'full'
+  | 'invited'
+  | 'alreadyMember'
+  | 'asked'
+  | 'dailyLimit'
+  | 'unavailable'
+  | 'removed'
+  | 'banned'
+  | 'notMember'
+  | 'done'
+  | 'tooManyAdmins'
+  | 'notReady'
+
+const ADMIN_ANSWERS: Record<string, AdminAnswer> = {
+  joined: 'joined',
+  declined: 'declined',
+  not_pending: 'notPending',
+  limit: 'limit',
+  full: 'full',
+  invited: 'invited',
+  already_member: 'alreadyMember',
+  asked: 'asked',
+  daily_limit: 'dailyLimit',
+  unavailable: 'unavailable',
+  removed: 'removed',
+  banned: 'banned',
+  not_member: 'notMember',
+  done: 'done',
+  too_many_admins: 'tooManyAdmins',
+  not_ready: 'notReady',
+}
+
+async function admin(
+  call: () => PromiseLike<{ data: unknown; error: unknown }>,
+): Promise<GroupResult<AdminAnswer>> {
+  const result = await run(call)
+  if (!result.ok) return result
+  const answer = ADMIN_ANSWERS[String(result.value)]
+  return answer ? { ok: true, value: answer } : { ok: false, error: 'unknown' }
+}
+
+/** Accept or decline a request. Declining tells nobody: the request just looks open. */
+export function answerJoinRequest(groupId: string, riderId: string, accept: boolean) {
+  return admin(() =>
+    supabase().rpc('answer_join_request', { group_id: groupId, rider: riderId, accept }),
+  )
+}
+
+/** Invite a friend. The owner and admins always; any member while the group is listed. */
+export function inviteToGroup(groupId: string, riderId: string) {
+  return admin(() => supabase().rpc('invite_to_group', { group_id: groupId, rider: riderId }))
+}
+
+/** Remove a member or cancel an invite; with `ban`, they can't ask again. Nobody is told. */
+export function removeFromGroup(groupId: string, riderId: string, ban: boolean) {
+  return admin(() =>
+    supabase().rpc('remove_from_group', { group_id: groupId, rider: riderId, ban }),
+  )
+}
+
+/** The owner makes a member an admin (at most 5), or an admin a member again. */
+export function setGroupRole(groupId: string, riderId: string, role: 'admin' | 'member') {
+  return admin(() => supabase().rpc('set_group_role', { group_id: groupId, rider: riderId, role }))
+}
+
+/** The owner hands the group over; they stay on as an admin. */
+export function handOverGroup(groupId: string, riderId: string) {
+  return admin(() => supabase().rpc('hand_over_group', { group_id: groupId, rider: riderId }))
+}
+
+/**
+ * The owner changes who can get in. A less open mode applies now; a more open one tells every
+ * member now and applies 24 hours later (D71), at `appliesAt`.
+ */
+export async function setJoinMode(
+  groupId: string,
+  mode: JoinMode,
+): Promise<GroupResult<{ result: 'applied' | 'pending'; appliesAt: string | null }>> {
+  const result = await run(() =>
+    supabase().rpc('set_join_mode', { group_id: groupId, join_mode: mode }),
+  )
+  if (!result.ok) return result
+  const row = ((result.value ?? []) as { result: string; applies_at: string | null }[])[0]
+  if (!row || (row.result !== 'applied' && row.result !== 'pending')) {
+    return { ok: false, error: 'unknown' }
+  }
+  return { ok: true, value: { result: row.result, appliesAt: row.applies_at } }
 }

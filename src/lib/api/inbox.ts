@@ -22,6 +22,9 @@ const KINDS = {
   staff_report_new: 'staffReportNew',
   staff_review_asked: 'staffReviewAsked',
   group_opening: 'groupOpening',
+  group_invite: 'groupInvite',
+  group_request: 'groupRequest',
+  group_joined: 'groupJoined',
   report_actioned: 'reportActioned',
   report_dismissed: 'reportDismissed',
 } as const
