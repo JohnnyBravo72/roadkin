@@ -311,7 +311,7 @@ test('taking the photo down deletes the file; only the owner edits', async ({ pa
   expect(server.photos.has(path)).toBe(false)
   expect(
     server.calls.filter((call) => call.fn === 'set_group_photo').map((call) => call.body),
-  ).toEqual([{ group_id: 'g1' }])
+  ).toEqual([{ group_id: 'g1', path: null }])
 
   server.groups[0].my_role = 'admin'
   await page.goto('/groups/g1/edit')

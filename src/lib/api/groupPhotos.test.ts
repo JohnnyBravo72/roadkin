@@ -60,7 +60,7 @@ describe("a group's photo", () => {
     )
     expect(client.rpc).toHaveBeenLastCalledWith('set_group_photo', {
       group_id: 'g1',
-      path: undefined,
+      path: null,
     })
     expect(bucket.remove).not.toHaveBeenCalled()
   })

@@ -525,7 +525,8 @@ export async function setGroupPhoto(
   path: string | null,
 ): Promise<GroupResult<null>> {
   const result = await run(() =>
-    supabase().rpc('set_group_photo', { group_id: groupId, path: path ?? undefined }),
+    // Null takes the photo down. The function has no default, so the key must be sent.
+    supabase().rpc('set_group_photo', { group_id: groupId, path: path as string }),
   )
   return result.ok ? { ok: true, value: null } : result
 }

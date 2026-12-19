@@ -334,6 +334,7 @@ export type Database = {
           name: string
           pending_from: string | null
           pending_join_mode: string | null
+          photo_path: string | null
           region: string
           status: string
         }
@@ -347,6 +348,7 @@ export type Database = {
           name: string
           pending_from?: string | null
           pending_join_mode?: string | null
+          photo_path?: string | null
           region: string
           status?: string
         }
@@ -359,6 +361,7 @@ export type Database = {
           name?: string
           pending_from?: string | null
           pending_join_mode?: string | null
+          photo_path?: string | null
           region?: string
           status?: string
         }
@@ -1156,6 +1159,10 @@ export type Database = {
           expires_at: string
         }[]
       }
+      edit_group: {
+        Args: { description: string; group_id: string; name: string }
+        Returns: string
+      }
       end_riding: { Args: Record<PropertyKey, never>; Returns: undefined }
       find_groups: {
         Args: { in_region?: string; query?: string }
@@ -1168,6 +1175,7 @@ export type Database = {
           name: string
           pending_from: string
           pending_join_mode: string
+          photo_path: string
           region: string
         }[]
       }
@@ -1198,6 +1206,7 @@ export type Database = {
           name: string
           pending_from: string
           pending_join_mode: string
+          photo_path: string
           region: string
           status: string
         }[]
@@ -1211,10 +1220,6 @@ export type Database = {
         }[]
       }
       groups_open_to_me: { Args: Record<PropertyKey, never>; Returns: boolean }
-      edit_group: {
-        Args: { description: string; group_id: string; name: string }
-        Returns: string
-      }
       hand_over_group: {
         Args: { group_id: string; rider: string }
         Returns: string
@@ -1327,6 +1332,7 @@ export type Database = {
           open_requests: number
           pending_from: string
           pending_join_mode: string
+          photo_path: string
           region: string
           status: string
         }[]
@@ -1659,7 +1665,10 @@ export type Database = {
           result: string
         }[]
       }
-      set_group_photo: { Args: { group_id: string; path?: string }; Returns: string }
+      set_group_photo: {
+        Args: { group_id: string; path: string }
+        Returns: string
+      }
       set_group_role: {
         Args: { group_id: string; rider: string; role: string }
         Returns: string
