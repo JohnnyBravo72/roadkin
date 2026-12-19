@@ -1088,6 +1088,10 @@ export type Database = {
         Args: { accept: boolean; group_id: string }
         Returns: string
       }
+      answer_group_reset_review: {
+        Args: { reset: string; restore: boolean }
+        Returns: string
+      }
       answer_join_request: {
         Args: { accept: boolean; group_id: string; rider: string }
         Returns: string
@@ -1102,6 +1106,10 @@ export type Database = {
       }
       answer_review: {
         Args: { lift: boolean; suspension: string }
+        Returns: string
+      }
+      ask_group_reset_review: {
+        Args: { note?: string; reset: string }
         Returns: string
       }
       ask_report_review: {
@@ -1131,11 +1139,6 @@ export type Database = {
           odometer_check: boolean
         }[]
       }
-      answer_group_reset_review: {
-        Args: { reset: string; restore: boolean }
-        Returns: string
-      }
-      ask_group_reset_review: { Args: { note?: string; reset: string }; Returns: string }
       block_rider: { Args: { rider: string }; Returns: boolean }
       cancel_ride_out: { Args: { ride_id: string }; Returns: undefined }
       confirm_age: { Args: Record<PropertyKey, never>; Returns: undefined }
@@ -1606,10 +1609,6 @@ export type Database = {
         Args: { grp: string; note?: string; part?: string; reason: string }
         Returns: string
       }
-      reset_group_detail: {
-        Args: { part: string; reason: string; report: string }
-        Returns: string
-      }
       report_ride_out: {
         Args: { note?: string; reason: string; ride: string }
         Returns: string
@@ -1620,6 +1619,10 @@ export type Database = {
       }
       request_to_join: {
         Args: { bike_id?: string; ride_id: string }
+        Returns: string
+      }
+      reset_group_detail: {
+        Args: { part: string; reason: string; report: string }
         Returns: string
       }
       reset_rider_link: { Args: Record<PropertyKey, never>; Returns: string }
