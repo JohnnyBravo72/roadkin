@@ -111,7 +111,7 @@ select is(
 select ok(
   has_function_privilege('anon', 'public.public_ride_out(uuid)', 'execute')
   and not has_function_privilege('anon',
-    'public.post_ride_out(text, timestamptz, text, double precision, double precision, text, text, integer, boolean, text, text, timestamptz, uuid, text)', 'execute')
+    'public.post_ride_out(text, timestamptz, text, double precision, double precision, text, text, integer, boolean, text, text, timestamptz, uuid, text, uuid)', 'execute')
   and not has_function_privilege('anon',
     'public.move_meeting_point(uuid, text, double precision, double precision, text)', 'execute'),
   'Visitors can still open the link preview, and neither post nor move'
