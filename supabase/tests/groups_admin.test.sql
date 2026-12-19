@@ -70,8 +70,8 @@ set local role authenticated;
 select pg_temp.act_as('3904');
 select results_eq(
   $$ select display_name, destination_name, group_id from public.my_notifications() where kind = 'group_invite' $$,
-  $$ values ('Olavs'::text, 'Rīta kafija'::text, pg_temp.g('ask')) $$,
-  '...which names O and the group'
+  $$ values ('Olavs'::text, 'Rīta kafija'::text, null::uuid) $$,
+  '...which names O and the group, not its id: that is for members (the entry opens Invitations)'
 );
 select is(public.answer_group_invite(pg_temp.g('ask'), false), 'declined', 'F declines');
 select is_empty($$ select 1 from public.my_notifications() where kind = 'group_invite' $$,
