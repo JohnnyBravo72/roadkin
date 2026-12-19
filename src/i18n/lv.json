@@ -683,6 +683,25 @@
       "save": "Saglabāt",
       "saved": "Saglabāts",
       "onlyOwner": "Grupas nosaukumu, aprakstu un foto var mainīt tikai tās īpašnieks."
+    },
+    "reset": {
+      "title": {
+        "name": "Moderators mainīja grupas nosaukumu",
+        "description": "Moderators noņēma grupas aprakstu",
+        "photo": "Moderators noņēma grupas foto"
+      },
+      "why": "Kāpēc: {{reason}}",
+      "ask": "Lūgt pārskatīšanu",
+      "askIntro": "Moderators izskatīs izmaiņas vēlreiz un tās paturēs vai atjaunos iepriekšējo. To var lūgt vienu reizi.",
+      "note": "Kāpēc to vajadzētu atjaunot (nav obligāti)",
+      "send": "Nosūtīt",
+      "sent": "Nosūtīts. Moderators izskatīs vēlreiz.",
+      "asked": "Tu lūdzi pārskatīšanu.",
+      "none": "Šīs izmaiņas vairs nevar pārskatīt.",
+      "answer": {
+        "kept": "Pārskatīšana pabeigta: izmaiņas paliek.",
+        "restored": "Pārskatīšana pabeigta: iepriekšējais atjaunots."
+      }
     }
   },
   "screens": {
@@ -1409,7 +1428,10 @@
     "reportDismissed": "Mēs izskatījām tavu ziņojumu un nerīkojāmies",
     "groupInvite": "{{name}} tevi ielūdza grupā: {{destination}}",
     "groupRequest": "{{name}} lūdz pievienoties grupai: {{destination}}",
-    "groupJoined": "Tu esi grupā: {{destination}}"
+    "groupJoined": "Tu esi grupā: {{destination}}",
+    "groupReset": "Moderators mainīja tavu grupu: {{destination}}",
+    "groupResetKept": "Pārskatīšana pabeigta: izmaiņas grupā {{destination}} paliek",
+    "groupResetRestored": "Pārskatīšana pabeigta: grupa {{destination}} ir kā agrāk"
   },
   "riding": {
     "title": "Braukšanas režīms",
@@ -1567,7 +1589,10 @@
         "actioned": "Iepriekš: lēmums rīkoties",
         "dismissed": "Iepriekš: lēmums nerīkoties",
         "byMe": "Iepriekšējais lēmums bija tavs: labāk, lai to izskata cits moderators."
-      }
+      },
+      "groupPart": "Ziņots par: {{part}}",
+      "groupPhoto": "Foto, par kuru ziņots",
+      "reset": "Atiestatīt daļu…"
     },
     "suspend": {
       "title": "Apturēt: {{name}}",
@@ -1596,6 +1621,39 @@
       "lifted": "Apturēšana atcelta. Paziņojums nosūtīts.",
       "reviewKept": "Pārskatīts: atstāts spēkā",
       "notWaiting": "Uz to jau ir atbildēts, vai apturēšana ir beigusies."
+    },
+    "reset": {
+      "title": "Atiestatīt grupas daļu",
+      "which": "Kuru daļu",
+      "parts": {
+        "name": "Nosaukums",
+        "description": "Apraksts",
+        "photo": "Foto"
+      },
+      "what": {
+        "name": "Nosaukums kļūst neitrāls (# un seši simboli); īpašnieks grupu var pārdēvēt.",
+        "description": "Apraksts tiek noņemts.",
+        "photo": "Foto tiek noņemts; grupai redzami iniciāļi."
+      },
+      "reason": "Kāpēc (to redzēs grupas īpašnieks)",
+      "hint": "Īpašnieks var vienu reizi lūgt pārskatīšanu.",
+      "send": "Atiestatīt",
+      "done": "Atiestatīts. Īpašniekam paziņots."
+    },
+    "resets": {
+      "title": "Grupu izmaiņas pārskatīšanai",
+      "group": "Grupa: {{name}}",
+      "before": "Iepriekš: {{before}}",
+      "photoBefore": "iepriekšējais foto",
+      "nothingBefore": "nekas",
+      "reason": "Iemesls: {{reason}}",
+      "note": "Īpašnieka vārdi",
+      "mine": "Šīs izmaiņas veici tu: labāk, lai tās pārskata cits moderators.",
+      "keep": "Paturēt izmaiņas",
+      "restore": "Atjaunot",
+      "kept": "Paturēts. Īpašniekam paziņots.",
+      "restored": "Atjaunots. Īpašniekam paziņots.",
+      "notAsked": "Uz šo pārskatīšanu jau atbildēts."
     }
   },
   "report": {
@@ -1635,6 +1693,13 @@
       "sent": "Nosūtīts. Moderators izskatīs vēlreiz.",
       "already": "Tu jau lūdzi šo ziņojumu izskatīt vēlreiz.",
       "none": "Šo ziņojumu vairs nevar izskatīt vēlreiz."
+    },
+    "part": "Kas nav kārtībā",
+    "partWhole": "Pati grupa",
+    "parts": {
+      "name": "Nosaukums",
+      "description": "Apraksts",
+      "photo": "Foto"
     }
   },
   "suspension": {

@@ -15,6 +15,7 @@ import {
   JoinModeRow,
   ManageMember,
 } from '../features/groups/GroupAdmin'
+import { GroupResetCard } from '../features/groups/GroupResetCard'
 import { GroupBadge } from '../features/groups/GroupRow'
 import { GroupsFailed, GroupsLoading } from '../features/groups/GroupsPanels'
 import { LeaveSheet } from '../features/groups/GroupSheets'
@@ -126,6 +127,7 @@ function GroupBody({
       <Standing group={group} onChanged={reload} />
       {admin ? <GroupRequests group={group} members={list} onChanged={changed} /> : null}
       {member && group.pending ? <Opening group={group} onLeft={reload} /> : null}
+      {group.myRole === 'owner' ? <GroupResetCard groupId={group.id} /> : null}
       {group.myRole === 'owner' && !group.closed ? (
         <>
           <Link to={groupEditPath(group.id)} className="btn btn-ghost group-create">
@@ -351,7 +353,13 @@ function Actions({ group, onChanged }: { group: GroupPage; onChanged: () => void
       {group.myRole !== 'owner' ? (
         <ReportButton
           label={t('report.group')}
-          send={(reason, note) => reportGroup(group.id, reason, note)}
+          parts={(['name', 'description', 'photo'] as const)
+            .filter((part) => part !== 'description' || group.description)
+            .filter((part) => part !== 'photo' || group.photoPath)
+            .map((value) => ({ value, label: t(`report.parts.${value}`) }))}
+          send={(reason, note, part) =>
+            reportGroup(group.id, reason, note, part as 'name' | 'description' | 'photo' | null)
+          }
         />
       ) : null}
     </div>

@@ -25,6 +25,9 @@ const KINDS = {
   group_invite: 'groupInvite',
   group_request: 'groupRequest',
   group_joined: 'groupJoined',
+  group_reset: 'groupReset',
+  group_reset_kept: 'groupResetKept',
+  group_reset_restored: 'groupResetRestored',
   report_actioned: 'reportActioned',
   report_dismissed: 'reportDismissed',
 } as const

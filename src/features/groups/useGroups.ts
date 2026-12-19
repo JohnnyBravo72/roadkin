@@ -5,6 +5,7 @@ import {
   groupPage,
   groupsABlockEnds,
   groupsOpenToMe,
+  myGroupResets,
   myGroups,
   type Group,
   type GroupABlockEnds,
@@ -12,6 +13,7 @@ import {
   type GroupMember,
   type GroupPage,
   type GroupRegion,
+  type GroupReset,
   type GroupResult,
   type MyGroup,
 } from '../../lib/api/groups'
@@ -85,4 +87,9 @@ export function useGroupMembers(groupId: string, member: boolean) {
 /** For the block sheet: the groups a block with this rider ends a place in. */
 export function useGroupsABlockEnds(riderId: string) {
   return useLoaded<GroupABlockEnds[]>(`block:${riderId}`, () => groupsABlockEnds(riderId))
+}
+
+/** For the owner: a moderator's resets of the group, from the last 30 days (task 9). */
+export function useMyGroupResets(groupId: string, owner: boolean) {
+  return useLoaded<GroupReset[]>(owner ? `resets:${groupId}` : null, () => myGroupResets(groupId))
 }

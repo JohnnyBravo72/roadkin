@@ -1088,6 +1088,10 @@ export type Database = {
         Args: { accept: boolean; group_id: string }
         Returns: string
       }
+      answer_group_reset_review: {
+        Args: { reset: string; restore: boolean }
+        Returns: string
+      }
       answer_join_request: {
         Args: { accept: boolean; group_id: string; rider: string }
         Returns: string
@@ -1102,6 +1106,10 @@ export type Database = {
       }
       answer_review: {
         Args: { lift: boolean; suspension: string }
+        Returns: string
+      }
+      ask_group_reset_review: {
+        Args: { note?: string; reset: string }
         Returns: string
       }
       ask_report_review: {
@@ -1256,6 +1264,21 @@ export type Database = {
         Args: { action: string; days?: number; reason?: string; report: string }
         Returns: string
       }
+      moderation_group_resets: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          before: string
+          created_at: string
+          group_id: string
+          group_name: string
+          id: string
+          mine: boolean
+          part: string
+          reason: string
+          review_asked_at: string
+          review_note: string
+        }[]
+      }
       moderation_queue: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1314,6 +1337,17 @@ export type Database = {
           display_name: string
           handle: string
           rider_id: string
+        }[]
+      }
+      my_group_resets: {
+        Args: { group_id: string }
+        Returns: {
+          created_at: string
+          id: string
+          part: string
+          reason: string
+          review_answer: string
+          review_asked_at: string
         }[]
       }
       my_groups: {
@@ -1572,7 +1606,7 @@ export type Database = {
         Returns: string
       }
       report_group: {
-        Args: { grp: string; note?: string; reason: string }
+        Args: { grp: string; note?: string; part?: string; reason: string }
         Returns: string
       }
       report_ride_out: {
@@ -1585,6 +1619,10 @@ export type Database = {
       }
       request_to_join: {
         Args: { bike_id?: string; ride_id: string }
+        Returns: string
+      }
+      reset_group_detail: {
+        Args: { part: string; reason: string; report: string }
         Returns: string
       }
       reset_rider_link: { Args: Record<PropertyKey, never>; Returns: string }

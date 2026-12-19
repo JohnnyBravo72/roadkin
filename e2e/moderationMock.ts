@@ -47,10 +47,25 @@ export interface MySuspensionRow {
   review_answer: 'kept' | 'lifted' | null
 }
 
+/** A group reset whose owner asked for a review (task 9). */
+export interface ResetRow {
+  id: string
+  group_id: string
+  group_name: string
+  part: 'name' | 'description' | 'photo'
+  before: string | null
+  reason: string
+  created_at: string
+  review_asked_at: string
+  review_note: string | null
+  mine: boolean
+}
+
 export interface ModerationServer {
   reports: QueueRow[]
   suspensions: SuspensionRow[]
   mine: MySuspensionRow | null
+  resets: ResetRow[]
   calls: { fn: string; body: Record<string, unknown> }[]
 }
 
@@ -68,6 +83,9 @@ const FUNCTIONS = [
   'lift_suspension',
   'my_suspension',
   'ask_review',
+  'reset_group_detail',
+  'moderation_group_resets',
+  'answer_group_reset_review',
 ]
 
 export async function mockModerationServer(
@@ -78,6 +96,7 @@ export async function mockModerationServer(
     reports: init.reports ?? [],
     suspensions: init.suspensions ?? [],
     mine: init.mine ?? null,
+    resets: init.resets ?? [],
     calls: [],
   }
   const json = (route: Route, body: unknown, status = 200) =>
@@ -151,6 +170,20 @@ export async function mockModerationServer(
         if (body.lift) server.suspensions = server.suspensions.filter((s) => s !== suspension)
         else suspension.review_answer = 'kept'
         return json(route, 'done')
+      }
+      case 'reset_group_detail': {
+        const report = server.reports.find((r) => r.id === body.report)
+        if (!report) return json(route, 'not_open')
+        server.reports = server.reports.filter((r) => r !== report)
+        return json(route, 'done')
+      }
+      case 'moderation_group_resets':
+        return json(route, server.resets)
+      case 'answer_group_reset_review': {
+        const reset = server.resets.find((r) => r.id === body.reset)
+        if (!reset) return json(route, 'not_asked')
+        server.resets = server.resets.filter((r) => r !== reset)
+        return json(route, body.restore ? 'restored' : 'kept')
       }
       case 'lift_suspension': {
         const before = server.suspensions.length

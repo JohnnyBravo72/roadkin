@@ -27,7 +27,7 @@ $$;
 select ok(
   not has_function_privilege('anon', 'public.groups_open_to_me()', 'execute')
   and not has_function_privilege('anon', 'public.my_groups()', 'execute')
-  and not has_function_privilege('anon', 'public.report_group(uuid, text, text)', 'execute'),
+  and not has_function_privilege('anon', 'public.report_group(uuid, text, text, text)', 'execute'),
   'Visitors reach none of it'
 );
 

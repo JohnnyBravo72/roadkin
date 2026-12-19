@@ -679,6 +679,25 @@
       "save": "Save",
       "saved": "Saved",
       "onlyOwner": "Only the group's owner can change its name, description and photo."
+    },
+    "reset": {
+      "title": {
+        "name": "A moderator changed the group's name",
+        "description": "A moderator removed the group's description",
+        "photo": "A moderator took the group's photo down"
+      },
+      "why": "Why: {{reason}}",
+      "ask": "Ask for a review",
+      "askIntro": "A moderator looks at the change again and keeps it or puts it back. You can ask once.",
+      "note": "Why it should be put back (optional)",
+      "send": "Send",
+      "sent": "Sent. A moderator will look again.",
+      "asked": "You asked for a review.",
+      "none": "This change can't be reviewed any more.",
+      "answer": {
+        "kept": "Your review is done: the change stays.",
+        "restored": "Your review is done: it was put back."
+      }
     }
   },
   "screens": {
@@ -1397,7 +1416,10 @@
     "reportDismissed": "We looked at your report and took no action",
     "groupInvite": "{{name}} invited you to {{destination}}",
     "groupRequest": "{{name}} asks to join {{destination}}",
-    "groupJoined": "You're in the group: {{destination}}"
+    "groupJoined": "You're in the group: {{destination}}",
+    "groupReset": "A moderator changed your group: {{destination}}",
+    "groupResetKept": "Your review is done: the change to {{destination}} stays",
+    "groupResetRestored": "Your review is done: {{destination}} is as it was"
   },
   "riding": {
     "title": "Riding mode",
@@ -1552,7 +1574,10 @@
         "actioned": "Earlier: action taken",
         "dismissed": "Earlier: no action taken",
         "byMe": "You decided it earlier: better left to another moderator."
-      }
+      },
+      "groupPart": "Reported: {{part}}",
+      "groupPhoto": "The photo as reported",
+      "reset": "Reset part…"
     },
     "suspend": {
       "title": "Suspend {{name}}",
@@ -1580,6 +1605,39 @@
       "lifted": "Lifted. They are told.",
       "reviewKept": "Review answered: kept",
       "notWaiting": "This was already answered, or the suspension has ended."
+    },
+    "reset": {
+      "title": "Reset part of the group",
+      "which": "Which part",
+      "parts": {
+        "name": "Name",
+        "description": "Description",
+        "photo": "Photo"
+      },
+      "what": {
+        "name": "The name becomes neutral (# and six characters); the owner can rename the group.",
+        "description": "The description goes.",
+        "photo": "The photo comes down; the group shows its initials."
+      },
+      "reason": "Why (shown to the group's owner)",
+      "hint": "The owner can ask once for a review.",
+      "send": "Reset",
+      "done": "Reset. The owner is told."
+    },
+    "resets": {
+      "title": "Group changes to review",
+      "group": "Group: {{name}}",
+      "before": "Before: {{before}}",
+      "photoBefore": "the earlier photo",
+      "nothingBefore": "nothing",
+      "reason": "Reason: {{reason}}",
+      "note": "The owner's words",
+      "mine": "You made this change: better left to another moderator.",
+      "keep": "Keep the change",
+      "restore": "Put it back",
+      "kept": "Kept. The owner is told.",
+      "restored": "Put back. The owner is told.",
+      "notAsked": "This review was answered already."
     }
   },
   "report": {
@@ -1619,6 +1677,13 @@
       "sent": "Sent. A moderator will look again.",
       "already": "You've already asked for another look at this report.",
       "none": "This report can't be looked at again any more."
+    },
+    "part": "What is wrong",
+    "partWhole": "The group itself",
+    "parts": {
+      "name": "Its name",
+      "description": "Its description",
+      "photo": "Its photo"
     }
   },
   "suspension": {

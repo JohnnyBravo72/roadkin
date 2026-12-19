@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import {
+  groupResetReviews,
   moderationQueue,
   runningSuspensions,
+  type GroupResetReview,
   type QueuedReport,
   type RunningSuspension,
 } from '../../lib/api/moderation'
@@ -9,7 +11,13 @@ import { useInboxVersion } from '../live/liveContext'
 
 export type ModerationState =
   | { status: 'loading' }
-  | { status: 'ready'; reports: QueuedReport[]; suspensions: RunningSuspension[] }
+  | {
+      status: 'ready'
+      reports: QueuedReport[]
+      suspensions: RunningSuspension[]
+      /** Group resets whose owner asked for a review (task 9). */
+      resets: GroupResetReview[]
+    }
   | { status: 'error' }
 
 /**
@@ -24,14 +32,21 @@ export function useModeration(): { state: ModerationState; reload: () => void } 
 
   useEffect(() => {
     let current = true
-    void Promise.all([moderationQueue(), runningSuspensions()]).then(([reports, suspensions]) => {
-      if (!current) return
-      if (reports.ok && suspensions.ok) {
-        setState({ status: 'ready', reports: reports.value, suspensions: suspensions.value })
-      } else {
-        setState((last) => (last.status === 'ready' ? last : { status: 'error' }))
-      }
-    })
+    void Promise.all([moderationQueue(), runningSuspensions(), groupResetReviews()]).then(
+      ([reports, suspensions, resets]) => {
+        if (!current) return
+        if (reports.ok && suspensions.ok && resets.ok) {
+          setState({
+            status: 'ready',
+            reports: reports.value,
+            suspensions: suspensions.value,
+            resets: resets.value,
+          })
+        } else {
+          setState((last) => (last.status === 'ready' ? last : { status: 'error' }))
+        }
+      },
+    )
     return () => {
       current = false
     }

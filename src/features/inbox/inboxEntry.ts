@@ -28,6 +28,9 @@ export const INBOX_ICONS: Record<InboxKind, IconName> = {
   groupInvite: 'groups',
   groupRequest: 'users',
   groupJoined: 'check',
+  groupReset: 'alert',
+  groupResetKept: 'info',
+  groupResetRestored: 'check',
   reportActioned: 'check',
   reportDismissed: 'info',
 }
@@ -62,10 +65,13 @@ export function inboxTarget(entry: InboxEntry): string | null {
     case 'staffReportNew':
     case 'staffReviewAsked':
       return paths.admin
-    // The group's page says when, and offers Leave.
+    // The group's page; for a moderator's change it says why, and offers a review.
     case 'groupOpening':
     case 'groupRequest':
     case 'groupJoined':
+    case 'groupReset':
+    case 'groupResetKept':
+    case 'groupResetRestored':
       return entry.groupId ? groupPath(entry.groupId) : null
     case 'groupInvite':
       return groupsTabPath('invites')

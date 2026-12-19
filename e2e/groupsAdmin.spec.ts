@@ -321,6 +321,39 @@ test('taking the photo down deletes the file; only the owner edits', async ({ pa
   await expect(button(page, 'Save')).toHaveCount(0)
 })
 
+test('the owner reads why a moderator changed the group, and asks once for a review', async ({
+  page,
+}) => {
+  await start(page)
+  const server = await mockGroupsServer(page, {
+    groups: [OWNED({ open_requests: 0 })],
+    members: { g1: members() },
+    resets: {
+      g1: [
+        {
+          id: 'z1',
+          part: 'name',
+          reason: 'Insults in the name',
+          created_at: '2026-12-18T12:00:00Z',
+          review_asked_at: null,
+          review_answer: null,
+        },
+      ],
+    },
+  })
+  await page.goto('/groups/g1')
+  const card = page.getByRole('region', { name: "A moderator changed the group's name" })
+  await expect(card).toContainText('Why: Insults in the name')
+  await card.getByRole('button', { name: 'Ask for a review' }).click()
+  await sheet(page).getByLabel('Why it should be put back (optional)').fill('It is a band name')
+  await sheet(page).getByRole('button', { name: 'Send' }).click()
+  await expect(toastRegion(page)).toContainText('Sent. A moderator will look again.')
+  await expect(card).toContainText('You asked for a review.')
+  expect(
+    server.calls.filter((call) => call.fn === 'ask_group_reset_review').map((call) => call.body),
+  ).toEqual([{ reset: 'z1', note: 'It is a band name' }])
+})
+
 for (const lang of LANGUAGE_CODES) {
   test(`owners' and admins' screens fit a phone (${lang})`, async ({ page }, testInfo) => {
     await start(page, lang)
