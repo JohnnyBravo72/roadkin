@@ -98,10 +98,14 @@ export function groupEditPath(groupId: string): string {
  * The ride-out form (M5 task 2): short by default, a long ride, or "Ride again" from one of the
  * rider's past rides (RK-135).
  */
-export function rideNewPath(options: { kind?: 'short' | 'long'; again?: string } = {}): string {
+export function rideNewPath(
+  options: { kind?: 'short' | 'long'; again?: string; group?: string } = {},
+): string {
   const params = new URLSearchParams()
   if (options.kind === 'long') params.set('kind', 'long')
   if (options.again) params.set('again', options.again)
+  // A group ride (task 10): only the group's members see it.
+  if (options.group) params.set('group', options.group)
   const query = params.toString()
   return query ? `${paths.rideNew}?${query}` : paths.rideNew
 }

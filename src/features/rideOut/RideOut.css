@@ -645,3 +645,9 @@
   border-radius: var(--r-sm);
   font-size: var(--fs-body-s);
 }
+
+/* A group ride's line in place of "Who can see it" (task 10). */
+.ride-form__group {
+  margin: 0;
+  padding: 14px 16px;
+}

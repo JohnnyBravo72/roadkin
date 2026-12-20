@@ -28,6 +28,7 @@ export const INBOX_ICONS: Record<InboxKind, IconName> = {
   groupInvite: 'groups',
   groupRequest: 'users',
   groupJoined: 'check',
+  groupRide: 'moto',
   groupReset: 'alert',
   groupResetKept: 'info',
   groupResetRestored: 'check',

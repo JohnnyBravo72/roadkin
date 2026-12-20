@@ -43,7 +43,8 @@ export function RideJoin({ ride, riderId, onChanged }: RideJoinProps) {
   const leader = ride.leaderName ?? t('rideOut.card.aRider')
   const departed = Date.parse(ride.departsAt) <= now
   const full = ride.riderCount >= ride.maxRiders
-  const joinsAtOnce = ride.visibility === 'kin' && ride.leaderIsKin
+  // Friends on a friends' ride, and a group's members on its rides (only they see them).
+  const joinsAtOnce = (ride.visibility === 'kin' && ride.leaderIsKin) || ride.visibility === 'group'
   const disabled = !online || busy
   // "Which bike today?" needs the rider's bikes: until they are here, joining waits.
   const bikesLoading = bikes.status === 'loading'

@@ -22,6 +22,7 @@ const KEYS = {
   group_invite: 'groupInvite',
   group_request: 'groupRequest',
   group_joined: 'groupJoined',
+  group_ride: 'groupRide',
   group_reset: 'groupReset',
   group_reset_kept: 'groupResetKept',
   group_reset_restored: 'groupResetRestored',

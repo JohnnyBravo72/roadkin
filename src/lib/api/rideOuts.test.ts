@@ -89,6 +89,7 @@ describe('ride-outs API', () => {
       returns_at: null,
       bike_id: 'b2',
       start_town: 'Ādaži',
+      group_id: null,
     })
   })
 

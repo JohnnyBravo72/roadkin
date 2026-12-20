@@ -1219,6 +1219,16 @@ export type Database = {
           status: string
         }[]
       }
+      group_ride_outs: {
+        Args: { group_id: string }
+        Returns: Database["public"]["CompositeTypes"]["ride_out_card"][]
+        SetofOptions: {
+          from: "*"
+          to: "ride_out_card"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       groups_a_block_ends: {
         Args: { rider: string }
         Returns: {
@@ -1524,6 +1534,7 @@ export type Database = {
           bike_id?: string
           departs_at: string
           destination_name: string
+          group_id?: string
           kind?: string
           learners_welcome?: boolean
           max_riders?: number
