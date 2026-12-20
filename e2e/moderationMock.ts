@@ -93,10 +93,12 @@ export async function mockModerationServer(
   init: Partial<Omit<ModerationServer, 'calls'>> = {},
 ): Promise<ModerationServer> {
   const server: ModerationServer = {
-    reports: init.reports ?? [],
-    suspensions: init.suspensions ?? [],
-    mine: init.mine ?? null,
-    resets: init.resets ?? [],
+    // Copies (F13): the handlers below change rows in place, and a test's fixtures are shared
+    // with the next test in the same worker.
+    reports: (init.reports ?? []).map((row) => ({ ...row })),
+    suspensions: (init.suspensions ?? []).map((row) => ({ ...row })),
+    mine: init.mine ? { ...init.mine } : null,
+    resets: (init.resets ?? []).map((row) => ({ ...row })),
     calls: [],
   }
   const json = (route: Route, body: unknown, status = 200) =>

@@ -163,3 +163,13 @@ Version 0.7.8 · **Waiting** · your account A (the moderator), B (on the tester
 4. On A, in Admin: "Group changes to review" shows the old name, your reason and B's words, and that you made the change. Put it back: B gets "Your review is done", and the old name is back.
 5. Repeat 1 and 2 for the photo: the group shows its initials. The audit log, at the bottom of Admin, has the resets as yours. Clean up: B leaves the group.
 
+### 17. Group rides (M7 task 10, RK-204)
+Version 0.7.9 · **Waiting** · two accounts on the tester list, A and B, in one group (as in entry 12), and a third account C who is A's friend but not in the group
+
+1. On A, open the group's page: "Group rides" with Plan a group ride. Tap it: the form says only the group's members see the ride and they join without asking; there is no "Who can see it". Post a ride for tomorrow: you're back on the group's page, and the ride is listed.
+2. On B: "A plans a group ride" arrives, also as a push (Settings › Notifications › Groups on). Open it: Join puts B on the ride at once, with the meeting point.
+3. On C (A's friend, not in the group): the ride is nowhere, neither in Ride-outs near you nor by its link.
+4. On B, Ride › Ride-outs near you with a far-away place: the group ride is still listed.
+5. On B: leave the group. B is off the ride, and it can no longer be opened. On A, plan a second group ride; B rejoins the group (invite again), joins it; then A removes B: B is off it again. If B plans a ride and A removes B, B's ride is cancelled and its riders are told.
+6. Clean up: leave the group on both.
+

@@ -16,6 +16,7 @@ import {
   ManageMember,
 } from '../features/groups/GroupAdmin'
 import { GroupResetCard } from '../features/groups/GroupResetCard'
+import { GroupRides } from '../features/groups/GroupRides'
 import { GroupBadge } from '../features/groups/GroupRow'
 import { GroupsFailed, GroupsLoading } from '../features/groups/GroupsPanels'
 import { LeaveSheet } from '../features/groups/GroupSheets'
@@ -137,6 +138,7 @@ function GroupBody({
           <JoinModeRow group={group} onChanged={changed} />
         </>
       ) : null}
+      {member ? <GroupRides groupId={group.id} canPlan={!group.closed} /> : null}
       {member ? (
         <Members
           group={group}

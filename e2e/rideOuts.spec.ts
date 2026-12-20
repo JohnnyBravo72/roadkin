@@ -8,6 +8,7 @@ import {
   startInLanguage,
   toastRegion,
 } from './helpers'
+import { groupRow, mockGroupsServer } from './groupsMock'
 import { mockKinServer } from './kinMock'
 import { fakeOpenFreeMap } from './openFreeMapMock'
 import { mockProfileServer } from './profileMock'
@@ -169,6 +170,8 @@ test('a rider posts a short ride on another bike, sees the preview and finds it 
       'bike_id',
       'departs_at',
       'destination_name',
+      // Null unless it is a group ride (task 10).
+      'group_id',
       'kind',
       'learners_welcome',
       'max_riders',
@@ -279,4 +282,42 @@ test('with one bike there is nothing to choose; the bike is still on the ride, s
   await expect(page.locator('.ride-card--preview')).toContainText(
     'Mārtiņš Ozols · Honda Africa Twin',
   )
+})
+
+test('a member plans a group ride from the group: only its members see it', async ({
+  page,
+  context,
+}) => {
+  const errors = collectErrors(page)
+  const { server } = await start(page, context)
+  await mockGroupsServer(page, {
+    groups: [
+      groupRow({
+        id: 'g1',
+        name: 'Gaujas līkumi',
+        my_status: 'member',
+        my_role: 'member',
+      }),
+    ],
+  })
+  await page.goto('/groups/g1')
+  await expect(page.getByText('No rides planned yet.')).toBeVisible()
+  await page.getByRole('link', { name: 'Plan a group ride' }).click()
+  await expect(page).toHaveURL('/ride/new?group=g1')
+  await expect(
+    page.getByText('Only the members of Gaujas līkumi see it, and they join without asking.'),
+  ).toBeVisible()
+  await expect(page.getByRole('radio', { name: /Riders nearby/ })).toHaveCount(0)
+
+  await page.getByLabel('Destination').fill('Koknese')
+  await page.getByLabel('Name of the meeting point').fill('Ogres tilts')
+  await pickMeetingPoint(page)
+  await page.getByRole('button', { name: 'Tomorrow' }).click()
+  await page.getByLabel('Time', { exact: true }).fill('10:00')
+  await page.getByRole('button', { name: 'Post ride-out' }).click()
+  await expect(toastRegion(page)).toContainText('Ride-out posted')
+  await expect(page).toHaveURL('/groups/g1')
+  expect(server.posts).toHaveLength(1)
+  expect(server.posts[0]).toMatchObject({ visibility: 'group', group_id: 'g1' })
+  expect(errors).toEqual([])
 })

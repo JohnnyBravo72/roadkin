@@ -9,9 +9,6 @@ import {
 } from '../../lib/api/moderation'
 import { useInboxVersion } from '../live/liveContext'
 
-/** How long to wait before asking a failed first question again. */
-const RETRY_MS = 1500
-
 export type ModerationState =
   | { status: 'loading' }
   | {
@@ -35,32 +32,23 @@ export function useModeration(): { state: ModerationState; reload: () => void } 
 
   useEffect(() => {
     let current = true
-    let again: ReturnType<typeof setTimeout> | undefined
-    // F13: in CI the first question sometimes fails just after the code (perhaps asked before the
-    // session has the second factor). Before saying it didn't work, ask once more a moment later.
-    const ask = (tries: number) => {
-      void Promise.all([moderationQueue(), runningSuspensions(), groupResetReviews()]).then(
-        ([reports, suspensions, resets]) => {
-          if (!current) return
-          if (reports.ok && suspensions.ok && resets.ok) {
-            setState({
-              status: 'ready',
-              reports: reports.value,
-              suspensions: suspensions.value,
-              resets: resets.value,
-            })
-          } else if (tries > 0) {
-            again = setTimeout(() => ask(tries - 1), RETRY_MS)
-          } else {
-            setState((last) => (last.status === 'ready' ? last : { status: 'error' }))
-          }
-        },
-      )
-    }
-    ask(1)
+    void Promise.all([moderationQueue(), runningSuspensions(), groupResetReviews()]).then(
+      ([reports, suspensions, resets]) => {
+        if (!current) return
+        if (reports.ok && suspensions.ok && resets.ok) {
+          setState({
+            status: 'ready',
+            reports: reports.value,
+            suspensions: suspensions.value,
+            resets: resets.value,
+          })
+        } else {
+          setState((last) => (last.status === 'ready' ? last : { status: 'error' }))
+        }
+      },
+    )
     return () => {
       current = false
-      clearTimeout(again)
     }
   }, [live, attempt])
 

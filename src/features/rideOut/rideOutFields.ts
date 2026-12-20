@@ -152,7 +152,9 @@ export function draftFrom(ride: RideOut, now: Date): RideOutDraft {
     date,
     time,
     backTime: ride.kind === 'short' && ride.returnsAt ? localTime(new Date(ride.returnsAt)) : '',
-    visibility: ride.visibility,
+    // "Ride again" from a group ride starts as friends-only, the narrowest to choose from: the
+    // card doesn't carry the group, and the rider picks again.
+    visibility: ride.visibility === 'group' ? 'kin' : ride.visibility,
     pace: ride.pace,
     maxRiders: ride.maxRiders,
     learnersWelcome: ride.learnersWelcome,

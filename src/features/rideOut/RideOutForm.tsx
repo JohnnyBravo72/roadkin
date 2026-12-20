@@ -61,6 +61,8 @@ interface RideOutFormProps {
     save: (fields: RideOutFields) => Promise<RideOutResult<string>>
   }
   onPosted: (rideId: string) => void
+  /** Posting for a group (task 10): only its members see the ride. */
+  group?: { id: string; name: string } | null
 }
 
 type FormError = RideOutFieldError | RideOutErrorKey
@@ -107,6 +109,7 @@ export function RideOutForm({
   bikesVisibility,
   editing,
   onPosted,
+  group = null,
 }: RideOutFormProps) {
   const { t } = useTranslation()
   const toast = useToast()
@@ -148,7 +151,9 @@ export function RideOutForm({
     }
     setError(null)
     setBusy(true)
-    const result = editing ? await editing.save(read.fields) : await postRideOut(read.fields)
+    const result = editing
+      ? await editing.save(read.fields)
+      : await postRideOut({ ...read.fields, groupId: group?.id ?? null })
     setBusy(false)
     if (!result.ok) {
       setError(result.error)
@@ -424,15 +429,26 @@ export function RideOutForm({
         disabled={busy}
       />
 
-      <ChoiceGroup
-        legend={t('rideOut.form.visibility.legend')}
-        name={`${ids}-visibility`}
-        choices={visibilities}
-        value={draft.visibility}
-        onChange={(visibility) => set('visibility', visibility)}
-        disabled={busy}
-        note={t('rideOut.form.whoSees')}
-      />
+      {draft.visibility === 'group' ? (
+        <div className="profile-field">
+          <span className="profile-label">{t('rideOut.form.visibility.legend')}</span>
+          <p className="card ride-form__group">
+            {group
+              ? t('rideOut.form.forGroup', { group: group.name })
+              : t('rideOut.form.groupRide')}
+          </p>
+        </div>
+      ) : (
+        <ChoiceGroup
+          legend={t('rideOut.form.visibility.legend')}
+          name={`${ids}-visibility`}
+          choices={visibilities}
+          value={draft.visibility}
+          onChange={(visibility) => set('visibility', visibility)}
+          disabled={busy}
+          note={t('rideOut.form.whoSees')}
+        />
+      )}
 
       <div className="card ride-form__toggles">
         <div className="ride-form__row">

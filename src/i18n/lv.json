@@ -557,7 +557,10 @@
       "leave": "Pamest grupu",
       "withdraw": "Atsaukt pieprasījumu",
       "openingNote": "Dalībnieki, kas to nevēlas, līdz tam var aiziet.",
-      "openingOwner": "Dalībniekiem tas ir paziņots, tāpēc tie, kas to nevēlas, var aiziet laikus."
+      "openingOwner": "Dalībniekiem tas ir paziņots, tāpēc tie, kas to nevēlas, var aiziet laikus.",
+      "rides": "Grupas braucieni",
+      "planRide": "Plānot grupas braucienu",
+      "noRides": "Braucieni vēl nav plānoti."
     },
     "join": {
       "title": "Pievienoties: {{group}}",
@@ -1207,7 +1210,10 @@
         "nobody": "Šo motociklu redzi tikai tu: sadaļā Privātums › Mani motocikli ir “Tikai es”.",
         "kin": "Tavi draugi redz šo motociklu izbraucienā (Privātums › Mani motocikli).",
         "everyone": "Braucēji, kas redz izbraucienu, redz šo motociklu (Privātums › Mani motocikli)."
-      }
+      },
+      "forGroup": "To redz tikai grupas “{{group}}” dalībnieki, un viņi brauc līdzi bez lūguma.",
+      "groupRide": "Grupas brauciens: to redz tikai grupas dalībnieki, un viņi brauc līdzi bez lūguma.",
+      "notInGroup": "Tu vairs neesi šajā grupā, tāpēc tai braucienu plānot nevari."
     },
     "errors": {
       "network": "Nav savienojuma. Pārbaudi internetu un mēģini vēlreiz.",
@@ -1431,7 +1437,8 @@
     "groupJoined": "Tu esi grupā: {{destination}}",
     "groupReset": "Moderators mainīja tavu grupu: {{destination}}",
     "groupResetKept": "Pārskatīšana pabeigta: izmaiņas grupā {{destination}} paliek",
-    "groupResetRestored": "Pārskatīšana pabeigta: grupa {{destination}} ir kā agrāk"
+    "groupResetRestored": "Pārskatīšana pabeigta: grupa {{destination}} ir kā agrāk",
+    "groupRide": "{{name}} plāno grupas braucienu: {{destination}}"
   },
   "riding": {
     "title": "Braukšanas režīms",

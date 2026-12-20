@@ -9,7 +9,8 @@ import { supabase } from '../supabase'
  */
 
 export type RideKind = 'short' | 'long'
-export type RideVisibility = 'kin' | 'nearby' | 'everyone'
+/** 'group': a group ride (M7 task 10), seen only by the group's members, who join at once. */
+export type RideVisibility = 'kin' | 'nearby' | 'everyone' | 'group'
 export type RidePace = 'chill' | 'steady' | 'spirited'
 /** The reader's part in a ride: they lead it, or their member row's status. */
 export type RideRole = 'leader' | 'requested' | 'joined' | 'declined' | 'left'
@@ -78,6 +79,8 @@ export interface RideOutFields {
   note: string | null
   /** The bike for this ride; null: the main bike (or none). */
   bikeId: string | null
+  /** A group ride's group (task 10); posted only, never changed. */
+  groupId?: string | null
 }
 
 /** What went wrong (keys under rideOut.errors in the language files). */
@@ -114,6 +117,8 @@ const RULES: Record<string, RideOutErrorKey> = {
   // The ride was cancelled or has left (edits, moves and cancelling), or isn't the rider's own.
   'ride_out.closed': 'closed',
   'ride_out.not_found': 'notFound',
+  // Posting for a group the rider isn't in (any more): task 10.
+  'ride_out.group': 'notFound',
   // The rider's account is suspended (supabase/migrations/*_moderation.sql).
   'account.suspended': 'suspended',
 }
@@ -157,7 +162,11 @@ function toRideOut(row: CardRow): RideOut | null {
     riderCount: row.rider_count ?? 1,
     learnersWelcome: row.learners_welcome ?? false,
     note: row.note,
-    visibility: oneOf<RideVisibility>(row.visibility, ['kin', 'nearby', 'everyone'], 'nearby'),
+    visibility: oneOf<RideVisibility>(
+      row.visibility,
+      ['kin', 'nearby', 'everyone', 'group'],
+      'nearby',
+    ),
     cancelled: row.status === 'cancelled',
     planChangedAt: row.plan_changed_at,
     myPlanConfirmedAt: row.my_plan_confirmed_at,
@@ -192,6 +201,7 @@ export async function postRideOut(fields: RideOutFields): Promise<RideOutResult<
       returns_at: fields.returnsAt as string,
       bike_id: fields.bikeId as string,
       start_town: fields.startTown as string,
+      group_id: (fields.groupId ?? null) as string,
     })
     if (error) return failure(error)
     return { ok: true, value: data }
@@ -574,6 +584,20 @@ export async function rideLeaderBikeId(rideId: string): Promise<RideOutResult<st
       .maybeSingle()
     if (error) return failure(error)
     return { ok: true, value: data?.leader_bike_id ?? null }
+  } catch (error) {
+    return failure(error)
+  }
+}
+
+/** A group's upcoming rides, for its members (task 10): soonest first. */
+export async function groupRideOuts(groupId: string): Promise<RideOutResult<RideOut[]>> {
+  try {
+    const { data, error } = await supabase().rpc('group_ride_outs', { group_id: groupId })
+    if (error) return failure(error)
+    return {
+      ok: true,
+      value: (data ?? []).map(toRideOut).filter((ride): ride is RideOut => ride !== null),
+    }
   } catch (error) {
     return failure(error)
   }

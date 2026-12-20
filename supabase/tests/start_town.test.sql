@@ -105,13 +105,14 @@ select is(
    from pg_proc
    where pronamespace = 'public'::regnamespace
      and proname in ('post_ride_out', 'move_meeting_point', 'public_ride_out')),
-  array['move_meeting_point 5 1', 'post_ride_out 14 9', 'public_ride_out 1 0'],
+  -- post_ride_out: 15 since group rides (task 10) added the group, also one that can be left out.
+  array['move_meeting_point 5 1', 'post_ride_out 15 10', 'public_ride_out 1 0'],
   'One version of each function, and only the town was added, as an argument that can be left out'
 );
 select ok(
   has_function_privilege('anon', 'public.public_ride_out(uuid)', 'execute')
   and not has_function_privilege('anon',
-    'public.post_ride_out(text, timestamptz, text, double precision, double precision, text, text, integer, boolean, text, text, timestamptz, uuid, text)', 'execute')
+    'public.post_ride_out(text, timestamptz, text, double precision, double precision, text, text, integer, boolean, text, text, timestamptz, uuid, text, uuid)', 'execute')
   and not has_function_privilege('anon',
     'public.move_meeting_point(uuid, text, double precision, double precision, text)', 'execute'),
   'Visitors can still open the link preview, and neither post nor move'

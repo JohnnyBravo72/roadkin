@@ -2,10 +2,11 @@ import type { ParseKeys } from 'i18next'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router'
-import { paths } from '../app/paths'
+import { groupPath, paths } from '../app/paths'
 import { BackButton } from '../components/BackButton'
 import { useAuth } from '../features/auth/authContext'
 import { SignInFirst } from '../features/auth/SignInFirst'
+import { useGroupPage } from '../features/groups/useGroups'
 import { useMyBikes } from '../features/garage/useGarage'
 import { useMyProfile } from '../features/profile/useMyProfile'
 import { RideOutForm } from '../features/rideOut/RideOutForm'
@@ -17,7 +18,8 @@ import './ProfileScreen.css'
 
 /**
  * Posting a ride-out (/ride/new, M5 task 2): short by default, ?kind=long for a long one,
- * ?again=<id> to start from one of the rider's past rides ("Ride again", RK-135).
+ * ?again=<id> to start from one of the rider's past rides ("Ride again", RK-135), ?group=<id> for
+ * one of the rider's groups (M7 task 10): only its members see the ride.
  */
 export function RideOutFormScreen() {
   const { t } = useTranslation()
@@ -42,6 +44,7 @@ export function RideOutFormScreen() {
           riderId={user.id}
           kind={params.get('kind') === 'long' ? 'long' : 'short'}
           again={again}
+          group={params.get('group')}
         />
       ) : status === 'signedOut' ? (
         <SignInFirst text={t('rideOut.signInFirst')} />
@@ -54,9 +57,10 @@ interface PostRideOutProps {
   riderId: string
   kind: 'short' | 'long'
   again: string | null
+  group: string | null
 }
 
-function PostRideOut({ riderId, kind, again }: PostRideOutProps) {
+function PostRideOut({ riderId, kind, again, group }: PostRideOutProps) {
   const navigate = useNavigate()
   const bikes = useMyBikes(riderId).state
   const profile = useMyProfile(riderId).state
@@ -64,6 +68,18 @@ function PostRideOut({ riderId, kind, again }: PostRideOutProps) {
   const bikesVisibility = profile.status === 'ready' ? profile.profile.bikesVisibility : null
   const onPosted = () => void navigate(paths.ride, { replace: true })
 
+  if (group) {
+    return (
+      <GroupRide
+        groupId={group}
+        kind={kind}
+        riderId={riderId}
+        bikes={bikes.status === 'ready' ? bikes.value : null}
+        name={name}
+        bikesVisibility={bikesVisibility}
+      />
+    )
+  }
   if (again) {
     return (
       <RideAgain
@@ -159,6 +175,46 @@ function RideAgain({
       riderId={riderId}
       bikesVisibility={bikesVisibility}
       onPosted={onPosted}
+    />
+  )
+}
+
+/** A ride for one of the rider's groups (task 10): back to the group's page once posted. */
+function GroupRide({
+  groupId,
+  kind,
+  riderId,
+  bikes,
+  name,
+  bikesVisibility,
+}: Omit<FormPartProps, 'onPosted'> & { groupId: string; kind: 'short' | 'long' }) {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const { state } = useGroupPage(groupId)
+  const [initial] = useState(() => ({
+    ...newDraft(new Date(), kind),
+    visibility: 'group' as const,
+  }))
+  if (state.status === 'loading') {
+    return (
+      <p className="profile-note" aria-busy="true">
+        {t('rideOut.form.loading')}
+      </p>
+    )
+  }
+  if (state.status === 'error' || !state.value || state.value.myStatus !== 'member') {
+    return <p className="profile-note">{t('rideOut.form.notInGroup')}</p>
+  }
+  const group = state.value
+  return (
+    <RideOutForm
+      initial={initial}
+      bikes={bikes}
+      riderName={name}
+      riderId={riderId}
+      bikesVisibility={bikesVisibility}
+      group={{ id: group.id, name: group.name }}
+      onPosted={() => void navigate(groupPath(group.id), { replace: true })}
     />
   )
 }
