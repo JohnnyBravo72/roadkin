@@ -29,7 +29,7 @@ select set_eq(
      where t.tgfoid = 'private.refuse_if_suspended()'::regprocedure $$,
   $$ values ('kin_requests'), ('kin_invites'), ('kin_links'), ('ride_outs'),
             ('ride_meeting_points'), ('ride_members'), ('profiles'), ('groups'),
-            ('group_members') $$,
+            ('group_members'), ('messages') $$,
   'Every table through which one rider reaches another refuses a suspended rider'
 );
 
