@@ -220,6 +220,96 @@ export type Database = {
           },
         ]
       }
+      conversation_reads: {
+        Row: {
+          conversation_id: string
+          last_read_at: string | null
+          muted: boolean
+          rider_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          conversation_id: string
+          last_read_at?: string | null
+          muted?: boolean
+          rider_id: string
+        }
+        Update: {
+          conversation_id?: string
+          last_read_at?: string | null
+          muted?: boolean
+          rider_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversation_reads_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversation_reads_rider_id_fkey"
+            columns: ["rider_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      conversations: {
+        Row: {
+          created_at: string
+          group_id: string | null
+          id: string
+          kind: string
+          last_message_at: string | null
+          rider_a: string | null
+          rider_b: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          group_id?: string | null
+          id?: string
+          kind: string
+          last_message_at?: string | null
+          rider_a?: string | null
+          rider_b?: string | null
+        }
+        Update: {
+          created_at?: string
+          group_id?: string | null
+          id?: string
+          kind?: string
+          last_message_at?: string | null
+          rider_a?: string | null
+          rider_b?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversations_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: true
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_rider_a_fkey"
+            columns: ["rider_a"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_rider_b_fkey"
+            columns: ["rider_b"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       emergency_contacts: {
         Row: {
           created_at: string
@@ -479,6 +569,52 @@ export type Database = {
           },
           {
             foreignKeyName: "kin_requests_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      messages: {
+        Row: {
+          body: string | null
+          conversation_id: string
+          created_at: string
+          deleted_at: string | null
+          deleted_by: string | null
+          id: number
+          sender_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string | null
+          conversation_id: string
+          created_at?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
+          id?: never
+          sender_id: string
+        }
+        Update: {
+          body?: string | null
+          conversation_id?: string
+          created_at?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
+          id?: never
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_sender_id_fkey"
             columns: ["sender_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -1161,6 +1297,19 @@ export type Database = {
         }[]
       }
       contact_notice_opened: { Args: { contact: string }; Returns: undefined }
+      conversation_messages: {
+        Args: { before?: number; conversation: string; page?: number }
+        Returns: {
+          avatar_path: string
+          body: string
+          created_at: string
+          deleted_by: string
+          display_name: string
+          id: number
+          mine: boolean
+          sender_id: string
+        }[]
+      }
       create_group: {
         Args: {
           description: string
@@ -1177,6 +1326,7 @@ export type Database = {
           expires_at: string
         }[]
       }
+      delete_message: { Args: { message: number }; Returns: string }
       edit_group: {
         Args: { description: string; group_id: string; name: string }
         Returns: string
@@ -1280,6 +1430,7 @@ export type Database = {
         Args: { notification?: string }
         Returns: number
       }
+      mark_read: { Args: { conversation: string }; Returns: undefined }
       moderate: {
         Args: { action: string; days?: number; reason?: string; report: string }
         Returns: string
@@ -1349,6 +1500,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      mute_conversation: {
+        Args: { conversation: string; muted: boolean }
+        Returns: boolean
+      }
       my_blocked_riders: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1357,6 +1512,18 @@ export type Database = {
           display_name: string
           handle: string
           rider_id: string
+        }[]
+      }
+      my_conversations: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          group_id: string
+          id: string
+          kind: string
+          last_message_at: string
+          muted: boolean
+          title: string
+          unread: number
         }[]
       }
       my_group_resets: {
@@ -1630,6 +1797,10 @@ export type Database = {
         Args: { grp: string; note?: string; part?: string; reason: string }
         Returns: string
       }
+      report_message: {
+        Args: { message: number; note?: string; reason: string }
+        Returns: string
+      }
       report_ride_out: {
         Args: { note?: string; reason: string; ride: string }
         Returns: string
@@ -1723,6 +1894,10 @@ export type Database = {
           ask_again_at: string
           result: string
         }[]
+      }
+      send_message: {
+        Args: { body: string; conversation: string }
+        Returns: number
       }
       set_group_photo: {
         Args: { group_id: string; path: string }
