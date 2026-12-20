@@ -907,6 +907,7 @@ export type Database = {
           departs_at: string
           destination: unknown
           destination_name: string
+          group_id: string | null
           id: string
           kind: string
           leader_bike_id: string | null
@@ -930,6 +931,7 @@ export type Database = {
           departs_at: string
           destination?: unknown
           destination_name: string
+          group_id?: string | null
           id?: string
           kind?: string
           leader_bike_id?: string | null
@@ -952,6 +954,7 @@ export type Database = {
           departs_at?: string
           destination?: unknown
           destination_name?: string
+          group_id?: string | null
           id?: string
           kind?: string
           leader_bike_id?: string | null
@@ -969,6 +972,13 @@ export type Database = {
           visibility?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "ride_outs_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "ride_outs_leader_bike_id_fkey"
             columns: ["leader_bike_id"]

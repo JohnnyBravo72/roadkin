@@ -170,6 +170,8 @@ test('a rider posts a short ride on another bike, sees the preview and finds it 
       'bike_id',
       'departs_at',
       'destination_name',
+      // Null unless it is a group ride (task 10).
+      'group_id',
       'kind',
       'learners_welcome',
       'max_riders',
