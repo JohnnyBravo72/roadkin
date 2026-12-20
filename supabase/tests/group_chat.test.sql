@@ -12,7 +12,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(66);
+select plan(67);
 
 create function pg_temp.act_as(suffix text, level text default 'aal1') returns void language sql as $$
   select set_config('request.jwt.claims',
@@ -200,13 +200,15 @@ select ok(public.block_rider(pg_temp.rider('4303')), 'B blocks M');
 select pg_temp.act_as('4303');
 select lives_ok($$ select pg_temp.say('m3', 'c1', 'Kur brauksim?') $$, 'M writes');
 select pg_temp.act_as('4306');
+-- Before B writes: writing marks the chat read.
+select is(pg_temp.unread('c1'), 2, 'B''s unread counts O''s two messages, not M''s');
 select lives_ok($$ select pg_temp.say('m4', 'c1', 'Uz Siguldu') $$, 'B writes');
 select ok(
   pg_temp.n('m3') not in (select pg_temp.reads('c1'))
   and not exists (select 1 from public.messages where id = pg_temp.n('m3')),
   'B, who blocked M, doesn''t read M''s message'
 );
-select is(pg_temp.unread('c1'), 2, '...nor count it as unread');
+select is(pg_temp.unread('c1'), 0, '...and writing marked the chat read');
 select pg_temp.act_as('4303');
 select ok(
   pg_temp.n('m4') not in (select pg_temp.reads('c1'))
