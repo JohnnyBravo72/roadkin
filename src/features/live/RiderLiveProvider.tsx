@@ -8,7 +8,8 @@ import { createLiveSchedule } from './liveSchedule'
  * While a rider is signed in, listens for the database's "something changed" signals
  * (src/lib/api/riderLive.ts) and for the app coming back to the front, the network or its channel
  * (liveSchedule.ts), and counts them. The Friends lists and Home's badge, the Ride tab and a
- * ride's page, the inbox and Home's bell ask again when their count changes, and RideNewsWatcher says what changed on the rides.
+ * ride's page, the inbox and Home's bell, and the chats ask again when their count changes, and
+ * RideNewsWatcher says what changed on the rides.
  */
 export function RiderLiveProvider({ children }: { children: ReactNode }) {
   const { status, user } = useAuth()
@@ -18,6 +19,7 @@ export function RiderLiveProvider({ children }: { children: ReactNode }) {
     ride: 0,
     inbox: 0,
     riding: 0,
+    chat: 0,
     at: 0,
   })
 
@@ -29,6 +31,7 @@ export function RiderLiveProvider({ children }: { children: ReactNode }) {
         ride: due.has('ride') ? v.ride + 1 : v.ride,
         inbox: due.has('inbox') ? v.inbox + 1 : v.inbox,
         riding: due.has('riding') ? v.riding + 1 : v.riding,
+        chat: due.has('chat') ? v.chat + 1 : v.chat,
         at: Date.now(),
       }))
     })

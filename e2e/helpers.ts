@@ -156,7 +156,11 @@ export async function expectWordsFit(page: Page) {
       ...document.querySelectorAll<HTMLElement>('h1, h2, h3, button, a.btn, .tab__label'),
     ].filter(
       (el) =>
-        !el.closest('[inert]') && el.checkVisibility() && getComputedStyle(el).display !== 'inline',
+        !el.closest('[inert]') &&
+        el.checkVisibility() &&
+        getComputedStyle(el).display !== 'inline' &&
+        // Clipped until it has the keyboard focus (a chat message's options): not on screen.
+        getComputedStyle(el).clipPath !== 'inset(50%)',
     )
     for (const el of elements) {
       const before = el.getAttribute('style')
@@ -269,7 +273,11 @@ export async function expectTouchTargets(page: Page) {
     const out: string[] = []
     const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve))
     const controls = [...document.querySelectorAll<HTMLElement>('button, a[href]')].filter(
-      (el) => !el.closest('[inert]') && el.checkVisibility(),
+      (el) =>
+        !el.closest('[inert]') &&
+        el.checkVisibility() &&
+        // Clipped until it has the keyboard focus (a chat message's options): not a touch target.
+        getComputedStyle(el).clipPath !== 'inset(50%)',
     )
     for (const el of controls) {
       el.scrollIntoView({ block: 'center', inline: 'center' })

@@ -11,6 +11,8 @@ import { AccountScreen } from '../screens/AccountScreen'
 import { BikeFormScreen } from '../screens/BikeFormScreen'
 import { BikeScreen } from '../screens/BikeScreen'
 import { BlockedRidersScreen } from '../screens/BlockedRidersScreen'
+import { ChatListScreen } from '../screens/ChatListScreen'
+import { ChatScreen } from '../screens/ChatScreen'
 import { ContactNoticeScreen } from '../screens/ContactNoticeScreen'
 import { ContactsScreen } from '../screens/ContactsScreen'
 import { DeleteAccountScreen } from '../screens/DeleteAccountScreen'
@@ -97,6 +99,13 @@ export const routes: RouteObject[] = [
       { path: paths.kinScan, element: <ScanScreen /> },
       { path: paths.kinLink, element: <RiderLinkScreen /> },
       { path: paths.kinRider, element: <RiderScreen /> },
+      { path: paths.chat, element: <ChatListScreen /> },
+      {
+        // One chat: its own message field where the tab bar would be; the SOS pill stays.
+        path: paths.chatConversation,
+        element: <ChatScreen />,
+        handle: { tabBar: false } satisfies RouteHandle,
+      },
       { path: paths.inbox, element: <InboxScreen /> },
       { path: paths.progress, element: <ProgressScreen /> },
       { path: paths.settings, element: <SettingsScreen /> },

@@ -55,6 +55,7 @@ export function createLiveSchedule(read: (due: ReadonlySet<LiveTopic>) => void) 
     due.add('ride')
     due.add('inbox')
     due.add('riding')
+    due.add('chat')
   }
 
   /** The app is in front again, or the phone is back online. */

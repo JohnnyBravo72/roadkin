@@ -8,6 +8,7 @@ import { useAuth } from '../features/auth/authContext'
 import { BikeThumb } from '../features/garage/BikeThumb'
 import { HomeBikePhoto } from '../features/garage/HomeBikePhoto'
 import { serviceName, serviceWhen } from '../features/garage/serviceText'
+import { unreadTotal, useConversations } from '../features/chat/useChat'
 import { useHomeGarage, type HomeGarage } from '../features/garage/useGarage'
 import { useGroupsOpen, useMyGroups } from '../features/groups/useGroups'
 import { HomeBell } from '../features/inbox/HomeBell'
@@ -25,8 +26,8 @@ import './HomeScreen.css'
 /**
  * Home (RK-163, DESIGN.md §4): the rider's photo, greeting and bell (RK-212), the Garage card for the main bike
  * with its service status, then Groups (once they are open to the rider, with the invitations
- * waiting), Friends (with the requests waiting, live), Progress and Settings. Chat and Saved
- * routes join the list only when they ship.
+ * waiting), Friends (with the requests waiting, live), Chat (with groups, its unread messages),
+ * Progress and Settings. Saved routes join the list only when they ship.
  */
 export function HomeScreen() {
   const { t } = useTranslation()
@@ -89,6 +90,7 @@ function HomeRows({ signedIn }: { signedIn: boolean }) {
         badge={waiting}
         badgeLabel={t('kin.requests.badge', { count: waiting })}
       />
+      {signedIn ? <ChatRowLink /> : null}
       <RowLink to={paths.progress} icon="trophy" label={t('screens.progress.title')} />
       <RowLink to={paths.settings} icon="gear" label={t('settings.title')} />
     </RowList>
@@ -115,6 +117,27 @@ function GroupsRow() {
       label={t('groups.title')}
       badge={waiting}
       badgeLabel={t('groups.homeBadge', { count: waiting })}
+    />
+  )
+}
+
+/**
+ * Chat (M7 task 12): with groups, only once they are open to the rider. Unread messages in chats
+ * the rider hasn't muted are a gold pill.
+ */
+function ChatRowLink() {
+  const { t } = useTranslation()
+  const open = useGroupsOpen(true)
+  const { state } = useConversations(open === true)
+  if (open !== true) return null
+  const unread = state.status === 'ready' ? unreadTotal(state.value) : 0
+  return (
+    <RowLink
+      to={paths.chat}
+      icon="chat"
+      label={t('chat.title')}
+      badge={unread}
+      badgeLabel={t('chat.homeBadge', { count: unread })}
     />
   )
 }

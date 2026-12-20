@@ -1,0 +1,275 @@
+/* Chat (M7 task 12; DESIGN.md, Chat). */
+
+/* ---------- the list ---------- */
+.chat-row .kin-row__who {
+  flex: 1 1 auto;
+}
+
+.chat-row .kin-row__text {
+  flex: 1 1 auto;
+}
+
+.chat-row__last {
+  display: block;
+  overflow: hidden;
+  font-size: var(--fs-body-s);
+  color: var(--muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.chat-row__side {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.chat-row__time {
+  font-family: var(--f-code);
+  font-size: var(--fs-body-xs);
+  color: var(--muted);
+}
+
+/* ---------- one chat ---------- */
+/* The field stays at the bottom, also when there are only a few messages. */
+.chat-screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.chat-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.chat-head__who {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: var(--touch-min);
+  color: inherit;
+  text-decoration: none;
+}
+
+.chat-head__name {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* In the first row, between Back and the SOS pill. */
+.chat-mute {
+  flex: none;
+  width: auto;
+  min-height: var(--touch-min);
+}
+
+.chat-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 12px;
+}
+
+.chat-hello {
+  margin: auto 0;
+  text-align: center;
+}
+
+.chat-older {
+  align-self: center;
+  width: auto;
+  min-height: var(--touch-min);
+}
+
+.chat-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chat-day {
+  align-self: center;
+  margin: 12px 0 4px;
+  font-size: var(--fs-body-xs);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.chat-msg {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 2px 4px;
+  max-width: 85%;
+}
+
+.chat-msg--first {
+  margin-top: 8px;
+}
+
+.chat-msg--mine {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+.chat-msg--theirs {
+  align-self: flex-start;
+}
+
+.chat-msg__name {
+  flex-basis: 100%;
+  padding-left: 12px;
+  font-size: var(--fs-body-xs);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.chat-msg__bubble {
+  min-width: 0;
+  padding: 8px 12px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--night-2);
+  /* A long press opens the options (with Copy): no text selection or iOS callout meanwhile. */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.chat-msg--mine .chat-msg__bubble {
+  background: var(--night-3);
+}
+
+.chat-msg__body {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chat-msg__body--deleted {
+  font-style: italic;
+  color: var(--muted);
+}
+
+.chat-msg__time {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--f-code);
+  font-size: var(--fs-body-xs);
+  color: var(--muted);
+  text-align: right;
+}
+
+/* For keyboards and screen readers: shown only while it has the keyboard focus. */
+.chat-msg__more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  color: var(--muted);
+  font-size: var(--fs-body-l);
+}
+
+.chat-msg__more:not(:focus-visible) {
+  position: absolute;
+  width: 1px;
+  min-width: 0;
+  height: 1px;
+  min-height: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ---------- the message field ---------- */
+.chat-composer {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin: 0 calc(-1 * var(--gut-r)) 0 calc(-1 * var(--gut-l));
+  padding: 10px var(--gut-r) var(--bottom-safe) var(--gut-l);
+  border-top: 1px solid var(--line);
+  background: var(--night);
+}
+
+.chat-composer .form-msg {
+  margin: 0 0 8px;
+}
+
+.chat-composer__left {
+  margin: 0 0 6px;
+  font-size: var(--fs-body-xs);
+  color: var(--muted);
+  text-align: right;
+}
+
+.chat-composer__row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.chat-composer__field {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: var(--touch-min);
+  max-height: 9.5em;
+  padding: 10px 16px;
+  resize: none;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--night-2);
+  font: inherit;
+  /* 16 px: iOS doesn't zoom into the field. */
+  font-size: 16px;
+  color: inherit;
+  field-sizing: content;
+}
+
+.chat-composer__send {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.chat-composer__send:disabled {
+  opacity: 0.45;
+}
+
+/* ---------- a message's options ---------- */
+.chat-sheet__quote {
+  display: -webkit-box;
+  margin: 0;
+  padding-left: 12px;
+  overflow: hidden;
+  border-left: 2px solid var(--line);
+  color: var(--muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+
+/* ---------- on a group's page ---------- */
+.group-chat .kin-tabs__count {
+  margin-left: 4px;
+}

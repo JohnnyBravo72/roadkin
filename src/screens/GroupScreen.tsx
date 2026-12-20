@@ -8,6 +8,7 @@ import { useSheet } from '../components/sheet/sheetContext'
 import { useToast } from '../components/toast/toastContext'
 import { useAuth } from '../features/auth/authContext'
 import { SignInFirst } from '../features/auth/SignInFirst'
+import { GroupChatButton } from '../features/chat/GroupChatButton'
 import {
   GroupInvited,
   GroupRequests,
@@ -42,8 +43,8 @@ import '../features/groups/Groups.css'
 /**
  * One group (/groups/<id>, M7 task 7, RK-204, RK-224; DESIGN.md, Groups): its name and what it is
  * about; joining, asking or the invite; for members, a change still waiting with Leave, and who is
- * in it; Leave group and Report group, quiet, at the end. Chat, group rides and, for owners and
- * admins, requests and settings join it with tasks 8, 10 and 12. Nothing here shows whether a
+ * in it; Leave group and Report group, quiet, at the end. Chat (task 12), group rides (task 10)
+ * and, for owners and admins, requests and settings (task 8) are there for members. Nothing here shows whether a
  * request was declined or the rider banned: it just looks open (D71).
  */
 export function GroupScreen() {
@@ -138,6 +139,7 @@ function GroupBody({
           <JoinModeRow group={group} onChanged={changed} />
         </>
       ) : null}
+      {member ? <GroupChatButton groupId={group.id} /> : null}
       {member ? <GroupRides groupId={group.id} canPlan={!group.closed} /> : null}
       {member ? (
         <Members

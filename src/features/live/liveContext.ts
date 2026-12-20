@@ -9,6 +9,8 @@ export interface LiveVersions {
   inbox: number
   /** The same for their riding mode. */
   riding: number
+  /** The same for their chats. */
+  chat: number
   /** When that last happened (0: not yet). */
   at: number
 }
@@ -18,6 +20,7 @@ export const LiveContext = createContext<LiveVersions>({
   ride: 0,
   inbox: 0,
   riding: 0,
+  chat: 0,
   at: 0,
 })
 
@@ -39,6 +42,11 @@ export function useInboxVersion(): number {
 /** Changes when the rider's riding mode should be asked for again (0 outside the provider). */
 export function useRidingVersion(): number {
   return useContext(LiveContext).riding
+}
+
+/** Changes when the rider's chats should be asked for again (0 outside the provider). */
+export function useChatVersion(): number {
+  return useContext(LiveContext).chat
 }
 
 /**
