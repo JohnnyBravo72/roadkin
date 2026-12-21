@@ -36,6 +36,9 @@ const KEYS = {
   group_reset_restored: 'groupResetRestored',
   report_actioned: 'reportActioned',
   report_dismissed: 'reportDismissed',
+  message_removed: 'messageRemoved',
+  message_removed_kept: 'messageRemovedKept',
+  message_restored: 'messageRestored',
 } as const
 
 const row = (extra: Partial<PushRow>): PushRow => ({
@@ -100,6 +103,20 @@ describe('the text of a push', () => {
       path: 'groups/g1',
       tag: 'group_opening:g1:',
     })
+  })
+
+  it("opens the group's chat for a moderator's decision about the rider's message", () => {
+    const own = {
+      display_name: null,
+      rider_id: null,
+      group_id: 'g1',
+      destination_name: 'Vidzemes vilki',
+    }
+    expect(pushMessage(row({ ...own, kind: 'message_removed' }))).toMatchObject({
+      body: 'A moderator deleted your message in Vidzemes vilki',
+      path: 'groups/g1/chat',
+    })
+    expect(pushMessage(row({ ...own, kind: 'message_restored' }))?.path).toBe('groups/g1/chat')
   })
 
   it('opens Invitations for an invite, and the group for a request or a request let in', () => {

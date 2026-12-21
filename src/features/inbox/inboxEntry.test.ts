@@ -40,6 +40,12 @@ describe('what an entry opens', () => {
     expect(inboxTarget(entry({ kind: 'groupJoined', groupId: 'g1' }))).toBe('/groups/g1')
   })
 
+  it("a moderator's decision about the rider's message opens the group's chat, while they read it", () => {
+    expect(inboxTarget(entry({ kind: 'messageRemoved', groupId: 'g1' }))).toBe('/groups/g1/chat')
+    expect(inboxTarget(entry({ kind: 'messageRestored', groupId: 'g1' }))).toBe('/groups/g1/chat')
+    expect(inboxTarget(entry({ kind: 'messageRemovedKept', groupId: null }))).toBeNull()
+  })
+
   it("a report's outcome opens nothing: asking for another look is in the entry itself", () => {
     expect(inboxTarget(entry({ kind: 'reportActioned' }))).toBeNull()
     expect(inboxTarget(entry({ kind: 'reportDismissed' }))).toBeNull()

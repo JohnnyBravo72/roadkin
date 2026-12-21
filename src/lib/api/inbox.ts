@@ -31,6 +31,9 @@ const KINDS = {
   group_reset_restored: 'groupResetRestored',
   report_actioned: 'reportActioned',
   report_dismissed: 'reportDismissed',
+  message_removed: 'messageRemoved',
+  message_removed_kept: 'messageRemovedKept',
+  message_restored: 'messageRestored',
 } as const
 
 export type InboxKind = (typeof KINDS)[keyof typeof KINDS]

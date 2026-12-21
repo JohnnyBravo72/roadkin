@@ -1486,6 +1486,9 @@
     "groupReset": "A moderator changed your group: {{destination}}",
     "groupResetKept": "Your review is done: the change to {{destination}} stays",
     "groupResetRestored": "Your review is done: {{destination}} is as it was",
+    "messageRemoved": "A moderator deleted your message in {{destination}}",
+    "messageRemovedKept": "Your review is done: your message in {{destination}} stays deleted",
+    "messageRestored": "Your review is done: your message in {{destination}} is back",
     "groupRide": "{{name}} plans a group ride: {{destination}}"
   },
   "riding": {

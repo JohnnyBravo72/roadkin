@@ -1501,6 +1501,9 @@
     "groupReset": "Moderators mainīja tavu grupu: {{destination}}",
     "groupResetKept": "Pārskatīšana pabeigta: izmaiņas grupā {{destination}} paliek",
     "groupResetRestored": "Pārskatīšana pabeigta: grupa {{destination}} ir kā agrāk",
+    "messageRemoved": "Moderators izdzēsa tavu ziņu grupā {{destination}}",
+    "messageRemovedKept": "Pārskatīšana pabeigta: tava ziņa grupā {{destination}} paliek izdzēsta",
+    "messageRestored": "Pārskatīšana pabeigta: tava ziņa grupā {{destination}} ir atjaunota",
     "groupRide": "{{name}} plāno grupas braucienu: {{destination}}"
   },
   "riding": {

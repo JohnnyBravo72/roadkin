@@ -17,6 +17,7 @@ import { ContactNoticeScreen } from '../screens/ContactNoticeScreen'
 import { ContactsScreen } from '../screens/ContactsScreen'
 import { DeleteAccountScreen } from '../screens/DeleteAccountScreen'
 import { GarageScreen } from '../screens/GarageScreen'
+import { GroupChatRedirect } from '../screens/GroupChatRedirect'
 import { GroupEditScreen } from '../screens/GroupEditScreen'
 import { GroupFormScreen } from '../screens/GroupFormScreen'
 import { GroupScreen } from '../screens/GroupScreen'
@@ -94,6 +95,7 @@ export const routes: RouteObject[] = [
       { path: paths.groupNew, element: <GroupFormScreen /> },
       { path: paths.group, element: <GroupScreen /> },
       { path: paths.groupEdit, element: <GroupEditScreen /> },
+      { path: paths.groupChat, element: <GroupChatRedirect /> },
       { path: paths.kin, element: <KinScreen /> },
       { path: paths.kinQr, element: <MyQrScreen /> },
       { path: paths.kinScan, element: <ScanScreen /> },

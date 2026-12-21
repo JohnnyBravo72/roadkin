@@ -66,6 +66,10 @@ export const LINES: Record<string, Record<string, Line>> = {
     group_reset_restored: (_, group) => `Your review is done: ${group} is as it was`,
     report_actioned: () => 'We looked at your report and took action',
     report_dismissed: () => 'We looked at your report and took no action',
+    message_removed: (_, group) => `A moderator deleted your message in ${group}`,
+    message_removed_kept: (_, group) =>
+      `Your review is done: your message in ${group} stays deleted`,
+    message_restored: (_, group) => `Your review is done: your message in ${group} is back`,
   },
   lv: {
     friend_request: (name) => `${name} vēlas būt tavs draugs`,
@@ -91,6 +95,10 @@ export const LINES: Record<string, Record<string, Line>> = {
     group_reset_restored: (_, group) => `Pārskatīšana pabeigta: grupa ${group} ir kā agrāk`,
     report_actioned: () => 'Mēs izskatījām tavu ziņojumu un rīkojāmies',
     report_dismissed: () => 'Mēs izskatījām tavu ziņojumu un nerīkojāmies',
+    message_removed: (_, group) => `Moderators izdzēsa tavu ziņu grupā ${group}`,
+    message_removed_kept: (_, group) =>
+      `Pārskatīšana pabeigta: tava ziņa grupā ${group} paliek izdzēsta`,
+    message_restored: (_, group) => `Pārskatīšana pabeigta: tava ziņa grupā ${group} ir atjaunota`,
   },
   ru: {
     friend_request: (name) => `${name} хочет добавить тебя в друзья`,
@@ -116,6 +124,11 @@ export const LINES: Record<string, Record<string, Line>> = {
     group_reset_restored: (_, group) => `Решение пересмотрено: группа ${group} снова как была`,
     report_actioned: () => 'Мы рассмотрели твою жалобу и приняли меры',
     report_dismissed: () => 'Мы рассмотрели твою жалобу и не стали принимать меры',
+    message_removed: (_, group) => `Модератор удалил твоё сообщение в группе ${group}`,
+    message_removed_kept: (_, group) =>
+      `Решение пересмотрено: твоё сообщение в группе ${group} остаётся удалённым`,
+    message_restored: (_, group) =>
+      `Решение пересмотрено: твоё сообщение в группе ${group} восстановлено`,
   },
 }
 
@@ -213,6 +226,8 @@ function pathOf(row: PushRow): string {
   if (row.kind === 'friend_accepted' && row.rider_id) return `friends/${row.rider_id}`
   // The group's page: when it becomes more open (with Leave), the requests, the group joined.
   if (row.kind === 'group_invite') return 'groups?tab=invites'
+  // A moderator's decision about a message: the chat, where the message says why.
+  if (row.kind.startsWith('message_') && row.group_id) return `groups/${row.group_id}/chat`
   if (row.kind.startsWith('group_') && row.group_id) return `groups/${row.group_id}`
   // A ride the rider was taken off can't be opened: the inbox says what happened.
   if (row.ride_out_id) return `ride/${row.ride_out_id}`

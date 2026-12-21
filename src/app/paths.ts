@@ -31,6 +31,8 @@ export const paths = {
   group: '/groups/:groupId',
   /** Its owner changes the name, about and photo (task 9). */
   groupEdit: '/groups/:groupId/edit',
+  /** Its chat, found by the group: where a moderator's notice about a message opens (task 12). */
+  groupChat: '/groups/:groupId/chat',
   kin: '/friends',
   kinQr: '/friends/qr',
   kinScan: '/friends/scan',
@@ -95,6 +97,11 @@ export function groupPath(groupId: string): string {
 /** One chat (M7 task 12). */
 export function chatPath(conversationId: string): string {
   return paths.chatConversation.replace(':conversationId', encodeURIComponent(conversationId))
+}
+
+/** A group's chat, by the group: goes on to the chat itself. */
+export function groupChatPath(groupId: string): string {
+  return paths.groupChat.replace(':groupId', encodeURIComponent(groupId))
 }
 
 /** Where its owner edits the group. */
