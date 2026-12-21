@@ -967,7 +967,7 @@
       "onlySafety": "Tikai drošības brīdinājumi",
       "onlySafetyHint": "Kad pieskaries Sākt braucienu, un izbraucienos, kuros piedalies. Pārējais pagaida un pienāk vienā kopsavilkumā.",
       "groups": "Grupas",
-      "groupsHint": "Ielūgumi un pieprasījumi. Ziņa, ka grupa kļūs atvērtāka, pienāk vienmēr, lai vari laikus aiziet."
+      "groupsHint": "Ielūgumi, pieprasījumi, grupas braucieni un jaunas ziņas sarunās, ne biežāk kā reizi 10 minūtēs par katru sarunu. Ziņa, ka grupa kļūs atvērtāka, pienāk vienmēr, lai vari laikus aiziet."
     },
     "sos": {
       "title": "SOS un ārkārtas gadījumi",

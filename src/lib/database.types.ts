@@ -1169,6 +1169,7 @@ export type Database = {
         Row: {
           ended_at: string | null
           ends_at: string
+          held_messages: number
           held_other: number
           id: string
           ride_out_id: string | null
@@ -1181,6 +1182,7 @@ export type Database = {
         Insert: {
           ended_at?: string | null
           ends_at: string
+          held_messages?: number
           held_other?: number
           id?: string
           ride_out_id?: string | null
@@ -1192,6 +1194,7 @@ export type Database = {
         Update: {
           ended_at?: string | null
           ends_at?: string
+          held_messages?: number
           held_other?: number
           id?: string
           ride_out_id?: string | null
@@ -1751,6 +1754,17 @@ export type Database = {
           start_town_near: boolean
         }[]
       }
+      push_chat_job: {
+        Args: { batch: string }
+        Returns: {
+          auth: string
+          conversation_id: string
+          endpoint: string
+          language: string
+          p256dh: string
+          title: string
+        }[]
+      }
       push_job: {
         Args: { notification: string }
         Returns: {
@@ -1775,6 +1789,7 @@ export type Database = {
         Returns: {
           auth: string
           endpoint: string
+          held_messages: number
           held_other: number
           language: string
           p256dh: string

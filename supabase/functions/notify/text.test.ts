@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest'
 import en from '../../../src/i18n/en.json'
 import lv from '../../../src/i18n/lv.json'
 import ru from '../../../src/i18n/ru.json'
-import { A_RIDER, LINES, pushMessage, summaryMessage, type PushRow } from './text.ts'
+import {
+  A_RIDER,
+  chatMessage,
+  LINES,
+  pushMessage,
+  summaryMessage,
+  type ChatRow,
+  type PushRow,
+} from './text.ts'
 
 const KEYS = {
   friend_request: 'friendRequest',
@@ -118,6 +126,45 @@ describe('the text of a push', () => {
   ])('sums up a ride in the right plural (%s, %i)', (language, count, body) => {
     const message = summaryMessage({ ...row({ language }), held_other: count })
     expect(message).toMatchObject({ body, path: 'inbox' })
+  })
+
+  it.each([
+    ['en', 12, 0, '12 messages while you rode', 'chat'],
+    ['en', 1, 2, '1 message and 2 notifications while you rode', ''],
+    ['lv', 1, 0, '1 ziņa, kamēr brauci', 'chat'],
+    ['lv', 10, 3, '10 ziņu un 3 paziņojumi, kamēr brauci', ''],
+    ['lv', 21, 0, '21 ziņa, kamēr brauci', 'chat'],
+    ['ru', 2, 0, '2 сообщения за время поездки', 'chat'],
+    ['ru', 5, 1, '5 сообщений и 1 уведомление за время поездки', ''],
+  ])(
+    'counts the chat messages that waited (%s, %i and %i)',
+    (language, messages, others, body, path) => {
+      const message = summaryMessage({
+        ...row({ language }),
+        held_messages: messages,
+        held_other: others,
+      })
+      // Both: Home, which shows the bell and Chat.
+      expect(message).toMatchObject({ body, path, tag: 'riding-summary' })
+    },
+  )
+
+  it.each([
+    ['en', 'New messages in Vidzemes vilki'],
+    ['lv', 'Jaunas ziņas grupā Vidzemes vilki'],
+    ['ru', 'Новые сообщения в группе Vidzemes vilki'],
+    ['et', 'New messages in Vidzemes vilki'],
+  ])('says there are new messages in a group, never what or who (%s)', (language, body) => {
+    const chat: ChatRow = {
+      endpoint: 'https://fcm.googleapis.com/fcm/send/x',
+      p256dh: '',
+      auth: '',
+      language,
+      conversation_id: 'c1',
+      title: 'Vidzemes vilki',
+    }
+    // The next push about the chat replaces this one on the phone.
+    expect(chatMessage(chat)).toEqual({ body, path: 'chat/c1', tag: 'chat:c1' })
   })
 
   it('is English for a language it has no lines for, and nothing for an unknown kind', () => {

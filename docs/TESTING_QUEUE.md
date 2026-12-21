@@ -123,6 +123,8 @@ Version 0.7.4 · **Waiting** · two accounts: A (yours, which is also the modera
 8. On A: Leave group, Leave group: back to Groups. On B, reload the group: A is gone from Members.
 9. On B: Leave group in both groups. The sheet says "Nobody else is in it: the group will be deleted." Afterwards Find doesn't list them. The tester list stays for task 8.
 
+Progress: step 1 done on 21 Dec 2026 (both accounts on the tester list; Home shows Groups first on both phones).
+
 ### 13. The three changes after the decisions review (F12)
 Version 0.7.5 · **Waiting** · your account A (the moderator), B and a third account C; for step 5, a group like entry 12's that B owns and A is in (do it before entry 12's step 8), with A and B on the tester list
 
@@ -175,7 +177,7 @@ Version 0.7.9 · **Waiting** · two accounts on the tester list, A and B, in one
 
 
 ### 18. Group chat in the app (M7 task 12, part 1, RK-205)
-Version 0.7.10 · **Not live yet** · two accounts on the tester list, A and B, in one group (as in entry 12), on two phones; B an admin of the group for step 5
+Version 0.7.10 · **Waiting** · two accounts on the tester list, A and B, in one group (as in entry 12), on two phones; B an admin of the group for step 5
 
 1. On A, Home shows Chat under Friends. Open it: the group's chat is listed. Open it: "Say hello…" in an empty chat, the message field at the bottom, no tab bar, and SOS still at the top.
 2. On A, write two lines (a line break between them) and send. On B, with the chat open, the message appears within a few seconds without a reload, under A's name. On B's Home, before opening it, Chat shows a gold number; after opening it, none.
@@ -185,3 +187,13 @@ Version 0.7.10 · **Not live yet** · two accounts on the tester list, A and B, 
 6. On B, report one of A's messages: the sheet says what moderators will see. Send it. (What a moderator sees comes with part 3.)
 7. On A, tap Mute: it says Unmute, and the chat list says Muted, with no gold number for it on Home.
 8. On the group's page, Chat opens the same chat. On A, leave the group: the chat is gone from the list, and an open chat says it can't be opened.
+
+### 19. Chat notifications (M7 task 12, part 2, RK-205)
+Version 0.7.11 · **Not live yet** · two accounts on the tester list, A and B, in one group (as in entry 12); A on a phone with Settings › Notifications › Notifications on this phone on, and Groups on. About 30 minutes, most of it waiting.
+
+1. On A: Settings › Notifications: the Groups line now mentions chat messages. Close RoadKin completely.
+2. On B, write "1" in the group's chat. Within a few seconds A's phone shows "New messages in" and the group's name: no text, no name. Don't tap it.
+3. On B, write "2" and "3" at once. No new push on A. About 10 minutes after the first, one more comes in its place. Tap it: the chat opens, with 1, 2 and 3. Close RoadKin.
+4. On A: Mute the chat, close RoadKin. Ten minutes after step 3, on B, write "4": no push on A, also not 10 minutes later. Unmute.
+5. On A: Settings › Notifications, turn Groups off. On B, write "5": no push. Turn Groups back on, open the chat to read it, close RoadKin.
+6. On A: Ride › Start ride, close RoadKin. On B, write "6" and "7": no push. On A, open RoadKin without opening the chat and tap End ride: one push says "2 messages while you rode". Tap it: Chat opens.

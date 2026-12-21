@@ -110,8 +110,18 @@ describe('notify', () => {
     expect(send).toHaveBeenCalledTimes(1)
   })
 
+  it('sends new chat messages to the phones the database names', async () => {
+    const chat = { ...row('one'), conversation_id: 'c1', title: 'Vidzemes vilki' }
+    const { rpc, send, post } = setUp([chat as unknown as PushRow])
+    expect(await (await post({ chat: ID })).json()).toEqual({ sent: 1, gone: 0, failed: 0 })
+    expect(rpc).toHaveBeenCalledWith('push_chat_job', { batch: ID })
+    expect(rpc).not.toHaveBeenCalledWith('push_job', expect.anything())
+    expect(send).toHaveBeenCalledTimes(1)
+  })
+
   it('refuses a body without an id, and says when the database fails', async () => {
     expect((await setUp([]).post({ notification: 'all' })).status).toBe(400)
+    expect((await setUp([]).post({ chat: 7 })).status).toBe(400)
     expect((await setUp(null).post()).status).toBe(500)
   })
 })

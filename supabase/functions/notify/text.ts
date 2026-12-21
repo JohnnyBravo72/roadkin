@@ -1,6 +1,7 @@
 /**
  * What a push says and opens (RK-206). The lines are the inbox's own (src/i18n, `inbox.*`);
- * text.test.ts keeps the two the same. One row of push_job() in, one notification out.
+ * text.test.ts keeps the two the same. One row of push_job() in, one notification out. Chat
+ * messages and the riding summary have their own lines here, as no inbox entry shows them.
  */
 
 export interface PushRow {
@@ -23,6 +24,19 @@ export interface SummaryRow {
   auth: string
   language: string
   held_other: number
+  /** Chat messages (M7 task 12); missing from a database without them. */
+  held_messages?: number
+}
+
+/** One row of push_chat_job(): new messages in a chat, never what they say or who wrote them. */
+export interface ChatRow {
+  endpoint: string
+  p256dh: string
+  auth: string
+  language: string
+  conversation_id: string
+  /** The group's name. */
+  title: string | null
 }
 
 type Line = (name: string, destination: string) => string
@@ -128,30 +142,64 @@ export function pushMessage(row: PushRow): PushMessage | null {
   }
 }
 
-/** In each language's own plural forms (Intl.PluralRules). */
-const SUMMARIES: Record<string, Partial<Record<Intl.LDMLPluralRule, string>>> = {
-  en: { one: 'notification while you rode', other: 'notifications while you rode' },
+export const CHAT_LINES: Record<string, (group: string) => string> = {
+  en: (group) => `New messages in ${group}`,
+  lv: (group) => `Jaunas ziņas grupā ${group}`,
+  ru: (group) => `Новые сообщения в группе ${group}`,
+}
+
+/** "New messages in Vidzemes vilki": opens the chat; the next one replaces it on the phone. */
+export function chatMessage(row: ChatRow): PushMessage {
+  const language = row.language in CHAT_LINES ? row.language : 'en'
+  return {
+    body: CHAT_LINES[language](row.title ?? ''),
+    path: `chat/${row.conversation_id}`,
+    tag: `chat:${row.conversation_id}`,
+  }
+}
+
+type Forms = Partial<Record<Intl.LDMLPluralRule, string>>
+
+/** The riding summary's words, in each language's own plural forms (Intl.PluralRules). */
+const SUMMARIES: Record<string, { messages: Forms; others: Forms; and: string; rode: string }> = {
+  en: {
+    messages: { one: 'message', other: 'messages' },
+    others: { one: 'notification', other: 'notifications' },
+    and: 'and',
+    rode: ' while you rode',
+  },
   lv: {
-    zero: 'paziņojumu, kamēr brauci',
-    one: 'paziņojums, kamēr brauci',
-    other: 'paziņojumi, kamēr brauci',
+    messages: { zero: 'ziņu', one: 'ziņa', other: 'ziņas' },
+    others: { zero: 'paziņojumu', one: 'paziņojums', other: 'paziņojumi' },
+    and: 'un',
+    rode: ', kamēr brauci',
   },
   ru: {
-    one: 'уведомление за время поездки',
-    few: 'уведомления за время поездки',
-    many: 'уведомлений за время поездки',
-    other: 'уведомления за время поездки',
+    messages: { one: 'сообщение', few: 'сообщения', many: 'сообщений', other: 'сообщения' },
+    others: { one: 'уведомление', few: 'уведомления', many: 'уведомлений', other: 'уведомления' },
+    and: 'и',
+    rode: ' за время поездки',
   },
 }
 
-/** "2 notifications while you rode": one push when riding mode ends, instead of each. */
+/**
+ * "12 messages and 2 notifications while you rode": one push when riding mode ends, instead of
+ * each. Opens the chats, the inbox, or Home when there are both (it shows the two).
+ */
 export function summaryMessage(row: SummaryRow): PushMessage {
   const language = row.language in SUMMARIES ? row.language : 'en'
-  const forms = SUMMARIES[language]
-  const form = new Intl.PluralRules(language).select(row.held_other)
+  const words = SUMMARIES[language]
+  const plural = new Intl.PluralRules(language)
+  const counted = (count: number, forms: Forms) =>
+    `${count} ${forms[plural.select(count)] ?? forms.other}`
+  const messages = row.held_messages ?? 0
+  const parts = [
+    messages > 0 ? counted(messages, words.messages) : null,
+    row.held_other > 0 || messages === 0 ? counted(row.held_other, words.others) : null,
+  ].filter((part) => part !== null)
   return {
-    body: `${row.held_other} ${forms[form] ?? forms.other}`,
-    path: 'inbox',
+    body: parts.join(` ${words.and} `) + words.rode,
+    path: parts.length > 1 ? '' : messages > 0 ? 'chat' : 'inbox',
     tag: 'riding-summary',
   }
 }
