@@ -1516,6 +1516,9 @@
     "groupReset": "Модератор изменил твою группу: {{destination}}",
     "groupResetKept": "Решение пересмотрено: изменение в группе {{destination}} остаётся",
     "groupResetRestored": "Решение пересмотрено: группа {{destination}} снова как была",
+    "messageRemoved": "Модератор удалил твоё сообщение в группе {{destination}}",
+    "messageRemovedKept": "Решение пересмотрено: твоё сообщение в группе {{destination}} остаётся удалённым",
+    "messageRestored": "Решение пересмотрено: твоё сообщение в группе {{destination}} восстановлено",
     "groupRide": "{{name}} планирует выезд группы: {{destination}}"
   },
   "riding": {
