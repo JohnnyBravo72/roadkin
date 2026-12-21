@@ -155,7 +155,7 @@ describe('groups', () => {
     const switchRow = await toggle('Groups')
     expect(
       screen.getByText(
-        'Invitations and requests. A group becoming more open always comes, so you can leave first.',
+        'Invitations, requests, group rides, and new chat messages at most once in 10 minutes a chat. A group becoming more open always comes, so you can leave first.',
       ),
     ).toBeVisible()
     fireEvent.click(switchRow)
