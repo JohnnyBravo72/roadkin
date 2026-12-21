@@ -1,5 +1,12 @@
 import { expect, test, type Page } from '@playwright/test'
-import { chatRow, messageRow, mockChatServer, type ChatRow, type MessageRow } from './chatMock'
+import {
+  chatRow,
+  messageRow,
+  mockChatServer,
+  type ChatRow,
+  type MessageRow,
+  type RemovalRow,
+} from './chatMock'
 import { INTRO_SEEN_STORAGE_KEY } from './fakeSupabase'
 import { groupRow, mockGroupsServer } from './groupsMock'
 import {
@@ -21,8 +28,9 @@ import { mockSupabaseAuth, RIDER, startSignedIn } from './supabaseMock'
 /**
  * Group chat in the app (M7 task 12, RK-205; D54): Home › Chat with what is unread, one chat with
  * its messages and the message field where the tab bar would be, live updates, a message's
- * options (Copy, Delete, Report), Mute, and the group page's Chat. Who reads what, the limits and
- * blocks are the database's rules (supabase/tests/group_chat.test.sql).
+ * options (Copy, Delete, Report), Mute, the group page's Chat, and a message a moderator removed
+ * (part 3): why, for its writer, and a review. Who reads what, the limits and blocks are the
+ * database's rules (supabase/tests/group_chat.test.sql, message_removals.test.sql).
  */
 test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
 
@@ -68,15 +76,50 @@ const MESSAGES: MessageRow[] = [
   }),
 ]
 
+/** One of the rider's own messages and one of Oskars's, both removed by a moderator. */
+const REMOVED: MessageRow[] = [
+  messageRow({
+    id: 4,
+    sender_id: RIDER.id,
+    display_name: 'Anna Ozola',
+    body: null,
+    deleted_by: 'moderator',
+    created_at: minutesAgo(8),
+  }),
+  messageRow({
+    id: 5,
+    sender_id: OSKARS,
+    display_name: 'Oskars Liepa',
+    body: null,
+    deleted_by: 'moderator',
+    created_at: minutesAgo(6),
+  }),
+]
+
+const REMOVAL: RemovalRow = {
+  id: 'z1',
+  conversation: 'c1',
+  message_id: 4,
+  reason: 'Insults another rider',
+  created_at: minutesAgo(5),
+  review_asked_at: null,
+  review_answer: null,
+}
+
 async function start(
   page: Page,
-  { lang = 'en', chats = [CHAT()], messages = { c1: MESSAGES } } = {},
+  {
+    lang = 'en',
+    chats = [CHAT()],
+    messages = { c1: MESSAGES },
+    removals = [] as RemovalRow[],
+  } = {},
 ) {
   const auth = await mockSupabaseAuth(page)
   await mockProfileServer(page, { display_name: 'Anna Ozola' })
   await mockKinServer(page, {})
   await mockGroupsServer(page, { groups: [GROUP] })
-  const server = await mockChatServer(page, { chats, messages })
+  const server = await mockChatServer(page, { chats, messages, removals })
   await page.addInitScript((key) => localStorage.setItem(key, '1'), INTRO_SEEN_STORAGE_KEY)
   await startInLanguage(page, lang)
   await startSignedIn(page)
@@ -251,6 +294,51 @@ test('50 messages at a time: Earlier messages loads the ones before', async ({ p
   })
 })
 
+test('a message a moderator removed says so; its writer reads why and asks once for a review', async ({
+  page,
+}) => {
+  const errors = collectErrors(page)
+  const { server } = await start(page, {
+    messages: { c1: [...MESSAGES, ...REMOVED] },
+    removals: [REMOVAL],
+  })
+  await page.goto('/chat/c1')
+  await expect(page.getByText('Removed by a moderator')).toHaveCount(2)
+  // Only the writer may ask why: Oskars's removed message has no button.
+  const why = page.getByRole('button', { name: 'Why?' })
+  await expect(why).toHaveCount(1)
+  await why.click()
+
+  const dialog = sheet(page)
+  await expect(
+    dialog.getByRole('heading', { name: 'A moderator removed your message' }),
+  ).toBeVisible()
+  await expect(dialog).toContainText('Why: Insults another rider')
+  await dialog
+    .getByLabel('Why it should be put back (optional)')
+    .fill('It was a joke between friends')
+  await dialog.getByRole('button', { name: 'Ask for a review' }).click()
+  await expect(toastRegion(page)).toContainText('Sent. A moderator will look again.')
+  expect(
+    server.calls
+      .filter((call) => call.fn === 'ask_message_removal_review')
+      .map((call) => call.body),
+  ).toEqual([{ removal: 'z1', note: 'It was a joke between friends' }])
+
+  await why.click()
+  await expect(sheet(page)).toContainText('You asked for a review.')
+  await expect(sheet(page).getByRole('button', { name: 'Ask for a review' })).toHaveCount(0)
+  expect(errors).toEqual([])
+})
+
+test("a moderator's notice, which names the group, opens its chat", async ({ page }) => {
+  await start(page)
+  await page.goto('/groups/g1/chat')
+  await expect(page).toHaveURL(/\/chat\/c1$/)
+  await page.goto('/groups/gone/chat')
+  await expect(page).toHaveURL(/\/chat$/)
+})
+
 test("the group's page opens its chat", async ({ page }) => {
   await start(page)
   await page.goto('/groups/g1')
@@ -262,7 +350,11 @@ test("the group's page opens its chat", async ({ page }) => {
 
 for (const lang of LANGUAGE_CODES) {
   test(`chat fits a phone (${lang})`, async ({ page }, testInfo) => {
-    await start(page, { lang })
+    await start(page, {
+      lang,
+      messages: { c1: [...MESSAGES, ...REMOVED] },
+      removals: [REMOVAL],
+    })
     const fits = async (name: string) => {
       await page.evaluate(() => document.fonts.ready)
       await expectNoHorizontalOverflow(page)
@@ -287,5 +379,10 @@ for (const lang of LANGUAGE_CODES) {
       .click()
     await expect(sheet(page).getByText(text(lang, 'chat.reportAbout'))).toBeVisible()
     await fits('report')
+
+    await page.goto('/chat/c1')
+    await page.getByRole('button', { name: text(lang, 'chat.removal.open') }).click()
+    await expect(sheet(page).getByText(text(lang, 'chat.removal.askIntro'))).toBeVisible()
+    await fits('removal')
   })
 }

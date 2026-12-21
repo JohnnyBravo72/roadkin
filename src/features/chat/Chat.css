@@ -163,6 +163,11 @@
   color: var(--muted);
 }
 
+/* The writer's own message a moderator removed: why, and a review. */
+.chat-msg__why {
+  min-height: var(--touch-min);
+}
+
 .chat-msg__time {
   display: block;
   margin-top: 2px;

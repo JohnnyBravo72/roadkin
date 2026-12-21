@@ -11,6 +11,7 @@ import { SignInFirst } from '../features/auth/SignInFirst'
 import { Composer } from '../features/chat/Composer'
 import { MessageList } from '../features/chat/MessageList'
 import { MessageSheet } from '../features/chat/MessageSheet'
+import { RemovalSheet } from '../features/chat/RemovalSheet'
 import { useChatMessages, useConversations } from '../features/chat/useChat'
 import { GroupBadge } from '../features/groups/GroupRow'
 import { useLiveNow } from '../features/live/liveContext'
@@ -202,6 +203,12 @@ function ChatBody({ conversationId, chat }: { conversationId: string; chat: Conv
     })
   }
 
+  function openWhy(message: ChatMessage) {
+    sheet.open(<RemovalSheet conversationId={conversationId} messageId={message.id} />, {
+      label: t('chat.removal.title'),
+    })
+  }
+
   return (
     <>
       <div className="chat-body" ref={listRef}>
@@ -234,7 +241,7 @@ function ChatBody({ conversationId, chat }: { conversationId: string; chat: Conv
                 {t('chat.loadOlder')}
               </button>
             ) : null}
-            <MessageList messages={messages} now={now} onOptions={openOptions} />
+            <MessageList messages={messages} now={now} onOptions={openOptions} onWhy={openWhy} />
           </>
         )}
       </div>
