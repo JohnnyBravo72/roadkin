@@ -350,11 +350,12 @@ select is_empty($$ select pg_temp.reads('c2') $$, 'A closed group''s chat is rea
 select pg_temp.act_as(null);
 reset role;
 update public.messages set created_at = now() - interval '12 months 1 day' where id = pg_temp.n('m2');
+update public.messages set created_at = now() - interval '12 months' + interval '1 hour' where id = pg_temp.n('m1');
 select is(private.delete_old_messages(), 1, 'The job deletes a message older than 12 months');
 select ok(
   not exists (select 1 from public.messages where id = pg_temp.n('m2'))
   and exists (select 1 from public.messages where id = pg_temp.n('m1')),
-  '...that one only');
+  '...that one only: one an hour short of 12 months stays');
 
 select * from finish();
 rollback;

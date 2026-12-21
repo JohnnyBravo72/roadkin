@@ -1,10 +1,11 @@
 /**
  * notify (RK-206): sends one inbox entry to the rider's phones. docs/ARCHITECTURE.md §6.
  *
- * Called only by the database (supabase/migrations/*_push.sql, *_riding_mode.sql): POST
- * {"notification": id}, or {"summary": id} when riding mode has ended, with the shared secret in
- * x-notify-secret. push_job() and push_summary_job() say which phones and what, and apply every
- * rule; nothing in the request can name a rider, a phone or a text.
+ * Called only by the database (supabase/migrations/*_push.sql, *_riding_mode.sql, *_chat_push.sql):
+ * POST {"notification": id}, {"summary": id} when riding mode has ended, or {"chat": id} for new
+ * chat messages, with the shared secret in x-notify-secret. push_job(), push_summary_job() and
+ * push_chat_job() say which phones and what, and apply every rule; nothing in the request can name
+ * a rider, a phone or a text.
  *
  * Answers 200 {"sent", "gone", "failed"}: how many phones; 400 body; 401 secret; 405 method; 500.
  * Logs say how many and which status, never who, where or what.
@@ -12,8 +13,10 @@
  * No Deno or Supabase imports: unit tests run it with fakes (handler.test.ts).
  */
 import {
+  chatMessage,
   pushMessage,
   summaryMessage,
+  type ChatRow,
   type PushMessage,
   type PushRow,
   type SummaryRow,
@@ -34,6 +37,10 @@ export interface AdminClient {
     fn: 'push_summary_job',
     args: { session: string },
   ): PromiseLike<{ data: SummaryRow[] | null; error: Failure | null }>
+  rpc(
+    fn: 'push_chat_job',
+    args: { batch: string },
+  ): PromiseLike<{ data: ChatRow[] | null; error: Failure | null }>
   rpc(
     fn: 'push_result',
     args: { endpoint: string; gone: boolean },
@@ -71,6 +78,10 @@ export function createHandler({
     if (job.kind === 'summary') {
       const { data, error } = await admin.rpc('push_summary_job', { session: job.id })
       return error || !data ? null : data.map((row) => [row, summaryMessage(row)])
+    }
+    if (job.kind === 'chat') {
+      const { data, error } = await admin.rpc('push_chat_job', { batch: job.id })
+      return error || !data ? null : data.map((row) => [row, chatMessage(row)])
     }
     const { data, error } = await admin.rpc('push_job', { notification: job.id })
     return error || !data ? null : data.map((row) => [row, pushMessage(row)])
@@ -130,14 +141,14 @@ export function createHandler({
 }
 
 interface Job {
-  kind: 'notification' | 'summary'
+  kind: 'notification' | 'summary' | 'chat'
   id: string
 }
 
 async function jobOf(request: Request): Promise<Job | null> {
   try {
     const body = (await request.json()) as Record<string, unknown>
-    for (const kind of ['notification', 'summary'] as const) {
+    for (const kind of ['notification', 'summary', 'chat'] as const) {
       const id = body[kind]
       if (typeof id === 'string' && UUID.test(id)) return { kind, id }
     }
