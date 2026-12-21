@@ -111,30 +111,38 @@ select pg_temp.say('m3', 'Kas te notiek?');
 select pg_temp.act_as('4603');
 select public.report_message(pg_temp.n('m2'), 'harassment', 'Rupji');
 select public.report_message(pg_temp.n('m3'), 'spam');
+select pg_temp.act_as(null);
+reset role;
+-- Riders read neither reports nor removals: their ids are kept here.
+select set_config('t.r2', pg_temp.report_of('m2')::text, true);
+select set_config('t.r3', pg_temp.report_of('m3')::text, true);
+set local role authenticated;
+select pg_temp.act_as('4603');
 
 -- ---------- deleting ----------
-select throws_ok($$ select public.delete_reported_message(pg_temp.report_of('m2'), 'Rupji') $$,
+select throws_ok($$ select public.delete_reported_message(pg_temp.v('r2'), 'Rupji') $$,
   '42501', 'moderation.forbidden', 'Only a moderator deletes a reported message');
 select pg_temp.act_as('4604', 'aal1');
-select throws_ok($$ select public.delete_reported_message(pg_temp.report_of('m2'), 'Rupji') $$,
+select throws_ok($$ select public.delete_reported_message(pg_temp.v('r2'), 'Rupji') $$,
   '42501', 'moderation.forbidden', '...with the second factor');
 select pg_temp.act_as('4604', 'aal2');
-select throws_ok($$ select public.delete_reported_message(pg_temp.report_of('m2'), '   ') $$,
+select throws_ok($$ select public.delete_reported_message(pg_temp.v('r2'), '   ') $$,
   '22023', 'moderation.reason', '...and a reason');
 select throws_ok($$ select public.delete_reported_message(pg_temp.v('rp'), 'Rupji') $$,
   '22023', 'moderation.not_message', 'Only a message''s report');
-select is(public.delete_reported_message(pg_temp.report_of('m2'), 'Aizskaroši vārdi'), 'done',
+select is(public.delete_reported_message(pg_temp.v('r2'), 'Aizskaroši vārdi'), 'done',
   'M deletes the reported message');
-select is(public.delete_reported_message(pg_temp.report_of('m2'), 'Vēlreiz'), 'not_open',
+select is(public.delete_reported_message(pg_temp.v('r2'), 'Vēlreiz'), 'not_open',
   'Once');
 reset role;
+select set_config('t.z2', pg_temp.removal_of('m2')::text, true);
 select results_eq(
   $$ select body is null, deleted_by from public.messages where id = pg_temp.n('m2') $$,
   $$ values (true, 'moderator'::text) $$,
   'Its text goes, and it shows as removed by a moderator'
 );
 select results_eq(
-  $$ select status, action, handled_by from public.reports where id = pg_temp.report_of('m2') $$,
+  $$ select status, action, handled_by from public.reports where id = pg_temp.v('r2') $$,
   $$ values ('actioned'::text, 'delete message'::text, pg_temp.rider('4604')) $$,
   'The report counts as actioned'
 );
@@ -174,14 +182,17 @@ select results_eq(
   'The writer sees which message went, and why'
 );
 select pg_temp.act_as('4603');
-select is(public.ask_message_removal_review(pg_temp.removal_of('m2'), 'Nav mans'), 'none',
+select is(public.ask_message_removal_review(pg_temp.v('z2'), 'Nav mans'), 'none',
   'Nobody else asks for its review');
 select pg_temp.act_as('4602');
-select is(public.ask_message_removal_review(pg_temp.removal_of('m2'), 'Tas bija joks'), 'sent',
+select is(public.ask_message_removal_review(pg_temp.v('z2'), 'Tas bija joks'), 'sent',
   'The writer asks for a review');
-select is(public.ask_message_removal_review(pg_temp.removal_of('m2'), 'Vēlreiz'), 'already',
+select is(public.ask_message_removal_review(pg_temp.v('z2'), 'Vēlreiz'), 'already',
   '...once');
+select pg_temp.act_as(null);
+reset role;
 select is(cardinality(pg_temp.told('4604', 'staff_review_asked')), 1, 'The moderators are told');
+set local role authenticated;
 
 select pg_temp.act_as('4604', 'aal2');
 select results_eq(
@@ -191,9 +202,9 @@ select results_eq(
              'Vidzemes vilki'::text, true) $$,
   'Moderators see the message as it was reported, the reason and the writer''s words'
 );
-select is(public.answer_message_removal_review(pg_temp.removal_of('m2'), true), 'restored',
+select is(public.answer_message_removal_review(pg_temp.v('z2'), true), 'restored',
   'A moderator puts it back');
-select is(public.answer_message_removal_review(pg_temp.removal_of('m2'), false), 'not_asked',
+select is(public.answer_message_removal_review(pg_temp.v('z2'), false), 'not_asked',
   '...once');
 reset role;
 select results_eq(
@@ -206,17 +217,21 @@ select is(pg_temp.told('4602', 'message_restored'), array['Vidzemes vilki'], 'It
 -- ---------- a moderator's own message ----------
 set local role authenticated;
 select pg_temp.act_as('4604', 'aal2');
-select is(public.delete_reported_message(pg_temp.report_of('m3'), 'Spams'), 'done',
+select is(public.delete_reported_message(pg_temp.v('r3'), 'Spams'), 'done',
   'M deletes K''s message');
+select pg_temp.act_as(null);
+reset role;
+select set_config('t.z3', pg_temp.removal_of('m3')::text, true);
+set local role authenticated;
 select pg_temp.act_as('4605');
-select is(public.ask_message_removal_review(pg_temp.removal_of('m3'), null), 'sent', 'K asks for a review');
+select is(public.ask_message_removal_review(pg_temp.v('z3'), null), 'sent', 'K asks for a review');
 select pg_temp.act_as('4605', 'aal2');
 select is_empty($$ select * from public.moderation_message_removals() $$,
   'A moderator never sees a review of their own message');
-select throws_ok($$ select public.answer_message_removal_review(pg_temp.removal_of('m3'), true) $$,
+select throws_ok($$ select public.answer_message_removal_review(pg_temp.v('z3'), true) $$,
   '42501', 'moderation.own', '...nor answers it');
 select pg_temp.act_as('4604', 'aal2');
-select is(public.answer_message_removal_review(pg_temp.removal_of('m3'), false), 'kept', 'M keeps it');
+select is(public.answer_message_removal_review(pg_temp.v('z3'), false), 'kept', 'M keeps it');
 reset role;
 select is(pg_temp.told('4605', 'message_removed_kept'), array['Vidzemes vilki'], 'K is told');
 
@@ -226,16 +241,19 @@ select pg_temp.act_as('4602');
 select pg_temp.say('m4', 'Atvainojos');
 select pg_temp.act_as('4603');
 select public.report_message(pg_temp.n('m4'), 'other');
+select pg_temp.act_as(null);
+reset role;
+select set_config('t.r4', pg_temp.report_of('m4')::text, true);
+set local role authenticated;
 select pg_temp.act_as('4602');
 select public.delete_message(pg_temp.n('m4'));
 select pg_temp.act_as('4604', 'aal2');
-select is(public.delete_reported_message(pg_temp.report_of('m4'), 'Rupji'), 'gone',
+select is(public.delete_reported_message(pg_temp.v('r4'), 'Rupji'), 'gone',
   'A message its writer deleted is gone already');
 select pg_temp.act_as(null);
 reset role;
 
 -- ---------- a report that goes ----------
-select set_config('t.r3', pg_temp.report_of('m3')::text, true);
 delete from public.reports where id = pg_temp.v('r3');
 select results_eq(
   $$ select before ? 'evidence', before ? 'note', before ->> 'action', after is null
