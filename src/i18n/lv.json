@@ -718,6 +718,20 @@
     "you": "Tu",
     "lastLine": "{{name}}: {{text}}",
     "deleted": "Ziņa izdzēsta",
+    "removedByModerator": "Izdzēsa moderators",
+    "removal": {
+      "open": "Kāpēc?",
+      "title": "Moderators izdzēsa tavu ziņu",
+      "why": "Kāpēc: {{reason}}",
+      "none": "To vairs nevar pārskatīt: izdzēšana redzama 30 dienas.",
+      "askIntro": "Moderators izskatīs vēlreiz un ziņu atstās izdzēstu vai atjaunos. To var lūgt vienu reizi.",
+      "note": "Kāpēc to vajadzētu atjaunot (nav obligāti)",
+      "ask": "Lūgt pārskatīšanu",
+      "sent": "Nosūtīts. Moderators izskatīs vēlreiz.",
+      "asked": "Tu lūdzi pārskatīšanu. Atbilde pienāks paziņojumos.",
+      "kept": "Pārskatīšana pabeigta: ziņa paliek izdzēsta.",
+      "close": "Aizvērt"
+    },
     "unread_zero": "{{count}} nelasītu",
     "unread_one": "{{count}} nelasīta",
     "unread_other": "{{count}} nelasītas",
@@ -1631,7 +1645,8 @@
         "profile": "Profils",
         "rideOut": "Izbrauciens",
         "other": "Cits",
-        "group": "Grupa"
+        "group": "Grupa",
+        "message": "Ziņa"
       },
       "nameThen": "Vārds ziņošanas brīdī: {{name}}",
       "ride": "Izbrauciens: {{destination}}, {{date}}",
@@ -1665,7 +1680,11 @@
       },
       "groupPart": "Ziņots par: {{part}}",
       "groupPhoto": "Foto, par kuru ziņots",
-      "reset": "Atiestatīt daļu…"
+      "reset": "Atiestatīt daļu…",
+      "chat": "Grupas saruna: {{name}}",
+      "messages": "Ziņa un līdz piecām pirms tās",
+      "reported": "Ziņots",
+      "deleteMessage": "Dzēst ziņu…"
     },
     "suspend": {
       "title": "Apturēt: {{name}}",
@@ -1713,6 +1732,15 @@
       "send": "Atiestatīt",
       "done": "Atiestatīts. Īpašniekam paziņots."
     },
+    "deleteMessage": {
+      "title": "Dzēst ziņu, par kuru ziņots",
+      "what": "Tās teksts pazudīs visiem sarunā, un tur būs redzams, ka to izdzēsa moderators.",
+      "reason": "Kāpēc (redzēs ziņas autors)",
+      "hint": "Autors var vienu reizi lūgt pārskatīšanu.",
+      "send": "Dzēst",
+      "done": "Izdzēsts. Autoram paziņots.",
+      "gone": "Autors to jau bija izdzēsis."
+    },
     "resets": {
       "title": "Grupu izmaiņas pārskatīšanai",
       "group": "Grupa: {{name}}",
@@ -1727,6 +1755,19 @@
       "kept": "Paturēts. Īpašniekam paziņots.",
       "restored": "Atjaunots. Īpašniekam paziņots.",
       "notAsked": "Uz šo pārskatīšanu jau atbildēts."
+    },
+    "removals": {
+      "title": "Izdzēstas ziņas pārskatīšanai",
+      "message": "Ziņa, kā par to ziņoja",
+      "noCopy": "Tās kopija pazuda kopā ar ziņojumu, tāpēc to var tikai atstāt izdzēstu.",
+      "note": "Autora vārdi",
+      "mine": "To izdzēsi tu: labāk, lai pārskata cits moderators.",
+      "keep": "Atstāt izdzēstu",
+      "restore": "Atjaunot",
+      "kept": "Atstāts. Autoram paziņots.",
+      "restored": "Atjaunots. Autoram paziņots.",
+      "gone": "Nav kopijas, ko atjaunot, tāpēc ziņa paliek izdzēsta. Autoram paziņots.",
+      "notAsked": "Uz šo lūgumu jau atbildēts."
     }
   },
   "report": {

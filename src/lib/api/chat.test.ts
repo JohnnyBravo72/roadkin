@@ -159,3 +159,47 @@ describe('writing', () => {
     })
   })
 })
+
+describe("a moderator's removal (part 3)", () => {
+  it("reads why one of the rider's own messages went, and a review's answer", async () => {
+    client.rpc.mockResolvedValue(
+      answer([
+        {
+          id: 'z1',
+          message_id: 4,
+          reason: 'Insults',
+          created_at: '2026-12-21T10:00:00Z',
+          review_asked_at: null,
+          review_answer: 'later',
+        },
+      ]),
+    )
+    expect(await api.myMessageRemovals('c1')).toEqual({
+      ok: true,
+      value: [
+        {
+          id: 'z1',
+          messageId: 4,
+          reason: 'Insults',
+          at: '2026-12-21T10:00:00Z',
+          reviewAskedAt: null,
+          reviewAnswer: null,
+        },
+      ],
+    })
+    expect(client.rpc).toHaveBeenCalledWith('my_message_removals', { conversation: 'c1' })
+  })
+
+  it('asks once for a review, without an empty note', async () => {
+    client.rpc.mockResolvedValueOnce(answer('sent')).mockResolvedValueOnce(answer('strange'))
+    expect(await api.askMessageRemovalReview('z1', ' ')).toEqual({ ok: true, value: 'sent' })
+    expect(client.rpc).toHaveBeenCalledWith('ask_message_removal_review', {
+      removal: 'z1',
+      note: undefined,
+    })
+    expect(await api.askMessageRemovalReview('z1', 'A joke')).toEqual({
+      ok: false,
+      error: 'unknown',
+    })
+  })
+})

@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import {
   groupResetReviews,
+  messageRemovalReviews,
   moderationQueue,
   runningSuspensions,
   type GroupResetReview,
+  type MessageRemovalReview,
   type QueuedReport,
   type RunningSuspension,
 } from '../../lib/api/moderation'
@@ -17,6 +19,8 @@ export type ModerationState =
       suspensions: RunningSuspension[]
       /** Group resets whose owner asked for a review (task 9). */
       resets: GroupResetReview[]
+      /** Deleted messages whose writer asked for a review (task 12, part 3). */
+      removals: MessageRemovalReview[]
     }
   | { status: 'error' }
 
@@ -32,21 +36,25 @@ export function useModeration(): { state: ModerationState; reload: () => void } 
 
   useEffect(() => {
     let current = true
-    void Promise.all([moderationQueue(), runningSuspensions(), groupResetReviews()]).then(
-      ([reports, suspensions, resets]) => {
-        if (!current) return
-        if (reports.ok && suspensions.ok && resets.ok) {
-          setState({
-            status: 'ready',
-            reports: reports.value,
-            suspensions: suspensions.value,
-            resets: resets.value,
-          })
-        } else {
-          setState((last) => (last.status === 'ready' ? last : { status: 'error' }))
-        }
-      },
-    )
+    void Promise.all([
+      moderationQueue(),
+      runningSuspensions(),
+      groupResetReviews(),
+      messageRemovalReviews(),
+    ]).then(([reports, suspensions, resets, removals]) => {
+      if (!current) return
+      if (reports.ok && suspensions.ok && resets.ok && removals.ok) {
+        setState({
+          status: 'ready',
+          reports: reports.value,
+          suspensions: suspensions.value,
+          resets: resets.value,
+          removals: removals.value,
+        })
+      } else {
+        setState((last) => (last.status === 'ready' ? last : { status: 'error' }))
+      }
+    })
     return () => {
       current = false
     }

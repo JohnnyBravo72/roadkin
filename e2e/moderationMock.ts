@@ -10,7 +10,7 @@ import { FAKE_SUPABASE_URL } from './fakeSupabase'
 export interface QueueRow {
   id: string
   created_at: string
-  context: 'profile' | 'ride_out' | 'group'
+  context: 'profile' | 'ride_out' | 'group' | 'message'
   context_id: string | null
   reason: string
   note: string | null
@@ -61,11 +61,27 @@ export interface ResetRow {
   mine: boolean
 }
 
+/** A deleted message whose writer asked for a review (task 12, part 3). */
+export interface RemovalRow {
+  id: string
+  group_name: string | null
+  rider_id: string
+  display_name: string | null
+  handle: string | null
+  body: string | null
+  reason: string
+  created_at: string
+  review_asked_at: string
+  review_note: string | null
+  mine: boolean
+}
+
 export interface ModerationServer {
   reports: QueueRow[]
   suspensions: SuspensionRow[]
   mine: MySuspensionRow | null
   resets: ResetRow[]
+  removals: RemovalRow[]
   calls: { fn: string; body: Record<string, unknown> }[]
 }
 
@@ -86,6 +102,9 @@ const FUNCTIONS = [
   'reset_group_detail',
   'moderation_group_resets',
   'answer_group_reset_review',
+  'delete_reported_message',
+  'moderation_message_removals',
+  'answer_message_removal_review',
 ]
 
 export async function mockModerationServer(
@@ -99,6 +118,7 @@ export async function mockModerationServer(
     suspensions: (init.suspensions ?? []).map((row) => ({ ...row })),
     mine: init.mine ? { ...init.mine } : null,
     resets: (init.resets ?? []).map((row) => ({ ...row })),
+    removals: (init.removals ?? []).map((row) => ({ ...row })),
     calls: [],
   }
   const json = (route: Route, body: unknown, status = 200) =>
@@ -185,6 +205,20 @@ export async function mockModerationServer(
         const reset = server.resets.find((r) => r.id === body.reset)
         if (!reset) return json(route, 'not_asked')
         server.resets = server.resets.filter((r) => r !== reset)
+        return json(route, body.restore ? 'restored' : 'kept')
+      }
+      case 'delete_reported_message': {
+        const report = server.reports.find((r) => r.id === body.report)
+        if (!report) return json(route, 'not_open')
+        server.reports = server.reports.filter((r) => r !== report)
+        return json(route, 'done')
+      }
+      case 'moderation_message_removals':
+        return json(route, server.removals)
+      case 'answer_message_removal_review': {
+        const removal = server.removals.find((r) => r.id === body.removal)
+        if (!removal) return json(route, 'not_asked')
+        server.removals = server.removals.filter((r) => r !== removal)
         return json(route, body.restore ? 'restored' : 'kept')
       }
       case 'lift_suspension': {

@@ -197,3 +197,12 @@ Version 0.7.11 · **Not live yet** · two accounts on the tester list, A and B, 
 4. On A: Mute the chat, close RoadKin. Ten minutes after step 3, on B, write "4": no push on A, also not 10 minutes later. Unmute.
 5. On A: Settings › Notifications, turn Groups off. On B, write "5": no push. Turn Groups back on, open the chat to read it, close RoadKin.
 6. On A: Ride › Start ride, close RoadKin. On B, write "6" and "7": no push. On A, open RoadKin without opening the chat and tap End ride: one push says "2 messages while you rode". Tap it: Chat opens.
+
+### 20. A moderator deletes a reported message (M7 task 12, part 3, RK-225)
+Version 0.7.13 · **Not live yet** · your account A (the moderator from entry 8) and B, both on the tester list and in one group, on two phones; B with notifications on. The function `notify` must have been redeployed after the merge.
+
+1. On B, write a message in the group's chat. On A, press and hold it, Report, any reason, Send.
+2. On A, in Admin: the report shows as Message, with "Group chat:" and the group's name, the message and the ones before it, the reported one marked. Tap Delete message…, write a reason, Delete: "Deleted. The writer is told."
+3. On B: a push "A moderator deleted your message in" and the group's name. Tap it: the chat opens, and the message says "Removed by a moderator", as it does on A. Only B has Why? under it: tap it. The reason shows; write a line, Ask for a review.
+4. On A, in Admin: Deleted messages to review shows the message as it was, the reason and B's words, and that you deleted it. Tap Put it back: the message is back on both phones, and B gets "Your review is done: your message in … is back".
+5. Repeat steps 1 to 3, then on A tap Keep it deleted: B gets "… stays deleted", and Why? says so.

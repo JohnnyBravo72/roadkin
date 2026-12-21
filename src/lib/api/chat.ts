@@ -221,3 +221,49 @@ export function reportMessage(message: number, reason: ReportReason, note: strin
     supabase().rpc('report_message', { message, reason, note: note.trim() || undefined }),
   )
 }
+
+/** A moderator's removal of one of the rider's own messages (task 12, part 3), from 30 days. */
+export interface MessageRemoval {
+  id: string
+  messageId: number
+  /** Why, in the moderator's words. */
+  reason: string
+  at: string
+  reviewAskedAt: string | null
+  reviewAnswer: 'kept' | 'restored' | null
+}
+
+/** The removals of the rider's own messages in a chat they read. */
+export async function myMessageRemovals(
+  conversation: string,
+): Promise<ChatResult<MessageRemoval[]>> {
+  const result = await run(() => supabase().rpc('my_message_removals', { conversation }))
+  if (!result.ok) return result
+  return {
+    ok: true,
+    value: (result.value ?? []).map((row) => ({
+      id: row.id,
+      messageId: row.message_id,
+      reason: row.reason,
+      at: row.created_at,
+      reviewAskedAt: row.review_asked_at,
+      reviewAnswer:
+        row.review_answer === 'kept' || row.review_answer === 'restored' ? row.review_answer : null,
+    })),
+  }
+}
+
+/** Once a removal. 'none': not the rider's, or more than 30 days ago. */
+export async function askMessageRemovalReview(
+  removal: string,
+  note: string,
+): Promise<ChatResult<'sent' | 'already' | 'none'>> {
+  const result = await run(() =>
+    supabase().rpc('ask_message_removal_review', { removal, note: note.trim() || undefined }),
+  )
+  if (!result.ok) return result
+  const answer = result.value
+  return answer === 'sent' || answer === 'already' || answer === 'none'
+    ? { ok: true, value: answer }
+    : { ok: false, error: 'unknown' }
+}
