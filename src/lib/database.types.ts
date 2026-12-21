@@ -1249,6 +1249,10 @@ export type Database = {
         Args: { accept: boolean; sender: string }
         Returns: string
       }
+      answer_message_removal_review: {
+        Args: { removal: string; restore: boolean }
+        Returns: string
+      }
       answer_request: {
         Args: { accept: boolean; ride_id: string; rider_id: string }
         Returns: string
@@ -1259,6 +1263,10 @@ export type Database = {
       }
       ask_group_reset_review: {
         Args: { note?: string; reset: string }
+        Returns: string
+      }
+      ask_message_removal_review: {
+        Args: { note?: string; removal: string }
         Returns: string
       }
       ask_report_review: {
@@ -1330,6 +1338,10 @@ export type Database = {
         }[]
       }
       delete_message: { Args: { message: number }; Returns: string }
+      delete_reported_message: {
+        Args: { reason: string; report: string }
+        Returns: string
+      }
       edit_group: {
         Args: { description: string; group_id: string; name: string }
         Returns: string
@@ -1451,6 +1463,22 @@ export type Database = {
           reason: string
           review_asked_at: string
           review_note: string
+        }[]
+      }
+      moderation_message_removals: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          body: string
+          created_at: string
+          display_name: string
+          group_name: string
+          handle: string
+          id: string
+          mine: boolean
+          reason: string
+          review_asked_at: string
+          review_note: string
+          rider_id: string
         }[]
       }
       moderation_queue: {
@@ -1587,6 +1615,17 @@ export type Database = {
           handle: string
           rider_id: string
           sent_at: string
+        }[]
+      }
+      my_message_removals: {
+        Args: { conversation: string }
+        Returns: {
+          created_at: string
+          id: string
+          message_id: number
+          reason: string
+          review_answer: string
+          review_asked_at: string
         }[]
       }
       my_notifications: {
