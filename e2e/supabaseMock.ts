@@ -156,6 +156,10 @@ function defaultAnswer(request: RecordedRequest): Answer {
     case '/rest/v1/rpc/groups_a_block_ends':
       // The block sheet asks which groups a block ends a place in: none, unless the test says.
       return { status: 200, body: [] }
+    case '/rest/v1/rpc/my_conversations':
+      // A group's page and Home's Chat row read the rider's chats: none, unless the test mocks chat
+      // (chatMock.ts).
+      return { status: 200, body: [] }
     case '/rest/v1/rpc/my_unread_notifications':
       // Home's bell, on every signed-in visit: nothing new, unless the test mocks the inbox.
       return { status: 200, body: 0 }

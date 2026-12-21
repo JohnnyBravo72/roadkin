@@ -33,6 +33,8 @@ export function AppShell() {
   const { pathname } = useLocation()
   const matches = useMatches()
   const chrome = !matches.some((m) => (m.handle as RouteHandle | undefined)?.chrome === false)
+  const tabs =
+    chrome && !matches.some((m) => (m.handle as RouteHandle | undefined)?.tabBar === false)
   const online = useOnline()
   const screenRef = useRef<HTMLDivElement>(null)
 
@@ -69,7 +71,12 @@ export function AppShell() {
     heading.focus({ preventScroll: true })
   }, [pathname])
 
-  const classes = ['app-shell', !chrome && 'app-shell--bare', !online && 'is-offline']
+  const classes = [
+    'app-shell',
+    !chrome && 'app-shell--bare',
+    chrome && !tabs && 'app-shell--no-tabs',
+    !online && 'is-offline',
+  ]
 
   return (
     <div className={classes.filter(Boolean).join(' ')}>
@@ -82,6 +89,7 @@ export function AppShell() {
               <SheetProvider>
                 <ShellBody
                   chrome={chrome}
+                  tabs={tabs}
                   scrolled={scrolled}
                   screenKey={pathname}
                   screenRef={screenRef}
@@ -99,6 +107,8 @@ export function AppShell() {
 
 interface ShellBodyProps {
   chrome: boolean
+  /** The tab bar shows (not on a screen with its own bar at the bottom). */
+  tabs: boolean
   scrolled: boolean
   screenKey: string
   screenRef: RefObject<HTMLDivElement | null>
@@ -112,6 +122,7 @@ interface ShellBodyProps {
  */
 function ShellBody({
   chrome,
+  tabs,
   scrolled,
   screenKey,
   screenRef,
@@ -138,7 +149,7 @@ function ShellBody({
         </ScreenFrame>
       </main>
       <div className="tabfade" aria-hidden="true" />
-      <TabBar hidden={!chrome || covered} onReselect={onReselect} />
+      <TabBar hidden={!tabs || covered} onReselect={onReselect} />
       {askOnce.profile && <AskOnce profile={askOnce.profile} onDone={askOnce.done} />}
       <PwaUpdatePrompt />
     </>

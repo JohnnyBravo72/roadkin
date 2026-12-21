@@ -31,6 +31,8 @@ export const fireInboxChange = (riderId?: string) => signal('inbox', riderId)
 
 /** The 'riding' broadcast to a rider (default: everyone watching). */
 export const fireRidingChange = (riderId?: string) => signal('riding', riderId)
+/** The 'chat' broadcast to a rider (default: everyone watching). */
+export const fireChatChange = (riderId?: string) => signal('chat', riderId)
 
 /** The channel was joined (again). */
 export function fireJoined() {

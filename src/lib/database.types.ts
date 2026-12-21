@@ -1520,8 +1520,13 @@ export type Database = {
           group_id: string
           id: string
           kind: string
-          last_message_at: string
+          last_at: string
+          last_body: string
+          last_mine: boolean
+          last_sender: string
           muted: boolean
+          my_role: string
+          photo_path: string
           title: string
           unread: number
         }[]

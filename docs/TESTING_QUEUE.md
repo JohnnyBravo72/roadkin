@@ -173,3 +173,15 @@ Version 0.7.9 · **Waiting** · two accounts on the tester list, A and B, in one
 5. On B: leave the group. B is off the ride, and it can no longer be opened. On A, plan a second group ride; B rejoins the group (invite again), joins it; then A removes B: B is off it again. If B plans a ride and A removes B, B's ride is cancelled and its riders are told.
 6. Clean up: leave the group on both.
 
+
+### 18. Group chat in the app (M7 task 12, part 1, RK-205)
+Version 0.7.10 · **Not live yet** · two accounts on the tester list, A and B, in one group (as in entry 12), on two phones; B an admin of the group for step 5
+
+1. On A, Home shows Chat under Friends. Open it: the group's chat is listed. Open it: "Say hello…" in an empty chat, the message field at the bottom, no tab bar, and SOS still at the top.
+2. On A, write two lines (a line break between them) and send. On B, with the chat open, the message appears within a few seconds without a reload, under A's name. On B's Home, before opening it, Chat shows a gold number; after opening it, none.
+3. On B, press and hold A's message: Copy, Report and, for an admin, Delete. Copy, and paste it somewhere: the text is there with its line break.
+4. On A, press and hold A's own message: Delete, then Delete for everyone. Both phones show "Message deleted" in its place.
+5. On B (admin), delete one of A's messages: both phones show "Message deleted".
+6. On B, report one of A's messages: the sheet says what moderators will see. Send it. (What a moderator sees comes with part 3.)
+7. On A, tap Mute: it says Unmute, and the chat list says Muted, with no gold number for it on Home.
+8. On the group's page, Chat opens the same chat. On A, leave the group: the chat is gone from the list, and an open chat says it can't be opened.

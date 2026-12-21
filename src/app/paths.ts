@@ -37,6 +37,9 @@ export const paths = {
   /** Where an opened personal link (/#rider=…) waits and is answered. */
   kinLink: '/friends/link',
   kinRider: '/friends/:riderId',
+  /** Home › Chat (M7 task 12): the rider's chats, and one chat. */
+  chat: '/chat',
+  chatConversation: '/chat/:conversationId',
   /** Behind Home's bell (RK-212). */
   inbox: '/inbox',
   progress: '/progress',
@@ -87,6 +90,11 @@ export function groupsTabPath(tab: GroupsTab): string {
 /** One group's page. */
 export function groupPath(groupId: string): string {
   return paths.group.replace(':groupId', encodeURIComponent(groupId))
+}
+
+/** One chat (M7 task 12). */
+export function chatPath(conversationId: string): string {
+  return paths.chatConversation.replace(':conversationId', encodeURIComponent(conversationId))
 }
 
 /** Where its owner edits the group. */

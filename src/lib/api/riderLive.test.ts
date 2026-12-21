@@ -53,6 +53,7 @@ describe("a rider's live channel", () => {
       { type: 'broadcast', event: 'ride' },
       { type: 'broadcast', event: 'inbox' },
       { type: 'broadcast', event: 'riding' },
+      { type: 'broadcast', event: 'chat' },
     ])
   })
 

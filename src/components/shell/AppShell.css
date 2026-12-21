@@ -129,6 +129,12 @@
   transition: opacity 0.3s;
 }
 
-.app-shell--bare .tabfade {
+.app-shell--bare .tabfade,
+.app-shell--no-tabs .tabfade {
   opacity: 0;
+}
+
+/* A screen with its own bar at the bottom (one chat): no room kept for the tab bar. */
+.app-shell--no-tabs {
+  --chrome-clearance: 0px;
 }

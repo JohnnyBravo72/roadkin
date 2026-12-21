@@ -32,11 +32,14 @@ export function ReportSheet({
   title,
   send,
   parts,
+  about,
 }: {
   title: string
   send: SendReport
   /** "What is wrong", for a group: one of these, or the whole thing (null). */
   parts?: readonly ReportPart[]
+  /** What the moderators will see, for a message (task 12). */
+  about?: string
 }) {
   const { t } = useTranslation()
   const { close } = useSheet()
@@ -65,6 +68,7 @@ export function ReportSheet({
     <div className="wrap kin-sheet report-sheet">
       <h2 className="h-m">{title}</h2>
       <p className="kin-note">{t('report.intro')}</p>
+      {about ? <p className="kin-note">{about}</p> : null}
       <div className="report-reasons" role="radiogroup" aria-label={t('report.reason')}>
         {REPORT_REASONS.map((value) => (
           <button
