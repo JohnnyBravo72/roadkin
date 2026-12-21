@@ -39,6 +39,9 @@ const KEYS = {
   message_removed: 'messageRemoved',
   message_removed_kept: 'messageRemovedKept',
   message_restored: 'messageRestored',
+  direct_message_removed: 'directMessageRemoved',
+  direct_message_removed_kept: 'directMessageRemovedKept',
+  direct_message_restored: 'directMessageRestored',
 } as const
 
 const row = (extra: Partial<PushRow>): PushRow => ({
@@ -119,6 +122,13 @@ describe('the text of a push', () => {
     expect(pushMessage(row({ ...own, kind: 'message_restored' }))?.path).toBe('groups/g1/chat')
   })
 
+  it("opens the chat with the friend for a moderator's decision about a direct message", () => {
+    expect(pushMessage(row({ kind: 'direct_message_removed', rider_id: 'f1' }))).toMatchObject({
+      body: 'A moderator deleted your message to Anna',
+      path: 'friends/f1/chat',
+    })
+  })
+
   it('opens Invitations for an invite, and the group for a request or a request let in', () => {
     const group = { group_id: 'g1', destination_name: 'Gaujas līkumi' }
     expect(pushMessage(row({ ...group, kind: 'group_invite' }))).toMatchObject({
@@ -187,5 +197,22 @@ describe('the text of a push', () => {
   it('is English for a language it has no lines for, and nothing for an unknown kind', () => {
     expect(pushMessage(row({ language: 'et' }))?.body).toBe('Anna wants to be your friend')
     expect(pushMessage(row({ kind: 'weather' }))).toBeNull()
+  })
+
+  it.each([
+    ['en', 'New messages from Anna'],
+    ['lv', 'Jaunas ziņas: Anna'],
+    ['ru', 'Новые сообщения: Anna'],
+  ])("names the friend in a friend chat's push, never the text (%s)", (language, body) => {
+    const chat: ChatRow = {
+      endpoint: 'https://fcm.googleapis.com/fcm/send/x',
+      p256dh: '',
+      auth: '',
+      language,
+      conversation_id: 'c2',
+      kind: 'friend',
+      title: 'Anna',
+    }
+    expect(chatMessage(chat)).toEqual({ body, path: 'chat/c2', tag: 'chat:c2' })
   })
 })

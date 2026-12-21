@@ -186,7 +186,7 @@ select set_eq(
 );
 select is(
   pg_get_function_result('public.push_chat_job(uuid)'::regprocedure),
-  'TABLE(endpoint text, p256dh text, auth text, language text, conversation_id uuid, title text)',
+  'TABLE(endpoint text, p256dh text, auth text, language text, conversation_id uuid, kind text, title text)',
   '...never what was written or who wrote it'
 );
 select is_empty(

@@ -23,6 +23,8 @@ const CHAT: Conversation = {
   myRole: 'member',
   unread: 2,
   muted: false,
+  riderId: null,
+  canWrite: true,
 }
 
 describe('the list row', () => {

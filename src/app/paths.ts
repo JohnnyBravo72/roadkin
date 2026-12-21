@@ -39,6 +39,8 @@ export const paths = {
   /** Where an opened personal link (/#rider=…) waits and is answered. */
   kinLink: '/friends/link',
   kinRider: '/friends/:riderId',
+  /** The chat with a friend, found by the friend: where a moderator's notice opens (task 13). */
+  friendChat: '/friends/:riderId/chat',
   /** Home › Chat (M7 task 12): the rider's chats, and one chat. */
   chat: '/chat',
   chatConversation: '/chat/:conversationId',
@@ -102,6 +104,11 @@ export function chatPath(conversationId: string): string {
 /** A group's chat, by the group: goes on to the chat itself. */
 export function groupChatPath(groupId: string): string {
   return paths.groupChat.replace(':groupId', encodeURIComponent(groupId))
+}
+
+/** The chat with a friend, by the friend: goes on to the chat itself. */
+export function friendChatPath(riderId: string): string {
+  return paths.friendChat.replace(':riderId', encodeURIComponent(riderId))
 }
 
 /** Where its owner edits the group. */

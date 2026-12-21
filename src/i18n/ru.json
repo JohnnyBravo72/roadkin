@@ -1519,6 +1519,9 @@
     "messageRemoved": "Модератор удалил твоё сообщение в группе {{destination}}",
     "messageRemovedKept": "Решение пересмотрено: твоё сообщение в группе {{destination}} остаётся удалённым",
     "messageRestored": "Решение пересмотрено: твоё сообщение в группе {{destination}} восстановлено",
+    "directMessageRemoved": "Модератор удалил твоё сообщение. Чат: {{name}}",
+    "directMessageRemovedKept": "Решение пересмотрено: твоё сообщение остаётся удалённым. Чат: {{name}}",
+    "directMessageRestored": "Решение пересмотрено: твоё сообщение восстановлено. Чат: {{name}}",
     "groupRide": "{{name}} планирует выезд группы: {{destination}}"
   },
   "riding": {

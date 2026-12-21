@@ -1504,6 +1504,9 @@
     "messageRemoved": "Moderators izdzēsa tavu ziņu grupā {{destination}}",
     "messageRemovedKept": "Pārskatīšana pabeigta: tava ziņa grupā {{destination}} paliek izdzēsta",
     "messageRestored": "Pārskatīšana pabeigta: tava ziņa grupā {{destination}} ir atjaunota",
+    "directMessageRemoved": "Moderators izdzēsa tavu ziņu. Saruna: {{name}}",
+    "directMessageRemovedKept": "Pārskatīšana pabeigta: tava ziņa paliek izdzēsta. Saruna: {{name}}",
+    "directMessageRestored": "Pārskatīšana pabeigta: tava ziņa ir atjaunota. Saruna: {{name}}",
     "groupRide": "{{name}} plāno grupas braucienu: {{destination}}"
   },
   "riding": {

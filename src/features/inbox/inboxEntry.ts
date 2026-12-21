@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next'
 import {
+  friendChatPath,
   groupChatPath,
   groupPath,
   groupsTabPath,
@@ -38,6 +39,9 @@ export const INBOX_ICONS: Record<InboxKind, IconName> = {
   messageRemoved: 'alert',
   messageRemovedKept: 'info',
   messageRestored: 'check',
+  directMessageRemoved: 'alert',
+  directMessageRemovedKept: 'info',
+  directMessageRestored: 'check',
 }
 
 /** One line, e.g. "Anna asks to join: Sigulda". */
@@ -85,6 +89,10 @@ export function inboxTarget(entry: InboxEntry): string | null {
     case 'messageRemovedKept':
     case 'messageRestored':
       return entry.groupId ? groupChatPath(entry.groupId) : null
+    case 'directMessageRemoved':
+    case 'directMessageRemovedKept':
+    case 'directMessageRestored':
+      return entry.riderId ? friendChatPath(entry.riderId) : null
     default:
       return entry.rideId ? rideOutPath(entry.rideId) : null
   }

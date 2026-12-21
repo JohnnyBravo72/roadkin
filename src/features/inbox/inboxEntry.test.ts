@@ -46,6 +46,13 @@ describe('what an entry opens', () => {
     expect(inboxTarget(entry({ kind: 'messageRemovedKept', groupId: null }))).toBeNull()
   })
 
+  it('one about a direct message opens the chat with the friend, while they read it', () => {
+    expect(inboxTarget(entry({ kind: 'directMessageRemoved', riderId: 'f1' }))).toBe(
+      '/friends/f1/chat',
+    )
+    expect(inboxTarget(entry({ kind: 'directMessageRestored', riderId: null }))).toBeNull()
+  })
+
   it("a report's outcome opens nothing: asking for another look is in the entry itself", () => {
     expect(inboxTarget(entry({ kind: 'reportActioned' }))).toBeNull()
     expect(inboxTarget(entry({ kind: 'reportDismissed' }))).toBeNull()
