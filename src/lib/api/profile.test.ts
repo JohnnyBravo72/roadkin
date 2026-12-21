@@ -54,6 +54,7 @@ const PROFILE = {
   bikesVisibility: 'kin',
   findMeAskedAt: '2026-12-02T09:00:00Z',
   ageConfirmedAt: '2026-12-02T09:00:00Z',
+  directMessages: true,
 } as const
 const FIELDS = { displayName: 'Mārtiņš Ozols' } as const
 const IMAGE: AvatarImage = {

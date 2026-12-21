@@ -25,6 +25,8 @@ export interface ProfileRow {
   bikes_visibility: string
   find_me_asked_at: string | null
   age_confirmed_at: string | null
+  /** Settings › Privacy › Direct messages (M7 task 13). */
+  direct_messages: boolean
 }
 
 /** @handles another rider already has, and ones RoadKin keeps (set_handle() refuses both). */
@@ -118,6 +120,7 @@ export async function mockProfileServer(
       bikes_visibility: 'nobody',
       find_me_asked_at: '2026-12-02T09:00:00Z',
       age_confirmed_at: '2026-12-02T09:00:00Z',
+      direct_messages: true,
       ...initial,
     },
     files: new Map(Object.entries(files)),

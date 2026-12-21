@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { chatPath } from '../../app/paths'
 import type { Conversation } from '../../lib/api/chat'
-import { GroupBadge } from '../groups/GroupRow'
+import { ChatBadge } from './ChatBadge'
 import { lastLine, listTime } from './chatText'
 import '../../screens/KinScreen.css'
 import '../groups/Groups.css'
@@ -18,7 +18,7 @@ export function ChatRow({ chat, now }: { chat: Conversation; now: Date }) {
   return (
     <li className="card kin-row chat-row">
       <Link to={chatPath(chat.id)} className="kin-row__who">
-        <GroupBadge name={chat.title} photoPath={chat.photoPath} />
+        <ChatBadge chat={chat} />
         <span className="kin-row__text">
           <b className="kin-row__name">{chat.title}</b>
           {line ? <span className="chat-row__last">{line}</span> : null}

@@ -206,3 +206,12 @@ Version 0.7.13 · **Not live yet** · your account A (the moderator from entry 8
 3. On B: a push "A moderator deleted your message in" and the group's name. Tap it: the chat opens, and the message says "Removed by a moderator", as it does on A. Only B has Why? under it: tap it. The reason shows; write a line, Ask for a review.
 4. On A, in Admin: Deleted messages to review shows the message as it was, the reason and B's words, and that you deleted it. Tap Put it back: the message is back on both phones, and B gets "Your review is done: your message in … is back".
 5. Repeat steps 1 to 3, then on A tap Keep it deleted: B gets "… stays deleted", and Why? says so.
+
+### 21. Direct messages between friends (M7 task 13, RK-105, RK-247)
+Version 0.7.15 · **Not live yet** · two accounts on the tester list, A and B, friends, on two phones; B with notifications on. The function `notify` must have been redeployed after the merge.
+
+1. On A: Settings › Privacy has a Messages section: Direct messages, on, "Only your friends can write to you. Off: nobody can."
+2. On A, open B's screen from Friends: Message is under "You're friends". Tap it: the chat with B opens, with B's photo and name at the top, which open B's screen. Write a line.
+3. On B: within a few seconds a push "New messages from" and A's name, without the text. Home › Chat lists the chat under A's name with a gold number. Open it and answer: A sees it arrive without a reload.
+4. On B: Settings › Privacy, Direct messages off. On A, the chat says "You can't write here right now" where the field was, and B's screen has no Message; B's chat says the same. Turn it back on: both can write again.
+5. On A: Remove friend (B), two taps. The chat is gone from both lists, and an open one says it can't be opened. Then become friends again, for the other entries.

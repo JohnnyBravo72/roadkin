@@ -276,3 +276,21 @@ export async function askMessageRemovalReview(
     ? { ok: true, value: answer }
     : { ok: false, error: 'unknown' }
 }
+
+/**
+ * Whether a friend's screen offers Message (task 13): friends, no block, Direct messages on for
+ * both. False for anyone who isn't a friend.
+ */
+export async function canMessage(rider: string): Promise<ChatResult<boolean>> {
+  const result = await run(() => supabase().rpc('can_message', { rider }))
+  return result.ok ? { ok: true, value: result.value === true } : result
+}
+
+/** The chat with a friend, made the first time. Answers its id. */
+export async function openDirectChat(rider: string): Promise<ChatResult<string>> {
+  const result = await run(() => supabase().rpc('open_direct_chat', { rider }))
+  if (!result.ok) return result
+  return typeof result.value === 'string'
+    ? { ok: true, value: result.value }
+    : { ok: false, error: 'unknown' }
+}

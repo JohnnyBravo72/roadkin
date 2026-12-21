@@ -10,6 +10,7 @@ import { useSheet } from '../components/sheet/sheetContext'
 import { useToast } from '../components/toast/toastContext'
 import { useAuth } from '../features/auth/authContext'
 import { SignInFirst } from '../features/auth/SignInFirst'
+import { MessageButton } from '../features/chat/MessageButton'
 import { BlockGroupsNote } from '../features/groups/BlockGroupsNote'
 import { useGroupsABlockEnds } from '../features/groups/useGroups'
 import { nextAnswer, type Answered } from '../features/live/answered'
@@ -268,6 +269,7 @@ function RiderAction({ rider, name, via, onChanged }: ActionProps) {
             <Icon name="users" />
             {t('kin.rider.friends')}
           </p>
+          <MessageButton riderId={rider.id} />
           <button
             type="button"
             className={armed ? 'link-btn kin-row__remove is-armed' : 'link-btn kin-row__remove'}
