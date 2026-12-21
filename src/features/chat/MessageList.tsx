@@ -8,17 +8,20 @@ import './Chat.css'
 /**
  * A chat's messages, oldest first (DESIGN.md, Chat): the rider's own on the right, others' on the
  * left with the name on the first of a run; the day between days; a deleted message keeps its
- * place, muted. A long press, or the options button for keyboards and screen readers, opens a
- * message's options.
+ * place, muted, and says when a moderator removed it; its writer can ask why (task 12, part 3).
+ * A long press, or the options button for keyboards and screen readers, opens a message's options.
  */
 export function MessageList({
   messages,
   now,
   onOptions,
+  onWhy,
 }: {
   messages: readonly ChatMessage[]
   now: Date
   onOptions: (message: ChatMessage) => void
+  /** The writer's own message a moderator removed: why, and a review. */
+  onWhy: (message: ChatMessage) => void
 }) {
   const { t, i18n } = useTranslation()
   return (
@@ -34,7 +37,7 @@ export function MessageList({
                 <span>{dayLabel(message.at, t, i18n.language, now)}</span>
               </li>
             ) : null}
-            <Message message={message} first={first} onOptions={onOptions} />
+            <Message message={message} first={first} onOptions={onOptions} onWhy={onWhy} />
           </Fragment>
         )
       })}
@@ -46,13 +49,16 @@ function Message({
   message,
   first,
   onOptions,
+  onWhy,
 }: {
   message: ChatMessage
   first: boolean
   onOptions: (message: ChatMessage) => void
+  onWhy: (message: ChatMessage) => void
 }) {
   const { t, i18n } = useTranslation()
   const deleted = message.body === null
+  const removed = deleted && message.deletedBy === 'moderator'
   const press = useLongPress(() => onOptions(message))
   const classes = [
     'chat-msg',
@@ -68,7 +74,9 @@ function Message({
         {/* Who wrote it, for screen readers, where the name isn't shown. */}
         {first && !message.mine ? null : <span className="visually-hidden">{name}: </span>}
         {deleted ? (
-          <p className="chat-msg__body chat-msg__body--deleted">{t('chat.deleted')}</p>
+          <p className="chat-msg__body chat-msg__body--deleted">
+            {t(removed ? 'chat.removedByModerator' : 'chat.deleted')}
+          </p>
         ) : (
           <p className="chat-msg__body">{message.body}</p>
         )}
@@ -76,6 +84,15 @@ function Message({
           {messageTime(message.at, i18n.language)}
         </time>
       </div>
+      {removed && message.mine ? (
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm chat-msg__why"
+          onClick={() => onWhy(message)}
+        >
+          {t('chat.removal.open')}
+        </button>
+      ) : null}
       {deleted ? null : (
         <button
           type="button"

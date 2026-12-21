@@ -713,6 +713,20 @@
     "you": "You",
     "lastLine": "{{name}}: {{text}}",
     "deleted": "Message deleted",
+    "removedByModerator": "Removed by a moderator",
+    "removal": {
+      "open": "Why?",
+      "title": "A moderator removed your message",
+      "why": "Why: {{reason}}",
+      "none": "This can't be reviewed any more: a removal is shown for 30 days.",
+      "askIntro": "A moderator looks at it again and keeps it removed or puts it back. You can ask once.",
+      "note": "Why it should be put back (optional)",
+      "ask": "Ask for a review",
+      "sent": "Sent. A moderator will look again.",
+      "asked": "You asked for a review. The answer comes to your notifications.",
+      "kept": "Your review is done: the message stays removed.",
+      "close": "Close"
+    },
     "unread_one": "{{count}} unread",
     "unread_other": "{{count}} unread",
     "muted": "Muted",
@@ -1616,7 +1630,8 @@
         "profile": "Profile",
         "rideOut": "Ride-out",
         "other": "Other",
-        "group": "Group"
+        "group": "Group",
+        "message": "Message"
       },
       "nameThen": "Name when reported: {{name}}",
       "ride": "Ride-out: {{destination}}, {{date}}",
@@ -1647,7 +1662,11 @@
       },
       "groupPart": "Reported: {{part}}",
       "groupPhoto": "The photo as reported",
-      "reset": "Reset part…"
+      "reset": "Reset part…",
+      "chat": "Group chat: {{name}}",
+      "messages": "The message and up to five before it",
+      "reported": "Reported",
+      "deleteMessage": "Delete message…"
     },
     "suspend": {
       "title": "Suspend {{name}}",
@@ -1694,6 +1713,15 @@
       "send": "Reset",
       "done": "Reset. The owner is told."
     },
+    "deleteMessage": {
+      "title": "Delete the reported message",
+      "what": "Its text goes for everyone in the chat, which shows it as removed by a moderator.",
+      "reason": "Why (shown to the message's writer)",
+      "hint": "The writer can ask once for a review.",
+      "send": "Delete",
+      "done": "Deleted. The writer is told.",
+      "gone": "Its writer had deleted it already."
+    },
     "resets": {
       "title": "Group changes to review",
       "group": "Group: {{name}}",
@@ -1707,6 +1735,19 @@
       "restore": "Put it back",
       "kept": "Kept. The owner is told.",
       "restored": "Put back. The owner is told.",
+      "notAsked": "This review was answered already."
+    },
+    "removals": {
+      "title": "Deleted messages to review",
+      "message": "The message, as it was reported",
+      "noCopy": "Its copy went with the report, so it can only be kept.",
+      "note": "The writer's words",
+      "mine": "You deleted it: better left to another moderator.",
+      "keep": "Keep it deleted",
+      "restore": "Put it back",
+      "kept": "Kept. The writer is told.",
+      "restored": "Put back. The writer is told.",
+      "gone": "There's no copy to put back, so it stays deleted. The writer is told.",
       "notAsked": "This review was answered already."
     }
   },

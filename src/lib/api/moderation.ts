@@ -61,13 +61,24 @@ export interface ReportEvidence {
   /** Its photo then, and the part reported (task 9). */
   groupPhoto?: string
   groupPart?: GroupPart
+  /** A reported message, and it with the five before it that the reporter could read (task 12). */
+  messageId?: number
+  messages?: ReportedMessage[]
+}
+
+/** One message as it was reported. */
+export interface ReportedMessage {
+  id: number
+  sender: string | null
+  body: string
+  at: string
 }
 
 /** A part of a group a report names and a moderator may reset (task 9). */
 export type GroupPart = 'name' | 'description' | 'photo'
 export const GROUP_PARTS: readonly GroupPart[] = ['name', 'description', 'photo']
 
-export type ReportContext = 'profile' | 'rideOut' | 'group' | 'other'
+export type ReportContext = 'profile' | 'rideOut' | 'group' | 'message' | 'other'
 
 /** One open report in the queue. */
 export interface QueuedReport {
@@ -120,7 +131,17 @@ function toEvidence(raw: unknown): ReportEvidence {
     groupDescription: text(value.group_description),
     groupPhoto: text(value.group_photo),
     groupPart: GROUP_PARTS.find((part) => part === value.group_part),
+    messageId: typeof value.message_id === 'number' ? value.message_id : undefined,
+    messages: Array.isArray(value.messages) ? value.messages.flatMap(toReportedMessage) : undefined,
   }
+}
+
+function toReportedMessage(raw: unknown): ReportedMessage[] {
+  const value = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
+  const body = text(value.body)
+  const at = text(value.at)
+  if (typeof value.id !== 'number' || !body || !at) return []
+  return [{ id: value.id, sender: text(value.sender) ?? null, body, at }]
 }
 
 export async function moderationQueue(): Promise<KinApiResult<QueuedReport[]>> {
@@ -138,7 +159,9 @@ export async function moderationQueue(): Promise<KinApiResult<QueuedReport[]>> {
             ? 'rideOut'
             : row.context === 'group'
               ? 'group'
-              : 'other',
+              : row.context === 'message'
+                ? 'message'
+                : 'other',
       reason: REASONS.includes(row.reason as ReportReason) ? (row.reason as ReportReason) : 'other',
       note: row.note,
       evidence: toEvidence(row.evidence),
@@ -313,6 +336,80 @@ export async function answerGroupResetReview(
   const result = await call(() => supabase().rpc('answer_group_reset_review', { reset, restore }))
   if (!result.ok) return result
   if (result.value === 'kept' || result.value === 'restored')
+    return { ok: true, value: result.value }
+  if (result.value === 'not_asked') return { ok: true, value: 'notAsked' }
+  return { ok: false, error: 'unknown' }
+}
+
+/**
+ * Deletes a reported message with a reason its writer sees (task 12, part 3). 'notOpen': handled
+ * meanwhile; 'gone': deleted already.
+ */
+export async function deleteReportedMessage(
+  report: string,
+  reason: string,
+): Promise<KinApiResult<'done' | 'notOpen' | 'gone'>> {
+  const result = await call(() =>
+    supabase().rpc('delete_reported_message', { report, reason: reason.trim() }),
+  )
+  if (!result.ok) return result
+  if (result.value === 'done') return { ok: true, value: 'done' }
+  if (result.value === 'not_open') return { ok: true, value: 'notOpen' }
+  if (result.value === 'gone') return { ok: true, value: 'gone' }
+  return { ok: false, error: 'unknown' }
+}
+
+/** A deleted message whose writer asked for a review. */
+export interface MessageRemovalReview {
+  id: string
+  groupName: string | null
+  riderId: string
+  riderName: string | null
+  riderHandle: string | null
+  /** The message as it was reported; null when the report has gone. */
+  body: string | null
+  reason: string
+  at: string
+  askedAt: string
+  note: string | null
+  /** This moderator deleted it: a review is better left to another one. */
+  mine: boolean
+}
+
+export async function messageRemovalReviews(): Promise<KinApiResult<MessageRemovalReview[]>> {
+  const result = await call(() => supabase().rpc('moderation_message_removals'))
+  if (!result.ok) return result
+  return {
+    ok: true,
+    value: (result.value ?? []).map((row) => ({
+      id: row.id,
+      groupName: row.group_name,
+      riderId: row.rider_id,
+      riderName: row.display_name,
+      riderHandle: row.handle,
+      body: row.body,
+      reason: row.reason,
+      at: row.created_at,
+      askedAt: row.review_asked_at,
+      note: row.review_note,
+      mine: row.mine === true,
+    })),
+  }
+}
+
+/**
+ * Keep it deleted, or put it back as it was reported. 'gone': no copy to put back, so kept;
+ * 'notAsked': answered meanwhile.
+ */
+export async function answerMessageRemovalReview(
+  removal: string,
+  restore: boolean,
+): Promise<KinApiResult<'kept' | 'restored' | 'gone' | 'notAsked'>> {
+  const result = await call(() =>
+    supabase().rpc('answer_message_removal_review', { removal, restore }),
+  )
+  if (!result.ok) return result
+  if (result.value === 'kept' || result.value === 'restored' || result.value === 'gone')
     return { ok: true, value: result.value }
   if (result.value === 'not_asked') return { ok: true, value: 'notAsked' }
   return { ok: false, error: 'unknown' }

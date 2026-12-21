@@ -29,8 +29,20 @@ export interface MessageRow {
   deleted_by: 'sender' | 'group_admin' | 'moderator' | null
 }
 
+/** A moderator's removal of the rider's own message (part 3), in one chat. */
+export interface RemovalRow {
+  id: string
+  conversation: string
+  message_id: number
+  reason: string
+  created_at: string
+  review_asked_at: string | null
+  review_answer: 'kept' | 'restored' | null
+}
+
 export interface ChatServer {
   chats: ChatRow[]
+  removals: RemovalRow[]
   /** By chat, oldest first. */
   messages: Record<string, MessageRow[]>
   /** What the next call of a function answers instead: an error message, for send_message. */
@@ -52,6 +64,8 @@ const FUNCTIONS = [
   'mark_read',
   'mute_conversation',
   'report_message',
+  'my_message_removals',
+  'ask_message_removal_review',
 ]
 
 export function chatRow(extra: Partial<ChatRow> & Pick<ChatRow, 'id' | 'title'>): ChatRow {
@@ -80,10 +94,11 @@ export function messageRow(
 
 export async function mockChatServer(
   page: Page,
-  init: Partial<Pick<ChatServer, 'chats' | 'messages'>> = {},
+  init: Partial<Pick<ChatServer, 'chats' | 'messages' | 'removals'>> = {},
 ): Promise<ChatServer> {
   const server: ChatServer = {
     chats: structuredClone(init.chats ?? []),
+    removals: structuredClone(init.removals ?? []),
     messages: structuredClone(init.messages ?? {}),
     next: {},
     calls: [],
@@ -174,6 +189,20 @@ export async function mockChatServer(
       }
       case 'report_message':
         return json(route, 'sent')
+      case 'my_message_removals':
+        return json(
+          route,
+          server.removals
+            .filter((removal) => removal.conversation === body.conversation)
+            .map((removal) => ({ ...removal, conversation: undefined })),
+        )
+      case 'ask_message_removal_review': {
+        const removal = server.removals.find((row) => row.id === body.removal)
+        if (!removal) return json(route, 'none')
+        if (removal.review_asked_at) return json(route, 'already')
+        removal.review_asked_at = new Date().toISOString()
+        return json(route, 'sent')
+      }
       default:
         return route.fallback()
     }

@@ -5,16 +5,19 @@ import { useSheet } from '../../components/sheet/sheetContext'
 import { useToast } from '../../components/toast/toastContext'
 import {
   answerGroupResetReview,
+  answerMessageRemovalReview,
   answerReview,
   dismissReport,
   liftSuspension,
   reviewWaiting,
   type GroupPart,
   type GroupResetReview,
+  type MessageRemovalReview,
   type QueuedReport,
   type RunningSuspension,
 } from '../../lib/api/moderation'
 import { GroupBadge } from '../groups/GroupRow'
+import { DeleteMessageSheet } from './DeleteMessageSheet'
 import { ResetGroupSheet } from './ResetGroupSheet'
 import { useOnline } from '../../pwa/useOnline'
 import { SuspendSheet } from './SuspendSheet'
@@ -80,6 +83,18 @@ export function Moderation() {
           <ul className="mod-list">
             {state.resets.map((reset) => (
               <ResetCard key={reset.id} reset={reset} onChanged={reload} />
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      {state.status === 'ready' && state.removals.length > 0 ? (
+        <section className="admin-section" aria-labelledby="admin-removals">
+          <h2 className="h-m" id="admin-removals">
+            {t('admin.removals.title')}
+          </h2>
+          <ul className="mod-list">
+            {state.removals.map((removal) => (
+              <RemovalCard key={removal.id} removal={removal} onChanged={reload} />
             ))}
           </ul>
         </section>
@@ -209,6 +224,34 @@ function ReportCard({ report, onChanged }: { report: QueuedReport; onChanged: ()
           {t('admin.queue.groupDescription', { description: evidence.groupDescription })}
         </p>
       ) : null}
+      {report.context === 'message' && evidence.groupName ? (
+        <p className="mod-card__line">{t('admin.queue.chat', { name: evidence.groupName })}</p>
+      ) : null}
+      {report.context === 'message' && evidence.messages?.length ? (
+        <div>
+          <h4 className="mod-card__label">{t('admin.queue.messages')}</h4>
+          <ol className="mod-messages">
+            {evidence.messages.map((message) => {
+              const reported = message.id === evidence.messageId
+              return (
+                <li
+                  key={message.id}
+                  className={reported ? 'mod-messages__item is-reported' : 'mod-messages__item'}
+                >
+                  <p className="mod-card__meta">
+                    {message.sender ?? t('kin.aRider')} ·{' '}
+                    <time dateTime={message.at}>{when(message.at)}</time>
+                    {reported ? (
+                      <span className="mod-card__line--sun"> · {t('admin.queue.reported')}</span>
+                    ) : null}
+                  </p>
+                  <p className="mod-card__quote">{message.body}</p>
+                </li>
+              )
+            })}
+          </ol>
+        </div>
+      ) : null}
       {evidence.rideNote ? (
         <p className="mod-card__line">{t('admin.queue.rideNote', { note: evidence.rideNote })}</p>
       ) : null}
@@ -285,6 +328,20 @@ function ReportCard({ report, onChanged }: { report: QueuedReport; onChanged: ()
             }
           >
             {t('admin.queue.reset')}
+          </button>
+        ) : null}
+        {report.context === 'message' && evidence.messageId !== undefined ? (
+          <button
+            type="button"
+            className="btn btn-ghost"
+            disabled={busy || !online}
+            onClick={() =>
+              sheet.open(<DeleteMessageSheet report={report.id} onDone={onChanged} />, {
+                label: t('admin.deleteMessage.title'),
+              })
+            }
+          >
+            {t('admin.queue.deleteMessage')}
           </button>
         ) : null}
       </div>
@@ -457,6 +514,83 @@ function ResetCard({ reset, onChanged }: { reset: GroupResetReview; onChanged: (
           onClick={() => void answer(true)}
         >
           {t('admin.resets.restore')}
+        </button>
+      </div>
+    </li>
+  )
+}
+
+function RemovalCard({
+  removal,
+  onChanged,
+}: {
+  removal: MessageRemovalReview
+  onChanged: () => void
+}) {
+  const { t } = useTranslation()
+  const toast = useToast()
+  const online = useOnline()
+  const when = useDateTime()
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const name = removal.riderName ?? t('kin.aRider')
+
+  async function answer(restore: boolean) {
+    setBusy(true)
+    setFailed(false)
+    const result = await answerMessageRemovalReview(removal.id, restore)
+    setBusy(false)
+    if (!result.ok) return setFailed(true)
+    toast(t(`admin.removals.${result.value}`), {
+      icon: result.value === 'kept' || result.value === 'restored' ? 'check' : 'info',
+    })
+    onChanged()
+  }
+
+  return (
+    <li className="card mod-card">
+      <p className="mod-card__meta">
+        {t('admin.queue.context.message')} ·{' '}
+        <time dateTime={removal.askedAt}>{when(removal.askedAt)}</time>
+      </p>
+      <Who name={name} handle={removal.riderHandle} />
+      {removal.groupName ? (
+        <p className="mod-card__line">{t('admin.queue.chat', { name: removal.groupName })}</p>
+      ) : null}
+      <div>
+        <h4 className="mod-card__label">{t('admin.removals.message')}</h4>
+        <p className="mod-card__quote">{removal.body ?? t('admin.removals.noCopy')}</p>
+      </div>
+      <p className="mod-card__line">{t('admin.resets.reason', { reason: removal.reason })}</p>
+      <div>
+        <h4 className="mod-card__label">{t('admin.removals.note')}</h4>
+        <p className="mod-card__quote">{removal.note ?? t('admin.queue.noNote')}</p>
+      </div>
+      {removal.mine ? (
+        <p className="mod-card__line mod-card__line--sun">{t('admin.removals.mine')}</p>
+      ) : null}
+      {failed ? (
+        <p className="form-msg" role="alert">
+          <Icon name="alert" />
+          {t('admin.failed')}
+        </p>
+      ) : null}
+      <div className="mod-card__actions">
+        <button
+          type="button"
+          className="btn btn-ghost"
+          disabled={busy || !online}
+          onClick={() => void answer(false)}
+        >
+          {t('admin.removals.keep')}
+        </button>
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={busy || !online || removal.body === null}
+          onClick={() => void answer(true)}
+        >
+          {t('admin.removals.restore')}
         </button>
       </div>
     </li>

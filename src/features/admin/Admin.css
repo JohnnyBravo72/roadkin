@@ -125,6 +125,20 @@
   color: var(--sun);
 }
 
+/* A reported message with the five before it (task 12, part 3), the reported one marked. */
+.mod-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mod-messages__item.is-reported .mod-card__quote {
+  border-left-color: var(--sun);
+}
+
 .mod-card__review {
   display: flex;
   flex-direction: column;

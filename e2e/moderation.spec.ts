@@ -17,6 +17,7 @@ import {
   mockModerationServer,
   type MySuspensionRow,
   type QueueRow,
+  type RemovalRow,
   type ResetRow,
   type SuspensionRow,
 } from './moderationMock'
@@ -139,6 +140,80 @@ const GROUP_RESET: ResetRow = {
   review_note: 'It is a band name',
   mine: false,
 }
+
+const MESSAGE_REPORT: QueueRow = {
+  id: 'r4',
+  created_at: '2026-12-21T10:00:00Z',
+  context: 'message',
+  context_id: 'c1',
+  reason: 'harassment',
+  note: 'Rude to a new member',
+  evidence: {
+    message_id: 12,
+    group_name: 'Vidzemes vilki',
+    messages: [
+      { id: 11, sender: 'Oskars Liepa', body: 'Welcome, Rita!', at: '2026-12-21T09:50:00Z' },
+      { id: 12, sender: 'Kaspars B.', body: 'Nobody asked you here', at: '2026-12-21T09:55:00Z' },
+    ],
+  },
+  rider_id: 'b5',
+  display_name: 'Kaspars B.',
+  handle: 'kaspars.b',
+  open_reports: 1,
+  handled_reports: 0,
+  suspensions: 0,
+  suspended: false,
+  suspended_until: null,
+}
+
+const MESSAGE_REMOVAL: RemovalRow = {
+  id: 'x1',
+  group_name: 'Kurzemes kaijas',
+  rider_id: 'b6',
+  display_name: 'Ivars',
+  handle: null,
+  body: 'You ride like my grandmother',
+  reason: 'Insults another rider',
+  created_at: '2026-12-20T18:00:00Z',
+  review_asked_at: '2026-12-21T08:00:00Z',
+  review_note: 'We are old friends, it was a joke',
+  mine: false,
+}
+
+test('a message report shows it with the ones before; the moderator deletes it with a reason, and answers a review', async ({
+  page,
+}) => {
+  const errors = collectErrors(page)
+  await start(page)
+  await mockAdminServer(page, 'moderator', { verified: true })
+  const server = await mockModerationServer(page, {
+    reports: [MESSAGE_REPORT],
+    removals: [MESSAGE_REMOVAL],
+  })
+  await enterCode(page)
+
+  const card = page.getByRole('listitem').filter({ hasText: 'Nobody asked you here' }).first()
+  await expect(card).toContainText('Group chat: Vidzemes vilki')
+  await expect(card).toContainText('Welcome, Rita!')
+  await expect(card.locator('.is-reported')).toContainText('Reported')
+  await card.getByRole('button', { name: 'Delete message…' }).click()
+  const sheet = page.getByRole('dialog', { name: 'Delete the reported message' })
+  await expect(sheet).toContainText('Its text goes for everyone in the chat')
+  await sheet.getByLabel("Why (shown to the message's writer)").fill('Insults a new member')
+  await sheet.getByRole('button', { name: 'Delete', exact: true }).click()
+  await expect(toastRegion(page)).toContainText('Deleted. The writer is told.')
+  expect(
+    server.calls.filter((call) => call.fn === 'delete_reported_message').map((call) => call.body),
+  ).toEqual([{ report: 'r4', reason: 'Insults a new member' }])
+
+  const review = page.getByRole('region', { name: 'Deleted messages to review' })
+  await expect(review).toContainText('You ride like my grandmother')
+  await expect(review).toContainText('We are old friends, it was a joke')
+  await review.getByRole('button', { name: 'Put it back' }).click()
+  await expect(toastRegion(page)).toContainText('Put back. The writer is told.')
+  await expect(review).toHaveCount(0)
+  expect(errors).toEqual([])
+})
 
 test('a group report names the part; the moderator resets it with a reason, and answers a review', async ({
   page,
@@ -320,8 +395,9 @@ for (const lang of LANGUAGE_CODES) {
     await start(page, lang)
     await mockAdminServer(page, 'moderator', { verified: true })
     await mockModerationServer(page, {
-      reports: [PROFILE_REPORT, RIDE_REPORT],
+      reports: [PROFILE_REPORT, RIDE_REPORT, MESSAGE_REPORT],
       suspensions: [WAITING_REVIEW],
+      removals: [MESSAGE_REMOVAL],
       mine: SUSPENDED,
     })
     const fits = async (name: string) => {
