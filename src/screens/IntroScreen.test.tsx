@@ -44,7 +44,7 @@ describe('Intro (first launch)', () => {
     expect(dot(1)).not.toHaveAttribute('aria-current')
 
     fireEvent.click(button('Next'))
-    await titled('Ride prepared')
+    await titled('Never ride alone')
     expect(screen.getByText(/Hold SOS for 2 seconds to reach Call 112 fast/)).toBeVisible()
     expect(screen.queryByRole('button', { name: 'Skip' })).toBeNull()
     expect(hasSeenIntro()).toBe(false)
@@ -85,7 +85,7 @@ describe('Intro (first launch)', () => {
     fireEvent.click(next)
     await titled('Turn rides into quests')
     fireEvent.click(next)
-    await titled('Ride prepared')
+    await titled('Never ride alone')
     expect(next).toHaveFocus()
     expect(next).toHaveTextContent('Get started')
   })
@@ -94,7 +94,7 @@ describe('Intro (first launch)', () => {
     renderAt('/welcome')
     await titled('Ride together')
     fireEvent.click(dot(3))
-    await titled('Ride prepared')
+    await titled('Never ride alone')
     expect(dot(3)).toHaveAttribute('aria-current', 'step')
     fireEvent.click(dot(1))
     await titled('Ride together')
@@ -109,10 +109,10 @@ describe('Intro (first launch)', () => {
     swipe(-80)
     await titled('Turn rides into quests')
     swipe(-80)
-    await titled('Ride prepared')
+    await titled('Never ride alone')
     swipe(-80)
     // Still the last slide: a swipe never finishes the intro.
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Ride prepared')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Never ride alone')
     expect(hasSeenIntro()).toBe(false)
 
     swipe(80)
@@ -125,7 +125,7 @@ describe('Intro (first launch)', () => {
     fireEvent.click(button('LV Latviešu'))
     await titled('Brauc kopā')
     fireEvent.click(button('3. solis no 3'))
-    await titled('Brauc sagatavojies')
+    await titled('Nebrauc vienatnē')
     expect(button('Sākt')).toBeVisible()
   })
 

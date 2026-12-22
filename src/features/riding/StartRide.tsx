@@ -6,6 +6,7 @@ import type { Riding } from '../../lib/api/riding'
 import { useOnline } from '../../pwa/useOnline'
 import { useRideIcon } from '../garage/mainBike'
 import { rideTime } from '../rideOut/rideText'
+import { SosNudge } from '../sos/SosNudge'
 import './Riding.css'
 import { useRiding } from './ridingContext'
 import { ridingFor } from './ridingTimes'
@@ -53,6 +54,8 @@ export function StartRide() {
         </>
       )}
       {!online ? <p className="screen-note riding__note">{t('riding.offline')}</p> : null}
+      {/* A ride started with nobody to get the rider's SOS: one tap to choose (M6 task 6). */}
+      {riding ? <SosNudge /> : null}
     </section>
   )
 }

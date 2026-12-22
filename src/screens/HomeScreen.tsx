@@ -5,6 +5,7 @@ import { Icon } from '../components/icons/Icon'
 import { RowLink, RowList } from '../components/screen/RowLink'
 import { TabScreen } from '../components/screen/TabScreen'
 import { useAuth } from '../features/auth/authContext'
+import { SosNudge } from '../features/sos/SosNudge'
 import { BikeThumb } from '../features/garage/BikeThumb'
 import { HomeBikePhoto } from '../features/garage/HomeBikePhoto'
 import { serviceName, serviceWhen } from '../features/garage/serviceText'
@@ -70,6 +71,7 @@ function RiderHome({ riderId }: { riderId: string }) {
       <div className="screen-stack">
         <SuspensionCard riderId={riderId} />
         <GarageCard riderId={riderId} />
+        <SosNudge />
         <HomeRows signedIn />
       </div>
     </div>

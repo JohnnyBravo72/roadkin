@@ -6,8 +6,8 @@ import { useAuth } from '../features/auth/authContext'
 import { SignInFirst } from '../features/auth/SignInFirst'
 
 /**
- * Settings › SOS and emergency: emergency contacts (RK-089) and medical information (RK-211). Who
- * receives my SOS joins when something is sent (M6 task 6, D39).
+ * Settings › SOS and emergency: who receives my SOS (M6 task 6), the riders who may alert the rider,
+ * emergency contacts (RK-089) and medical information (RK-211).
  */
 export function SosSettingsScreen() {
   const { t } = useTranslation()
@@ -21,7 +21,9 @@ export function SosSettingsScreen() {
     >
       {status === 'signedIn' ? (
         <RowList>
-          <RowLink to={paths.sosContacts} icon="users" label={t('contacts.title')} />
+          <RowLink to={paths.sosFriends} icon="sos" label={t('sosFriends.title')} />
+          <RowLink to={paths.sosAlertedBy} icon="users" label={t('sosRiders.title')} />
+          <RowLink to={paths.sosContacts} icon="phone" label={t('contacts.title')} />
           <RowLink to={paths.sosMedical} icon="info" label={t('settings.sos.medical.title')} />
         </RowList>
       ) : status === 'signedOut' ? (

@@ -11,6 +11,8 @@ export interface LiveVersions {
   riding: number
   /** The same for their chats. */
   chat: number
+  /** The same for an SOS they sent or were sent (M6 task 6). */
+  sos: number
   /** When that last happened (0: not yet). */
   at: number
 }
@@ -21,6 +23,7 @@ export const LiveContext = createContext<LiveVersions>({
   inbox: 0,
   riding: 0,
   chat: 0,
+  sos: 0,
   at: 0,
 })
 
@@ -57,4 +60,9 @@ export function useLiveNow(): number {
   const { at } = useContext(LiveContext)
   const [opened] = useState(() => Date.now())
   return Math.max(opened, at)
+}
+
+/** Changes when an SOS the rider sent or was sent should be asked for again (0 outside the provider). */
+export function useSosVersion(): number {
+  return useContext(LiveContext).sos
 }
