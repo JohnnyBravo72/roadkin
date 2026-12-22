@@ -1528,6 +1528,13 @@
     "directMessageRemoved": "Moderators izdzēsa tavu ziņu. Saruna: {{name}}",
     "directMessageRemovedKept": "Pārskatīšana pabeigta: tava ziņa paliek izdzēsta. Saruna: {{name}}",
     "directMessageRestored": "Pārskatīšana pabeigta: tava ziņa ir atjaunota. Saruna: {{name}}",
+    "sosUrgent": "SOS: {{name}}. Iespējams, kāds ir cietis",
+    "sosHelp": "{{name}} lūdz palīdzību",
+    "sosAnswer": "{{name}} atbildēja uz tavu palīdzības lūgumu",
+    "sosOk": "{{name}} ir kārtībā",
+    "sosExpired": "Palīdzības lūgums beidzās pats: {{name}}",
+    "safetyFriendAdded": "{{name}} izvēlējās tevi saņemt savu SOS",
+    "safetyFriendOptedOut": "{{name}} nesaņems tavu SOS",
     "groupRide": "{{name}} plāno grupas braucienu: {{destination}}"
   },
   "riding": {

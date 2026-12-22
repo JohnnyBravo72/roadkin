@@ -1513,6 +1513,13 @@
     "directMessageRemoved": "A moderator deleted your message to {{name}}",
     "directMessageRemovedKept": "Your review is done: your message to {{name}} stays deleted",
     "directMessageRestored": "Your review is done: your message to {{name}} is back",
+    "sosUrgent": "SOS from {{name}}. Someone may be hurt",
+    "sosHelp": "{{name}} asks for help",
+    "sosAnswer": "{{name}} answered your request for help",
+    "sosOk": "{{name}} is OK",
+    "sosExpired": "{{name}}'s request for help ended by itself",
+    "safetyFriendAdded": "{{name}} picked you to get their SOS",
+    "safetyFriendOptedOut": "{{name}} won't get your SOS",
     "groupRide": "{{name}} plans a group ride: {{destination}}"
   },
   "riding": {

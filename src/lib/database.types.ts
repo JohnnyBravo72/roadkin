@@ -671,6 +671,7 @@ export type Database = {
           report_id: string | null
           ride_out_id: string | null
           rider_id: string
+          sos_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -685,6 +686,7 @@ export type Database = {
           report_id?: string | null
           ride_out_id?: string | null
           rider_id: string
+          sos_id?: string | null
         }
         Update: {
           actor_id?: string | null
@@ -698,6 +700,7 @@ export type Database = {
           report_id?: string | null
           ride_out_id?: string | null
           rider_id?: string
+          sos_id?: string | null
         }
         Relationships: [
           {
@@ -733,6 +736,13 @@ export type Database = {
             columns: ["rider_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_sos_id_fkey"
+            columns: ["sos_id"]
+            isOneToOne: false
+            referencedRelation: "sos_events"
             referencedColumns: ["id"]
           },
         ]
@@ -1223,6 +1233,143 @@ export type Database = {
           },
         ]
       }
+      sos_events: {
+        Row: {
+          accuracy_m: number | null
+          category: string
+          created_at: string
+          ended_at: string | null
+          id: string
+          location: unknown
+          plus_code: string | null
+          rider_id: string
+          someone_hurt: boolean
+          status: string
+          to_contacts: boolean
+          urgent: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          accuracy_m?: number | null
+          category: string
+          created_at?: string
+          ended_at?: string | null
+          id?: string
+          location?: unknown
+          plus_code?: string | null
+          rider_id: string
+          someone_hurt?: boolean
+          status?: string
+          to_contacts?: boolean
+          urgent?: never
+        }
+        Update: {
+          accuracy_m?: number | null
+          category?: string
+          created_at?: string
+          ended_at?: string | null
+          id?: string
+          location?: unknown
+          plus_code?: string | null
+          rider_id?: string
+          someone_hurt?: boolean
+          status?: string
+          to_contacts?: boolean
+          urgent?: never
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sos_events_rider_id_fkey"
+            columns: ["rider_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sos_friends: {
+        Row: {
+          created_at: string
+          friend_id: string
+          opted_out_at: string | null
+          rider_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          friend_id: string
+          opted_out_at?: string | null
+          rider_id: string
+        }
+        Update: {
+          created_at?: string
+          friend_id?: string
+          opted_out_at?: string | null
+          rider_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sos_friends_friend_id_fkey"
+            columns: ["friend_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sos_friends_rider_id_fkey"
+            columns: ["rider_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sos_recipients: {
+        Row: {
+          answer: string | null
+          answered_at: string | null
+          eta_min: number | null
+          notified_at: string
+          phones_reached: number
+          rider_id: string
+          sos_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answer?: string | null
+          answered_at?: string | null
+          eta_min?: number | null
+          notified_at?: string
+          phones_reached?: number
+          rider_id: string
+          sos_id: string
+        }
+        Update: {
+          answer?: string | null
+          answered_at?: string | null
+          eta_min?: number | null
+          notified_at?: string
+          phones_reached?: number
+          rider_id?: string
+          sos_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sos_recipients_rider_id_fkey"
+            columns: ["rider_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sos_recipients_sos_id_fkey"
+            columns: ["sos_id"]
+            isOneToOne: false
+            referencedRelation: "sos_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -1235,6 +1382,7 @@ export type Database = {
           result: string
         }[]
       }
+      add_sos_friend: { Args: { friend: string }; Returns: string }
       answer_find_me: { Args: { find_me: boolean }; Returns: string }
       answer_group_invite: {
         Args: { accept: boolean; group_id: string }
@@ -1242,6 +1390,10 @@ export type Database = {
       }
       answer_group_reset_review: {
         Args: { reset: string; restore: boolean }
+        Returns: string
+      }
+      answer_help_request: {
+        Args: { answer: string; eta_min?: number; sos: string }
         Returns: string
       }
       answer_join_request: {
@@ -1351,6 +1503,7 @@ export type Database = {
         Returns: string
       }
       end_riding: { Args: Record<PropertyKey, never>; Returns: undefined }
+      end_sos: { Args: Record<PropertyKey, never>; Returns: string }
       find_groups: {
         Args: { in_region?: string; query?: string }
         Returns: {
@@ -1420,6 +1573,27 @@ export type Database = {
       hand_over_group: {
         Args: { group_id: string; rider: string }
         Returns: string
+      }
+      help_request: {
+        Args: { sos: string }
+        Returns: {
+          accuracy_m: number
+          avatar_path: string
+          bike_model: string
+          category: string
+          created_at: string
+          display_name: string
+          ended_at: string
+          id: string
+          lat: number
+          lng: number
+          my_answer: string
+          my_eta_min: number
+          plus_code: string
+          rider_id: string
+          status: string
+          urgent: boolean
+        }[]
       }
       invite_to_group: {
         Args: { group_id: string; rider: string }
@@ -1647,6 +1821,7 @@ export type Database = {
           read_at: string
           ride_out_id: string
           rider_id: string
+          sos_id: string
         }[]
       }
       my_profile: {
@@ -1715,6 +1890,30 @@ export type Database = {
           started_at: string
         }[]
       }
+      my_sos: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          category: string
+          created_at: string
+          ended_at: string
+          friends: number
+          id: string
+          phones: number
+          status: string
+          to_contacts: boolean
+          urgent: boolean
+        }[]
+      }
+      my_sos_riders: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          avatar_path: string
+          display_name: string
+          opted_out: boolean
+          picked_at: string
+          rider_id: string
+        }[]
+      }
       my_staff_role: { Args: Record<PropertyKey, never>; Returns: string }
       my_suspension: {
         Args: Record<PropertyKey, never>
@@ -1752,6 +1951,7 @@ export type Database = {
         }[]
       }
       opt_out_as_contact: { Args: { contact_token: string }; Returns: boolean }
+      opt_out_of_sos: { Args: { rider: string }; Returns: string }
       peek_kin_invite: {
         Args: { code: string }
         Returns: {
@@ -1826,7 +2026,12 @@ export type Database = {
           p256dh: string
           ride_out_id: string
           rider_id: string
+          sos_id: string
         }[]
+      }
+      push_reached: {
+        Args: { notification: string; phones: number }
+        Returns: undefined
       }
       push_result: {
         Args: { endpoint: string; gone: boolean }
@@ -1857,6 +2062,7 @@ export type Database = {
         Args: { ride_id: string; rider_id: string }
         Returns: boolean
       }
+      remove_sos_friend: { Args: { friend: string }; Returns: boolean }
       report_from_inbox: {
         Args: { note?: string; notification: string; reason: string }
         Returns: string
@@ -1875,6 +2081,18 @@ export type Database = {
       }
       report_rider: {
         Args: { note?: string; reason: string; rider: string }
+        Returns: string
+      }
+      request_help: {
+        Args: {
+          accuracy: number
+          category: string
+          lat: number
+          lng: number
+          plus_code?: string
+          someone_hurt: boolean
+          to_contacts?: boolean
+        }
         Returns: string
       }
       request_to_join: {
@@ -1984,9 +2202,20 @@ export type Database = {
         }[]
       }
       set_main_bike: { Args: { bike: string }; Returns: boolean }
+      sos_answers: {
+        Args: { sos: string }
+        Returns: {
+          answer: string
+          answered_at: string
+          display_name: string
+          eta_min: number
+          rider_id: string
+        }[]
+      }
       start_riding: { Args: Record<PropertyKey, never>; Returns: undefined }
       take_back_opt_out: { Args: { contact_token: string }; Returns: boolean }
       unblock_rider: { Args: { rider: string }; Returns: boolean }
+      undo_sos_opt_out: { Args: { rider: string }; Returns: string }
       update_ride_out: {
         Args: {
           bike_id: string

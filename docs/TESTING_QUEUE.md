@@ -189,7 +189,7 @@ Version 0.7.10 · **Waiting** · two accounts on the tester list, A and B, in on
 8. On the group's page, Chat opens the same chat. On A, leave the group: the chat is gone from the list, and an open chat says it can't be opened.
 
 ### 19. Chat notifications (M7 task 12, part 2, RK-205)
-Version 0.7.11 · **Not live yet** · two accounts on the tester list, A and B, in one group (as in entry 12); A on a phone with Settings › Notifications › Notifications on this phone on, and Groups on. About 30 minutes, most of it waiting.
+Version 0.7.11 · **Waiting** · two accounts on the tester list, A and B, in one group (as in entry 12); A on a phone with Settings › Notifications › Notifications on this phone on, and Groups on. About 30 minutes, most of it waiting.
 
 1. On A: Settings › Notifications: the Groups line now mentions chat messages. Close RoadKin completely.
 2. On B, write "1" in the group's chat. Within a few seconds A's phone shows "New messages in" and the group's name: no text, no name. Don't tap it.
@@ -199,7 +199,7 @@ Version 0.7.11 · **Not live yet** · two accounts on the tester list, A and B, 
 6. On A: Ride › Start ride, close RoadKin. On B, write "6" and "7": no push. On A, open RoadKin without opening the chat and tap End ride: one push says "2 messages while you rode". Tap it: Chat opens.
 
 ### 20. A moderator deletes a reported message (M7 task 12, part 3, RK-225)
-Version 0.7.13 · **Not live yet** · your account A (the moderator from entry 8) and B, both on the tester list and in one group, on two phones; B with notifications on. The function `notify` must have been redeployed after the merge.
+Version 0.7.13 · **Waiting** · your account A (the moderator from entry 8) and B, both on the tester list and in one group, on two phones; B with notifications on. The function `notify` must have been redeployed after the merge.
 
 1. On B, write a message in the group's chat. On A, press and hold it, Report, any reason, Send.
 2. On A, in Admin: the report shows as Message, with "Group chat:" and the group's name, the message and the ones before it, the reported one marked. Tap Delete message…, write a reason, Delete: "Deleted. The writer is told."
@@ -208,7 +208,7 @@ Version 0.7.13 · **Not live yet** · your account A (the moderator from entry 8
 5. Repeat steps 1 to 3, then on A tap Keep it deleted: B gets "… stays deleted", and Why? says so.
 
 ### 21. Direct messages between friends (M7 task 13, RK-105, RK-247)
-Version 0.7.15 · **Not live yet** · two accounts on the tester list, A and B, friends, on two phones; B with notifications on. The function `notify` must have been redeployed after the merge.
+Version 0.7.15 · **Waiting** · two accounts on the tester list, A and B, friends, on two phones; B with notifications on. The function `notify` must have been redeployed after the merge.
 
 1. On A: Settings › Privacy has a Messages section: Direct messages, on, "Only your friends can write to you. Off: nobody can."
 2. On A, open B's screen from Friends: Message is under "You're friends". Tap it: the chat with B opens, with B's photo and name at the top, which open B's screen. Write a line.

@@ -13,6 +13,7 @@ const entry = (extra: Partial<InboxEntry>): InboxEntry => ({
   rideId: null,
   destination: 'Sigulda',
   groupId: null,
+  sosId: null,
   ...extra,
 })
 
@@ -51,6 +52,13 @@ describe('what an entry opens', () => {
       '/friends/f1/chat',
     )
     expect(inboxTarget(entry({ kind: 'directMessageRestored', riderId: null }))).toBeNull()
+  })
+
+  it('an SOS opens its help screen; being picked, or a no, opens the SOS settings', () => {
+    expect(inboxTarget(entry({ kind: 'sosHelp', sosId: 's1' }))).toBe('/help/s1')
+    expect(inboxTarget(entry({ kind: 'sosOk', sosId: null }))).toBeNull()
+    expect(inboxTarget(entry({ kind: 'safetyFriendAdded' }))).toBe('/settings/sos/alerted-by')
+    expect(inboxTarget(entry({ kind: 'safetyFriendOptedOut' }))).toBe('/settings/sos/friends')
   })
 
   it("a report's outcome opens nothing: asking for another look is in the entry itself", () => {
