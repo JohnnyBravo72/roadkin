@@ -1616,6 +1616,8 @@
       "key": "Can't scan it? Type this key into the app:",
       "first": "Then type the code the app shows.",
       "enter": "Type the code from your authenticator app.",
+      "again": "It's been more than 12 hours since you typed the code. Type the one your authenticator app shows now.",
+      "notRenewed": "That code didn't renew this session. Sign out, sign in again and type the code.",
       "code": "Six-digit code",
       "send": "Continue",
       "lost": "Lost the app? The project owner can reset it.",

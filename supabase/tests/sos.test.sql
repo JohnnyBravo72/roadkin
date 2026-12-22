@@ -15,7 +15,11 @@ create function pg_temp.act_as(suffix text, level text default 'aal1') returns v
   select set_config('request.jwt.claims',
     case when suffix is null then ''
       else json_build_object('sub', '00000000-0000-4000-8000-00000000' || suffix,
-                             'role', 'authenticated', 'aal', level)::text end, true);
+                             'role', 'authenticated', 'aal', level,
+      -- When the code was typed, as a real token says (D80: it counts for 12 hours).
+      'amr', json_build_array(json_build_object(
+        'method', case when level = 'aal2' then 'totp' else 'password' end,
+        'timestamp', floor(extract(epoch from now()))::bigint)))::text end, true);
 $$;
 create function pg_temp.rider(suffix text) returns uuid language sql immutable as $$
   select ('00000000-0000-4000-8000-00000000' || suffix)::uuid

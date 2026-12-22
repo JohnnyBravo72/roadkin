@@ -245,8 +245,15 @@ Version 0.7.19 · **Waiting** · two test accounts that aren't friends, B and C;
 1. On B: Friends › Find, type C's full @handle and open C's card. Report C, any reason, note "Test", Send: only "Thanks" comes back, not "This can't be reported any more".
 2. Your phone (the moderator's) gets "New reports to review", unless another one came within the hour.
 
-### 25. Groups and chat for every rider who is 16 or older (D79)
-Version 0.7.20 · **Not live yet** · an account that isn't on the tester list and has said it is 16 or older (C), a friend of it on the tester list (B), and the admin account with its code
+### 25. Staff type the code again after 12 hours (D80)
+Version 0.7.20 · **Waiting** · the admin account on the phone, with the authenticator app
+
+1. Open Settings › Admin more than 12 hours after you last typed the code there: it says "It's been more than 12 hours since you typed the code". Type it: the admin area opens.
+2. Swipe the app away, open it again and go to Admin: it opens without asking, within the 12 hours.
+3. Leave the admin area open: 12 hours after the code, it closes by itself and asks for a new one.
+
+### 26. Groups and chat for every rider who is 16 or older (D79)
+Version 0.7.21 · **Not live yet** · an account that isn't on the tester list and has said it is 16 or older (C), a friend of it on the tester list (B), and the admin account with its code
 
 1. On C: Home shows Groups and Chat under Friends. Groups: Create a group works, and Find shows B's groups that anyone may find.
 2. On B: invite C to a group. C accepts and writes a line in its chat; B sees it arrive.

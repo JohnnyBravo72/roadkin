@@ -15,23 +15,48 @@ export async function myStaffRole(): Promise<KinApiResult<StaffRole | null>> {
   return { ok: true, value: role === 'admin' || role === 'moderator' ? role : null }
 }
 
-/** Where this session stands: signed in with a code, asked for one, or no authenticator app yet. */
-export type SecondFactor =
-  { status: 'done' } | { status: 'code'; factorId: string } | { status: 'setUp' }
+/** The code counts for 12 hours from when it was typed (D80); the database checks the same. */
+export const CODE_LASTS_MS = 12 * 60 * 60 * 1000
 
-export async function secondFactor(): Promise<KinApiResult<SecondFactor>> {
+/**
+ * Where this session stands: a code typed less than 12 hours ago (`until` it runs out), a code to
+ * type (`again`: one was typed, longer ago), or no authenticator app yet.
+ */
+export type SecondFactor =
+  | { status: 'done'; until: number }
+  | { status: 'code'; factorId: string; again: boolean }
+  | { status: 'setUp' }
+
+/** When this session last typed the code, from its token (milliseconds; 0: never). */
+function codeTypedAt(methods: readonly unknown[]): number {
+  let at = 0
+  for (const entry of methods) {
+    if (typeof entry !== 'object' || entry === null) continue
+    const { method, timestamp } = entry as { method?: unknown; timestamp?: unknown }
+    if ((method === 'totp' || method === 'mfa/totp') && typeof timestamp === 'number') {
+      at = Math.max(at, timestamp * 1000)
+    }
+  }
+  return at
+}
+
+export async function secondFactor(now = Date.now()): Promise<KinApiResult<SecondFactor>> {
   try {
     const { mfa } = supabase().auth
     const level = await mfa.getAuthenticatorAssuranceLevel()
     if (level.error) return failure(level.error)
-    if (level.data.currentLevel === 'aal2') return { ok: true, value: { status: 'done' } }
+    const until = codeTypedAt(level.data.currentAuthenticationMethods) + CODE_LASTS_MS
+    const withCode = level.data.currentLevel === 'aal2'
+    if (withCode && until > now) return { ok: true, value: { status: 'done', until } }
     const factors = await mfa.listFactors()
     if (factors.error) return failure(factors.error)
     // Only finished ones are in `totp`.
     const factor = factors.data.totp[0]
     return {
       ok: true,
-      value: factor ? { status: 'code', factorId: factor.id } : { status: 'setUp' },
+      value: factor
+        ? { status: 'code', factorId: factor.id, again: withCode }
+        : { status: 'setUp' },
     }
   } catch (error) {
     return failure(error)

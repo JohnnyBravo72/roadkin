@@ -1631,6 +1631,8 @@
       "key": "Nevari noskenēt? Ieraksti lietotnē šo atslēgu:",
       "first": "Tad ieraksti kodu, ko rāda lietotne.",
       "enter": "Ieraksti kodu no autentifikācijas lietotnes.",
+      "again": "Kopš koda ierakstīšanas pagājušas vairāk nekā 12 stundas. Ieraksti to, ko autentifikācijas lietotne rāda tagad.",
+      "notRenewed": "Kods šo sesiju neatjaunoja. Izraksties, pieraksties vēlreiz un ieraksti kodu.",
       "code": "Sešu ciparu kods",
       "send": "Turpināt",
       "lost": "Lietotne pazudusi? To var atiestatīt projekta īpašnieks.",
