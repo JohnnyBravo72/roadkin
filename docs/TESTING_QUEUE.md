@@ -13,7 +13,7 @@ How to use it: check that Settings › About shows at least the version of the e
 ## Entries
 
 ### 23. SOS to the friends a rider picked (M6 task 6) — test this first
-Version 0.7.18 · **Not live yet** · at the top of the queue on the project owner's word (22 Dec 2026) · two accounts, A and B, friends, on two phones; B with notifications on; outdoors for the position. **Don't call 112.** The function `notify` was redeployed on 22 Dec 2026.
+Version 0.7.18 · **Waiting** · at the top of the queue on the project owner's word (22 Dec 2026) · two accounts, A and B, friends, on two phones; B with notifications on; outdoors for the position. **Don't call 112.** The function `notify` was redeployed on 22 Dec 2026.
 
 1. On A: Settings › SOS and emergency › Who gets my SOS: Pick B. "B gets your SOS and is told." On B: a push "A picked you to get their SOS"; Settings › SOS and emergency › Riders who may alert me lists A.
 2. On B: Say no, then the second tap. A gets "B won't get your SOS", and A's list marks B "Said no". On B: Take it back.
@@ -232,7 +232,7 @@ Version 0.7.15 · **Waiting** · two accounts on the tester list, A and B, frien
 6. On B, write a line to A. On A, open B's screen, Block this rider, Block. A still has the chat, read-only, with B's line in it, and can report it as in step 5; on B the chat is gone. Unblock B and become friends again, for the other entries.
 
 ### 22. Sign in's background clip
-Version 0.7.17 · **Not live yet** · an Android phone and an iPhone, signed out (or a private tab)
+Version 0.7.17 · **Waiting** · an Android phone and an iPhone, signed out (or a private tab)
 
 1. Open Sign in: the ride clip plays behind it, without sound, and loops. The title, the fields and "Emergency? Call 112" are easy to read.
 2. iPhone: in the installed app too. With Low Power Mode on, the first frame stays still instead (the phone doesn't let it play), which is fine.
@@ -240,7 +240,14 @@ Version 0.7.17 · **Not live yet** · an Android phone and an iPhone, signed out
 4. Install the app on a phone that never opened it, turn on flight mode and open it: Sign in shows without the clip, on the dark background.
 
 ### 24. Report a rider found by @handle
-Version 0.7.19 · **Not live yet** · two test accounts that aren't friends, B and C; C private, findable by @handle (the default)
+Version 0.7.19 · **Waiting** · two test accounts that aren't friends, B and C; C private, findable by @handle (the default)
 
 1. On B: Friends › Find, type C's full @handle and open C's card. Report C, any reason, note "Test", Send: only "Thanks" comes back, not "This can't be reported any more".
 2. Your phone (the moderator's) gets "New reports to review", unless another one came within the hour.
+
+### 25. Staff type the code again after 12 hours (D80)
+Version 0.7.20 · **Not live yet** · the admin account on the phone, with the authenticator app
+
+1. Open Settings › Admin more than 12 hours after you last typed the code there: it says "It's been more than 12 hours since you typed the code". Type it: the admin area opens.
+2. Swipe the app away, open it again and go to Admin: it opens without asking, within the 12 hours.
+3. Leave the admin area open: 12 hours after the code, it closes by itself and asks for a new one.

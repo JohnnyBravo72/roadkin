@@ -15,7 +15,8 @@ import '../../screens/ProfileScreen.css'
 
 /**
  * Asks staff for the code from their authenticator app, or helps them set one up, before it shows
- * the admin area (D24). A convenience: without the code the database answers nothing anyway.
+ * the admin area (D24), and again once the code is 12 hours old (D80), also on a screen left open.
+ * A convenience: without the code the database answers nothing anyway.
  */
 export function SecondFactorGate({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
@@ -23,6 +24,14 @@ export function SecondFactorGate({ children }: { children: ReactNode }) {
   const [state, setState] = useState<SecondFactor | { status: 'loading' } | { status: 'error' }>({
     status: 'loading',
   })
+  // A code was just typed: the session should count from now.
+  const [typed, setTyped] = useState(false)
+  const check = () => setAttempt((n) => n + 1)
+  const typedNow = () => {
+    setTyped(true)
+    setState({ status: 'loading' })
+    check()
+  }
 
   useEffect(() => {
     let current = true
@@ -34,19 +43,33 @@ export function SecondFactorGate({ children }: { children: ReactNode }) {
     }
   }, [attempt])
 
+  // When the code runs out, the area closes and asks for it again.
+  const until = state.status === 'done' ? state.until : null
+  useEffect(() => {
+    if (until === null) return
+    const timer = window.setTimeout(() => setAttempt((n) => n + 1), Math.max(0, until - Date.now()))
+    return () => window.clearTimeout(timer)
+  }, [until])
+
   switch (state.status) {
     case 'done':
       return children
     case 'code':
       return (
         <>
-          <p className="screen-text">{t('admin.mfa.enter')}</p>
-          <CodeForm factorId={state.factorId} onDone={() => setState({ status: 'done' })} />
+          <p className="screen-text">{t(state.again ? 'admin.mfa.again' : 'admin.mfa.enter')}</p>
+          {typed && state.again ? (
+            <p className="form-msg" role="alert">
+              <Icon name="alert" />
+              {t('admin.mfa.notRenewed')}
+            </p>
+          ) : null}
+          <CodeForm factorId={state.factorId} onDone={typedNow} />
           <p className="screen-note">{t('admin.mfa.lost')}</p>
         </>
       )
     case 'setUp':
-      return <SetUp onDone={() => setState({ status: 'done' })} />
+      return <SetUp onDone={typedNow} />
     case 'error':
       return (
         <>
@@ -59,7 +82,7 @@ export function SecondFactorGate({ children }: { children: ReactNode }) {
             className="btn btn-ghost"
             onClick={() => {
               setState({ status: 'loading' })
-              setAttempt((n) => n + 1)
+              check()
             }}
           >
             {t('admin.retry')}

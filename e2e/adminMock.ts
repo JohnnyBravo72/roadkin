@@ -1,6 +1,6 @@
 import type { Page, Route } from '@playwright/test'
 import { FAKE_SUPABASE_URL } from './fakeSupabase'
-import { RIDER } from './supabaseMock'
+import { RIDER, SESSION_STORAGE_KEY } from './supabaseMock'
 
 /**
  * Staff sign-in (M7 tasks 1 and 2) answered inside the test like Supabase: my_staff_role, the
@@ -27,11 +27,73 @@ const CORS = {
 const FACTOR_ID = '0f8e2c4a-6b1d-4e3f-9a7c-5d2b8e1f4a6c'
 const base64url = (value: object) => Buffer.from(JSON.stringify(value)).toString('base64url')
 
+/**
+ * The session's level as the database sees it (private.has_second_factor()): 'aal2' only with the
+ * code typed within the last 12 hours (D80).
+ */
+export function codeLevel(authorization: string | undefined): 'aal1' | 'aal2' {
+  const claims = authorization?.split('.')[1]
+  if (!claims) return 'aal1'
+  const token = JSON.parse(Buffer.from(claims, 'base64url').toString()) as {
+    aal?: string
+    amr?: { method: string; timestamp: number }[]
+  }
+  const typedAt = Math.max(
+    0,
+    ...(token.amr ?? []).filter((m) => m.method === 'totp').map((m) => m.timestamp),
+  )
+  return token.aal === 'aal2' && typedAt > Date.now() / 1000 - 12 * 3600 ? 'aal2' : 'aal1'
+}
+
+/** A session token with the code, typed at `codeAt` (seconds), as Supabase issues it (D80). */
+function codeToken(codeAt: number, exp: number): string {
+  return [
+    base64url({ alg: 'HS256', typ: 'JWT' }),
+    base64url({
+      sub: RIDER.id,
+      role: 'authenticated',
+      aud: 'authenticated',
+      aal: 'aal2',
+      amr: [
+        { method: 'password', timestamp: codeAt },
+        { method: 'totp', timestamp: codeAt },
+      ],
+      exp,
+    }),
+    'e2e-signature-madeup',
+  ].join('.')
+}
+
+/**
+ * `codeHoursAgo`: the app starts in a session that typed the code that many hours ago (it counts for
+ * 12, D80). Register after startSignedIn.
+ */
 export async function mockAdminServer(
   page: Page,
   role: 'admin' | 'moderator',
-  { verified = false, unfinished = false }: { verified?: boolean; unfinished?: boolean } = {},
+  {
+    verified = false,
+    unfinished = false,
+    codeHoursAgo,
+  }: { verified?: boolean; unfinished?: boolean; codeHoursAgo?: number } = {},
 ): Promise<AdminServer> {
+  if (codeHoursAgo !== undefined) {
+    const exp = Math.floor(Date.now() / 1000) + 3600
+    const token = codeToken(Math.floor(Date.now() / 1000 - codeHoursAgo * 3600), exp)
+    await page.addInitScript(
+      ([key, accessToken, expiresAt]) => {
+        // Once: later loads keep what the app saved.
+        if (sessionStorage.getItem('e2e-code-session')) return
+        sessionStorage.setItem('e2e-code-session', '1')
+        const stored = JSON.parse(localStorage.getItem(key) ?? '{}') as Record<string, unknown>
+        localStorage.setItem(
+          key,
+          JSON.stringify({ ...stored, access_token: accessToken, expires_at: expiresAt }),
+        )
+      },
+      [SESSION_STORAGE_KEY, token, exp] as const,
+    )
+  }
   const server: AdminServer = { verified, cleared: 0, log: [] }
   let pending = unfinished
   const factor = (status: string) => ({
@@ -70,10 +132,7 @@ export async function mockAdminServer(
       if (!request.url().startsWith(FAKE_SUPABASE_URL)) return route.fallback()
       if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS })
       const path = new URL(request.url()).pathname
-      const claims = request.headers().authorization?.split('.')[1] ?? ''
-      const level = claims
-        ? (JSON.parse(Buffer.from(claims, 'base64url').toString()) as { aal?: string }).aal
-        : undefined
+      const level = codeLevel(request.headers().authorization)
 
       if (path.endsWith('/rpc/my_staff_role')) return json(route, role)
       if (path.endsWith('/admin_audit_log')) {
@@ -100,17 +159,7 @@ export async function mockAdminServer(
         }
         server.verified = true
         const exp = Math.floor(Date.now() / 1000) + 3600
-        const token = [
-          base64url({ alg: 'HS256', typ: 'JWT' }),
-          base64url({
-            sub: RIDER.id,
-            role: 'authenticated',
-            aud: 'authenticated',
-            aal: 'aal2',
-            exp,
-          }),
-          'e2e-signature-madeup',
-        ].join('.')
+        const token = codeToken(Math.floor(Date.now() / 1000), exp)
         return json(route, {
           access_token: token,
           token_type: 'bearer',
