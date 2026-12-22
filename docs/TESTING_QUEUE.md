@@ -238,3 +238,9 @@ Version 0.7.17 · **Not live yet** · an Android phone and an iPhone, signed out
 2. iPhone: in the installed app too. With Low Power Mode on, the first frame stays still instead (the phone doesn't let it play), which is fine.
 3. Turn on Reduce motion (iPhone: Settings › Accessibility › Motion; Android: Remove animations) and open Sign in again: only the still picture.
 4. Install the app on a phone that never opened it, turn on flight mode and open it: Sign in shows without the clip, on the dark background.
+
+### 24. Report a rider found by @handle
+Version 0.7.19 · **Not live yet** · two test accounts that aren't friends, B and C; C private, findable by @handle (the default)
+
+1. On B: Friends › Find, type C's full @handle and open C's card. Report C, any reason, note "Test", Send: only "Thanks" comes back, not "This can't be reported any more".
+2. Your phone (the moderator's) gets "New reports to review", unless another one came within the hour.
