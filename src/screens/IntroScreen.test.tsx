@@ -125,7 +125,7 @@ describe('Intro (first launch)', () => {
     fireEvent.click(button('LV Latviešu'))
     await titled('Brauc kopā')
     fireEvent.click(button('3. solis no 3'))
-    await titled('Brauc sagatavojies')
+    await titled('Nebrauc vienatnē')
     expect(button('Sākt')).toBeVisible()
   })
 
