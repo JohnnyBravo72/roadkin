@@ -21,14 +21,14 @@ create function pg_temp.act_as(suffix text, level text default 'aal1') returns v
       else json_build_object('sub', '00000000-0000-4000-8000-00000000' || suffix,
                              'role', 'authenticated', 'aal', level)::text end, true);
 $$;
-create function pg_temp.reads(chat text) returns integer language sql as $$
-  select count(*)::integer from public.conversation_messages(pg_temp.v(chat), null, 50)
-$$;
 create function pg_temp.rider(suffix text) returns uuid language sql immutable as $$
   select ('00000000-0000-4000-8000-00000000' || suffix)::uuid
 $$;
 create function pg_temp.v(key text) returns uuid language sql as $$
   select current_setting('t.' || key)::uuid
+$$;
+create function pg_temp.reads(chat text) returns integer language sql as $$
+  select count(*)::integer from public.conversation_messages(pg_temp.v(chat), null, 50)
 $$;
 
 -- ---------- structure ----------
