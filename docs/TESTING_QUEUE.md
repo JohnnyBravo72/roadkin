@@ -214,4 +214,5 @@ Version 0.7.15 · **Not live yet** · two accounts on the tester list, A and B, 
 2. On A, open B's screen from Friends: Message is under "You're friends". Tap it: the chat with B opens, with B's photo and name at the top, which open B's screen. Write a line.
 3. On B: within a few seconds a push "New messages from" and A's name, without the text. Home › Chat lists the chat under A's name with a gold number. Open it and answer: A sees it arrive without a reload.
 4. On B: Settings › Privacy, Direct messages off. On A, the chat says "You can't write here right now" where the field was, and B's screen has no Message; B's chat says the same. Turn it back on: both can write again.
-5. On A: Remove friend (B), two taps. The chat is gone from both lists, and an open one says it can't be opened. Then become friends again, for the other entries.
+5. On A: Remove friend (B), two taps. The chat is gone from B's list, and B's open chat says it can't be opened. On A it stays, read-only, for 30 days: press and hold one of B's lines, Report, Send: only "Thanks" comes back. Then become friends again.
+6. On B, write a line to A. On A, open B's screen, Block this rider, Block. A still has the chat, read-only, with B's line in it, and can report it as in step 5; on B the chat is gone. Unblock B and become friends again, for the other entries.
