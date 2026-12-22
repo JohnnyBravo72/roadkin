@@ -119,6 +119,17 @@ describe('notify', () => {
     expect(send).toHaveBeenCalledTimes(1)
   })
 
+  it("tells the database how many of a friend's phones an SOS reached, and only for an SOS", async () => {
+    const sos = (name: string) => ({ ...row(name), kind: 'sos_help', sos_id: 's1' })
+    const { rpc, post } = setUp([sos('one'), sos('gone')], { gone: 410 })
+    expect(await (await post()).json()).toEqual({ sent: 1, gone: 1, failed: 0 })
+    expect(rpc).toHaveBeenCalledWith('push_reached', { notification: ID, phones: 1 })
+
+    const other = setUp([row('one')])
+    await other.post()
+    expect(other.rpc).not.toHaveBeenCalledWith('push_reached', expect.anything())
+  })
+
   it('refuses a body without an id, and says when the database fails', async () => {
     expect((await setUp([]).post({ notification: 'all' })).status).toBe(400)
     expect((await setUp([]).post({ chat: 7 })).status).toBe(400)

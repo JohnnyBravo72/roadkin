@@ -2,6 +2,7 @@ import type { TFunction } from 'i18next'
 import {
   friendChatPath,
   groupChatPath,
+  helpPath,
   groupPath,
   groupsTabPath,
   kinTabPath,
@@ -42,6 +43,13 @@ export const INBOX_ICONS: Record<InboxKind, IconName> = {
   directMessageRemoved: 'alert',
   directMessageRemovedKept: 'info',
   directMessageRestored: 'check',
+  sosUrgent: 'sos',
+  sosHelp: 'sos',
+  sosAnswer: 'users',
+  sosOk: 'check',
+  sosExpired: 'info',
+  safetyFriendAdded: 'sos',
+  safetyFriendOptedOut: 'info',
 }
 
 /** One line, e.g. "Anna asks to join: Sigulda". */
@@ -89,6 +97,17 @@ export function inboxTarget(entry: InboxEntry): string | null {
     case 'messageRemovedKept':
     case 'messageRestored':
       return entry.groupId ? groupChatPath(entry.groupId) : null
+    // An SOS, its answers and its end: the help screen (M6 task 6).
+    case 'sosUrgent':
+    case 'sosHelp':
+    case 'sosAnswer':
+    case 'sosOk':
+    case 'sosExpired':
+      return entry.sosId ? helpPath(entry.sosId) : null
+    case 'safetyFriendAdded':
+      return paths.sosAlertedBy
+    case 'safetyFriendOptedOut':
+      return paths.sosFriends
     case 'directMessageRemoved':
     case 'directMessageRemovedKept':
     case 'directMessageRestored':

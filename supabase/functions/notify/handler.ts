@@ -42,6 +42,10 @@ export interface AdminClient {
     args: { batch: string },
   ): PromiseLike<{ data: ChatRow[] | null; error: Failure | null }>
   rpc(
+    fn: 'push_reached',
+    args: { notification: string; phones: number },
+  ): PromiseLike<{ data: unknown; error: Failure | null }>
+  rpc(
     fn: 'push_result',
     args: { endpoint: string; gone: boolean },
   ): PromiseLike<{ data: unknown; error: Failure | null }>
@@ -136,6 +140,14 @@ export function createHandler({
     }
     const results = await Promise.all(messages.map(([row, message]) => deliver(row, message)))
     const count = (what: string) => results.filter((result) => result === what).length
+    // An SOS: the sender sees how many phones it really reached (D77), never which.
+    const first = messages[0]?.[0] as Partial<PushRow> | undefined
+    if (
+      job.kind === 'notification' &&
+      (first?.kind === 'sos_urgent' || first?.kind === 'sos_help')
+    ) {
+      await admin.rpc('push_reached', { notification: job.id, phones: count('sent') })
+    }
     return answer(200, { sent: count('sent'), gone: count('gone'), failed: count('failed') })
   }
 }
