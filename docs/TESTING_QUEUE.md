@@ -216,3 +216,11 @@ Version 0.7.15 · **Not live yet** · two accounts on the tester list, A and B, 
 4. On B: Settings › Privacy, Direct messages off. On A, the chat says "You can't write here right now" where the field was, and B's screen has no Message; B's chat says the same. Turn it back on: both can write again.
 5. On A: Remove friend (B), two taps. The chat is gone from B's list, and B's open chat says it can't be opened. On A it stays, read-only, for 30 days: press and hold one of B's lines, Report, Send: only "Thanks" comes back. Then become friends again.
 6. On B, write a line to A. On A, open B's screen, Block this rider, Block. A still has the chat, read-only, with B's line in it, and can report it as in step 5; on B the chat is gone. Unblock B and become friends again, for the other entries.
+
+### 22. Sign in's background clip
+Version 0.7.17 · **Not live yet** · an Android phone and an iPhone, signed out (or a private tab)
+
+1. Open Sign in: the ride clip plays behind it, without sound, and loops. The title, the fields and "Emergency? Call 112" are easy to read.
+2. iPhone: in the installed app too. With Low Power Mode on, the first frame stays still instead (the phone doesn't let it play), which is fine.
+3. Turn on Reduce motion (iPhone: Settings › Accessibility › Motion; Android: Remove animations) and open Sign in again: only the still picture.
+4. Install the app on a phone that never opened it, turn on flight mode and open it: Sign in shows without the clip, on the dark background.

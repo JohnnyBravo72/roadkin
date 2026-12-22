@@ -50,6 +50,12 @@ describe('PWA set-up', () => {
     )
   })
 
+  it("keeps Sign in's background clip out of the offline shell: installing doesn't download it", () => {
+    expect(pwaOptions.workbox?.globIgnores).toContain('**/media/**')
+    // Not that it would match anyway: the clip and its poster aren't among the cached kinds.
+    expect(pwaOptions.workbox?.globPatterns?.join(' ')).not.toMatch(/mp4|jpe?g/)
+  })
+
   it('loads the push part of the service worker, and keeps it out of the offline shell', () => {
     expect(pwaOptions.workbox?.importScripts).toEqual(['push-sw.js'])
     expect(pwaOptions.workbox?.globIgnores).toContain('**/push-sw.js')

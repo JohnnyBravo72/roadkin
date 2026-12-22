@@ -1,5 +1,8 @@
 /* Ported from prototype/index.html (#login .content, .brand, .login-hero). */
 .signin {
+  /* Its own layer, so the background clip (LoginBackground.css) sits under the content. */
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   min-height: 100%;
