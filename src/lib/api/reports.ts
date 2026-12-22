@@ -30,8 +30,14 @@ export async function report(
 /** No note: the key is left out, and the database takes null. */
 const tidy = (note: string) => note.trim() || undefined
 
-export function reportRider(rider: string, reason: ReportReason, note: string) {
-  return report(() => supabase().rpc('report_rider', { rider, reason, note: tidy(note) }))
+/**
+ * A rider whose card the reporter can open: found_with is the @handle or link token they were found
+ * with, as for their card (rider_profile), so a rider found that way can be reported too.
+ */
+export function reportRider(rider: string, reason: ReportReason, note: string, foundWith?: string) {
+  return report(() =>
+    supabase().rpc('report_rider', { rider, reason, note: tidy(note), found_with: foundWith }),
+  )
 }
 
 export function reportRideOut(ride: string, reason: ReportReason, note: string) {
