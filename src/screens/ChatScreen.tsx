@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
-import { groupPath, paths } from '../app/paths'
+import { groupPath, paths, riderPath } from '../app/paths'
 import { BackButton } from '../components/BackButton'
 import { Icon } from '../components/icons/Icon'
 import { useSheet } from '../components/sheet/sheetContext'
@@ -13,7 +13,7 @@ import { MessageList } from '../features/chat/MessageList'
 import { MessageSheet } from '../features/chat/MessageSheet'
 import { RemovalSheet } from '../features/chat/RemovalSheet'
 import { useChatMessages, useConversations } from '../features/chat/useChat'
-import { GroupBadge } from '../features/groups/GroupRow'
+import { ChatBadge } from '../features/chat/ChatBadge'
 import { useLiveNow } from '../features/live/liveContext'
 import { markRead, muteConversation, type ChatMessage, type Conversation } from '../lib/api/chat'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
@@ -87,20 +87,21 @@ function ChatView({ conversationId }: { conversationId: string }) {
   )
 }
 
-/** The group's photo and name, which open its page. */
+/** The group's photo and name, which open its page; a friend's, which open their screen. */
 function ChatTitle({ chat }: { chat: Conversation }) {
   const { t } = useTranslation()
   const title = (
     <>
-      <GroupBadge name={chat.title} photoPath={chat.photoPath} />
+      <ChatBadge chat={chat} />
       <h1 className="h-m chat-head__name">{chat.title}</h1>
     </>
   )
-  return chat.groupId ? (
+  const to = chat.groupId ? groupPath(chat.groupId) : chat.riderId ? riderPath(chat.riderId) : null
+  return to ? (
     <Link
-      to={groupPath(chat.groupId)}
+      to={to}
       className="chat-head__who"
-      aria-label={`${chat.title}. ${t('chat.groupPage')}`}
+      aria-label={`${chat.title}. ${t(chat.groupId ? 'chat.groupPage' : 'chat.friendPage')}`}
     >
       {title}
     </Link>
@@ -245,7 +246,12 @@ function ChatBody({ conversationId, chat }: { conversationId: string; chat: Conv
           </>
         )}
       </div>
-      <Composer conversationId={conversationId} onSent={reload} />
+      {chat?.canWrite === false ? (
+        // Direct messages off on either side (task 13): readable, closed for writing.
+        <p className="screen-note chat-closed">{t('chat.closed')}</p>
+      ) : (
+        <Composer conversationId={conversationId} onSent={reload} />
+      )}
     </>
   )
 }

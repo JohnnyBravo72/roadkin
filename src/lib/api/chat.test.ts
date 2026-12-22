@@ -227,3 +227,18 @@ describe("a moderator's removal (part 3)", () => {
     })
   })
 })
+
+describe('direct messages (task 13)', () => {
+  it("asks whether a friend's screen offers Message, and opens the chat with them", async () => {
+    client.rpc.mockResolvedValueOnce(answer(true)).mockResolvedValueOnce(answer('c2'))
+    expect(await api.canMessage('f1')).toEqual({ ok: true, value: true })
+    expect(client.rpc).toHaveBeenCalledWith('can_message', { rider: 'f1' })
+    expect(await api.openDirectChat('f1')).toEqual({ ok: true, value: 'c2' })
+    expect(client.rpc).toHaveBeenLastCalledWith('open_direct_chat', { rider: 'f1' })
+  })
+
+  it('says when the chat may not be opened', async () => {
+    client.rpc.mockResolvedValue(refused('chat.unavailable', '42501'))
+    expect(await api.openDirectChat('s1')).toEqual({ ok: false, error: 'unavailable' })
+  })
+})

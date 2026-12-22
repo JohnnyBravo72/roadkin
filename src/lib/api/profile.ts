@@ -42,6 +42,8 @@ export interface MyProfile {
   findMeAskedAt: string | null
   /** When the rider said they are 16 or older (D77); null: the app asks once, before anything. */
   ageConfirmedAt: string | null
+  /** Settings › Privacy › Direct messages (M7 task 13): off, nobody can write to the rider. */
+  directMessages: boolean
 }
 
 /** What Edit profile saves besides the photo and the @handle. */
@@ -99,6 +101,7 @@ function toProfile(row: Tables<'profiles'>): MyProfile {
     bikesVisibility: oneOf(BIKES_VISIBILITIES, row.bikes_visibility, 'nobody'),
     findMeAskedAt: row.find_me_asked_at,
     ageConfirmedAt: row.age_confirmed_at,
+    directMessages: row.direct_messages !== false,
   }
 }
 
@@ -194,6 +197,22 @@ export async function savePrivacy(
   }
   try {
     const { error } = await supabase().from('profiles').update(values).eq('id', riderId)
+    return error ? { ok: false, error: errorKey(error) } : { ok: true, value: undefined }
+  } catch (error) {
+    return { ok: false, error: errorKey(error) }
+  }
+}
+
+/** Direct messages on or off (task 13): a column the rider may change on their own row. */
+export async function saveDirectMessages(
+  riderId: string,
+  on: boolean,
+): Promise<ProfileResult<void>> {
+  try {
+    const { error } = await supabase()
+      .from('profiles')
+      .update({ direct_messages: on })
+      .eq('id', riderId)
     return error ? { ok: false, error: errorKey(error) } : { ok: true, value: undefined }
   } catch (error) {
     return { ok: false, error: errorKey(error) }

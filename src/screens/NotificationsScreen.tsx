@@ -1,7 +1,8 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { paths } from '../app/paths'
 import { GroupHeading } from '../components/screen/RowLink'
+import { SwitchRow } from '../components/screen/SwitchRow'
 import { SubScreen } from '../components/screen/SubScreen'
 import { useToast } from '../components/toast/toastContext'
 import { useAuth } from '../features/auth/authContext'
@@ -175,36 +176,5 @@ function Choices({ riderId }: { riderId: string }) {
         {t(online ? 'settings.notifications.inboxNote' : 'settings.notifications.offline')}
       </p>
     </>
-  )
-}
-
-interface SwitchRowProps {
-  label: string
-  hint: string
-  checked: boolean
-  disabled: boolean
-  onChange: (on: boolean) => void
-}
-
-function SwitchRow({ label, hint, checked, disabled, onChange }: SwitchRowProps) {
-  const id = useId()
-  return (
-    <label className="switch-row" htmlFor={id}>
-      <span className="switch-row__text">
-        <b>{label}</b>
-        <small id={`${id}-hint`}>{hint}</small>
-      </span>
-      <input
-        id={id}
-        type="checkbox"
-        role="switch"
-        className="ride-switch"
-        aria-label={label}
-        aria-describedby={`${id}-hint`}
-        checked={checked}
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.checked)}
-      />
-    </label>
   )
 }

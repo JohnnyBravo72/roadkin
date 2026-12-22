@@ -39,6 +39,7 @@ const NEW_RIDER: MyProfile = {
   findableBy: 'link',
   findMeAskedAt: null,
   ageConfirmedAt: '2026-12-02T09:00:00Z',
+  directMessages: true,
 }
 
 function renderAt(path = '/settings') {

@@ -17,6 +17,9 @@ export interface ChatRow {
   my_role: 'owner' | 'admin' | 'member' | null
   unread: number
   muted: boolean
+  /** A friend chat's friend, and whether the rider may write (task 13). */
+  rider_id: string | null
+  can_write: boolean
 }
 
 export interface MessageRow {
@@ -42,6 +45,8 @@ export interface RemovalRow {
 
 export interface ChatServer {
   chats: ChatRow[]
+  /** The friends the signed-in rider may write to (can_message). */
+  canMessage: string[]
   removals: RemovalRow[]
   /** By chat, oldest first. */
   messages: Record<string, MessageRow[]>
@@ -66,6 +71,8 @@ const FUNCTIONS = [
   'report_message',
   'my_message_removals',
   'ask_message_removal_review',
+  'can_message',
+  'open_direct_chat',
 ]
 
 export function chatRow(extra: Partial<ChatRow> & Pick<ChatRow, 'id' | 'title'>): ChatRow {
@@ -76,6 +83,8 @@ export function chatRow(extra: Partial<ChatRow> & Pick<ChatRow, 'id' | 'title'>)
     my_role: 'member',
     unread: 0,
     muted: false,
+    rider_id: null,
+    can_write: true,
     ...extra,
   }
 }
@@ -94,10 +103,11 @@ export function messageRow(
 
 export async function mockChatServer(
   page: Page,
-  init: Partial<Pick<ChatServer, 'chats' | 'messages' | 'removals'>> = {},
+  init: Partial<Pick<ChatServer, 'chats' | 'messages' | 'removals' | 'canMessage'>> = {},
 ): Promise<ChatServer> {
   const server: ChatServer = {
     chats: structuredClone(init.chats ?? []),
+    canMessage: [...(init.canMessage ?? [])],
     removals: structuredClone(init.removals ?? []),
     messages: structuredClone(init.messages ?? {}),
     next: {},
@@ -196,6 +206,24 @@ export async function mockChatServer(
             .filter((removal) => removal.conversation === body.conversation)
             .map((removal) => ({ ...removal, conversation: undefined })),
         )
+      case 'can_message':
+        return json(route, server.canMessage.includes(String(body.rider)))
+      case 'open_direct_chat': {
+        if (!server.canMessage.includes(String(body.rider)))
+          return json(route, { code: '42501', message: 'chat.unavailable' }, 400)
+        let chat = server.chats.find((row) => row.rider_id === body.rider)
+        if (!chat) {
+          chat = chatRow({
+            id: `dm-${String(body.rider)}`,
+            title: '',
+            kind: 'friend',
+            my_role: null,
+            rider_id: String(body.rider),
+          })
+          server.chats.push(chat)
+        }
+        return json(route, chat.id)
+      }
       case 'ask_message_removal_review': {
         const removal = server.removals.find((row) => row.id === body.removal)
         if (!removal) return json(route, 'none')

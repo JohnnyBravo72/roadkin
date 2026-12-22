@@ -1,13 +1,18 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { paths } from '../app/paths'
 import { GroupHeading, RowLink, RowList } from '../components/screen/RowLink'
 import { SubScreen } from '../components/screen/SubScreen'
+import { SwitchRow } from '../components/screen/SwitchRow'
+import { useToast } from '../components/toast/toastContext'
 import { useAuth } from '../features/auth/authContext'
 import { SignInFirst } from '../features/auth/SignInFirst'
+import { useGroupsOpen } from '../features/groups/useGroups'
 import { ProfileMessage } from '../features/profile/ProfileMessage'
 import { useMyProfile } from '../features/profile/useMyProfile'
 import { usePrivacyChoices, type PrivacySetting } from '../features/settings/privacyChoices'
-import type { MyProfile } from '../lib/api/profile'
+import { saveDirectMessages, type MyProfile } from '../lib/api/profile'
+import { useOnline } from '../pwa/useOnline'
 
 const ROWS: { setting: PrivacySetting; to: string }[] = [
   { setting: 'profileVisibility', to: paths.privacyProfile },
@@ -18,7 +23,8 @@ const ROWS: { setting: PrivacySetting; to: string }[] = [
 
 /**
  * Settings › Privacy: who sees my profile, my bikes (M4) and my quests and badges, who can find
- * me, and the riders I blocked (M3.3a). My location stays hidden until live location exists (D39).
+ * me, Direct messages once chat is open to the rider (M7 task 13), and the riders I blocked
+ * (M3.3a). My location stays hidden until live location exists (D39).
  */
 export function PrivacyScreen() {
   const { t } = useTranslation()
@@ -43,6 +49,7 @@ function PrivacyRows({ riderId }: { riderId: string }) {
   const { t } = useTranslation()
   const { state, retry } = useMyProfile(riderId)
   const settings = usePrivacyChoices()
+  const chatOpen = useGroupsOpen(true)
 
   if (state.status === 'loading') {
     return (
@@ -78,9 +85,42 @@ function PrivacyRows({ riderId }: { riderId: string }) {
           />
         ))}
       </RowList>
+      {chatOpen ? <DirectMessages riderId={riderId} on={state.profile.directMessages} /> : null}
       <RowList>
         <RowLink to={paths.privacyBlocked} icon="lock" label={t('settings.privacy.blocked')} />
       </RowList>
+    </>
+  )
+}
+
+/** Direct messages (RK-247; DESIGN.md, Privacy): on, only friends can write; off, nobody can. */
+function DirectMessages({ riderId, on }: { riderId: string; on: boolean }) {
+  const { t } = useTranslation()
+  const toast = useToast()
+  const online = useOnline()
+  const [checked, setChecked] = useState(on)
+  const [busy, setBusy] = useState(false)
+
+  async function change(next: boolean) {
+    setChecked(next)
+    setBusy(true)
+    const result = await saveDirectMessages(riderId, next)
+    setBusy(false)
+    if (result.ok) return
+    setChecked(!next)
+    toast(t('settings.privacy.directMessagesFailed'), { icon: 'alert' })
+  }
+
+  return (
+    <>
+      <GroupHeading>{t('settings.privacy.messages')}</GroupHeading>
+      <SwitchRow
+        label={t('settings.privacy.directMessages')}
+        hint={t('settings.privacy.directMessagesHint')}
+        checked={checked}
+        disabled={busy || !online}
+        onChange={(next) => void change(next)}
+      />
     </>
   )
 }

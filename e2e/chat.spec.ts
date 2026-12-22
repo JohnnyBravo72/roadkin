@@ -21,7 +21,7 @@ import {
   text,
   toastRegion,
 } from './helpers'
-import { mockKinServer } from './kinMock'
+import { kinRow, LAURA, mockKinServer } from './kinMock'
 import { mockProfileServer } from './profileMock'
 import { mockSupabaseAuth, RIDER, startSignedIn } from './supabaseMock'
 
@@ -111,19 +111,20 @@ async function start(
   {
     lang = 'en',
     chats = [CHAT()],
-    messages = { c1: MESSAGES },
+    messages = { c1: MESSAGES } as Record<string, MessageRow[]>,
     removals = [] as RemovalRow[],
+    canMessage = [] as string[],
   } = {},
 ) {
   const auth = await mockSupabaseAuth(page)
-  await mockProfileServer(page, { display_name: 'Anna Ozola' })
-  await mockKinServer(page, {})
+  const profile = await mockProfileServer(page, { display_name: 'Anna Ozola' })
+  await mockKinServer(page, { kin: [kinRow(LAURA)] })
   await mockGroupsServer(page, { groups: [GROUP] })
-  const server = await mockChatServer(page, { chats, messages, removals })
+  const server = await mockChatServer(page, { chats, messages, removals, canMessage })
   await page.addInitScript((key) => localStorage.setItem(key, '1'), INTRO_SEEN_STORAGE_KEY)
   await startInLanguage(page, lang)
   await startSignedIn(page)
-  return { server, realtime: auth.realtime }
+  return { server, profile, realtime: auth.realtime }
 }
 
 const bubble = (page: Page, body: string) =>
@@ -339,6 +340,78 @@ test("a moderator's notice, which names the group, opens its chat", async ({ pag
   await expect(page).toHaveURL(/\/chat$/)
 })
 
+/** A friend chat with Laura (task 13). */
+const FRIEND_CHAT = (extra: Partial<ChatRow> = {}) =>
+  chatRow({
+    id: 'c2',
+    kind: 'friend',
+    title: LAURA.display_name ?? 'Laura',
+    group_id: null,
+    rider_id: LAURA.id,
+    my_role: null,
+    ...extra,
+  })
+
+test("Message on a friend's screen opens the chat with them, which names them", async ({
+  page,
+}) => {
+  const errors = collectErrors(page)
+  const { server } = await start(page, {
+    chats: [CHAT(), FRIEND_CHAT()],
+    messages: { c1: MESSAGES, c2: [] },
+    canMessage: [LAURA.id],
+  })
+  await page.goto(`/friends/${LAURA.id}`)
+  await page.getByRole('button', { name: 'Message', exact: true }).click()
+  await expect(page).toHaveURL(/\/chat\/c2$/)
+  expect(
+    server.calls.filter((call) => call.fn === 'open_direct_chat').map((call) => call.body),
+  ).toEqual([{ rider: LAURA.id }])
+  const title = page.getByRole('link', {
+    name: new RegExp(`${LAURA.display_name}. Open their screen`),
+  })
+  await expect(title).toBeVisible()
+  await expect(page.getByRole('textbox', { name: 'Message' })).toBeVisible()
+  await title.click()
+  await expect(page).toHaveURL(new RegExp(`/friends/${LAURA.id}$`))
+  expect(errors).toEqual([])
+})
+
+test('no Message for a friend the database says the rider may not write to', async ({ page }) => {
+  await start(page)
+  await page.goto(`/friends/${LAURA.id}`)
+  await expect(page.getByRole('button', { name: 'Remove friend' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Message', exact: true })).toHaveCount(0)
+})
+
+test('a friend chat with Direct messages off on either side stays readable, closed for writing', async ({
+  page,
+}) => {
+  await start(page, {
+    chats: [FRIEND_CHAT({ can_write: false })],
+    messages: {
+      c2: [
+        messageRow({ id: 9, sender_id: LAURA.id, display_name: LAURA.display_name, body: 'Rīt?' }),
+      ],
+    },
+  })
+  await page.goto('/chat/c2')
+  await expect(bubble(page, 'Rīt?')).toBeVisible()
+  await expect(page.getByText("You can't write here right now")).toBeVisible()
+  await expect(page.getByRole('textbox', { name: 'Message' })).toHaveCount(0)
+})
+
+test('Settings › Privacy › Direct messages: off, and nobody can write', async ({ page }) => {
+  const { profile } = await start(page)
+  await page.goto('/settings/privacy')
+  const toggle = page.getByRole('switch', { name: 'Direct messages' })
+  await expect(toggle).toBeChecked()
+  await expect(page.getByText('Only your friends can write to you. Off: nobody can.')).toBeVisible()
+  await toggle.click()
+  await expect(toggle).not.toBeChecked()
+  await expect.poll(() => profile.saves).toEqual([{ direct_messages: false }])
+})
+
 test("the group's page opens its chat", async ({ page }) => {
   await start(page)
   await page.goto('/groups/g1')
@@ -384,5 +457,11 @@ for (const lang of LANGUAGE_CODES) {
     await page.getByRole('button', { name: text(lang, 'chat.removal.open') }).click()
     await expect(sheet(page).getByText(text(lang, 'chat.removal.askIntro'))).toBeVisible()
     await fits('removal')
+
+    await page.goto('/settings/privacy')
+    await expect(
+      page.getByRole('switch', { name: text(lang, 'settings.privacy.directMessages') }),
+    ).toBeVisible()
+    await fits('privacy')
   })
 }

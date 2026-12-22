@@ -44,6 +44,7 @@ const PROFILE: MyProfile = {
   findableBy: 'link',
   findMeAskedAt: '2026-12-02T09:00:00Z',
   ageConfirmedAt: '2026-12-02T09:00:00Z',
+  directMessages: true,
 }
 const NEW_IMAGE = { blob: new Blob(['webp'], { type: 'image/webp' }), extension: 'webp' }
 
