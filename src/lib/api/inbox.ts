@@ -34,6 +34,9 @@ const KINDS = {
   message_removed: 'messageRemoved',
   message_removed_kept: 'messageRemovedKept',
   message_restored: 'messageRestored',
+  direct_message_removed: 'directMessageRemoved',
+  direct_message_removed_kept: 'directMessageRemovedKept',
+  direct_message_restored: 'directMessageRestored',
 } as const
 
 export type InboxKind = (typeof KINDS)[keyof typeof KINDS]

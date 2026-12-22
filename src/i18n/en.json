@@ -1503,6 +1503,9 @@
     "messageRemoved": "A moderator deleted your message in {{destination}}",
     "messageRemovedKept": "Your review is done: your message in {{destination}} stays deleted",
     "messageRestored": "Your review is done: your message in {{destination}} is back",
+    "directMessageRemoved": "A moderator deleted your message to {{name}}",
+    "directMessageRemovedKept": "Your review is done: your message to {{name}} stays deleted",
+    "directMessageRestored": "Your review is done: your message to {{name}} is back",
     "groupRide": "{{name}} plans a group ride: {{destination}}"
   },
   "riding": {

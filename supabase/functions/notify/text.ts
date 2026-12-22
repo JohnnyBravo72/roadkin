@@ -35,7 +35,9 @@ export interface ChatRow {
   auth: string
   language: string
   conversation_id: string
-  /** The group's name. */
+  /** 'group' or 'friend' (task 13). */
+  kind?: string
+  /** The group's name, or a friend chat's friend's. */
   title: string | null
 }
 
@@ -70,6 +72,10 @@ export const LINES: Record<string, Record<string, Line>> = {
     message_removed_kept: (_, group) =>
       `Your review is done: your message in ${group} stays deleted`,
     message_restored: (_, group) => `Your review is done: your message in ${group} is back`,
+    direct_message_removed: (name) => `A moderator deleted your message to ${name}`,
+    direct_message_removed_kept: (name) =>
+      `Your review is done: your message to ${name} stays deleted`,
+    direct_message_restored: (name) => `Your review is done: your message to ${name} is back`,
   },
   lv: {
     friend_request: (name) => `${name} vēlas būt tavs draugs`,
@@ -99,6 +105,11 @@ export const LINES: Record<string, Record<string, Line>> = {
     message_removed_kept: (_, group) =>
       `Pārskatīšana pabeigta: tava ziņa grupā ${group} paliek izdzēsta`,
     message_restored: (_, group) => `Pārskatīšana pabeigta: tava ziņa grupā ${group} ir atjaunota`,
+    direct_message_removed: (name) => `Moderators izdzēsa tavu ziņu. Saruna: ${name}`,
+    direct_message_removed_kept: (name) =>
+      `Pārskatīšana pabeigta: tava ziņa paliek izdzēsta. Saruna: ${name}`,
+    direct_message_restored: (name) =>
+      `Pārskatīšana pabeigta: tava ziņa ir atjaunota. Saruna: ${name}`,
   },
   ru: {
     friend_request: (name) => `${name} хочет добавить тебя в друзья`,
@@ -129,6 +140,11 @@ export const LINES: Record<string, Record<string, Line>> = {
       `Решение пересмотрено: твоё сообщение в группе ${group} остаётся удалённым`,
     message_restored: (_, group) =>
       `Решение пересмотрено: твоё сообщение в группе ${group} восстановлено`,
+    direct_message_removed: (name) => `Модератор удалил твоё сообщение. Чат: ${name}`,
+    direct_message_removed_kept: (name) =>
+      `Решение пересмотрено: твоё сообщение остаётся удалённым. Чат: ${name}`,
+    direct_message_restored: (name) =>
+      `Решение пересмотрено: твоё сообщение восстановлено. Чат: ${name}`,
   },
 }
 
@@ -161,11 +177,22 @@ export const CHAT_LINES: Record<string, (group: string) => string> = {
   ru: (group) => `Новые сообщения в группе ${group}`,
 }
 
-/** "New messages in Vidzemes vilki": opens the chat; the next one replaces it on the phone. */
+/** A friend chat's: the friend's name, in the nominative, so after a colon where it must be. */
+export const FRIEND_CHAT_LINES: Record<string, (name: string) => string> = {
+  en: (name) => `New messages from ${name}`,
+  lv: (name) => `Jaunas ziņas: ${name}`,
+  ru: (name) => `Новые сообщения: ${name}`,
+}
+
+/**
+ * "New messages in Vidzemes vilki", or "New messages from Anna" (task 13): opens the chat; the
+ * next one replaces it on the phone.
+ */
 export function chatMessage(row: ChatRow): PushMessage {
   const language = row.language in CHAT_LINES ? row.language : 'en'
+  const lines = row.kind === 'friend' ? FRIEND_CHAT_LINES : CHAT_LINES
   return {
-    body: CHAT_LINES[language](row.title ?? ''),
+    body: lines[language](row.title ?? ''),
     path: `chat/${row.conversation_id}`,
     tag: `chat:${row.conversation_id}`,
   }
@@ -227,6 +254,7 @@ function pathOf(row: PushRow): string {
   // The group's page: when it becomes more open (with Leave), the requests, the group joined.
   if (row.kind === 'group_invite') return 'groups?tab=invites'
   // A moderator's decision about a message: the chat, where the message says why.
+  if (row.kind.startsWith('direct_message_') && row.rider_id) return `friends/${row.rider_id}/chat`
   if (row.kind.startsWith('message_') && row.group_id) return `groups/${row.group_id}/chat`
   if (row.kind.startsWith('group_') && row.group_id) return `groups/${row.group_id}`
   // A ride the rider was taken off can't be opened: the inbox says what happened.

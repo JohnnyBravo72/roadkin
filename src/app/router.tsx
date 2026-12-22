@@ -12,12 +12,12 @@ import { BikeFormScreen } from '../screens/BikeFormScreen'
 import { BikeScreen } from '../screens/BikeScreen'
 import { BlockedRidersScreen } from '../screens/BlockedRidersScreen'
 import { ChatListScreen } from '../screens/ChatListScreen'
+import { ChatRedirect } from '../screens/ChatRedirect'
 import { ChatScreen } from '../screens/ChatScreen'
 import { ContactNoticeScreen } from '../screens/ContactNoticeScreen'
 import { ContactsScreen } from '../screens/ContactsScreen'
 import { DeleteAccountScreen } from '../screens/DeleteAccountScreen'
 import { GarageScreen } from '../screens/GarageScreen'
-import { GroupChatRedirect } from '../screens/GroupChatRedirect'
 import { GroupEditScreen } from '../screens/GroupEditScreen'
 import { GroupFormScreen } from '../screens/GroupFormScreen'
 import { GroupScreen } from '../screens/GroupScreen'
@@ -95,12 +95,13 @@ export const routes: RouteObject[] = [
       { path: paths.groupNew, element: <GroupFormScreen /> },
       { path: paths.group, element: <GroupScreen /> },
       { path: paths.groupEdit, element: <GroupEditScreen /> },
-      { path: paths.groupChat, element: <GroupChatRedirect /> },
+      { path: paths.groupChat, element: <ChatRedirect /> },
       { path: paths.kin, element: <KinScreen /> },
       { path: paths.kinQr, element: <MyQrScreen /> },
       { path: paths.kinScan, element: <ScanScreen /> },
       { path: paths.kinLink, element: <RiderLinkScreen /> },
       { path: paths.kinRider, element: <RiderScreen /> },
+      { path: paths.friendChat, element: <ChatRedirect /> },
       { path: paths.chat, element: <ChatListScreen /> },
       {
         // One chat: its own message field where the tab bar would be; the SOS pill stays.

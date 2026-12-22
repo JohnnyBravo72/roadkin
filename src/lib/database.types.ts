@@ -776,6 +776,7 @@ export type Database = {
           avatar_path: string | null
           bikes_visibility: string
           created_at: string
+          direct_messages: boolean
           display_name: string | null
           find_me_asked_at: string | null
           findable_by: string
@@ -799,6 +800,7 @@ export type Database = {
           avatar_path?: string | null
           bikes_visibility?: string
           created_at?: string
+          direct_messages?: boolean
           display_name?: string | null
           find_me_asked_at?: string | null
           findable_by?: string
@@ -821,6 +823,7 @@ export type Database = {
           avatar_path?: string | null
           bikes_visibility?: string
           created_at?: string
+          direct_messages?: boolean
           display_name?: string | null
           find_me_asked_at?: string | null
           findable_by?: string
@@ -1297,6 +1300,7 @@ export type Database = {
         }[]
       }
       block_rider: { Args: { rider: string }; Returns: boolean }
+      can_message: { Args: { rider: string }; Returns: boolean }
       cancel_ride_out: { Args: { ride_id: string }; Returns: undefined }
       confirm_age: { Args: Record<PropertyKey, never>; Returns: undefined }
       confirm_plan: { Args: { ride_id: string }; Returns: boolean }
@@ -1548,6 +1552,7 @@ export type Database = {
       my_conversations: {
         Args: Record<PropertyKey, never>
         Returns: {
+          can_write: boolean
           group_id: string
           id: string
           kind: string
@@ -1558,6 +1563,7 @@ export type Database = {
           muted: boolean
           my_role: string
           photo_path: string
+          rider_id: string
           title: string
           unread: number
         }[]
@@ -1650,6 +1656,7 @@ export type Database = {
           avatar_path: string | null
           bikes_visibility: string
           created_at: string
+          direct_messages: boolean
           display_name: string | null
           find_me_asked_at: string | null
           findable_by: string
@@ -1733,6 +1740,7 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      open_direct_chat: { Args: { rider: string }; Returns: string }
       open_kin_invite: {
         Args: { code: string }
         Returns: {
@@ -1799,6 +1807,7 @@ export type Database = {
           auth: string
           conversation_id: string
           endpoint: string
+          kind: string
           language: string
           p256dh: string
           title: string

@@ -18,7 +18,9 @@ export interface Conversation {
   id: string
   kind: 'group' | 'friend'
   groupId: string | null
-  /** The group's name (for a friend chat from task 13, the friend's). */
+  /** A friend chat's friend (task 13). */
+  riderId: string | null
+  /** The group's name, or a friend chat's friend's. */
   title: string
   /** The group's photo in the group-photos bucket, or null. */
   photoPath: string | null
@@ -34,6 +36,8 @@ export interface Conversation {
   myRole: 'owner' | 'admin' | 'member' | null
   unread: number
   muted: boolean
+  /** False in a friend chat once either turned Direct messages off: readable, closed for writing. */
+  canWrite: boolean
 }
 
 export interface ChatMessage {
@@ -102,6 +106,8 @@ interface ConversationRow {
   id: string
   kind: string
   group_id: string | null
+  /** Missing from a database before task 13, as can_write. */
+  rider_id?: string | null
   title: string | null
   photo_path: string | null
   last_at: string | null
@@ -111,6 +117,7 @@ interface ConversationRow {
   my_role: string | null
   unread: number | null
   muted: boolean | null
+  can_write?: boolean | null
 }
 
 /** The rider's chats, the latest line first. */
@@ -123,6 +130,7 @@ export async function myConversations(): Promise<ChatResult<Conversation[]>> {
       id: row.id,
       kind: row.kind === 'friend' ? 'friend' : 'group',
       groupId: row.group_id,
+      riderId: row.rider_id ?? null,
       title: row.title ?? '',
       photoPath: row.photo_path,
       last: row.last_at
@@ -139,6 +147,7 @@ export async function myConversations(): Promise<ChatResult<Conversation[]>> {
           : null,
       unread: row.unread ?? 0,
       muted: row.muted === true,
+      canWrite: row.can_write !== false,
     })),
   }
 }

@@ -38,6 +38,7 @@ describe('the chat list', () => {
           id: 'c1',
           kind: 'group',
           groupId: 'g1',
+          riderId: null,
           title: 'Vidzemes vilki',
           photoPath: null,
           last: {
@@ -49,6 +50,7 @@ describe('the chat list', () => {
           myRole: 'admin',
           unread: 2,
           muted: false,
+          canWrite: true,
         },
       ],
     })
@@ -70,6 +72,28 @@ describe('the chat list', () => {
     )
     const result = await api.myConversations()
     expect(result.ok && result.value[0]).toMatchObject({ last: null, myRole: null })
+  })
+
+  it("reads a friend chat's friend, and that it is closed for writing", async () => {
+    client.rpc.mockResolvedValue(
+      answer([
+        {
+          ...CHAT,
+          kind: 'friend',
+          group_id: null,
+          rider_id: 'f1',
+          title: 'Anna',
+          can_write: false,
+        },
+      ]),
+    )
+    const result = await api.myConversations()
+    expect(result.ok && result.value[0]).toMatchObject({
+      kind: 'friend',
+      riderId: 'f1',
+      title: 'Anna',
+      canWrite: false,
+    })
   })
 })
 

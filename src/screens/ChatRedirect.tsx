@@ -5,20 +5,22 @@ import { useAuth } from '../features/auth/authContext'
 import { useConversations } from '../features/chat/useChat'
 
 /**
- * A group's chat by the group (/groups/<id>/chat, M7 task 12): where a moderator's notice about a
- * rider's message opens, since the notice names the group. Goes on to the chat, or to Home › Chat
- * when the rider no longer reads it.
+ * A chat by the group or the friend it is with (/groups/<id>/chat, /friends/<id>/chat; M7 tasks 12
+ * and 13): where a moderator's notice about a rider's message opens, since the notice names the
+ * group or the friend. Goes on to the chat, or to Home › Chat when the rider no longer reads it.
  */
-export function GroupChatRedirect() {
+export function ChatRedirect() {
   const { t } = useTranslation()
-  const { groupId } = useParams()
+  const { groupId, riderId } = useParams()
   const { status } = useAuth()
   const { state } = useConversations(status === 'signedIn')
 
   if (status === 'signedOut' || state.status === 'error')
     return <Navigate to={paths.chat} replace />
   if (state.status === 'ready') {
-    const chat = state.value.find((conversation) => conversation.groupId === groupId)
+    const chat = state.value.find((conversation) =>
+      groupId ? conversation.groupId === groupId : conversation.riderId === riderId,
+    )
     return <Navigate to={chat ? chatPath(chat.id) : paths.chat} replace />
   }
   return (
