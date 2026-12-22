@@ -163,6 +163,16 @@ function defaultAnswer(request: RecordedRequest): Answer {
     case '/rest/v1/rpc/can_message':
       // A friend's screen asks whether to offer Message (task 13): no, unless the test mocks chat.
       return { status: 200, body: false }
+    case '/rest/v1/rpc/my_kin':
+      // Home's nudge to pick who gets the SOS reads the rider's friends: none, unless the test
+      // mocks the Friends server (kinMock.ts), which sees requests first.
+      return { status: 200, body: [] }
+    case '/rest/v1/sos_friends':
+      // The friends picked for the rider's SOS (M6 task 6): none, unless the test mocks SOS.
+      return { status: 200, body: [] }
+    case '/rest/v1/rpc/my_sos':
+      // The rider's own SOS, read by the SOS sheet: none, unless the test mocks SOS.
+      return { status: 200, body: [] }
     case '/rest/v1/rpc/my_unread_notifications':
       // Home's bell, on every signed-in visit: nothing new, unless the test mocks the inbox.
       return { status: 200, body: 0 }

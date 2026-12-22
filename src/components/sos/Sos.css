@@ -251,3 +251,64 @@
 .contact-card__no {
   color: var(--sun);
 }
+
+/* 3. Request help (M6 task 6): who gets it, then how it stands. */
+.sos-send,
+.sos-status {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sos-send__alert {
+  border-color: var(--sos);
+  color: var(--paper);
+}
+
+.sos-status__count {
+  margin: 0;
+  font-weight: 600;
+}
+
+.sos-answers {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The help screen (/help/<id>): who asks, the place and the answer. */
+.help__who {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.help__bike {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.help__code {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: 1.4rem;
+  letter-spacing: 0.04em;
+}
+
+.help__report {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* "Choose who gets your SOS" on Home and the Ride tab. */
+.sos-nudge__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}

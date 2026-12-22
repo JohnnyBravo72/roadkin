@@ -19,6 +19,7 @@ import { ContactsScreen } from '../screens/ContactsScreen'
 import { DeleteAccountScreen } from '../screens/DeleteAccountScreen'
 import { GarageScreen } from '../screens/GarageScreen'
 import { GroupEditScreen } from '../screens/GroupEditScreen'
+import { HelpScreen } from '../screens/HelpScreen'
 import { GroupFormScreen } from '../screens/GroupFormScreen'
 import { GroupScreen } from '../screens/GroupScreen'
 import { GroupsScreen } from '../screens/GroupsScreen'
@@ -49,6 +50,8 @@ import { ScanScreen } from '../screens/ScanScreen'
 import { ServiceItemScreen } from '../screens/ServiceItemScreen'
 import { SettingsScreen } from '../screens/SettingsScreen'
 import { SignInScreen } from '../screens/SignInScreen'
+import { SosFriendsScreen } from '../screens/SosFriendsScreen'
+import { SosRidersScreen } from '../screens/SosRidersScreen'
 import { SosSettingsScreen } from '../screens/SosSettingsScreen'
 import StyleCheck from '../screens/StyleCheck'
 import { RecordingTestScreen } from '../screens/RecordingTestScreen'
@@ -131,6 +134,9 @@ export const routes: RouteObject[] = [
       { path: paths.privacyBlocked, element: <BlockedRidersScreen /> },
       { path: paths.sos, element: <SosSettingsScreen /> },
       { path: paths.sosContacts, element: <ContactsScreen /> },
+      { path: paths.sosFriends, element: <SosFriendsScreen /> },
+      { path: paths.sosAlertedBy, element: <SosRidersScreen /> },
+      { path: paths.help, element: <HelpScreen /> },
       { path: paths.sosMedical, element: <MedicalInfoScreen /> },
       { path: paths.notifications, element: <NotificationsScreen /> },
       { path: paths.language, element: <LanguageScreen /> },

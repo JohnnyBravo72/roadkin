@@ -66,7 +66,8 @@ test('Call 112 is first in every state, and large and red unless nobody is hurt'
   await choose(page, 'Yes')
   await expect(call112(page)).toHaveClass(red)
   await expectCallFirst(page)
-  await expect(sheet(page)).toContainText("RoadKin doesn't alert anyone yet.")
+  // Nobody picked yet: it says so, and offers to choose (M6 task 6).
+  await expect(sheet(page)).toContainText('Nobody gets your SOS yet.')
   expect(errors).toEqual([])
 })
 

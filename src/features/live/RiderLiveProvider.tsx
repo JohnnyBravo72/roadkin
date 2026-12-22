@@ -20,6 +20,7 @@ export function RiderLiveProvider({ children }: { children: ReactNode }) {
     inbox: 0,
     riding: 0,
     chat: 0,
+    sos: 0,
     at: 0,
   })
 
@@ -32,6 +33,7 @@ export function RiderLiveProvider({ children }: { children: ReactNode }) {
         inbox: due.has('inbox') ? v.inbox + 1 : v.inbox,
         riding: due.has('riding') ? v.riding + 1 : v.riding,
         chat: due.has('chat') ? v.chat + 1 : v.chat,
+        sos: due.has('sos') ? v.sos + 1 : v.sos,
         at: Date.now(),
       }))
     })

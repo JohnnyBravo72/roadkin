@@ -12,6 +12,20 @@ How to use it: check that Settings › About shows at least the version of the e
 
 ## Entries
 
+### 23. SOS to the friends a rider picked (M6 task 6) — test this first
+Version 0.7.18 · **Not live yet** · at the top of the queue on the project owner's word (22 Dec 2026) · two accounts, A and B, friends, on two phones; B with notifications on; outdoors for the position. **Don't call 112.** The function `notify` was redeployed on 22 Dec 2026.
+
+1. On A: Settings › SOS and emergency › Who gets my SOS: Pick B. "B gets your SOS and is told." On B: a push "A picked you to get their SOS"; Settings › SOS and emergency › Riders who may alert me lists A.
+2. On B: Say no, then the second tap. A gets "B won't get your SOS", and A's list marks B "Said no". On B: Take it back.
+3. On B: Settings › Notifications, turn Friends and Ride-outs off; Ride › Start ride; close RoadKin.
+4. On A, outdoors: hold SOS, Show my position, Breakdown. The sheet says it goes to 1 friend. Ask my friends for help: "Sent to 1 friend. It reached 1 phone." (more if B has more than one phone).
+5. On B: within seconds a push "A asks for help", although B is riding with those switches off. Tap it: A's name, bike, Breakdown, the Plus Code; Directions opens the maps app at A's place. Tap 15 min.
+6. On A: the sheet shows "B is coming, in about 15 min" without a reload.
+7. On A: I'm OK, then the second tap. B gets "A is OK"; B's help screen says it ended, with no place and no Directions.
+8. Again with Accident: B's push says "SOS from A. Someone may be hurt", and the help screen points to 112.
+9. On an account with a friend and nobody picked: Home shows "Who gets your SOS?" under the bike card. Not now hides it; it doesn't come back for 30 days on that phone, also not on the Ride tab after Start ride.
+
+
 ### 1. The inbox behind Home's bell (M6 task 3, RK-212)
 Version 0.6.0 · **Waiting** · two devices, A and B, each with its own account
 

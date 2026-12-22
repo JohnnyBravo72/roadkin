@@ -55,7 +55,7 @@ test.describe('first launch (390×844)', () => {
     await button(page, 'Next').click()
     await expect(title(page)).toHaveText('Turn rides into quests')
     await button(page, 'Next').click()
-    await expect(title(page)).toHaveText('Ride prepared')
+    await expect(title(page)).toHaveText('Never ride alone')
     await expect(page.getByText('Hold SOS for 2 seconds to reach Call 112 fast.')).toBeVisible()
     await expect(button(page, 'Skip')).toHaveCount(0)
 
@@ -97,7 +97,7 @@ test.describe('first launch (390×844)', () => {
     await expect(title(page)).toHaveText('Ride together')
 
     await button(page, 'Step 3 of 3').click()
-    await expect(title(page)).toHaveText('Ride prepared')
+    await expect(title(page)).toHaveText('Never ride alone')
     await expect(button(page, 'Step 3 of 3')).toHaveAttribute('aria-current', 'step')
   })
 

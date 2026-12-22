@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { medicalInfo } from '../../features/sos/medical'
+import { RequestHelp } from '../../features/sos/RequestHelp'
 import { TextContacts } from '../../features/contacts/TextContacts'
 import {
   useSosPosition,
@@ -18,8 +19,8 @@ type Category = (typeof CATEGORIES)[number]
  * always there: large and red unless the rider says nobody is hurt, as with a breakdown or an empty
  * tank, where help wording takes over. RoadKin never claims to replace emergency services.
  *
- * It alerts nobody yet (M6 task 6) and says so. Everything here works without a network and without
- * an account, and nothing in it is stored or sent.
+ * Request help (M6 task 6) sends it to the friends the rider picked; everything else here works
+ * without a network and without an account, and nothing else in it is stored or sent.
  */
 export function SosSheet() {
   const { t } = useTranslation()
@@ -79,7 +80,12 @@ export function SosSheet() {
             ))}
           </div>
         ) : null}
-        <p className="sos-sheet__text">{t('sos.alertsNobody')}</p>
+        <RequestHelp
+          category={category}
+          someoneHurt={category === 'accident' || hurt === true}
+          calm={calm}
+          position={where.status === 'found' ? where.position : null}
+        />
       </section>
 
       <TextContacts

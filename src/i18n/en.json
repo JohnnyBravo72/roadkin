@@ -58,7 +58,6 @@
       "yes": "Yes",
       "no": "No"
     },
-    "alertsNobody": "RoadKin doesn't alert anyone yet. Call, or show your position to someone who can help.",
     "helpers": {
       "title": "For whoever helps you",
       "bloodType": "Blood type",
@@ -87,8 +86,8 @@
     },
     "ridePrepared": {
       "eyebrow": "Ride safe",
-      "title": "Ride prepared",
-      "body": "Road reports from other riders, bike services and help from your friends. Hold SOS for 2 seconds to reach Call 112 fast."
+      "title": "Never ride alone",
+      "body": "Pick the friends who get your SOS: they see where you are and can answer. Hold SOS for 2 seconds to reach Call 112 fast."
     }
   },
   "auth": {
@@ -1834,5 +1833,113 @@
       "network": "No connection. Try again when you are online.",
       "unknown": "That didn't work. Try again."
     }
+  },
+  "sosFriends": {
+    "title": "Who gets my SOS",
+    "loading": "Loading your friends…",
+    "failed": "Your friends didn't load.",
+    "retry": "Try again",
+    "intro": "Pick the friends who get your SOS. Each one is told and can say no; you'll know if they do. Your emergency contacts are separate.",
+    "picked_one": "{{count}} picked",
+    "picked_other": "{{count}} picked",
+    "nonePicked": "Nobody yet. Until you pick someone, an SOS reaches no friend.",
+    "saidNo": "Said no. Only they can change that.",
+    "others": "Your other friends",
+    "noFriends": "Add friends first: only friends can get your SOS.",
+    "toFriends": "Go to Friends",
+    "allPicked": "You picked all your friends.",
+    "full_one": "You picked {{count}} friend, the most there can be.",
+    "full_other": "You picked {{count}} friends, the most there can be.",
+    "add": "Pick",
+    "addLabel": "Pick {{name}} for your SOS",
+    "added": "{{name}} gets your SOS and is told.",
+    "optedOut": "{{name}} said no to getting your SOS. Only they can change that.",
+    "limit_one": "You can pick up to {{count}} friend.",
+    "limit_other": "You can pick up to {{count}} friends.",
+    "notFound": "{{name}} can't be picked.",
+    "remove": "Remove",
+    "removeLabel": "Remove {{name}} from your SOS",
+    "removeConfirm": "Tap again to remove",
+    "removed": "{{name}} no longer gets your SOS."
+  },
+  "sosRiders": {
+    "title": "Riders who may alert me",
+    "intro": "These riders picked you to get their SOS. If you say no, they're told; you can take it back later.",
+    "none": "Nobody has picked you yet.",
+    "gets": "You get their SOS",
+    "saidNo": "You said no",
+    "sayNo": "Say no",
+    "sayNoConfirm": "Tap again to say no",
+    "takeBack": "Take it back",
+    "toldNo": "{{name}} is told you won't get their SOS.",
+    "backOn": "You get {{name}}'s SOS again."
+  },
+  "help": {
+    "pageTitle": "Help request",
+    "signInFirst": "Sign in to see this request for help.",
+    "loading": "Loading…",
+    "failed": "This didn't load.",
+    "retry": "Try again",
+    "unavailable": "This request can't be opened",
+    "unavailableText": "It may not have been sent to you, or it is too old.",
+    "mine": "Your request for help",
+    "title": "{{name}} asks for help",
+    "urgentTitle": "SOS from {{name}}",
+    "endedOk": "{{name}} is OK. This request has ended.",
+    "endedByItself": "This request ended by itself after 24 hours.",
+    "call112": "If someone may be hurt and you can't reach them, call",
+    "riderScreen": "{{name}}'s screen, to block",
+    "where": "Where",
+    "accuracy_one": "Within about {{count}} m",
+    "accuracy_other": "Within about {{count}} m",
+    "directions": "Directions",
+    "answerTitle": "Your answer",
+    "youCant": "You said you can't now.",
+    "youComeIn_one": "You said you're coming, in about {{count}} min.",
+    "youComeIn_other": "You said you're coming, in about {{count}} min.",
+    "youCome": "You said you're coming.",
+    "comingIn": "I'm coming, in about",
+    "eta_one": "{{count}} min",
+    "eta_other": "{{count}} min",
+    "comingNoEta": "I'm coming",
+    "cant": "Can't now",
+    "alreadyEnded": "This request has ended.",
+    "answered": "Your answer is sent."
+  },
+  "sosStatus": {
+    "toldOk": "Everyone it reached is told you're OK.",
+    "endedOk": "You said you're OK. Everyone it reached was told.",
+    "endedByItself": "Your request ended by itself after 24 hours.",
+    "nobody": "It reached no friend: nobody is picked to get your SOS.",
+    "sentTo_one": "Sent to {{count}} friend.",
+    "sentTo_other": "Sent to {{count}} friends.",
+    "reached_one": "It reached {{count}} phone.",
+    "reached_other": "It reached {{count}} phones.",
+    "noPhones": "It reached no phone yet. If you need help now, call 112.",
+    "answers": "Answers",
+    "cantHelp": "{{name}} can't now",
+    "comingIn_one": "{{name}} is coming, in about {{count}} min",
+    "comingIn_other": "{{name}} is coming, in about {{count}} min",
+    "coming": "{{name}} is coming",
+    "waiting": "No answer yet.",
+    "ok": "I'm OK",
+    "okConfirm": "Tap again: tell everyone I'm OK"
+  },
+  "sosNudge": {
+    "title": "Who gets your SOS?",
+    "text": "Nobody does yet. Pick the friends who should know when you need help.",
+    "choose": "Choose who gets your SOS",
+    "later": "Not now"
+  },
+  "sosSend": {
+    "signInFirst": "Sign in to send this to your friends. Calling 112 and texting your contacts work without an account.",
+    "nobody": "Nobody gets your SOS yet.",
+    "goesTo_one": "It goes to the {{count}} friend you picked.",
+    "goesTo_other": "It goes to the {{count}} friends you picked.",
+    "ask": "Ask my friends for help",
+    "alert": "Also alert my friends",
+    "needWhat": "Choose what happened first.",
+    "needPlace": "Show your position first: it goes with it.",
+    "offline": "Sending needs a connection. Call 112 or text your contacts."
   }
 }

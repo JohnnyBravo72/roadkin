@@ -9,7 +9,7 @@ import {
 } from './liveSchedule'
 
 /** What is read on the way back. */
-const EVERYTHING: LiveTopic[] = ['chat', 'inbox', 'kin', 'ride', 'riding']
+const EVERYTHING: LiveTopic[] = ['chat', 'inbox', 'kin', 'ride', 'riding', 'sos']
 
 const state = { visibility: 'visible' as DocumentVisibilityState, online: true }
 let reads: LiveTopic[][]

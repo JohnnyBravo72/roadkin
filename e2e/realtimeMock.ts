@@ -29,6 +29,8 @@ export interface RealtimeMock {
   ridingChanged: (riderId: string) => boolean
   /** The same for the 'chat' broadcast (a new or deleted message). */
   chatChanged: (riderId: string) => boolean
+  /** An SOS the rider sent or was sent changed (M6 task 6): the empty 'sos' broadcast. */
+  sosChanged: (riderId: string) => boolean
   /** The connection breaks, as while a phone sleeps. The app connects again by itself. */
   drop: () => Promise<void>
   /**
@@ -45,7 +47,7 @@ export async function mockRealtime(page: Page): Promise<RealtimeMock> {
   const channels = new Map<string, WebSocketRoute>()
   /** The reference each topic was joined with: the server closes a channel by it. */
   const joinRefs = new Map<string, string | null>()
-  const signal = (event: 'kin' | 'ride' | 'inbox' | 'riding' | 'chat') => (riderId: string) => {
+  const signal = (event: 'kin' | 'ride' | 'inbox' | 'riding' | 'chat' | 'sos') => (riderId: string) => {
     const topic = riderTopic(riderId)
     const socket = channels.get(topic)
     if (!socket) return false
@@ -60,6 +62,7 @@ export async function mockRealtime(page: Page): Promise<RealtimeMock> {
     inboxChanged: signal('inbox'),
     ridingChanged: signal('riding'),
     chatChanged: signal('chat'),
+    sosChanged: signal('sos'),
     drop: async () => {
       const sockets = new Set(channels.values())
       channels.clear()
