@@ -118,6 +118,46 @@ test('later only the code is asked; a wrong one is refused', async ({ page }) =>
   await expect(page.getByRole('heading', { name: 'Audit log' })).toHaveCount(0)
 })
 
+test('a code typed more than 12 hours ago is asked for again', async ({ page }) => {
+  const errors = collectErrors(page)
+  await start(page)
+  const server = await mockAdminServer(page, 'admin', { verified: true, codeHoursAgo: 13 })
+  server.log = LOG
+  await page.goto('/admin')
+  await expect(page.getByText(/more than 12 hours since you typed the code/)).toBeVisible()
+  await expect(page.getByText('Changed · quests')).toHaveCount(0)
+  await page.getByLabel('Six-digit code').fill(RIGHT_CODE)
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByRole('heading', { name: 'Audit log' })).toBeVisible()
+  await expect(page.getByText('Changed · quests')).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('one typed 11 hours ago opens the area without asking', async ({ page }) => {
+  await start(page)
+  const server = await mockAdminServer(page, 'admin', { verified: true, codeHoursAgo: 11 })
+  server.log = LOG
+  await page.goto('/admin')
+  await expect(page.getByText('Changed · quests')).toBeVisible()
+  await expect(page.getByLabel('Six-digit code')).toHaveCount(0)
+})
+
+test('an admin area left open closes when the code is 12 hours old', async ({ page }) => {
+  await page.clock.install()
+  await start(page)
+  // Typed 11 hours 58 minutes ago: two minutes left.
+  const server = await mockAdminServer(page, 'admin', {
+    verified: true,
+    codeHoursAgo: 11 + 58 / 60,
+  })
+  server.log = LOG
+  await page.goto('/admin')
+  await expect(page.getByText('Changed · quests')).toBeVisible()
+  await page.clock.fastForward('03:00')
+  await expect(page.getByText(/more than 12 hours since you typed the code/)).toBeVisible()
+  await expect(page.getByText('Changed · quests')).toHaveCount(0)
+})
+
 for (const lang of LANGUAGE_CODES) {
   test(`the admin area fits a phone (${lang})`, async ({ page }, testInfo) => {
     await start(page, lang)

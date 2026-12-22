@@ -80,7 +80,10 @@ create function pg_temp.act_as(suffix text, level text default null) returns voi
     case when suffix is null then ''
       else jsonb_strip_nulls(jsonb_build_object(
         'sub', '00000000-0000-4000-8000-00000000' || suffix,
-        'role', 'authenticated', 'aal', level))::text end, true);
+        'role', 'authenticated', 'aal', level,
+        -- When the code was typed, as a real token says (D80: it counts for 12 hours).
+        'amr', case when level = 'aal2' then jsonb_build_array(jsonb_build_object(
+          'method', 'totp', 'timestamp', floor(extract(epoch from now()))::bigint)) end))::text end, true);
 $$;
 -- 'role admin? moderator?' as the rules see the caller.
 create function pg_temp.standing() returns text language sql as $$

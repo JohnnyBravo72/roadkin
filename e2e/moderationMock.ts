@@ -1,4 +1,5 @@
 import type { Page, Route } from '@playwright/test'
+import { codeLevel } from './adminMock'
 import { FAKE_SUPABASE_URL } from './fakeSupabase'
 
 /**
@@ -136,10 +137,7 @@ export async function mockModerationServer(
     const fn = new URL(request.url()).pathname.replace('/rest/v1/rpc/', '')
     const body = (request.postDataJSON() ?? {}) as Record<string, unknown>
     server.calls.push({ fn, body })
-    const claims = request.headers().authorization?.split('.')[1] ?? ''
-    const level = claims
-      ? (JSON.parse(Buffer.from(claims, 'base64url').toString()) as { aal?: string }).aal
-      : undefined
+    const level = codeLevel(request.headers().authorization)
     const forbidden = () =>
       json(
         route,
