@@ -61,6 +61,12 @@ export const paths = {
   privacyBlocked: '/settings/privacy/blocked',
   sos: '/settings/sos',
   sosContacts: '/settings/sos/contacts',
+  /** Who receives my SOS: the friends the rider picked (M6 task 6). */
+  sosFriends: '/settings/sos/friends',
+  /** The riders who picked this one for their SOS, with a way to say no. */
+  sosAlertedBy: '/settings/sos/alerted-by',
+  /** An SOS: what its sender and the friends it reached see. */
+  help: '/help/:sosId',
   sosMedical: '/settings/sos/medical',
   notifications: '/settings/notifications',
   language: '/settings/language',
@@ -109,6 +115,11 @@ export function groupChatPath(groupId: string): string {
 /** The chat with a friend, by the friend: goes on to the chat itself. */
 export function friendChatPath(riderId: string): string {
   return paths.friendChat.replace(':riderId', encodeURIComponent(riderId))
+}
+
+/** An SOS, for its sender or a friend it reached (M6 task 6). */
+export function helpPath(sosId: string): string {
+  return paths.help.replace(':sosId', encodeURIComponent(sosId))
 }
 
 /** Where its owner edits the group. */

@@ -15,6 +15,8 @@ export interface PushRow {
   ride_out_id: string | null
   destination_name: string | null
   group_id: string | null
+  /** The SOS an entry is about (M6 task 6); missing from a database before it. */
+  sos_id?: string | null
 }
 
 /** One row of push_summary_job(): how much waited while the rider rode (D63). */
@@ -76,6 +78,13 @@ export const LINES: Record<string, Record<string, Line>> = {
     direct_message_removed_kept: (name) =>
       `Your review is done: your message to ${name} stays deleted`,
     direct_message_restored: (name) => `Your review is done: your message to ${name} is back`,
+    sos_urgent: (name) => `SOS from ${name}. Someone may be hurt`,
+    sos_help: (name) => `${name} asks for help`,
+    sos_answer: (name) => `${name} answered your request for help`,
+    sos_ok: (name) => `${name} is OK`,
+    sos_expired: (name) => `${name}'s request for help ended by itself`,
+    safety_friend_added: (name) => `${name} picked you to get their SOS`,
+    safety_friend_opted_out: (name) => `${name} won't get your SOS`,
   },
   lv: {
     friend_request: (name) => `${name} vēlas būt tavs draugs`,
@@ -110,6 +119,13 @@ export const LINES: Record<string, Record<string, Line>> = {
       `Pārskatīšana pabeigta: tava ziņa paliek izdzēsta. Saruna: ${name}`,
     direct_message_restored: (name) =>
       `Pārskatīšana pabeigta: tava ziņa ir atjaunota. Saruna: ${name}`,
+    sos_urgent: (name) => `SOS: ${name}. Iespējams, kāds ir cietis`,
+    sos_help: (name) => `${name} lūdz palīdzību`,
+    sos_answer: (name) => `${name} atbildēja uz tavu palīdzības lūgumu`,
+    sos_ok: (name) => `${name} ir kārtībā`,
+    sos_expired: (name) => `Palīdzības lūgums beidzās pats: ${name}`,
+    safety_friend_added: (name) => `${name} izvēlējās tevi saņemt savu SOS`,
+    safety_friend_opted_out: (name) => `${name} nesaņems tavu SOS`,
   },
   ru: {
     friend_request: (name) => `${name} хочет добавить тебя в друзья`,
@@ -145,6 +161,13 @@ export const LINES: Record<string, Record<string, Line>> = {
       `Решение пересмотрено: твоё сообщение остаётся удалённым. Чат: ${name}`,
     direct_message_restored: (name) =>
       `Решение пересмотрено: твоё сообщение восстановлено. Чат: ${name}`,
+    sos_urgent: (name) => `SOS: ${name}. Возможно, кто-то пострадал`,
+    sos_help: (name) => `${name} просит о помощи`,
+    sos_answer: (name) => `Ответ на твою просьбу о помощи: ${name}`,
+    sos_ok: (name) => `${name}: всё в порядке`,
+    sos_expired: (name) => `Просьба о помощи завершилась сама: ${name}`,
+    safety_friend_added: (name) => `Ты будешь получать SOS: ${name}`,
+    safety_friend_opted_out: (name) => `${name} не будет получать твой SOS`,
   },
 }
 
@@ -167,7 +190,7 @@ export function pushMessage(row: PushRow): PushMessage | null {
   return {
     body: line(row.display_name ?? A_RIDER[language], row.destination_name ?? ''),
     path: pathOf(row),
-    tag: `${row.kind}:${row.ride_out_id ?? row.group_id ?? ''}:${row.rider_id ?? ''}`,
+    tag: `${row.kind}:${row.ride_out_id ?? row.group_id ?? row.sos_id ?? ''}:${row.rider_id ?? ''}`,
   }
 }
 
@@ -245,6 +268,10 @@ export function summaryMessage(row: SummaryRow): PushMessage {
 }
 
 function pathOf(row: PushRow): string {
+  // An SOS, its answers and its end: the help screen (M6 task 6).
+  if (row.kind.startsWith('sos_') && row.sos_id) return `help/${row.sos_id}`
+  if (row.kind === 'safety_friend_added') return 'settings/sos/alerted-by'
+  if (row.kind === 'safety_friend_opted_out') return 'settings/sos/friends'
   if (row.kind === 'friend_request') return 'friends?tab=requests'
   if (row.kind === 'contact_opted_out') return 'settings/sos/contacts'
   // Home shows a suspension: why, until when, and the review.

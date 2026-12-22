@@ -42,6 +42,13 @@ const KEYS = {
   direct_message_removed: 'directMessageRemoved',
   direct_message_removed_kept: 'directMessageRemovedKept',
   direct_message_restored: 'directMessageRestored',
+  sos_urgent: 'sosUrgent',
+  sos_help: 'sosHelp',
+  sos_answer: 'sosAnswer',
+  sos_ok: 'sosOk',
+  sos_expired: 'sosExpired',
+  safety_friend_added: 'safetyFriendAdded',
+  safety_friend_opted_out: 'safetyFriendOptedOut',
 } as const
 
 const row = (extra: Partial<PushRow>): PushRow => ({
@@ -127,6 +134,19 @@ describe('the text of a push', () => {
       body: 'A moderator deleted your message to Anna',
       path: 'friends/f1/chat',
     })
+  })
+
+  it('opens the help screen for an SOS, its answers and its end; never says emergency for help', () => {
+    const sos = { sos_id: 's1', destination_name: null }
+    expect(pushMessage(row({ ...sos, kind: 'sos_urgent' }))).toMatchObject({
+      body: 'SOS from Anna. Someone may be hurt',
+      path: 'help/s1',
+      tag: 'sos_urgent:s1:a1',
+    })
+    expect(pushMessage(row({ ...sos, kind: 'sos_help' }))?.body).toBe('Anna asks for help')
+    expect(pushMessage(row({ ...sos, kind: 'sos_ok' }))?.path).toBe('help/s1')
+    expect(pushMessage(row({ kind: 'safety_friend_added' }))?.path).toBe('settings/sos/alerted-by')
+    expect(pushMessage(row({ kind: 'safety_friend_opted_out' }))?.path).toBe('settings/sos/friends')
   })
 
   it('opens Invitations for an invite, and the group for a request or a request let in', () => {

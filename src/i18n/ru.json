@@ -1543,6 +1543,13 @@
     "directMessageRemoved": "Модератор удалил твоё сообщение. Чат: {{name}}",
     "directMessageRemovedKept": "Решение пересмотрено: твоё сообщение остаётся удалённым. Чат: {{name}}",
     "directMessageRestored": "Решение пересмотрено: твоё сообщение восстановлено. Чат: {{name}}",
+    "sosUrgent": "SOS: {{name}}. Возможно, кто-то пострадал",
+    "sosHelp": "{{name}} просит о помощи",
+    "sosAnswer": "Ответ на твою просьбу о помощи: {{name}}",
+    "sosOk": "{{name}}: всё в порядке",
+    "sosExpired": "Просьба о помощи завершилась сама: {{name}}",
+    "safetyFriendAdded": "Ты будешь получать SOS: {{name}}",
+    "safetyFriendOptedOut": "{{name}} не будет получать твой SOS",
     "groupRide": "{{name}} планирует выезд группы: {{destination}}"
   },
   "riding": {
