@@ -8,6 +8,7 @@ import { useSheet } from '../components/sheet/sheetContext'
 import { useToast } from '../components/toast/toastContext'
 import { useAuth } from '../features/auth/authContext'
 import { GOOGLE_RETURN_PARAM } from '../features/auth/authRedirect'
+import { LoginBackground } from '../features/auth/LoginBackground'
 import type { FormErrorKey } from '../features/auth/validation'
 import {
   CodeForm,
@@ -43,7 +44,7 @@ type Step =
 /**
  * Sign in (prototype #login): Google, email and password, an emailed sign-in code, a new
  * account, a password reset, or "Continue as guest". Every email brings a code typed in here,
- * so it all works in an installed iPhone app too.
+ * so it all works in an installed iPhone app too. A short ride clip plays behind it.
  */
 export function SignInScreen() {
   const { t } = useTranslation()
@@ -118,6 +119,7 @@ export function SignInScreen() {
 
   return (
     <div className="wrap signin">
+      <LoginBackground />
       <BrandRow />
 
       {step.kind === 'signIn' ? (
