@@ -152,7 +152,7 @@ function RiderCardView({ riderId, via }: { riderId: string; via?: string }) {
         {rider.relationship !== 'self' ? (
           <ReportButton
             label={t('report.rider', { name })}
-            send={(reason, note) => reportRider(rider.id, reason, note)}
+            send={(reason, note) => reportRider(rider.id, reason, note, via)}
           />
         ) : null}
       </div>

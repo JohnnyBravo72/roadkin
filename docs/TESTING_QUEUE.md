@@ -239,6 +239,12 @@ Version 0.7.17 · **Waiting** · an Android phone and an iPhone, signed out (or 
 3. Turn on Reduce motion (iPhone: Settings › Accessibility › Motion; Android: Remove animations) and open Sign in again: only the still picture.
 4. Install the app on a phone that never opened it, turn on flight mode and open it: Sign in shows without the clip, on the dark background.
 
+### 24. Report a rider found by @handle
+Version 0.7.19 · **Waiting** · two test accounts that aren't friends, B and C; C private, findable by @handle (the default)
+
+1. On B: Friends › Find, type C's full @handle and open C's card. Report C, any reason, note "Test", Send: only "Thanks" comes back, not "This can't be reported any more".
+2. Your phone (the moderator's) gets "New reports to review", unless another one came within the hour.
+
 ### 25. Groups and chat for every rider who is 16 or older (D79)
 Version 0.7.20 · **Not live yet** · an account that isn't on the tester list and has said it is 16 or older (C), a friend of it on the tester list (B), and the admin account with its code
 

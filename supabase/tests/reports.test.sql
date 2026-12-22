@@ -23,7 +23,7 @@ select is(
 select ok(
   not exists (
     select 1 from unnest(array[
-      'public.report_rider(uuid, text, text)'::regprocedure,
+      'public.report_rider(uuid, text, text, text)'::regprocedure,
       'public.report_ride_out(uuid, text, text)'::regprocedure,
       'public.report_from_inbox(uuid, text, text)'::regprocedure
     ]) f
@@ -33,7 +33,7 @@ select ok(
 );
 select is_empty(
   $$ select 1 from pg_proc p
-     where p.oid in ('public.report_rider(uuid, text, text)'::regprocedure,
+     where p.oid in ('public.report_rider(uuid, text, text, text)'::regprocedure,
                      'public.report_ride_out(uuid, text, text)'::regprocedure,
                      'private.file_report(uuid, text, uuid, text, text, jsonb)'::regprocedure)
        and p.prosrc ~ 'may_post' $$,
