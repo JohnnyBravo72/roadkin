@@ -47,14 +47,15 @@ export async function mockRealtime(page: Page): Promise<RealtimeMock> {
   const channels = new Map<string, WebSocketRoute>()
   /** The reference each topic was joined with: the server closes a channel by it. */
   const joinRefs = new Map<string, string | null>()
-  const signal = (event: 'kin' | 'ride' | 'inbox' | 'riding' | 'chat' | 'sos') => (riderId: string) => {
-    const topic = riderTopic(riderId)
-    const socket = channels.get(topic)
-    if (!socket) return false
-    const payload = { type: 'broadcast', event, payload: {} }
-    socket.send(JSON.stringify([null, null, topic, 'broadcast', payload] satisfies Frame))
-    return true
-  }
+  const signal =
+    (event: 'kin' | 'ride' | 'inbox' | 'riding' | 'chat' | 'sos') => (riderId: string) => {
+      const topic = riderTopic(riderId)
+      const socket = channels.get(topic)
+      if (!socket) return false
+      const payload = { type: 'broadcast', event, payload: {} }
+      socket.send(JSON.stringify([null, null, topic, 'broadcast', payload] satisfies Frame))
+      return true
+    }
   const mock: RealtimeMock = {
     joins: [],
     kinChanged: signal('kin'),

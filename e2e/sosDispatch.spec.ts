@@ -78,10 +78,12 @@ test('Who gets my SOS: a friend is picked and told; one who said no stays on the
 
   await page.getByRole('button', { name: `Pick ${LAURA_NAME} for your SOS` }).click()
   await expect(toastRegion(page)).toContainText(`${LAURA_NAME} gets your SOS and is told.`)
-  expect(server.calls.filter((call) => call.fn === 'add_sos_friend').map((call) => call.body)).toEqual([
-    { friend: LAURA.id },
-  ])
-  await expect(page.getByRole('button', { name: `Remove ${LAURA_NAME} from your SOS` })).toBeVisible()
+  expect(
+    server.calls.filter((call) => call.fn === 'add_sos_friend').map((call) => call.body),
+  ).toEqual([{ friend: LAURA.id }])
+  await expect(
+    page.getByRole('button', { name: `Remove ${LAURA_NAME} from your SOS` }),
+  ).toBeVisible()
   expect(errors).toEqual([])
 })
 
@@ -128,7 +130,11 @@ test('the SOS sheet names who gets it, sends the place, and shows how it stands 
 
   await expect(sheet(page)).toContainText('Sent to 1 friend. It reached 1 phone.')
   const sent = server.calls.find((call) => call.fn === 'request_help')?.body
-  expect(sent).toMatchObject({ category: 'breakdown', someone_hurt: false, plus_code: '8FVC9G8F+6X' })
+  expect(sent).toMatchObject({
+    category: 'breakdown',
+    someone_hurt: false,
+    plus_code: '8FVC9G8F+6X',
+  })
   expect(sent?.lat).toBeCloseTo(PLACE.latitude, 5)
   // Call 112 stays first, also after sending.
   await expect(sheet(page).getByRole('link', { name: 'Call 112' })).toBeVisible()
@@ -139,7 +145,9 @@ test('the SOS sheet names who gets it, sends the place, and shows how it stands 
   expect(server.calls.map((call) => call.fn)).toContain('end_sos')
 })
 
-test('with nobody picked the sheet says so, and one tap opens Who gets my SOS', async ({ page }) => {
+test('with nobody picked the sheet says so, and one tap opens Who gets my SOS', async ({
+  page,
+}) => {
   await start(page)
   await page.goto('/')
   await openSosByHolding(page)

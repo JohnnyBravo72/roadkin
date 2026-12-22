@@ -111,7 +111,12 @@ export async function mockSosServer(
     calls: [],
   }
   const json = (route: Route, body: unknown, status = 200) =>
-    route.fulfill({ status, headers: CORS, contentType: 'application/json', body: JSON.stringify(body) })
+    route.fulfill({
+      status,
+      headers: CORS,
+      contentType: 'application/json',
+      body: JSON.stringify(body),
+    })
 
   await page.route(`${FAKE_SUPABASE_URL}/rest/v1/sos_friends*`, (route) => {
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS })
@@ -135,7 +140,9 @@ export async function mockSosServer(
       }
       case 'remove_sos_friend': {
         const before = server.picks.length
-        server.picks = server.picks.filter((row) => row.friend_id !== body.friend || row.opted_out_at)
+        server.picks = server.picks.filter(
+          (row) => row.friend_id !== body.friend || row.opted_out_at,
+        )
         return json(route, server.picks.length < before)
       }
       case 'my_sos_riders':
