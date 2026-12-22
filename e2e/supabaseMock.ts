@@ -160,6 +160,9 @@ function defaultAnswer(request: RecordedRequest): Answer {
       // A group's page and Home's Chat row read the rider's chats: none, unless the test mocks chat
       // (chatMock.ts).
       return { status: 200, body: [] }
+    case '/rest/v1/rpc/can_message':
+      // A friend's screen asks whether to offer Message (task 13): no, unless the test mocks chat.
+      return { status: 200, body: false }
     case '/rest/v1/rpc/my_unread_notifications':
       // Home's bell, on every signed-in visit: nothing new, unless the test mocks the inbox.
       return { status: 200, body: 0 }
