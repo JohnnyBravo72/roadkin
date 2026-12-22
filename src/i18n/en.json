@@ -1626,6 +1626,12 @@
         "unknown": "That didn't work. Try again."
       }
     },
+    "groups": {
+      "title": "Groups and chat",
+      "label": "Groups and chat open to everyone",
+      "on": "On: every signed-in rider who is 16 or older can use groups, group chat and direct messages.",
+      "off": "Off: only riders on the tester list. Others can't find, create or join groups or write in a chat until it's on again."
+    },
     "log": {
       "title": "Audit log",
       "intro": "What staff changed. Nobody can edit it; entries are kept for 24 months.",

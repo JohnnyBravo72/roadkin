@@ -114,8 +114,34 @@ test('later only the code is asked; a wrong one is refused', async ({ page }) =>
   await page.getByRole('button', { name: 'Continue' }).click()
   await expect(page.getByRole('heading', { name: 'Reports' })).toBeVisible()
   await expect(page.getByText('No reports waiting.')).toBeVisible()
-  // The log is for admins.
+  // The log and the switch are for admins.
   await expect(page.getByRole('heading', { name: 'Audit log' })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Groups and chat' })).toHaveCount(0)
+})
+
+test('an admin closes groups and chat to the tester list and opens them again', async ({
+  page,
+}) => {
+  const errors = collectErrors(page)
+  await start(page)
+  const server = await mockAdminServer(page, 'admin', { verified: true })
+  await page.goto('/admin')
+  await page.getByLabel('Six-digit code').fill(RIGHT_CODE)
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByRole('heading', { name: 'Groups and chat' })).toBeVisible()
+  const open = page.getByRole('switch', { name: 'Groups and chat open to everyone' })
+  await expect(open).toBeChecked()
+  await expect(page.getByText(/^On: every signed-in rider who is 16 or older/)).toBeVisible()
+
+  await open.click()
+  await expect(open).not.toBeChecked()
+  await expect(page.getByText(/^Off: only riders on the tester list/)).toBeVisible()
+  expect(server.groupsOpen).toBe(false)
+
+  await open.click()
+  await expect(open).toBeChecked()
+  expect(server.groupsOpen).toBe(true)
+  expect(errors).toEqual([])
 })
 
 for (const lang of LANGUAGE_CODES) {
@@ -138,6 +164,7 @@ for (const lang of LANGUAGE_CODES) {
     await page.getByLabel(text(lang, 'admin.mfa.code')).fill(RIGHT_CODE)
     await page.getByRole('button', { name: text(lang, 'admin.mfa.send') }).click()
     await expect(page.getByRole('heading', { name: text(lang, 'admin.log.title') })).toBeVisible()
+    await expect(page.getByRole('switch', { name: text(lang, 'admin.groups.label') })).toBeChecked()
     await fits('log')
   })
 }

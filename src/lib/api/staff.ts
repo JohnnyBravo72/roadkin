@@ -119,3 +119,18 @@ export async function auditLog(beforeId?: number): Promise<KinApiResult<AuditEnt
     })),
   }
 }
+
+/**
+ * Whether groups and chat are open to every signed-in rider who is 16 or older (the project
+ * owner's OK of 22 Dec 2026); off, only riders on the tester list. Admins only, with the code.
+ */
+export async function groupsForEveryone(): Promise<KinApiResult<boolean>> {
+  const result = await call(() => supabase().rpc('groups_for_everyone'))
+  return result.ok ? { ok: true, value: result.value === true } : result
+}
+
+/** Turns it on or off; answers whether it is on now. */
+export async function setGroupsForEveryone(on: boolean): Promise<KinApiResult<boolean>> {
+  const result = await call(() => supabase().rpc('set_groups_for_everyone', { is_on: on }))
+  return result.ok ? { ok: true, value: result.value === true } : result
+}

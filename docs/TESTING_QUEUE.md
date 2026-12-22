@@ -13,7 +13,7 @@ How to use it: check that Settings › About shows at least the version of the e
 ## Entries
 
 ### 23. SOS to the friends a rider picked (M6 task 6) — test this first
-Version 0.7.18 · **Not live yet** · at the top of the queue on the project owner's word (22 Dec 2026) · two accounts, A and B, friends, on two phones; B with notifications on; outdoors for the position. **Don't call 112.** The function `notify` was redeployed on 22 Dec 2026.
+Version 0.7.18 · **Waiting** · at the top of the queue on the project owner's word (22 Dec 2026) · two accounts, A and B, friends, on two phones; B with notifications on; outdoors for the position. **Don't call 112.** The function `notify` was redeployed on 22 Dec 2026.
 
 1. On A: Settings › SOS and emergency › Who gets my SOS: Pick B. "B gets your SOS and is told." On B: a push "A picked you to get their SOS"; Settings › SOS and emergency › Riders who may alert me lists A.
 2. On B: Say no, then the second tap. A gets "B won't get your SOS", and A's list marks B "Said no". On B: Take it back.
@@ -232,9 +232,19 @@ Version 0.7.15 · **Waiting** · two accounts on the tester list, A and B, frien
 6. On B, write a line to A. On A, open B's screen, Block this rider, Block. A still has the chat, read-only, with B's line in it, and can report it as in step 5; on B the chat is gone. Unblock B and become friends again, for the other entries.
 
 ### 22. Sign in's background clip
-Version 0.7.17 · **Not live yet** · an Android phone and an iPhone, signed out (or a private tab)
+Version 0.7.17 · **Waiting** · an Android phone and an iPhone, signed out (or a private tab)
 
 1. Open Sign in: the ride clip plays behind it, without sound, and loops. The title, the fields and "Emergency? Call 112" are easy to read.
 2. iPhone: in the installed app too. With Low Power Mode on, the first frame stays still instead (the phone doesn't let it play), which is fine.
 3. Turn on Reduce motion (iPhone: Settings › Accessibility › Motion; Android: Remove animations) and open Sign in again: only the still picture.
 4. Install the app on a phone that never opened it, turn on flight mode and open it: Sign in shows without the clip, on the dark background.
+
+### 25. Groups and chat for every rider who is 16 or older (D79)
+Version 0.7.20 · **Not live yet** · an account that isn't on the tester list and has said it is 16 or older (C), a friend of it on the tester list (B), and the admin account with its code
+
+1. On C: Home shows Groups and Chat under Friends. Groups: Create a group works, and Find shows B's groups that anyone may find.
+2. On B: invite C to a group. C accepts and writes a line in its chat; B sees it arrive.
+3. On C: open B's screen from Friends. Message is there; write a line, and B gets it.
+4. On the admin account: Settings › Admin, enter the code. "Groups and chat open to everyone" is on. Turn it off: the line under it now begins "Off: only riders on the tester list", and the audit log shows "Changed · app_switches".
+5. On C, reload: Home has no Groups or Chat, and C can't write in the group's chat or to B. Their messages are still there.
+6. On the admin account, turn it on again. On C, reload: Groups and Chat are back, and C can write again.

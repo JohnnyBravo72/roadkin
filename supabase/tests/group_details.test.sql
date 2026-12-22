@@ -14,6 +14,9 @@ set local storage.allow_delete_query to 'true';
 
 select plan(23);
 
+-- Groups and chat for the tester list only, as when these checks were written (*_groups_for_everyone.sql).
+update private.app_switches set is_on = false;
+
 create function pg_temp.act_as(suffix text) returns void language sql as $$
   select set_config('request.jwt.claims',
     case when suffix is null then ''

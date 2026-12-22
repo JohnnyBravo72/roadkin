@@ -1641,6 +1641,12 @@
         "unknown": "Neizdevās. Mēģini vēlreiz."
       }
     },
+    "groups": {
+      "title": "Grupas un tērzēšana",
+      "label": "Grupas un tērzēšana atvērtas visiem",
+      "on": "Ieslēgts: grupas, grupu tērzēšanu un tiešās ziņas var lietot ikviens pierakstījies braucējs no 16 gadu vecuma.",
+      "off": "Izslēgts: tikai testa braucēji no saraksta. Pārējie nevar atrast, izveidot grupas, tām pievienoties un rakstīt tērzēšanā, līdz tas atkal ir ieslēgts."
+    },
     "log": {
       "title": "Izmaiņu žurnāls",
       "intro": "Ko mainījusi komanda. To neviens nevar labot; ierakstus glabā 24 mēnešus.",
