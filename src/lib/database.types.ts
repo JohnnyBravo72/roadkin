@@ -1,10 +1,16 @@
-export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
 
 export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: '17.1'
+    PostgrestVersion: "17.1"
   }
   graphql_public: {
     Tables: {
@@ -67,11 +73,11 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'admin_audit_log_actor_id_fkey'
-            columns: ['actor_id']
+            foreignKeyName: "admin_audit_log_actor_id_fkey"
+            columns: ["actor_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -109,18 +115,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'bike_photos_bike_id_fkey'
-            columns: ['bike_id']
+            foreignKeyName: "bike_photos_bike_id_fkey"
+            columns: ["bike_id"]
             isOneToOne: false
-            referencedRelation: 'bikes'
-            referencedColumns: ['id']
+            referencedRelation: "bikes"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'bike_photos_owner_id_fkey'
-            columns: ['owner_id']
+            foreignKeyName: "bike_photos_owner_id_fkey"
+            columns: ["owner_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -164,11 +170,11 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'bike_service_items_bike_id_fkey'
-            columns: ['bike_id']
+            foreignKeyName: "bike_service_items_bike_id_fkey"
+            columns: ["bike_id"]
             isOneToOne: false
-            referencedRelation: 'bikes'
-            referencedColumns: ['id']
+            referencedRelation: "bikes"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -206,11 +212,11 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'bikes_owner_id_fkey'
-            columns: ['owner_id']
+            foreignKeyName: "bikes_owner_id_fkey"
+            columns: ["owner_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -236,18 +242,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'conversation_reads_conversation_id_fkey'
-            columns: ['conversation_id']
+            foreignKeyName: "conversation_reads_conversation_id_fkey"
+            columns: ["conversation_id"]
             isOneToOne: false
-            referencedRelation: 'conversations'
-            referencedColumns: ['id']
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'conversation_reads_rider_id_fkey'
-            columns: ['rider_id']
+            foreignKeyName: "conversation_reads_rider_id_fkey"
+            columns: ["rider_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -282,25 +288,25 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'conversations_group_id_fkey'
-            columns: ['group_id']
+            foreignKeyName: "conversations_group_id_fkey"
+            columns: ["group_id"]
             isOneToOne: true
-            referencedRelation: 'groups'
-            referencedColumns: ['id']
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'conversations_rider_a_fkey'
-            columns: ['rider_a']
+            foreignKeyName: "conversations_rider_a_fkey"
+            columns: ["rider_a"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'conversations_rider_b_fkey'
-            columns: ['rider_b']
+            foreignKeyName: "conversations_rider_b_fkey"
+            columns: ["rider_b"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -341,11 +347,11 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'emergency_contacts_owner_id_fkey'
-            columns: ['owner_id']
+            foreignKeyName: "emergency_contacts_owner_id_fkey"
+            columns: ["owner_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -386,25 +392,25 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'group_members_group_id_fkey'
-            columns: ['group_id']
+            foreignKeyName: "group_members_group_id_fkey"
+            columns: ["group_id"]
             isOneToOne: false
-            referencedRelation: 'groups'
-            referencedColumns: ['id']
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'group_members_invited_by_fkey'
-            columns: ['invited_by']
+            foreignKeyName: "group_members_invited_by_fkey"
+            columns: ["invited_by"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'group_members_rider_id_fkey'
-            columns: ['rider_id']
+            foreignKeyName: "group_members_rider_id_fkey"
+            columns: ["rider_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -476,11 +482,11 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'kin_invites_inviter_id_fkey'
-            columns: ['inviter_id']
+            foreignKeyName: "kin_invites_inviter_id_fkey"
+            columns: ["inviter_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -512,18 +518,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'kin_links_addressee_id_fkey'
-            columns: ['addressee_id']
+            foreignKeyName: "kin_links_addressee_id_fkey"
+            columns: ["addressee_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'kin_links_requester_id_fkey'
-            columns: ['requester_id']
+            foreignKeyName: "kin_links_requester_id_fkey"
+            columns: ["requester_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -555,18 +561,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'kin_requests_recipient_id_fkey'
-            columns: ['recipient_id']
+            foreignKeyName: "kin_requests_recipient_id_fkey"
+            columns: ["recipient_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'kin_requests_sender_id_fkey'
-            columns: ['sender_id']
+            foreignKeyName: "kin_requests_sender_id_fkey"
+            columns: ["sender_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -601,18 +607,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'messages_conversation_id_fkey'
-            columns: ['conversation_id']
+            foreignKeyName: "messages_conversation_id_fkey"
+            columns: ["conversation_id"]
             isOneToOne: false
-            referencedRelation: 'conversations'
-            referencedColumns: ['id']
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'messages_sender_id_fkey'
-            columns: ['sender_id']
+            foreignKeyName: "messages_sender_id_fkey"
+            columns: ["sender_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -644,11 +650,11 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'notification_prefs_rider_id_fkey'
-            columns: ['rider_id']
+            foreignKeyName: "notification_prefs_rider_id_fkey"
+            columns: ["rider_id"]
             isOneToOne: true
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -698,46 +704,46 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'notifications_actor_id_fkey'
-            columns: ['actor_id']
+            foreignKeyName: "notifications_actor_id_fkey"
+            columns: ["actor_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'notifications_group_id_fkey'
-            columns: ['group_id']
+            foreignKeyName: "notifications_group_id_fkey"
+            columns: ["group_id"]
             isOneToOne: false
-            referencedRelation: 'groups'
-            referencedColumns: ['id']
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'notifications_report_id_fkey'
-            columns: ['report_id']
+            foreignKeyName: "notifications_report_id_fkey"
+            columns: ["report_id"]
             isOneToOne: false
-            referencedRelation: 'reports'
-            referencedColumns: ['id']
+            referencedRelation: "reports"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'notifications_ride_out_id_fkey'
-            columns: ['ride_out_id']
+            foreignKeyName: "notifications_ride_out_id_fkey"
+            columns: ["ride_out_id"]
             isOneToOne: false
-            referencedRelation: 'ride_outs'
-            referencedColumns: ['id']
+            referencedRelation: "ride_outs"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'notifications_rider_id_fkey'
-            columns: ['rider_id']
+            foreignKeyName: "notifications_rider_id_fkey"
+            columns: ["rider_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'notifications_sos_id_fkey'
-            columns: ['sos_id']
+            foreignKeyName: "notifications_sos_id_fkey"
+            columns: ["sos_id"]
             isOneToOne: false
-            referencedRelation: 'sos_events'
-            referencedColumns: ['id']
+            referencedRelation: "sos_events"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -766,11 +772,11 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'odometer_readings_bike_id_fkey'
-            columns: ['bike_id']
+            foreignKeyName: "odometer_readings_bike_id_fkey"
+            columns: ["bike_id"]
             isOneToOne: false
-            referencedRelation: 'bikes'
-            referencedColumns: ['id']
+            referencedRelation: "bikes"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -881,11 +887,11 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'push_subscriptions_rider_id_fkey'
-            columns: ['rider_id']
+            foreignKeyName: "push_subscriptions_rider_id_fkey"
+            columns: ["rider_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -938,25 +944,25 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'reports_handled_by_fkey'
-            columns: ['handled_by']
+            foreignKeyName: "reports_handled_by_fkey"
+            columns: ["handled_by"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'reports_reporter_id_fkey'
-            columns: ['reporter_id']
+            foreignKeyName: "reports_reporter_id_fkey"
+            columns: ["reporter_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'reports_target_rider_id_fkey'
-            columns: ['target_rider_id']
+            foreignKeyName: "reports_target_rider_id_fkey"
+            columns: ["target_rider_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -982,11 +988,11 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'ride_meeting_points_ride_out_id_fkey'
-            columns: ['ride_out_id']
+            foreignKeyName: "ride_meeting_points_ride_out_id_fkey"
+            columns: ["ride_out_id"]
             isOneToOne: true
-            referencedRelation: 'ride_outs'
-            referencedColumns: ['id']
+            referencedRelation: "ride_outs"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -1021,25 +1027,25 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'ride_members_bike_id_fkey'
-            columns: ['bike_id']
+            foreignKeyName: "ride_members_bike_id_fkey"
+            columns: ["bike_id"]
             isOneToOne: false
-            referencedRelation: 'bikes'
-            referencedColumns: ['id']
+            referencedRelation: "bikes"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'ride_members_ride_out_id_fkey'
-            columns: ['ride_out_id']
+            foreignKeyName: "ride_members_ride_out_id_fkey"
+            columns: ["ride_out_id"]
             isOneToOne: false
-            referencedRelation: 'ride_outs'
-            referencedColumns: ['id']
+            referencedRelation: "ride_outs"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'ride_members_user_id_fkey'
-            columns: ['user_id']
+            foreignKeyName: "ride_members_user_id_fkey"
+            columns: ["user_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -1116,25 +1122,25 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'ride_outs_group_id_fkey'
-            columns: ['group_id']
+            foreignKeyName: "ride_outs_group_id_fkey"
+            columns: ["group_id"]
             isOneToOne: false
-            referencedRelation: 'groups'
-            referencedColumns: ['id']
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'ride_outs_leader_bike_id_fkey'
-            columns: ['leader_bike_id']
+            foreignKeyName: "ride_outs_leader_bike_id_fkey"
+            columns: ["leader_bike_id"]
             isOneToOne: false
-            referencedRelation: 'bikes'
-            referencedColumns: ['id']
+            referencedRelation: "bikes"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'ride_outs_leader_id_fkey'
-            columns: ['leader_id']
+            foreignKeyName: "ride_outs_leader_id_fkey"
+            columns: ["leader_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -1157,18 +1163,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'rider_blocks_blocked_id_fkey'
-            columns: ['blocked_id']
+            foreignKeyName: "rider_blocks_blocked_id_fkey"
+            columns: ["blocked_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'rider_blocks_blocker_id_fkey'
-            columns: ['blocker_id']
+            foreignKeyName: "rider_blocks_blocker_id_fkey"
+            columns: ["blocker_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -1212,18 +1218,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'riding_sessions_ride_out_id_fkey'
-            columns: ['ride_out_id']
+            foreignKeyName: "riding_sessions_ride_out_id_fkey"
+            columns: ["ride_out_id"]
             isOneToOne: false
-            referencedRelation: 'ride_outs'
-            referencedColumns: ['id']
+            referencedRelation: "ride_outs"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'riding_sessions_rider_id_fkey'
-            columns: ['rider_id']
+            foreignKeyName: "riding_sessions_rider_id_fkey"
+            columns: ["rider_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -1273,11 +1279,11 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'sos_events_rider_id_fkey'
-            columns: ['rider_id']
+            foreignKeyName: "sos_events_rider_id_fkey"
+            columns: ["rider_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -1303,18 +1309,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'sos_friends_friend_id_fkey'
-            columns: ['friend_id']
+            foreignKeyName: "sos_friends_friend_id_fkey"
+            columns: ["friend_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'sos_friends_rider_id_fkey'
-            columns: ['rider_id']
+            foreignKeyName: "sos_friends_rider_id_fkey"
+            columns: ["rider_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -1349,18 +1355,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'sos_recipients_rider_id_fkey'
-            columns: ['rider_id']
+            foreignKeyName: "sos_recipients_rider_id_fkey"
+            columns: ["rider_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'sos_recipients_sos_id_fkey'
-            columns: ['sos_id']
+            foreignKeyName: "sos_recipients_sos_id_fkey"
+            columns: ["sos_id"]
             isOneToOne: false
-            referencedRelation: 'sos_events'
-            referencedColumns: ['id']
+            referencedRelation: "sos_events"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -1547,10 +1553,10 @@ export type Database = {
       }
       group_ride_outs: {
         Args: { group_id: string }
-        Returns: Database['public']['CompositeTypes']['ride_out_card'][]
+        Returns: Database["public"]["CompositeTypes"]["ride_out_card"][]
         SetofOptions: {
-          from: '*'
-          to: 'ride_out_card'
+          from: "*"
+          to: "ride_out_card"
           isOneToOne: false
           isSetofReturn: true
         }
@@ -1596,10 +1602,10 @@ export type Database = {
       join_group: { Args: { group_id: string }; Returns: string }
       kin_suggestions: {
         Args: Record<PropertyKey, never>
-        Returns: Database['public']['CompositeTypes']['rider_card'][]
+        Returns: Database["public"]["CompositeTypes"]["rider_card"][]
         SetofOptions: {
-          from: '*'
-          to: 'rider_card'
+          from: "*"
+          to: "rider_card"
           isOneToOne: false
           isSetofReturn: true
         }
@@ -1844,18 +1850,18 @@ export type Database = {
           updated_at: string
         }
         SetofOptions: {
-          from: '*'
-          to: 'profiles'
+          from: "*"
+          to: "profiles"
           isOneToOne: true
           isSetofReturn: true
         }
       }
       my_ride_outs: {
         Args: Record<PropertyKey, never>
-        Returns: Database['public']['CompositeTypes']['ride_out_card'][]
+        Returns: Database["public"]["CompositeTypes"]["ride_out_card"][]
         SetofOptions: {
-          from: '*'
-          to: 'ride_out_card'
+          from: "*"
+          to: "ride_out_card"
           isOneToOne: false
           isSetofReturn: true
         }
@@ -1925,10 +1931,10 @@ export type Database = {
       }
       nearby_ride_outs: {
         Args: { lat: number; lng: number; radius_km?: number }
-        Returns: Database['public']['CompositeTypes']['ride_out_card'][]
+        Returns: Database["public"]["CompositeTypes"]["ride_out_card"][]
         SetofOptions: {
-          from: '*'
-          to: 'ride_out_card'
+          from: "*"
+          to: "ride_out_card"
           isOneToOne: false
           isSetofReturn: true
         }
@@ -2105,10 +2111,10 @@ export type Database = {
       reset_rider_link: { Args: Record<PropertyKey, never>; Returns: string }
       ride_out: {
         Args: { lat?: number; lng?: number; ride_id: string }
-        Returns: Database['public']['CompositeTypes']['ride_out_card']
+        Returns: Database["public"]["CompositeTypes"]["ride_out_card"]
         SetofOptions: {
-          from: '*'
-          to: 'ride_out_card'
+          from: "*"
+          to: "ride_out_card"
           isOneToOne: true
           isSetofReturn: true
         }
@@ -2129,20 +2135,20 @@ export type Database = {
       }
       rider_by_link: {
         Args: { link_token: string }
-        Returns: Database['public']['CompositeTypes']['rider_card'][]
+        Returns: Database["public"]["CompositeTypes"]["rider_card"][]
         SetofOptions: {
-          from: '*'
-          to: 'rider_card'
+          from: "*"
+          to: "rider_card"
           isOneToOne: false
           isSetofReturn: true
         }
       }
       rider_profile: {
         Args: { found_with?: string; rider: string }
-        Returns: Database['public']['CompositeTypes']['rider_card'][]
+        Returns: Database["public"]["CompositeTypes"]["rider_card"][]
         SetofOptions: {
-          from: '*'
-          to: 'rider_card'
+          from: "*"
+          to: "rider_card"
           isOneToOne: false
           isSetofReturn: true
         }
@@ -2165,10 +2171,10 @@ export type Database = {
       }
       search_riders: {
         Args: { query: string }
-        Returns: Database['public']['CompositeTypes']['rider_card'][]
+        Returns: Database["public"]["CompositeTypes"]["rider_card"][]
         SetofOptions: {
-          from: '*'
-          to: 'rider_card'
+          from: "*"
+          to: "rider_card"
           isOneToOne: false
           isSetofReturn: true
         }
@@ -2281,31 +2287,33 @@ export type Database = {
   }
 }
 
-type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, 'public'>]
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends
-    | keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
-    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
-        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
-      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])[TableName] extends {
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
       Row: infer R
     }
     ? R
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
-    ? (DefaultSchema['Tables'] & DefaultSchema['Views'])[DefaultSchemaTableNameOrOptions] extends {
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
         Row: infer R
       }
       ? R
@@ -2314,22 +2322,23 @@ export type Tables<
 
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
-    keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
       Insert: infer I
     }
     ? I
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
-    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
         Insert: infer I
       }
       ? I
@@ -2338,22 +2347,23 @@ export type TablesInsert<
 
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
-    keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
       Update: infer U
     }
     ? U
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
-    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
         Update: infer U
       }
       ? U
@@ -2362,34 +2372,36 @@ export type TablesUpdate<
 
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
-    keyof DefaultSchema['Enums'] | { schema: keyof DatabaseWithoutInternals },
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
   EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums']
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
     : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums'][EnumName]
-  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums']
-    ? DefaultSchema['Enums'][DefaultSchemaEnumNameOrOptions]
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
     : never
 
 export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
-    keyof DefaultSchema['CompositeTypes'] | { schema: keyof DatabaseWithoutInternals },
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
   CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes']
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
     : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes'][CompositeTypeName]
-  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema['CompositeTypes']
-    ? DefaultSchema['CompositeTypes'][PublicCompositeTypeNameOrOptions]
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
     : never
 
 export const Constants = {
