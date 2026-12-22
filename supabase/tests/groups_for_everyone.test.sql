@@ -4,12 +4,13 @@
 -- transaction, rolled back.
 --
 -- Riders (50xx, which no other test file uses): P and Q are 16 or older, friends, and not testers;
--- U hasn't said they are 16; T is a tester; M is a moderator; A is an admin.
+-- U hasn't said they are 16; T is a tester; M is a moderator; A is an admin; S is 16 or older and
+-- nobody's friend.
 begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(17);
+select plan(21);
 
 create function pg_temp.act_as(suffix text, level text default 'aal1') returns void language sql as $$
   select set_config('request.jwt.claims',
@@ -40,7 +41,8 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-8000-000000005003', 'gq@example.test', '{"full_name": "Kvido"}'),
   ('00000000-0000-4000-8000-000000005004', 'gm@example.test', '{"full_name": "Mārtiņš"}'),
   ('00000000-0000-4000-8000-000000005005', 'ga@example.test', '{"full_name": "Alise"}'),
-  ('00000000-0000-4000-8000-000000005006', 'gt@example.test', '{"full_name": "Toms"}');
+  ('00000000-0000-4000-8000-000000005006', 'gt@example.test', '{"full_name": "Toms"}'),
+  ('00000000-0000-4000-8000-000000005007', 'gs@example.test', '{"full_name": "Sandra"}');
 update public.profiles set age_confirmed_at = now()
 where id::text like '00000000-0000-4000-8000-0000000050%' and id <> pg_temp.rider('5002');
 insert into private.testers (rider_id) values (pg_temp.rider('5006'));
@@ -55,6 +57,13 @@ select pg_temp.act_as('5001');
 select is(public.groups_open_to_me(), true, 'On: groups and chat are open to a rider who is 16 or older, not a tester');
 select isnt(public.create_group('Kurzemes ceļš', null, 'kurzeme', 'invite'), null::uuid, '...who makes a group');
 select is(public.can_message(pg_temp.rider('5003')), true, '...and may write to a friend');
+select set_config('test.chat', public.open_direct_chat(pg_temp.rider('5003'))::text, true);
+select isnt(public.send_message(current_setting('test.chat')::uuid, 'Sveiks!'), null::bigint,
+  '...and does');
+select is(public.can_message(pg_temp.rider('5007')), false,
+  'Direct messages still only between friends');
+select throws_ok($$ select public.open_direct_chat(pg_temp.rider('5007')) $$, '42501',
+  'chat.unavailable', '...whatever the app sends');
 select pg_temp.act_as('5002');
 select is(public.groups_open_to_me(), false, 'Never to a rider who hasn''t said they are 16 or older');
 select throws_ok($$ select public.create_group('Mana grupa', null, 'riga', 'invite') $$,
@@ -79,6 +88,8 @@ select pg_temp.act_as('5001');
 select is(public.groups_open_to_me(), false, 'Off: closed to a rider who isn''t a tester');
 select throws_ok($$ select public.create_group('Vidzemes ceļš', null, 'vidzeme', 'invite') $$,
   '42501', 'group.testers_only', '...who can''t make a group');
+select throws_ok($$ select public.send_message(current_setting('test.chat')::uuid, 'Vēl?') $$,
+  '42501', 'group.testers_only', '...nor write to a friend');
 select pg_temp.act_as('5006');
 select is(public.groups_open_to_me(), true, '...and still open to a tester, as before');
 select pg_temp.act_as(null);
