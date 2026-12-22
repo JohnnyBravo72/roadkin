@@ -2080,7 +2080,12 @@ export type Database = {
         Returns: string
       }
       report_rider: {
-        Args: { note?: string; reason: string; rider: string }
+        Args: {
+          found_with?: string
+          note?: string
+          reason: string
+          rider: string
+        }
         Returns: string
       }
       request_help: {
