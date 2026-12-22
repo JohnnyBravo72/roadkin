@@ -52,6 +52,8 @@ export const pwaOptions: Partial<VitePWAOptions> = {
     // maplibre: the map library and its CSS (src/features/map), about 300 kB zipped; downloaded
     // only when a map opens, which needs the network for its tiles anyway. Its worker (.mjs)
     // isn't matched by globPatterns.
+    // media/: Sign in's background clip and its poster, 2.7 MB together; asked for only when Sign
+    // in opens, never downloaded by installing the app.
     globIgnores: [
       '**/404.html',
       '**/push-sw.js',
@@ -59,6 +61,7 @@ export const pwaOptions: Partial<VitePWAOptions> = {
       '**/qrDecoder-*.js',
       '**/maplibre-*.js',
       '**/maplibre-*.css',
+      '**/media/**',
     ],
     // Offline, any address opens the app shell (e.g. /quest).
     navigateFallback: 'index.html',
