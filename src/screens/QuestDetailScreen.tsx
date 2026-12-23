@@ -5,6 +5,8 @@ import { paths } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
 import { SubScreen } from '../components/screen/SubScreen'
 import { RouteMap } from '../features/map/RouteMap'
+import { usePhonePosition } from '../features/map/usePhonePosition'
+import { FromYou, FromYouControl } from '../features/quests/FromYou'
 import { inLanguage } from '../features/quests/questText'
 import { questCoverUrl, questDetail, type QuestDetail } from '../lib/api/quests'
 import '../features/quests/Quests.css'
@@ -29,6 +31,7 @@ function QuestPage({ id }: { id: string }) {
   const [state, setState] = useState<
     { status: 'loading' } | { status: 'error' } | { status: 'ready'; quest: QuestDetail | null }
   >({ status: 'loading' })
+  const { phone, problem, locate } = usePhonePosition()
   const lang = i18n.language
 
   useEffect(() => {
@@ -100,6 +103,7 @@ function QuestPage({ id }: { id: string }) {
         <h2 className="h-m" id="quest-checkpoints">
           {t('admin.quests.checkpoints')}
         </h2>
+        <FromYouControl phone={phone} problem={problem} locate={() => void locate()} note="page" />
         <ol className="quest-checkpoints">
           {quest.checkpoints.map((checkpoint, index) => (
             <li key={checkpoint.id} className="card quest-checkpoint">
@@ -113,6 +117,7 @@ function QuestPage({ id }: { id: string }) {
               {inLanguage(checkpoint.hint, lang) ? (
                 <small className="profile-note">{inLanguage(checkpoint.hint, lang)}</small>
               ) : null}
+              <FromYou phone={phone} place={[checkpoint.lng, checkpoint.lat]} />
             </li>
           ))}
         </ol>

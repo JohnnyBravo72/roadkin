@@ -2244,6 +2244,19 @@
     "checkpoints_other": "{{count}} kontrolpunkti",
     "points_zero": "{{count}} punktu",
     "points_one": "{{count}} punkts",
-    "points_other": "{{count}} punkti"
+    "points_other": "{{count}} punkti",
+    "near": {
+      "use": "Izmantot manu atrašanās vietu",
+      "list": "Redzi, cik tālu no tevis sākas katrs uzdevums. Aprēķina šajā tālrunī: tava atrašanās vieta netiek nosūtīta un netiek glabāta.",
+      "page": "Redzi, cik tālu no tevis ir katrs kontrolpunkts. Aprēķina šajā tālrunī: tava atrašanās vieta netiek nosūtīta un netiek glabāta.",
+      "onPhone": "Attālums no vietas, kur tu esi tagad. Aprēķināts šajā tālrunī, netiek nosūtīts.",
+      "under1": "Mazāk nekā 1 km no tevis",
+      "km_zero": "{{count}} km no tevis",
+      "km_one": "{{count}} km no tevis",
+      "km_other": "{{count}} km no tevis",
+      "denied": "Šī tālruņa iestatījumos RoadKin nav atļauts izmantot atrašanās vietu.",
+      "failed": "Tava atrašanās vieta šobrīd nav pieejama. Pēc brīža mēģini vēlreiz."
+    },
+    "pin": "Kontrolpunkts {{number}}"
   }
 }

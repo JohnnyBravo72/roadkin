@@ -107,3 +107,17 @@
   color: var(--visor);
   font-weight: 700;
 }
+
+/* Distance from you (M9 task 4): worked out on the phone, never sent. */
+.quest-near {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.quest-from-you {
+  color: var(--visor);
+  font-size: var(--fs-body-s);
+  font-weight: 700;
+}

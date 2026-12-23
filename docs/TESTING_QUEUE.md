@@ -364,9 +364,16 @@ Version 0.7.37 · **Waiting** · the admin account, with the code, and a quest c
 1. Open the quest: under its cover, History lists what was changed (the quest or a checkpoint), when, and by "You".
 
 ### 41. The Quest tab: quests to take (M9 task 4, part 1, RK-139, RK-144)
-Version 0.7.38 · **Not live yet** · any account, and a published thematic quest (made in the admin area)
+Version 0.7.38 · **Waiting** · any account, and a published thematic quest (made in the admin area)
 
 1. Quest tab: Take a quest with Thematic and Partners; Create own quest with "Coming soon"; Challenges as Soon.
 2. Thematic: the quest's card with its cover, theme, km, checkpoints, points and (if set) Beginner-friendly. A draft quest is never listed.
 3. Open it: the summary, the route in cyan with the checkpoints on it, and each checkpoint numbered with its photo rule and hint. There is no Start quest yet.
 4. On the admin account, a draft's Preview opens the same page with a note that riders don't see it yet.
+
+### 42. Distance from you on the Quest tab (M9 task 4, part 2, RK-139, RK-144)
+Version 0.7.39 · **Not live yet** · any account, two published thematic quests far apart, and the phone outdoors or by a window
+
+1. Quest › Thematic: the note says how far each quest starts can be shown, and Use my location. Tap it and allow location: each card says "N km from you" (or "Less than 1 km from you"), the nearest first.
+2. Open a quest: each checkpoint says how far it is from you, and the map's pins carry the checkpoints' numbers 1, 2, 3.
+3. In the phone's settings, turn location off for the browser or the app, open the list again and tap Use my location: "Location is off for RoadKin in this phone's settings." and the quests are still listed.
