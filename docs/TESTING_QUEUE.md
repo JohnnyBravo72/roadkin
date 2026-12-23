@@ -337,3 +337,9 @@ Version 0.7.33 · **Not live yet** · the admin account, with the code
 2. Add theme: a short name with a space is refused. Type coast, the name in English and Latvian, pick an icon, Published, Save: the theme is listed.
 3. Add quest: points 40 are refused; pick the theme, points 150, titles in English and Latvian, Hard, Save: "Quest saved." and the quest opens as a Draft.
 4. Delete draft, Tap again to delete: the list says there are no quests yet. The audit log shows the theme and the quest added, and the quest deleted.
+
+### 37. A quest's route from a GPX file (M9 task 3, part 3b, RK-187)
+Version 0.7.34 · **Not live yet** · the admin account, with the code, and a GPX file of a ride in Latvia (from any route planner, not a rider's own track)
+
+1. Open a draft quest: Route says "No route yet." Add from a GPX file, pick the file: "Route saved.", the route shows on the map with its km, and the button now says Replace from a GPX file.
+2. A GPX of a route outside the Baltics is refused: "That route leaves the Baltics."

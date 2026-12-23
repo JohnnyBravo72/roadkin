@@ -198,7 +198,24 @@ export async function mockAdminServer(
         }
         const index = questTable.findIndex((row) => row.id === id)
         if (method === 'PATCH') {
-          questTable[index] = { ...questTable[index], ...request.postDataJSON() }
+          const body = request.postDataJSON() as Record<string, unknown>
+          // A route comes as text: its points and length, as the database works them out.
+          if (typeof body.route === 'string') {
+            const line = /LINESTRING\((.+)\)/
+              .exec(body.route)![1]
+              .split(',')
+              .map((pair) => pair.trim().split(' ').map(Number))
+            body.route_line = line
+            let km = 0
+            for (let i = 1; i < line.length; i++) {
+              const [lng1, lat1] = line[i - 1]
+              const [lng2, lat2] = line[i]
+              const x = (lng2 - lng1) * Math.cos(((lat1 + lat2) / 2) * (Math.PI / 180))
+              km += Math.sqrt(x * x + (lat2 - lat1) ** 2) * 111.195
+            }
+            body.route_km = Math.round(km * 10) / 10
+          }
+          questTable[index] = { ...questTable[index], ...body }
           return json(route, { id })
         }
         if (method === 'DELETE') {

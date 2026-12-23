@@ -1765,6 +1765,13 @@
       "beginnerHint": "Īss, asfaltēts un viegli atrodams: iesācējiem rādās pirmais.",
       "inOrderHint": "Kontrolpunkti jāiziet pēc kārtas. Izslēgts: jebkurā secībā.",
       "pointsNote": "No 50 līdz 500. Pēc publicēšanas tie nemainās.",
+      "route": "Maršruts",
+      "noRoute": "Maršruta vēl nav.",
+      "addGpx": "Pievienot no GPX faila",
+      "replaceGpx": "Aizstāt no GPX faila",
+      "gpxNote": "GPX fails no jebkura maršruta plānotāja. Tā līnija tiek vienkāršota līdz vajadzīgajam.",
+      "routeKept": "Publicēts uzdevums savu maršrutu patur.",
+      "routeSaved": "Maršruts saglabāts.",
       "status": {
         "draft": "Melnraksts",
         "published": "Publicēts",
@@ -1806,6 +1813,10 @@
         "name": "Norādi nosaukumu angliski un latviski, līdz 60 rakstzīmēm.",
         "icon": "Izvēlies ikonu.",
         "taken": "Citai tēmai jau ir šāds īsais nosaukums.",
+        "gpxUnreadable": "Šo failu nevar nolasīt kā GPX.",
+        "gpxEmpty": "Šajā failā nav maršruta.",
+        "gpxOutside": "Šis maršruts iziet ārpus Baltijas.",
+        "gpxTooLarge": "Fails ir lielāks par 5 MB.",
         "failed": "Neizdevās saglabāt. Pārbaudi savienojumu un mēģini vēlreiz."
       }
     },

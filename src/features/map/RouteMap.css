@@ -1,0 +1,5 @@
+.route-map__canvas {
+  height: 240px;
+  border-radius: var(--r-card);
+  overflow: hidden;
+}

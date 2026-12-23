@@ -381,6 +381,83 @@ test('an admin adds a theme, then a draft quest in it, and deletes the draft (M9
   expect(errors).toEqual([])
 })
 
+test("a draft quest's route comes from a GPX file and shows on the map (M9 task 3)", async ({
+  page,
+  context,
+}) => {
+  const errors = collectErrors(page)
+  await fakeOpenFreeMap(context)
+  await start(page)
+  const server = await mockAdminServer(page, 'admin', { verified: true, codeHoursAgo: 1 })
+  const id = '00000000-0000-4000-8000-0000000000d1'
+  server.themes.push({
+    id: 't1',
+    slug: 'coast',
+    name: { en: 'Coast', lv: 'Piekraste' },
+    icon: 'wave',
+    position: 0,
+    status: 'published',
+  })
+  server.quests.push({
+    id,
+    kind: 'thematic',
+    theme_id: 't1',
+    partner_id: null,
+    title: { en: 'Lighthouses', lv: 'Bākas' },
+    summary: {},
+    difficulty: 'medium',
+    beginner_friendly: false,
+    in_order: false,
+    points: 100,
+    available_from: null,
+    available_until: null,
+    status: 'draft',
+    route_km: null,
+    route_line: null,
+    updated_at: '2026-12-23T10:00:00Z',
+  })
+  const gpx = (points: string) =>
+    Buffer.from(
+      `<?xml version="1.0"?><gpx version="1.1"><trk><trkseg>${points}</trkseg></trk></gpx>`,
+    )
+  await page.goto(`/admin/quests/${id}`)
+  await expect(page.getByText('No route yet.')).toBeVisible()
+
+  let chooser = page.waitForEvent('filechooser')
+  await page.getByRole('button', { name: 'Add from a GPX file' }).click()
+  await (
+    await chooser
+  ).setFiles({
+    name: 'paris.gpx',
+    mimeType: 'application/gpx+xml',
+    buffer: gpx('<trkpt lat="48.85" lon="2.35"/><trkpt lat="48.86" lon="2.36"/>'),
+  })
+  await expect(page.getByRole('alert')).toHaveText('That route leaves the Baltics.')
+  expect(server.quests[0].route_line).toBeNull()
+
+  chooser = page.waitForEvent('filechooser')
+  await page.getByRole('button', { name: 'Add from a GPX file' }).click()
+  await (
+    await chooser
+  ).setFiles({
+    name: 'coast.gpx',
+    mimeType: 'application/gpx+xml',
+    buffer: gpx(
+      '<trkpt lat="56.949" lon="24.105"/><trkpt lat="57.0" lon="24.2"/><trkpt lat="57.1" lon="24.3"/>',
+    ),
+  })
+  await expect(page.getByText('Route saved.')).toBeVisible()
+  expect(server.quests[0].route_line).toEqual([
+    [24.105, 56.949],
+    [24.2, 57.0],
+    [24.3, 57.1],
+  ])
+  await expect(page.getByRole('button', { name: 'Replace from a GPX file' })).toBeVisible()
+  await expect(page.locator('.route-map__canvas canvas')).toBeVisible()
+  await expect(page.getByText(/^20\.\d km$/)).toBeVisible()
+  expect(errors).toEqual([])
+})
+
 test('a moderator has no Partners', async ({ page }) => {
   await start(page)
   await mockAdminServer(page, 'moderator', { verified: true, codeHoursAgo: 1 })
