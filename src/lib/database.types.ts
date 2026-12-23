@@ -1096,6 +1096,7 @@ export type Database = {
           partner_id: string | null
           points: number
           published_at: string | null
+          replaces: string | null
           route: unknown
           route_km: number | null
           status: string
@@ -1119,6 +1120,7 @@ export type Database = {
           partner_id?: string | null
           points?: number
           published_at?: string | null
+          replaces?: string | null
           route?: unknown
           route_km?: number | null
           status?: string
@@ -1140,6 +1142,7 @@ export type Database = {
           partner_id?: string | null
           points?: number
           published_at?: string | null
+          replaces?: string | null
           route?: unknown
           route_km?: number | null
           status?: string
@@ -1154,6 +1157,13 @@ export type Database = {
             columns: ["partner_id"]
             isOneToOne: false
             referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quests_replaces_fkey"
+            columns: ["replaces"]
+            isOneToOne: false
+            referencedRelation: "quests"
             referencedColumns: ["id"]
           },
           {
@@ -2022,12 +2032,12 @@ export type Database = {
         }
         Returns: undefined
       }
-      mute_conversation: {
-        Args: { conversation: string; muted: boolean }
-        Returns: boolean
-      }
       move_quest_checkpoint: {
         Args: { checkpoint: string; up: boolean }
+        Returns: boolean
+      }
+      mute_conversation: {
+        Args: { conversation: string; muted: boolean }
         Returns: boolean
       }
       my_blocked_riders: {
