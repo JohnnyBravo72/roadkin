@@ -6,6 +6,7 @@ import { Icon } from '../components/icons/Icon'
 import { SubScreen } from '../components/screen/SubScreen'
 import { QuestForm } from '../features/admin/quests/QuestForm'
 import { QuestCheckpoints, QuestPublish } from '../features/admin/quests/QuestCheckpoints'
+import { QuestCover } from '../features/admin/quests/QuestCover'
 import { QuestRoute } from '../features/admin/quests/QuestRoute'
 import { StaffOnly } from '../features/admin/StaffOnly'
 import { adminCheckpoints, adminQuest, type Checkpoint, type Quest } from '../lib/api/quests'
@@ -88,7 +89,12 @@ function QuestEditor({ id }: { id: string | null }) {
             pins={state.checkpoints.map((c) => [c.lng, c.lat])}
             onChanged={() => setAttempt((n) => n + 1)}
           />
-          <QuestCheckpoints quest={state.quest} checkpoints={state.checkpoints} />
+          <QuestCheckpoints
+            quest={state.quest}
+            checkpoints={state.checkpoints}
+            onChanged={() => setAttempt((n) => n + 1)}
+          />
+          <QuestCover quest={state.quest} onChanged={() => setAttempt((n) => n + 1)} />
           <QuestPublish quest={state.quest} onChanged={() => setAttempt((n) => n + 1)} />
         </>
       ) : null}

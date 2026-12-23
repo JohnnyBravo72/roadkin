@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { randomUUID } from 'node:crypto'
 import { mockAdminServer, RIGHT_CODE, SECRET } from './adminMock'
 import { fakeOpenFreeMap } from './openFreeMapMock'
 import { expectNoMetadata, phonePhoto } from './phonePhoto'
@@ -543,6 +544,96 @@ test('a quest gets a checkpoint on the map, then is published, and can be archiv
   expect(server.quests[0].status).toBe('archived')
   // The first Publish was refused by the database on purpose (no checkpoint yet): a 400.
   expect(errors.filter((error) => !error.includes('status of 400'))).toEqual([])
+})
+
+test('a published quest is copied as a new version, its checkpoints moved and a cover added (M9 task 3)', async ({
+  page,
+  context,
+}) => {
+  const errors = collectErrors(page)
+  await fakeOpenFreeMap(context)
+  await start(page)
+  const server = await mockAdminServer(page, 'admin', { verified: true, codeHoursAgo: 1 })
+  const id = '00000000-0000-4000-8000-0000000000d3'
+  server.themes.push({
+    id: 't1',
+    slug: 'coast',
+    name: { en: 'Coast', lv: 'Piekraste' },
+    icon: 'wave',
+    position: 0,
+    status: 'published',
+  })
+  server.quests.push({
+    id,
+    kind: 'thematic',
+    theme_id: 't1',
+    partner_id: null,
+    title: { en: 'Lighthouses', lv: 'Bākas' },
+    summary: {},
+    difficulty: 'medium',
+    beginner_friendly: false,
+    in_order: true,
+    points: 100,
+    available_from: null,
+    available_until: null,
+    status: 'published',
+    route_km: 20.7,
+    route_line: [
+      [24.105, 56.949],
+      [24.3, 57.1],
+    ],
+    cover_path: null,
+    replaces: null,
+    updated_at: '2026-12-23T10:00:00Z',
+  })
+  for (const [position, name] of [
+    [1, 'Daugavgrīva'],
+    [2, 'Saulkrasti'],
+  ] as const) {
+    server.checkpoints.push({
+      id: randomUUID(),
+      quest_id: id,
+      position,
+      name: { en: name, lv: name },
+      hint: null,
+      photo_rule: { en: 'The lighthouse', lv: 'Bāka' },
+      location: 'SRID=4326;POINT(24.2 57.0)',
+      radius_m: 200,
+    })
+  }
+  await page.goto(`/admin/quests/${id}`)
+  // Published: no moving, no adding.
+  await expect(page.getByRole('button', { name: 'Move Saulkrasti up' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Copy as new version' }).click()
+  await expect(page.getByText('A new version was made: change it, then publish it.')).toBeVisible()
+  const copy = server.quests[1]
+  expect(copy).toMatchObject({ status: 'draft', replaces: id, cover_path: null })
+  await expect(page).toHaveURL(new RegExp(`/admin/quests/${String(copy.id)}$`))
+  await expect(
+    page.getByText('This is a new version: publishing it archives the one it replaces.'),
+  ).toBeVisible()
+
+  await page.getByRole('button', { name: 'Move Saulkrasti up' }).click()
+  await expect(page.getByRole('link', { name: /^1\. Saulkrasti/ })).toBeVisible()
+  expect(
+    server.checkpoints
+      .filter((c) => c.quest_id === copy.id)
+      .sort((a, b) => Number(a.position) - Number(b.position))
+      .map((c) => (c.name as { en: string }).en),
+  ).toEqual(['Saulkrasti', 'Daugavgrīva'])
+
+  const chooser = page.waitForEvent('filechooser')
+  await page.getByRole('button', { name: 'Add cover' }).click()
+  await (
+    await chooser
+  ).setFiles({ name: 'coast.jpg', mimeType: 'image/jpeg', buffer: await phonePhoto(page) })
+  await expect(page.getByText('Cover saved.')).toBeVisible()
+  const [coverPath, file] = [...server.media.entries()][0]
+  expect(coverPath).toMatch(new RegExp(`^quests/${String(copy.id)}/[0-9]{13}\\.(webp|jpg)$`))
+  expect(server.quests.find((q) => q.id === copy.id)?.cover_path).toBe(coverPath)
+  expectNoMetadata(file.bytes)
+  await expect(page.getByRole('img', { name: 'Cover' })).toBeVisible()
+  expect(errors).toEqual([])
 })
 
 test('a moderator has no Partners', async ({ page }) => {

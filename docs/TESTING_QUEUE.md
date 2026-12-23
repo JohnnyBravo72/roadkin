@@ -350,3 +350,10 @@ Version 0.7.35 · **Not live yet** · the admin account, with the code, and a dr
 1. On the quest: Publish quest, then Tap again to confirm: "Add at least one checkpoint first."
 2. Add checkpoint: name and photo rule in English and Latvian, Pick on the map, 100 m, Save: the list shows "1." and its name, and its pin is on the route.
 3. Publish quest, Tap again: "Quest published.", Add checkpoint is gone, and the quest is Published. Archive quest, Tap again: "Quest archived."
+
+### 39. A quest's new version, moving checkpoints and its cover (M9 task 3, part 3d, RK-187)
+Version 0.7.36 · **Not live yet** · the admin account, with the code, and a published quest with two checkpoints
+
+1. Open the published quest: no arrows beside its checkpoints. Copy as new version: a draft opens, saying it is a new version and that publishing it archives the one it replaces.
+2. In the draft, move the second checkpoint up: the list shows it first. Add cover, pick a landscape photo: "Cover saved." and it shows.
+3. Publish the draft: it is published, and the old quest is now Archived in the list.

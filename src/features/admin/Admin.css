@@ -196,3 +196,31 @@
   min-height: 44px;
   min-width: 0;
 }
+
+/* A quest's cover (M9 task 3): as wide as the column, its own proportions. */
+.admin-cover {
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-card);
+}
+
+/* A checkpoint with Up and Down beside it (the arrows turned to point up and down). */
+.admin-cp {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-cp > a {
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-cp__move {
+  display: flex;
+  gap: 4px;
+}
+
+.admin-cp__move .icon-btn svg {
+  transform: rotate(90deg);
+}

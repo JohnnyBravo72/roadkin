@@ -66,6 +66,10 @@ export interface Quest extends QuestFields {
   routeKm: number | null
   /** The route's points, longitude first; null without one. */
   routeLine: [number, number][] | null
+  /** In the public bucket partner-media; null without a cover. */
+  coverPath: string | null
+  /** The published quest this draft is a new version of (archived when this one is published). */
+  replaces: string | null
   updatedAt: string
 }
 
@@ -138,7 +142,7 @@ export async function saveQuestTheme(
 // ---------- quests ----------
 // route_line is a computed column (supabase/migrations/*_quest_route_points.sql).
 const QUEST_COLUMNS: string =
-  'id, kind, theme_id, partner_id, title, summary, difficulty, beginner_friendly, in_order, points, available_from, available_until, status, route_km, route_line, updated_at'
+  'id, kind, theme_id, partner_id, title, summary, difficulty, beginner_friendly, in_order, points, available_from, available_until, status, route_km, route_line, cover_path, replaces, updated_at'
 
 interface QuestRow {
   id: string
@@ -156,6 +160,8 @@ interface QuestRow {
   status: string
   route_km: number | null
   route_line: [number, number][] | null
+  cover_path: string | null
+  replaces: string | null
   updated_at: string
 }
 
@@ -175,6 +181,8 @@ const toQuest = (row: QuestRow): Quest => ({
   status: row.status as QuestStatus,
   routeKm: row.route_km === null ? null : Number(row.route_km),
   routeLine: row.route_line ?? null,
+  coverPath: row.cover_path ?? null,
+  replaces: row.replaces ?? null,
   updatedAt: row.updated_at,
 })
 
@@ -364,4 +372,51 @@ export async function archiveQuest(id: string): Promise<KinApiResult<null>> {
     supabase().from('quests').update({ status: 'archived' }).eq('id', id),
   )
   return result.ok ? { ok: true, value: null } : result
+}
+
+// ---------- part 3d ----------
+/** A new draft with the same details, route and checkpoints (no cover); answers its id. */
+export async function copyQuest(id: string): Promise<KinApiResult<string>> {
+  const result = await call(() => supabase().rpc('copy_quest', { quest: id }))
+  return result.ok ? { ok: true, value: String(result.value) } : result
+}
+
+/** Swaps a draft's checkpoint with the one before (up) or after. */
+export async function moveCheckpoint(id: string, up: boolean): Promise<KinApiResult<boolean>> {
+  const result = await call(() => supabase().rpc('move_quest_checkpoint', { checkpoint: id, up }))
+  return result.ok ? { ok: true, value: result.value === true } : result
+}
+
+/**
+ * Puts up a quest's cover (re-encoded on the phone: no metadata), or with null takes it away; the
+ * old file goes once the quest points elsewhere. Answers the new path. Texts and the cover may
+ * still change once a quest is published.
+ */
+export async function setQuestCover(
+  questId: string,
+  image: { blob: Blob; extension: string } | null,
+  oldPath: string | null,
+): Promise<KinApiResult<string | null>> {
+  const storage = () => supabase().storage.from('partner-media')
+  const path = image ? `quests/${questId}/${Date.now()}.${image.extension}` : null
+  if (image && path) {
+    const uploaded = await call(() =>
+      storage().upload(path, image.blob, { contentType: image.blob.type, upsert: false }),
+    )
+    if (!uploaded.ok) return uploaded
+  }
+  const saved = await call(() =>
+    supabase().from('quests').update({ cover_path: path }).eq('id', questId),
+  )
+  if (!saved.ok) {
+    if (path) await call(() => storage().remove([path]))
+    return saved
+  }
+  if (oldPath) await call(() => storage().remove([oldPath]))
+  return { ok: true, value: path }
+}
+
+/** A cover's public address. */
+export function questCoverUrl(path: string): string {
+  return supabase().storage.from('partner-media').getPublicUrl(path).data.publicUrl
 }
