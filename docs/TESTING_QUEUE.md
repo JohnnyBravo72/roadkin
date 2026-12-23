@@ -316,14 +316,14 @@ Version 0.7.29 · **Waiting** · any account with a bike that has no engine size
 3. Edit bike still has Engine size, with the new value; Add bike still has neither engine size nor odometer.
 
 ### 34. A partner's logo (M9 task 1, part 2b, RK-189)
-Version 0.7.30 · **Not live yet** · the admin account, with the code, and a picture on the phone
+Version 0.7.30 · **Waiting** · the admin account, with the code, and a picture on the phone
 
 1. Admin › Partners › Add partner: under the name, "Save the partner first, then add its logo."
 2. Save a partner, open it: "No logo yet." Add logo, pick a picture: "Logo saved." and the logo shows.
 3. Change logo, pick another: the new one shows. Remove logo: "Logo removed." and "No logo yet." again.
 
 ### 35. A partner's places (M9 task 1, part 2b, RK-189)
-Version 0.7.31 · **Not live yet** · the admin account, with the code
+Version 0.7.31 · **Waiting** · the admin account, with the code
 
 1. Open a saved partner: Places says "No places yet." Add place.
 2. Save without anything: it asks for the address, then for a point on the map. Pick on the map, Use this point.
