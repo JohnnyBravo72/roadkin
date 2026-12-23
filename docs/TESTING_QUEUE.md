@@ -300,3 +300,10 @@ Version 0.7.27 · **Not live yet** · the admin account, with the code
 2. Add partner: pick Bike service, a name, Published, and Save: it says the description is needed in English and Latvian. Write both, pick the languages spoken, Save: "Partner saved.", and the list shows it as Bike service · Published.
 3. Open it, change the phone, Save. The audit log shows "Added · partners" and "Changed · partners".
 4. Open it, Delete partner, then Tap again to delete: the list is empty again.
+
+### 33. The engine size on the bike's page (small-fixes batch F9)
+Version 0.7.29 · **Not live yet** · any account with a bike that has no engine size
+
+1. Open the bike's page: in the Odometer card, under the odometer, a field "Add engine size". Type 20 and Save engine size: it says the size must be from 49 to 3000 cc.
+2. Type 1084 and Save: "Engine size saved.", the card shows 1,084 cc, and the line under the bike's name has it too. The field is now "Change engine size".
+3. Edit bike still has Engine size, with the new value; Add bike still has neither engine size nor odometer.

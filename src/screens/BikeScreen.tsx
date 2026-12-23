@@ -10,7 +10,7 @@ import { SignInFirst } from '../features/auth/SignInFirst'
 import { ProfileMessage } from '../features/profile/ProfileMessage'
 import { BikeThumb } from '../features/garage/BikeThumb'
 import { bikeDetails, formatNumber } from '../features/garage/bikeText'
-import { wholeNumber, ODOMETER_MAX } from '../features/garage/bikeFields'
+import { readCc, wholeNumber, ODOMETER_MAX } from '../features/garage/bikeFields'
 import { GarageMessage } from '../features/garage/GarageMessage'
 import { ServiceCard } from '../features/garage/ServiceCard'
 import { useMyBike } from '../features/garage/useGarage'
@@ -24,6 +24,7 @@ import {
   removeBikePhoto,
   setMainBike,
   type Bike,
+  setBikeCc,
   type GarageErrorKey,
 } from '../lib/api/garage'
 import { PHOTO_ACCEPT, type PhotoErrorKey } from '../lib/image/avatarImage'
@@ -321,7 +322,71 @@ function Odometer({ bike, onChanged }: { bike: Bike; onChanged: () => void }) {
           {t('garage.odometer.save')}
         </button>
       </form>
+      <EngineSize bike={bike} onChanged={onChanged} />
     </section>
+  )
+}
+
+/**
+ * The engine size, in the odometer's card and changed the same way (small fixes, F9): one field,
+ * "Add engine size" while there is none. Edit bike has it too; Add bike doesn't (D81).
+ */
+function EngineSize({ bike, onChanged }: { bike: Bike; onChanged: () => void }) {
+  const { t, i18n } = useTranslation()
+  const toast = useToast()
+  const online = useOnline()
+  const [text, setText] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<GarageErrorKey | 'cc' | null>(null)
+
+  async function save(event: FormEvent) {
+    event.preventDefault()
+    const cc = readCc(text)
+    if (cc === 'invalid' || cc === null) {
+      setError('cc')
+      return
+    }
+    setError(null)
+    setBusy(true)
+    const result = await setBikeCc(bike.id, cc)
+    setBusy(false)
+    if (!result.ok) {
+      setError(result.error)
+      return
+    }
+    setText('')
+    toast(t('garage.engine.saved'))
+    onChanged()
+  }
+
+  return (
+    <form className="bike-odo__form" noValidate onSubmit={(event) => void save(event)}>
+      {bike.cc === null ? null : (
+        <p className="bike-odo num">
+          {t('garage.cc', { cc: formatNumber(bike.cc, i18n.language) })}
+        </p>
+      )}
+      <label className="profile-label" htmlFor={`cc-input-${bike.id}`}>
+        {t(bike.cc === null ? 'garage.engine.add' : 'garage.engine.change')}
+      </label>
+      <div className="field">
+        <input
+          id={`cc-input-${bike.id}`}
+          inputMode="numeric"
+          autoComplete="off"
+          aria-invalid={error === 'cc' || undefined}
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+        />
+        <span className="field__unit" aria-hidden="true">
+          {t('garage.ccUnit')}
+        </span>
+      </div>
+      <GarageMessage error={error} />
+      <button type="submit" className="btn btn-ghost" disabled={busy || !online || !text}>
+        {t('garage.engine.save')}
+      </button>
+    </form>
   )
 }
 

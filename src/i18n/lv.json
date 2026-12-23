@@ -1058,6 +1058,12 @@
       "remove": "Noņemt foto: {{name}}",
       "removeCover": "Noņemt titulfoto: {{name}}"
     },
+    "engine": {
+      "add": "Pievienot motora tilpumu",
+      "change": "Mainīt motora tilpumu",
+      "save": "Saglabāt motora tilpumu",
+      "saved": "Motora tilpums saglabāts."
+    },
     "odometer": {
       "title": "Odometrs",
       "unknown": "Vēl nav ievadīts",

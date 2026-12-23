@@ -25,6 +25,12 @@ export function wholeNumber(text: string): number | null | 'invalid' {
   return /^\d{1,9}$/.test(digits) ? Number(digits) : 'invalid'
 }
 
+/** An engine size as Edit bike takes it: empty, or a whole number from 49 to 3000. */
+export function readCc(text: string): number | null | 'invalid' {
+  const cc = wholeNumber(text)
+  return cc === 'invalid' || (cc !== null && (cc < CC_MIN || cc > CC_MAX)) ? 'invalid' : cc
+}
+
 /** Checks the form and gives what to save, or the first field that's wrong. */
 export function readBikeForm(
   values: BikeFormValues,
@@ -35,10 +41,8 @@ export function readBikeForm(
   const model = values.model.trim().replace(/\s+/g, ' ')
   if (manufacturer.length > MANUFACTURER_MAX) return { ok: false, error: 'manufacturer' }
   if (model.length < 1 || model.length > MODEL_MAX) return { ok: false, error: 'model' }
-  const cc = wholeNumber(values.cc)
-  if (cc === 'invalid' || (cc !== null && (cc < CC_MIN || cc > CC_MAX))) {
-    return { ok: false, error: 'cc' }
-  }
+  const cc = readCc(values.cc)
+  if (cc === 'invalid') return { ok: false, error: 'cc' }
   const odometer = wholeNumber(values.odometer)
   if (odometer === 'invalid' || (odometer !== null && odometer > ODOMETER_MAX)) {
     return { ok: false, error: 'odometer' }

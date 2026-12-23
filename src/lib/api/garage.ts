@@ -180,6 +180,16 @@ export async function updateBike(bikeId: string, fields: BikeFields): Promise<Ga
   }
 }
 
+/** Only the engine size, from the bike's page (small fixes, F9); null clears it. */
+export async function setBikeCc(bikeId: string, cc: number | null): Promise<GarageResult<void>> {
+  try {
+    const { error } = await supabase().from('bikes').update({ cc }).eq('id', bikeId)
+    return error ? { ok: false, error: errorKey(error) } : { ok: true, value: undefined }
+  } catch (error) {
+    return { ok: false, error: errorKey(error) }
+  }
+}
+
 /** A new odometer reading (the old ones stay: the latest counts). */
 export async function addOdometerReading(bikeId: string, km: number): Promise<GarageResult<void>> {
   try {
