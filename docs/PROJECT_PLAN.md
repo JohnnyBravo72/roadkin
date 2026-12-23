@@ -131,7 +131,7 @@ The target stays mid-April 2027, the start of the season: at five a week the bui
 ### Milestone dates and checks (D62)
 Five tasks a week from 8 December 2026, weekends included; **no work on the public holidays 24, 25, 26 and 31 December and 1 January** (D65). With the reserve, every milestone takes a fifth longer.
 
-| Milestone | Tasks | Finished by then | Planned end (65 tasks) | With the reserve (78) |
+| Milestone | Tasks | Finished by then | Planned end (71 tasks) | With the reserve (85) |
 |---|---|---|---|---|
 | M3 Five tabs, Settings, Friends (what is left) | 3 | 3 | 13 Dec 2026 | 14 Dec 2026 |
 | M4 Garage and main bike | 4 | 7 | 18 Dec | 20 Dec |
@@ -140,10 +140,11 @@ Five tasks a week from 8 December 2026, weekends included; **no work on the publ
 | M7 Groups and chat | 14 | 35 | 31 Jan | 10 Feb |
 | M8 Record and progress (the other five) | 5 | 40 | 7 Feb | 19 Feb |
 | M9 Partners and quest content | 4 | 44 | 13 Feb | 25 Feb |
-| M10 Quest play, points and levels | 5 | 49 | 20 Feb | 6 Mar |
-| M11 Badges and challenges | 3 | 52 | 24 Feb | 11 Mar |
-| M12 Pitstop, routes and map | 6 | 58 | 5 Mar | 21 Mar |
-| M13 Beta, by task count | 7 | 65 | 14 Mar | 2 Apr |
+| M9b Location pins and photos in chat (D83) | 6 | 50 | 21 Feb | 7 Mar |
+| M10 Quest play, points and levels | 5 | 55 | 28 Feb | 16 Mar |
+| M11 Badges and challenges | 3 | 58 | 4 Mar | 21 Mar |
+| M12 Pitstop, routes and map | 6 | 64 | 13 Mar | 31 Mar |
+| M13 Beta, by task count | 7 | 71 | 22 Mar | 12 Apr |
 
 M13 really ends later, on fixed dates: the bike test by 10 April, the beta on 15 April.
 
@@ -158,7 +159,7 @@ M13 really ends later, on fixed dates: the bike test by 10 April, the beta on 15
 | Team OK on the bike-type icons (M4 tasks 2 and 6, D16, D66) | Team | **15 January 2027** | The line icons went to the team on 9 Dec 2026; the filled set (D66) replaces them: the project owner approved it on 10 Dec 2026, and it goes to the team. M4 ships without waiting (project owner); any change the team asks for follows as a small fix |
 | Partner outreach starts | Team (partnerships) | **January 2027** | Partners need weeks to agree; their listings go in once the partner editor ships (M9 task 1, about 9 February). A category without partners shows OpenStreetMap places or stays hidden, so it doesn't block the launch (D58) |
 | Quest and route content: **8 quests and 6 routes** | Team (content) | **M12's planned end, 5 March** (21 March at the latest) | Stage 2's minimum. Routes as GPX, texts in English and Latvian (Russian optional, D25), photo rules: prepared from January, entered once the quest editor (M9 task 3, about 12 February) and the route editor (M12 task 3, about 28 February) ship. The full beta wants 15–20 quests and 10–15 routes (M13 task 1) |
-| Legal check: privacy policy, terms, 16+ for the whole app (D77), chat rules, what a reporter is told of the decision (DSA Art. 16(5); built with F12) and for how long they may disagree (the inbox keeps it 30 days; Art. 20 asks for six months, but Art. 19 exempts micro and small enterprises from that section, so 30 days may be enough), and the suspension card's words on other ways to challenge a decision (Art. 17) | Project owner (books a lawyer in January) | **February 2027** | Stage 1 can't open without it. So M13 task 2's drafts are written right after M7, about 31 January, ahead of their milestone; the final text follows the check |
+| Legal check: privacy policy, terms, 16+ for the whole app (D77), chat rules, what a reporter is told of the decision (DSA Art. 16(5); built with F12) and for how long they may disagree (the inbox keeps it 30 days; Art. 20 asks for six months, but Art. 19 exempts micro and small enterprises from that section, so 30 days may be enough), and the suspension card's words on other ways to challenge a decision (Art. 17); **D83**: location pins (consent at each share, the 3-hour expiry, who sees one in a group, a report keeping only that a location was shared) and chat photos (other people in them, special-category data by chance, 12 months and deletion with the account, export, DSA notice and action for illegal images, whether child sexual abuse material must be reported to the authorities and how fast removed, riders of 16–17, the licence to show riders' photos to a chat) | Project owner (books a lawyer in January) | **February 2027** | Stage 1 can't open without it. So M13 task 2's drafts are written right after M7, about 31 January, ahead of their milestone; the final text follows the check |
 | Also needed: past-ride GPX files, with each rider's OK | Team | 20 December 2026 | The December recording test (M8 task 1) |
 | Borrow an iPhone for the recording test | Project owner | **20 December 2026** | M8 task 1 has only an Android phone so far. The iPhone's owner can do the two parked trials alone and can be the passenger on the drive. No iPhone by 31 December: see §10, Open risks |
 | Also needed: own domain and an email provider account | Project owner | 30 December 2026 | M6 task 1, planned about 5 January (D9; about €10–20 a year) |
@@ -493,6 +494,17 @@ Done when: a recorded ride on a real phone adds its km to the bike, the rings an
 
 Done when: an admin with MFA publishes a 3-checkpoint quest from a GPX; riders see it on the Quest tab; the same write without MFA or by a rider is refused (pgTAP); the audit log shows who changed what.
 
+### M9b. Location pins and photos in chat (D83; RK-205, RK-105; changes D54)
+Direct messages first; groups are built but stay off behind their admin switch until direct messages have run for a while.
+1. **Pins: database.** A message can be a location pin: the sender's own point and accuracy, `expires_at` 3 hours on, coordinates deleted at expiry (a job); only by the sender's call, never live; never in a push, Realtime payload or log; a report's evidence keeps only "a location was shared". `app_switches` gains "pins and photos in direct messages" (on when released) and "in groups" (off). pgTAP: who reads a pin, its expiry, the switches.
+2. **Pins: app.** Share my location in a direct message: one GPS reading, a preview, Send; a pin bubble with Directions until it expires, then "Location shared (expired)".
+3. **Photos: database and storage.** A private bucket under the sender's own folder, read only by whoever may read the message; up to 1 MB and a preview; **at most 30 a rider a day** (pgTAP); moderators delete a reported one; the 12-month deletion and a deleted message's file removed by a small Edge Function (deleting a row doesn't delete its file).
+4. **Photos: app.** Through the existing photo pipeline (re-encoded, GPS stripped), from the camera or gallery; the preview in the chat, the full photo on tap; delete and Report. **Supabase Pro before this goes live** (D8), the owner reminded two weeks before.
+5. **Groups.** Pins and photos in group chats, with a warning before a pin is sent to a group; built and tested, **off** behind their switch.
+6. **Moderation and switches.** A reported photo shown to moderators as evidence and deleted with the report's retention; Admin › the two switches, each off in one click.
+
+Done when: in a direct message a friend sees my pin until 3 hours later and then only that it expired; a photo shows its preview and opens in full, with no GPS in it; the 31st photo in a day is refused; a reported photo reaches a moderator, who deletes it; turning a switch off stops new pins and photos at once; groups stay off until the owner turns them on.
+
 ### M10. Quest play, points and levels (RK-140, RK-142, RK-145, RK-149, RK-176, RK-177, RK-180, RK-181, RK-191, RK-229; D26, D27, D28, D29, D49)
 1. **Check-in: database**: `quest_runs`, `checkins`, private bucket `checkin-photos`; `start_checkin` checks 200 m and accuracy ≤ 50 m on the server, and plausibility (§9 of ARCHITECTURE.md); it stores the distance and accuracy, not the position; then a 10-minute slot for the photo; `finish_checkin` needs the photo. Limits on tries. pgTAP: outside 200 m, poor accuracy, no photo, late photo, someone else's run, a second check-in.
 2. **Check-in: app** (RK-176, RK-145, RK-140): the in-app camera (live viewfinder; no gallery, no file picker) with the photo rule on screen; the photo re-encoded on the phone (no EXIF or GPS); the GPS fix and its accuracy; plain messages ("You're 340 m away"); carry on another day.
@@ -652,6 +664,7 @@ Removed:
 |---|---|---|
 | D81 | now | **Add bike asks for fewer fields**: manufacturer, model and type. The engine size and the odometer are left off the Add bike form only; the rider fills them in later, the engine size in Edit bike and the odometer on the bike's page (New reading). A screen change: the columns and the values already saved stay. In the small-fixes batch (F9), version 0.7.23 |
 | D82 | M6 | **Pick back for SOS.** Where a rider is told "A picked you to get their SOS", they can **pick A back with one tap**: "Also pick A to get my SOS". It is exactly picking A in Who gets my SOS: A is told and can say no. Only while they are friends and neither has blocked the other (the database checks, as for any pick); if A is already picked, the row says "A gets your SOS" instead. **Never automatic**: doing nothing changes nothing. The inbox entry and its push open Riders who may alert me, where every rider not picked back has the button, so both places are that one screen. A database test checks the friend and block rules |
+| D83 | M9b | **Location pins and photos in chat** (changes D54's "text only"), direct messages first. (1) **A location pin**: the rider's own place, one GPS reading sent only by their tap, never live; it **expires after 3 hours**, when its coordinates are deleted, not just hidden; a warning before sending one to a group; never in a push, a live update or the logs, and a report keeps only "a location was shared". (2) **Photos** through the existing photo pipeline (re-encoded, GPS stripped), **up to 1 MB, with a preview** in the chat and the full photo on tap; delete, and Report with moderators' delete; in the 12-month deletion and with a deleted account; **at most 30 photos a rider a day** (a database test). (3) **Admin switches**, like the groups switch: "Pins and photos in direct messages" and "Pins and photos in groups", each off in one click. **Groups are built but stay off** behind their switch until direct messages have run for a while. (4) Video stays out of R1. (5) **Supabase Pro** (about $25 a month, D8) from when photos go live; Claude Code reminds the project owner two weeks before. (6) The location exception and the photo rules go to February's legal check (§3). Six planned tasks, M9b |
 
 ### New on 22 Dec 2026
 **Decided by the project owner**, D79 with their OK to widen access:
@@ -776,7 +789,7 @@ Removed:
 |---|---|---|---|
 | D52 | M3 | Pitstop in Latvian and Russian | **LV Pitstops, RU «Пит-стоп»**: both languages already use the word. The prototype's planner calls stops "pitstops"; we say "stops" there |
 | D53 | M7 | Rules for groups | As in M7: open or private, owner and up to 5 admins, members see each other, 3 groups owned, 20 joined, 100 members. *Refined 13 Dec 2026 by D71: three join modes, a delayed change to a more open one, discovery, name, description and photo* |
-| D54 | M7 | Rules for chat | As in M7: text only, kept 12 months, no read receipts. *Changed on approval*: **direct messages only between friends** (both accepted), and **any rider can turn them off** |
+| D54 | M7 | Rules for chat | As in M7: text only, kept 12 months, no read receipts. *Changed on approval*: **direct messages only between friends** (both accepted), and **any rider can turn them off**. *Changed 23 Dec 2026 by D83: location pins and photos, direct messages first* |
 | D55 | M7 | Who moderates, and when groups open | *Changed on approval*: **two moderators, chosen by the project owner**. Their names stay out of this public repo, like every staff role (ARCHITECTURE.md §3); they get their role by SQL on the dashboard in M7 task 2. They look at reports every day; groups and chat only for a tester list until M13 task 3, since anyone can sign up to the public app. *Changed 22 Dec 2026 (D79): open to every rider who is 16 or older, with an admin switch back to the tester list; the second moderator is still needed before the public beta* |
 | D56 | now | R1 scope (replaces D11) | §3: helpers nearby, the ride-out picture card, road-report alerts, battery saving and the support form to R2; the duplicate-photo check to R3; the order for more cuts; the fallback of a beta in two stages (trigger, dates and stages: D62) |
 | D57 | M12 | Route library | R1: 10–15 routes by RoadKin to ride, save and post as a ride-out; a route with a quest offers Challenge friends. R2: riders' own routes and challenges to any route |
@@ -791,19 +804,19 @@ Removed:
 | 10 Dec 2026 | **No iPhone for the December recording test** (M8 task 1). Only an Android phone is at hand; borrowing an iPhone is a dated item (§3, by 20 December) | If there is no iPhone by 31 December: the Android drives are done in December, the iPhone drive by **15 January 2027**. The iPhone is the stricter phone for a web app (a locked screen or another app in front stops the page), so D22's verdict on recording waits for that drive; 15 January is still well before M8 starts (planned end of M7, 29 January; M8's trigger 27 February) |
 
 ### Task count and reserve (D62)
-R1 is planned at **65 tasks** (63 until D71 added M7 task 9 on 13 Dec 2026, 64 until D73 added M5 task 12 on 16 Dec). The reserve is a fifth on top, **13 tasks** (65 × 1.2 = 78 in all), and the dates "with the reserve" in §3 are worked out on 78. A **found task** is work that turns up during a task or a live test: it doesn't belong to the 65, it uses the reserve, and the pace checks count planned tasks only (§3). **From 13 Dec 2026, small UI findings are collected into one batch task** (one found task, so one reserve task, for the batch) instead of one task each, unless one is urgent (project owner).
+R1 is planned at **71 tasks** (63 until D71 added M7 task 9 on 13 Dec 2026, 64 until D73 added M5 task 12 on 16 Dec, 65 until D83 added M9b's six on 23 Dec). The reserve is a fifth on top, **14 tasks** (71 × 1.2 = 85 in all; 13 on 65), and the dates "with the reserve" in §3 are worked out on 85. A **found task** is work that turns up during a task or a live test: it doesn't belong to the 65, it uses the reserve, and the pace checks count planned tasks only (§3). **From 13 Dec 2026, small UI findings are collected into one batch task** (one found task, so one reserve task, for the batch) instead of one task each, unless one is urgent (project owner).
 
 | | Planned | Found | R1 in all |
 |---|---|---|---|
-| Tasks | 65 | 11 | **76** |
+| Tasks | 71 | 11 | **82** |
 | Closed | 14 | 9 | 23 |
-| Open | 51 | 2 | 53 |
+| Open | 57 | 2 | 59 |
 
 | Reserve | Tasks |
 |---|---|
-| Reserve (78 − 65) | 13 |
-| Used by found tasks | 11 (85 %) |
-| **Left** | **2**, only for the gate (D72): from now on a finding that isn't about safety, privacy, a blocked test or a regression waits for R2 |
+| Reserve (85 − 71) | 14 |
+| Used by found tasks | 11 (79 %) |
+| **Left** | **3** since D83 (23 Dec 2026): one more, then the last two only for the gate (D72): a finding that isn't about safety, privacy, a blocked test or a regression waits for R2 |
 | Over the reserve (D72) | 0 |
 
 Planned tasks closed: 8 Dec 2026, M3 tasks 3b, 4 and 6 and M4 tasks 1, 2 and 3 (M4's merged on 9 Dec 2026, #5, and passed their live test that day); 10 Dec 2026, M4 task 4; 16 Dec 2026, M5 tasks 4 and 12; 17 Dec 2026, M5 tasks 1, 2, 3 and 5; 18 Dec 2026, M5 task 6.
@@ -842,7 +855,7 @@ Found tasks:
 | D5 | what3words licence | Plus Code + coordinates in R1; what3words if budget allows |
 | D6 | Weather data source | Open-Meteo for R2; check LVĢMC terms (*see D59*) |
 | D7 | App name: RoadKin vs RideKin | RoadKin |
-| D8 | When to move Supabase to Pro ($25/mo, no pausing, 100 GB storage) | Before beta (M13), earlier if photos fill the free 1 GB |
+| D8 | When to move Supabase to Pro ($25/mo, no pausing, 100 GB storage) | Before beta (M13), earlier if photos fill the free 1 GB. *23 Dec 2026, D83: the project owner accepts Pro from when chat photos go live (M9b task 4); Claude Code reminds them two weeks before* |
 | D9 | Email provider (custom SMTP) and a sending domain | **Interim: Gmail SMTP** from a project Gmail account. Own domain (about €10–20/year) plus Brevo or Resend on their free tier **in M6** (SOS emails need it). When switching, raise Supabase's hourly email limit (ARCHITECTURE.md §6, known limitation) |
 
 **Approved on 5 Dec 2026 as recommended** (milestone numbers of 8 Dec; *italics* say what 8 Dec changed). For D21 the gap is accepted for the beta: an emergency contact with only a phone number hears from RoadKin only when the rider taps "Text my contacts"; no paid SMS in R1.
@@ -885,6 +898,7 @@ Newest first. The tables above hold the decisions themselves.
 
 | Date | Decided |
 |---|---|
+| 23 Dec 2026 | **D83 decided** (project owner): location pins and photos in chat, direct messages first, as M9b after M9 (six planned tasks; R1 71 planned, reserve 14, the task-count end with the reserve 12 April, still before the fixed bike test and beta). With the owner's three additions: admin switches for pins and photos, at most 30 photos a rider a day, groups built but off until direct messages have run a while. Pro from when photos go live, with a reminder two weeks before. **Pending review**: two switches (direct messages, groups) rather than one; the reserve grown to 14 by D62's fifth |
 | 23 Dec 2026 | **D82 decided** (project owner): pick back for SOS, one tap, never automatic. Queued as M6 task 6, part 3, next after Admin › Partners (part 2a, #77): an earlier milestone, and SOS |
 | 23 Dec 2026 | **Pending review: Admin › Partners** (M9 task 1, part 2a). (1) **Admins only**, in the admin area under Content; a moderator who opens its address goes back to the admin area. (2) **The form says what is wrong before saving**, as the database would: a name, publishing needs English and Latvian, a website with https://, a phone of 6 to 20 digits, tow needs a phone, an email. (3) **Category, languages spoken and status are chips**; language names come from the phone (`Intl.DisplayNames`), so they need no texts of our own. (4) **Delete takes two taps**, as Delete bike; a partner's places go with it |
 | 23 Dec 2026 | **Pending review: partners in the database** (M9 task 1, part 1). (1) **Published partners and their places are public**, visitors too: what a business publishes is meant to be found. Drafts and hidden ones only admins see. (2) **No `created_by`**, unlike the outline: riders could read it and learn who is staff. The audit log says who made each partner. (3) **Published needs English and Latvian**; Russian falls back to English, as D25 for quests. Tow needs a phone number (D40). (4) **A place must be in the Baltics**, so swapped latitude and longitude are refused. Opening hours are up to three pairs a day; a day left out is closed. (5) **Logos**: a public bucket, 512 kB, WebP, JPEG or PNG, under `partners/<partner id>/`; only admins add or delete them |
