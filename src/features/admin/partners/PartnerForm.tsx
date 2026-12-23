@@ -21,6 +21,7 @@ import {
   type PartnerFieldError,
 } from './partnerFields'
 import { PartnerLogo } from './PartnerLogo'
+import { PartnerPlaces } from './PartnerPlaces'
 
 const EMPTY: PartnerFields = {
   category: 'eat',
@@ -42,7 +43,7 @@ function fieldsOf(partner: Partner): PartnerFields {
 /**
  * A partner's own details (M9 task 1, part 2a): category, name, texts in English, Latvian and
  * Russian, contacts, the languages spoken there, whether it is published and, once saved, the
- * logo (part 2b). Places come next.
+ * logo and its places (part 2b).
  */
 export function PartnerForm({
   partner,
@@ -159,6 +160,7 @@ export function PartnerForm({
           />
         </div>
       ))}
+      {partner ? <PartnerPlaces partnerId={partner.id} /> : null}
       {input('website', { type: 'url', inputMode: 'url' })}
       {input('phone', { type: 'tel', inputMode: 'tel' })}
       {input('email', { type: 'email', inputMode: 'email' })}

@@ -29,6 +29,7 @@ import { IntroScreen } from '../screens/IntroScreen'
 import { KinScreen } from '../screens/KinScreen'
 import { LanguageScreen } from '../screens/LanguageScreen'
 import {
+  LazyAdminPartnerPlaceScreen,
   LazyAdminPartnerScreen,
   LazyAdminPartnersScreen,
   LazyAdminScreen,
@@ -151,6 +152,7 @@ export const routes: RouteObject[] = [
       },
       { path: paths.adminPartners, element: <LazyAdminPartnersScreen /> },
       { path: paths.adminPartner, element: <LazyAdminPartnerScreen /> },
+      { path: paths.adminPartnerPlace, element: <LazyAdminPartnerPlaceScreen /> },
       {
         path: paths.intro,
         element: <IntroScreen />,

@@ -154,3 +154,103 @@ export async function setPartnerLogo(
   if (oldPath) await call(() => storage().remove([oldPath]))
   return { ok: true, value: path }
 }
+
+// ---------- places ----------
+export const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const
+export type Day = (typeof DAYS)[number]
+/** Open–close pairs as HH:MM a day (up to three); a day left out is closed. */
+export type OpeningHours = Partial<Record<Day, [string, string][]>>
+
+export interface PartnerPlaceFields {
+  /** The place's own name, when the partner has several. */
+  name: PartnerTexts
+  address: string
+  lat: number
+  lng: number
+  openingHours: OpeningHours | null
+}
+
+export interface PartnerPlace extends PartnerPlaceFields {
+  id: string
+  partnerId: string
+}
+
+// lat and lng are computed fields (supabase/migrations/*_partner_place_points.sql).
+const PLACE_COLUMNS: string = 'id, partner_id, name, address, lat, lng, opening_hours'
+
+interface PlaceRow {
+  id: string
+  partner_id: string
+  name: unknown
+  address: string
+  lat: number
+  lng: number
+  opening_hours: unknown
+}
+
+function texts(value: unknown): PartnerTexts {
+  const record = (value ?? {}) as Record<string, unknown>
+  return Object.fromEntries(
+    TEXT_LANGUAGES.filter((lang) => typeof record[lang] === 'string').map((lang) => [
+      lang,
+      record[lang] as string,
+    ]),
+  )
+}
+
+function toPlace(row: PlaceRow): PartnerPlace {
+  return {
+    id: row.id,
+    partnerId: row.partner_id,
+    name: texts(row.name),
+    address: row.address,
+    lat: row.lat,
+    lng: row.lng,
+    openingHours: (row.opening_hours as OpeningHours | null) ?? null,
+  }
+}
+
+/** A partner's places, oldest first. */
+export async function adminPartnerPlaces(partnerId: string): Promise<KinApiResult<PartnerPlace[]>> {
+  const result = await call(() =>
+    supabase()
+      .from('partner_locations')
+      .select(PLACE_COLUMNS)
+      .eq('partner_id', partnerId)
+      .order('created_at'),
+  )
+  if (!result.ok) return result
+  return { ok: true, value: ((result.value ?? []) as unknown as PlaceRow[]).map(toPlace) }
+}
+
+export async function adminPartnerPlace(id: string): Promise<KinApiResult<PartnerPlace | null>> {
+  const result = await call(() =>
+    supabase().from('partner_locations').select(PLACE_COLUMNS).eq('id', id).maybeSingle(),
+  )
+  if (!result.ok) return result
+  return { ok: true, value: result.value ? toPlace(result.value as unknown as PlaceRow) : null }
+}
+
+/** Adds a place (id null) or saves one. The point goes as text the database reads as geography. */
+export async function savePartnerPlace(
+  id: string | null,
+  partnerId: string,
+  fields: PartnerPlaceFields,
+): Promise<KinApiResult<null>> {
+  const row = {
+    partner_id: partnerId,
+    name: Object.keys(fields.name).length ? fields.name : null,
+    address: fields.address,
+    location: `SRID=4326;POINT(${fields.lng} ${fields.lat})`,
+    opening_hours: fields.openingHours,
+  }
+  const result = id
+    ? await call(() => supabase().from('partner_locations').update(row).eq('id', id))
+    : await call(() => supabase().from('partner_locations').insert(row))
+  return result.ok ? { ok: true, value: null } : result
+}
+
+export async function deletePartnerPlace(id: string): Promise<KinApiResult<null>> {
+  const result = await call(() => supabase().from('partner_locations').delete().eq('id', id))
+  return result.ok ? { ok: true, value: null } : result
+}

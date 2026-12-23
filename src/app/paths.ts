@@ -78,6 +78,7 @@ export const paths = {
   /** Admin › Partners (M9 task 1): the list, and one partner (or 'new'). */
   adminPartners: '/admin/partners',
   adminPartner: '/admin/partners/:partnerId',
+  adminPartnerPlace: '/admin/partners/:partnerId/places/:placeId',
   // Before the app
   intro: '/welcome',
   signIn: '/sign-in',
@@ -198,4 +199,11 @@ export const movedPaths: Readonly<Record<string, string>> = {
 /** One partner in the admin area, or 'new' for a new one. */
 export function adminPartnerPath(partnerId: string): string {
   return paths.adminPartner.replace(':partnerId', encodeURIComponent(partnerId))
+}
+
+/** One of a partner's places in the admin area, or 'new'. */
+export function adminPartnerPlacePath(partnerId: string, placeId: string): string {
+  return paths.adminPartnerPlace
+    .replace(':partnerId', encodeURIComponent(partnerId))
+    .replace(':placeId', encodeURIComponent(placeId))
 }

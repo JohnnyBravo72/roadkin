@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { mockAdminServer, RIGHT_CODE, SECRET } from './adminMock'
+import { fakeOpenFreeMap } from './openFreeMapMock'
 import { expectNoMetadata, phonePhoto } from './phonePhoto'
 import { INTRO_SEEN_STORAGE_KEY } from './fakeSupabase'
 import {
@@ -254,6 +255,73 @@ test("a partner's logo: added once it is saved, without metadata, and removed (M
   expect(errors).toEqual([])
 })
 
+test("a partner's place: an address, a point on the map and opening hours (M9 task 1)", async ({
+  page,
+  context,
+}) => {
+  const errors = collectErrors(page)
+  await fakeOpenFreeMap(context)
+  await start(page)
+  const server = await mockAdminServer(page, 'admin', { verified: true, codeHoursAgo: 1 })
+  const id = '00000000-0000-4000-8000-0000000000c2'
+  server.partners.push({
+    id,
+    category: 'eat',
+    name: 'Ceļmalas kafejnīca',
+    description: {},
+    logo_path: null,
+    website: null,
+    phone: null,
+    email: null,
+    languages: [],
+    status: 'draft',
+    updated_at: '2026-12-23T10:00:00Z',
+  })
+  await page.goto(`/admin/partners/${id}`)
+  await expect(page.getByText('No places yet.')).toBeVisible()
+  await page.getByRole('link', { name: 'Add place' }).click()
+  await page.getByRole('button', { name: 'Save place' }).click()
+  await expect(page.getByRole('alert')).toHaveText('Enter the address, up to 200 characters.')
+  await page.getByLabel('Address').fill(' Brīvības iela 1, Rīga ')
+  await page.getByRole('button', { name: 'Save place' }).click()
+  await expect(page.getByRole('alert')).toHaveText('Pick the place on the map.')
+
+  await page.getByRole('button', { name: 'Pick on the map' }).click()
+  await page.getByRole('button', { name: 'Pin the middle of the map' }).click()
+  await page.getByRole('button', { name: 'Use this point' }).click()
+  await expect(page.getByRole('button', { name: 'Change the point' })).toBeVisible()
+
+  await page.getByLabel('Monday: opens').fill('09:00')
+  await page.getByLabel('Monday: closes').fill('18:00')
+  await page.getByLabel('Tuesday: opens').fill('10:00')
+  await page.getByRole('button', { name: 'Save place' }).click()
+  await expect(page.getByRole('alert')).toHaveText(
+    'Give each open day an opening and a closing time, opening first.',
+  )
+  await page.getByLabel('Tuesday: opens').fill('')
+  await page.getByRole('button', { name: 'Save place' }).click()
+  await expect(page.getByText('Place saved.')).toBeVisible()
+  expect(server.places).toMatchObject([
+    {
+      partner_id: id,
+      name: null,
+      address: 'Brīvības iela 1, Rīga',
+      opening_hours: { mon: [['09:00', '18:00']] },
+    },
+  ])
+  expect(String(server.places[0].location)).toMatch(
+    /^SRID=4326;POINT\(2[0-8]\.[0-9]+ 5[3-9]\.[0-9]+\)$/,
+  )
+
+  await page.getByRole('link', { name: /Brīvības iela 1/ }).click()
+  await expect(page.getByLabel('Monday: closes')).toHaveValue('18:00')
+  await page.getByRole('button', { name: 'Delete place' }).click()
+  await page.getByRole('button', { name: 'Tap again to delete' }).click()
+  await expect(page.getByText('No places yet.')).toBeVisible()
+  expect(server.places).toEqual([])
+  expect(errors).toEqual([])
+})
+
 test('a moderator has no Partners', async ({ page }) => {
   await start(page)
   await mockAdminServer(page, 'moderator', { verified: true, codeHoursAgo: 1 })
@@ -334,5 +402,8 @@ for (const lang of LANGUAGE_CODES) {
       page.getByRole('heading', { name: text(lang, 'admin.partners.new') }),
     ).toBeVisible()
     await fits('partner')
+    await page.goto('/admin/partners/00000000-0000-4000-8000-0000000000c3/places/new')
+    await expect(page.getByRole('heading', { name: text(lang, 'admin.places.new') })).toBeVisible()
+    await fits('place')
   })
 }

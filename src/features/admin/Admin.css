@@ -176,3 +176,23 @@
   border-radius: var(--r-sm);
   object-fit: cover;
 }
+
+/* A place's opening hours (M9 task 1): a day, when it opens and when it closes. */
+.admin-hours {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.admin-hours__day {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+}
+
+.admin-hours__day input {
+  min-height: 44px;
+  min-width: 0;
+}
