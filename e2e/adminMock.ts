@@ -153,7 +153,7 @@ export async function mockAdminServer(
     })
 
   await page.route(
-    /\/(auth\/v1\/(user|factors.*)|rest\/v1\/(rpc\/(my_staff_role|my_push_phones|(set_)?groups_for_everyone)|admin_audit_log.*|partners.*|partner_locations.*|quest_themes.*|quests.*|quest_checkpoints.*))$/,
+    /\/(auth\/v1\/(user|factors.*)|rest\/v1\/(rpc\/(my_staff_role|my_push_phones|copy_quest|move_quest_checkpoint|(set_)?groups_for_everyone)|admin_audit_log.*|partners.*|partner_locations.*|quest_themes.*|quests.*|quest_checkpoints.*))$/,
     (route) => {
       const request = route.request()
       if (!request.url().startsWith(FAKE_SUPABASE_URL)) return route.fallback()
@@ -163,6 +163,37 @@ export async function mockAdminServer(
 
       if (path.endsWith('/rpc/my_staff_role')) return json(route, role)
       if (path.endsWith('/rpc/my_push_phones')) return json(route, server.phones)
+      // Copy as a new version, and moving a checkpoint (quest_versions.sql).
+      if (path.endsWith('/rpc/copy_quest') || path.endsWith('/rpc/move_quest_checkpoint')) {
+        if (level !== 'aal2' || role !== 'admin') {
+          return json(route, { code: '42501', message: 'admin.forbidden' }, 403)
+        }
+        const body = request.postDataJSON() as { quest?: string; checkpoint?: string; up?: boolean }
+        if (path.endsWith('/rpc/copy_quest')) {
+          const old = server.quests.find((q) => q.id === body.quest)!
+          const copy = {
+            ...old,
+            id: randomUUID(),
+            status: 'draft',
+            cover_path: null,
+            replaces: old.id,
+          }
+          server.quests.push(copy)
+          for (const c of server.checkpoints.filter((c) => c.quest_id === old.id)) {
+            server.checkpoints.push({ ...c, id: randomUUID(), quest_id: copy.id })
+          }
+          return json(route, copy.id)
+        }
+        const mine = server.checkpoints.find((c) => c.id === body.checkpoint)!
+        const others = server.checkpoints
+          .filter((c) => c.quest_id === mine.quest_id)
+          .sort((a, b) => Number(a.position) - Number(b.position))
+        const at = others.indexOf(mine)
+        const other = others[body.up ? at - 1 : at + 1]
+        if (!other) return json(route, false)
+        ;[mine.position, other.position] = [other.position, mine.position]
+        return json(route, true)
+      }
       if (path.endsWith('/quest_checkpoints')) {
         const admin = level === 'aal2' && role === 'admin'
         const method = request.method()
@@ -183,6 +214,8 @@ export async function mockAdminServer(
                   (!eq('id') || c.id === eq('id')),
               )
             : []
+          // In their order, as the database gives them (order=position).
+          rows.sort((a, b) => Number(a.position) - Number(b.position))
           return json(route, rows.map(withPoint))
         }
         if (!admin) {

@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
-import { adminQuestCheckpointPath } from '../../../app/paths'
+import { Link, useNavigate } from 'react-router'
+import { adminQuestCheckpointPath, adminQuestPath } from '../../../app/paths'
 import { Icon } from '../../../components/icons/Icon'
 import { useToast } from '../../../components/toast/toastContext'
 import {
   archiveQuest,
+  copyQuest,
+  moveCheckpoint,
   publishQuest,
   type Checkpoint,
   type PublishAnswer,
@@ -17,11 +19,23 @@ import { useOnline } from '../../../pwa/useOnline'
 export function QuestCheckpoints({
   quest,
   checkpoints,
+  onChanged,
 }: {
   quest: Quest
   checkpoints: Checkpoint[]
+  onChanged: () => void
 }) {
   const { t, i18n } = useTranslation()
+  const online = useOnline()
+  const [busy, setBusy] = useState(false)
+  const draft = quest.status === 'draft'
+
+  async function move(id: string, up: boolean) {
+    setBusy(true)
+    await moveCheckpoint(id, up)
+    setBusy(false)
+    onChanged()
+  }
   const lang = i18n.language as 'en' | 'lv' | 'ru'
   return (
     <section className="admin-section" aria-labelledby={`checkpoints-${quest.id}`}>
@@ -33,7 +47,7 @@ export function QuestCheckpoints({
       ) : (
         <ol className="card row-list">
           {checkpoints.map((checkpoint, index) => (
-            <li key={checkpoint.id}>
+            <li key={checkpoint.id} className="admin-cp">
               <Link
                 to={adminQuestCheckpointPath(quest.id, checkpoint.id)}
                 className="admin-partner"
@@ -46,6 +60,32 @@ export function QuestCheckpoints({
                   {t('admin.quests.metres', { m: checkpoint.radiusM })}
                 </small>
               </Link>
+              {draft ? (
+                <span className="admin-cp__move">
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    disabled={busy || !online || index === 0}
+                    aria-label={t('admin.quests.moveUp', {
+                      name: checkpoint.name[lang] ?? checkpoint.name.en,
+                    })}
+                    onClick={() => void move(checkpoint.id, true)}
+                  >
+                    <Icon name="back" />
+                  </button>
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    disabled={busy || !online || index === checkpoints.length - 1}
+                    aria-label={t('admin.quests.moveDown', {
+                      name: checkpoint.name[lang] ?? checkpoint.name.en,
+                    })}
+                    onClick={() => void move(checkpoint.id, false)}
+                  >
+                    <Icon name="next" />
+                  </button>
+                </span>
+              ) : null}
             </li>
           ))}
         </ol>
@@ -64,6 +104,7 @@ export function QuestPublish({ quest, onChanged }: { quest: Quest; onChanged: ()
   const { t } = useTranslation()
   const toast = useToast()
   const online = useOnline()
+  const navigate = useNavigate()
   const [armed, setArmed] = useState(false)
   const [busy, setBusy] = useState(false)
   const [answer, setAnswer] = useState<Exclude<PublishAnswer, 'published'> | 'failed' | null>(null)
@@ -72,6 +113,15 @@ export function QuestPublish({ quest, onChanged }: { quest: Quest; onChanged: ()
     return <p className="screen-note">{t('admin.quests.archivedNote')}</p>
   }
   const publishing = quest.status === 'draft'
+
+  async function copy() {
+    setBusy(true)
+    const result = await copyQuest(quest.id)
+    setBusy(false)
+    if (!result.ok) return setAnswer('failed')
+    toast(t('admin.quests.copied'))
+    void navigate(adminQuestPath(result.value))
+  }
 
   async function run() {
     if (!armed) return setArmed(true)
@@ -101,6 +151,9 @@ export function QuestPublish({ quest, onChanged }: { quest: Quest; onChanged: ()
       <p className="screen-note">
         {t(publishing ? 'admin.quests.publishNote' : 'admin.quests.archiveNote')}
       </p>
+      {publishing && quest.replaces ? (
+        <p className="screen-note">{t('admin.quests.replacesNote')}</p>
+      ) : null}
       {answer ? (
         <p className="form-msg" role="alert">
           <Icon name="alert" />
@@ -118,6 +171,19 @@ export function QuestPublish({ quest, onChanged }: { quest: Quest; onChanged: ()
           ? t('admin.quests.tapAgain')
           : t(publishing ? 'admin.quests.publish' : 'admin.quests.archive')}
       </button>
+      {publishing ? null : (
+        <>
+          <p className="screen-note">{t('admin.quests.copyNote')}</p>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            disabled={busy || !online}
+            onClick={() => void copy()}
+          >
+            {t('admin.quests.copy')}
+          </button>
+        </>
+      )}
     </section>
   )
 }

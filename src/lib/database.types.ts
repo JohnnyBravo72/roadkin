@@ -1747,6 +1747,7 @@ export type Database = {
           sender_id: string
         }[]
       }
+      copy_quest: { Args: { quest: string }; Returns: string }
       create_group: {
         Args: {
           description: string
@@ -2023,6 +2024,10 @@ export type Database = {
       }
       mute_conversation: {
         Args: { conversation: string; muted: boolean }
+        Returns: boolean
+      }
+      move_quest_checkpoint: {
+        Args: { checkpoint: string; up: boolean }
         Returns: boolean
       }
       my_blocked_riders: {
