@@ -1709,6 +1709,37 @@
         "failed": "Neizdevās saglabāt. Pārbaudi savienojumu un mēģini vēlreiz."
       }
     },
+    "places": {
+      "title": "Vietas",
+      "add": "Pievienot vietu",
+      "none": "Vietu vēl nav.",
+      "new": "Jauna vieta",
+      "edit": "Labot vietu",
+      "missing": "Šīs vietas vairs nav.",
+      "noPoint": "Punkta vēl nav.",
+      "pickPoint": "Izvēlēties kartē",
+      "changePoint": "Mainīt punktu",
+      "hoursNote": "Atstāj dienu tukšu, ja tad ir slēgts. 00:00 kā slēgšanas laiks nozīmē pusnakti.",
+      "opens": "{{day}}: atver",
+      "closes": "{{day}}: slēdz",
+      "save": "Saglabāt vietu",
+      "saved": "Vieta saglabāta.",
+      "delete": "Dzēst vietu",
+      "deleted": "Vieta izdzēsta.",
+      "fields": {
+        "address": "Adrese",
+        "point": "Punkts kartē",
+        "name": "Vietas nosaukums ({{language}}), ja partnerim ir vairākas",
+        "hours": "Darba laiks"
+      },
+      "errors": {
+        "address": "Ievadi adresi, līdz 200 rakstzīmēm.",
+        "point": "Izvēlies vietu kartē.",
+        "outside": "Izvēlies vietu Latvijā vai kaimiņvalstīs.",
+        "hours": "Katrai darba dienai norādi atvēršanas un slēgšanas laiku, atvēršanu vispirms.",
+        "failed": "Neizdevās saglabāt. Pārbaudi savienojumu un mēģini vēlreiz."
+      }
+    },
     "log": {
       "title": "Izmaiņu žurnāls",
       "intro": "Ko mainījusi komanda. To neviens nevar labot; ierakstus glabā 24 mēnešus.",

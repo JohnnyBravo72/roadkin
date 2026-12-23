@@ -803,8 +803,10 @@ export type Database = {
           opening_hours: Json | null
           partner_id: string
           updated_at: string
+          lat: number | null
+          lng: number | null
         }
-        ComputedFields: never
+        ComputedFields: "lat" | "lng"
         Insert: {
           address: string
           created_at?: string
@@ -1715,6 +1717,15 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      lat: {
+        Args: {
+          place: Omit<
+            Database["public"]["Tables"]["partner_locations"]["Row"],
+            Database["public"]["Tables"]["partner_locations"]["ComputedFields"]
+          >
+        }
+        Returns: number
+      }
       leave_group: {
         Args: { group_id: string }
         Returns: {
@@ -1724,6 +1735,15 @@ export type Database = {
       }
       leave_ride_out: { Args: { ride_id: string }; Returns: boolean }
       lift_suspension: { Args: { rider: string }; Returns: boolean }
+      lng: {
+        Args: {
+          place: Omit<
+            Database["public"]["Tables"]["partner_locations"]["Row"],
+            Database["public"]["Tables"]["partner_locations"]["ComputedFields"]
+          >
+        }
+        Returns: number
+      }
       mark_notifications_read: {
         Args: { notification?: string }
         Returns: number

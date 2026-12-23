@@ -321,3 +321,11 @@ Version 0.7.30 · **Not live yet** · the admin account, with the code, and a pi
 1. Admin › Partners › Add partner: under the name, "Save the partner first, then add its logo."
 2. Save a partner, open it: "No logo yet." Add logo, pick a picture: "Logo saved." and the logo shows.
 3. Change logo, pick another: the new one shows. Remove logo: "Logo removed." and "No logo yet." again.
+
+### 35. A partner's places (M9 task 1, part 2b, RK-189)
+Version 0.7.31 · **Not live yet** · the admin account, with the code
+
+1. Open a saved partner: Places says "No places yet." Add place.
+2. Save without anything: it asks for the address, then for a point on the map. Pick on the map, Use this point.
+3. Monday opens 09:00, closes 18:00; Saturday 18:00 to 00:00. Save: "Place saved.", and the partner's page lists the address.
+4. Open it again: the hours are as typed. Delete place, Tap again to delete: the list is empty again.

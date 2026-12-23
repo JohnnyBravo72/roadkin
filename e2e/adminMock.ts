@@ -26,6 +26,8 @@ export interface AdminServer {
   partners: Record<string, unknown>[]
   /** Files in the public bucket partner-media, by path. */
   media: Map<string, { contentType: string; bytes: Buffer }>
+  /** Partners' places as the table has them, with lat and lng worked out as the database does. */
+  places: Record<string, unknown>[]
 }
 
 const CORS = {
@@ -111,6 +113,7 @@ export async function mockAdminServer(
     phones: 1,
     partners: [],
     media: new Map(),
+    places: [],
   }
   let pending = unfinished
   const factor = (status: string) => ({
@@ -143,7 +146,7 @@ export async function mockAdminServer(
     })
 
   await page.route(
-    /\/(auth\/v1\/(user|factors.*)|rest\/v1\/(rpc\/(my_staff_role|my_push_phones|(set_)?groups_for_everyone)|admin_audit_log.*|partners.*))$/,
+    /\/(auth\/v1\/(user|factors.*)|rest\/v1\/(rpc\/(my_staff_role|my_push_phones|(set_)?groups_for_everyone)|admin_audit_log.*|partners.*|partner_locations.*))$/,
     (route) => {
       const request = route.request()
       if (!request.url().startsWith(FAKE_SUPABASE_URL)) return route.fallback()
@@ -153,6 +156,53 @@ export async function mockAdminServer(
 
       if (path.endsWith('/rpc/my_staff_role')) return json(route, role)
       if (path.endsWith('/rpc/my_push_phones')) return json(route, server.phones)
+      if (path.endsWith('/partner_locations')) {
+        const admin = level === 'aal2' && role === 'admin'
+        const method = request.method()
+        const params = new URL(request.url()).searchParams
+        const eq = (key: string) => params.get(key)?.replace(/^eq\./, '')
+        const withPoint = (row: Record<string, unknown>) => {
+          const [lng, lat] = /POINT\(([-0-9.]+) ([-0-9.]+)\)/
+            .exec(String(row.location))!
+            .slice(1)
+            .map(Number)
+          return { ...row, lat, lng }
+        }
+        if (method === 'GET') {
+          const rows = admin
+            ? server.places.filter(
+                (p) =>
+                  (!eq('partner_id') || p.partner_id === eq('partner_id')) &&
+                  (!eq('id') || p.id === eq('id')),
+              )
+            : []
+          return json(route, rows.map(withPoint))
+        }
+        if (!admin) {
+          return json(
+            route,
+            { code: '42501', message: 'new row violates row-level security policy' },
+            403,
+          )
+        }
+        if (method === 'POST') {
+          server.places.push({
+            id: randomUUID(),
+            created_at: new Date().toISOString(),
+            ...request.postDataJSON(),
+          })
+          return route.fulfill({ status: 201, headers: CORS })
+        }
+        const index = server.places.findIndex((p) => p.id === eq('id'))
+        if (method === 'PATCH') {
+          server.places[index] = { ...server.places[index], ...request.postDataJSON() }
+          return route.fulfill({ status: 204, headers: CORS })
+        }
+        if (method === 'DELETE') {
+          server.places.splice(index, 1)
+          return route.fulfill({ status: 204, headers: CORS })
+        }
+      }
       if (path.endsWith('/partners')) {
         const admin = level === 'aal2' && role === 'admin'
         const method = request.method()

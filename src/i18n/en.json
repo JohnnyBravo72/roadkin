@@ -1694,6 +1694,37 @@
         "failed": "That didn't save. Check your connection and try again."
       }
     },
+    "places": {
+      "title": "Places",
+      "add": "Add place",
+      "none": "No places yet.",
+      "new": "New place",
+      "edit": "Edit place",
+      "missing": "This place isn't there any more.",
+      "noPoint": "No point yet.",
+      "pickPoint": "Pick on the map",
+      "changePoint": "Change the point",
+      "hoursNote": "Leave a day empty when it is closed. 00:00 as the closing time means midnight.",
+      "opens": "{{day}}: opens",
+      "closes": "{{day}}: closes",
+      "save": "Save place",
+      "saved": "Place saved.",
+      "delete": "Delete place",
+      "deleted": "Place deleted.",
+      "fields": {
+        "address": "Address",
+        "point": "Point on the map",
+        "name": "Place name in {{language}} (if the partner has several)",
+        "hours": "Opening hours"
+      },
+      "errors": {
+        "address": "Enter the address, up to 200 characters.",
+        "point": "Pick the place on the map.",
+        "outside": "Pick a place in Latvia or its neighbours.",
+        "hours": "Give each open day an opening and a closing time, opening first.",
+        "failed": "That didn't save. Check your connection and try again."
+      }
+    },
     "log": {
       "title": "Audit log",
       "intro": "What staff changed. Nobody can edit it; entries are kept for 24 months.",
