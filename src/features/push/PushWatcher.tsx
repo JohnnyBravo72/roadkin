@@ -3,12 +3,15 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { savePushSubscription } from '../../lib/api/push'
 import { useAuth } from '../auth/authContext'
-import { currentSubscription } from './thisPhone'
+import { currentSubscription, rememberPushFor, renewPushOnThisPhone } from './thisPhone'
 
 /**
  * Keeps push in step with the app (RK-206): a tapped notification opens its screen in the running
  * app, without a reload; and at every start, sign-in and change of language this phone's
- * subscription is saved again, since browsers renew it by themselves. Draws nothing.
+ * subscription is saved again, since browsers renew it by themselves. When the browser lost it but
+ * still allows notifications the rider turned on here, the phone registers again (at start and
+ * whenever the app comes back to the screen), so pushes, staff's report pushes too, don't stop
+ * unnoticed. Draws nothing.
  */
 export function PushWatcher() {
   const { status, user } = useAuth()
@@ -19,9 +22,30 @@ export function PushWatcher() {
 
   useEffect(() => {
     if (!riderId) return
+    const rider = riderId
+    let current = true
     void currentSubscription().then((subscription) => {
-      if (subscription) void savePushSubscription(subscription, language)
+      if (!current) return
+      if (subscription) {
+        // On here, for this rider: remembered, so a lost registration can come back.
+        rememberPushFor(rider)
+        void savePushSubscription(subscription, language)
+      } else {
+        void renew()
+      }
     })
+    async function renew() {
+      const renewed = await renewPushOnThisPhone(rider)
+      if (renewed && current) void savePushSubscription(renewed, language)
+    }
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void renew()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      current = false
+      document.removeEventListener('visibilitychange', onVisible)
+    }
   }, [riderId, language])
 
   useEffect(() => {

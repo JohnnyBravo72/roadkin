@@ -44,6 +44,58 @@ export async function phonePush(): Promise<PhonePush> {
   return Notification.permission === 'granted' && (await currentSubscription()) ? 'on' : 'off'
 }
 
+/**
+ * The rider who turned notifications on on this phone, until they turn them off or sign out. With
+ * it the phone can register again by itself when the browser lost its registration but still
+ * allows notifications (renewPushOnThisPhone). Only an account id, and only on this phone.
+ */
+const CHOSEN_KEY = 'roadkin.pushFor'
+
+export function pushChosenFor(): string | null {
+  try {
+    return localStorage.getItem(CHOSEN_KEY)
+  } catch {
+    return null
+  }
+}
+
+export function rememberPushFor(riderId: string): void {
+  try {
+    localStorage.setItem(CHOSEN_KEY, riderId)
+  } catch {
+    // Private mode: nothing to remember, nothing renewed.
+  }
+}
+
+function forgetPushChoice(): void {
+  try {
+    localStorage.removeItem(CHOSEN_KEY)
+  } catch {
+    // Nothing kept.
+  }
+}
+
+/**
+ * Registers this phone again without asking, for `riderId`, if that rider turned notifications on
+ * here, the browser still allows them and its registration is gone (the push service had ended it).
+ * Null otherwise, or when the browser refuses.
+ */
+export async function renewPushOnThisPhone(riderId: string): Promise<PushSubscription | null> {
+  try {
+    if (!pushKey() || pushChosenFor() !== riderId) return null
+    if (!('Notification' in window) || Notification.permission !== 'granted') return null
+    if (await currentSubscription()) return null
+    const worker = await registration()
+    if (!worker?.pushManager) return null
+    return await worker.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: pushKey(),
+    })
+  } catch {
+    return null
+  }
+}
+
 /** Asks the rider (the phone's own question) and subscribes. Null when they said no. */
 export async function startPushOnThisPhone(): Promise<PushSubscription | null> {
   if ((await Notification.requestPermission()) !== 'granted') return null
@@ -54,9 +106,11 @@ export async function startPushOnThisPhone(): Promise<PushSubscription | null> {
 
 /**
  * Ends it in the browser, also without a network or a session: the push service then refuses what
- * is still sent, and the database forgets the phone.
+ * is still sent, and the database forgets the phone. The phone forgets whose choice it was, so it
+ * never registers again by itself.
  */
 export async function endPushOnThisPhone(): Promise<void> {
+  forgetPushChoice()
   try {
     await (await currentSubscription())?.unsubscribe()
   } catch {

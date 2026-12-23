@@ -12,6 +12,7 @@ import {
   currentSubscription,
   endPushOnThisPhone,
   phonePush,
+  rememberPushFor,
   startPushOnThisPhone,
   type PhonePush,
 } from '../features/push/thisPhone'
@@ -83,7 +84,8 @@ function Choices({ riderId }: { riderId: string }) {
         // They said no to the phone's question: the switch stays off, or shows how to allow it.
         if (subscription) {
           const saved = await savePushSubscription(subscription, i18n.language)
-          if (!saved) await endPushOnThisPhone()
+          if (saved) rememberPushFor(riderId)
+          else await endPushOnThisPhone()
           say(saved)
         }
       } else {

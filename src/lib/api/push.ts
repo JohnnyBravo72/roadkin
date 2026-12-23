@@ -24,6 +24,12 @@ export async function savePushSubscription(
   return (await call(() => supabase().rpc('save_push_subscription', args))).ok
 }
 
+/** How many phones get the signed-in rider's notifications (for staff: whether reports reach them). */
+export async function myPushPhones(): Promise<KinApiResult<number>> {
+  const result = await call(() => supabase().rpc('my_push_phones'))
+  return result.ok ? { ok: true, value: Number(result.value ?? 0) } : result
+}
+
 /** Forgets this phone. */
 export async function removePushSubscription(endpoint: string): Promise<boolean> {
   return (await call(() => supabase().rpc('remove_push_subscription', { endpoint }))).ok

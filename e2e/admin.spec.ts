@@ -144,6 +144,26 @@ test('an admin closes groups and chat to the tester list and opens them again', 
   expect(errors).toEqual([])
 })
 
+test("staff with no phone for notifications are told reports can't reach them", async ({
+  page,
+}) => {
+  await start(page)
+  const server = await mockAdminServer(page, 'admin', { verified: true, codeHoursAgo: 1 })
+  server.phones = 0
+  await page.goto('/admin')
+  await expect(page.getByText(/New reports can't reach you/)).toBeVisible()
+  await page.getByRole('link', { name: 'Notifications' }).click()
+  await expect(page).toHaveURL(/\/settings\/notifications$/)
+})
+
+test('with a phone, nothing is said', async ({ page }) => {
+  await start(page)
+  await mockAdminServer(page, 'admin', { verified: true, codeHoursAgo: 1 })
+  await page.goto('/admin')
+  await expect(page.getByRole('heading', { name: 'Audit log' })).toBeVisible()
+  await expect(page.getByText(/New reports can't reach you/)).toHaveCount(0)
+})
+
 test('a code typed more than 12 hours ago is asked for again', async ({ page }) => {
   const errors = collectErrors(page)
   await start(page)
@@ -189,6 +209,8 @@ for (const lang of LANGUAGE_CODES) {
     await start(page, lang)
     const server = await mockAdminServer(page, 'admin')
     server.log = LOG
+    // The warning too, in every language.
+    server.phones = 0
     const fits = async (name: string) => {
       await page.evaluate(() => document.fonts.ready)
       await expectNoHorizontalOverflow(page)
@@ -205,6 +227,7 @@ for (const lang of LANGUAGE_CODES) {
     await page.getByRole('button', { name: text(lang, 'admin.mfa.send') }).click()
     await expect(page.getByRole('heading', { name: text(lang, 'admin.log.title') })).toBeVisible()
     await expect(page.getByRole('switch', { name: text(lang, 'admin.groups.label') })).toBeChecked()
+    await expect(page.getByRole('link', { name: text(lang, 'admin.push.open') })).toBeVisible()
     await fits('log')
   })
 }

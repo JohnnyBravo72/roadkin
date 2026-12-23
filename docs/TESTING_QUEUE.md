@@ -253,7 +253,7 @@ Version 0.7.20 · **Waiting** · the admin account on the phone, with the authen
 3. Leave the admin area open: 12 hours after the code, it closes by itself and asks for a new one.
 
 ### 26. Groups and chat for every rider who is 16 or older (D79)
-Version 0.7.21 · **Not live yet** · an account that isn't on the tester list and has said it is 16 or older (C), a friend of it on the tester list (B), and the admin account with its code
+Version 0.7.21 · **Waiting** · an account that isn't on the tester list and has said it is 16 or older (C), a friend of it on the tester list (B), and the admin account with its code
 
 1. On C: Home shows Groups and Chat under Friends. Groups: Create a group works, and Find shows B's groups that anyone may find.
 2. On B: invite C to a group. C accepts and writes a line in its chat; B sees it arrive.
@@ -261,3 +261,11 @@ Version 0.7.21 · **Not live yet** · an account that isn't on the tester list a
 4. On the admin account: Settings › Admin, enter the code. "Groups and chat open to everyone" is on. Turn it off: the line under it now begins "Off: only riders on the tester list", and the audit log shows "Changed · app_switches".
 5. On C, reload: Home has no Groups or Chat, and C can't write in the group's chat or to B. Their messages are still there.
 6. On the admin account, turn it on again. On C, reload: Groups and Chat are back, and C can write again.
+
+### 27. Admin warns when reports can't reach your phone
+Version 0.7.22 · **Not live yet** · the admin account, on the phone and on a computer
+
+1. On the phone: Settings › Notifications, turn off Notifications on this phone.
+2. On the computer: Settings › Admin, enter the code. At the top: "New reports can't reach you", and a Notifications button that opens Settings › Notifications. (If the computer gets notifications too, the warning rightly stays away: turn them off there as well for this step.)
+3. On the phone: turn notifications on again. On the computer, open Admin again: the warning is gone.
+4. Nothing else to do: if the phone ever loses its registration again while notifications are allowed, it registers again by itself the next time RoadKin opens or comes back to the screen, and Admin shows no warning.
