@@ -240,7 +240,7 @@ Version 0.7.17 · **Waiting** · an Android phone and an iPhone, signed out (or 
 4. Install the app on a phone that never opened it, turn on flight mode and open it: Sign in shows without the clip, on the dark background.
 
 ### 24. Report a rider found by @handle
-Version 0.7.19 · **Waiting** · two test accounts that aren't friends, B and C; C private, findable by @handle (the default)
+Version 0.7.19 · **Passed, 23 Dec 2026**: B reported C by @handle and got "Thanks" (22 Dec). That first push didn't arrive because the phone's push registration had ended on the phone; with notifications turned on again, C reported B the same way and the push came within a second (23 Dec). The test reports were then deleted · two test accounts that aren't friends, B and C; C private, findable by @handle (the default)
 
 1. On B: Friends › Find, type C's full @handle and open C's card. Report C, any reason, note "Test", Send: only "Thanks" comes back, not "This can't be reported any more".
 2. Your phone (the moderator's) gets "New reports to review", unless another one came within the hour.
