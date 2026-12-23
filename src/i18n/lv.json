@@ -1947,7 +1947,10 @@
     "sayNoConfirm": "Pieskaries vēlreiz, lai atteiktos",
     "takeBack": "Atsaukt",
     "toldNo": "Paziņots, ka nesaņemsi SOS no: {{name}}.",
-    "backOn": "Atkal saņem SOS no: {{name}}."
+    "backOn": "Atkal saņem SOS no: {{name}}.",
+    "pickBack": "Izvēlēties arī {{name}} manam SOS",
+    "picked": "{{name}} saņem tavu SOS",
+    "theySaidNo": "{{name}} atteicās saņemt tavu SOS"
   },
   "help": {
     "pageTitle": "Palīdzības lūgums",

@@ -2015,6 +2015,7 @@ export type Database = {
         Returns: {
           avatar_path: string
           display_name: string
+          my_pick: string
           opted_out: boolean
           picked_at: string
           rider_id: string

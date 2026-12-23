@@ -146,7 +146,14 @@ export async function mockSosServer(
         return json(route, server.picks.length < before)
       }
       case 'my_sos_riders':
-        return json(route, server.riders)
+        // Whether I picked each of them back (D82), from my own picks, as the database works it out.
+        return json(
+          route,
+          server.riders.map((row) => {
+            const mine = server.picks.find((p) => p.friend_id === row.rider_id)
+            return { ...row, my_pick: !mine ? 'none' : mine.opted_out_at ? 'said_no' : 'picked' }
+          }),
+        )
       case 'opt_out_of_sos':
       case 'undo_sos_opt_out': {
         const rider = server.riders.find((row) => row.rider_id === body.rider)

@@ -1925,7 +1925,10 @@
     "sayNoConfirm": "Tap again to say no",
     "takeBack": "Take it back",
     "toldNo": "{{name}} is told you won't get their SOS.",
-    "backOn": "You get {{name}}'s SOS again."
+    "backOn": "You get {{name}}'s SOS again.",
+    "pickBack": "Also pick {{name}} to get my SOS",
+    "picked": "{{name}} gets your SOS",
+    "theySaidNo": "{{name}} said no to your SOS"
   },
   "help": {
     "pageTitle": "Help request",
