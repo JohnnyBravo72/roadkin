@@ -27,8 +27,10 @@ export interface Conversation {
   /** The last message the rider may read, or null in an empty chat. */
   last: {
     at: string
-    /** Null once deleted. */
+    /** Null once deleted, and for a pin. */
     body: string | null
+    /** A pin says "Location shared" (M9b, D83). */
+    kind: 'text' | 'pin'
     sender: string | null
     mine: boolean
   } | null
@@ -40,14 +42,28 @@ export interface Conversation {
   canWrite: boolean
 }
 
+/** A location pin's place (M9b, D83): shown while the chat is live for the reader, for 3 hours. */
+export interface ChatPin {
+  lat: number
+  lng: number
+  /** In metres. */
+  accuracy: number
+  /** When it stops being shown, and is deleted. */
+  until: string
+}
+
 export interface ChatMessage {
   id: number
   senderId: string
   senderName: string | null
   /** As the reader may see it. */
   senderAvatar: string | null
-  /** Null once deleted. */
+  /** Null once deleted, and for a pin. */
   body: string | null
+  /** A text, or a location pin (M9b, D83). */
+  kind: 'text' | 'pin'
+  /** A pin's place, or null once it expired, the message was deleted or the chat ended. */
+  pin: ChatPin | null
   at: string
   deletedBy: 'sender' | 'group_admin' | 'moderator' | null
   mine: boolean
@@ -63,6 +79,9 @@ export type ChatErrorKey =
   | 'testersOnly'
   | 'age'
   | 'suspended'
+  | 'pin'
+  | 'pinVague'
+  | 'pinsOff'
   | 'unknown'
 
 export type ChatResult<T> = { ok: true; value: T } | { ok: false; error: ChatErrorKey }
@@ -72,6 +91,9 @@ const RULES: Record<string, ChatErrorKey> = {
   'chat.body': 'body',
   'chat.too_fast': 'tooFast',
   'chat.daily_limit': 'dailyLimit',
+  'chat.pin': 'pin',
+  'chat.pin_vague': 'pinVague',
+  'chat.pins_off': 'pinsOff',
   'group.testers_only': 'testersOnly',
   'group.age': 'age',
 }
@@ -118,6 +140,8 @@ interface ConversationRow {
   unread: number | null
   muted: boolean | null
   can_write?: boolean | null
+  /** Missing from a database before M9b task 1. */
+  last_kind?: string | null
 }
 
 /** The rider's chats, the latest line first. */
@@ -137,6 +161,7 @@ export async function myConversations(): Promise<ChatResult<Conversation[]>> {
         ? {
             at: row.last_at,
             body: row.last_body,
+            kind: row.last_kind === 'pin' ? 'pin' : 'text',
             sender: row.last_sender,
             mine: row.last_mine === true,
           }
@@ -161,6 +186,21 @@ interface MessageRow {
   created_at: string
   deleted_by: string | null
   mine: boolean | null
+  /** Missing from a database before M9b task 1, as the pin's columns. */
+  kind?: string | null
+  pin_lat?: number | null
+  pin_lng?: number | null
+  pin_accuracy_m?: number | null
+  pin_until?: string | null
+}
+
+function pinOf(row: MessageRow): ChatPin | null {
+  return typeof row.pin_lat === 'number' &&
+    typeof row.pin_lng === 'number' &&
+    typeof row.pin_accuracy_m === 'number' &&
+    typeof row.pin_until === 'string'
+    ? { lat: row.pin_lat, lng: row.pin_lng, accuracy: row.pin_accuracy_m, until: row.pin_until }
+    : null
 }
 
 const DELETED_BY = ['sender', 'group_admin', 'moderator'] as const
@@ -183,6 +223,8 @@ export async function conversationMessages(
         senderName: row.display_name,
         senderAvatar: row.avatar_path,
         body: row.body,
+        kind: row.kind === 'pin' ? ('pin' as const) : ('text' as const),
+        pin: row.kind === 'pin' ? pinOf(row) : null,
         at: row.created_at,
         deletedBy: DELETED_BY.includes(row.deleted_by as (typeof DELETED_BY)[number])
           ? (row.deleted_by as (typeof DELETED_BY)[number])
@@ -200,6 +242,35 @@ export async function sendMessage(conversation: string, body: string): Promise<C
   return typeof result.value === 'number'
     ? { ok: true, value: result.value }
     : { ok: false, error: 'unknown' }
+}
+
+/**
+ * Shares one reading of the rider's position as a pin (M9b, D83): sent only by their tap, shown
+ * for 3 hours. Answers its id.
+ */
+export async function sendPin(
+  conversation: string,
+  at: { lat: number; lng: number; accuracy: number },
+): Promise<ChatResult<number>> {
+  const result = await run(() =>
+    supabase().rpc('send_pin', {
+      conversation,
+      lat: at.lat,
+      lng: at.lng,
+      accuracy: at.accuracy,
+    }),
+  )
+  if (!result.ok) return result
+  return typeof result.value === 'number'
+    ? { ok: true, value: result.value }
+    : { ok: false, error: 'unknown' }
+}
+
+/** Whether a location pin may be shared in this chat now (its switch, D83). */
+export async function chatExtras(conversation: string): Promise<ChatResult<boolean>> {
+  const result = await run(() => supabase().rpc('chat_extras', { conversation }))
+  if (!result.ok) return result
+  return { ok: true, value: result.value === true }
 }
 
 /** 'notFound': deleted already, gone, or not the rider's to delete. */

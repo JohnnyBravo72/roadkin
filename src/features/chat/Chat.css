@@ -278,3 +278,44 @@
 .group-chat .kin-tabs__count {
   margin-left: 4px;
 }
+
+/* ---------- location pins (M9b, D83) ---------- */
+.chat-composer__extra {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--paper);
+}
+
+.chat-composer__extra:disabled {
+  opacity: 0.5;
+}
+
+.chat-pin {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.chat-pin__line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chat-pin__note {
+  margin: 0;
+  font-size: var(--fs-body-s);
+  color: var(--muted);
+}
+
+.chat-pin__go {
+  align-self: flex-start;
+  min-height: var(--touch-min);
+}

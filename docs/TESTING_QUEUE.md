@@ -377,3 +377,13 @@ Version 0.7.39 · **Not live yet** · any account, two published thematic quests
 1. Quest › Thematic: the note says how far each quest starts can be shown, and Use my location. Tap it and allow location: each card says "N km from you" (or "Less than 1 km from you"), the nearest first.
 2. Open a quest: each checkpoint says how far it is from you, and the map's pins carry the checkpoints' numbers 1, 2, 3.
 3. In the phone's settings, turn location off for the browser or the app, open the list again and tap Use my location: "Location is off for RoadKin in this phone's settings." and the quests are still listed.
+
+### 43. Location pins in direct messages (M9b tasks 1 and 2, D83, RK-205)
+Version 0.7.41 · **Not live yet** · two accounts that are friends, two phones, one outdoors or by a window
+
+1. On phone A, open the chat with B: a pin button is beside the message field. Tap it: the sheet says B sees where you are for 3 hours and that it is one reading. Nothing else happens until Find my position; allow location if asked.
+2. A map shows where you are, with "Accurate to about N m". Send location: the chat shows "Shared location", "Shown until" a time 3 hours on, and no Directions.
+3. On phone B, open the chat: A's pin with its accuracy, the time and Directions, which opens the phone's maps app at A's place. Home › Chat says "Location shared" for the chat.
+4. On phone A, long-press the pin: no Copy; Delete, Delete for everyone. On phone B the pin now says "Message deleted".
+5. Send another pin and wait 3 hours (or check the next day): on both phones it says "Location shared (no longer shown)", and B has no Directions.
+6. Log check (Claude Code, `supabase logs --remote`): around the send, no log line holds the coordinates; the push to B says only "New messages in" and the name.

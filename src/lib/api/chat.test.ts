@@ -44,6 +44,8 @@ describe('the chat list', () => {
           last: {
             at: '2026-12-20T09:05:00Z',
             body: 'Rīt 9:00 pie Ulbrokas',
+            // A database before M9b task 1 has no last_kind: a text.
+            kind: 'text',
             sender: 'Oskars',
             mine: false,
           },
@@ -129,6 +131,72 @@ describe('one chat', () => {
       page: 50,
     })
     expect(result.ok && result.value[0]).toMatchObject({ body: null, deletedBy: 'group_admin' })
+  })
+
+  it('reads a pin with its place while it is shown, and without once it is not (M9b, D83)', async () => {
+    client.rpc.mockResolvedValue(
+      answer([
+        {
+          ...ROW,
+          id: 9,
+          body: null,
+          kind: 'pin',
+          pin_lat: 56.95,
+          pin_lng: 24.1,
+          pin_accuracy_m: 12,
+          pin_until: '2026-12-24T12:00:00Z',
+        },
+        {
+          ...ROW,
+          id: 8,
+          body: null,
+          kind: 'pin',
+          pin_lat: null,
+          pin_lng: null,
+          pin_accuracy_m: null,
+          pin_until: null,
+        },
+      ]),
+    )
+    const result = await api.conversationMessages('c1')
+    expect(result.ok && result.value.map((message) => [message.kind, message.pin])).toEqual([
+      ['pin', null],
+      ['pin', { lat: 56.95, lng: 24.1, accuracy: 12, until: '2026-12-24T12:00:00Z' }],
+    ])
+  })
+})
+
+describe('location pins (M9b, D83)', () => {
+  it('shares one reading and answers the new message', async () => {
+    client.rpc.mockResolvedValue(answer(43))
+    expect(await api.sendPin('c1', { lat: 56.95, lng: 24.1, accuracy: 12 })).toEqual({
+      ok: true,
+      value: 43,
+    })
+    expect(client.rpc).toHaveBeenCalledWith('send_pin', {
+      conversation: 'c1',
+      lat: 56.95,
+      lng: 24.1,
+      accuracy: 12,
+    })
+  })
+
+  it.each([
+    ['chat.pin', 'pin'],
+    ['chat.pin_vague', 'pinVague'],
+    ['chat.pins_off', 'pinsOff'],
+  ])('says why it was refused: %s', async (message, key) => {
+    client.rpc.mockResolvedValue(refused(message, '22023'))
+    expect(await api.sendPin('c1', { lat: 56.95, lng: 24.1, accuracy: 12 })).toEqual({
+      ok: false,
+      error: key,
+    })
+  })
+
+  it('asks whether pins may be shared in a chat', async () => {
+    client.rpc.mockResolvedValue(answer(true))
+    expect(await api.chatExtras('c1')).toEqual({ ok: true, value: true })
+    expect(client.rpc).toHaveBeenCalledWith('chat_extras', { conversation: 'c1' })
   })
 })
 

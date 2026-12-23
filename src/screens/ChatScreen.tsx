@@ -12,10 +12,17 @@ import { Composer } from '../features/chat/Composer'
 import { MessageList } from '../features/chat/MessageList'
 import { MessageSheet } from '../features/chat/MessageSheet'
 import { RemovalSheet } from '../features/chat/RemovalSheet'
+import { ShareLocationSheet } from '../features/chat/ShareLocationSheet'
 import { useChatMessages, useConversations } from '../features/chat/useChat'
 import { ChatBadge } from '../features/chat/ChatBadge'
 import { useLiveNow } from '../features/live/liveContext'
-import { markRead, muteConversation, type ChatMessage, type Conversation } from '../lib/api/chat'
+import {
+  chatExtras,
+  markRead,
+  muteConversation,
+  type ChatMessage,
+  type Conversation,
+} from '../lib/api/chat'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { useOnline } from '../pwa/useOnline'
 import './KinScreen.css'
@@ -154,6 +161,19 @@ function ChatBody({ conversationId, chat }: { conversationId: string; chat: Conv
     height: 0,
   })
   const nearEnd = useRef(true)
+  // Share my location: direct messages only for now; groups come with their warning (M9b task 5).
+  const friendChat = chat?.kind === 'friend'
+  const [pins, setPins] = useState(false)
+  useEffect(() => {
+    if (!friendChat) return
+    let current = true
+    void chatExtras(conversationId).then((result) => {
+      if (current) setPins(result.ok && result.value)
+    })
+    return () => {
+      current = false
+    }
+  }, [conversationId, friendChat])
 
   const newest = messages[messages.length - 1]?.id
   const oldest = messages[0]?.id
@@ -204,6 +224,18 @@ function ChatBody({ conversationId, chat }: { conversationId: string; chat: Conv
     })
   }
 
+  function shareLocation() {
+    const title = t('chat.pin.shareTitle')
+    sheet.open(
+      <ShareLocationSheet
+        conversationId={conversationId}
+        name={chat?.title ?? ''}
+        onSent={reload}
+      />,
+      { label: title },
+    )
+  }
+
   function openWhy(message: ChatMessage) {
     sheet.open(<RemovalSheet conversationId={conversationId} messageId={message.id} />, {
       label: t('chat.removal.title'),
@@ -250,7 +282,11 @@ function ChatBody({ conversationId, chat }: { conversationId: string; chat: Conv
         // Direct messages off on either side (task 13): readable, closed for writing.
         <p className="screen-note chat-closed">{t('chat.closed')}</p>
       ) : (
-        <Composer conversationId={conversationId} onSent={reload} />
+        <Composer
+          conversationId={conversationId}
+          onSent={reload}
+          onShareLocation={friendChat && pins ? shareLocation : undefined}
+        />
       )}
     </>
   )
