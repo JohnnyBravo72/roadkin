@@ -279,13 +279,13 @@ Version 0.7.23 · **Waiting** · any account
 4. A bike you added before still shows its engine size and km as before.
 
 ### 29. The Garage shows each bike's next service (M8 task 4, part 1, RK-168)
-Version 0.7.24 · **Not live yet** · an account with a bike that has a service item and an odometer reading
+Version 0.7.24 · **Waiting** · an account with a bike that has a service item and an odometer reading
 
 1. Home › Garage: under the bike's name, "Next:" and the item, with how many km or until when, as on Home's card. It is yellow when the service is soon or due.
 2. A bike with no service items (or none with an interval) shows no "Next:" line.
 
 ### 30. A push when a service is due (M8 task 4, part 2, RK-169)
-Version 0.7.25 · **Not live yet** · an account with a bike, on a phone with notifications on
+Version 0.7.25 · **Waiting** · an account with a bike, on a phone with notifications on
 
 1. Settings › Notifications: a Garage heading with Service reminders, on.
 2. On the bike's page, add a service item that is already due, for example Oil, every 12 months, last done more than a year ago.
