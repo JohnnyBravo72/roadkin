@@ -69,6 +69,78 @@ test('a rider takes a thematic quest: its card, then its page with the route and
   expect(errors).toEqual([])
 })
 
+test('distance from you: asked on a tap, worked out on the phone, nearest quest first', async ({
+  page,
+  context,
+}) => {
+  const errors = collectErrors(page)
+  await fakeOpenFreeMap(context)
+  const gauja = coastQuest({
+    id: 'q-gauja',
+    title: { en: 'Castles of the Gauja' },
+    quest_checkpoints: [
+      {
+        id: 'g-1',
+        position: 1,
+        name: { en: 'Sigulda' },
+        photo_rule: { en: 'The castle' },
+        lng: 24.86,
+        lat: 57.154,
+      },
+    ],
+  })
+  await start(page, [coastQuest(), gauja])
+  // Location isn't allowed yet: the list asks, and nothing is worked out until the rider taps.
+  await page.goto('/quest/thematic')
+  const cards = page.locator('.quest-card')
+  await expect(cards).toHaveCount(2)
+  await expect(cards.nth(0)).toContainText('Lighthouses of the gulf')
+  await expect(page.getByText(/km from you/)).toHaveCount(0)
+
+  await context.grantPermissions(['geolocation'])
+  await context.setGeolocation({ latitude: 57.15, longitude: 24.85, accuracy: 20 })
+  await page.getByRole('button', { name: 'Use my location' }).click()
+  await expect(page.getByText(/worked out on this phone and never sent/)).toBeVisible()
+  // Nearest first: the Gauja quest starts under 1 km away, the coast one about 51 km.
+  await expect(cards.nth(0)).toContainText('Castles of the Gauja')
+  await expect(cards.nth(0)).toContainText('Less than 1 km from you')
+  await expect(cards.nth(1)).toContainText('51 km from you')
+
+  // On the quest's page, each checkpoint says how far it is, and the map numbers its pins.
+  await cards.nth(1).click()
+  const checkpoints = page.locator('.quest-checkpoint')
+  await expect(checkpoints.nth(0)).toContainText('51 km from you')
+  await expect(checkpoints.nth(1)).toContainText('30 km from you')
+  await expect(checkpoints.nth(2)).toContainText('73 km from you')
+  await expect(page.locator('.route-pin')).toHaveText(['1', '2', '3'])
+  expect(errors).toEqual([])
+})
+
+test('a rider who keeps location off is told so and still sees the quests', async ({
+  page,
+  context,
+}) => {
+  await context.clearPermissions()
+  await page.addInitScript(() => {
+    // As a phone where RoadKin's location is off.
+    navigator.geolocation.getCurrentPosition = (_ok, fail) =>
+      fail?.({
+        code: 1,
+        PERMISSION_DENIED: 1,
+        POSITION_UNAVAILABLE: 2,
+        TIMEOUT: 3,
+        message: '',
+      } as GeolocationPositionError)
+  })
+  await start(page, [coastQuest()])
+  await page.goto('/quest/thematic')
+  await page.getByRole('button', { name: 'Use my location' }).click()
+  await expect(
+    page.getByText("Location is off for RoadKin in this phone's settings."),
+  ).toBeVisible()
+  await expect(page.getByRole('link', { name: /Lighthouses of the gulf/ })).toBeVisible()
+})
+
 test('partners with no quests yet say so', async ({ page }) => {
   await start(page, [coastQuest()])
   await page.goto('/quest/partners')

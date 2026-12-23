@@ -3,3 +3,18 @@
   border-radius: var(--r-card);
   overflow: hidden;
 }
+
+/* A checkpoint's pin: its number in a cyan ring (the route's colour), at the point itself. */
+.route-pin {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid var(--visor);
+  background: var(--night);
+  color: var(--paper);
+  font-size: var(--fs-body-s);
+  font-weight: 700;
+  box-shadow: var(--card-highlight);
+}

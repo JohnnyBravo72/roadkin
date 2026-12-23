@@ -4,8 +4,17 @@ import { loadMapLibre, loadStyle } from './loadMapLibre'
 import { mapCredit, withCredit, type LngLat } from './mapStyle'
 import './RouteMap.css'
 
+/** A checkpoint's pin: its number in a ring, in the checkpoints' order (M9 task 4). */
+function numberedPin(number: number, label: string): HTMLElement {
+  const element = document.createElement('div')
+  element.className = 'route-pin num'
+  element.textContent = String(number)
+  element.setAttribute('aria-label', label)
+  return element
+}
+
 /**
- * A route on the map, and its checkpoints as pins (M9 task 3, parts 3b and 3c): fitted to the
+ * A route on the map, and its checkpoints as numbered pins (M9 task 3, parts 3b and 3c): fitted to the
  * route, north up, with OpenFreeMap's and OpenStreetMap's credit. Loaded only when shown.
  */
 export function RouteMap({
@@ -66,7 +75,13 @@ export function RouteMap({
             layout: { 'line-join': 'round', 'line-cap': 'round' },
             paint: { 'line-color': color, 'line-width': 4 },
           })
-          for (const pin of pins) new lib.Marker().setLngLat(pin).addTo(map)
+          pins.forEach((pin, index) =>
+            new lib.Marker({
+              element: numberedPin(index + 1, t('quests.pin', { number: index + 1 })),
+            })
+              .setLngLat(pin)
+              .addTo(map),
+          )
           setStatus('ready')
         })
         map.on('error', (event) => {

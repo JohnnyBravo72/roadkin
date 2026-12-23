@@ -436,6 +436,8 @@ export interface QuestCard {
   themeIcon: string | null
   partnerName: string | null
   checkpointCount: number
+  /** The first checkpoint's place, longitude first, for the distance from the rider. */
+  start: [number, number] | null
   availableFrom: string | null
   availableUntil: string | null
 }
@@ -464,7 +466,16 @@ interface CardRow {
   available_until: string | null
   quest_themes: { name: unknown; icon: string } | null
   partners: { name: string } | null
-  quest_checkpoints?: unknown[]
+  quest_checkpoints?: { position?: number; lat?: number; lng?: number }[]
+}
+
+function firstPlace(
+  checkpoints: { position?: number; lat?: number; lng?: number }[],
+): [number, number] | null {
+  const first = [...checkpoints].sort((a, b) => (a.position ?? 0) - (b.position ?? 0))[0]
+  return first && typeof first.lng === 'number' && typeof first.lat === 'number'
+    ? [first.lng, first.lat]
+    : null
 }
 
 const toCard = (row: CardRow): QuestCard => ({
@@ -481,6 +492,7 @@ const toCard = (row: CardRow): QuestCard => ({
   themeIcon: row.quest_themes?.icon ?? null,
   partnerName: row.partners?.name ?? null,
   checkpointCount: row.quest_checkpoints?.length ?? 0,
+  start: firstPlace(row.quest_checkpoints ?? []),
   availableFrom: row.available_from,
   availableUntil: row.available_until,
 })
@@ -498,7 +510,7 @@ export function availableToday(
 
 /** Published quests of one kind, newest first. Staff see the same as riders here. */
 export async function publishedQuests(kind: QuestKind): Promise<KinApiResult<QuestCard[]>> {
-  const columns: string = `${CARD_COLUMNS}, quest_checkpoints(id)`
+  const columns: string = `${CARD_COLUMNS}, quest_checkpoints(id, position, lat, lng)`
   const result = await call(() =>
     supabase()
       .from('quests')
@@ -536,7 +548,10 @@ export async function questDetail(id: string): Promise<KinApiResult<QuestDetail 
   return {
     ok: true,
     value: {
-      ...toCard({ ...row, quest_checkpoints: row.quest_checkpoints }),
+      ...toCard({
+        ...row,
+        quest_checkpoints: row.quest_checkpoints as unknown as CardRow['quest_checkpoints'],
+      }),
       status: row.status as QuestStatus,
       inOrder: row.in_order,
       routeLine: row.route_line,

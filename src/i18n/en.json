@@ -2213,6 +2213,18 @@
     "checkpoints_one": "{{count}} checkpoint",
     "checkpoints_other": "{{count}} checkpoints",
     "points_one": "{{count}} point",
-    "points_other": "{{count}} points"
+    "points_other": "{{count}} points",
+    "near": {
+      "use": "Use my location",
+      "list": "See how far each quest starts from you. Worked out on this phone: your position is never sent or kept.",
+      "page": "See how far each checkpoint is from you. Worked out on this phone: your position is never sent or kept.",
+      "onPhone": "Distance from where you are now, worked out on this phone and never sent.",
+      "under1": "Less than 1 km from you",
+      "km_one": "{{count}} km from you",
+      "km_other": "{{count}} km from you",
+      "denied": "Location is off for RoadKin in this phone's settings.",
+      "failed": "Your position isn't available right now. Try again in a moment."
+    },
+    "pin": "Checkpoint {{number}}"
   }
 }
