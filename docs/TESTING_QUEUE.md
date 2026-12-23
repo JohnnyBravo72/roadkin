@@ -331,7 +331,7 @@ Version 0.7.31 · **Waiting** · the admin account, with the code
 4. Open it again: the hours are as typed. Delete place, Tap again to delete: the list is empty again.
 
 ### 36. The quest editor: themes and a quest's details (M9 task 3, part 3a, RK-187)
-Version 0.7.33 · **Not live yet** · the admin account, with the code
+Version 0.7.33 · **Waiting** · the admin account, with the code
 
 1. Settings › Admin › Content: Quests. It says there are no themes yet.
 2. Add theme: a short name with a space is refused. Type coast, the name in English and Latvian, pick an icon, Published, Save: the theme is listed.
@@ -339,24 +339,29 @@ Version 0.7.33 · **Not live yet** · the admin account, with the code
 4. Delete draft, Tap again to delete: the list says there are no quests yet. The audit log shows the theme and the quest added, and the quest deleted.
 
 ### 37. A quest's route from a GPX file (M9 task 3, part 3b, RK-187)
-Version 0.7.34 · **Not live yet** · the admin account, with the code, and a GPX file of a ride in Latvia (from any route planner, not a rider's own track)
+Version 0.7.34 · **Waiting** · the admin account, with the code, and a GPX file of a ride in Latvia (from any route planner, not a rider's own track)
 
 1. Open a draft quest: Route says "No route yet." Add from a GPX file, pick the file: "Route saved.", the route shows on the map with its km, and the button now says Replace from a GPX file.
 2. A GPX of a route outside the Baltics is refused: "That route leaves the Baltics."
 
 ### 38. A quest's checkpoints, and publishing it (M9 task 3, part 3c, RK-187)
-Version 0.7.35 · **Not live yet** · the admin account, with the code, and a draft quest with its title in English and Latvian and a route
+Version 0.7.35 · **Waiting** · the admin account, with the code, and a draft quest with its title in English and Latvian and a route
 
 1. On the quest: Publish quest, then Tap again to confirm: "Add at least one checkpoint first."
 2. Add checkpoint: name and photo rule in English and Latvian, Pick on the map, 100 m, Save: the list shows "1." and its name, and its pin is on the route.
 3. Publish quest, Tap again: "Quest published.", Add checkpoint is gone, and the quest is Published. Archive quest, Tap again: "Quest archived."
 
 ### 39. A quest's new version, moving checkpoints and its cover (M9 task 3, part 3d, RK-187)
-Version 0.7.36 · **Not live yet** · the admin account, with the code, and a published quest with two checkpoints
+Version 0.7.36 · **Waiting** · the admin account, with the code, and a published quest with two checkpoints
 
 1. Open the published quest: no arrows beside its checkpoints. Copy as new version: a draft opens, saying it is a new version and that publishing it archives the one it replaces.
 2. In the draft, move the second checkpoint up: the list shows it first. Add cover, pick a landscape photo: "Cover saved." and it shows.
 3. Publish the draft: it is published, and the old quest is now Archived in the list.
+
+### 40. A quest's history (M9 task 3, part 3d, RK-187)
+Version 0.7.37 · **Waiting** · the admin account, with the code, and a quest changed a few times
+
+1. Open the quest: under its cover, History lists what was changed (the quest or a checkpoint), when, and by "You".
 
 ### 41. The Quest tab: quests to take (M9 task 4, part 1, RK-139, RK-144)
 Version 0.7.38 · **Not live yet** · any account, and a published thematic quest (made in the admin area)
