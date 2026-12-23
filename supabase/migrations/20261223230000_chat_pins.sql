@@ -15,11 +15,14 @@ alter table private.app_switches drop constraint app_switches_key_check;
 alter table private.app_switches add constraint app_switches_key_check
   check (key in ('groups_for_everyone', 'pins_photos_direct', 'pins_photos_groups'));
 
--- Their first setting; the audit log notes it, with no admin. From now on only an admin changes them.
+-- Their first setting, made here as the groups switch's was, before the audit log watches them:
+-- every change after this is an admin's, and is logged.
+alter table private.app_switches disable trigger app_switches_audit;
 insert into private.app_switches (key, is_on) values
   ('pins_photos_direct', true),
   ('pins_photos_groups', false)
 on conflict (key) do nothing;
+alter table private.app_switches enable trigger app_switches_audit;
 
 comment on table private.app_switches is
   'App-wide switches an admin turns on and off: groups for everyone, and pins and photos in direct messages and in groups (D83). In the audit log.';
@@ -140,28 +143,6 @@ begin
 end;
 $$;
 
--- After a message is in: the chat's time, the sender's own reading, and an empty signal to its
--- other readers (never across a block).
-create function private.after_chat_send(conversation uuid, me uuid)
-returns void
-language plpgsql
-volatile
-security definer
-set search_path = ''
-as $$
-declare
-  someone uuid;
-begin
-  update public.conversations c set last_message_at = now() where c.id = after_chat_send.conversation;
-  insert into public.conversation_reads (conversation_id, rider_id, last_read_at)
-  values (after_chat_send.conversation, me, now())
-  on conflict (conversation_id, rider_id) do update set last_read_at = excluded.last_read_at;
-  for someone in select private.chat_listeners(after_chat_send.conversation, me) loop
-    perform private.chat_signal(someone);
-  end loop;
-end;
-$$;
-
 -- As before (20261221140000_direct_messages.sql), its checks shared with send_pin.
 create or replace function public.send_message(conversation uuid, body text)
 returns bigint
@@ -175,6 +156,7 @@ declare
   -- Line breaks and tabs are kept; other control characters are refused.
   tidy text := btrim(replace(coalesce(send_message.body, ''), E'\r\n', E'\n'), E' \n\t');
   new_message bigint;
+  someone uuid;
 begin
   if char_length(tidy) not between 1 and 1000 or translate(tidy, E'\n\t', '') ~ '[[:cntrl:]]' then
     raise exception 'chat.body' using errcode = '22023';
@@ -183,7 +165,14 @@ begin
   insert into public.messages (conversation_id, sender_id, body)
   values (send_message.conversation, me, tidy)
   returning id into new_message;
-  perform private.after_chat_send(send_message.conversation, me);
+  update public.conversations c set last_message_at = now() where c.id = send_message.conversation;
+  insert into public.conversation_reads (conversation_id, rider_id, last_read_at)
+  values (send_message.conversation, me, now())
+  on conflict (conversation_id, rider_id) do update set last_read_at = excluded.last_read_at;
+
+  for someone in select private.chat_listeners(send_message.conversation, me) loop
+    perform private.chat_signal(someone);
+  end loop;
   return new_message;
 end;
 $$;
@@ -202,6 +191,7 @@ as $$
 declare
   me uuid := private.group_rider();
   new_message bigint;
+  someone uuid;
 begin
   if send_pin.lat is null or send_pin.lng is null or send_pin.accuracy is null
      or send_pin.lat not between -90 and 90 or send_pin.lng not between -180 and 180
@@ -226,7 +216,14 @@ begin
     greatest(ceil(send_pin.accuracy), 1)::integer,
     now() + interval '3 hours'
   );
-  perform private.after_chat_send(send_pin.conversation, me);
+  update public.conversations c set last_message_at = now() where c.id = send_pin.conversation;
+  insert into public.conversation_reads (conversation_id, rider_id, last_read_at)
+  values (send_pin.conversation, me, now())
+  on conflict (conversation_id, rider_id) do update set last_read_at = excluded.last_read_at;
+
+  for someone in select private.chat_listeners(send_pin.conversation, me) loop
+    perform private.chat_signal(someone);
+  end loop;
   return new_message;
 end;
 $$;
@@ -452,7 +449,6 @@ $$;
 revoke all on function private.chat_extras_on(uuid) from public, anon, authenticated;
 revoke all on function private.reads_live_chat(uuid) from public, anon, authenticated;
 revoke all on function private.check_chat_send(uuid, uuid) from public, anon, authenticated;
-revoke all on function private.after_chat_send(uuid, uuid) from public, anon, authenticated;
 revoke all on function private.messages_pin_gone() from public, anon, authenticated;
 revoke all on function private.expire_chat_pins() from public, anon, authenticated;
 revoke all on function public.chat_extras(uuid) from public, anon;

@@ -8,7 +8,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(34);
+select plan(35);
 
 create function pg_temp.act_as(suffix text) returns void language sql as $$
   select set_config('request.jwt.claims',
@@ -41,6 +41,11 @@ select ok(
     select 1 from pg_trigger where tgrelid = 'private.message_pins'::regclass and not tgisinternal
   ),
   'A pin''s place is never audited'
+);
+select ok(
+  (select prosrc ~ 'private\.chat_listeners\(send_pin\.conversation, me\)' from pg_proc
+       where oid = 'public.send_pin(uuid, double precision, double precision, double precision)'::regprocedure),
+  'A pin signals only the chat''s listeners, with the same empty signal as a message'
 );
 select ok(
   not has_function_privilege('anon', 'public.send_pin(uuid, double precision, double precision, double precision)', 'execute')
