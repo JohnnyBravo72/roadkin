@@ -168,3 +168,11 @@
   align-items: center;
   gap: 12px;
 }
+
+/* A partner's logo (M9 task 1): the square it was saved as. */
+.admin-logo {
+  width: 96px;
+  height: 96px;
+  border-radius: var(--r-sm);
+  object-fit: cover;
+}

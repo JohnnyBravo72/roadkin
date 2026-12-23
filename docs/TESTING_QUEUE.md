@@ -309,8 +309,15 @@ Version 0.7.28 · **Waiting** · two accounts, A and B, friends, B with notifica
 3. On A: Riders who may alert me, Say no to B. On B: A's row says "A said no to your SOS".
 
 ### 33. The engine size on the bike's page (small-fixes batch F9)
-Version 0.7.29 · **Not live yet** · any account with a bike that has no engine size
+Version 0.7.29 · **Waiting** · any account with a bike that has no engine size
 
 1. Open the bike's page: in the Odometer card, under the odometer, a field "Add engine size". Type 20 and Save engine size: it says the size must be from 49 to 3000 cc.
 2. Type 1084 and Save: "Engine size saved.", the card shows 1,084 cc, and the line under the bike's name has it too. The field is now "Change engine size".
 3. Edit bike still has Engine size, with the new value; Add bike still has neither engine size nor odometer.
+
+### 34. A partner's logo (M9 task 1, part 2b, RK-189)
+Version 0.7.30 · **Not live yet** · the admin account, with the code, and a picture on the phone
+
+1. Admin › Partners › Add partner: under the name, "Save the partner first, then add its logo."
+2. Save a partner, open it: "No logo yet." Add logo, pick a picture: "Logo saved." and the logo shows.
+3. Change logo, pick another: the new one shows. Remove logo: "Logo removed." and "No logo yet." again.

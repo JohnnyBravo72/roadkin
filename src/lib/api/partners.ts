@@ -41,17 +41,20 @@ export interface PartnerFields {
 
 export interface Partner extends PartnerFields {
   id: string
+  /** In the public bucket partner-media (partnerLogoUrl); null without a logo. */
+  logoPath: string | null
   updatedAt: string
 }
 
 const COLUMNS =
-  'id, category, name, description, website, phone, email, languages, status, updated_at'
+  'id, category, name, description, logo_path, website, phone, email, languages, status, updated_at'
 
 interface PartnerRow {
   id: string
   category: string
   name: string
   description: unknown
+  logo_path: string | null
   website: string | null
   phone: string | null
   email: string | null
@@ -72,6 +75,7 @@ function toPartner(row: PartnerRow): Partner {
         texts[lang] as string,
       ]),
     ),
+    logoPath: row.logo_path,
     website: row.website,
     phone: row.phone,
     email: row.email,
@@ -114,4 +118,39 @@ export async function savePartner(
 export async function deletePartner(id: string): Promise<KinApiResult<null>> {
   const result = await call(() => supabase().from('partners').delete().eq('id', id))
   return result.ok ? { ok: true, value: null } : result
+}
+
+const MEDIA = 'partner-media'
+
+/** A logo's public address (the bucket is public: anyone may show it). */
+export function partnerLogoUrl(path: string): string {
+  return supabase().storage.from(MEDIA).getPublicUrl(path).data.publicUrl
+}
+
+/**
+ * Puts up a new logo (already re-encoded on the phone: no metadata), or with null takes it away;
+ * the old file goes once the partner points elsewhere. Answers the new path.
+ */
+export async function setPartnerLogo(
+  partnerId: string,
+  image: { blob: Blob; extension: string } | null,
+  oldPath: string | null,
+): Promise<KinApiResult<string | null>> {
+  const storage = () => supabase().storage.from(MEDIA)
+  const path = image ? `partners/${partnerId}/${Date.now()}.${image.extension}` : null
+  if (image && path) {
+    const uploaded = await call(() =>
+      storage().upload(path, image.blob, { contentType: image.blob.type, upsert: false }),
+    )
+    if (!uploaded.ok) return uploaded
+  }
+  const saved = await call(() =>
+    supabase().from('partners').update({ logo_path: path }).eq('id', partnerId),
+  )
+  if (!saved.ok) {
+    if (path) await call(() => storage().remove([path]))
+    return saved
+  }
+  if (oldPath) await call(() => storage().remove([oldPath]))
+  return { ok: true, value: path }
 }

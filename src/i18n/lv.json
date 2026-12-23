@@ -1679,6 +1679,14 @@
       "confirmDelete": "Pieskaries vēlreiz, lai dzēstu",
       "deleted": "Izdzēsts: {{name}}.",
       "statusNote": "Braucēji redz tikai publicētos partnerus. Lai publicētu, uzraksti aprakstu angliski un latviski.",
+      "noLogo": "Logotipa vēl nav.",
+      "addLogo": "Pievienot logotipu",
+      "changeLogo": "Mainīt logotipu",
+      "removeLogo": "Noņemt logotipu",
+      "logoSaved": "Logotips saglabāts.",
+      "logoRemoved": "Logotips noņemts.",
+      "logoAlt": "{{name}} logotips",
+      "logoAfterSave": "Vispirms saglabā partneri, tad pievieno logotipu.",
       "fields": {
         "category": "Kategorija",
         "name": "Nosaukums",
@@ -1687,7 +1695,8 @@
         "phone": "Tālrunis",
         "email": "E-pasts",
         "languages": "Runātās valodas",
-        "status": "Statuss"
+        "status": "Statuss",
+        "logo": "Logotips"
       },
       "errors": {
         "name": "Ievadi nosaukumu, līdz 80 rakstzīmēm.",

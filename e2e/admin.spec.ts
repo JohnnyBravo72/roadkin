@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { mockAdminServer, RIGHT_CODE, SECRET } from './adminMock'
+import { expectNoMetadata, phonePhoto } from './phonePhoto'
 import { INTRO_SEEN_STORAGE_KEY } from './fakeSupabase'
 import {
   collectErrors,
@@ -206,6 +207,50 @@ test('an admin adds a partner, publishes it with both texts, and deletes it (M9 
   await page.getByRole('button', { name: 'Tap again to delete' }).click()
   await expect(page.getByText('No partners yet.')).toBeVisible()
   expect(server.partners).toEqual([])
+  expect(errors).toEqual([])
+})
+
+test("a partner's logo: added once it is saved, without metadata, and removed (M9 task 1)", async ({
+  page,
+}) => {
+  const errors = collectErrors(page)
+  await start(page)
+  const server = await mockAdminServer(page, 'admin', { verified: true, codeHoursAgo: 1 })
+  await page.goto('/admin/partners/new')
+  await expect(page.getByText('Save the partner first, then add its logo.')).toBeVisible()
+
+  const id = '00000000-0000-4000-8000-0000000000c1'
+  server.partners.push({
+    id,
+    category: 'service',
+    name: 'Moto Serviss',
+    description: {},
+    logo_path: null,
+    website: null,
+    phone: null,
+    email: null,
+    languages: [],
+    status: 'draft',
+    updated_at: '2026-12-23T10:00:00Z',
+  })
+  await page.goto(`/admin/partners/${id}`)
+  await expect(page.getByText('No logo yet.')).toBeVisible()
+  const chooser = page.waitForEvent('filechooser')
+  await page.getByRole('button', { name: 'Add logo' }).click()
+  await (
+    await chooser
+  ).setFiles({ name: 'logo.jpg', mimeType: 'image/jpeg', buffer: await phonePhoto(page) })
+  await expect(page.getByText('Logo saved.')).toBeVisible()
+  await expect(page.getByRole('img', { name: 'Logo of Moto Serviss' })).toBeVisible()
+  const [path, file] = [...server.media.entries()][0]
+  expect(path).toMatch(new RegExp(`^partners/${id}/[0-9]{13}\\.(webp|jpg)$`))
+  expect(server.partners[0].logo_path).toBe(path)
+  expectNoMetadata(file.bytes)
+
+  await page.getByRole('button', { name: 'Remove logo' }).click()
+  await expect(page.getByText('Logo removed.')).toBeVisible()
+  expect(server.partners[0].logo_path).toBeNull()
+  expect(server.media.size).toBe(0)
   expect(errors).toEqual([])
 })
 
