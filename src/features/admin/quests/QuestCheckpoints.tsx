@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
-import { adminQuestCheckpointPath, adminQuestPath } from '../../../app/paths'
+import { adminQuestCheckpointPath, adminQuestPath, questPath } from '../../../app/paths'
 import { Icon } from '../../../components/icons/Icon'
 import { useToast } from '../../../components/toast/toastContext'
 import {
@@ -151,6 +151,9 @@ export function QuestPublish({ quest, onChanged }: { quest: Quest; onChanged: ()
       <p className="screen-note">
         {t(publishing ? 'admin.quests.publishNote' : 'admin.quests.archiveNote')}
       </p>
+      <Link to={questPath(quest.id)} className="btn btn-ghost">
+        {t('admin.quests.preview')}
+      </Link>
       {publishing && quest.replaces ? (
         <p className="screen-note">{t('admin.quests.replacesNote')}</p>
       ) : null}

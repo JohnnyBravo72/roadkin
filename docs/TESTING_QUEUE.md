@@ -359,6 +359,14 @@ Version 0.7.36 · **Waiting** · the admin account, with the code, and a publish
 3. Publish the draft: it is published, and the old quest is now Archived in the list.
 
 ### 40. A quest's history (M9 task 3, part 3d, RK-187)
-Version 0.7.37 · **Not live yet** · the admin account, with the code, and a quest changed a few times
+Version 0.7.37 · **Waiting** · the admin account, with the code, and a quest changed a few times
 
 1. Open the quest: under its cover, History lists what was changed (the quest or a checkpoint), when, and by "You".
+
+### 41. The Quest tab: quests to take (M9 task 4, part 1, RK-139, RK-144)
+Version 0.7.38 · **Not live yet** · any account, and a published thematic quest (made in the admin area)
+
+1. Quest tab: Take a quest with Thematic and Partners; Create own quest with "Coming soon"; Challenges as Soon.
+2. Thematic: the quest's card with its cover, theme, km, checkpoints, points and (if set) Beginner-friendly. A draft quest is never listed.
+3. Open it: the summary, the route in cyan with the checkpoints on it, and each checkpoint numbered with its photo rule and hint. There is no Start quest yet.
+4. On the admin account, a draft's Preview opens the same page with a note that riders don't see it yet.

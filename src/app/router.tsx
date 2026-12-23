@@ -48,6 +48,8 @@ import { PrivacyChoiceScreen } from '../screens/PrivacyChoiceScreen'
 import { PrivacyScreen } from '../screens/PrivacyScreen'
 import { ProfileScreen } from '../screens/ProfileScreen'
 import { ProgressScreen } from '../screens/ProgressScreen'
+import { QuestDetailScreen } from '../screens/QuestDetailScreen'
+import { QuestListScreen } from '../screens/QuestListScreen'
 import { QuestScreen } from '../screens/QuestScreen'
 import { RiderLinkScreen } from '../screens/RiderLinkScreen'
 import { RiderScreen } from '../screens/RiderScreen'
@@ -90,6 +92,8 @@ export const routes: RouteObject[] = [
         ),
       },
       { path: paths.quest, element: <QuestScreen /> },
+      { path: paths.questList, element: <QuestListScreen /> },
+      { path: paths.questDetail, element: <QuestDetailScreen /> },
       { path: paths.ride, element: <RideScreen /> },
       { path: paths.rideNew, element: <RideOutFormScreen /> },
       { path: paths.rideOut, element: <RideOutScreen /> },

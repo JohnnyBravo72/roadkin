@@ -6,6 +6,9 @@ export const paths = {
   // The five tabs
   home: '/',
   quest: '/quest',
+  /** Quest › Thematic or Partners (M9 task 4), and one quest's page. */
+  questList: '/quest/:kind',
+  questDetail: '/quests/:questId',
   ride: '/ride',
   map: '/map',
   pitstop: '/pitstop',
@@ -228,4 +231,14 @@ export function adminQuestCheckpointPath(questId: string, checkpointId: string):
   return paths.adminQuestCheckpoint
     .replace(':questId', encodeURIComponent(questId))
     .replace(':checkpointId', encodeURIComponent(checkpointId))
+}
+
+/** Quest › Thematic or Partners. */
+export function questListPath(kind: 'thematic' | 'partners'): string {
+  return paths.questList.replace(':kind', kind)
+}
+
+/** One quest's page. */
+export function questPath(questId: string): string {
+  return paths.questDetail.replace(':questId', encodeURIComponent(questId))
 }
