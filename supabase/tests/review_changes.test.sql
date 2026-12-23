@@ -12,6 +12,9 @@ create extension if not exists pgtap with schema extensions;
 
 select plan(28);
 
+-- Groups and chat for the tester list only, as when these checks were written (*_groups_for_everyone.sql).
+update private.app_switches set is_on = false;
+
 create function pg_temp.act_as(suffix text, level text default 'aal1') returns void language sql as $$
   select set_config('request.jwt.claims',
     case when suffix is null then ''

@@ -1569,6 +1569,10 @@ export type Database = {
           who_leaves: string
         }[]
       }
+      groups_for_everyone: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       groups_open_to_me: { Args: Record<PropertyKey, never>; Returns: boolean }
       hand_over_group: {
         Args: { group_id: string; rider: string }
@@ -2198,6 +2202,7 @@ export type Database = {
         Args: { group_id: string; rider: string; role: string }
         Returns: string
       }
+      set_groups_for_everyone: { Args: { is_on: boolean }; Returns: boolean }
       set_handle: { Args: { handle: string }; Returns: string }
       set_join_mode: {
         Args: { group_id: string; join_mode: string }

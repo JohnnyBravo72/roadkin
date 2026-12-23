@@ -4,8 +4,8 @@ import { RIDER, SESSION_STORAGE_KEY } from './supabaseMock'
 
 /**
  * Staff sign-in (M7 tasks 1 and 2) answered inside the test like Supabase: my_staff_role, the
- * authenticator app's factor (set up, challenge, verify) and the audit log, which answers only a
- * session with the second factor. The rules are the database's: supabase/tests/staff.test.sql.
+ * authenticator app's factor (set up, challenge, verify), the audit log and the switch that opens
+ * groups and chat to everyone (D79), which answer only an admin's session with the second factor. The rules are the database's: supabase/tests/staff.test.sql.
  * Register after mockSupabaseAuth.
  */
 export const RIGHT_CODE = '246810'
@@ -17,6 +17,8 @@ export interface AdminServer {
   /** Unfinished set-ups that were cleared away. */
   cleared: number
   log: Record<string, unknown>[]
+  /** Groups and chat open to everyone (D79); it starts on. */
+  groupsOpen: boolean
 }
 
 const CORS = {
@@ -94,7 +96,7 @@ export async function mockAdminServer(
       [SESSION_STORAGE_KEY, token, exp] as const,
     )
   }
-  const server: AdminServer = { verified, cleared: 0, log: [] }
+  const server: AdminServer = { verified, cleared: 0, log: [], groupsOpen: true }
   let pending = unfinished
   const factor = (status: string) => ({
     id: FACTOR_ID,
@@ -126,7 +128,7 @@ export async function mockAdminServer(
     })
 
   await page.route(
-    /\/(auth\/v1\/(user|factors.*)|rest\/v1\/(rpc\/my_staff_role|admin_audit_log.*))$/,
+    /\/(auth\/v1\/(user|factors.*)|rest\/v1\/(rpc\/(my_staff_role|(set_)?groups_for_everyone)|admin_audit_log.*))$/,
     (route) => {
       const request = route.request()
       if (!request.url().startsWith(FAKE_SUPABASE_URL)) return route.fallback()
@@ -135,6 +137,15 @@ export async function mockAdminServer(
       const level = codeLevel(request.headers().authorization)
 
       if (path.endsWith('/rpc/my_staff_role')) return json(route, role)
+      if (path.endsWith('groups_for_everyone')) {
+        if (level !== 'aal2' || role !== 'admin') {
+          return json(route, { code: '42501', message: 'admin.forbidden' }, 403)
+        }
+        if (path.endsWith('/set_groups_for_everyone')) {
+          server.groupsOpen = (request.postDataJSON() as { is_on: boolean }).is_on
+        }
+        return json(route, server.groupsOpen)
+      }
       if (path.endsWith('/admin_audit_log')) {
         return json(route, level === 'aal2' && role === 'admin' ? server.log : [])
       }

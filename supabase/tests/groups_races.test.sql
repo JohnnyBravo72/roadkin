@@ -16,6 +16,9 @@ create extension if not exists dblink with schema extensions;
 
 select plan(12);
 
+-- Groups and chat for the tester list only, as when these checks were written (*_groups_for_everyone.sql).
+update private.app_switches set is_on = false;
+
 select set_config('race.conn', format(
   'host=%s port=%s dbname=%s user=postgres password=postgres',
   coalesce(host(inet_server_addr()), '127.0.0.1'),
