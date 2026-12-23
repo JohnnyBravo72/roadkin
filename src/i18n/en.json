@@ -1750,6 +1750,13 @@
       "beginnerHint": "Short, paved and easy to find: shown to new riders first.",
       "inOrderHint": "Checkpoints must be done in their order. Off: in any order.",
       "pointsNote": "From 50 to 500. They stay once the quest is published.",
+      "route": "Route",
+      "noRoute": "No route yet.",
+      "addGpx": "Add from a GPX file",
+      "replaceGpx": "Replace from a GPX file",
+      "gpxNote": "A GPX file from any route planner. Its track is thinned to what the line needs.",
+      "routeKept": "A published quest keeps its route.",
+      "routeSaved": "Route saved.",
       "status": {
         "draft": "Draft",
         "published": "Published",
@@ -1791,6 +1798,10 @@
         "name": "Give the name in English and Latvian, up to 60 characters.",
         "icon": "Pick an icon.",
         "taken": "Another theme has that short name.",
+        "gpxUnreadable": "That file isn't a GPX we can read.",
+        "gpxEmpty": "That file has no route in it.",
+        "gpxOutside": "That route leaves the Baltics.",
+        "gpxTooLarge": "That file is over 5 MB.",
         "failed": "That didn't save. Check your connection and try again."
       }
     },

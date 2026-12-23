@@ -5,6 +5,7 @@ import { adminQuestPath, paths } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
 import { SubScreen } from '../components/screen/SubScreen'
 import { QuestForm } from '../features/admin/quests/QuestForm'
+import { QuestRoute } from '../features/admin/quests/QuestRoute'
 import { StaffOnly } from '../features/admin/StaffOnly'
 import { adminQuest, type Quest } from '../lib/api/quests'
 import '../features/admin/Admin.css'
@@ -33,6 +34,8 @@ function QuestEditor({ id }: { id: string | null }) {
   const [state, setState] = useState<
     { status: 'loading' } | { status: 'error' } | { status: 'ready'; quest: Quest | null }
   >(id ? { status: 'loading' } : { status: 'ready', quest: null })
+  // A new route (or later, checkpoints) loads the quest again.
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     if (!id) return
@@ -44,7 +47,7 @@ function QuestEditor({ id }: { id: string | null }) {
     return () => {
       current = false
     }
-  }, [id])
+  }, [id, attempt])
 
   if (state.status === 'loading') {
     return (
@@ -62,13 +65,18 @@ function QuestEditor({ id }: { id: string | null }) {
     )
   }
   return (
-    <QuestForm
-      quest={state.quest}
-      // A new draft opens as itself, ready for its route and checkpoints.
-      onSaved={(savedId) =>
-        void navigate(id ? paths.adminQuests : adminQuestPath(savedId), { replace: true })
-      }
-      onDeleted={() => void navigate(paths.adminQuests, { replace: true })}
-    />
+    <>
+      <QuestForm
+        quest={state.quest}
+        // A new draft opens as itself, ready for its route and checkpoints.
+        onSaved={(savedId) =>
+          void navigate(id ? paths.adminQuests : adminQuestPath(savedId), { replace: true })
+        }
+        onDeleted={() => void navigate(paths.adminQuests, { replace: true })}
+      />
+      {state.quest ? (
+        <QuestRoute quest={state.quest} onChanged={() => setAttempt((n) => n + 1)} />
+      ) : null}
+    </>
   )
 }

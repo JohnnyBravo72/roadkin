@@ -64,6 +64,8 @@ export interface Quest extends QuestFields {
   id: string
   status: QuestStatus
   routeKm: number | null
+  /** The route's points, longitude first; null without one. */
+  routeLine: [number, number][] | null
   updatedAt: string
 }
 
@@ -134,8 +136,9 @@ export async function saveQuestTheme(
 }
 
 // ---------- quests ----------
-const QUEST_COLUMNS =
-  'id, kind, theme_id, partner_id, title, summary, difficulty, beginner_friendly, in_order, points, available_from, available_until, status, route_km, updated_at'
+// route_line is a computed column (supabase/migrations/*_quest_route_points.sql).
+const QUEST_COLUMNS: string =
+  'id, kind, theme_id, partner_id, title, summary, difficulty, beginner_friendly, in_order, points, available_from, available_until, status, route_km, route_line, updated_at'
 
 interface QuestRow {
   id: string
@@ -152,6 +155,7 @@ interface QuestRow {
   available_until: string | null
   status: string
   route_km: number | null
+  route_line: [number, number][] | null
   updated_at: string
 }
 
@@ -170,6 +174,7 @@ const toQuest = (row: QuestRow): Quest => ({
   availableUntil: row.available_until,
   status: row.status as QuestStatus,
   routeKm: row.route_km === null ? null : Number(row.route_km),
+  routeLine: row.route_line ?? null,
   updatedAt: row.updated_at,
 })
 
@@ -178,7 +183,7 @@ export async function adminQuests(): Promise<KinApiResult<Quest[]>> {
     supabase().from('quests').select(QUEST_COLUMNS).order('updated_at', { ascending: false }),
   )
   if (!result.ok) return result
-  return { ok: true, value: ((result.value ?? []) as QuestRow[]).map(toQuest) }
+  return { ok: true, value: ((result.value ?? []) as unknown as QuestRow[]).map(toQuest) }
 }
 
 export async function adminQuest(id: string): Promise<KinApiResult<Quest | null>> {
@@ -186,7 +191,7 @@ export async function adminQuest(id: string): Promise<KinApiResult<Quest | null>
     supabase().from('quests').select(QUEST_COLUMNS).eq('id', id).maybeSingle(),
   )
   if (!result.ok) return result
-  return { ok: true, value: result.value ? toQuest(result.value as QuestRow) : null }
+  return { ok: true, value: result.value ? toQuest(result.value as unknown as QuestRow) : null }
 }
 
 function questRow(fields: QuestFields) {
@@ -222,5 +227,15 @@ export async function saveQuest(
 /** Only a draft is deleted; a published quest is archived (the database says so too). */
 export async function deleteQuest(id: string): Promise<KinApiResult<null>> {
   const result = await call(() => supabase().from('quests').delete().eq('id', id))
+  return result.ok ? { ok: true, value: null } : result
+}
+
+/** A draft's route, longitude first (M9 task 3, part 3b); the database works out its length. */
+export async function saveQuestRoute(
+  id: string,
+  points: [number, number][],
+): Promise<KinApiResult<null>> {
+  const line = `SRID=4326;LINESTRING(${points.map(([lng, lat]) => `${lng} ${lat}`).join(', ')})`
+  const result = await call(() => supabase().from('quests').update({ route: line }).eq('id', id))
   return result.ok ? { ok: true, value: null } : result
 }
