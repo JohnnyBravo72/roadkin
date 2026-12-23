@@ -674,6 +674,7 @@ export type Database = {
           report_id: string | null
           ride_out_id: string | null
           rider_id: string
+          service_item_id: string | null
           sos_id: string | null
         }
         ComputedFields: never
@@ -689,6 +690,7 @@ export type Database = {
           report_id?: string | null
           ride_out_id?: string | null
           rider_id: string
+          service_item_id?: string | null
           sos_id?: string | null
         }
         Update: {
@@ -703,6 +705,7 @@ export type Database = {
           report_id?: string | null
           ride_out_id?: string | null
           rider_id?: string
+          service_item_id?: string | null
           sos_id?: string | null
         }
         Relationships: [
@@ -739,6 +742,13 @@ export type Database = {
             columns: ["rider_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_service_item_id_fkey"
+            columns: ["service_item_id"]
+            isOneToOne: false
+            referencedRelation: "bike_service_items"
             referencedColumns: ["id"]
           },
           {
