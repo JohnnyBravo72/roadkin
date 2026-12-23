@@ -1664,6 +1664,14 @@
       "confirmDelete": "Tap again to delete",
       "deleted": "{{name}} deleted.",
       "statusNote": "Riders see only published partners. To publish, write the description in English and Latvian.",
+      "noLogo": "No logo yet.",
+      "addLogo": "Add logo",
+      "changeLogo": "Change logo",
+      "removeLogo": "Remove logo",
+      "logoSaved": "Logo saved.",
+      "logoRemoved": "Logo removed.",
+      "logoAlt": "Logo of {{name}}",
+      "logoAfterSave": "Save the partner first, then add its logo.",
       "fields": {
         "category": "Category",
         "name": "Name",
@@ -1672,7 +1680,8 @@
         "phone": "Phone",
         "email": "Email",
         "languages": "Languages spoken",
-        "status": "Status"
+        "status": "Status",
+        "logo": "Logo"
       },
       "errors": {
         "name": "Enter a name, up to 80 characters.",

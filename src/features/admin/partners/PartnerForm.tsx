@@ -20,6 +20,7 @@ import {
   tidyPartner,
   type PartnerFieldError,
 } from './partnerFields'
+import { PartnerLogo } from './PartnerLogo'
 
 const EMPTY: PartnerFields = {
   category: 'eat',
@@ -32,10 +33,16 @@ const EMPTY: PartnerFields = {
   status: 'draft',
 }
 
+/** The fields the form saves: the logo is saved on its own (PartnerLogo). */
+function fieldsOf(partner: Partner): PartnerFields {
+  const { category, name, description, website, phone, email, languages, status } = partner
+  return { category, name, description, website, phone, email, languages, status }
+}
+
 /**
  * A partner's own details (M9 task 1, part 2a): category, name, texts in English, Latvian and
- * Russian, contacts, the languages spoken there, and whether it is published. Logo and places
- * come in part 2b.
+ * Russian, contacts, the languages spoken there, whether it is published and, once saved, the
+ * logo (part 2b). Places come next.
  */
 export function PartnerForm({
   partner,
@@ -50,10 +57,11 @@ export function PartnerForm({
   const toast = useToast()
   const online = useOnline()
   const ids = useId()
-  const [fields, setFields] = useState<PartnerFields>(partner ?? EMPTY)
+  const [fields, setFields] = useState<PartnerFields>(partner ? fieldsOf(partner) : EMPTY)
   const [error, setError] = useState<PartnerFieldError | 'failed' | null>(null)
   const [busy, setBusy] = useState(false)
   const [confirming, setConfirming] = useState(false)
+  const [logoPath, setLogoPath] = useState(partner?.logoPath ?? null)
   const set = (change: Partial<PartnerFields>) => setFields((last) => ({ ...last, ...change }))
   const languageName = new Intl.DisplayNames([i18n.language], { type: 'language' })
 
@@ -125,6 +133,16 @@ export function PartnerForm({
         </div>
       </div>
       {input('name', { max: NAME_MAX })}
+      {partner ? (
+        <PartnerLogo
+          partnerId={partner.id}
+          name={partner.name}
+          path={logoPath}
+          onChange={setLogoPath}
+        />
+      ) : (
+        <p className="profile-note">{t('admin.partners.logoAfterSave')}</p>
+      )}
       {TEXT_LANGUAGES.map((lang) => (
         <div className="profile-field" key={lang}>
           <label className="profile-label" htmlFor={`${ids}-text-${lang}`}>

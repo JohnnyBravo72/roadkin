@@ -24,6 +24,8 @@ export interface AdminServer {
   phones: number
   /** Partners (M9 task 1), as the table has them; only an admin with the code reads or writes. */
   partners: Record<string, unknown>[]
+  /** Files in the public bucket partner-media, by path. */
+  media: Map<string, { contentType: string; bytes: Buffer }>
 }
 
 const CORS = {
@@ -108,6 +110,7 @@ export async function mockAdminServer(
     groupsOpen: true,
     phones: 1,
     partners: [],
+    media: new Map(),
   }
   let pending = unfinished
   const factor = (status: string) => ({
@@ -249,5 +252,51 @@ export async function mockAdminServer(
       })
     },
   )
+  // Logos (M9 task 1, part 2b): only an admin with the code writes; anyone reads a public file.
+  await page.route(/\/storage\/v1\/object\/(public\/)?partner-media.*$/, async (route) => {
+    const request = route.request()
+    if (!request.url().startsWith(FAKE_SUPABASE_URL)) return route.fallback()
+    if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS })
+    const path = new URL(request.url()).pathname
+    const file = /\/partner-media\/(.+)$/.exec(path)?.[1]
+    if (request.method() === 'GET' && path.includes('/public/') && file) {
+      const found = server.media.get(decodeURIComponent(file))
+      return found
+        ? route.fulfill({
+            status: 200,
+            headers: CORS,
+            contentType: found.contentType,
+            body: found.bytes,
+          })
+        : route.fulfill({ status: 404, headers: CORS })
+    }
+    const admin = codeLevel(request.headers().authorization) === 'aal2' && role === 'admin'
+    if (!admin)
+      return json(
+        route,
+        {
+          statusCode: '403',
+          error: 'Unauthorized',
+          message: 'new row violates row-level security policy',
+        },
+        403,
+      )
+    if (request.method() === 'POST' && file) {
+      server.media.set(decodeURIComponent(file), {
+        contentType: request.headers()['content-type'] ?? 'application/octet-stream',
+        bytes: request.postDataBuffer() ?? Buffer.alloc(0),
+      })
+      return json(route, { Key: `partner-media/${file}` })
+    }
+    if (request.method() === 'DELETE') {
+      const { prefixes } = request.postDataJSON() as { prefixes: string[] }
+      for (const prefix of prefixes) server.media.delete(prefix)
+      return json(
+        route,
+        prefixes.map((name) => ({ name })),
+      )
+    }
+    return route.fallback()
+  })
   return server
 }
