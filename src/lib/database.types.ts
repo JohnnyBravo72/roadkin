@@ -998,6 +998,170 @@ export type Database = {
           },
         ]
       }
+      quest_checkpoints: {
+        Row: {
+          created_at: string
+          hint: Json | null
+          id: string
+          location: unknown
+          name: NonNullable<Json>
+          photo_rule: NonNullable<Json>
+          position: number
+          quest_id: string
+          radius_m: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          hint?: Json | null
+          id?: string
+          location: unknown
+          name: NonNullable<Json>
+          photo_rule: NonNullable<Json>
+          position: number
+          quest_id: string
+          radius_m?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          hint?: Json | null
+          id?: string
+          location?: unknown
+          name?: NonNullable<Json>
+          photo_rule?: NonNullable<Json>
+          position?: number
+          quest_id?: string
+          radius_m?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quest_checkpoints_quest_id_fkey"
+            columns: ["quest_id"]
+            isOneToOne: false
+            referencedRelation: "quests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quest_themes: {
+        Row: {
+          created_at: string
+          icon: string
+          id: string
+          name: NonNullable<Json>
+          position: number
+          slug: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          icon: string
+          id?: string
+          name: NonNullable<Json>
+          position?: number
+          slug: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          icon?: string
+          id?: string
+          name?: NonNullable<Json>
+          position?: number
+          slug?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      quests: {
+        Row: {
+          available_from: string | null
+          available_until: string | null
+          beginner_friendly: boolean
+          cover_path: string | null
+          created_at: string
+          difficulty: string
+          id: string
+          in_order: boolean
+          kind: string
+          partner_id: string | null
+          points: number
+          published_at: string | null
+          route: unknown
+          route_km: number | null
+          status: string
+          summary: NonNullable<Json>
+          theme_id: string | null
+          title: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          available_from?: string | null
+          available_until?: string | null
+          beginner_friendly?: boolean
+          cover_path?: string | null
+          created_at?: string
+          difficulty?: string
+          id?: string
+          in_order?: boolean
+          kind: string
+          partner_id?: string | null
+          points?: number
+          published_at?: string | null
+          route?: unknown
+          route_km?: number | null
+          status?: string
+          summary?: NonNullable<Json>
+          theme_id?: string | null
+          title?: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          available_from?: string | null
+          available_until?: string | null
+          beginner_friendly?: boolean
+          cover_path?: string | null
+          created_at?: string
+          difficulty?: string
+          id?: string
+          in_order?: boolean
+          kind?: string
+          partner_id?: string | null
+          points?: number
+          published_at?: string | null
+          route?: unknown
+          route_km?: number | null
+          status?: string
+          summary?: NonNullable<Json>
+          theme_id?: string | null
+          title?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quests_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quests_theme_id_fkey"
+            columns: ["theme_id"]
+            isOneToOne: false
+            referencedRelation: "quest_themes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reports: {
         Row: {
           action: string | null
