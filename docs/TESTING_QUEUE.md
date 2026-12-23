@@ -263,9 +263,17 @@ Version 0.7.21 · **Waiting** · an account that isn't on the tester list and ha
 6. On the admin account, turn it on again. On C, reload: Groups and Chat are back, and C can write again.
 
 ### 27. Admin warns when reports can't reach your phone
-Version 0.7.22 · **Not live yet** · the admin account, on the phone and on a computer
+Version 0.7.22 · **Waiting** · the admin account, on the phone and on a computer
 
 1. On the phone: Settings › Notifications, turn off Notifications on this phone.
 2. On the computer: Settings › Admin, enter the code. At the top: "New reports can't reach you", and a Notifications button that opens Settings › Notifications. (If the computer gets notifications too, the warning rightly stays away: turn them off there as well for this step.)
 3. On the phone: turn notifications on again. On the computer, open Admin again: the warning is gone.
 4. Nothing else to do: if the phone ever loses its registration again while notifications are allowed, it registers again by itself the next time RoadKin opens or comes back to the screen, and Admin shows no warning.
+
+### 28. Add bike asks for fewer fields (D81, small-fixes batch F9)
+Version 0.7.23 · **Not live yet** · any account
+
+1. Home › Garage › Add bike: only Manufacturer, Model and Type, with no Engine size or Odometer. Save it: the bike's page opens.
+2. On the bike's page, Odometer says "Not entered yet". Type a New reading and save it.
+3. Edit bike has Engine size. Fill it in and save: the line under the bike's name shows the type, the cc and the km.
+4. A bike you added before still shows its engine size and km as before.

@@ -137,7 +137,7 @@ Structure sketch:
 
 | ID | Release | Priority | As a… | I want to… | So that… | JTBD |
 |---|---|---|---|---|---|---|
-| RK-165 | R1 | Must | Rider | add my bikes with manufacturer, model, type (chopper/cruiser, sport/street, dirt/enduro, adventure, naked, touring, scooter…) and engine size | my garage shows what I ride | Foundation |
+| RK-165 | R1 | Must | Rider | add my bikes with manufacturer, model and type (chopper/cruiser, sport/street, dirt/enduro, adventure, naked, touring, scooter…), and their engine size later in Edit bike (D81) | my garage shows what I ride | Foundation |
 | RK-166 | R1 | Should | Rider | add photos of each bike | friends see my bikes and I keep them in one place | Foundation |
 | RK-220 | R1 | Must | Rider | mark one bike as my main bike | the Ride button, Home and my cards show it | Foundation |
 | RK-167 | R1 | Must | Rider | record each bike's odometer and when it was last serviced (date and km) | the app knows when the next service is due | 3. Prepare (3.3) |
