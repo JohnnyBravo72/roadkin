@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Navigate } from 'react-router'
+import { Link, Navigate } from 'react-router'
 import type { NavDirectionState } from '../app/navDirection'
 import { paths } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
@@ -52,6 +52,16 @@ export default function AdminScreen() {
         <SecondFactorGate>
           <PushCheck />
           <Moderation />
+          {staff.role === 'admin' ? (
+            <section className="admin-section" aria-labelledby="admin-content">
+              <h2 className="h-m" id="admin-content">
+                {t('admin.content.title')}
+              </h2>
+              <Link to={paths.adminPartners} className="btn btn-ghost">
+                {t('admin.partners.title')}
+              </Link>
+            </section>
+          ) : null}
           {staff.role === 'admin' ? <GroupsSwitch /> : null}
           {staff.role === 'admin' ? <AuditLog ownId={user.id} /> : null}
         </SecondFactorGate>

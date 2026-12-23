@@ -1,0 +1,117 @@
+import { supabase } from '../supabase'
+import { call, type KinApiResult } from './kin'
+
+/**
+ * Partners in the database (M9 task 1, RK-189; supabase/migrations/*_partners.sql). Admins with
+ * the code read and write every partner; others read published ones. The database checks
+ * everything again; partnerFields.ts says what is wrong before saving.
+ */
+export const PARTNER_CATEGORIES = [
+  'eat',
+  'stay',
+  'school',
+  'instructor',
+  'shop',
+  'rent',
+  'service',
+  'tow',
+] as const
+export type PartnerCategory = (typeof PARTNER_CATEGORIES)[number]
+
+export const PARTNER_STATUSES = ['draft', 'published', 'hidden'] as const
+export type PartnerStatus = (typeof PARTNER_STATUSES)[number]
+
+/** The languages a partner may say are spoken there (two-letter codes, as the database allows). */
+export const PARTNER_LANGUAGES = ['lv', 'en', 'ru', 'de', 'lt', 'et', 'fi', 'pl'] as const
+
+export const TEXT_LANGUAGES = ['en', 'lv', 'ru'] as const
+export type TextLanguage = (typeof TEXT_LANGUAGES)[number]
+export type PartnerTexts = Partial<Record<TextLanguage, string>>
+
+export interface PartnerFields {
+  category: PartnerCategory
+  name: string
+  description: PartnerTexts
+  website: string | null
+  phone: string | null
+  email: string | null
+  languages: string[]
+  status: PartnerStatus
+}
+
+export interface Partner extends PartnerFields {
+  id: string
+  updatedAt: string
+}
+
+const COLUMNS =
+  'id, category, name, description, website, phone, email, languages, status, updated_at'
+
+interface PartnerRow {
+  id: string
+  category: string
+  name: string
+  description: unknown
+  website: string | null
+  phone: string | null
+  email: string | null
+  languages: string[]
+  status: string
+  updated_at: string
+}
+
+function toPartner(row: PartnerRow): Partner {
+  const texts = (row.description ?? {}) as Record<string, unknown>
+  return {
+    id: row.id,
+    category: row.category as PartnerCategory,
+    name: row.name,
+    description: Object.fromEntries(
+      TEXT_LANGUAGES.filter((lang) => typeof texts[lang] === 'string').map((lang) => [
+        lang,
+        texts[lang] as string,
+      ]),
+    ),
+    website: row.website,
+    phone: row.phone,
+    email: row.email,
+    languages: row.languages ?? [],
+    status: row.status as PartnerStatus,
+    updatedAt: row.updated_at,
+  }
+}
+
+/** Every partner, for the admin area, by name. */
+export async function adminPartners(): Promise<KinApiResult<Partner[]>> {
+  const result = await call(() => supabase().from('partners').select(COLUMNS).order('name'))
+  if (!result.ok) return result
+  return { ok: true, value: ((result.value ?? []) as PartnerRow[]).map(toPartner) }
+}
+
+/** One partner, or null when there is none (or it can't be read). */
+export async function adminPartner(id: string): Promise<KinApiResult<Partner | null>> {
+  const result = await call(() =>
+    supabase().from('partners').select(COLUMNS).eq('id', id).maybeSingle(),
+  )
+  if (!result.ok) return result
+  return { ok: true, value: result.value ? toPartner(result.value as PartnerRow) : null }
+}
+
+/** Adds a partner (id null) or saves one; answers its id. */
+export async function savePartner(
+  id: string | null,
+  fields: PartnerFields,
+): Promise<KinApiResult<string>> {
+  const row = { ...fields }
+  const result = id
+    ? await call(() => supabase().from('partners').update(row).eq('id', id).select('id').single())
+    : await call(() => supabase().from('partners').insert(row).select('id').single())
+  if (!result.ok) return result
+  const saved = result.value as { id: string } | null
+  return saved ? { ok: true, value: saved.id } : { ok: false, error: 'unknown' }
+}
+
+export async function deletePartner(id: string): Promise<KinApiResult<null>> {
+  const result = await call(() => supabase().from('partners').delete().eq('id', id))
+  return result.ok ? { ok: true, value: null } : result
+}

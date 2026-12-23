@@ -1642,6 +1642,43 @@
       "none": "New reports can't reach you: none of your phones gets RoadKin notifications. Turn them on on the phone you check most.",
       "open": "Notifications"
     },
+    "content": {
+      "title": "Content"
+    },
+    "partners": {
+      "title": "Partners",
+      "add": "Add partner",
+      "empty": "No partners yet.",
+      "new": "New partner",
+      "edit": "Edit partner",
+      "missing": "This partner isn't there any more.",
+      "save": "Save partner",
+      "saved": "Partner saved.",
+      "delete": "Delete partner",
+      "confirmDelete": "Tap again to delete",
+      "deleted": "{{name}} deleted.",
+      "statusNote": "Riders see only published partners. To publish, write the description in English and Latvian.",
+      "fields": {
+        "category": "Category",
+        "name": "Name",
+        "description": "Description in {{language}}",
+        "website": "Website (https://…)",
+        "phone": "Phone",
+        "email": "Email",
+        "languages": "Languages spoken",
+        "status": "Status"
+      },
+      "errors": {
+        "name": "Enter a name, up to 80 characters.",
+        "description": "Each description can be up to 1,000 characters.",
+        "published": "To publish, write the description in English and Latvian.",
+        "website": "Enter a website that starts with https://, or leave it empty.",
+        "phone": "Enter a phone number of 6 to 20 digits, or leave it empty.",
+        "towPhone": "Tow needs a phone number.",
+        "email": "Enter an email address, or leave it empty.",
+        "failed": "That didn't save. Check your connection and try again."
+      }
+    },
     "log": {
       "title": "Audit log",
       "intro": "What staff changed. Nobody can edit it; entries are kept for 24 months.",
@@ -1957,5 +1994,22 @@
     "needWhat": "Choose what happened first.",
     "needPlace": "Show your position first: it goes with it.",
     "offline": "Sending needs a connection. Call 112 or text your contacts."
+  },
+  "partners": {
+    "categories": {
+      "eat": "Food",
+      "stay": "Stay",
+      "school": "Moto schools",
+      "instructor": "Instructors",
+      "shop": "Shops",
+      "rent": "Rentals",
+      "service": "Bike service",
+      "tow": "Tow"
+    },
+    "statuses": {
+      "draft": "Draft",
+      "published": "Published",
+      "hidden": "Hidden"
+    }
   }
 }

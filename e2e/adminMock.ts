@@ -1,4 +1,5 @@
 import type { Page, Route } from '@playwright/test'
+import { randomUUID } from 'node:crypto'
 import { FAKE_SUPABASE_URL } from './fakeSupabase'
 import { RIDER, SESSION_STORAGE_KEY } from './supabaseMock'
 
@@ -21,6 +22,8 @@ export interface AdminServer {
   groupsOpen: boolean
   /** Phones that get the staff member's notifications (my_push_phones). */
   phones: number
+  /** Partners (M9 task 1), as the table has them; only an admin with the code reads or writes. */
+  partners: Record<string, unknown>[]
 }
 
 const CORS = {
@@ -98,7 +101,14 @@ export async function mockAdminServer(
       [SESSION_STORAGE_KEY, token, exp] as const,
     )
   }
-  const server: AdminServer = { verified, cleared: 0, log: [], groupsOpen: true, phones: 1 }
+  const server: AdminServer = {
+    verified,
+    cleared: 0,
+    log: [],
+    groupsOpen: true,
+    phones: 1,
+    partners: [],
+  }
   let pending = unfinished
   const factor = (status: string) => ({
     id: FACTOR_ID,
@@ -130,7 +140,7 @@ export async function mockAdminServer(
     })
 
   await page.route(
-    /\/(auth\/v1\/(user|factors.*)|rest\/v1\/(rpc\/(my_staff_role|my_push_phones|(set_)?groups_for_everyone)|admin_audit_log.*))$/,
+    /\/(auth\/v1\/(user|factors.*)|rest\/v1\/(rpc\/(my_staff_role|my_push_phones|(set_)?groups_for_everyone)|admin_audit_log.*|partners.*))$/,
     (route) => {
       const request = route.request()
       if (!request.url().startsWith(FAKE_SUPABASE_URL)) return route.fallback()
@@ -140,6 +150,40 @@ export async function mockAdminServer(
 
       if (path.endsWith('/rpc/my_staff_role')) return json(route, role)
       if (path.endsWith('/rpc/my_push_phones')) return json(route, server.phones)
+      if (path.endsWith('/partners')) {
+        const admin = level === 'aal2' && role === 'admin'
+        const method = request.method()
+        const id = new URL(request.url()).searchParams.get('id')?.replace(/^eq\./, '')
+        if (method === 'GET') {
+          const rows = admin ? server.partners.filter((p) => !id || p.id === id) : []
+          return json(route, rows)
+        }
+        if (!admin) {
+          return json(
+            route,
+            { code: '42501', message: 'new row violates row-level security policy' },
+            403,
+          )
+        }
+        if (method === 'POST') {
+          const row = {
+            id: randomUUID(),
+            updated_at: new Date().toISOString(),
+            ...request.postDataJSON(),
+          }
+          server.partners.push(row)
+          return json(route, { id: row.id }, 201)
+        }
+        const index = server.partners.findIndex((p) => p.id === id)
+        if (method === 'PATCH') {
+          server.partners[index] = { ...server.partners[index], ...request.postDataJSON() }
+          return json(route, { id })
+        }
+        if (method === 'DELETE') {
+          server.partners.splice(index, 1)
+          return route.fulfill({ status: 204, headers: CORS })
+        }
+      }
       if (path.endsWith('groups_for_everyone')) {
         if (level !== 'aal2' || role !== 'admin') {
           return json(route, { code: '42501', message: 'admin.forbidden' }, 403)

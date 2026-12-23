@@ -292,3 +292,11 @@ Version 0.7.25 · **Waiting** · an account with a bike, on a phone with notific
 3. The next morning by about 08:10: a push "Service due on your" and the bike's name. Tap it: the Garage opens, and the bike shows "Next: Oil". The inbox has the same line.
 4. On the bike's page, mark Oil done: the inbox entry goes.
 5. Settings › Notifications, turn Service reminders off, and make another item due: the next morning the inbox gets it, but no push comes.
+
+### 31. Admin › Partners (M9 task 1, part 2a, RK-189)
+Version 0.7.27 · **Not live yet** · the admin account, with the code
+
+1. Settings › Admin: under Content, Partners. It opens an empty list with Add partner.
+2. Add partner: pick Bike service, a name, Published, and Save: it says the description is needed in English and Latvian. Write both, pick the languages spoken, Save: "Partner saved.", and the list shows it as Bike service · Published.
+3. Open it, change the phone, Save. The audit log shows "Added · partners" and "Changed · partners".
+4. Open it, Delete partner, then Tap again to delete: the list is empty again.
