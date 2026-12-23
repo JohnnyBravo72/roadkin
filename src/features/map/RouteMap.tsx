@@ -49,8 +49,8 @@ export function RouteMap({
         map.addControl(new lib.AttributionControl({ compact: false }), 'bottom-left')
         map.on('load', () => {
           if (cancelled) return
-          // The design's accent, read from the tokens, never written here.
-          const color = getComputedStyle(container.current!).getPropertyValue('--accent').trim()
+          // Cyan, the design's colour for routes (tokens.css --visor), never written here.
+          const color = getComputedStyle(container.current!).getPropertyValue('--visor').trim()
           map.addSource('route', {
             type: 'geojson',
             data: {

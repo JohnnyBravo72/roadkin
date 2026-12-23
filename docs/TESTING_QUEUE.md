@@ -357,3 +357,11 @@ Version 0.7.36 · **Not live yet** · the admin account, with the code, and a pu
 1. Open the published quest: no arrows beside its checkpoints. Copy as new version: a draft opens, saying it is a new version and that publishing it archives the one it replaces.
 2. In the draft, move the second checkpoint up: the list shows it first. Add cover, pick a landscape photo: "Cover saved." and it shows.
 3. Publish the draft: it is published, and the old quest is now Archived in the list.
+
+### 41. The Quest tab: quests to take (M9 task 4, part 1, RK-139, RK-144)
+Version 0.7.38 · **Not live yet** · any account, and a published thematic quest (made in the admin area)
+
+1. Quest tab: Take a quest with Thematic and Partners; Create own quest with "Coming soon"; Challenges as Soon.
+2. Thematic: the quest's card with its cover, theme, km, checkpoints, points and (if set) Beginner-friendly. A draft quest is never listed.
+3. Open it: the summary, the route in cyan with the checkpoints on it, and each checkpoint numbered with its photo rule and hint. There is no Start quest yet.
+4. On the admin account, a draft's Preview opens the same page with a note that riders don't see it yet.

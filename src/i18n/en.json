@@ -802,7 +802,9 @@
       "thematic": "Thematic",
       "partners": "Partners",
       "challenges": "Challenges",
-      "challengesText": "Challenge your friends to a quest and follow everyone's checkpoints."
+      "challengesText": "Challenge your friends to a quest and follow everyone's checkpoints.",
+      "createOwn": "Create own quest",
+      "comingSoon": "Coming soon"
     },
     "ride": {
       "title": "Ride",
@@ -1757,6 +1759,7 @@
       "gpxNote": "A GPX file from any route planner. Its track is thinned to what the line needs.",
       "routeKept": "A published quest keeps its route.",
       "routeSaved": "Route saved.",
+      "preview": "Preview as riders see it",
       "moveUp": "Move {{name}} up",
       "moveDown": "Move {{name}} down",
       "copied": "A new version was made: change it, then publish it.",
@@ -2191,5 +2194,22 @@
       "published": "Published",
       "hidden": "Hidden"
     }
+  },
+  "quests": {
+    "title": "Quest",
+    "thematicTitle": "Thematic quests",
+    "partnersTitle": "Partner quests",
+    "loading": "Loading quests…",
+    "failed": "Quests didn't load. Check your connection and try again.",
+    "none": "No quests here yet.",
+    "missing": "This quest can't be opened.",
+    "previewNote": "A preview: riders see this quest only once it is published.",
+    "inOrder": "Checkpoints in their order.",
+    "routeMap": "The quest's route and checkpoints",
+    "beginner": "Beginner-friendly",
+    "checkpoints_one": "{{count}} checkpoint",
+    "checkpoints_other": "{{count}} checkpoints",
+    "points_one": "{{count}} point",
+    "points_other": "{{count}} points"
   }
 }

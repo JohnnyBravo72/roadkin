@@ -1,0 +1,109 @@
+/* The Quest tab (M9 task 4): Take quest's two tiles, quest cards and a quest's page. */
+.quest-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.quest-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 96px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  color: var(--paper);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.quest-soon {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--accent);
+  border-radius: var(--r-md);
+  color: var(--paper-soft);
+}
+
+.quest-cards {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.quest-card {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--r-card);
+  border: 1px solid var(--line);
+  color: var(--paper);
+  text-decoration: none;
+}
+
+.quest-card__cover,
+.quest-cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--paper-a08);
+}
+
+.quest-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 16px 16px;
+}
+
+.quest-card__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+  color: var(--muted);
+  font-size: var(--fs-body-s);
+}
+
+.quest-points {
+  color: var(--sun);
+  font-weight: 700;
+}
+
+.quest-cover {
+  border-radius: var(--r-card);
+}
+
+.quest-checkpoints {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.quest-checkpoint {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 4px 12px;
+  padding: 12px 16px;
+}
+
+.quest-checkpoint__number {
+  grid-row: span 3;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--visor);
+  color: var(--visor);
+  font-weight: 700;
+}

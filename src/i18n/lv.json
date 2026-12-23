@@ -809,7 +809,9 @@
       "thematic": "Tematiskās",
       "partners": "Partneru",
       "challenges": "Izaicinājumi",
-      "challengesText": "Izaicini savus draugus uz misiju un seko katra kontrolpunktiem."
+      "challengesText": "Izaicini savus draugus uz misiju un seko katra kontrolpunktiem.",
+      "createOwn": "Izveidot savu uzdevumu",
+      "comingSoon": "Drīzumā"
     },
     "ride": {
       "title": "Brauciens",
@@ -1772,6 +1774,7 @@
       "gpxNote": "GPX fails no jebkura maršruta plānotāja. Tā līnija tiek vienkāršota līdz vajadzīgajam.",
       "routeKept": "Publicēts uzdevums savu maršrutu patur.",
       "routeSaved": "Maršruts saglabāts.",
+      "preview": "Priekšskatīt, kā redz braucēji",
       "moveUp": "Pārvietot {{name}} augšup",
       "moveDown": "Pārvietot {{name}} lejup",
       "copied": "Izveidota jauna versija: maini to un publicē.",
@@ -2220,5 +2223,24 @@
       "published": "Publicēts",
       "hidden": "Paslēpts"
     }
+  },
+  "quests": {
+    "title": "Uzdevums",
+    "thematicTitle": "Tematiskie uzdevumi",
+    "partnersTitle": "Partneru uzdevumi",
+    "loading": "Ielādē uzdevumus…",
+    "failed": "Uzdevumi neielādējās. Pārbaudi savienojumu un mēģini vēlreiz.",
+    "none": "Šeit vēl nav uzdevumu.",
+    "missing": "Šo uzdevumu nevar atvērt.",
+    "previewNote": "Priekšskatījums: braucēji šo uzdevumu redz tikai pēc publicēšanas.",
+    "inOrder": "Kontrolpunkti pēc kārtas.",
+    "routeMap": "Uzdevuma maršruts un kontrolpunkti",
+    "beginner": "Iesācējiem",
+    "checkpoints_zero": "{{count}} kontrolpunktu",
+    "checkpoints_one": "{{count}} kontrolpunkts",
+    "checkpoints_other": "{{count}} kontrolpunkti",
+    "points_zero": "{{count}} punktu",
+    "points_one": "{{count}} punkts",
+    "points_other": "{{count}} punkti"
   }
 }

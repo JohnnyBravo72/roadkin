@@ -420,3 +420,127 @@ export async function setQuestCover(
 export function questCoverUrl(path: string): string {
   return supabase().storage.from('partner-media').getPublicUrl(path).data.publicUrl
 }
+
+// ---------- the Quest tab (M9 task 4): what riders read ----------
+export interface QuestCard {
+  id: string
+  kind: QuestKind
+  title: Texts
+  summary: Texts
+  difficulty: Difficulty
+  beginnerFriendly: boolean
+  points: number
+  routeKm: number | null
+  coverPath: string | null
+  themeName: Texts | null
+  themeIcon: string | null
+  partnerName: string | null
+  checkpointCount: number
+  availableFrom: string | null
+  availableUntil: string | null
+}
+
+export interface QuestDetail extends QuestCard {
+  status: QuestStatus
+  inOrder: boolean
+  routeLine: [number, number][] | null
+  checkpoints: Checkpoint[]
+}
+
+const CARD_COLUMNS =
+  'id, kind, title, summary, difficulty, beginner_friendly, points, route_km, cover_path, available_from, available_until, quest_themes(name, icon), partners(name)'
+
+interface CardRow {
+  id: string
+  kind: string
+  title: unknown
+  summary: unknown
+  difficulty: string
+  beginner_friendly: boolean
+  points: number
+  route_km: number | null
+  cover_path: string | null
+  available_from: string | null
+  available_until: string | null
+  quest_themes: { name: unknown; icon: string } | null
+  partners: { name: string } | null
+  quest_checkpoints?: unknown[]
+}
+
+const toCard = (row: CardRow): QuestCard => ({
+  id: row.id,
+  kind: row.kind as QuestKind,
+  title: texts(row.title),
+  summary: texts(row.summary),
+  difficulty: row.difficulty as Difficulty,
+  beginnerFriendly: row.beginner_friendly,
+  points: row.points,
+  routeKm: row.route_km === null ? null : Number(row.route_km),
+  coverPath: row.cover_path,
+  themeName: row.quest_themes ? texts(row.quest_themes.name) : null,
+  themeIcon: row.quest_themes?.icon ?? null,
+  partnerName: row.partners?.name ?? null,
+  checkpointCount: row.quest_checkpoints?.length ?? 0,
+  availableFrom: row.available_from,
+  availableUntil: row.available_until,
+})
+
+/** Whether a quest can be taken today (no dates: always). Dates are the rider's own day. */
+export function availableToday(
+  quest: Pick<QuestCard, 'availableFrom' | 'availableUntil'>,
+  today: string,
+): boolean {
+  return (
+    (!quest.availableFrom || quest.availableFrom <= today) &&
+    (!quest.availableUntil || quest.availableUntil >= today)
+  )
+}
+
+/** Published quests of one kind, newest first. Staff see the same as riders here. */
+export async function publishedQuests(kind: QuestKind): Promise<KinApiResult<QuestCard[]>> {
+  const columns: string = `${CARD_COLUMNS}, quest_checkpoints(id)`
+  const result = await call(() =>
+    supabase()
+      .from('quests')
+      .select(columns)
+      .eq('status', 'published')
+      .eq('kind', kind)
+      .order('published_at', { ascending: false }),
+  )
+  if (!result.ok) return result
+  return { ok: true, value: ((result.value ?? []) as unknown as CardRow[]).map(toCard) }
+}
+
+/**
+ * One quest with its route and checkpoints. Riders read only a published one; an admin may open a
+ * draft too, as its preview (M9 task 3).
+ */
+export async function questDetail(id: string): Promise<KinApiResult<QuestDetail | null>> {
+  const columns: string = `${CARD_COLUMNS}, status, in_order, route_line, quest_checkpoints(${CHECKPOINT_COLUMNS})`
+  const result = await call(() =>
+    supabase()
+      .from('quests')
+      .select(columns)
+      .eq('id', id)
+      .order('position', { referencedTable: 'quest_checkpoints' })
+      .maybeSingle(),
+  )
+  if (!result.ok) return result
+  if (!result.value) return { ok: true, value: null }
+  const row = result.value as unknown as CardRow & {
+    status: string
+    in_order: boolean
+    route_line: [number, number][] | null
+    quest_checkpoints: CheckpointRow[]
+  }
+  return {
+    ok: true,
+    value: {
+      ...toCard({ ...row, quest_checkpoints: row.quest_checkpoints }),
+      status: row.status as QuestStatus,
+      inOrder: row.in_order,
+      routeLine: row.route_line,
+      checkpoints: (row.quest_checkpoints ?? []).map(toCheckpoint),
+    },
+  }
+}
