@@ -1010,8 +1010,10 @@ export type Database = {
           quest_id: string
           radius_m: number
           updated_at: string
+          lat: number | null
+          lng: number | null
         }
-        ComputedFields: never
+        ComputedFields: "lat" | "lng"
         Insert: {
           created_at?: string
           hint?: Json | null
@@ -1101,8 +1103,9 @@ export type Database = {
           theme_id: string | null
           title: NonNullable<Json>
           updated_at: string
+          route_line: Json | null
         }
-        ComputedFields: never
+        ComputedFields: "route_line"
         Insert: {
           available_from?: string | null
           available_until?: string | null
@@ -1881,15 +1884,25 @@ export type Database = {
           isSetofReturn: true
         }
       }
-      lat: {
-        Args: {
-          place: Omit<
-            Database["public"]["Tables"]["partner_locations"]["Row"],
-            Database["public"]["Tables"]["partner_locations"]["ComputedFields"]
-          >
-        }
-        Returns: number
-      }
+      lat:
+        | {
+            Args: {
+              checkpoint: Omit<
+                Database["public"]["Tables"]["quest_checkpoints"]["Row"],
+                Database["public"]["Tables"]["quest_checkpoints"]["ComputedFields"]
+              >
+            }
+            Returns: number
+          }
+        | {
+            Args: {
+              place: Omit<
+                Database["public"]["Tables"]["partner_locations"]["Row"],
+                Database["public"]["Tables"]["partner_locations"]["ComputedFields"]
+              >
+            }
+            Returns: number
+          }
       leave_group: {
         Args: { group_id: string }
         Returns: {
@@ -1899,15 +1912,25 @@ export type Database = {
       }
       leave_ride_out: { Args: { ride_id: string }; Returns: boolean }
       lift_suspension: { Args: { rider: string }; Returns: boolean }
-      lng: {
-        Args: {
-          place: Omit<
-            Database["public"]["Tables"]["partner_locations"]["Row"],
-            Database["public"]["Tables"]["partner_locations"]["ComputedFields"]
-          >
-        }
-        Returns: number
-      }
+      lng:
+        | {
+            Args: {
+              checkpoint: Omit<
+                Database["public"]["Tables"]["quest_checkpoints"]["Row"],
+                Database["public"]["Tables"]["quest_checkpoints"]["ComputedFields"]
+              >
+            }
+            Returns: number
+          }
+        | {
+            Args: {
+              place: Omit<
+                Database["public"]["Tables"]["partner_locations"]["Row"],
+                Database["public"]["Tables"]["partner_locations"]["ComputedFields"]
+              >
+            }
+            Returns: number
+          }
       mark_notifications_read: {
         Args: { notification?: string }
         Returns: number
@@ -2450,6 +2473,15 @@ export type Database = {
           bucket_id: string
           name: string
         }[]
+      }
+      route_line: {
+        Args: {
+          quest: Omit<
+            Database["public"]["Tables"]["quests"]["Row"],
+            Database["public"]["Tables"]["quests"]["ComputedFields"]
+          >
+        }
+        Returns: Json
       }
       save_push_subscription: {
         Args: {
