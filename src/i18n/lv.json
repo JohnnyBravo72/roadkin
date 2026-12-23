@@ -1105,6 +1105,7 @@
       "lastDoneOn": "Izvēlies dienu, kas jau ir bijusi.",
       "lastDoneKm": "Ievadi odometra rādījumu km, no 0 līdz 2 000 000, vai atstāj tukšu."
     },
+    "nextService": "Nākamais: {{item}} · {{when}}",
     "service": {
       "title": "Apkope",
       "loading": "Ielādē apkopes darbus…",

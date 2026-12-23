@@ -129,6 +129,25 @@ test.describe('Garage (390×844)', () => {
     expect(server.bikes.filter((b) => b.is_main).map((b) => b.model)).toEqual(['MT-07'])
   })
 
+  test("the Garage shows each bike's next service (M8 task 4)", async ({ page }) => {
+    const main = bike('Africa Twin', { manufacturer: 'Honda', type: 'adventure', is_main: true })
+    const other = bike('MT-07', { manufacturer: 'Yamaha', type: 'naked' })
+    await start(page, 'en', {
+      bikes: [main, other],
+      readings: [{ bike_id: main.id, km: 15000, read_at: new Date().toISOString() }],
+      items: [serviceItem(main.id, 'oil', { interval_km: 6000, last_done_km: 9500 })],
+    })
+    await page.goto('/garage')
+    const row = (name: string) => page.locator('.bike-row').filter({ hasText: name })
+    await expect(row('Africa Twin').locator('.bike-row__service')).toHaveText(
+      'Next: Oil · in about 500 km',
+    )
+    await expect(row('Africa Twin').locator('.bike-row__service')).toHaveClass(/is-soon/)
+    // Nothing counted on the other bike: nothing said.
+    await expect(row('MT-07')).toBeVisible()
+    await expect(row('MT-07').locator('.bike-row__service')).toHaveCount(0)
+  })
+
   test('a bike made from the old motorcycle text asks to be completed', async ({ page }) => {
     const server = await start(page, 'en', { bikes: [bike('Ténéré 700', { is_main: true })] })
     await page.goto('/garage')
