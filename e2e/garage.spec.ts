@@ -60,7 +60,7 @@ test.describe('Garage (390×844)', () => {
     // Add bike asks for neither the engine size nor the odometer (the owner's change, 23 Dec 2026).
     await page.getByRole('link', { name: 'Add bike' }).click()
     await expect(page.getByLabel('Model')).toBeVisible()
-    await expect(page.getByLabel('Engine size')).toHaveCount(0)
+    await expect(page.getByLabel('Engine size', { exact: true })).toHaveCount(0)
     await expect(page.getByLabel('Odometer now')).toHaveCount(0)
     await page.getByRole('button', { name: 'Back' }).click()
 
@@ -79,7 +79,9 @@ test.describe('Garage (390×844)', () => {
     await page.getByRole('button', { name: 'Save reading' }).click()
     await expect(toastRegion(page)).toHaveText('Odometer saved.')
     await page.getByRole('link', { name: 'Edit bike' }).click()
-    await page.getByLabel('Engine size').fill('1084')
+    // The bike's page has "Add engine size" too: fill Edit bike's own field, once it is there.
+    await expect(h1(page)).toHaveText('Edit bike')
+    await page.getByLabel('Engine size', { exact: true }).fill('1084')
     await page.getByRole('button', { name: 'Save bike' }).click()
     await expect(h1(page)).toHaveText('Honda Africa Twin')
     await expect(page.getByText('Adventure · 1,084 cc · 12,480 km')).toBeVisible()
@@ -103,12 +105,12 @@ test.describe('Garage (390×844)', () => {
 
     // The engine size, in Edit bike.
     await page.goto(`/garage/${vespa.id}/edit`)
-    await page.getByLabel('Engine size').fill('20')
+    await page.getByLabel('Engine size', { exact: true }).fill('20')
     await page.getByRole('button', { name: 'Save bike' }).click()
     await expect(page.getByRole('alert')).toHaveText(
       'Enter an engine size from 49 to 3000 cc, or leave it empty.',
     )
-    await expect(page.getByLabel('Engine size')).toBeFocused()
+    await expect(page.getByLabel('Engine size', { exact: true })).toBeFocused()
     expect(server.bikes[0]).toMatchObject({ cc: null })
   })
 
@@ -146,6 +148,33 @@ test.describe('Garage (390×844)', () => {
     // Nothing counted on the other bike: nothing said.
     await expect(row('MT-07')).toBeVisible()
     await expect(row('MT-07').locator('.bike-row__service')).toHaveCount(0)
+  })
+
+  test("the engine size is added and changed on the bike's page, by the odometer (F9)", async ({
+    page,
+  }) => {
+    const errors = collectErrors(page)
+    const honda = bike('Africa Twin', { manufacturer: 'Honda', type: 'adventure', is_main: true })
+    const server = await start(page, 'en', { bikes: [honda] })
+    await page.goto(`/garage/${honda.id}`)
+    const field = page.getByLabel('Add engine size')
+    await field.fill('20')
+    await page.getByRole('button', { name: 'Save engine size' }).click()
+    await expect(page.getByRole('alert')).toHaveText(
+      'Enter an engine size from 49 to 3000 cc, or leave it empty.',
+    )
+    expect(server.bikes[0]).toMatchObject({ cc: null })
+
+    await field.fill('1 084')
+    await page.getByRole('button', { name: 'Save engine size' }).click()
+    await expect(toastRegion(page)).toHaveText('Engine size saved.')
+    expect(server.bikes[0]).toMatchObject({ cc: 1084 })
+    await expect(page.getByText('Adventure · 1,084 cc')).toBeVisible()
+    await page.getByLabel('Change engine size').fill('1100')
+    await page.getByRole('button', { name: 'Save engine size' }).click()
+    await expect(page.getByText('Adventure · 1,100 cc')).toBeVisible()
+    expect(server.bikes[0]).toMatchObject({ cc: 1100 })
+    expect(errors).toEqual([])
   })
 
   test('a bike made from the old motorcycle text asks to be completed', async ({ page }) => {

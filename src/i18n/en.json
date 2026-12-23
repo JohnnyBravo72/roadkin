@@ -1051,6 +1051,12 @@
       "remove": "Remove a photo of {{name}}",
       "removeCover": "Remove the cover photo of {{name}}"
     },
+    "engine": {
+      "add": "Add engine size",
+      "change": "Change engine size",
+      "save": "Save engine size",
+      "saved": "Engine size saved."
+    },
     "odometer": {
       "title": "Odometer",
       "unknown": "Not entered yet",

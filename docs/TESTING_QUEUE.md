@@ -302,8 +302,15 @@ Version 0.7.27 · **Waiting** · the admin account, with the code
 4. Open it, Delete partner, then Tap again to delete: the list is empty again.
 
 ### 32. Pick back for SOS (D82, M6 task 6, part 3)
-Version 0.7.28 · **Not live yet** · two accounts, A and B, friends, B with notifications on
+Version 0.7.28 · **Waiting** · two accounts, A and B, friends, B with notifications on
 
 1. On A: Who gets my SOS, Pick B. On B: the push "A picked you to get their SOS"; tap it. Riders who may alert me opens, and A's row has "Also pick A to get my SOS". Nothing else changed: in Who gets my SOS on B, A isn't picked.
 2. On B: tap "Also pick A to get my SOS". "A gets your SOS and is told." A's row now says "You get their SOS · A gets your SOS", without the button. On A: the push "B picked you to get their SOS".
 3. On A: Riders who may alert me, Say no to B. On B: A's row says "A said no to your SOS".
+
+### 33. The engine size on the bike's page (small-fixes batch F9)
+Version 0.7.29 · **Not live yet** · any account with a bike that has no engine size
+
+1. Open the bike's page: in the Odometer card, under the odometer, a field "Add engine size". Type 20 and Save engine size: it says the size must be from 49 to 3000 cc.
+2. Type 1084 and Save: "Engine size saved.", the card shows 1,084 cc, and the line under the bike's name has it too. The field is now "Change engine size".
+3. Edit bike still has Engine size, with the new value; Add bike still has neither engine size nor odometer.

@@ -838,7 +838,7 @@ Found tasks:
 | F6 | M5 task 9: Map picker's buttons always on screen | The project owner, 13 Dec 2026 | 13 Dec 2026 |
 | F7 | M5 task 10: Small UI fixes, batch 1 (Home's bike photo at once, its card mounted anew) | The project owner and e2e, 14 Dec 2026 | 15 Dec 2026 |
 | F8 | M5 task 11: SOS never pushed off the screen | E2e, 14 Dec 2026 | 14 Dec 2026 |
-| F9 | Small fixes, batch 2 (open until M6's live test): Decline in two taps on ride-outs (0.6.5); Add bike without the engine size and odometer (D81, 0.7.23) | The project owner, 17 Dec 2026 | |
+| F9 | Small fixes, batch 2 (open until M6's live test): Decline in two taps on ride-outs (0.6.5); Add bike without the engine size and odometer (D81, 0.7.23); the engine size on the bike's page, by the odometer (0.7.29) | The project owner, 17 Dec 2026 | |
 | F10 | Stay signed in, with SOS, when the app opens without a network (0.6.3). | Claude Code, 17 Dec 2026 | |
 | F11 | A sheet opened while the last one slides down gets content of its own: a second report started with the first one's reason (a flaky e2e test, and a real bug; through D72's gate) | CI, 18 Dec 2026 | 18 Dec 2026 |
 | F12 | The project owner's three changes after reviewing the pending decisions: the reporter hears the outcome and may ask for another look, the block sheet names the groups a block ends a place in, a Groups switch in Settings › Notifications (0.7.5) | The project owner, 18 Dec 2026 | |
@@ -898,6 +898,7 @@ Newest first. The tables above hold the decisions themselves.
 
 | Date | Decided |
 |---|---|
+| 23 Dec 2026 | **The engine size on the bike's page** (project owner, in the small-fixes batch F9): in the odometer's card and changed the same way, one field ("Add engine size" while there is none, "Change engine size" after), with Edit bike's check (49–3000 cc). It stays in Edit bike; Add bike keeps neither (D81). No database change |
 | 23 Dec 2026 | **D83 decided** (project owner): location pins and photos in chat, direct messages first, as M9b after M9 (six planned tasks; R1 71 planned, reserve 14, the task-count end with the reserve 12 April, still before the fixed bike test and beta). With the owner's three additions: admin switches for pins and photos, at most 30 photos a rider a day, groups built but off until direct messages have run a while. Pro from when photos go live, with a reminder two weeks before. **Pending review**: two switches (direct messages, groups) rather than one; the reserve grown to 14 by D62's fifth |
 | 23 Dec 2026 | **D82 decided** (project owner): pick back for SOS, one tap, never automatic. Queued as M6 task 6, part 3, next after Admin › Partners (part 2a, #77): an earlier milestone, and SOS |
 | 23 Dec 2026 | **Pending review: Admin › Partners** (M9 task 1, part 2a). (1) **Admins only**, in the admin area under Content; a moderator who opens its address goes back to the admin area. (2) **The form says what is wrong before saving**, as the database would: a name, publishing needs English and Latvian, a website with https://, a phone of 6 to 20 digits, tow needs a phone, an email. (3) **Category, languages spoken and status are chips**; language names come from the phone (`Intl.DisplayNames`), so they need no texts of our own. (4) **Delete takes two taps**, as Delete bike; a partner's places go with it |
