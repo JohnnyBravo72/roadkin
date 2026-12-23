@@ -115,6 +115,35 @@ test('Riders who may alert me: saying no takes a second tap, and can be taken ba
   )
 })
 
+test('Riders who may alert me: one tap picks a rider back, never by itself (D82)', async ({
+  page,
+}) => {
+  const server = await start(page, {
+    riders: [
+      {
+        rider_id: LAURA.id,
+        display_name: LAURA_NAME,
+        avatar_path: null,
+        picked_at: '2026-12-21T10:00:00Z',
+        opted_out: false,
+      },
+    ],
+  })
+  await page.goto('/settings/sos/alerted-by')
+  const row = page.getByRole('listitem').filter({ hasText: LAURA_NAME })
+  const back = row.getByRole('button', { name: `Also pick ${LAURA_NAME} to get my SOS` })
+  await expect(back).toBeVisible()
+  // Opening the screen changed nothing.
+  expect(server.picks).toEqual([])
+  expect(server.calls.map((call) => call.fn)).not.toContain('add_sos_friend')
+
+  await back.click()
+  await expect(toastRegion(page)).toContainText(`${LAURA_NAME} gets your SOS and is told.`)
+  await expect(row).toContainText(`You get their SOS · ${LAURA_NAME} gets your SOS`)
+  await expect(back).toHaveCount(0)
+  expect(server.picks.map((row) => row.friend_id)).toEqual([LAURA.id])
+})
+
 test('the SOS sheet names who gets it, sends the place, and shows how it stands until I am OK', async ({
   page,
   context,

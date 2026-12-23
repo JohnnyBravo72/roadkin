@@ -61,6 +61,8 @@ export interface SosRider {
   avatarPath: string | null
   pickedAt: string
   optedOut: boolean
+  /** Whether I picked them back (D82): not yet, yes, or yes and they said no to mine. */
+  myPick: 'none' | 'picked' | 'saidNo'
 }
 
 export async function mySosRiders(): Promise<KinApiResult<SosRider[]>> {
@@ -74,6 +76,7 @@ export async function mySosRiders(): Promise<KinApiResult<SosRider[]>> {
       avatarPath: row.avatar_path,
       pickedAt: row.picked_at,
       optedOut: row.opted_out === true,
+      myPick: row.my_pick === 'picked' ? 'picked' : row.my_pick === 'said_no' ? 'saidNo' : 'none',
     })),
   }
 }

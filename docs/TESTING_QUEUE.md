@@ -294,12 +294,19 @@ Version 0.7.25 · **Waiting** · an account with a bike, on a phone with notific
 5. Settings › Notifications, turn Service reminders off, and make another item due: the next morning the inbox gets it, but no push comes.
 
 ### 31. Admin › Partners (M9 task 1, part 2a, RK-189)
-Version 0.7.27 · **Not live yet** · the admin account, with the code
+Version 0.7.27 · **Waiting** · the admin account, with the code
 
 1. Settings › Admin: under Content, Partners. It opens an empty list with Add partner.
 2. Add partner: pick Bike service, a name, Published, and Save: it says the description is needed in English and Latvian. Write both, pick the languages spoken, Save: "Partner saved.", and the list shows it as Bike service · Published.
 3. Open it, change the phone, Save. The audit log shows "Added · partners" and "Changed · partners".
 4. Open it, Delete partner, then Tap again to delete: the list is empty again.
+
+### 32. Pick back for SOS (D82, M6 task 6, part 3)
+Version 0.7.28 · **Waiting** · two accounts, A and B, friends, B with notifications on
+
+1. On A: Who gets my SOS, Pick B. On B: the push "A picked you to get their SOS"; tap it. Riders who may alert me opens, and A's row has "Also pick A to get my SOS". Nothing else changed: in Who gets my SOS on B, A isn't picked.
+2. On B: tap "Also pick A to get my SOS". "A gets your SOS and is told." A's row now says "You get their SOS · A gets your SOS", without the button. On A: the push "B picked you to get their SOS".
+3. On A: Riders who may alert me, Say no to B. On B: A's row says "A said no to your SOS".
 
 ### 33. The engine size on the bike's page (small-fixes batch F9)
 Version 0.7.29 · **Not live yet** · any account with a bike that has no engine size
