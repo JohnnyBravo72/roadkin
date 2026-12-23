@@ -9,9 +9,18 @@ import { SignInFirst } from '../features/auth/SignInFirst'
 import { RiderRow } from '../features/kin/RiderRow'
 import { useInboxVersion, useKinVersion } from '../features/live/liveContext'
 import type { KinErrorKey } from '../lib/api/kin'
-import { mySosRiders, optOutOfSos, undoSosOptOut, type SosRider } from '../lib/api/sos'
+import {
+  addSosFriend,
+  mySosRiders,
+  optOutOfSos,
+  undoSosOptOut,
+  type SosRider,
+} from '../lib/api/sos'
 import { useOnline } from '../pwa/useOnline'
 import './KinScreen.css'
+
+/** As many as Who gets my SOS allows (add_sos_friend). */
+const MAX_PICKS = 20
 
 type State =
   | { status: 'loading' }
@@ -21,7 +30,8 @@ type State =
 /**
  * Settings › SOS and emergency › Riders who may alert you (M6 task 6; the project owner's rule 2
  * of 22 Dec 2026): the riders who picked the signed-in one for their SOS. Saying no tells the
- * rider; it can be taken back. Never across a block.
+ * rider; it can be taken back. Never across a block. Each one not picked back can be, with one tap
+ * (D82): "Also pick A to get my SOS", as in Who gets my SOS. Nothing happens by itself.
  */
 export function SosRidersScreen() {
   const { t } = useTranslation()
@@ -99,8 +109,9 @@ function SosRiders() {
                 displayName: rider.displayName,
                 avatarPath: rider.avatarPath,
               }}
-              detail={rider.optedOut ? t('sosRiders.saidNo') : t('sosRiders.gets')}
+              detail={<Detail rider={rider} />}
             >
+              {rider.myPick === 'none' ? <PickBack rider={rider} onDone={reload} /> : null}
               <Answer rider={rider} onDone={reload} />
             </RiderRow>
           ))}
@@ -147,6 +158,49 @@ function Answer({ rider, onDone }: { rider: SosRider; onDone: () => void }) {
       onBlur={() => setArmed(false)}
     >
       {label}
+    </button>
+  )
+}
+
+/** Whether I get their SOS, and whether they get mine (D82). */
+function Detail({ rider }: { rider: SosRider }) {
+  const { t } = useTranslation()
+  const name = rider.displayName ?? t('kin.aRider')
+  const theirs = rider.optedOut ? t('sosRiders.saidNo') : t('sosRiders.gets')
+  if (rider.myPick === 'picked') return <>{`${theirs} · ${t('sosRiders.picked', { name })}`}</>
+  if (rider.myPick === 'saidNo') return <>{`${theirs} · ${t('sosRiders.theySaidNo', { name })}`}</>
+  return <>{theirs}</>
+}
+
+/** One tap picks them for my SOS, as in Who gets my SOS: they are told and can say no (D82). */
+function PickBack({ rider, onDone }: { rider: SosRider; onDone: () => void }) {
+  const { t } = useTranslation()
+  const toast = useToast()
+  const online = useOnline()
+  const [busy, setBusy] = useState(false)
+  const name = rider.displayName ?? t('kin.aRider')
+
+  async function pick() {
+    setBusy(true)
+    const result = await addSosFriend(rider.riderId)
+    setBusy(false)
+    if (!result.ok) return toast(t(`kin.errors.${result.error}`), { icon: 'alert' })
+    const icon = result.value === 'added' || result.value === 'already' ? 'check' : 'info'
+    if (result.value === 'limit') toast(t('sosFriends.limit', { count: MAX_PICKS }), { icon })
+    else if (result.value === 'optedOut') toast(t('sosFriends.optedOut', { name }), { icon })
+    else if (result.value === 'notFound') toast(t('sosFriends.notFound', { name }), { icon })
+    else toast(t('sosFriends.added', { name }), { icon })
+    onDone()
+  }
+
+  return (
+    <button
+      type="button"
+      className="btn btn-ghost"
+      disabled={busy || !online}
+      onClick={() => void pick()}
+    >
+      {t('sosRiders.pickBack', { name })}
     </button>
   )
 }
