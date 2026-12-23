@@ -778,13 +778,43 @@
       "testersOnly": "Tērzēšana vispirms ir pieejama dažiem testa braucējiem.",
       "age": "Tērzēšana ir braucējiem no 16 gadu vecuma.",
       "suspended": "Tavs konts ir apturēts, tāpēc tagad nevar rakstīt. Sākumā redzams, kāpēc un līdz kuram laikam.",
-      "unknown": "Kaut kas nogāja greizi. Mēģini vēlreiz."
+      "unknown": "Kaut kas nogāja greizi. Mēģini vēlreiz.",
+      "pin": "Šo atrašanās vietu nevar kopīgot. Mēģini vēlreiz.",
+      "pinVague": "Tava atrašanās vieta vēl nav pietiekami precīza, lai to kopīgotu. Mēģini vēlreiz ārā.",
+      "pinsOff": "Atrašanās vietas kopīgošana pagaidām ir izslēgta."
     },
     "today": "Šodien",
     "yesterday": "Vakar",
     "signInFirst": "Pieslēdzies, lai redzētu savas sarunas.",
     "notYet": "Tērzēšana nāk līdz ar grupām, un tās vispirms ir pieejamas dažiem testa braucējiem.",
-    "retry": "Mēģināt vēlreiz"
+    "retry": "Mēģināt vēlreiz",
+    "pin": {
+      "share": "Kopīgot manu atrašanās vietu",
+      "shareTitle": "Kopīgot manu atrašanās vietu",
+      "intro": "{{name}} 3 stundas redzēs, kur tu esi tagad; pēc tam tā tiek dzēsta. Tas ir viens nolasījums: tas tev neseko. Vari to dzēst arī ātrāk.",
+      "find": "Noteikt manu atrašanās vietu",
+      "finding": "Nosaka tavu atrašanās vietu…",
+      "preview": "Kur tu esi tagad",
+      "within_zero": "Precizitāte aptuveni {{count}} m",
+      "within_one": "Precizitāte aptuveni {{count}} m",
+      "within_other": "Precizitāte aptuveni {{count}} m",
+      "rough_zero": "Precizitāte tikai aptuveni {{count}} m. Ārā parasti ir labāk.",
+      "rough_one": "Precizitāte tikai aptuveni {{count}} m. Ārā parasti ir labāk.",
+      "rough_other": "Precizitāte tikai aptuveni {{count}} m. Ārā parasti ir labāk.",
+      "send": "Sūtīt atrašanās vietu",
+      "again": "Mēģināt vēlreiz",
+      "cancel": "Atcelt",
+      "problems": {
+        "denied": "Šī tālruņa iestatījumos RoadKin nav atļauts izmantot atrašanās vietu.",
+        "failed": "Tavu atrašanās vietu neizdevās noteikt. Mēģini vēlreiz, ja vari, ārā.",
+        "vague": "Tava atrašanās vieta vēl nav pietiekami precīza, lai to kopīgotu. Mēģini vēlreiz ārā."
+      },
+      "title": "Kopīgota atrašanās vieta",
+      "until": "Redzama līdz {{time}}",
+      "directions": "Maršruts",
+      "expired": "Atrašanās vieta kopīgota (vairs nav redzama)",
+      "shared": "Atrašanās vieta kopīgota"
+    }
   },
   "screens": {
     "soon": "Drīzumā",

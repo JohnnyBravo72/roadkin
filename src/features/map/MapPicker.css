@@ -126,3 +126,8 @@
 .map-picker__status[role='status'] {
   pointer-events: none;
 }
+
+/* On a still map (a pin's preview), the pin isn't grabbed. */
+.map-pin--still {
+  cursor: default;
+}

@@ -16,9 +16,12 @@ const SHOW_LEFT = 100
 export function Composer({
   conversationId,
   onSent,
+  onShareLocation,
 }: {
   conversationId: string
   onSent: () => void
+  /** Share my location (M9b, D83), where pins may be sent. */
+  onShareLocation?: () => void
 }) {
   const { t } = useTranslation()
   const online = useOnline()
@@ -67,6 +70,17 @@ export function Composer({
         </p>
       ) : null}
       <div className="chat-composer__row">
+        {onShareLocation ? (
+          <button
+            type="button"
+            className="chat-composer__extra"
+            aria-label={t('chat.pin.share')}
+            disabled={!online}
+            onClick={onShareLocation}
+          >
+            <Icon name="pin" />
+          </button>
+        ) : null}
         <label className="visually-hidden" htmlFor={id}>
           {t('chat.field')}
         </label>

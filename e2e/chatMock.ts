@@ -30,6 +30,12 @@ export interface MessageRow {
   body: string | null
   created_at: string
   deleted_by: 'sender' | 'group_admin' | 'moderator' | null
+  /** A location pin (M9b, D83), with its place while it is shown. */
+  kind?: 'text' | 'pin'
+  pin_lat?: number | null
+  pin_lng?: number | null
+  pin_accuracy_m?: number | null
+  pin_until?: string | null
 }
 
 /** A moderator's removal of the rider's own message (part 3), in one chat. */
@@ -48,6 +54,8 @@ export interface ChatServer {
   /** The friends the signed-in rider may write to (can_message). */
   canMessage: string[]
   removals: RemovalRow[]
+  /** Whether pins may be shared (chat_extras, its switch; M9b). */
+  extras: boolean
   /** By chat, oldest first. */
   messages: Record<string, MessageRow[]>
   /** What the next call of a function answers instead: an error message, for send_message. */
@@ -73,6 +81,8 @@ const FUNCTIONS = [
   'ask_message_removal_review',
   'can_message',
   'open_direct_chat',
+  'send_pin',
+  'chat_extras',
 ]
 
 export function chatRow(extra: Partial<ChatRow> & Pick<ChatRow, 'id' | 'title'>): ChatRow {
@@ -103,12 +113,13 @@ export function messageRow(
 
 export async function mockChatServer(
   page: Page,
-  init: Partial<Pick<ChatServer, 'chats' | 'messages' | 'removals' | 'canMessage'>> = {},
+  init: Partial<Pick<ChatServer, 'chats' | 'messages' | 'removals' | 'canMessage' | 'extras'>> = {},
 ): Promise<ChatServer> {
   const server: ChatServer = {
     chats: structuredClone(init.chats ?? []),
     canMessage: [...(init.canMessage ?? [])],
     removals: structuredClone(init.removals ?? []),
+    extras: init.extras ?? true,
     messages: structuredClone(init.messages ?? {}),
     next: {},
     calls: [],
@@ -150,6 +161,7 @@ export async function mockChatServer(
               last_body: last?.body ?? null,
               last_sender: last?.display_name ?? null,
               last_mine: last ? last.sender_id === RIDER.id : null,
+              last_kind: last?.kind ?? 'text',
             }
           }),
         )
@@ -178,8 +190,10 @@ export async function mockChatServer(
       case 'delete_message': {
         for (const list of Object.values(server.messages)) {
           const message = list.find((row) => row.id === body.message)
-          if (message && message.body !== null) {
+          if (message && message.deleted_by === null) {
             message.body = null
+            message.pin_lat = message.pin_lng = message.pin_accuracy_m = null
+            message.pin_until = null
             message.deleted_by = message.sender_id === RIDER.id ? 'sender' : 'group_admin'
             return json(route, 'deleted')
           }
@@ -224,6 +238,28 @@ export async function mockChatServer(
         }
         return json(route, chat.id)
       }
+      case 'send_pin': {
+        const id = nextId++
+        listOf(body.conversation).push(
+          messageRow({
+            id,
+            sender_id: RIDER.id,
+            display_name: 'Anna Ozola',
+            body: null,
+            kind: 'pin',
+            pin_lat: Number(body.lat),
+            pin_lng: Number(body.lng),
+            pin_accuracy_m: Math.ceil(Number(body.accuracy)),
+            pin_until: new Date(Date.now() + 3 * 3600_000).toISOString(),
+          }),
+        )
+        return json(route, id)
+      }
+      case 'chat_extras':
+        return json(
+          route,
+          server.extras && server.chats.some((row) => row.id === body.conversation),
+        )
       case 'ask_message_removal_review': {
         const removal = server.removals.find((row) => row.id === body.removal)
         if (!removal) return json(route, 'none')

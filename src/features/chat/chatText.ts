@@ -42,12 +42,16 @@ export function newDay(before: string | undefined, at: string): boolean {
   return before === undefined || localDate(new Date(before)) !== localDate(new Date(at))
 }
 
-/** The list row's last line: "You: …", "Anna: …", "Message deleted", or null in an empty chat. */
+/**
+ * The list row's last line: "You: …", "Anna: …", "Anna: Location shared", "Message deleted", or
+ * null in an empty chat.
+ */
 export function lastLine(chat: Conversation, t: TFunction): string | null {
   if (!chat.last) return null
-  if (chat.last.body === null) return t('chat.deleted')
+  if (chat.last.kind !== 'pin' && chat.last.body === null) return t('chat.deleted')
   const name = chat.last.mine ? t('chat.you') : (chat.last.sender ?? '')
   // One line in the list: line breaks become spaces.
-  const text = chat.last.body.replace(/\s+/g, ' ')
+  const text =
+    chat.last.kind === 'pin' ? t('chat.pin.shared') : (chat.last.body ?? '').replace(/\s+/g, ' ')
   return name ? t('chat.lastLine', { name, text }) : text
 }

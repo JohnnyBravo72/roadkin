@@ -771,13 +771,41 @@
       "testersOnly": "Chat is open to a few test riders first.",
       "age": "Chat is for riders 16 or older.",
       "suspended": "Your account is suspended, so you can't write now. Home says why and until when.",
-      "unknown": "Something went wrong. Try again."
+      "unknown": "Something went wrong. Try again.",
+      "pin": "That position can't be shared. Try again.",
+      "pinVague": "Your position isn't accurate enough to share yet. Try again outdoors.",
+      "pinsOff": "Sharing a location is turned off for now."
     },
     "today": "Today",
     "yesterday": "Yesterday",
     "signInFirst": "Sign in to see your chats.",
     "notYet": "Chat comes with groups, which are open to a few test riders first.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "pin": {
+      "share": "Share my location",
+      "shareTitle": "Share my location",
+      "intro": "{{name}} sees where you are now for 3 hours; then it is deleted. It is one reading: it doesn't follow you. You can delete it sooner.",
+      "find": "Find my position",
+      "finding": "Finding your position…",
+      "preview": "Where you are now",
+      "within_one": "Accurate to about {{count}} m",
+      "within_other": "Accurate to about {{count}} m",
+      "rough_one": "Only accurate to about {{count}} m. Outdoors it is usually better.",
+      "rough_other": "Only accurate to about {{count}} m. Outdoors it is usually better.",
+      "send": "Send location",
+      "again": "Try again",
+      "cancel": "Cancel",
+      "problems": {
+        "denied": "Location is off for RoadKin in this phone's settings.",
+        "failed": "Your position couldn't be found. Try again, outdoors if you can.",
+        "vague": "Your position isn't accurate enough to share yet. Try again outdoors."
+      },
+      "title": "Shared location",
+      "until": "Shown until {{time}}",
+      "directions": "Directions",
+      "expired": "Location shared (no longer shown)",
+      "shared": "Location shared"
+    }
   },
   "screens": {
     "soon": "Soon",

@@ -2,6 +2,7 @@ import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ChatMessage } from '../../lib/api/chat'
 import { dayLabel, messageTime, newDay } from './chatText'
+import { PinBody } from './PinBody'
 import { useLongPress } from './useLongPress'
 import './Chat.css'
 
@@ -37,7 +38,13 @@ export function MessageList({
                 <span>{dayLabel(message.at, t, i18n.language, now)}</span>
               </li>
             ) : null}
-            <Message message={message} first={first} onOptions={onOptions} onWhy={onWhy} />
+            <Message
+              message={message}
+              first={first}
+              now={now}
+              onOptions={onOptions}
+              onWhy={onWhy}
+            />
           </Fragment>
         )
       })}
@@ -48,16 +55,19 @@ export function MessageList({
 function Message({
   message,
   first,
+  now,
   onOptions,
   onWhy,
 }: {
   message: ChatMessage
   first: boolean
+  now: Date
   onOptions: (message: ChatMessage) => void
   onWhy: (message: ChatMessage) => void
 }) {
   const { t, i18n } = useTranslation()
-  const deleted = message.body === null
+  // A pin has no text: it is deleted when the database says who deleted it.
+  const deleted = message.kind === 'pin' ? message.deletedBy !== null : message.body === null
   const removed = deleted && message.deletedBy === 'moderator'
   const press = useLongPress(() => onOptions(message))
   const classes = [
@@ -77,6 +87,8 @@ function Message({
           <p className="chat-msg__body chat-msg__body--deleted">
             {t(removed ? 'chat.removedByModerator' : 'chat.deleted')}
           </p>
+        ) : message.kind === 'pin' ? (
+          <PinBody message={message} now={now} />
         ) : (
           <p className="chat-msg__body">{message.body}</p>
         )}
