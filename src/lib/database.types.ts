@@ -793,6 +793,94 @@ export type Database = {
           },
         ]
       }
+      partner_locations: {
+        Row: {
+          address: string
+          created_at: string
+          id: string
+          location: unknown
+          name: Json | null
+          opening_hours: Json | null
+          partner_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          address: string
+          created_at?: string
+          id?: string
+          location: unknown
+          name?: Json | null
+          opening_hours?: Json | null
+          partner_id: string
+          updated_at?: string
+        }
+        Update: {
+          address?: string
+          created_at?: string
+          id?: string
+          location?: unknown
+          name?: Json | null
+          opening_hours?: Json | null
+          partner_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partner_locations_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      partners: {
+        Row: {
+          category: string
+          created_at: string
+          description: NonNullable<Json>
+          email: string | null
+          id: string
+          languages: string[]
+          logo_path: string | null
+          name: string
+          phone: string | null
+          status: string
+          updated_at: string
+          website: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          created_at?: string
+          description?: NonNullable<Json>
+          email?: string | null
+          id?: string
+          languages?: string[]
+          logo_path?: string | null
+          name: string
+          phone?: string | null
+          status?: string
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: NonNullable<Json>
+          email?: string | null
+          id?: string
+          languages?: string[]
+          logo_path?: string | null
+          name?: string
+          phone?: string | null
+          status?: string
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           age_confirmed_at: string | null
