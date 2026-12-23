@@ -31,6 +31,7 @@ import { LanguageScreen } from '../screens/LanguageScreen'
 import {
   LazyAdminPartnerPlaceScreen,
   LazyAdminPartnerScreen,
+  LazyAdminQuestCheckpointScreen,
   LazyAdminQuestScreen,
   LazyAdminQuestsScreen,
   LazyAdminQuestThemeScreen,
@@ -159,6 +160,7 @@ export const routes: RouteObject[] = [
       { path: paths.adminQuests, element: <LazyAdminQuestsScreen /> },
       { path: paths.adminQuest, element: <LazyAdminQuestScreen /> },
       { path: paths.adminQuestTheme, element: <LazyAdminQuestThemeScreen /> },
+      { path: paths.adminQuestCheckpoint, element: <LazyAdminQuestCheckpointScreen /> },
       {
         path: paths.intro,
         element: <IntroScreen />,

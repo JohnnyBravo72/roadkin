@@ -458,6 +458,93 @@ test("a draft quest's route comes from a GPX file and shows on the map (M9 task 
   expect(errors).toEqual([])
 })
 
+test('a quest gets a checkpoint on the map, then is published, and can be archived (M9 task 3)', async ({
+  page,
+  context,
+}) => {
+  const errors = collectErrors(page)
+  await fakeOpenFreeMap(context)
+  await start(page)
+  const server = await mockAdminServer(page, 'admin', { verified: true, codeHoursAgo: 1 })
+  const id = '00000000-0000-4000-8000-0000000000d2'
+  server.themes.push({
+    id: 't1',
+    slug: 'coast',
+    name: { en: 'Coast', lv: 'Piekraste' },
+    icon: 'wave',
+    position: 0,
+    status: 'published',
+  })
+  server.quests.push({
+    id,
+    kind: 'thematic',
+    theme_id: 't1',
+    partner_id: null,
+    title: { en: 'Lighthouses', lv: 'Bākas' },
+    summary: {},
+    difficulty: 'medium',
+    beginner_friendly: false,
+    in_order: false,
+    points: 100,
+    available_from: null,
+    available_until: null,
+    status: 'draft',
+    route_km: 20.7,
+    route_line: [
+      [24.105, 56.949],
+      [24.3, 57.1],
+    ],
+    updated_at: '2026-12-23T10:00:00Z',
+  })
+  await page.goto(`/admin/quests/${id}`)
+  await expect(page.getByText('No checkpoints yet.')).toBeVisible()
+  await page.getByRole('button', { name: 'Publish quest' }).click()
+  await page.getByRole('button', { name: 'Tap again to confirm' }).click()
+  await expect(page.getByRole('alert')).toHaveText('Add at least one checkpoint first.')
+  expect(server.quests[0].status).toBe('draft')
+
+  await page.getByRole('link', { name: 'Add checkpoint' }).click()
+  await page.getByLabel('Name in English').fill('Daugavgrīva')
+  await page.getByRole('button', { name: 'Save checkpoint' }).click()
+  await expect(page.getByRole('alert')).toHaveText(
+    'Give the name in English and Latvian, up to 80 characters.',
+  )
+  await page.getByLabel('Name in Latvian').fill('Daugavgrīva')
+  await page.getByLabel('Photo to take, in English').fill('Your bike with the lighthouse')
+  await page.getByLabel('Photo to take, in Latvian').fill('Tavs motocikls ar bāku')
+  await page.getByRole('button', { name: 'Save checkpoint' }).click()
+  await expect(page.getByRole('alert')).toHaveText('Pick the checkpoint on the map.')
+  await page.getByRole('button', { name: 'Pick on the map' }).click()
+  await page.getByRole('button', { name: 'Pin the middle of the map' }).click()
+  await page.getByRole('button', { name: 'Use this point' }).click()
+  await page.getByRole('button', { name: '100 m' }).click()
+  await page.getByRole('button', { name: 'Save checkpoint' }).click()
+  await expect(page.getByText('Checkpoint saved.')).toBeVisible()
+  expect(server.checkpoints).toMatchObject([
+    {
+      quest_id: id,
+      position: 1,
+      name: { en: 'Daugavgrīva', lv: 'Daugavgrīva' },
+      photo_rule: { en: 'Your bike with the lighthouse', lv: 'Tavs motocikls ar bāku' },
+      hint: null,
+      radius_m: 100,
+    },
+  ])
+  await expect(page.getByRole('link', { name: /1\. Daugavgrīva/ })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Publish quest' }).click()
+  await page.getByRole('button', { name: 'Tap again to confirm' }).click()
+  await expect(page.getByText('Quest published.')).toBeVisible()
+  expect(server.quests[0].status).toBe('published')
+  await expect(page.getByRole('link', { name: 'Add checkpoint' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Archive quest' }).click()
+  await page.getByRole('button', { name: 'Tap again to confirm' }).click()
+  await expect(page.getByText('Quest archived.')).toBeVisible()
+  expect(server.quests[0].status).toBe('archived')
+  // The first Publish was refused by the database on purpose (no checkpoint yet): a 400.
+  expect(errors.filter((error) => !error.includes('status of 400'))).toEqual([])
+})
+
 test('a moderator has no Partners', async ({ page }) => {
   await start(page)
   await mockAdminServer(page, 'moderator', { verified: true, codeHoursAgo: 1 })
@@ -544,5 +631,10 @@ for (const lang of LANGUAGE_CODES) {
     await page.goto('/admin/quests/new')
     await expect(page.getByRole('heading', { name: text(lang, 'admin.quests.new') })).toBeVisible()
     await fits('quest')
+    await page.goto('/admin/quests/00000000-0000-4000-8000-0000000000c4/checkpoints/new')
+    await expect(
+      page.getByRole('heading', { name: text(lang, 'admin.quests.newCheckpoint') }),
+    ).toBeVisible()
+    await fits('checkpoint')
   })
 }

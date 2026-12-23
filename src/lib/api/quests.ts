@@ -239,3 +239,129 @@ export async function saveQuestRoute(
   const result = await call(() => supabase().from('quests').update({ route: line }).eq('id', id))
   return result.ok ? { ok: true, value: null } : result
 }
+
+// ---------- checkpoints (M9 task 3, part 3c) ----------
+export const RADII = [50, 100, 150, 200] as const
+
+export interface CheckpointFields {
+  name: Texts
+  hint: Texts
+  photoRule: Texts
+  lat: number
+  lng: number
+  radiusM: number
+}
+
+export interface Checkpoint extends CheckpointFields {
+  id: string
+  questId: string
+  position: number
+}
+
+// lat and lng are computed columns (supabase/migrations/*_quest_route_points.sql).
+const CHECKPOINT_COLUMNS: string =
+  'id, quest_id, position, name, hint, photo_rule, lat, lng, radius_m'
+
+interface CheckpointRow {
+  id: string
+  quest_id: string
+  position: number
+  name: unknown
+  hint: unknown
+  photo_rule: unknown
+  lat: number
+  lng: number
+  radius_m: number
+}
+
+const toCheckpoint = (row: CheckpointRow): Checkpoint => ({
+  id: row.id,
+  questId: row.quest_id,
+  position: row.position,
+  name: texts(row.name),
+  hint: texts(row.hint),
+  photoRule: texts(row.photo_rule),
+  lat: row.lat,
+  lng: row.lng,
+  radiusM: row.radius_m,
+})
+
+/** A quest's checkpoints in their order. */
+export async function adminCheckpoints(questId: string): Promise<KinApiResult<Checkpoint[]>> {
+  const result = await call(() =>
+    supabase()
+      .from('quest_checkpoints')
+      .select(CHECKPOINT_COLUMNS)
+      .eq('quest_id', questId)
+      .order('position'),
+  )
+  if (!result.ok) return result
+  return { ok: true, value: ((result.value ?? []) as unknown as CheckpointRow[]).map(toCheckpoint) }
+}
+
+export async function adminCheckpoint(id: string): Promise<KinApiResult<Checkpoint | null>> {
+  const result = await call(() =>
+    supabase().from('quest_checkpoints').select(CHECKPOINT_COLUMNS).eq('id', id).maybeSingle(),
+  )
+  if (!result.ok) return result
+  return {
+    ok: true,
+    value: result.value ? toCheckpoint(result.value as unknown as CheckpointRow) : null,
+  }
+}
+
+/**
+ * Adds a checkpoint after the others (id null) or saves one. On a published quest only its texts
+ * change: the database keeps the place, radius and order.
+ */
+export async function saveCheckpoint(
+  id: string | null,
+  questId: string,
+  position: number,
+  fields: CheckpointFields,
+): Promise<KinApiResult<null>> {
+  const row = {
+    quest_id: questId,
+    position,
+    name: fields.name,
+    hint: Object.keys(fields.hint).length ? fields.hint : null,
+    photo_rule: fields.photoRule,
+    location: `SRID=4326;POINT(${fields.lng} ${fields.lat})`,
+    radius_m: fields.radiusM,
+  }
+  const result = id
+    ? await call(() => supabase().from('quest_checkpoints').update(row).eq('id', id))
+    : await call(() => supabase().from('quest_checkpoints').insert(row))
+  return result.ok ? { ok: true, value: null } : result
+}
+
+export async function deleteCheckpoint(id: string): Promise<KinApiResult<null>> {
+  const result = await call(() => supabase().from('quest_checkpoints').delete().eq('id', id))
+  return result.ok ? { ok: true, value: null } : result
+}
+
+/** Why a quest can't be published yet, as the database says it (quests_guard and the checks). */
+export type PublishAnswer = 'published' | 'noCheckpoints' | 'checkpointTexts' | 'needs'
+
+/** Draft → published; the database checks everything a published quest needs. */
+export async function publishQuest(id: string): Promise<KinApiResult<PublishAnswer>> {
+  try {
+    const { error } = await supabase().from('quests').update({ status: 'published' }).eq('id', id)
+    if (!error) return { ok: true, value: 'published' }
+    const message = (error as { message?: string }).message ?? ''
+    if (message.includes('quest.no_checkpoints')) return { ok: true, value: 'noCheckpoints' }
+    if (message.includes('quest.checkpoint_texts')) return { ok: true, value: 'checkpointTexts' }
+    if ((error as { code?: string }).code === '23514') return { ok: true, value: 'needs' }
+    return failure(error)
+  } catch (error) {
+    return failure(error)
+  }
+}
+
+/** Published → archived: riders no longer see it; running quests finish on it (M10). */
+export async function archiveQuest(id: string): Promise<KinApiResult<null>> {
+  const result = await call(() =>
+    supabase().from('quests').update({ status: 'archived' }).eq('id', id),
+  )
+  return result.ok ? { ok: true, value: null } : result
+}

@@ -31,6 +31,7 @@ export interface AdminServer {
   /** Quest themes and quests (M9 tasks 2 and 3), as the tables have them. */
   themes: Record<string, unknown>[]
   quests: Record<string, unknown>[]
+  checkpoints: Record<string, unknown>[]
 }
 
 const CORS = {
@@ -119,6 +120,7 @@ export async function mockAdminServer(
     places: [],
     themes: [],
     quests: [],
+    checkpoints: [],
   }
   let pending = unfinished
   const factor = (status: string) => ({
@@ -151,7 +153,7 @@ export async function mockAdminServer(
     })
 
   await page.route(
-    /\/(auth\/v1\/(user|factors.*)|rest\/v1\/(rpc\/(my_staff_role|my_push_phones|(set_)?groups_for_everyone)|admin_audit_log.*|partners.*|partner_locations.*|quest_themes.*|quests.*))$/,
+    /\/(auth\/v1\/(user|factors.*)|rest\/v1\/(rpc\/(my_staff_role|my_push_phones|(set_)?groups_for_everyone)|admin_audit_log.*|partners.*|partner_locations.*|quest_themes.*|quests.*|quest_checkpoints.*))$/,
     (route) => {
       const request = route.request()
       if (!request.url().startsWith(FAKE_SUPABASE_URL)) return route.fallback()
@@ -161,6 +163,49 @@ export async function mockAdminServer(
 
       if (path.endsWith('/rpc/my_staff_role')) return json(route, role)
       if (path.endsWith('/rpc/my_push_phones')) return json(route, server.phones)
+      if (path.endsWith('/quest_checkpoints')) {
+        const admin = level === 'aal2' && role === 'admin'
+        const method = request.method()
+        const params = new URL(request.url()).searchParams
+        const eq = (key: string) => params.get(key)?.replace(/^eq\./, '')
+        const withPoint = (row: Record<string, unknown>) => {
+          const [lng, lat] = /POINT\(([-0-9.]+) ([-0-9.]+)\)/
+            .exec(String(row.location))!
+            .slice(1)
+            .map(Number)
+          return { ...row, lat, lng }
+        }
+        if (method === 'GET') {
+          const rows = admin
+            ? server.checkpoints.filter(
+                (c) =>
+                  (!eq('quest_id') || c.quest_id === eq('quest_id')) &&
+                  (!eq('id') || c.id === eq('id')),
+              )
+            : []
+          return json(route, rows.map(withPoint))
+        }
+        if (!admin) {
+          return json(
+            route,
+            { code: '42501', message: 'new row violates row-level security policy' },
+            403,
+          )
+        }
+        if (method === 'POST') {
+          server.checkpoints.push({ id: randomUUID(), ...request.postDataJSON() })
+          return route.fulfill({ status: 201, headers: CORS })
+        }
+        const index = server.checkpoints.findIndex((c) => c.id === eq('id'))
+        if (method === 'PATCH') {
+          server.checkpoints[index] = { ...server.checkpoints[index], ...request.postDataJSON() }
+          return route.fulfill({ status: 204, headers: CORS })
+        }
+        if (method === 'DELETE') {
+          server.checkpoints.splice(index, 1)
+          return route.fulfill({ status: 204, headers: CORS })
+        }
+      }
       // Themes and quests: an admin with the code reads and writes, as the tables' rules say.
       const questTable = path.endsWith('/quest_themes')
         ? server.themes
@@ -214,6 +259,14 @@ export async function mockAdminServer(
               km += Math.sqrt(x * x + (lat2 - lat1) ** 2) * 111.195
             }
             body.route_km = Math.round(km * 10) / 10
+          }
+          // Publishing needs a checkpoint, as quests_guard says.
+          if (
+            questTable === server.quests &&
+            body.status === 'published' &&
+            !server.checkpoints.some((c) => c.quest_id === id)
+          ) {
+            return json(route, { code: '22023', message: 'quest.no_checkpoints' }, 400)
           }
           questTable[index] = { ...questTable[index], ...body }
           return json(route, { id })
