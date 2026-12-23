@@ -322,6 +322,65 @@ test("a partner's place: an address, a point on the map and opening hours (M9 ta
   expect(errors).toEqual([])
 })
 
+test('an admin adds a theme, then a draft quest in it, and deletes the draft (M9 task 3)', async ({
+  page,
+}) => {
+  const errors = collectErrors(page)
+  await start(page)
+  const server = await mockAdminServer(page, 'admin', { verified: true, codeHoursAgo: 1 })
+  await page.goto('/admin')
+  await page.getByRole('link', { name: 'Quests' }).click()
+  await expect(page.getByText(/^No themes yet/)).toBeVisible()
+  await page.getByRole('link', { name: 'Add theme' }).click()
+  await page.getByLabel('Short name').fill('Coast road')
+  await page.getByRole('button', { name: 'Save theme' }).click()
+  await expect(page.getByRole('alert')).toHaveText(
+    'Use small letters, numbers and hyphens, up to 40.',
+  )
+  await page.getByLabel('Short name').fill('coast')
+  await page.getByLabel('Name in English').fill('Coast')
+  await page.getByLabel('Name in Latvian').fill('Piekraste')
+  await page.getByRole('button', { name: 'Published' }).click()
+  await page.getByRole('button', { name: 'Save theme' }).click()
+  await expect(page.getByText('Theme saved.')).toBeVisible()
+  expect(server.themes).toMatchObject([
+    { slug: 'coast', name: { en: 'Coast', lv: 'Piekraste' }, icon: 'wave', status: 'published' },
+  ])
+
+  await page.getByRole('link', { name: 'Add quest' }).click()
+  await page.getByLabel('Points').fill('40')
+  await page.getByRole('button', { name: 'Save quest' }).click()
+  await expect(page.getByRole('alert')).toHaveText('Pick a theme.')
+  await page.getByRole('button', { name: 'Coast', exact: true }).click()
+  await page.getByRole('button', { name: 'Save quest' }).click()
+  await expect(page.getByRole('alert')).toHaveText('Points go from 50 to 500.')
+  await page.getByLabel('Points').fill('150')
+  await page.getByLabel('Title in English').fill('Lighthouses')
+  await page.getByLabel('Title in Latvian').fill('Bākas')
+  await page.getByRole('button', { name: 'Hard' }).click()
+  await page.getByRole('button', { name: 'Save quest' }).click()
+  await expect(page.getByText('Quest saved.')).toBeVisible()
+  expect(server.quests).toMatchObject([
+    {
+      kind: 'thematic',
+      theme_id: server.themes[0].id,
+      partner_id: null,
+      title: { en: 'Lighthouses', lv: 'Bākas' },
+      difficulty: 'hard',
+      points: 150,
+    },
+  ])
+  // A new draft opens as itself, ready for its route and checkpoints.
+  await expect(page).toHaveURL(new RegExp(`/admin/quests/${String(server.quests[0].id)}$`))
+  await expect(page.getByText('Draft', { exact: true })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Delete draft' }).click()
+  await page.getByRole('button', { name: 'Tap again to delete' }).click()
+  await expect(page.getByText('No quests yet.')).toBeVisible()
+  expect(server.quests).toEqual([])
+  expect(errors).toEqual([])
+})
+
 test('a moderator has no Partners', async ({ page }) => {
   await start(page)
   await mockAdminServer(page, 'moderator', { verified: true, codeHoursAgo: 1 })
@@ -405,5 +464,8 @@ for (const lang of LANGUAGE_CODES) {
     await page.goto('/admin/partners/00000000-0000-4000-8000-0000000000c3/places/new')
     await expect(page.getByRole('heading', { name: text(lang, 'admin.places.new') })).toBeVisible()
     await fits('place')
+    await page.goto('/admin/quests/new')
+    await expect(page.getByRole('heading', { name: text(lang, 'admin.quests.new') })).toBeVisible()
+    await fits('quest')
   })
 }

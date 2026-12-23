@@ -1725,6 +1725,75 @@
         "failed": "That didn't save. Check your connection and try again."
       }
     },
+    "quests": {
+      "title": "Quests",
+      "themes": "Themes",
+      "noThemes": "No themes yet. Add one first: a thematic quest needs it.",
+      "addTheme": "Add theme",
+      "none": "No quests yet.",
+      "untitled": "(no title yet)",
+      "add": "Add quest",
+      "new": "New quest",
+      "edit": "Edit quest",
+      "missing": "This quest isn't there any more.",
+      "newTheme": "New theme",
+      "editTheme": "Edit theme",
+      "missingTheme": "This theme isn't there any more.",
+      "saved": "Quest saved.",
+      "themeSaved": "Theme saved.",
+      "deleted": "Quest deleted.",
+      "delete": "Delete draft",
+      "save": "Save quest",
+      "saveTheme": "Save theme",
+      "slugNote": "Small letters, numbers and hyphens, such as coast-castles. It never changes once riders see the theme.",
+      "pickPartner": "Pick a partner",
+      "beginnerHint": "Short, paved and easy to find: shown to new riders first.",
+      "inOrderHint": "Checkpoints must be done in their order. Off: in any order.",
+      "pointsNote": "From 50 to 500. They stay once the quest is published.",
+      "status": {
+        "draft": "Draft",
+        "published": "Published",
+        "archived": "Archived"
+      },
+      "kinds": {
+        "thematic": "Thematic",
+        "partner": "Partner"
+      },
+      "difficulties": {
+        "easy": "Easy",
+        "medium": "Medium",
+        "hard": "Hard"
+      },
+      "fields": {
+        "slug": "Short name",
+        "themeName": "Name in {{language}}",
+        "icon": "Icon",
+        "kind": "Kind",
+        "theme": "Theme",
+        "partner": "Partner",
+        "title": "Title in {{language}}",
+        "summary": "Summary in {{language}}",
+        "difficulty": "Difficulty",
+        "beginner": "Beginner-friendly",
+        "inOrder": "In order",
+        "points": "Points",
+        "availableFrom": "Available from",
+        "availableUntil": "Available until"
+      },
+      "errors": {
+        "title": "A title can be up to 80 characters.",
+        "summary": "A summary can be up to 600 characters.",
+        "theme": "Pick a theme.",
+        "partner": "Pick the partner.",
+        "points": "Points go from 50 to 500.",
+        "dates": "\"Available until\" comes after \"Available from\".",
+        "slug": "Use small letters, numbers and hyphens, up to 40.",
+        "name": "Give the name in English and Latvian, up to 60 characters.",
+        "icon": "Pick an icon.",
+        "taken": "Another theme has that short name.",
+        "failed": "That didn't save. Check your connection and try again."
+      }
+    },
     "log": {
       "title": "Audit log",
       "intro": "What staff changed. Nobody can edit it; entries are kept for 24 months.",

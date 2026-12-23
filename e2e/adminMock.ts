@@ -28,6 +28,9 @@ export interface AdminServer {
   media: Map<string, { contentType: string; bytes: Buffer }>
   /** Partners' places as the table has them, with lat and lng worked out as the database does. */
   places: Record<string, unknown>[]
+  /** Quest themes and quests (M9 tasks 2 and 3), as the tables have them. */
+  themes: Record<string, unknown>[]
+  quests: Record<string, unknown>[]
 }
 
 const CORS = {
@@ -114,6 +117,8 @@ export async function mockAdminServer(
     partners: [],
     media: new Map(),
     places: [],
+    themes: [],
+    quests: [],
   }
   let pending = unfinished
   const factor = (status: string) => ({
@@ -146,7 +151,7 @@ export async function mockAdminServer(
     })
 
   await page.route(
-    /\/(auth\/v1\/(user|factors.*)|rest\/v1\/(rpc\/(my_staff_role|my_push_phones|(set_)?groups_for_everyone)|admin_audit_log.*|partners.*|partner_locations.*))$/,
+    /\/(auth\/v1\/(user|factors.*)|rest\/v1\/(rpc\/(my_staff_role|my_push_phones|(set_)?groups_for_everyone)|admin_audit_log.*|partners.*|partner_locations.*|quest_themes.*|quests.*))$/,
     (route) => {
       const request = route.request()
       if (!request.url().startsWith(FAKE_SUPABASE_URL)) return route.fallback()
@@ -156,6 +161,51 @@ export async function mockAdminServer(
 
       if (path.endsWith('/rpc/my_staff_role')) return json(route, role)
       if (path.endsWith('/rpc/my_push_phones')) return json(route, server.phones)
+      // Themes and quests: an admin with the code reads and writes, as the tables' rules say.
+      const questTable = path.endsWith('/quest_themes')
+        ? server.themes
+        : path.endsWith('/quests')
+          ? server.quests
+          : null
+      if (questTable) {
+        const admin = level === 'aal2' && role === 'admin'
+        const method = request.method()
+        const id = new URL(request.url()).searchParams.get('id')?.replace(/^eq\./, '')
+        if (method === 'GET') {
+          return json(route, admin ? questTable.filter((row) => !id || row.id === id) : [])
+        }
+        if (!admin) {
+          return json(
+            route,
+            { code: '42501', message: 'new row violates row-level security policy' },
+            403,
+          )
+        }
+        if (method === 'POST') {
+          const body = request.postDataJSON() as Record<string, unknown>
+          if (questTable === server.themes && server.themes.some((row) => row.slug === body.slug)) {
+            return json(route, { code: '23505', message: 'duplicate key value' }, 409)
+          }
+          const row = {
+            id: randomUUID(),
+            status: 'draft',
+            route_km: null,
+            updated_at: new Date().toISOString(),
+            ...body,
+          }
+          questTable.push(row)
+          return json(route, { id: row.id }, 201)
+        }
+        const index = questTable.findIndex((row) => row.id === id)
+        if (method === 'PATCH') {
+          questTable[index] = { ...questTable[index], ...request.postDataJSON() }
+          return json(route, { id })
+        }
+        if (method === 'DELETE') {
+          questTable.splice(index, 1)
+          return route.fulfill({ status: 204, headers: CORS })
+        }
+      }
       if (path.endsWith('/partner_locations')) {
         const admin = level === 'aal2' && role === 'admin'
         const method = request.method()
