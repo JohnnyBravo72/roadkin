@@ -10,7 +10,7 @@ import { BikeTypePicker } from './BikeTypePicker'
 import { BIKE_TYPES, type BikeType } from './bikeTypes'
 
 interface BikeFormProps {
-  /** The bike to edit; without one, a new bike (which also asks for the odometer). */
+  /** The bike to edit; without one, a new bike. */
   bike?: Bike
   /** Saved: the bike's id. */
   onSaved: (bikeId: string) => void
@@ -20,7 +20,11 @@ function knownType(type: string | null | undefined): BikeType | null {
   return type && (BIKE_TYPES as readonly string[]).includes(type) ? (type as BikeType) : null
 }
 
-/** Add or edit a bike: manufacturer, model, type, engine size (and, for a new bike, the odometer). */
+/**
+ * Add or edit a bike: manufacturer, model and type; Edit bike also has the engine size. A new bike
+ * takes few fields (the project owner's change of 23 Dec 2026): the engine size comes later in Edit
+ * bike, the odometer on the bike's page (New reading).
+ */
 export function BikeForm({ bike, onSaved }: BikeFormProps) {
   const { t } = useTranslation()
   const toast = useToast()
@@ -36,13 +40,12 @@ export function BikeForm({ bike, onSaved }: BikeFormProps) {
   const [model, setModel] = useState(bike?.model ?? '')
   const [type, setType] = useState<BikeType | null>(knownType(bike?.type))
   const [cc, setCc] = useState(bike?.cc ? String(bike.cc) : '')
-  const [odometer, setOdometer] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<BikeFieldError | GarageErrorKey | null>(null)
 
   async function save(event: FormEvent) {
     event.preventDefault()
-    const read = readBikeForm({ manufacturer, model, type, cc, odometer: bike ? '' : odometer })
+    const read = readBikeForm({ manufacturer, model, type, cc: bike ? cc : '', odometer: '' })
     if (!read.ok) {
       setError(read.error)
       fields.current[read.error]?.focus()
@@ -122,14 +125,9 @@ export function BikeForm({ bike, onSaved }: BikeFormProps) {
         placeholder: t('garage.form.modelPlaceholder'),
       })}
       <BikeTypePicker value={type} onChange={setType} disabled={busy} />
-      {field('cc', t('garage.form.cc'), cc, setCc, { numeric: true, unit: t('garage.ccUnit') })}
       {bike
-        ? null
-        : field('odometer', t('garage.form.odometer'), odometer, setOdometer, {
-            numeric: true,
-            unit: t('garage.kmUnit'),
-            note: t('garage.form.odometerNote'),
-          })}
+        ? field('cc', t('garage.form.cc'), cc, setCc, { numeric: true, unit: t('garage.ccUnit') })
+        : null}
       {error ? (
         <p className="form-msg" role="alert">
           <Icon name="alert" />
