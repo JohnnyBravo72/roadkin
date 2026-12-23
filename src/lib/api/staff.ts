@@ -159,3 +159,30 @@ export async function setGroupsForEveryone(on: boolean): Promise<KinApiResult<bo
   const result = await call(() => supabase().rpc('set_groups_for_everyone', { is_on: on }))
   return result.ok ? { ok: true, value: result.value === true } : result
 }
+
+/** What was changed about these rows (a quest and its checkpoints), newest first, at most 50. */
+export async function auditFor(rowIds: string[]): Promise<KinApiResult<AuditEntry[]>> {
+  if (rowIds.length === 0) return { ok: true, value: [] }
+  const result = await call(() =>
+    supabase()
+      .from('admin_audit_log')
+      .select('id, at, actor_id, action, table_name, row_id, before, after')
+      .in('row_id', rowIds)
+      .order('id', { ascending: false })
+      .limit(AUDIT_PAGE),
+  )
+  if (!result.ok) return result
+  return {
+    ok: true,
+    value: (result.value ?? []).map((row) => ({
+      id: row.id,
+      at: row.at,
+      actorId: row.actor_id,
+      action: row.action as AuditEntry['action'],
+      table: row.table_name,
+      rowId: row.row_id,
+      before: row.before as AuditEntry['before'],
+      after: row.after as AuditEntry['after'],
+    })),
+  }
+}

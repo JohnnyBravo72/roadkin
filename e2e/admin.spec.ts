@@ -497,8 +497,23 @@ test('a quest gets a checkpoint on the map, then is published, and can be archiv
     ],
     updated_at: '2026-12-23T10:00:00Z',
   })
+  server.log = [
+    {
+      id: 7,
+      at: '2026-12-23T11:00:00Z',
+      actor_id: RIDER.id,
+      action: 'insert',
+      table_name: 'quests',
+      row_id: id,
+      before: null,
+      after: { status: 'draft' },
+    },
+  ]
   await page.goto(`/admin/quests/${id}`)
   await expect(page.getByText('No checkpoints yet.')).toBeVisible()
+  // Its history, from the audit log (part 3d).
+  await expect(page.getByRole('heading', { name: 'History' })).toBeVisible()
+  await expect(page.getByText('Added · the quest')).toBeVisible()
   await page.getByRole('button', { name: 'Publish quest' }).click()
   await page.getByRole('button', { name: 'Tap again to confirm' }).click()
   await expect(page.getByRole('alert')).toHaveText('Add at least one checkpoint first.')
