@@ -9,6 +9,7 @@ import { useAuth } from '../features/auth/authContext'
 import { SignInFirst } from '../features/auth/SignInFirst'
 import { BikeThumb } from '../features/garage/BikeThumb'
 import { GarageMessage } from '../features/garage/GarageMessage'
+import { NextService } from '../features/garage/NextService'
 import { bikeDetails } from '../features/garage/bikeText'
 import { useMyBikes } from '../features/garage/useGarage'
 import { bikeLabel, needsCompleting, setMainBike, type Bike } from '../lib/api/garage'
@@ -113,6 +114,7 @@ function BikeRow({ bike, onChanged }: { bike: Bike; onChanged: () => void }) {
           {needsCompleting(bike) ? (
             <small className="bike-row__todo">{t('garage.complete.short')}</small>
           ) : null}
+          <NextService bikeId={bike.id} />
         </span>
       </Link>
       {bike.isMain ? (

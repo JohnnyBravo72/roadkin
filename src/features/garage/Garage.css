@@ -72,6 +72,12 @@
   color: var(--sun);
 }
 
+/* The next service (M8 task 4); soon or due as on the bike's page. */
+.bike-row__text .bike-row__service.is-soon,
+.bike-row__text .bike-row__service.is-due {
+  color: var(--sun);
+}
+
 .bike-row__set {
   flex: none;
 }

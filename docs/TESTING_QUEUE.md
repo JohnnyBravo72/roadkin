@@ -271,9 +271,15 @@ Version 0.7.22 · **Waiting** · the admin account, on the phone and on a comput
 4. Nothing else to do: if the phone ever loses its registration again while notifications are allowed, it registers again by itself the next time RoadKin opens or comes back to the screen, and Admin shows no warning.
 
 ### 28. Add bike asks for fewer fields (D81, small-fixes batch F9)
-Version 0.7.23 · **Not live yet** · any account
+Version 0.7.23 · **Waiting** · any account
 
 1. Home › Garage › Add bike: only Manufacturer, Model and Type, with no Engine size or Odometer. Save it: the bike's page opens.
 2. On the bike's page, Odometer says "Not entered yet". Type a New reading and save it.
 3. Edit bike has Engine size. Fill it in and save: the line under the bike's name shows the type, the cc and the km.
 4. A bike you added before still shows its engine size and km as before.
+
+### 29. The Garage shows each bike's next service (M8 task 4, part 1, RK-168)
+Version 0.7.24 · **Not live yet** · an account with a bike that has a service item and an odometer reading
+
+1. Home › Garage: under the bike's name, "Next:" and the item, with how many km or until when, as on Home's card. It is yellow when the service is soon or due.
+2. A bike with no service items (or none with an interval) shows no "Next:" line.
