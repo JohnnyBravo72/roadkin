@@ -329,3 +329,11 @@ Version 0.7.31 · **Waiting** · the admin account, with the code
 2. Save without anything: it asks for the address, then for a point on the map. Pick on the map, Use this point.
 3. Monday opens 09:00, closes 18:00; Saturday 18:00 to 00:00. Save: "Place saved.", and the partner's page lists the address.
 4. Open it again: the hours are as typed. Delete place, Tap again to delete: the list is empty again.
+
+### 36. The quest editor: themes and a quest's details (M9 task 3, part 3a, RK-187)
+Version 0.7.33 · **Not live yet** · the admin account, with the code
+
+1. Settings › Admin › Content: Quests. It says there are no themes yet.
+2. Add theme: a short name with a space is refused. Type coast, the name in English and Latvian, pick an icon, Published, Save: the theme is listed.
+3. Add quest: points 40 are refused; pick the theme, points 150, titles in English and Latvian, Hard, Save: "Quest saved." and the quest opens as a Draft.
+4. Delete draft, Tap again to delete: the list says there are no quests yet. The audit log shows the theme and the quest added, and the quest deleted.

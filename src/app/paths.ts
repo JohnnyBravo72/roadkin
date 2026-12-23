@@ -79,6 +79,10 @@ export const paths = {
   adminPartners: '/admin/partners',
   adminPartner: '/admin/partners/:partnerId',
   adminPartnerPlace: '/admin/partners/:partnerId/places/:placeId',
+  /** Admin › Quests (M9 task 3): themes and quests; one quest or theme (or 'new'). */
+  adminQuests: '/admin/quests',
+  adminQuest: '/admin/quests/:questId',
+  adminQuestTheme: '/admin/quests/themes/:themeId',
   // Before the app
   intro: '/welcome',
   signIn: '/sign-in',
@@ -206,4 +210,14 @@ export function adminPartnerPlacePath(partnerId: string, placeId: string): strin
   return paths.adminPartnerPlace
     .replace(':partnerId', encodeURIComponent(partnerId))
     .replace(':placeId', encodeURIComponent(placeId))
+}
+
+/** One quest in the admin area, or 'new'. */
+export function adminQuestPath(questId: string): string {
+  return paths.adminQuest.replace(':questId', encodeURIComponent(questId))
+}
+
+/** One quest theme in the admin area, or 'new'. */
+export function adminQuestThemePath(themeId: string): string {
+  return paths.adminQuestTheme.replace(':themeId', encodeURIComponent(themeId))
 }

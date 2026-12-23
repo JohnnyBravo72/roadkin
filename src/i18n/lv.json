@@ -1740,6 +1740,75 @@
         "failed": "Neizdevās saglabāt. Pārbaudi savienojumu un mēģini vēlreiz."
       }
     },
+    "quests": {
+      "title": "Uzdevumi",
+      "themes": "Tēmas",
+      "noThemes": "Tēmu vēl nav. Vispirms pievieno tēmu: tematiskam uzdevumam tā vajadzīga.",
+      "addTheme": "Pievienot tēmu",
+      "none": "Uzdevumu vēl nav.",
+      "untitled": "(nosaukuma vēl nav)",
+      "add": "Pievienot uzdevumu",
+      "new": "Jauns uzdevums",
+      "edit": "Labot uzdevumu",
+      "missing": "Šī uzdevuma vairs nav.",
+      "newTheme": "Jauna tēma",
+      "editTheme": "Labot tēmu",
+      "missingTheme": "Šīs tēmas vairs nav.",
+      "saved": "Uzdevums saglabāts.",
+      "themeSaved": "Tēma saglabāta.",
+      "deleted": "Uzdevums izdzēsts.",
+      "delete": "Dzēst melnrakstu",
+      "save": "Saglabāt uzdevumu",
+      "saveTheme": "Saglabāt tēmu",
+      "slugNote": "Mazie burti, cipari un defises, piemēram, piekraste-pilis. Kad braucēji tēmu redz, tas vairs nemainās.",
+      "pickPartner": "Izvēlies partneri",
+      "beginnerHint": "Īss, asfaltēts un viegli atrodams: iesācējiem rādās pirmais.",
+      "inOrderHint": "Kontrolpunkti jāiziet pēc kārtas. Izslēgts: jebkurā secībā.",
+      "pointsNote": "No 50 līdz 500. Pēc publicēšanas tie nemainās.",
+      "status": {
+        "draft": "Melnraksts",
+        "published": "Publicēts",
+        "archived": "Arhivēts"
+      },
+      "kinds": {
+        "thematic": "Tematisks",
+        "partner": "Partnera"
+      },
+      "difficulties": {
+        "easy": "Viegls",
+        "medium": "Vidējs",
+        "hard": "Grūts"
+      },
+      "fields": {
+        "slug": "Īsais nosaukums",
+        "themeName": "Nosaukums ({{language}})",
+        "icon": "Ikona",
+        "kind": "Veids",
+        "theme": "Tēma",
+        "partner": "Partneris",
+        "title": "Nosaukums ({{language}})",
+        "summary": "Apraksts ({{language}})",
+        "difficulty": "Grūtība",
+        "beginner": "Piemērots iesācējiem",
+        "inOrder": "Pēc kārtas",
+        "points": "Punkti",
+        "availableFrom": "Pieejams no",
+        "availableUntil": "Pieejams līdz"
+      },
+      "errors": {
+        "title": "Nosaukums var būt līdz 80 rakstzīmēm.",
+        "summary": "Apraksts var būt līdz 600 rakstzīmēm.",
+        "theme": "Izvēlies tēmu.",
+        "partner": "Izvēlies partneri.",
+        "points": "Punkti ir no 50 līdz 500.",
+        "dates": "\"Pieejams līdz\" jābūt pēc \"Pieejams no\".",
+        "slug": "Lieto mazos burtus, ciparus un defises, līdz 40.",
+        "name": "Norādi nosaukumu angliski un latviski, līdz 60 rakstzīmēm.",
+        "icon": "Izvēlies ikonu.",
+        "taken": "Citai tēmai jau ir šāds īsais nosaukums.",
+        "failed": "Neizdevās saglabāt. Pārbaudi savienojumu un mēģini vēlreiz."
+      }
+    },
     "log": {
       "title": "Izmaiņu žurnāls",
       "intro": "Ko mainījusi komanda. To neviens nevar labot; ierakstus glabā 24 mēnešus.",

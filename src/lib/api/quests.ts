@@ -1,0 +1,226 @@
+import { supabase } from '../supabase'
+import { call, failure, type KinApiResult } from './kin'
+import { TEXT_LANGUAGES, type PartnerTexts } from './partners'
+
+/**
+ * Quests in the database (M9 task 2; supabase/migrations/*_quests.sql), for the admin editor
+ * (M9 task 3). Admins with the code read and write all; the database checks everything again and
+ * keeps a published quest's route, points and checkpoints.
+ */
+export type Texts = PartnerTexts
+
+export const THEME_ICONS = [
+  'wave',
+  'view',
+  'sunset',
+  'route',
+  'compass',
+  'flag',
+  'cup',
+  'fuel',
+  'trophy',
+  'flame',
+  'globe',
+  'moto',
+] as const
+export type ThemeIcon = (typeof THEME_ICONS)[number]
+
+export const THEME_STATUSES = ['draft', 'published', 'hidden'] as const
+export type ThemeStatus = (typeof THEME_STATUSES)[number]
+
+export interface QuestThemeFields {
+  slug: string
+  name: Texts
+  icon: string
+  position: number
+  status: ThemeStatus
+}
+
+export interface QuestTheme extends QuestThemeFields {
+  id: string
+}
+
+export const QUEST_KINDS = ['thematic', 'partner'] as const
+export type QuestKind = (typeof QUEST_KINDS)[number]
+export const DIFFICULTIES = ['easy', 'medium', 'hard'] as const
+export type Difficulty = (typeof DIFFICULTIES)[number]
+export type QuestStatus = 'draft' | 'published' | 'archived'
+
+export interface QuestFields {
+  kind: QuestKind
+  themeId: string | null
+  partnerId: string | null
+  title: Texts
+  summary: Texts
+  difficulty: Difficulty
+  beginnerFriendly: boolean
+  inOrder: boolean
+  points: number
+  availableFrom: string | null
+  availableUntil: string | null
+}
+
+export interface Quest extends QuestFields {
+  id: string
+  status: QuestStatus
+  routeKm: number | null
+  updatedAt: string
+}
+
+function texts(value: unknown): Texts {
+  const record = (value ?? {}) as Record<string, unknown>
+  return Object.fromEntries(
+    TEXT_LANGUAGES.filter((lang) => typeof record[lang] === 'string').map((lang) => [
+      lang,
+      record[lang] as string,
+    ]),
+  )
+}
+
+// ---------- themes ----------
+const THEME_COLUMNS = 'id, slug, name, icon, position, status'
+
+interface ThemeRow {
+  id: string
+  slug: string
+  name: unknown
+  icon: string
+  position: number
+  status: string
+}
+
+const toTheme = (row: ThemeRow): QuestTheme => ({
+  id: row.id,
+  slug: row.slug,
+  name: texts(row.name),
+  icon: row.icon,
+  position: row.position,
+  status: row.status as ThemeStatus,
+})
+
+export async function adminQuestThemes(): Promise<KinApiResult<QuestTheme[]>> {
+  const result = await call(() =>
+    supabase().from('quest_themes').select(THEME_COLUMNS).order('position').order('slug'),
+  )
+  if (!result.ok) return result
+  return { ok: true, value: ((result.value ?? []) as ThemeRow[]).map(toTheme) }
+}
+
+export async function adminQuestTheme(id: string): Promise<KinApiResult<QuestTheme | null>> {
+  const result = await call(() =>
+    supabase().from('quest_themes').select(THEME_COLUMNS).eq('id', id).maybeSingle(),
+  )
+  if (!result.ok) return result
+  return { ok: true, value: result.value ? toTheme(result.value as ThemeRow) : null }
+}
+
+/** Adds a theme (id null) or saves one. A slug in use answers 'taken'. */
+export async function saveQuestTheme(
+  id: string | null,
+  fields: QuestThemeFields,
+): Promise<KinApiResult<'saved' | 'taken'>> {
+  const row = { ...fields }
+  const run = id
+    ? () => supabase().from('quest_themes').update(row).eq('id', id)
+    : () => supabase().from('quest_themes').insert(row)
+  try {
+    const { error } = await run()
+    if (!error) return { ok: true, value: 'saved' }
+    if ((error as { code?: string }).code === '23505') return { ok: true, value: 'taken' }
+    return failure(error)
+  } catch (error) {
+    return failure(error)
+  }
+}
+
+// ---------- quests ----------
+const QUEST_COLUMNS =
+  'id, kind, theme_id, partner_id, title, summary, difficulty, beginner_friendly, in_order, points, available_from, available_until, status, route_km, updated_at'
+
+interface QuestRow {
+  id: string
+  kind: string
+  theme_id: string | null
+  partner_id: string | null
+  title: unknown
+  summary: unknown
+  difficulty: string
+  beginner_friendly: boolean
+  in_order: boolean
+  points: number
+  available_from: string | null
+  available_until: string | null
+  status: string
+  route_km: number | null
+  updated_at: string
+}
+
+const toQuest = (row: QuestRow): Quest => ({
+  id: row.id,
+  kind: row.kind as QuestKind,
+  themeId: row.theme_id,
+  partnerId: row.partner_id,
+  title: texts(row.title),
+  summary: texts(row.summary),
+  difficulty: row.difficulty as Difficulty,
+  beginnerFriendly: row.beginner_friendly,
+  inOrder: row.in_order,
+  points: row.points,
+  availableFrom: row.available_from,
+  availableUntil: row.available_until,
+  status: row.status as QuestStatus,
+  routeKm: row.route_km === null ? null : Number(row.route_km),
+  updatedAt: row.updated_at,
+})
+
+export async function adminQuests(): Promise<KinApiResult<Quest[]>> {
+  const result = await call(() =>
+    supabase().from('quests').select(QUEST_COLUMNS).order('updated_at', { ascending: false }),
+  )
+  if (!result.ok) return result
+  return { ok: true, value: ((result.value ?? []) as QuestRow[]).map(toQuest) }
+}
+
+export async function adminQuest(id: string): Promise<KinApiResult<Quest | null>> {
+  const result = await call(() =>
+    supabase().from('quests').select(QUEST_COLUMNS).eq('id', id).maybeSingle(),
+  )
+  if (!result.ok) return result
+  return { ok: true, value: result.value ? toQuest(result.value as QuestRow) : null }
+}
+
+function questRow(fields: QuestFields) {
+  return {
+    kind: fields.kind,
+    theme_id: fields.kind === 'thematic' ? fields.themeId : null,
+    partner_id: fields.kind === 'partner' ? fields.partnerId : null,
+    title: fields.title,
+    summary: fields.summary,
+    difficulty: fields.difficulty,
+    beginner_friendly: fields.beginnerFriendly,
+    in_order: fields.inOrder,
+    points: fields.points,
+    available_from: fields.availableFrom,
+    available_until: fields.availableUntil,
+  }
+}
+
+/** Adds a draft (id null) or saves a quest's details; answers its id. */
+export async function saveQuest(
+  id: string | null,
+  fields: QuestFields,
+): Promise<KinApiResult<string>> {
+  const row = questRow(fields)
+  const result = id
+    ? await call(() => supabase().from('quests').update(row).eq('id', id).select('id').single())
+    : await call(() => supabase().from('quests').insert(row).select('id').single())
+  if (!result.ok) return result
+  const saved = result.value as { id: string } | null
+  return saved ? { ok: true, value: saved.id } : { ok: false, error: 'unknown' }
+}
+
+/** Only a draft is deleted; a published quest is archived (the database says so too). */
+export async function deleteQuest(id: string): Promise<KinApiResult<null>> {
+  const result = await call(() => supabase().from('quests').delete().eq('id', id))
+  return result.ok ? { ok: true, value: null } : result
+}
