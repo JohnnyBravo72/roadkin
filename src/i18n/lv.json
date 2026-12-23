@@ -1657,6 +1657,43 @@
       "none": "Jauni ziņojumi tevi nesasniegs: neviens tavs telefons nesaņem RoadKin paziņojumus. Ieslēdz tos telefonā, kuru skaties visbiežāk.",
       "open": "Paziņojumi"
     },
+    "content": {
+      "title": "Saturs"
+    },
+    "partners": {
+      "title": "Partneri",
+      "add": "Pievienot partneri",
+      "empty": "Partneru vēl nav.",
+      "new": "Jauns partneris",
+      "edit": "Labot partneri",
+      "missing": "Šī partnera vairs nav.",
+      "save": "Saglabāt partneri",
+      "saved": "Partneris saglabāts.",
+      "delete": "Dzēst partneri",
+      "confirmDelete": "Pieskaries vēlreiz, lai dzēstu",
+      "deleted": "Izdzēsts: {{name}}.",
+      "statusNote": "Braucēji redz tikai publicētos partnerus. Lai publicētu, uzraksti aprakstu angliski un latviski.",
+      "fields": {
+        "category": "Kategorija",
+        "name": "Nosaukums",
+        "description": "Apraksts ({{language}})",
+        "website": "Tīmekļa vietne (https://…)",
+        "phone": "Tālrunis",
+        "email": "E-pasts",
+        "languages": "Runātās valodas",
+        "status": "Statuss"
+      },
+      "errors": {
+        "name": "Ievadi nosaukumu, līdz 80 rakstzīmēm.",
+        "description": "Katrs apraksts var būt līdz 1000 rakstzīmēm.",
+        "published": "Lai publicētu, uzraksti aprakstu angliski un latviski.",
+        "website": "Ievadi vietni, kas sākas ar https://, vai atstāj tukšu.",
+        "phone": "Ievadi tālruņa numuru no 6 līdz 20 cipariem vai atstāj tukšu.",
+        "towPhone": "Evakuācijai vajadzīgs tālruņa numurs.",
+        "email": "Ievadi e-pasta adresi vai atstāj tukšu.",
+        "failed": "Neizdevās saglabāt. Pārbaudi savienojumu un mēģini vēlreiz."
+      }
+    },
     "log": {
       "title": "Izmaiņu žurnāls",
       "intro": "Ko mainījusi komanda. To neviens nevar labot; ierakstus glabā 24 mēnešus.",
@@ -1986,5 +2023,22 @@
     "needWhat": "Vispirms izvēlies, kas notika.",
     "needPlace": "Vispirms parādi, kur atrodies: tas tiek nosūtīts līdzi.",
     "offline": "Sūtīšanai vajag savienojumu. Zvani 112 vai sūti ziņu kontaktpersonām."
+  },
+  "partners": {
+    "categories": {
+      "eat": "Ēdināšana",
+      "stay": "Naktsmītnes",
+      "school": "Moto skolas",
+      "instructor": "Instruktori",
+      "shop": "Veikali",
+      "rent": "Noma",
+      "service": "Moto serviss",
+      "tow": "Evakuācija"
+    },
+    "statuses": {
+      "draft": "Melnraksts",
+      "published": "Publicēts",
+      "hidden": "Paslēpts"
+    }
   }
 }

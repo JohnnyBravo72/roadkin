@@ -75,6 +75,9 @@ export const paths = {
   recordingTest: '/settings/about/recording-test',
   /** For staff (RK-190). Leads Home for everyone else. */
   admin: '/admin',
+  /** Admin › Partners (M9 task 1): the list, and one partner (or 'new'). */
+  adminPartners: '/admin/partners',
+  adminPartner: '/admin/partners/:partnerId',
   // Before the app
   intro: '/welcome',
   signIn: '/sign-in',
@@ -190,4 +193,9 @@ export const movedPaths: Readonly<Record<string, string>> = {
   '/garage/kin': paths.kin,
   '/garage/profile': paths.profile,
   '/garage/delete-account': paths.deleteAccount,
+}
+
+/** One partner in the admin area, or 'new' for a new one. */
+export function adminPartnerPath(partnerId: string): string {
+  return paths.adminPartner.replace(':partnerId', encodeURIComponent(partnerId))
 }

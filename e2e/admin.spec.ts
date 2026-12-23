@@ -164,6 +164,61 @@ test('with a phone, nothing is said', async ({ page }) => {
   await expect(page.getByText(/New reports can't reach you/)).toHaveCount(0)
 })
 
+test('an admin adds a partner, publishes it with both texts, and deletes it (M9 task 1)', async ({
+  page,
+}) => {
+  const errors = collectErrors(page)
+  await start(page)
+  const server = await mockAdminServer(page, 'admin', { verified: true, codeHoursAgo: 1 })
+  await page.goto('/admin')
+  await page.getByRole('link', { name: 'Partners' }).click()
+  await expect(page.getByText('No partners yet.')).toBeVisible()
+  await page.getByRole('link', { name: 'Add partner' }).click()
+  await page.getByRole('button', { name: 'Bike service' }).click()
+  await page.getByLabel('Name').fill(' Moto Serviss ')
+  await page.getByRole('button', { name: 'Published' }).click()
+  await page.getByRole('button', { name: 'Save partner' }).click()
+  await expect(page.getByRole('alert')).toHaveText(
+    'To publish, write the description in English and Latvian.',
+  )
+  expect(server.partners).toEqual([])
+
+  await page.getByLabel('Description in English').fill('Tyres and service')
+  await page.getByLabel('Description in Latvian').fill('Riepas un serviss')
+  await page.getByRole('button', { name: 'Latvian' }).click()
+  await page.getByRole('button', { name: 'Save partner' }).click()
+  await expect(page.getByText('Partner saved.')).toBeVisible()
+  expect(server.partners).toMatchObject([
+    {
+      category: 'service',
+      name: 'Moto Serviss',
+      description: { en: 'Tyres and service', lv: 'Riepas un serviss' },
+      languages: ['lv'],
+      status: 'published',
+      phone: null,
+    },
+  ])
+  await expect(page.getByText('Bike service · Published')).toBeVisible()
+
+  await page.getByRole('link', { name: /Moto Serviss/ }).click()
+  await expect(page.getByLabel('Name')).toHaveValue('Moto Serviss')
+  await page.getByRole('button', { name: 'Delete partner' }).click()
+  await page.getByRole('button', { name: 'Tap again to delete' }).click()
+  await expect(page.getByText('No partners yet.')).toBeVisible()
+  expect(server.partners).toEqual([])
+  expect(errors).toEqual([])
+})
+
+test('a moderator has no Partners', async ({ page }) => {
+  await start(page)
+  await mockAdminServer(page, 'moderator', { verified: true, codeHoursAgo: 1 })
+  await page.goto('/admin')
+  await expect(page.getByRole('heading', { name: 'Reports' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Partners' })).toHaveCount(0)
+  await page.goto('/admin/partners')
+  await expect(page).toHaveURL(/\/admin$/)
+})
+
 test('a code typed more than 12 hours ago is asked for again', async ({ page }) => {
   const errors = collectErrors(page)
   await start(page)
@@ -229,5 +284,10 @@ for (const lang of LANGUAGE_CODES) {
     await expect(page.getByRole('switch', { name: text(lang, 'admin.groups.label') })).toBeChecked()
     await expect(page.getByRole('link', { name: text(lang, 'admin.push.open') })).toBeVisible()
     await fits('log')
+    await page.goto('/admin/partners/new')
+    await expect(
+      page.getByRole('heading', { name: text(lang, 'admin.partners.new') }),
+    ).toBeVisible()
+    await fits('partner')
   })
 }

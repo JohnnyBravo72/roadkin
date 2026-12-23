@@ -28,7 +28,11 @@ import { InboxScreen } from '../screens/InboxScreen'
 import { IntroScreen } from '../screens/IntroScreen'
 import { KinScreen } from '../screens/KinScreen'
 import { LanguageScreen } from '../screens/LanguageScreen'
-import { LazyAdminScreen } from '../screens/LazyAdminScreen'
+import {
+  LazyAdminPartnerScreen,
+  LazyAdminPartnersScreen,
+  LazyAdminScreen,
+} from '../screens/LazyAdminScreen'
 import { MapScreen } from '../screens/MapScreen'
 import { MedicalInfoScreen } from '../screens/MedicalInfoScreen'
 import { MyQrScreen } from '../screens/MyQrScreen'
@@ -145,6 +149,8 @@ export const routes: RouteObject[] = [
         path: paths.admin,
         element: <LazyAdminScreen />,
       },
+      { path: paths.adminPartners, element: <LazyAdminPartnersScreen /> },
+      { path: paths.adminPartner, element: <LazyAdminPartnerScreen /> },
       {
         path: paths.intro,
         element: <IntroScreen />,
