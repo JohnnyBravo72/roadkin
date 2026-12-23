@@ -19,6 +19,8 @@ export interface AdminServer {
   log: Record<string, unknown>[]
   /** Groups and chat open to everyone (D79); it starts on. */
   groupsOpen: boolean
+  /** Phones that get the staff member's notifications (my_push_phones). */
+  phones: number
 }
 
 const CORS = {
@@ -96,7 +98,7 @@ export async function mockAdminServer(
       [SESSION_STORAGE_KEY, token, exp] as const,
     )
   }
-  const server: AdminServer = { verified, cleared: 0, log: [], groupsOpen: true }
+  const server: AdminServer = { verified, cleared: 0, log: [], groupsOpen: true, phones: 1 }
   let pending = unfinished
   const factor = (status: string) => ({
     id: FACTOR_ID,
@@ -128,7 +130,7 @@ export async function mockAdminServer(
     })
 
   await page.route(
-    /\/(auth\/v1\/(user|factors.*)|rest\/v1\/(rpc\/(my_staff_role|(set_)?groups_for_everyone)|admin_audit_log.*))$/,
+    /\/(auth\/v1\/(user|factors.*)|rest\/v1\/(rpc\/(my_staff_role|my_push_phones|(set_)?groups_for_everyone)|admin_audit_log.*))$/,
     (route) => {
       const request = route.request()
       if (!request.url().startsWith(FAKE_SUPABASE_URL)) return route.fallback()
@@ -137,6 +139,7 @@ export async function mockAdminServer(
       const level = codeLevel(request.headers().authorization)
 
       if (path.endsWith('/rpc/my_staff_role')) return json(route, role)
+      if (path.endsWith('/rpc/my_push_phones')) return json(route, server.phones)
       if (path.endsWith('groups_for_everyone')) {
         if (level !== 'aal2' || role !== 'admin') {
           return json(route, { code: '42501', message: 'admin.forbidden' }, 403)

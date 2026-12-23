@@ -28,6 +28,8 @@ const phone = vi.hoisted(() => ({
   currentSubscription: vi.fn(),
   startPushOnThisPhone: vi.fn(),
   endPushOnThisPhone: vi.fn(),
+  rememberPushFor: vi.fn(),
+  renewPushOnThisPhone: vi.fn(),
 }))
 vi.mock('../features/push/thisPhone', () => phone)
 const groups = vi.hoisted(() => ({ groupsOpenToMe: vi.fn() }))
@@ -61,6 +63,8 @@ beforeEach(() => {
   phone.currentSubscription.mockReset().mockResolvedValue(null)
   phone.startPushOnThisPhone.mockReset().mockResolvedValue(SUBSCRIPTION)
   phone.endPushOnThisPhone.mockReset().mockResolvedValue(undefined)
+  phone.rememberPushFor.mockReset()
+  phone.renewPushOnThisPhone.mockReset().mockResolvedValue(null)
 })
 
 describe('this phone', () => {
@@ -75,6 +79,8 @@ describe('this phone', () => {
     await waitFor(() => expect(onPhone).toBeChecked())
     expect(api.savePushSubscription).toHaveBeenCalledWith(SUBSCRIPTION, 'en')
     expect(toast()).toHaveTextContent('Saved.')
+    // Remembered, so a registration the phone loses comes back by itself (RK-206).
+    expect(phone.rememberPushFor).toHaveBeenCalledWith('u1')
   })
 
   it('does not stay on when the database could not save it', async () => {

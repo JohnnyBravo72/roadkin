@@ -7,6 +7,7 @@ import { SubScreen } from '../components/screen/SubScreen'
 import { AuditLog } from '../features/admin/AuditLog'
 import { GroupsSwitch } from '../features/admin/GroupsSwitch'
 import { Moderation } from '../features/admin/Moderation'
+import { PushCheck } from '../features/admin/PushCheck'
 import { SecondFactorGate } from '../features/admin/SecondFactorGate'
 import { useStaffRole } from '../features/admin/useStaffRole'
 import { useAuth } from '../features/auth/authContext'
@@ -49,6 +50,7 @@ export default function AdminScreen() {
       ) : null}
       {status === 'signedIn' && user && staff.status === 'ready' ? (
         <SecondFactorGate>
+          <PushCheck />
           <Moderation />
           {staff.role === 'admin' ? <GroupsSwitch /> : null}
           {staff.role === 'admin' ? <AuditLog ownId={user.id} /> : null}

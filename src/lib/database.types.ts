@@ -1860,6 +1860,7 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      my_push_phones: { Args: Record<PropertyKey, never>; Returns: number }
       my_ride_outs: {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["CompositeTypes"]["ride_out_card"][]
