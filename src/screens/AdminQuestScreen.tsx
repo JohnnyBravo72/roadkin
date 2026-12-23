@@ -7,8 +7,10 @@ import { SubScreen } from '../components/screen/SubScreen'
 import { QuestForm } from '../features/admin/quests/QuestForm'
 import { QuestCheckpoints, QuestPublish } from '../features/admin/quests/QuestCheckpoints'
 import { QuestCover } from '../features/admin/quests/QuestCover'
+import { QuestHistory } from '../features/admin/quests/QuestHistory'
 import { QuestRoute } from '../features/admin/quests/QuestRoute'
 import { StaffOnly } from '../features/admin/StaffOnly'
+import { useAuth } from '../features/auth/authContext'
 import { adminCheckpoints, adminQuest, type Checkpoint, type Quest } from '../lib/api/quests'
 import '../features/admin/Admin.css'
 
@@ -33,6 +35,7 @@ export default function AdminQuestScreen() {
 function QuestEditor({ id }: { id: string | null }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const { user } = useAuth()
   const [state, setState] = useState<
     | { status: 'loading' }
     | { status: 'error' }
@@ -95,6 +98,12 @@ function QuestEditor({ id }: { id: string | null }) {
             onChanged={() => setAttempt((n) => n + 1)}
           />
           <QuestCover quest={state.quest} onChanged={() => setAttempt((n) => n + 1)} />
+          {user ? (
+            <QuestHistory
+              ownId={user.id}
+              rowIds={[state.quest.id, ...state.checkpoints.map((c) => c.id)]}
+            />
+          ) : null}
           <QuestPublish quest={state.quest} onChanged={() => setAttempt((n) => n + 1)} />
         </>
       ) : null}
