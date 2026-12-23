@@ -584,6 +584,7 @@ export type Database = {
           deleted_at: string | null
           deleted_by: string | null
           id: number
+          kind: string
           sender_id: string
         }
         ComputedFields: never
@@ -594,6 +595,7 @@ export type Database = {
           deleted_at?: string | null
           deleted_by?: string | null
           id?: never
+          kind?: string
           sender_id: string
         }
         Update: {
@@ -603,6 +605,7 @@ export type Database = {
           deleted_at?: string | null
           deleted_by?: string | null
           id?: never
+          kind?: string
           sender_id?: string
         }
         Relationships: [
@@ -1734,6 +1737,7 @@ export type Database = {
       block_rider: { Args: { rider: string }; Returns: boolean }
       can_message: { Args: { rider: string }; Returns: boolean }
       cancel_ride_out: { Args: { ride_id: string }; Returns: undefined }
+      chat_extras: { Args: { conversation: string }; Returns: boolean }
       confirm_age: { Args: Record<PropertyKey, never>; Returns: undefined }
       confirm_plan: { Args: { ride_id: string }; Returns: boolean }
       contact_notice: {
@@ -1753,7 +1757,12 @@ export type Database = {
           deleted_by: string
           display_name: string
           id: number
+          kind: string
           mine: boolean
+          pin_accuracy_m: number
+          pin_lat: number
+          pin_lng: number
+          pin_until: string
           sender_id: string
         }[]
       }
@@ -2059,6 +2068,7 @@ export type Database = {
           kind: string
           last_at: string
           last_body: string
+          last_kind: string
           last_mine: boolean
           last_sender: string
           muted: boolean
@@ -2526,6 +2536,15 @@ export type Database = {
       }
       send_message: {
         Args: { body: string; conversation: string }
+        Returns: number
+      }
+      send_pin: {
+        Args: {
+          accuracy: number
+          conversation: string
+          lat: number
+          lng: number
+        }
         Returns: number
       }
       set_group_photo: {
