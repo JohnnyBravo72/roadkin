@@ -61,6 +61,12 @@ describe('what an entry opens', () => {
     expect(inboxTarget(entry({ kind: 'safetyFriendOptedOut' }))).toBe('/settings/sos/friends')
   })
 
+  it('a service that is due opens the Garage, where each bike shows its next one (M8 task 4)', () => {
+    expect(inboxTarget(entry({ kind: 'serviceDue', destination: 'Honda Africa Twin' }))).toBe(
+      '/garage',
+    )
+  })
+
   it("a report's outcome opens nothing: asking for another look is in the entry itself", () => {
     expect(inboxTarget(entry({ kind: 'reportActioned' }))).toBeNull()
     expect(inboxTarget(entry({ kind: 'reportDismissed' }))).toBeNull()

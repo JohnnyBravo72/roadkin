@@ -85,6 +85,7 @@ export const LINES: Record<string, Record<string, Line>> = {
     sos_expired: (name) => `${name}'s request for help ended by itself`,
     safety_friend_added: (name) => `${name} picked you to get their SOS`,
     safety_friend_opted_out: (name) => `${name} won't get your SOS`,
+    service_due: (_, bike) => `Service due on your ${bike}`,
   },
   lv: {
     friend_request: (name) => `${name} vēlas būt tavs draugs`,
@@ -126,6 +127,7 @@ export const LINES: Record<string, Record<string, Line>> = {
     sos_expired: (name) => `Palīdzības lūgums beidzās pats: ${name}`,
     safety_friend_added: (name) => `${name} izvēlējās tevi saņemt savu SOS`,
     safety_friend_opted_out: (name) => `${name} nesaņems tavu SOS`,
+    service_due: (_, bike) => `Laiks apkopei: ${bike}`,
   },
   ru: {
     friend_request: (name) => `${name} хочет добавить тебя в друзья`,
@@ -168,6 +170,7 @@ export const LINES: Record<string, Record<string, Line>> = {
     sos_expired: (name) => `Просьба о помощи завершилась сама: ${name}`,
     safety_friend_added: (name) => `Ты будешь получать SOS: ${name}`,
     safety_friend_opted_out: (name) => `${name} не будет получать твой SOS`,
+    service_due: (_, bike) => `Пора на ТО: ${bike}`,
   },
 }
 
@@ -272,6 +275,8 @@ function pathOf(row: PushRow): string {
   if (row.kind.startsWith('sos_') && row.sos_id) return `help/${row.sos_id}`
   if (row.kind === 'safety_friend_added') return 'settings/sos/alerted-by'
   if (row.kind === 'safety_friend_opted_out') return 'settings/sos/friends'
+  // A service that is due (M8 task 4): the Garage, where each bike shows its next one.
+  if (row.kind === 'service_due') return 'garage'
   if (row.kind === 'friend_request') return 'friends?tab=requests'
   if (row.kind === 'contact_opted_out') return 'settings/sos/contacts'
   // Home shows a suspension: why, until when, and the review.

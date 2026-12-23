@@ -625,6 +625,7 @@ export type Database = {
       notification_prefs: {
         Row: {
           friends: boolean
+          garage: boolean
           groups: boolean
           only_safety_while_riding: boolean
           ride_outs: boolean
@@ -634,6 +635,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           friends?: boolean
+          garage?: boolean
           groups?: boolean
           only_safety_while_riding?: boolean
           ride_outs?: boolean
@@ -642,6 +644,7 @@ export type Database = {
         }
         Update: {
           friends?: boolean
+          garage?: boolean
           groups?: boolean
           only_safety_while_riding?: boolean
           ride_outs?: boolean
@@ -671,6 +674,7 @@ export type Database = {
           report_id: string | null
           ride_out_id: string | null
           rider_id: string
+          service_item_id: string | null
           sos_id: string | null
         }
         ComputedFields: never
@@ -686,6 +690,7 @@ export type Database = {
           report_id?: string | null
           ride_out_id?: string | null
           rider_id: string
+          service_item_id?: string | null
           sos_id?: string | null
         }
         Update: {
@@ -700,6 +705,7 @@ export type Database = {
           report_id?: string | null
           ride_out_id?: string | null
           rider_id?: string
+          service_item_id?: string | null
           sos_id?: string | null
         }
         Relationships: [
@@ -736,6 +742,13 @@ export type Database = {
             columns: ["rider_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_service_item_id_fkey"
+            columns: ["service_item_id"]
+            isOneToOne: false
+            referencedRelation: "bike_service_items"
             referencedColumns: ["id"]
           },
           {

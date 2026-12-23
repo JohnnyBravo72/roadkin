@@ -49,6 +49,7 @@ const KEYS = {
   sos_expired: 'sosExpired',
   safety_friend_added: 'safetyFriendAdded',
   safety_friend_opted_out: 'safetyFriendOptedOut',
+  service_due: 'serviceDue',
 } as const
 
 const row = (extra: Partial<PushRow>): PushRow => ({
@@ -147,6 +148,10 @@ describe('the text of a push', () => {
     expect(pushMessage(row({ ...sos, kind: 'sos_ok' }))?.path).toBe('help/s1')
     expect(pushMessage(row({ kind: 'safety_friend_added' }))?.path).toBe('settings/sos/alerted-by')
     expect(pushMessage(row({ kind: 'safety_friend_opted_out' }))?.path).toBe('settings/sos/friends')
+    expect(pushMessage(row({ kind: 'service_due', destination_name: 'Honda' }))).toMatchObject({
+      body: 'Service due on your Honda',
+      path: 'garage',
+    })
   })
 
   it('opens Invitations for an invite, and the group for a request or a request let in', () => {

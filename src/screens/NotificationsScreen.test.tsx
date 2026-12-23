@@ -53,7 +53,13 @@ function open() {
 beforeEach(() => {
   api.pushChoices.mockReset().mockResolvedValue({
     ok: true,
-    value: { friends: true, rideOuts: true, groups: true, onlySafetyWhileRiding: true },
+    value: {
+      friends: true,
+      rideOuts: true,
+      groups: true,
+      garage: true,
+      onlySafetyWhileRiding: true,
+    },
   })
   groups.groupsOpenToMe.mockReset().mockResolvedValue({ ok: true, value: false })
   api.savePushChoices.mockReset().mockResolvedValue({ ok: true, value: null })
@@ -134,6 +140,7 @@ describe('what is pushed', () => {
         friends: false,
         rideOuts: true,
         groups: true,
+        garage: true,
         onlySafetyWhileRiding: true,
       }),
     )
@@ -170,6 +177,28 @@ describe('groups', () => {
         friends: true,
         rideOuts: true,
         groups: false,
+        garage: true,
+        onlySafetyWhileRiding: true,
+      }),
+    )
+  })
+})
+
+describe('garage', () => {
+  it('has a switch for service reminders (M8 task 4)', async () => {
+    open()
+    const reminders = await toggle('Service reminders')
+    expect(reminders).toBeChecked()
+    expect(
+      screen.getByText('When a service is due on one of your bikes, by date or km'),
+    ).toBeVisible()
+    fireEvent.click(reminders)
+    await waitFor(() =>
+      expect(api.savePushChoices).toHaveBeenCalledWith('u1', {
+        friends: true,
+        rideOuts: true,
+        groups: true,
+        garage: false,
         onlySafetyWhileRiding: true,
       }),
     )
