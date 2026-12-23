@@ -83,6 +83,7 @@ export const paths = {
   adminQuests: '/admin/quests',
   adminQuest: '/admin/quests/:questId',
   adminQuestTheme: '/admin/quests/themes/:themeId',
+  adminQuestCheckpoint: '/admin/quests/:questId/checkpoints/:checkpointId',
   // Before the app
   intro: '/welcome',
   signIn: '/sign-in',
@@ -220,4 +221,11 @@ export function adminQuestPath(questId: string): string {
 /** One quest theme in the admin area, or 'new'. */
 export function adminQuestThemePath(themeId: string): string {
   return paths.adminQuestTheme.replace(':themeId', encodeURIComponent(themeId))
+}
+
+/** One of a quest's checkpoints in the admin area, or 'new'. */
+export function adminQuestCheckpointPath(questId: string, checkpointId: string): string {
+  return paths.adminQuestCheckpoint
+    .replace(':questId', encodeURIComponent(questId))
+    .replace(':checkpointId', encodeURIComponent(checkpointId))
 }

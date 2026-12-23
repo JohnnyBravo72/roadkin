@@ -11,7 +11,16 @@ import { GPX_MAX_BYTES, readGpx, type GpxError } from './gpx'
  * A quest's route (M9 task 3, part 3b): from a GPX file any route planner writes, shown on the
  * map. A draft's route may be replaced; a published quest keeps its own.
  */
-export function QuestRoute({ quest, onChanged }: { quest: Quest; onChanged: () => void }) {
+export function QuestRoute({
+  quest,
+  pins,
+  onChanged,
+}: {
+  quest: Quest
+  /** The checkpoints, as pins on the route. */
+  pins: [number, number][]
+  onChanged: () => void
+}) {
   const { t, i18n } = useTranslation()
   const toast = useToast()
   const online = useOnline()
@@ -43,7 +52,7 @@ export function QuestRoute({ quest, onChanged }: { quest: Quest; onChanged: () =
       </h2>
       {quest.routeLine && quest.routeLine.length > 1 ? (
         <>
-          <RouteMap line={quest.routeLine} label={t('admin.quests.route')} />
+          <RouteMap line={quest.routeLine} pins={pins} label={t('admin.quests.route')} />
           {quest.routeKm !== null ? (
             <p className="profile-note num">
               {t('garage.km', { km: quest.routeKm.toLocaleString(i18n.language) })}

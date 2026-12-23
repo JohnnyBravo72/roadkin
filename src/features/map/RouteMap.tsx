@@ -20,10 +20,13 @@ export function RouteMap({
   const { t } = useTranslation()
   const container = useRef<HTMLDivElement>(null)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
+  // The map is made again only when the route or its pins really change, not on every render.
+  const shape = JSON.stringify({ line, pins })
 
   useEffect(() => {
     let cancelled = false
     let created: { remove: () => void } | null = null
+    const { line, pins } = JSON.parse(shape) as { line: LngLat[]; pins: LngLat[] }
     Promise.all([loadMapLibre(), loadStyle()])
       .then(([lib, style]) => {
         if (cancelled || !container.current || line.length < 2) return
@@ -78,7 +81,7 @@ export function RouteMap({
       cancelled = true
       created?.remove()
     }
-  }, [line, pins, label, t])
+  }, [shape, label, t])
 
   return (
     <div className="route-map">

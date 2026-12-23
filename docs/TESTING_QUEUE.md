@@ -343,3 +343,10 @@ Version 0.7.34 · **Not live yet** · the admin account, with the code, and a GP
 
 1. Open a draft quest: Route says "No route yet." Add from a GPX file, pick the file: "Route saved.", the route shows on the map with its km, and the button now says Replace from a GPX file.
 2. A GPX of a route outside the Baltics is refused: "That route leaves the Baltics."
+
+### 38. A quest's checkpoints, and publishing it (M9 task 3, part 3c, RK-187)
+Version 0.7.35 · **Not live yet** · the admin account, with the code, and a draft quest with its title in English and Latvian and a route
+
+1. On the quest: Publish quest, then Tap again to confirm: "Add at least one checkpoint first."
+2. Add checkpoint: name and photo rule in English and Latvian, Pick on the map, 100 m, Save: the list shows "1." and its name, and its pin is on the route.
+3. Publish quest, Tap again: "Quest published.", Add checkpoint is gone, and the quest is Published. Archive quest, Tap again: "Quest archived."
