@@ -160,6 +160,16 @@ function Choices({ riderId }: { riderId: string }) {
               />
             ) : null}
           </div>
+          <GroupHeading>{t('settings.notifications.garageHeading')}</GroupHeading>
+          <div className="card">
+            <SwitchRow
+              label={t('settings.notifications.garage')}
+              hint={t('settings.notifications.garageHint')}
+              checked={choices.garage}
+              disabled={busy || !online}
+              onChange={(garage) => void choose({ ...choices, garage })}
+            />
+          </div>
           <GroupHeading>{t('settings.notifications.whileRiding')}</GroupHeading>
           <div className="card">
             <SwitchRow

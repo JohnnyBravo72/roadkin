@@ -283,3 +283,12 @@ Version 0.7.24 · **Not live yet** · an account with a bike that has a service 
 
 1. Home › Garage: under the bike's name, "Next:" and the item, with how many km or until when, as on Home's card. It is yellow when the service is soon or due.
 2. A bike with no service items (or none with an interval) shows no "Next:" line.
+
+### 30. A push when a service is due (M8 task 4, part 2, RK-169)
+Version 0.7.25 · **Not live yet** · an account with a bike, on a phone with notifications on
+
+1. Settings › Notifications: a Garage heading with Service reminders, on.
+2. On the bike's page, add a service item that is already due, for example Oil, every 12 months, last done more than a year ago.
+3. The next morning by about 08:10: a push "Service due on your" and the bike's name. Tap it: the Garage opens, and the bike shows "Next: Oil". The inbox has the same line.
+4. On the bike's page, mark Oil done: the inbox entry goes.
+5. Settings › Notifications, turn Service reminders off, and make another item due: the next morning the inbox gets it, but no push comes.

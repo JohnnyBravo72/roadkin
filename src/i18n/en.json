@@ -980,7 +980,10 @@
       "onlySafety": "Only safety alerts",
       "onlySafetyHint": "When you tap Start ride, and during ride-outs you joined. The rest waits and comes as one summary.",
       "groups": "Groups",
-      "groupsHint": "Invitations, requests, group rides, and new chat messages at most once in 10 minutes a chat. A group becoming more open always comes, so you can leave first."
+      "groupsHint": "Invitations, requests, group rides, and new chat messages at most once in 10 minutes a chat. A group becoming more open always comes, so you can leave first.",
+      "garageHeading": "Garage",
+      "garage": "Service reminders",
+      "garageHint": "When a service is due on one of your bikes, by date or km"
     },
     "sos": {
       "title": "SOS and emergency",
@@ -1518,6 +1521,7 @@
     "sosExpired": "{{name}}'s request for help ended by itself",
     "safetyFriendAdded": "{{name}} picked you to get their SOS",
     "safetyFriendOptedOut": "{{name}} won't get your SOS",
+    "serviceDue": "Service due on your {{destination}}",
     "groupRide": "{{name}} plans a group ride: {{destination}}"
   },
   "riding": {

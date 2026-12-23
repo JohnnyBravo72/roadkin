@@ -44,6 +44,7 @@ const KINDS = {
   sos_expired: 'sosExpired',
   safety_friend_added: 'safetyFriendAdded',
   safety_friend_opted_out: 'safetyFriendOptedOut',
+  service_due: 'serviceDue',
 } as const
 
 export type InboxKind = (typeof KINDS)[keyof typeof KINDS]
@@ -59,7 +60,7 @@ export interface InboxEntry {
   avatarPath: string | null
   /** The ride-out, while the rider can open it. */
   rideId: string | null
-  /** On a ride-out, its destination; on a group's entry, the group's name. */
+  /** On a ride-out, its destination; on a group's entry, the group's name; on a service, the bike's. */
   destination: string | null
   /** The group, on a group's entry (M7 task 7). */
   groupId: string | null

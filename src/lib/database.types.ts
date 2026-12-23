@@ -625,6 +625,7 @@ export type Database = {
       notification_prefs: {
         Row: {
           friends: boolean
+          garage: boolean
           groups: boolean
           only_safety_while_riding: boolean
           ride_outs: boolean
@@ -634,6 +635,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           friends?: boolean
+          garage?: boolean
           groups?: boolean
           only_safety_while_riding?: boolean
           ride_outs?: boolean
@@ -642,6 +644,7 @@ export type Database = {
         }
         Update: {
           friends?: boolean
+          garage?: boolean
           groups?: boolean
           only_safety_while_riding?: boolean
           ride_outs?: boolean

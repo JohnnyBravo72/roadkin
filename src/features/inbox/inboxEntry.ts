@@ -50,6 +50,7 @@ export const INBOX_ICONS: Record<InboxKind, IconName> = {
   sosExpired: 'info',
   safetyFriendAdded: 'sos',
   safetyFriendOptedOut: 'info',
+  serviceDue: 'wrench',
 }
 
 /** One line, e.g. "Anna asks to join: Sigulda". */
@@ -108,6 +109,9 @@ export function inboxTarget(entry: InboxEntry): string | null {
       return paths.sosAlertedBy
     case 'safetyFriendOptedOut':
       return paths.sosFriends
+    // A service that is due (M8 task 4): the Garage, where each bike shows its next one.
+    case 'serviceDue':
+      return paths.garage
     case 'directMessageRemoved':
     case 'directMessageRemovedKept':
     case 'directMessageRestored':

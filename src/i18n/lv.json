@@ -987,7 +987,10 @@
       "onlySafety": "Tikai drošības brīdinājumi",
       "onlySafetyHint": "Kad pieskaries Sākt braucienu, un izbraucienos, kuros piedalies. Pārējais pagaida un pienāk vienā kopsavilkumā.",
       "groups": "Grupas",
-      "groupsHint": "Ielūgumi, pieprasījumi, grupas braucieni un jaunas ziņas sarunās, ne biežāk kā reizi 10 minūtēs par katru sarunu. Ziņa, ka grupa kļūs atvērtāka, pienāk vienmēr, lai vari laikus aiziet."
+      "groupsHint": "Ielūgumi, pieprasījumi, grupas braucieni un jaunas ziņas sarunās, ne biežāk kā reizi 10 minūtēs par katru sarunu. Ziņa, ka grupa kļūs atvērtāka, pienāk vienmēr, lai vari laikus aiziet.",
+      "garageHeading": "Garāža",
+      "garage": "Apkopes atgādinājumi",
+      "garageHint": "Kad kādam tavam motociklam pienācis laiks apkopei, pēc datuma vai km"
     },
     "sos": {
       "title": "SOS un ārkārtas gadījumi",
@@ -1533,6 +1536,7 @@
     "sosExpired": "Palīdzības lūgums beidzās pats: {{name}}",
     "safetyFriendAdded": "{{name}} izvēlējās tevi saņemt savu SOS",
     "safetyFriendOptedOut": "{{name}} nesaņems tavu SOS",
+    "serviceDue": "Laiks apkopei: {{destination}}",
     "groupRide": "{{name}} plāno grupas braucienu: {{destination}}"
   },
   "riding": {
