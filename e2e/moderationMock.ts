@@ -1,6 +1,7 @@
 import type { Page, Route } from '@playwright/test'
 import { codeLevel } from './adminMock'
 import { FAKE_SUPABASE_URL } from './fakeSupabase'
+import type { StoredFile } from './profileMock'
 
 /**
  * Moderation (M7 tasks 4 and 5) answered inside the test like Supabase: the queue and the running
@@ -75,6 +76,9 @@ export interface RemovalRow {
   review_asked_at: string
   review_note: string | null
   mine: boolean
+  /** A removed photo, and its report (M9b, D83). */
+  kind?: 'text' | 'pin' | 'photo'
+  report_id?: string | null
 }
 
 export interface ModerationServer {
@@ -83,6 +87,10 @@ export interface ModerationServer {
   mine: MySuspensionRow | null
   resets: ResetRow[]
   removals: RemovalRow[]
+  /** The photo each report holds (M9b task 6), and the chat-photos files a moderator may load. */
+  photos: Record<string, { path: string; preview_path: string }>
+  files: Map<string, StoredFile>
+  downloads: string[]
   calls: { fn: string; body: Record<string, unknown> }[]
 }
 
@@ -106,11 +114,14 @@ const FUNCTIONS = [
   'delete_reported_message',
   'moderation_message_removals',
   'answer_message_removal_review',
+  'reported_photo',
 ]
 
 export async function mockModerationServer(
   page: Page,
-  init: Partial<Omit<ModerationServer, 'calls'>> = {},
+  init: Partial<Omit<ModerationServer, 'calls' | 'files' | 'downloads'>> & {
+    files?: Iterable<[string, StoredFile]>
+  } = {},
 ): Promise<ModerationServer> {
   const server: ModerationServer = {
     // Copies (F13): the handlers below change rows in place, and a test's fixtures are shared
@@ -120,6 +131,9 @@ export async function mockModerationServer(
     mine: init.mine ? { ...init.mine } : null,
     resets: (init.resets ?? []).map((row) => ({ ...row })),
     removals: (init.removals ?? []).map((row) => ({ ...row })),
+    photos: { ...init.photos },
+    files: new Map(init.files ?? []),
+    downloads: [],
     calls: [],
   }
   const json = (route: Route, body: unknown, status = 200) =>
@@ -219,6 +233,10 @@ export async function mockModerationServer(
         server.removals = server.removals.filter((r) => r !== removal)
         return json(route, body.restore ? 'restored' : 'kept')
       }
+      case 'reported_photo': {
+        const photo = server.photos[String(body.report)]
+        return json(route, photo ? [photo] : [])
+      }
       case 'lift_suspension': {
         const before = server.suspensions.length
         server.suspensions = server.suspensions.filter((s) => s.rider_id !== body.rider)
@@ -226,6 +244,25 @@ export async function mockModerationServer(
       }
     }
     return route.fallback()
+  })
+
+  // The chat-photos bucket, as a moderator sees it: the photos reports hold.
+  await page.route(/\/storage\/v1\/object\/(?:authenticated\/)?chat-photos\/(.+)$/, (route) => {
+    const request = route.request()
+    if (!request.url().startsWith(FAKE_SUPABASE_URL)) return route.fallback()
+    if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS })
+    const path = decodeURIComponent(
+      /chat-photos\/(.+)$/.exec(new URL(request.url()).pathname)?.[1] ?? '',
+    )
+    server.downloads.push(path)
+    const file = server.files.get(path)
+    if (!file) return json(route, { statusCode: '404', message: 'Object not found' }, 400)
+    return route.fulfill({
+      status: 200,
+      headers: CORS,
+      contentType: file.contentType,
+      body: file.bytes,
+    })
   })
   return server
 }

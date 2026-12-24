@@ -395,3 +395,11 @@ Version 0.7.43 · the admin account (with its code), and two friend accounts on 
 2. Turn it off: it says new pins and photos can't be shared in direct messages, and that text still works.
 3. On phone A, open the chat with B again: no pin button beside the message field. A text message still sends.
 4. In Admin, turn it on again; on phone A, reopen the chat: the pin button is back. Admin › Audit log shows both changes, with your name.
+
+### 45. Reported pins and photos for moderators (M9b task 6, part 2, D83)
+Version 0.7.44 · two friend accounts, and a moderator or admin account with its code; steps 3 and 4 only once photos are live (after Supabase Pro)
+
+1. On phone A, share a location pin with B. On phone B, long-press it and Report it.
+2. In Admin as a moderator: the report shows "A location was shared (the report keeps only that)", and nothing of where.
+3. Once photos are live: A sends B a photo; B reports it. In Admin the report shows the photo; "Show it larger" shows it sharp. Delete it with a reason: on phone B it says removed by a moderator.
+4. On phone A, ask for a review of the removal. In Admin (another moderator if there is one) the review shows the photo; Put it back: on phone B the photo is there again.

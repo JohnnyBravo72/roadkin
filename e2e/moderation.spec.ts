@@ -21,6 +21,7 @@ import {
   type ResetRow,
   type SuspensionRow,
 } from './moderationMock'
+import { storedPhoto } from './phonePhoto'
 import { mockProfileServer } from './profileMock'
 import { mockSupabaseAuth, startSignedIn } from './supabaseMock'
 
@@ -212,6 +213,58 @@ test('a message report shows it with the ones before; the moderator deletes it w
   await review.getByRole('button', { name: 'Put it back' }).click()
   await expect(toastRegion(page)).toContainText('Put back. The writer is told.')
   await expect(review).toHaveCount(0)
+  expect(errors).toEqual([])
+})
+
+test('a reported photo: the moderator sees it, larger on a tap, and puts a removed one back (M9b)', async ({
+  page,
+}) => {
+  const errors = collectErrors(page)
+  const photo = 'b5/00000000-0000-4000-8000-0000000000f1.jpg'
+  const preview = 'b5/00000000-0000-4000-8000-0000000000f1-preview.jpg'
+  const files: [string, { bytes: Buffer; contentType: string }][] = [
+    [photo, { bytes: await storedPhoto(page, 1200, 900), contentType: 'image/jpeg' }],
+    [preview, { bytes: await storedPhoto(page, 480, 360), contentType: 'image/jpeg' }],
+  ]
+  await start(page)
+  await mockAdminServer(page, 'moderator', { verified: true })
+  const report: QueueRow = {
+    ...MESSAGE_REPORT,
+    id: 'r5',
+    evidence: {
+      message_id: 21,
+      messages: [
+        { id: 20, sender: 'Kaspars B.', body: null, kind: 'pin', at: '2026-12-24T09:50:00Z' },
+        { id: 21, sender: 'Kaspars B.', body: null, kind: 'photo', at: '2026-12-24T09:55:00Z' },
+      ],
+    },
+  }
+  const server = await mockModerationServer(page, {
+    reports: [report],
+    removals: [{ ...MESSAGE_REMOVAL, body: null, kind: 'photo', report_id: 'r6' }],
+    photos: {
+      r5: { path: photo, preview_path: preview },
+      r6: { path: photo, preview_path: preview },
+    },
+    files,
+  })
+  await enterCode(page)
+
+  const card = page.getByRole('listitem').filter({ hasText: 'Rude to a new member' }).first()
+  // A pin's place is never in a report: only that one was shared.
+  await expect(card).toContainText('A location was shared (the report keeps only that)')
+  const shown = card.getByRole('img', { name: 'The reported photo' })
+  await expect(shown).toHaveAttribute('src', /^blob:/)
+  expect(server.downloads).toEqual([preview])
+  await card.getByRole('button', { name: 'Show it larger' }).click()
+  await expect(card.getByRole('button', { name: 'Show it larger' })).toHaveCount(0)
+  expect(server.downloads).toContain(photo)
+
+  const review = page.getByRole('region', { name: 'Deleted messages to review' })
+  await expect(review).toContainText('A photo')
+  await expect(review.getByRole('img', { name: 'The reported photo' })).toBeVisible()
+  await review.getByRole('button', { name: 'Put it back' }).click()
+  await expect(toastRegion(page)).toContainText('Put back. The writer is told.')
   expect(errors).toEqual([])
 })
 

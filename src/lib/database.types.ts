@@ -2002,8 +2002,10 @@ export type Database = {
           group_name: string
           handle: string
           id: string
+          kind: string
           mine: boolean
           reason: string
+          report_id: string
           review_asked_at: string
           review_note: string
           rider_id: string
@@ -2431,6 +2433,13 @@ export type Database = {
       report_message: {
         Args: { message: number; note?: string; reason: string }
         Returns: string
+      }
+      reported_photo: {
+        Args: { report: string }
+        Returns: {
+          path: string
+          preview_path: string
+        }[]
       }
       report_ride_out: {
         Args: { note?: string; reason: string; ride: string }

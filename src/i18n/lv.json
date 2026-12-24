@@ -1972,7 +1972,14 @@
       "chat": "Grupas saruna: {{name}}",
       "messages": "Ziņa un līdz piecām pirms tās",
       "reported": "Ziņots",
-      "deleteMessage": "Dzēst ziņu…"
+      "deleteMessage": "Dzēst ziņu…",
+      "kinds": {
+        "pin": "Tika kopīgota atrašanās vieta (ziņojumā saglabāts tikai tas)",
+        "photo": "Foto"
+      },
+      "photoAlt": "Ziņotais foto",
+      "photoLarger": "Rādīt lielāku",
+      "photoGone": "Foto vairs netiek glabāts."
     },
     "suspend": {
       "title": "Apturēt: {{name}}",

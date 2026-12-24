@@ -66,12 +66,21 @@ export interface ReportEvidence {
   messages?: ReportedMessage[]
 }
 
+/** What a reported message was (M9b, D83): a pin's place and a photo's file are never in the copy. */
+export type ReportedKind = 'text' | 'pin' | 'photo'
+
 /** One message as it was reported. */
 export interface ReportedMessage {
   id: number
   sender: string | null
-  body: string
+  /** Null for a pin or a photo. */
+  body: string | null
+  kind: ReportedKind
   at: string
+}
+
+function kindOf(value: unknown): ReportedKind {
+  return value === 'pin' || value === 'photo' ? value : 'text'
 }
 
 /** A part of a group a report names and a moderator may reset (task 9). */
@@ -138,10 +147,11 @@ function toEvidence(raw: unknown): ReportEvidence {
 
 function toReportedMessage(raw: unknown): ReportedMessage[] {
   const value = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
-  const body = text(value.body)
+  const body = text(value.body) ?? null
+  const kind = kindOf(value.kind)
   const at = text(value.at)
-  if (typeof value.id !== 'number' || !body || !at) return []
-  return [{ id: value.id, sender: text(value.sender) ?? null, body, at }]
+  if (typeof value.id !== 'number' || !at || (kind === 'text' && !body)) return []
+  return [{ id: value.id, sender: text(value.sender) ?? null, body, kind, at }]
 }
 
 export async function moderationQueue(): Promise<KinApiResult<QueuedReport[]>> {
@@ -366,8 +376,11 @@ export interface MessageRemovalReview {
   riderId: string
   riderName: string | null
   riderHandle: string | null
-  /** The message as it was reported; null when the report has gone. */
+  /** The message as it was reported; null when the report has gone, and for a pin or a photo. */
   body: string | null
+  /** A removed photo can be put back while its report holds it (M9b, D83). */
+  kind: ReportedKind
+  reportId: string | null
   reason: string
   at: string
   askedAt: string
@@ -388,6 +401,8 @@ export async function messageRemovalReviews(): Promise<KinApiResult<MessageRemov
       riderName: row.display_name,
       riderHandle: row.handle,
       body: row.body,
+      kind: kindOf(row.kind),
+      reportId: row.report_id ?? null,
       reason: row.reason,
       at: row.created_at,
       askedAt: row.review_asked_at,
@@ -395,6 +410,39 @@ export async function messageRemovalReviews(): Promise<KinApiResult<MessageRemov
       mine: row.mine === true,
     })),
   }
+}
+
+/** The two files of the photo a report holds, or null when it holds none (M9b, D83). */
+export async function reportedPhoto(
+  report: string,
+): Promise<KinApiResult<{ path: string; previewPath: string } | null>> {
+  const result = await call(() => supabase().rpc('reported_photo', { report }))
+  if (!result.ok) return result
+  const row = (result.value ?? [])[0]
+  return { ok: true, value: row ? { path: row.path, previewPath: row.preview_path } : null }
+}
+
+// A reported photo loads with the moderator's session: the bucket's rule lets a moderator with the
+// second factor see the photo a report holds and nothing else. Each loads once per visit.
+const heldPhotos = new Map<string, Promise<string | null>>()
+
+/** An address an <img> can show for a reported photo's file, or null if it can't be loaded. */
+export function reportedPhotoUrl(path: string): Promise<string | null> {
+  let url = heldPhotos.get(path)
+  if (!url) {
+    url = supabase()
+      .storage.from('chat-photos')
+      .download(path)
+      .then(
+        ({ data }) => (data ? URL.createObjectURL(data) : null),
+        () => null,
+      )
+    heldPhotos.set(path, url)
+    void url.then((loaded) => {
+      if (!loaded) heldPhotos.delete(path)
+    })
+  }
+  return url
 }
 
 /**

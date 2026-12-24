@@ -224,3 +224,13 @@
 .admin-cp__move .icon-btn svg {
   transform: rotate(90deg);
 }
+
+/* A reported chat photo (M9b task 6): whole, never cropped. */
+.mod-photo {
+  display: block;
+  max-width: 100%;
+  max-height: 50vh;
+  margin: 6px 0;
+  border-radius: var(--r-sm);
+  object-fit: contain;
+}

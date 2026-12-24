@@ -1952,7 +1952,14 @@
       "chat": "Group chat: {{name}}",
       "messages": "The message and up to five before it",
       "reported": "Reported",
-      "deleteMessage": "Delete message…"
+      "deleteMessage": "Delete message…",
+      "kinds": {
+        "pin": "A location was shared (the report keeps only that)",
+        "photo": "A photo"
+      },
+      "photoAlt": "The reported photo",
+      "photoLarger": "Show it larger",
+      "photoGone": "The photo is no longer kept."
     },
     "suspend": {
       "title": "Suspend {{name}}",

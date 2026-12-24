@@ -59,6 +59,42 @@ describe('a reported message (M7 task 12, part 3)', () => {
     })
   })
 
+  it('reads a reported pin and photo by their kind, with no place or file in the copy (M9b)', async () => {
+    client.rpc.mockResolvedValue(
+      answer([
+        {
+          ...QUEUED,
+          evidence: {
+            message_id: 14,
+            messages: [
+              { id: 13, sender: 'Oskars', body: null, kind: 'pin', at: '2026-12-24T09:50:00Z' },
+              { id: 14, sender: 'Oskars', body: null, kind: 'photo', at: '2026-12-24T09:55:00Z' },
+              { id: 15, sender: 'Oskars', body: null, kind: 'text', at: '2026-12-24T09:56:00Z' },
+            ],
+          },
+        },
+      ]),
+    )
+    const result = await api.moderationQueue()
+    expect(result.ok && result.value[0].evidence.messages).toEqual([
+      { id: 13, sender: 'Oskars', body: null, kind: 'pin', at: '2026-12-24T09:50:00Z' },
+      { id: 14, sender: 'Oskars', body: null, kind: 'photo', at: '2026-12-24T09:55:00Z' },
+    ])
+  })
+
+  it('asks for the photo a report holds', async () => {
+    client.rpc.mockResolvedValueOnce(
+      answer([{ path: 'a/s.webp', preview_path: 'a/s-preview.webp' }]),
+    )
+    expect(await api.reportedPhoto('r4')).toEqual({
+      ok: true,
+      value: { path: 'a/s.webp', previewPath: 'a/s-preview.webp' },
+    })
+    expect(client.rpc).toHaveBeenCalledWith('reported_photo', { report: 'r4' })
+    client.rpc.mockResolvedValueOnce(answer([]))
+    expect(await api.reportedPhoto('r4')).toEqual({ ok: true, value: null })
+  })
+
   it('deletes it with a trimmed reason, and says when it was handled or gone already', async () => {
     client.rpc
       .mockResolvedValueOnce(answer('done'))
@@ -88,11 +124,19 @@ describe('a reported message (M7 task 12, part 3)', () => {
           review_asked_at: '2026-12-21T08:00:00Z',
           review_note: 'A joke',
           mine: true,
+          kind: 'photo',
+          report_id: 'r4',
         },
       ]),
     )
     const reviews = await api.messageRemovalReviews()
-    expect(reviews.ok && reviews.value[0]).toMatchObject({ id: 'x1', body: null, mine: true })
+    expect(reviews.ok && reviews.value[0]).toMatchObject({
+      id: 'x1',
+      body: null,
+      mine: true,
+      kind: 'photo',
+      reportId: 'r4',
+    })
 
     client.rpc.mockResolvedValueOnce(answer('gone')).mockResolvedValueOnce(answer('not_asked'))
     expect(await api.answerMessageRemovalReview('x1', true)).toEqual({ ok: true, value: 'gone' })
