@@ -781,7 +781,12 @@
       "unknown": "Kaut kas nogāja greizi. Mēģini vēlreiz.",
       "pin": "Šo atrašanās vietu nevar kopīgot. Mēģini vēlreiz.",
       "pinVague": "Tava atrašanās vieta vēl nav pietiekami precīza, lai to kopīgotu. Mēģini vēlreiz ārā.",
-      "pinsOff": "Atrašanās vietas kopīgošana pagaidām ir izslēgta."
+      "pinsOff": "Atrašanās vietas kopīgošana pagaidām ir izslēgta.",
+      "photo": "Šo foto nevar nosūtīt. Izvēlies citu.",
+      "photosOff": "Foto sūtīšana pagaidām ir izslēgta.",
+      "photoDailyLimit": "Šodien jau 30 foto, vairāk nevar. Mēģini rīt.",
+      "photoSlot": "Tas aizņēma pārāk ilgu laiku. Nosūti foto vēlreiz.",
+      "photoMissing": "Foto neaugšupielādējās. Mēģini vēlreiz."
     },
     "today": "Šodien",
     "yesterday": "Vakar",
@@ -814,6 +819,21 @@
       "directions": "Maršruts",
       "expired": "Atrašanās vieta kopīgota (vairs nav redzama)",
       "shared": "Atrašanās vieta kopīgota"
+    },
+    "photo": {
+      "choose": "Sūtīt foto",
+      "title": "Sūtīt foto",
+      "making": "Sagatavo foto…",
+      "chosen": "Izvēlētais foto",
+      "note": "{{name}} redzēs šo foto jūsu sarakstē. Uzņemšanas vieta un kameras dati paliek tavā tālrunī, un vēlāk foto vari izdzēst.",
+      "send": "Sūtīt foto",
+      "cancel": "Atcelt",
+      "shared": "Foto",
+      "open": "Atvērt foto",
+      "yours": "Tavs foto",
+      "from": "Foto: {{name}}",
+      "loading": "Ielādē foto…",
+      "failed": "Foto neielādējās."
     }
   },
   "screens": {

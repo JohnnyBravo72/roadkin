@@ -48,10 +48,14 @@ export function newDay(before: string | undefined, at: string): boolean {
  */
 export function lastLine(chat: Conversation, t: TFunction): string | null {
   if (!chat.last) return null
-  if (chat.last.kind !== 'pin' && chat.last.body === null) return t('chat.deleted')
+  if (chat.last.kind === 'text' && chat.last.body === null) return t('chat.deleted')
   const name = chat.last.mine ? t('chat.you') : (chat.last.sender ?? '')
   // One line in the list: line breaks become spaces.
   const text =
-    chat.last.kind === 'pin' ? t('chat.pin.shared') : (chat.last.body ?? '').replace(/\s+/g, ' ')
+    chat.last.kind === 'pin'
+      ? t('chat.pin.shared')
+      : chat.last.kind === 'photo'
+        ? t('chat.photo.shared')
+        : (chat.last.body ?? '').replace(/\s+/g, ' ')
   return name ? t('chat.lastLine', { name, text }) : text
 }

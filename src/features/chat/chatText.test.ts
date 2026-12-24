@@ -46,6 +46,12 @@ describe('the list row', () => {
     )
   })
 
+  it('says a photo was sent (M9b, D83)', () => {
+    expect(lastLine({ ...CHAT, last: { ...CHAT.last!, kind: 'photo', body: null } }, t)).toBe(
+      'chat.lastLine {"name":"Oskars","text":"chat.photo.shared"}',
+    )
+  })
+
   it('has no line in an empty chat', () => {
     expect(lastLine({ ...CHAT, last: null }, t)).toBeNull()
   })

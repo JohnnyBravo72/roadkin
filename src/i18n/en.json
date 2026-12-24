@@ -774,7 +774,12 @@
       "unknown": "Something went wrong. Try again.",
       "pin": "That position can't be shared. Try again.",
       "pinVague": "Your position isn't accurate enough to share yet. Try again outdoors.",
-      "pinsOff": "Sharing a location is turned off for now."
+      "pinsOff": "Sharing a location is turned off for now.",
+      "photo": "This photo can't be sent. Choose another one.",
+      "photosOff": "Sending photos is turned off for now.",
+      "photoDailyLimit": "That's 30 photos today, the most there can be. Try again tomorrow.",
+      "photoSlot": "That took too long. Send the photo again.",
+      "photoMissing": "The photo didn't upload. Try again."
     },
     "today": "Today",
     "yesterday": "Yesterday",
@@ -805,6 +810,21 @@
       "directions": "Directions",
       "expired": "Location shared (no longer shown)",
       "shared": "Location shared"
+    },
+    "photo": {
+      "choose": "Send a photo",
+      "title": "Send a photo",
+      "making": "Getting the photo ready…",
+      "chosen": "The photo you chose",
+      "note": "{{name}} will see this photo in your chat. Where it was taken and the camera details stay on your phone, and you can delete it later.",
+      "send": "Send photo",
+      "cancel": "Cancel",
+      "shared": "Photo",
+      "open": "Open the photo",
+      "yours": "Your photo",
+      "from": "Photo from {{name}}",
+      "loading": "Loading the photo…",
+      "failed": "The photo didn't load."
     }
   },
   "screens": {

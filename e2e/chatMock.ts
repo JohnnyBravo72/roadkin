@@ -1,5 +1,6 @@
 import type { Page, Route } from '@playwright/test'
 import { FAKE_SUPABASE_URL } from './fakeSupabase'
+import { uploadedFile, type StoredFile } from './profileMock'
 import { RIDER } from './supabaseMock'
 
 /**
@@ -30,12 +31,16 @@ export interface MessageRow {
   body: string | null
   created_at: string
   deleted_by: 'sender' | 'group_admin' | 'moderator' | null
-  /** A location pin (M9b, D83), with its place while it is shown. */
-  kind?: 'text' | 'pin'
+  /** A location pin or a photo (M9b, D83), with its place while it is shown, or its files. */
+  kind?: 'text' | 'pin' | 'photo'
   pin_lat?: number | null
   pin_lng?: number | null
   pin_accuracy_m?: number | null
   pin_until?: string | null
+  photo_path?: string | null
+  photo_preview_path?: string | null
+  photo_width?: number | null
+  photo_height?: number | null
 }
 
 /** A moderator's removal of the rider's own message (part 3), in one chat. */
@@ -54,8 +59,13 @@ export interface ChatServer {
   /** The friends the signed-in rider may write to (can_message). */
   canMessage: string[]
   removals: RemovalRow[]
-  /** Whether pins may be shared (chat_extras, its switch; M9b). */
+  /** Whether pins and photos may be sent (chat_extras, its switch; M9b). */
   extras: boolean
+  /** The chat-photos bucket (M9b task 4): uploads, and the names downloaded, in order. */
+  files: Map<string, StoredFile>
+  downloads: string[]
+  /** Photo slots asked for: slot, its chat. */
+  slots: Map<string, string>
   /** By chat, oldest first. */
   messages: Record<string, MessageRow[]>
   /** What the next call of a function answers instead: an error message, for send_message. */
@@ -83,6 +93,8 @@ const FUNCTIONS = [
   'open_direct_chat',
   'send_pin',
   'chat_extras',
+  'start_photo',
+  'send_photo',
 ]
 
 export function chatRow(extra: Partial<ChatRow> & Pick<ChatRow, 'id' | 'title'>): ChatRow {
@@ -113,13 +125,18 @@ export function messageRow(
 
 export async function mockChatServer(
   page: Page,
-  init: Partial<Pick<ChatServer, 'chats' | 'messages' | 'removals' | 'canMessage' | 'extras'>> = {},
+  init: Partial<Pick<ChatServer, 'chats' | 'messages' | 'removals' | 'canMessage' | 'extras'>> & {
+    files?: Iterable<[string, StoredFile]>
+  } = {},
 ): Promise<ChatServer> {
   const server: ChatServer = {
     chats: structuredClone(init.chats ?? []),
     canMessage: [...(init.canMessage ?? [])],
     removals: structuredClone(init.removals ?? []),
     extras: init.extras ?? true,
+    files: new Map(init.files ?? []),
+    downloads: [],
+    slots: new Map(),
     messages: structuredClone(init.messages ?? {}),
     next: {},
     calls: [],
@@ -194,6 +211,8 @@ export async function mockChatServer(
             message.body = null
             message.pin_lat = message.pin_lng = message.pin_accuracy_m = null
             message.pin_until = null
+            message.photo_path = message.photo_preview_path = null
+            message.photo_width = message.photo_height = null
             message.deleted_by = message.sender_id === RIDER.id ? 'sender' : 'group_admin'
             return json(route, 'deleted')
           }
@@ -255,6 +274,40 @@ export async function mockChatServer(
         )
         return json(route, id)
       }
+      case 'start_photo': {
+        if (!server.extras) return json(route, { code: '42501', message: 'chat.photos_off' }, 400)
+        const slot = `00000000-0000-4000-8000-${String(server.slots.size + 1).padStart(12, '0')}`
+        server.slots.set(slot, String(body.conversation))
+        return json(route, slot)
+      }
+      case 'send_photo': {
+        const slot = String(body.slot)
+        const conversation = server.slots.get(slot)
+        if (!conversation) return refuse(route, 'chat.photo_slot')
+        const named = (ending: string) =>
+          ['webp', 'jpg']
+            .map((extension) => `${RIDER.id}/${slot}${ending}.${extension}`)
+            .find((path) => server.files.has(path))
+        const photo = named('')
+        const preview = named('-preview')
+        if (!photo || !preview) return refuse(route, 'chat.photo_missing')
+        server.slots.delete(slot)
+        const id = nextId++
+        listOf(conversation).push(
+          messageRow({
+            id,
+            sender_id: RIDER.id,
+            display_name: 'Anna Ozola',
+            body: null,
+            kind: 'photo',
+            photo_path: photo,
+            photo_preview_path: preview,
+            photo_width: Number(body.width),
+            photo_height: Number(body.height),
+          }),
+        )
+        return json(route, id)
+      }
       case 'chat_extras':
         return json(
           route,
@@ -270,6 +323,57 @@ export async function mockChatServer(
       default:
         return route.fallback()
     }
+  })
+
+  // The chat-photos bucket: uploads only into the rider's own folder for a slot they asked for
+  // (the database's rule: supabase/tests/chat_photos.test.sql), downloads of what is there.
+  await page.route(/\/storage\/v1\/object\/(?:authenticated\/)?chat-photos\/(.+)$/, (route) => {
+    const request = route.request()
+    if (!request.url().startsWith(FAKE_SUPABASE_URL)) return route.fallback()
+    if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS })
+    const path = decodeURIComponent(
+      /chat-photos\/(.+)$/.exec(new URL(request.url()).pathname)?.[1] ?? '',
+    )
+    if (request.method() === 'GET') {
+      server.downloads.push(path)
+      const file = server.files.get(path)
+      if (!file)
+        return json(
+          route,
+          { statusCode: '404', error: 'not_found', message: 'Object not found' },
+          400,
+        )
+      return route.fulfill({
+        status: 200,
+        headers: CORS,
+        contentType: file.contentType,
+        body: file.bytes,
+      })
+    }
+    if (request.method() === 'POST') {
+      const own = new RegExp(`^${RIDER.id}/([0-9a-f-]{36})(-preview)?\\.(webp|jpg)$`).exec(path)
+      if (!own || !server.slots.has(own[1])) {
+        return json(
+          route,
+          {
+            statusCode: '403',
+            error: 'Unauthorized',
+            message: 'new row violates row-level security policy',
+          },
+          400,
+        )
+      }
+      if (server.files.has(path)) {
+        return json(
+          route,
+          { statusCode: '409', error: 'Duplicate', message: 'The resource already exists' },
+          400,
+        )
+      }
+      server.files.set(path, uploadedFile(request))
+      return json(route, { Key: `chat-photos/${path}`, Id: path })
+    }
+    return route.fallback()
   })
   return server
 }

@@ -2,6 +2,7 @@ import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ChatMessage } from '../../lib/api/chat'
 import { dayLabel, messageTime, newDay } from './chatText'
+import { PhotoBody } from './PhotoBody'
 import { PinBody } from './PinBody'
 import { useLongPress } from './useLongPress'
 import './Chat.css'
@@ -17,12 +18,15 @@ export function MessageList({
   now,
   onOptions,
   onWhy,
+  onOpenPhoto,
 }: {
   messages: readonly ChatMessage[]
   now: Date
   onOptions: (message: ChatMessage) => void
   /** The writer's own message a moderator removed: why, and a review. */
   onWhy: (message: ChatMessage) => void
+  /** A photo's preview tapped: the photo itself (M9b, D83). */
+  onOpenPhoto: (message: ChatMessage) => void
 }) {
   const { t, i18n } = useTranslation()
   return (
@@ -44,6 +48,7 @@ export function MessageList({
               now={now}
               onOptions={onOptions}
               onWhy={onWhy}
+              onOpenPhoto={onOpenPhoto}
             />
           </Fragment>
         )
@@ -58,16 +63,18 @@ function Message({
   now,
   onOptions,
   onWhy,
+  onOpenPhoto,
 }: {
   message: ChatMessage
   first: boolean
   now: Date
   onOptions: (message: ChatMessage) => void
   onWhy: (message: ChatMessage) => void
+  onOpenPhoto: (message: ChatMessage) => void
 }) {
   const { t, i18n } = useTranslation()
-  // A pin has no text: it is deleted when the database says who deleted it.
-  const deleted = message.kind === 'pin' ? message.deletedBy !== null : message.body === null
+  // A pin or a photo has no text: it is deleted when the database says who deleted it.
+  const deleted = message.kind === 'text' ? message.body === null : message.deletedBy !== null
   const removed = deleted && message.deletedBy === 'moderator'
   const press = useLongPress(() => onOptions(message))
   const classes = [
@@ -89,6 +96,8 @@ function Message({
           </p>
         ) : message.kind === 'pin' ? (
           <PinBody message={message} now={now} />
+        ) : message.kind === 'photo' ? (
+          <PhotoBody message={message} onOpen={onOpenPhoto} />
         ) : (
           <p className="chat-msg__body">{message.body}</p>
         )}

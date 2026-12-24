@@ -387,3 +387,12 @@ Version 0.7.41 · **Not live yet** · two accounts that are friends, two phones,
 4. On phone A, long-press the pin: no Copy; Delete, Delete for everyone. On phone B the pin now says "Message deleted".
 5. Send another pin and wait 3 hours (or check the next day): on both phones it says "Location shared (no longer shown)", and B has no Directions.
 6. Log check (Claude Code, `supabase logs --remote`): around the send, no log line holds the coordinates; the push to B says only "New messages in" and the name.
+
+### 44. Photos in direct messages (M9b tasks 3 and 4, D83, RK-105)
+Version 0.7.43 · **Not live yet: merged only once Supabase Pro is on** · two accounts that are friends, two phones
+
+1. On phone A, open the chat with B: a camera button is beside the message field. Tap it: the phone offers its camera and its gallery. Take a photo outdoors (location on for the camera).
+2. The sheet shows the photo the right way up and says B will see it and that where it was taken stays on the phone. Nothing is sent until Send photo. Send it: the chat shows the photo small.
+3. On phone B, open the chat: the photo, small; tap it: it opens larger and sharp. Home › Chat says "Photo" for the chat. Long-press it: no Copy; Report is there.
+4. Check (Claude Code, with the owner's OK to look at the file): the stored photo has no location or camera details; the log lines of the cleanup function hold counts only.
+5. On phone A, long-press the photo: Delete, Delete for everyone. On phone B it now says "Message deleted". Within about 25 minutes both files are gone from Storage (Claude Code checks the count, never the names).

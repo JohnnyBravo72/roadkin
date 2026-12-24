@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 // A fake Supabase client: the test sets what each function answers.
-const client = { rpc: vi.fn() }
+const upload = vi.fn()
+const download = vi.fn()
+const client = { rpc: vi.fn(), storage: { from: vi.fn(() => ({ upload, download })) } }
 vi.mock('../supabase', () => ({ supabase: () => client }))
 
 const api = await import('./chat')
@@ -26,6 +28,9 @@ const CHAT = {
 
 beforeEach(() => {
   client.rpc.mockReset()
+  client.storage.from.mockClear()
+  upload.mockReset()
+  download.mockReset()
 })
 
 describe('the chat list', () => {
@@ -163,6 +168,146 @@ describe('one chat', () => {
       ['pin', null],
       ['pin', { lat: 56.95, lng: 24.1, accuracy: 12, until: '2026-12-24T12:00:00Z' }],
     ])
+  })
+})
+
+describe('photos (M9b task 4, D83)', () => {
+  const PHOTO = {
+    id: 11,
+    sender_id: 'r1',
+    display_name: 'Oskars',
+    avatar_path: null,
+    body: null,
+    created_at: '2026-12-24T09:00:00Z',
+    deleted_by: null,
+    mine: false,
+    kind: 'photo',
+    photo_path: 'r1/s1.webp',
+    photo_preview_path: 'r1/s1-preview.webp',
+    photo_width: 1600,
+    photo_height: 1200,
+  }
+  const image = (type: string, width: number, height: number) => ({
+    blob: new Blob(['x'], { type }),
+    extension: type === 'image/webp' ? ('webp' as const) : ('jpg' as const),
+    width,
+    height,
+  })
+  const IMAGES = {
+    photo: image('image/webp', 1600, 1200),
+    preview: image('image/jpeg', 480, 360),
+  }
+
+  it('reads a photo with its two files and size, and none once deleted', async () => {
+    client.rpc.mockResolvedValue(
+      answer([
+        PHOTO,
+        {
+          ...PHOTO,
+          id: 10,
+          deleted_by: 'sender',
+          photo_path: null,
+          photo_preview_path: null,
+          photo_width: null,
+          photo_height: null,
+        },
+      ]),
+    )
+    const result = await api.conversationMessages('c1')
+    expect(result.ok && result.value.map((message) => [message.kind, message.photo])).toEqual([
+      ['photo', null],
+      [
+        'photo',
+        { path: 'r1/s1.webp', previewPath: 'r1/s1-preview.webp', width: 1600, height: 1200 },
+      ],
+    ])
+  })
+
+  it('shows a photo in the chat list as a photo', async () => {
+    client.rpc.mockResolvedValue(answer([{ ...CHAT, last_body: null, last_kind: 'photo' }]))
+    const result = await api.myConversations()
+    expect(result.ok && result.value[0].last).toMatchObject({ kind: 'photo', body: null })
+  })
+
+  it('asks for a slot first, and says why there is none', async () => {
+    client.rpc.mockResolvedValue(answer('s1'))
+    expect(await api.startPhoto('c1')).toEqual({ ok: true, value: 's1' })
+    expect(client.rpc).toHaveBeenCalledWith('start_photo', { conversation: 'c1' })
+    for (const [message, key] of [
+      ['chat.photos_off', 'photosOff'],
+      ['chat.photo_daily_limit', 'photoDailyLimit'],
+    ]) {
+      client.rpc.mockResolvedValue(refused(message))
+      expect(await api.startPhoto('c1')).toEqual({ ok: false, error: key })
+    }
+  })
+
+  it("uploads the photo and its preview into the rider's own folder, never over a file", async () => {
+    upload.mockResolvedValue({ data: {}, error: null })
+    expect(await api.uploadChatPhoto('r1', 's1', IMAGES)).toEqual({ ok: true, value: null })
+    expect(client.storage.from).toHaveBeenCalledWith('chat-photos')
+    expect(upload.mock.calls.map(([path, blob, options]) => [path, blob.type, options])).toEqual([
+      [
+        'r1/s1.webp',
+        'image/webp',
+        { contentType: 'image/webp', cacheControl: '31536000', upsert: false },
+      ],
+      [
+        'r1/s1-preview.jpg',
+        'image/jpeg',
+        { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false },
+      ],
+    ])
+  })
+
+  it('counts a file already uploaded by an earlier try, and says when the slot is gone', async () => {
+    upload.mockResolvedValueOnce({
+      data: null,
+      error: { message: 'The resource already exists', statusCode: '409' },
+    })
+    upload.mockResolvedValueOnce({ data: {}, error: null })
+    expect(await api.uploadChatPhoto('r1', 's1', IMAGES)).toEqual({ ok: true, value: null })
+    upload.mockResolvedValueOnce({
+      data: null,
+      error: { message: 'new row violates row-level security policy', statusCode: '403' },
+    })
+    expect(await api.uploadChatPhoto('r1', 's2', IMAGES)).toEqual({ ok: false, error: 'photoSlot' })
+    upload.mockResolvedValueOnce({ data: null, error: { message: 'Internal', statusCode: '500' } })
+    expect(await api.uploadChatPhoto('r1', 's3', IMAGES)).toEqual({
+      ok: false,
+      error: 'photoMissing',
+    })
+  })
+
+  it('sends the photo with its size, and says why not', async () => {
+    client.rpc.mockResolvedValue(answer(44))
+    expect(await api.sendPhoto('s1', { width: 1600, height: 1200 })).toEqual({
+      ok: true,
+      value: 44,
+    })
+    expect(client.rpc).toHaveBeenCalledWith('send_photo', { slot: 's1', width: 1600, height: 1200 })
+    for (const [message, key] of [
+      ['chat.photo', 'photo'],
+      ['chat.photo_slot', 'photoSlot'],
+      ['chat.photo_missing', 'photoMissing'],
+    ]) {
+      client.rpc.mockResolvedValue(refused(message))
+      expect(await api.sendPhoto('s1', { width: 1600, height: 1200 })).toEqual({
+        ok: false,
+        error: key,
+      })
+    }
+  })
+
+  it('loads a photo once with the session, and again after a failed load', async () => {
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:x')
+    download.mockResolvedValueOnce({ data: null, error: { message: 'not found' } })
+    expect(await api.chatPhotoUrl('r9/a.webp')).toBeNull()
+    download.mockResolvedValue({ data: new Blob(['x']), error: null })
+    expect(await api.chatPhotoUrl('r9/a.webp')).toBe('blob:x')
+    expect(await api.chatPhotoUrl('r9/a.webp')).toBe('blob:x')
+    expect(download).toHaveBeenCalledTimes(2)
+    expect(download).toHaveBeenCalledWith('r9/a.webp')
   })
 })
 

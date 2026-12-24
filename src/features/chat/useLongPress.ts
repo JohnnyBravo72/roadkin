@@ -12,6 +12,8 @@ const MOVE_PX = 10
 export function useLongPress(onLong: () => void) {
   const timer = useRef<number | undefined>(undefined)
   const start = useRef<{ x: number; y: number } | null>(null)
+  // The finger lifted after a long press still "clicks" what it was on (a photo, Directions).
+  const pressed = useRef(false)
 
   function cancel() {
     window.clearTimeout(timer.current)
@@ -20,13 +22,21 @@ export function useLongPress(onLong: () => void) {
 
   return {
     onPointerDown(event: PointerEvent) {
+      pressed.current = false
       if (event.pointerType === 'mouse') return
       cancel()
       start.current = { x: event.clientX, y: event.clientY }
       timer.current = window.setTimeout(() => {
         start.current = null
+        pressed.current = true
         onLong()
       }, LONG_PRESS_MS)
+    },
+    onClickCapture(event: { preventDefault: () => void; stopPropagation: () => void }) {
+      if (!pressed.current) return
+      pressed.current = false
+      event.preventDefault()
+      event.stopPropagation()
     },
     onPointerMove(event: PointerEvent) {
       const from = start.current
