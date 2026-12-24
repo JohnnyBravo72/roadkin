@@ -5,6 +5,7 @@ import { paths } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
 import { SubScreen } from '../components/screen/SubScreen'
 import { AuditLog } from '../features/admin/AuditLog'
+import { ChatExtrasSwitch } from '../features/admin/ChatExtrasSwitch'
 import { GroupsSwitch } from '../features/admin/GroupsSwitch'
 import { Moderation } from '../features/admin/Moderation'
 import { PushCheck } from '../features/admin/PushCheck'
@@ -66,6 +67,7 @@ export default function AdminScreen() {
             </section>
           ) : null}
           {staff.role === 'admin' ? <GroupsSwitch /> : null}
+          {staff.role === 'admin' ? <ChatExtrasSwitch /> : null}
           {staff.role === 'admin' ? <AuditLog ownId={user.id} /> : null}
         </SecondFactorGate>
       ) : null}

@@ -1690,6 +1690,12 @@
       "on": "Ieslēgts: grupas, grupu tērzēšanu un tiešās ziņas var lietot ikviens pierakstījies braucējs no 16 gadu vecuma.",
       "off": "Izslēgts: tikai testa braucēji no saraksta. Pārējie nevar atrast, izveidot grupas, tām pievienoties un rakstīt tērzēšanā, līdz tas atkal ir ieslēgts."
     },
+    "extras": {
+      "title": "Atrašanās vietas un foto tērzēšanā",
+      "direct": "Atrašanās vietas un foto tiešajās ziņās",
+      "directOn": "Ieslēgts: draugi savā tērzēšanā var kopīgot atrašanās vietu vai nosūtīt foto.",
+      "directOff": "Izslēgts: tiešajās ziņās neviens nevar kopīgot jaunu atrašanās vietu vai foto. Teksts darbojas, un jau nosūtītais paliek."
+    },
     "push": {
       "label": "Paziņojumi par ziņojumiem",
       "none": "Jauni ziņojumi tevi nesasniegs: neviens tavs telefons nesaņem RoadKin paziņojumus. Ieslēdz tos telefonā, kuru skaties visbiežāk.",

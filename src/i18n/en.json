@@ -1673,6 +1673,12 @@
       "on": "On: every signed-in rider who is 16 or older can use groups, group chat and direct messages.",
       "off": "Off: only riders on the tester list. Others can't find, create or join groups or write in a chat until it's on again."
     },
+    "extras": {
+      "title": "Pins and photos in chat",
+      "direct": "Location pins and photos in direct messages",
+      "directOn": "On: friends can share a location pin or send a photo in their chat.",
+      "directOff": "Off: nobody can share a new location pin or photo in direct messages. Text still works, and what was already sent stays."
+    },
     "push": {
       "label": "Report notifications",
       "none": "New reports can't reach you: none of your phones gets RoadKin notifications. Turn them on on the phone you check most.",

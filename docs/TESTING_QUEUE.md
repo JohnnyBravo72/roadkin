@@ -387,3 +387,11 @@ Version 0.7.41 · **Not live yet** · two accounts that are friends, two phones,
 4. On phone A, long-press the pin: no Copy; Delete, Delete for everyone. On phone B the pin now says "Message deleted".
 5. Send another pin and wait 3 hours (or check the next day): on both phones it says "Location shared (no longer shown)", and B has no Directions.
 6. Log check (Claude Code, `supabase logs --remote`): around the send, no log line holds the coordinates; the push to B says only "New messages in" and the name.
+
+### 44. Pins and photos switch in Admin (M9b task 6, part 1, D83)
+Version 0.7.43 · the admin account (with its code), and two friend accounts on two phones
+
+1. In Admin, after the code: a section "Pins and photos in chat" with "Location pins and photos in direct messages", on.
+2. Turn it off: it says new pins and photos can't be shared in direct messages, and that text still works.
+3. On phone A, open the chat with B again: no pin button beside the message field. A text message still sends.
+4. In Admin, turn it on again; on phone A, reopen the chat: the pin button is back. Admin › Audit log shows both changes, with your name.

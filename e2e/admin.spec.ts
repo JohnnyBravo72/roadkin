@@ -120,6 +120,7 @@ test('later only the code is asked; a wrong one is refused', async ({ page }) =>
   // The log and the switch are for admins.
   await expect(page.getByRole('heading', { name: 'Audit log' })).toHaveCount(0)
   await expect(page.getByRole('heading', { name: 'Groups and chat' })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Pins and photos in chat' })).toHaveCount(0)
 })
 
 test('an admin closes groups and chat to the tester list and opens them again', async ({
@@ -144,6 +145,34 @@ test('an admin closes groups and chat to the tester list and opens them again', 
   await open.click()
   await expect(open).toBeChecked()
   expect(server.groupsOpen).toBe(true)
+  expect(errors).toEqual([])
+})
+
+test('an admin turns pins and photos in direct messages off, and on again (M9b, D83)', async ({
+  page,
+}) => {
+  const errors = collectErrors(page)
+  await start(page)
+  const server = await mockAdminServer(page, 'admin', { verified: true })
+  await page.goto('/admin')
+  await page.getByLabel('Six-digit code').fill(RIGHT_CODE)
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByRole('heading', { name: 'Pins and photos in chat' })).toBeVisible()
+  const direct = page.getByRole('switch', { name: 'Location pins and photos in direct messages' })
+  await expect(direct).toBeChecked()
+  await expect(
+    page.getByText(/^On: friends can share a location pin or send a photo/),
+  ).toBeVisible()
+
+  // Off in one click.
+  await direct.click()
+  await expect(direct).not.toBeChecked()
+  await expect(page.getByText(/^Off: nobody can share a new location pin or photo/)).toBeVisible()
+  expect(server.extras).toEqual({ direct: false, groups: false })
+
+  await direct.click()
+  await expect(direct).toBeChecked()
+  expect(server.extras).toEqual({ direct: true, groups: false })
   expect(errors).toEqual([])
 })
 
@@ -724,6 +753,9 @@ for (const lang of LANGUAGE_CODES) {
     await page.getByRole('button', { name: text(lang, 'admin.mfa.send') }).click()
     await expect(page.getByRole('heading', { name: text(lang, 'admin.log.title') })).toBeVisible()
     await expect(page.getByRole('switch', { name: text(lang, 'admin.groups.label') })).toBeChecked()
+    await expect(
+      page.getByRole('switch', { name: text(lang, 'admin.extras.direct') }),
+    ).toBeChecked()
     await expect(page.getByRole('link', { name: text(lang, 'admin.push.open') })).toBeVisible()
     await fits('log')
     await page.goto('/admin/partners/new')
