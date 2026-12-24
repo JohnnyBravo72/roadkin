@@ -2298,7 +2298,6 @@ export type Database = {
           isSetofReturn: true
         }
       }
-      open_reported_photo: { Args: { report: string }; Returns: string }
       open_direct_chat: { Args: { rider: string }; Returns: string }
       open_kin_invite: {
         Args: { code: string }
@@ -2310,6 +2309,7 @@ export type Database = {
           rider_id: string
         }[]
       }
+      open_reported_photo: { Args: { report: string }; Returns: string }
       opt_out_as_contact: { Args: { contact_token: string }; Returns: boolean }
       opt_out_of_sos: { Args: { rider: string }; Returns: string }
       peek_kin_invite: {
