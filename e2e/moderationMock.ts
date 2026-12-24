@@ -1,6 +1,7 @@
 import type { Page, Route } from '@playwright/test'
 import { codeLevel } from './adminMock'
 import { FAKE_SUPABASE_URL } from './fakeSupabase'
+import type { StoredFile } from './profileMock'
 
 /**
  * Moderation (M7 tasks 4 and 5) answered inside the test like Supabase: the queue and the running
@@ -75,6 +76,9 @@ export interface RemovalRow {
   review_asked_at: string
   review_note: string | null
   mine: boolean
+  /** A removed photo, and its report (M9b, D83). */
+  kind?: 'text' | 'pin' | 'photo'
+  report_id?: string | null
 }
 
 export interface ModerationServer {
@@ -83,6 +87,12 @@ export interface ModerationServer {
   mine: MySuspensionRow | null
   resets: ResetRow[]
   removals: RemovalRow[]
+  /** The photo each report holds (M9b task 6), and the chat-photos files behind its links. */
+  photos: Record<string, string>
+  /** The reports whose photo was opened (the reported-photo Edge Function), in order. */
+  opened: string[]
+  files: Map<string, StoredFile>
+  downloads: string[]
   calls: { fn: string; body: Record<string, unknown> }[]
 }
 
@@ -110,7 +120,9 @@ const FUNCTIONS = [
 
 export async function mockModerationServer(
   page: Page,
-  init: Partial<Omit<ModerationServer, 'calls'>> = {},
+  init: Partial<Omit<ModerationServer, 'calls' | 'files' | 'downloads' | 'opened'>> & {
+    files?: Iterable<[string, StoredFile]>
+  } = {},
 ): Promise<ModerationServer> {
   const server: ModerationServer = {
     // Copies (F13): the handlers below change rows in place, and a test's fixtures are shared
@@ -120,6 +132,10 @@ export async function mockModerationServer(
     mine: init.mine ? { ...init.mine } : null,
     resets: (init.resets ?? []).map((row) => ({ ...row })),
     removals: (init.removals ?? []).map((row) => ({ ...row })),
+    photos: { ...init.photos },
+    opened: [],
+    files: new Map(init.files ?? []),
+    downloads: [],
     calls: [],
   }
   const json = (route: Route, body: unknown, status = 200) =>
@@ -226,6 +242,43 @@ export async function mockModerationServer(
       }
     }
     return route.fallback()
+  })
+
+  // The reported-photo Edge Function: a moderator with the code gets a 60-second link to the photo
+  // a report holds (the database's rules: supabase/tests/reported_photos.test.sql).
+  await page.route(/\/functions\/v1\/reported-photo$/, (route) => {
+    const request = route.request()
+    if (!request.url().startsWith(FAKE_SUPABASE_URL)) return route.fallback()
+    if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS })
+    if (codeLevel(request.headers().authorization) !== 'aal2')
+      return json(route, { error: 'forbidden' }, 403)
+    const report = String((request.postDataJSON() as { report?: unknown }).report)
+    const path = server.photos[report]
+    if (!path) return json(route, { error: 'none' }, 404)
+    server.opened.push(report)
+    return json(route, {
+      url: `${FAKE_SUPABASE_URL}/storage/v1/object/sign/chat-photos/${path}?token=t`,
+      expires_in: 60,
+    })
+  })
+
+  // The chat-photos bucket behind those links. Moderators have no other way in.
+  await page.route(/\/storage\/v1\/object\/sign\/chat-photos\/(.+)$/, (route) => {
+    const request = route.request()
+    if (!request.url().startsWith(FAKE_SUPABASE_URL)) return route.fallback()
+    if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS })
+    const path = decodeURIComponent(
+      /chat-photos\/(.+)$/.exec(new URL(request.url()).pathname)?.[1] ?? '',
+    )
+    server.downloads.push(path)
+    const file = server.files.get(path)
+    if (!file) return json(route, { statusCode: '404', message: 'Object not found' }, 400)
+    return route.fulfill({
+      status: 200,
+      headers: CORS,
+      contentType: file.contentType,
+      body: file.bytes,
+    })
   })
   return server
 }

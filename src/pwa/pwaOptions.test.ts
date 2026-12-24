@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import indexHtml from '../../index.html?raw'
+import pushWorker from '../../public/push-sw.js?raw'
 import tokens from '../styles/tokens.css?raw'
 import { pwaOptions, THEME_COLOR } from './pwaOptions'
 
@@ -36,8 +37,10 @@ describe('PWA set-up', () => {
     expect(pwaOptions.registerType).toBe('prompt')
   })
 
-  it('caches nothing at runtime: no Supabase or other API responses', () => {
+  it('caches nothing at runtime: no Supabase or other API responses, no chat or reported photos', () => {
     expect(pwaOptions.workbox?.runtimeCaching ?? []).toEqual([])
+    // Nor does the push part of the service worker (M9b, D83: reported photos never in a cache).
+    expect(pushWorker).not.toMatch(/\bcaches\b|addEventListener\(\s*['"]fetch/)
   })
 
   it('leaves what reads QR codes out of the offline shell: only riders who scan download it', () => {

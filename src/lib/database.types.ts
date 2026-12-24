@@ -2002,8 +2002,10 @@ export type Database = {
           group_name: string
           handle: string
           id: string
+          kind: string
           mine: boolean
           reason: string
+          report_id: string
           review_asked_at: string
           review_note: string
           rider_id: string
@@ -2307,6 +2309,7 @@ export type Database = {
           rider_id: string
         }[]
       }
+      open_reported_photo: { Args: { report: string }; Returns: string }
       opt_out_as_contact: { Args: { contact_token: string }; Returns: boolean }
       opt_out_of_sos: { Args: { rider: string }; Returns: string }
       peek_kin_invite: {

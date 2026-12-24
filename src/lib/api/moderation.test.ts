@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 // A fake Supabase client: the test sets what each function answers.
-const client = { rpc: vi.fn() }
+const client = { rpc: vi.fn(), functions: { invoke: vi.fn() } }
 vi.mock('../supabase', () => ({ supabase: () => client }))
 
 const api = await import('./moderation')
@@ -59,6 +59,67 @@ describe('a reported message (M7 task 12, part 3)', () => {
     })
   })
 
+  it('reads a reported pin and photo by their kind, with no place or file in the copy (M9b)', async () => {
+    client.rpc.mockResolvedValue(
+      answer([
+        {
+          ...QUEUED,
+          evidence: {
+            message_id: 14,
+            messages: [
+              { id: 13, sender: 'Oskars', body: null, kind: 'pin', at: '2026-12-24T09:50:00Z' },
+              { id: 14, sender: 'Oskars', body: null, kind: 'photo', at: '2026-12-24T09:55:00Z' },
+              { id: 15, sender: 'Oskars', body: null, kind: 'text', at: '2026-12-24T09:56:00Z' },
+            ],
+          },
+        },
+      ]),
+    )
+    const result = await api.moderationQueue()
+    expect(result.ok && result.value[0].evidence.messages).toEqual([
+      { id: 13, sender: 'Oskars', body: null, kind: 'pin', at: '2026-12-24T09:50:00Z' },
+      { id: 14, sender: 'Oskars', body: null, kind: 'photo', at: '2026-12-24T09:55:00Z' },
+    ])
+  })
+
+  it('opens a reported photo through its 60-second link, never keeping it (M9b)', async () => {
+    client.functions.invoke.mockResolvedValueOnce({
+      data: {
+        url: 'https://supabase.test/storage/v1/object/sign/chat-photos/a.webp?token=t',
+        expires_in: 60,
+      },
+      error: null,
+    })
+    const fetched = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response(new Blob(['x'], { type: 'image/webp' })))
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:held')
+    expect(await api.openReportedPhoto('r4')).toEqual({ ok: true, url: 'blob:held' })
+    expect(client.functions.invoke).toHaveBeenCalledWith('reported-photo', {
+      body: { report: 'r4' },
+    })
+    expect(fetched).toHaveBeenCalledWith(
+      'https://supabase.test/storage/v1/object/sign/chat-photos/a.webp?token=t',
+      { cache: 'no-store', credentials: 'omit' },
+    )
+    fetched.mockRestore()
+  })
+
+  it('says when a report holds no photo, or the moderator may not open it', async () => {
+    for (const [status, error] of [
+      [404, 'none'],
+      [403, 'forbidden'],
+      [401, 'forbidden'],
+      [500, 'unknown'],
+    ] as const) {
+      client.functions.invoke.mockResolvedValueOnce({
+        data: null,
+        error: { message: 'x', context: new Response(null, { status }) },
+      })
+      expect(await api.openReportedPhoto('r4')).toEqual({ ok: false, error })
+    }
+  })
+
   it('deletes it with a trimmed reason, and says when it was handled or gone already', async () => {
     client.rpc
       .mockResolvedValueOnce(answer('done'))
@@ -88,11 +149,19 @@ describe('a reported message (M7 task 12, part 3)', () => {
           review_asked_at: '2026-12-21T08:00:00Z',
           review_note: 'A joke',
           mine: true,
+          kind: 'photo',
+          report_id: 'r4',
         },
       ]),
     )
     const reviews = await api.messageRemovalReviews()
-    expect(reviews.ok && reviews.value[0]).toMatchObject({ id: 'x1', body: null, mine: true })
+    expect(reviews.ok && reviews.value[0]).toMatchObject({
+      id: 'x1',
+      body: null,
+      mine: true,
+      kind: 'photo',
+      reportId: 'r4',
+    })
 
     client.rpc.mockResolvedValueOnce(answer('gone')).mockResolvedValueOnce(answer('not_asked'))
     expect(await api.answerMessageRemovalReview('x1', true)).toEqual({ ok: true, value: 'gone' })
