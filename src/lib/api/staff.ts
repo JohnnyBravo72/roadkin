@@ -110,7 +110,8 @@ export interface AuditEntry {
   at: string
   /** Null: SQL on the dashboard, a job, or a deleted account. */
   actorId: string | null
-  action: 'insert' | 'update' | 'delete'
+  /** 'view': a moderator opened a reported photo (M9b, D83); the report is the row. */
+  action: 'insert' | 'update' | 'delete' | 'view'
   table: string
   rowId: string
   before: Record<string, unknown> | null

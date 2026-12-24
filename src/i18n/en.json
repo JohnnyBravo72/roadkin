@@ -1898,11 +1898,12 @@
     },
     "log": {
       "title": "Audit log",
-      "intro": "What staff changed. Nobody can edit it; entries are kept for 24 months.",
+      "intro": "What staff changed, and each reported photo a moderator opened. Nobody can edit it; entries are kept for 24 months.",
       "empty": "Nothing has been changed yet.",
       "insert": "Added",
       "update": "Changed",
       "delete": "Deleted",
+      "view": "Opened",
       "you": "You",
       "nobody": "Dashboard, a job or a deleted account",
       "details": "Details",
@@ -1958,8 +1959,10 @@
         "photo": "A photo"
       },
       "photoAlt": "The reported photo",
-      "photoLarger": "Show it larger",
-      "photoGone": "The photo is no longer kept."
+      "photoGone": "The photo is no longer kept.",
+      "photoOpen": "Open the photo",
+      "photoClose": "Close the photo",
+      "photoNote": "Opening it is written to the audit log. The link to it lasts a minute."
     },
     "suspend": {
       "title": "Suspend {{name}}",

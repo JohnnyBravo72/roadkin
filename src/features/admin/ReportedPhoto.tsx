@@ -1,79 +1,74 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/icons/Icon'
-import { reportedPhoto, reportedPhotoUrl } from '../../lib/api/moderation'
+import { openReportedPhoto } from '../../lib/api/moderation'
+import { useOnline } from '../../pwa/useOnline'
 
 type State =
-  | { step: 'loading' }
+  | { step: 'closed' }
+  | { step: 'opening' }
+  | { step: 'open'; url: string }
   | { step: 'none' }
   | { step: 'failed' }
-  | { step: 'ready'; path: string; preview: string; full: string | null }
 
 /**
- * The photo a report holds (M9b task 6, D83): its preview, and the photo itself on request. Only a
- * moderator with the second factor gets it, and never for a report about themselves; once the
- * report goes, so does the photo.
+ * The photo a report holds (M9b task 6, D83), opened only when the moderator asks: each opening is
+ * in the audit log, and the photo comes through a link valid for 60 seconds. It is kept on this
+ * phone only while it is shown, never in the app's offline cache.
  */
 export function ReportedPhoto({ reportId }: { reportId: string }) {
   const { t } = useTranslation()
-  const [state, setState] = useState<State>({ step: 'loading' })
+  const online = useOnline()
+  const [state, setState] = useState<State>({ step: 'closed' })
 
+  // The photo's address goes when it is closed or the card leaves the screen.
+  const shown = state.step === 'open' ? state.url : null
   useEffect(() => {
-    let current = true
-    void reportedPhoto(reportId).then(async (result) => {
-      if (!current) return
-      if (!result.ok) return setState({ step: 'failed' })
-      if (!result.value) return setState({ step: 'none' })
-      const preview = await reportedPhotoUrl(result.value.previewPath)
-      if (!current) return
-      setState(
-        preview
-          ? { step: 'ready', path: result.value.path, preview, full: null }
-          : { step: 'failed' },
-      )
-    })
-    return () => {
-      current = false
-    }
-  }, [reportId])
+    if (!shown) return
+    return () => URL.revokeObjectURL(shown)
+  }, [shown])
 
-  async function larger(path: string) {
-    const full = await reportedPhotoUrl(path)
-    setState((now) => (now.step === 'ready' ? { ...now, full } : now))
+  async function open() {
+    setState({ step: 'opening' })
+    const opened = await openReportedPhoto(reportId)
+    if (opened.ok) return setState({ step: 'open', url: opened.url })
+    setState({ step: opened.error === 'none' ? 'none' : 'failed' })
   }
 
-  if (state.step === 'loading') {
+  if (state.step === 'open') {
     return (
-      <p className="screen-note" aria-busy="true">
-        {t('admin.loading')}
-      </p>
-    )
-  }
-  if (state.step === 'none') return <p className="mod-card__line">{t('admin.queue.photoGone')}</p>
-  if (state.step === 'failed') {
-    return (
-      <p className="form-msg" role="alert">
-        <Icon name="alert" />
-        {t('admin.failed')}
-      </p>
-    )
-  }
-  return (
-    <>
-      <img
-        className="mod-photo"
-        src={state.full ?? state.preview}
-        alt={t('admin.queue.photoAlt')}
-      />
-      {state.full ? null : (
+      <>
+        <img className="mod-photo" src={state.url} alt={t('admin.queue.photoAlt')} />
         <button
           type="button"
           className="btn btn-ghost btn-sm"
-          onClick={() => void larger(state.path)}
+          onClick={() => setState({ step: 'closed' })}
         >
-          {t('admin.queue.photoLarger')}
+          {t('admin.queue.photoClose')}
         </button>
-      )}
+      </>
+    )
+  }
+  if (state.step === 'none') return <p className="mod-card__line">{t('admin.queue.photoGone')}</p>
+  return (
+    <>
+      <p className="mod-card__line">{t('admin.queue.photoNote')}</p>
+      {state.step === 'failed' ? (
+        <p className="form-msg" role="alert">
+          <Icon name="alert" />
+          {t('admin.failed')}
+        </p>
+      ) : null}
+      <button
+        type="button"
+        className="btn btn-ghost btn-sm"
+        disabled={state.step === 'opening' || !online}
+        aria-busy={state.step === 'opening'}
+        onClick={() => void open()}
+      >
+        <Icon name="eye" />
+        {t('admin.queue.photoOpen')}
+      </button>
     </>
   )
 }

@@ -216,15 +216,13 @@ test('a message report shows it with the ones before; the moderator deletes it w
   expect(errors).toEqual([])
 })
 
-test('a reported photo: the moderator sees it, larger on a tap, and puts a removed one back (M9b)', async ({
+test('a reported photo opens only when the moderator asks, and a removed one can be put back (M9b)', async ({
   page,
 }) => {
   const errors = collectErrors(page)
   const photo = 'b5/00000000-0000-4000-8000-0000000000f1.jpg'
-  const preview = 'b5/00000000-0000-4000-8000-0000000000f1-preview.jpg'
   const files: [string, { bytes: Buffer; contentType: string }][] = [
     [photo, { bytes: await storedPhoto(page, 1200, 900), contentType: 'image/jpeg' }],
-    [preview, { bytes: await storedPhoto(page, 480, 360), contentType: 'image/jpeg' }],
   ]
   await start(page)
   await mockAdminServer(page, 'moderator', { verified: true })
@@ -242,10 +240,7 @@ test('a reported photo: the moderator sees it, larger on a tap, and puts a remov
   const server = await mockModerationServer(page, {
     reports: [report],
     removals: [{ ...MESSAGE_REMOVAL, body: null, kind: 'photo', report_id: 'r6' }],
-    photos: {
-      r5: { path: photo, preview_path: preview },
-      r6: { path: photo, preview_path: preview },
-    },
+    photos: { r5: photo, r6: photo },
     files,
   })
   await enterCode(page)
@@ -253,16 +248,29 @@ test('a reported photo: the moderator sees it, larger on a tap, and puts a remov
   const card = page.getByRole('listitem').filter({ hasText: 'Rude to a new member' }).first()
   // A pin's place is never in a report: only that one was shared.
   await expect(card).toContainText('A location was shared (the report keeps only that)')
-  const shown = card.getByRole('img', { name: 'The reported photo' })
-  await expect(shown).toHaveAttribute('src', /^blob:/)
-  expect(server.downloads).toEqual([preview])
-  await card.getByRole('button', { name: 'Show it larger' }).click()
-  await expect(card.getByRole('button', { name: 'Show it larger' })).toHaveCount(0)
-  expect(server.downloads).toContain(photo)
+  await expect(card).toContainText(
+    'Opening it is written to the audit log. The link to it lasts a minute.',
+  )
+  // Nothing of the photo is asked for until the moderator opens it.
+  await expect(card.getByRole('img', { name: 'The reported photo' })).toHaveCount(0)
+  expect(server.opened).toEqual([])
+  expect(server.downloads).toEqual([])
+
+  await card.getByRole('button', { name: 'Open the photo' }).click()
+  await expect(card.getByRole('img', { name: 'The reported photo' })).toHaveAttribute(
+    'src',
+    /^blob:/,
+  )
+  expect(server.opened).toEqual(['r5'])
+  expect(server.downloads).toEqual([photo])
+  await card.getByRole('button', { name: 'Close the photo' }).click()
+  await expect(card.getByRole('img', { name: 'The reported photo' })).toHaveCount(0)
 
   const review = page.getByRole('region', { name: 'Deleted messages to review' })
   await expect(review).toContainText('A photo')
+  await review.getByRole('button', { name: 'Open the photo' }).click()
   await expect(review.getByRole('img', { name: 'The reported photo' })).toBeVisible()
+  expect(server.opened).toEqual(['r5', 'r6'])
   await review.getByRole('button', { name: 'Put it back' }).click()
   await expect(toastRegion(page)).toContainText('Put back. The writer is told.')
   expect(errors).toEqual([])

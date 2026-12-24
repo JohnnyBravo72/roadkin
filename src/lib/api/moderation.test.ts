@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 // A fake Supabase client: the test sets what each function answers.
-const client = { rpc: vi.fn() }
+const client = { rpc: vi.fn(), functions: { invoke: vi.fn() } }
 vi.mock('../supabase', () => ({ supabase: () => client }))
 
 const api = await import('./moderation')
@@ -82,17 +82,42 @@ describe('a reported message (M7 task 12, part 3)', () => {
     ])
   })
 
-  it('asks for the photo a report holds', async () => {
-    client.rpc.mockResolvedValueOnce(
-      answer([{ path: 'a/s.webp', preview_path: 'a/s-preview.webp' }]),
-    )
-    expect(await api.reportedPhoto('r4')).toEqual({
-      ok: true,
-      value: { path: 'a/s.webp', previewPath: 'a/s-preview.webp' },
+  it('opens a reported photo through its 60-second link, never keeping it (M9b)', async () => {
+    client.functions.invoke.mockResolvedValueOnce({
+      data: {
+        url: 'https://supabase.test/storage/v1/object/sign/chat-photos/a.webp?token=t',
+        expires_in: 60,
+      },
+      error: null,
     })
-    expect(client.rpc).toHaveBeenCalledWith('reported_photo', { report: 'r4' })
-    client.rpc.mockResolvedValueOnce(answer([]))
-    expect(await api.reportedPhoto('r4')).toEqual({ ok: true, value: null })
+    const fetched = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response(new Blob(['x'], { type: 'image/webp' })))
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:held')
+    expect(await api.openReportedPhoto('r4')).toEqual({ ok: true, url: 'blob:held' })
+    expect(client.functions.invoke).toHaveBeenCalledWith('reported-photo', {
+      body: { report: 'r4' },
+    })
+    expect(fetched).toHaveBeenCalledWith(
+      'https://supabase.test/storage/v1/object/sign/chat-photos/a.webp?token=t',
+      { cache: 'no-store', credentials: 'omit' },
+    )
+    fetched.mockRestore()
+  })
+
+  it('says when a report holds no photo, or the moderator may not open it', async () => {
+    for (const [status, error] of [
+      [404, 'none'],
+      [403, 'forbidden'],
+      [401, 'forbidden'],
+      [500, 'unknown'],
+    ] as const) {
+      client.functions.invoke.mockResolvedValueOnce({
+        data: null,
+        error: { message: 'x', context: new Response(null, { status }) },
+      })
+      expect(await api.openReportedPhoto('r4')).toEqual({ ok: false, error })
+    }
   })
 
   it('deletes it with a trimmed reason, and says when it was handled or gone already', async () => {

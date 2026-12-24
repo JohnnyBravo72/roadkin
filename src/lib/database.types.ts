@@ -2298,6 +2298,7 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      open_reported_photo: { Args: { report: string }; Returns: string }
       open_direct_chat: { Args: { rider: string }; Returns: string }
       open_kin_invite: {
         Args: { code: string }
@@ -2433,13 +2434,6 @@ export type Database = {
       report_message: {
         Args: { message: number; note?: string; reason: string }
         Returns: string
-      }
-      reported_photo: {
-        Args: { report: string }
-        Returns: {
-          path: string
-          preview_path: string
-        }[]
       }
       report_ride_out: {
         Args: { note?: string; reason: string; ride: string }

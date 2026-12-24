@@ -87,8 +87,10 @@ export interface ModerationServer {
   mine: MySuspensionRow | null
   resets: ResetRow[]
   removals: RemovalRow[]
-  /** The photo each report holds (M9b task 6), and the chat-photos files a moderator may load. */
-  photos: Record<string, { path: string; preview_path: string }>
+  /** The photo each report holds (M9b task 6), and the chat-photos files behind its links. */
+  photos: Record<string, string>
+  /** The reports whose photo was opened (the reported-photo Edge Function), in order. */
+  opened: string[]
   files: Map<string, StoredFile>
   downloads: string[]
   calls: { fn: string; body: Record<string, unknown> }[]
@@ -114,12 +116,11 @@ const FUNCTIONS = [
   'delete_reported_message',
   'moderation_message_removals',
   'answer_message_removal_review',
-  'reported_photo',
 ]
 
 export async function mockModerationServer(
   page: Page,
-  init: Partial<Omit<ModerationServer, 'calls' | 'files' | 'downloads'>> & {
+  init: Partial<Omit<ModerationServer, 'calls' | 'files' | 'downloads' | 'opened'>> & {
     files?: Iterable<[string, StoredFile]>
   } = {},
 ): Promise<ModerationServer> {
@@ -132,6 +133,7 @@ export async function mockModerationServer(
     resets: (init.resets ?? []).map((row) => ({ ...row })),
     removals: (init.removals ?? []).map((row) => ({ ...row })),
     photos: { ...init.photos },
+    opened: [],
     files: new Map(init.files ?? []),
     downloads: [],
     calls: [],
@@ -233,10 +235,6 @@ export async function mockModerationServer(
         server.removals = server.removals.filter((r) => r !== removal)
         return json(route, body.restore ? 'restored' : 'kept')
       }
-      case 'reported_photo': {
-        const photo = server.photos[String(body.report)]
-        return json(route, photo ? [photo] : [])
-      }
       case 'lift_suspension': {
         const before = server.suspensions.length
         server.suspensions = server.suspensions.filter((s) => s.rider_id !== body.rider)
@@ -246,8 +244,26 @@ export async function mockModerationServer(
     return route.fallback()
   })
 
-  // The chat-photos bucket, as a moderator sees it: the photos reports hold.
-  await page.route(/\/storage\/v1\/object\/(?:authenticated\/)?chat-photos\/(.+)$/, (route) => {
+  // The reported-photo Edge Function: a moderator with the code gets a 60-second link to the photo
+  // a report holds (the database's rules: supabase/tests/reported_photos.test.sql).
+  await page.route(/\/functions\/v1\/reported-photo$/, (route) => {
+    const request = route.request()
+    if (!request.url().startsWith(FAKE_SUPABASE_URL)) return route.fallback()
+    if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS })
+    if (codeLevel(request.headers().authorization) !== 'aal2')
+      return json(route, { error: 'forbidden' }, 403)
+    const report = String((request.postDataJSON() as { report?: unknown }).report)
+    const path = server.photos[report]
+    if (!path) return json(route, { error: 'none' }, 404)
+    server.opened.push(report)
+    return json(route, {
+      url: `${FAKE_SUPABASE_URL}/storage/v1/object/sign/chat-photos/${path}?token=t`,
+      expires_in: 60,
+    })
+  })
+
+  // The chat-photos bucket behind those links. Moderators have no other way in.
+  await page.route(/\/storage\/v1\/object\/sign\/chat-photos\/(.+)$/, (route) => {
     const request = route.request()
     if (!request.url().startsWith(FAKE_SUPABASE_URL)) return route.fallback()
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS })

@@ -1,53 +1,56 @@
 -- M9b task 6, part 2: a reported photo shown to moderators as evidence (D83). docs/ARCHITECTURE.md
 -- §5.
 --
--- A report of a photo message holds that photo until the report goes (*_chat_photos.sql). Now a
--- moderator with the second factor may see it, and only it: no other chat photo, and never one
--- reported about themselves (nobody moderates their own case). The report's copy still names no
--- file; reported_photo(report) gives its two files to a moderator. A moderator deletes a reported
--- photo as any reported message (delete_reported_message); a review can now put it back, as long
--- as the report still holds it.
+-- A report of a photo message holds that photo until the report goes (*_chat_photos.sql). With the
+-- project owner's two rules of 24 Dec 2026:
+--   1. Each time a moderator opens a reported photo, the audit log says so: who, which report and
+--      when, never the photo or its file.
+--   2. It opens only through a link valid for at most 60 seconds, and the app never keeps it.
+-- So moderators have no read rule on the chat-photos bucket at all. open_reported_photo(report)
+-- checks the moderator (the second factor, never their own case), writes the audit entry and gives
+-- the file's name to the reported-photo Edge Function, which makes the 60-second link with the
+-- service role. A moderator deletes a reported photo as any reported message; a review can now put
+-- it back, as long as the report still holds it.
 
--- ---------- moderators see what was reported, nothing else ----------
-create function private.can_see_held_photo(name text)
-returns boolean
-language sql
-stable
-security definer
-set search_path = ''
-as $$
-  select private.may_moderate() and exists (
-    select 1
-    from private.held_chat_photos h
-    join public.reports r on r.id = h.report_id
-    where (h.path = can_see_held_photo.name or h.preview_path = can_see_held_photo.name)
-      and r.target_rider_id <> (select auth.uid())
-  )
-$$;
+-- ---------- the audit log also records a photo opened ----------
+alter table public.admin_audit_log drop constraint admin_audit_log_action_check;
+alter table public.admin_audit_log add constraint admin_audit_log_action_check
+  check (action in ('insert', 'update', 'delete', 'view'));
 
-create policy "Moderators see a reported chat photo"
-  on storage.objects for select to authenticated
-  using (bucket_id = 'chat-photos' and private.can_see_held_photo(name));
+comment on table public.admin_audit_log is
+  'What staff changed, when and who, written by the trigger private.audit(); and each reported photo a moderator opened (action view, the report as row_id), written by open_reported_photo. Admins read it; kept 24 months; nobody changes it.';
 
--- The photo a report holds: its two files, for a moderator. Nothing for a report about the
--- moderator, or one that holds no photo. Errors: moderation.forbidden (42501).
-create function public.reported_photo(report uuid)
-returns table (path text, preview_path text)
+-- ---------- a moderator opens a reported photo ----------
+-- The file of the photo a report holds, for the reported-photo Edge Function, which calls this with
+-- the moderator's own session and gives back a link valid for 60 seconds. Every opening is in the
+-- audit log. Null, and nothing logged, when the report holds no photo or is about the moderator.
+-- Errors: moderation.forbidden (42501).
+create function public.open_reported_photo(report uuid)
+returns text
 language plpgsql
-stable
+volatile
 security definer
 set search_path = ''
 as $$
+declare
+  me uuid := (select auth.uid());
+  photo text;
 begin
   if not private.may_moderate() then
     raise exception 'moderation.forbidden' using errcode = '42501';
   end if;
-  return query
-  select h.path, h.preview_path
+  select h.path into photo
   from private.held_chat_photos h
   join public.reports r on r.id = h.report_id
-  where h.report_id = reported_photo.report
-    and r.target_rider_id <> (select auth.uid());
+  where h.report_id = open_reported_photo.report
+    and r.target_rider_id <> me;
+  if photo is null then
+    return null;
+  end if;
+  insert into public.admin_audit_log (actor_id, action, table_name, row_id, after)
+  values (me, 'view', 'reports', open_reported_photo.report::text,
+          jsonb_build_object('opened', 'reported photo'));
+  return photo;
 end;
 $$;
 
@@ -114,7 +117,7 @@ end;
 $$;
 
 -- As before (20261221120000_message_removals.sql), and the message's kind and the removal's report,
--- so a review of a removed photo shows it (reported_photo) and may put it back.
+-- so a review of a removed photo can open it (open_reported_photo) and may put it back.
 drop function public.moderation_message_removals();
 create function public.moderation_message_removals()
 returns table (
@@ -159,9 +162,7 @@ end;
 $$;
 
 revoke all on function public.moderation_message_removals() from public, anon;
+revoke all on function public.open_reported_photo(uuid) from public, anon, service_role;
 grant execute on function public.moderation_message_removals() to authenticated;
-revoke all on function private.can_see_held_photo(text) from public, anon, authenticated;
-revoke all on function public.reported_photo(uuid) from public, anon;
--- The bucket's rule calls it as the signed-in rider; it only ever answers about the caller.
-grant execute on function private.can_see_held_photo(text) to authenticated;
-grant execute on function public.reported_photo(uuid) to authenticated;
+-- With the moderator's own session (the Edge Function passes it on), so the database checks them.
+grant execute on function public.open_reported_photo(uuid) to authenticated;

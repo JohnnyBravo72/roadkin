@@ -401,5 +401,6 @@ Version 0.7.44 · two friend accounts, and a moderator or admin account with its
 
 1. On phone A, share a location pin with B. On phone B, long-press it and Report it.
 2. In Admin as a moderator: the report shows "A location was shared (the report keeps only that)", and nothing of where.
-3. Once photos are live: A sends B a photo; B reports it. In Admin the report shows the photo; "Show it larger" shows it sharp. Delete it with a reason: on phone B it says removed by a moderator.
-4. On phone A, ask for a review of the removal. In Admin (another moderator if there is one) the review shows the photo; Put it back: on phone B the photo is there again.
+3. Once photos are live: A sends B a photo; B reports it. In Admin the report says opening it is written to the audit log; nothing of the photo shows yet. Open the photo: it shows; Close the photo. Admin › Audit log (as an admin) shows "Opened · reports" with your name and the time. Delete the photo with a reason: on phone B it says removed by a moderator.
+4. On phone A, ask for a review of the removal. In Admin (another moderator if there is one) the review can open the photo; Put it back: on phone B the photo is there again.
+5. Check (Claude Code): the link the app got stops working after 60 seconds, and the function's log lines name no report or file.

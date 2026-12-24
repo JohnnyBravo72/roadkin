@@ -412,37 +412,42 @@ export async function messageRemovalReviews(): Promise<KinApiResult<MessageRemov
   }
 }
 
-/** The two files of the photo a report holds, or null when it holds none (M9b, D83). */
-export async function reportedPhoto(
-  report: string,
-): Promise<KinApiResult<{ path: string; previewPath: string } | null>> {
-  const result = await call(() => supabase().rpc('reported_photo', { report }))
-  if (!result.ok) return result
-  const row = (result.value ?? [])[0]
-  return { ok: true, value: row ? { path: row.path, previewPath: row.preview_path } : null }
-}
+/** Opening a reported photo: its address on this phone, or why not (M9b, D83). */
+export type OpenedPhoto =
+  { ok: true; url: string } | { ok: false; error: 'none' | 'network' | 'forbidden' | 'unknown' }
 
-// A reported photo loads with the moderator's session: the bucket's rule lets a moderator with the
-// second factor see the photo a report holds and nothing else. Each loads once per visit.
-const heldPhotos = new Map<string, Promise<string | null>>()
-
-/** An address an <img> can show for a reported photo's file, or null if it can't be loaded. */
-export function reportedPhotoUrl(path: string): Promise<string | null> {
-  let url = heldPhotos.get(path)
-  if (!url) {
-    url = supabase()
-      .storage.from('chat-photos')
-      .download(path)
-      .then(
-        ({ data }) => (data ? URL.createObjectURL(data) : null),
-        () => null,
-      )
-    heldPhotos.set(path, url)
-    void url.then((loaded) => {
-      if (!loaded) heldPhotos.delete(path)
+/**
+ * Opens the photo a report holds (the project owner's rules of 24 Dec 2026): the reported-photo
+ * Edge Function writes the opening to the audit log and answers with a link valid for 60 seconds;
+ * the photo is fetched once from it without being kept by the browser (no-store), and the app's
+ * offline cache never holds it. The caller revokes the address when the photo is closed.
+ */
+export async function openReportedPhoto(report: string): Promise<OpenedPhoto> {
+  let link: string
+  try {
+    const { data, error } = await supabase().functions.invoke('reported-photo', {
+      body: { report },
     })
+    if (error) {
+      const status = Number((error as { context?: { status?: unknown } }).context?.status ?? 0)
+      if (status === 404) return { ok: false, error: 'none' }
+      if (status === 401 || status === 403) return { ok: false, error: 'forbidden' }
+      if (status === 0) return { ok: false, error: 'network' }
+      return { ok: false, error: 'unknown' }
+    }
+    const url = (data as { url?: unknown } | null)?.url
+    if (typeof url !== 'string') return { ok: false, error: 'unknown' }
+    link = url
+  } catch {
+    return { ok: false, error: 'network' }
   }
-  return url
+  try {
+    const response = await fetch(link, { cache: 'no-store', credentials: 'omit' })
+    if (!response.ok) return { ok: false, error: 'unknown' }
+    return { ok: true, url: URL.createObjectURL(await response.blob()) }
+  } catch {
+    return { ok: false, error: 'network' }
+  }
 }
 
 /**
