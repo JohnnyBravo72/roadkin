@@ -1738,6 +1738,13 @@ export type Database = {
       can_message: { Args: { rider: string }; Returns: boolean }
       cancel_ride_out: { Args: { ride_id: string }; Returns: undefined }
       chat_extras: { Args: { conversation: string }; Returns: boolean }
+      chat_extras_switches: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          direct: boolean
+          groups: boolean
+        }[]
+      }
       chat_photo_files_in_use: { Args: { names: string[] }; Returns: number }
       chat_photo_files_to_delete: {
         Args: { batch?: number }
@@ -2561,6 +2568,10 @@ export type Database = {
           lng: number
         }
         Returns: number
+      }
+      set_chat_extras: {
+        Args: { is_on: boolean; place: string }
+        Returns: boolean
       }
       set_group_photo: {
         Args: { group_id: string; path: string }

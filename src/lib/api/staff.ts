@@ -160,6 +160,28 @@ export async function setGroupsForEveryone(on: boolean): Promise<KinApiResult<bo
   return result.ok ? { ok: true, value: result.value === true } : result
 }
 
+/** Where location pins and photos can be switched on and off (M9b, D83). */
+export type ChatExtrasPlace = 'direct' | 'groups'
+
+/** Whether pins and photos are on in direct messages and in groups. Admins only, with the code. */
+export async function chatExtrasSwitches(): Promise<
+  KinApiResult<Record<ChatExtrasPlace, boolean>>
+> {
+  const result = await call(() => supabase().rpc('chat_extras_switches'))
+  if (!result.ok) return result
+  const row = (result.value as { direct?: boolean; groups?: boolean }[] | null)?.[0]
+  return { ok: true, value: { direct: row?.direct === true, groups: row?.groups === true } }
+}
+
+/** Turns pins and photos on or off in one place; answers whether they are on there now. */
+export async function setChatExtras(
+  place: ChatExtrasPlace,
+  on: boolean,
+): Promise<KinApiResult<boolean>> {
+  const result = await call(() => supabase().rpc('set_chat_extras', { place, is_on: on }))
+  return result.ok ? { ok: true, value: result.value === true } : result
+}
+
 /** What was changed about these rows (a quest and its checkpoints), newest first, at most 50. */
 export async function auditFor(rowIds: string[]): Promise<KinApiResult<AuditEntry[]>> {
   if (rowIds.length === 0) return { ok: true, value: [] }
