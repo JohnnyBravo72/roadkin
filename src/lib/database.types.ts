@@ -2569,6 +2569,10 @@ export type Database = {
         }
         Returns: number
       }
+      set_chat_extras: {
+        Args: { is_on: boolean; place: string }
+        Returns: boolean
+      }
       set_group_photo: {
         Args: { group_id: string; path: string }
         Returns: string
@@ -2577,7 +2581,6 @@ export type Database = {
         Args: { group_id: string; rider: string; role: string }
         Returns: string
       }
-      set_chat_extras: { Args: { is_on: boolean; place: string }; Returns: boolean }
       set_groups_for_everyone: { Args: { is_on: boolean }; Returns: boolean }
       set_handle: { Args: { handle: string }; Returns: string }
       set_join_mode: {
