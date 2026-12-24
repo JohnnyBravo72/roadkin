@@ -1738,6 +1738,13 @@ export type Database = {
       can_message: { Args: { rider: string }; Returns: boolean }
       cancel_ride_out: { Args: { ride_id: string }; Returns: undefined }
       chat_extras: { Args: { conversation: string }; Returns: boolean }
+      chat_photo_files_in_use: { Args: { names: string[] }; Returns: number }
+      chat_photo_files_to_delete: {
+        Args: { batch?: number }
+        Returns: {
+          name: string
+        }[]
+      }
       confirm_age: { Args: Record<PropertyKey, never>; Returns: undefined }
       confirm_plan: { Args: { ride_id: string }; Returns: boolean }
       contact_notice: {
@@ -1759,6 +1766,10 @@ export type Database = {
           id: number
           kind: string
           mine: boolean
+          photo_height: number
+          photo_path: string
+          photo_preview_path: string
+          photo_width: number
           pin_accuracy_m: number
           pin_lat: number
           pin_lng: number
@@ -2538,6 +2549,10 @@ export type Database = {
         Args: { body: string; conversation: string }
         Returns: number
       }
+      send_photo: {
+        Args: { height: number; slot: string; width: number }
+        Returns: number
+      }
       send_pin: {
         Args: {
           accuracy: number
@@ -2575,6 +2590,7 @@ export type Database = {
           rider_id: string
         }[]
       }
+      start_photo: { Args: { conversation: string }; Returns: string }
       start_riding: { Args: Record<PropertyKey, never>; Returns: undefined }
       take_back_opt_out: { Args: { contact_token: string }; Returns: boolean }
       unblock_rider: { Args: { rider: string }; Returns: boolean }
