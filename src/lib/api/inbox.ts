@@ -45,6 +45,8 @@ const KINDS = {
   safety_friend_added: 'safetyFriendAdded',
   safety_friend_opted_out: 'safetyFriendOptedOut',
   service_due: 'serviceDue',
+  checkin_approved: 'checkinApproved',
+  checkin_rejected: 'checkinRejected',
 } as const
 
 export type InboxKind = (typeof KINDS)[keyof typeof KINDS]
@@ -60,12 +62,19 @@ export interface InboxEntry {
   avatarPath: string | null
   /** The ride-out, while the rider can open it. */
   rideId: string | null
-  /** On a ride-out, its destination; on a group's entry, the group's name; on a service, the bike's. */
+  /**
+   * On a ride-out, its destination; on a group's entry, the group's name; on a service, the bike's;
+   * on a review of check-ins, the quest's title.
+   */
   destination: string | null
   /** The group, on a group's entry (M7 task 7). */
   groupId: string | null
   /** The SOS, on an SOS's entry (M6 task 6). */
   sosId: string | null
+  /** The quest, on a review of its check-ins (M10 task 5). */
+  questId: string | null
+  /** Why the check-ins weren't counted, in the moderator's words. In the inbox only, never pushed. */
+  note: string | null
 }
 
 /** A row as it comes. The generated types don't know that these can be null. */
@@ -81,6 +90,8 @@ interface InboxRow {
   destination_name: string | null
   group_id?: string | null
   sos_id?: string | null
+  quest_id?: string | null
+  note?: string | null
 }
 
 /** The rider's inbox, newest first. Kinds this version of the app doesn't know are left out. */
@@ -105,6 +116,8 @@ export async function myInbox(): Promise<KinApiResult<InboxEntry[]>> {
           destination: row.destination_name,
           groupId: row.group_id ?? null,
           sosId: row.sos_id ?? null,
+          questId: row.quest_id ?? null,
+          note: row.note ?? null,
         },
       ]
     }),

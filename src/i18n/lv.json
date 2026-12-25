@@ -1575,6 +1575,8 @@
     "safetyFriendAdded": "{{name}} izvēlējās tevi saņemt savu SOS",
     "safetyFriendOptedOut": "{{name}} nesaņems tavu SOS",
     "serviceDue": "Laiks apkopei: {{destination}}",
+    "checkinApproved": "Tavas atzīmes apstiprinātas: {{destination}}",
+    "checkinRejected": "Tavas atzīmes netika ieskaitītas: {{destination}}",
     "groupRide": "{{name}} plāno grupas braucienu: {{destination}}"
   },
   "riding": {
@@ -2339,7 +2341,7 @@
       "done": "Atzīmēts kontrolpunktā {{name}}",
       "next": "Turpini uz nākamo kontrolpunktu, šodien vai citu dienu.",
       "complete": "Tas bija pēdējais: uzdevums ir izpildīts.",
-      "review": "Tas bija pēdējais. Tavas atzīmes tiek pārbaudītas; rezultātu redzēsi uzdevuma lapā.",
+      "review": "Tas bija pēdējais. Tavas atzīmes gaida pārskatīšanu; saņemsi paziņojumu, kad tās būs pārbaudītas.",
       "tooFar_zero": "Līdz kontrolpunktam ir {{count}} m. Pietuvojies tam līdz {{radius}} m un mēģini vēlreiz.",
       "tooFar_one": "Līdz kontrolpunktam ir {{count}} m. Pietuvojies tam līdz {{radius}} m un mēģini vēlreiz.",
       "tooFar_other": "Līdz kontrolpunktam ir {{count}} m. Pietuvojies tam līdz {{radius}} m un mēģini vēlreiz.",
@@ -2372,7 +2374,7 @@
       "count_other": "Atzīmēti {{count}} no {{total}}.",
       "later": "Vari turpināt citu dienu.",
       "complete": "Uzdevums izpildīts",
-      "review": "Tavas atzīmes tiek pārbaudītas",
+      "review": "Gaida pārskatīšanu",
       "done": "Atzīmēts",
       "checking": "Tiek pārbaudīts",
       "checkIn": "Atzīmēties",

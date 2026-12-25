@@ -162,6 +162,22 @@ test("a review that didn't count the check-ins says why, and they can be done ag
   await expect(page.getByRole('link', { name: 'Check in' })).toHaveCount(3)
 })
 
+test('a quest waiting for review says so on its page, and offers no check-in', async ({ page }) => {
+  const server = await start(page, { done: ['cp-1', 'cp-2', 'cp-3'] })
+  server.run = {
+    id: 'run-1',
+    status: 'active',
+    review: 'pending',
+    completed_at: null,
+    review_note: null,
+  }
+  server.checkins[2].status = 'flagged'
+  await page.goto('/quests/q-coast')
+  await expect(page.getByText('Waiting for review')).toBeVisible()
+  await expect(page.getByText('Being checked')).toHaveCount(1)
+  await expect(page.getByRole('link', { name: 'Check in' })).toHaveCount(0)
+})
+
 test('the last checkpoint completes the quest', async ({ page, context }) => {
   await context.grantPermissions(['geolocation'])
   await context.setGeolocation({ latitude: 57.75, longitude: 24.36, accuracy: 10 })

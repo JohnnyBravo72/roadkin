@@ -7,6 +7,7 @@ import {
   groupsTabPath,
   kinTabPath,
   paths,
+  questPath,
   rideOutPath,
   riderPath,
 } from '../../app/paths'
@@ -51,6 +52,8 @@ export const INBOX_ICONS: Record<InboxKind, IconName> = {
   safetyFriendAdded: 'sos',
   safetyFriendOptedOut: 'info',
   serviceDue: 'wrench',
+  checkinApproved: 'check',
+  checkinRejected: 'info',
 }
 
 /** One line, e.g. "Anna asks to join: Sigulda". */
@@ -112,6 +115,10 @@ export function inboxTarget(entry: InboxEntry): string | null {
     // A service that is due (M8 task 4): the Garage, where each bike shows its next one.
     case 'serviceDue':
       return paths.garage
+    // A review of the rider's check-ins (M10 task 5): the quest's page says where they stand.
+    case 'checkinApproved':
+    case 'checkinRejected':
+      return entry.questId ? questPath(entry.questId) : null
     case 'directMessageRemoved':
     case 'directMessageRemovedKept':
     case 'directMessageRestored':

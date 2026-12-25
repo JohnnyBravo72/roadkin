@@ -20,6 +20,9 @@ export interface InboxRow {
   destination_name: string | null
   /** A group's entry (M7 task 7). */
   group_id?: string | null
+  /** A review of check-ins (M10 task 5): the quest, and why they weren't counted. */
+  quest_id?: string | null
+  note?: string | null
 }
 
 export interface InboxServer {

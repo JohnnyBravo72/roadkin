@@ -1,6 +1,7 @@
 -- Reviewing flagged check-ins (M10 task 5; supabase/migrations/*_checkin_review.sql): who sees the
 -- waiting quests, what they see, opening a photo (in the audit log, through the 60-second link),
--- and what approving and rejecting do. Runs in CI on every push (npm run test:db locally, which
+-- and what approving and rejecting do; the rider told (an inbox entry, the reason never pushed);
+-- a rejected check-in's photo going 30 days after the decision unless a report is open. Runs in CI on every push (npm run test:db locally, which
 -- needs Docker). One transaction, rolled back.
 --
 -- Riders (68xx, which no other test file uses): A checks in at Rīga, then Liepāja at once (travel);
@@ -9,7 +10,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(21);
+select plan(33);
 
 create function pg_temp.act_as(suffix text, level text default 'aal1') returns void language sql as $$
   select set_config('request.jwt.claims',
@@ -65,6 +66,8 @@ insert into public.quest_checkpoints (id, quest_id, position, name, photo_rule, 
   (pg_temp.id('c2'), pg_temp.id('a2'), 1, '{"en": "Harbour", "lv": "Osta"}', '{"en": "Bike", "lv": "Moto"}',
    extensions.st_setsrid(extensions.st_makepoint(21.010, 56.510), 4326)::extensions.geography);
 update public.quests set status = 'published' where id in (pg_temp.id('a1'), pg_temp.id('a2'));
+insert into public.push_subscriptions (rider_id, endpoint, p256dh, auth)
+values (pg_temp.rider('6803'), 'https://push.example.test/c-phone', repeat('a', 87), repeat('b', 22));
 insert into private.checkin_tries (rider_id, checkpoint_id, ok)
 select pg_temp.rider('6803'), pg_temp.id('c2'), false from generate_series(1, 5);
 
@@ -157,6 +160,16 @@ select results_eq(
   $$ values ('completed'::text, 'approved'::text, 200) $$,
   'Approved: the quest is complete and pays its points'
 );
+set local role authenticated;
+select pg_temp.act_as('6801');
+select results_eq(
+  $$ select kind, quest_id, destination_name, note from public.my_notifications() where kind like 'checkin\_%' $$,
+  $$ values ('checkin_approved'::text, pg_temp.id('a2'), 'Liepāja'::text, null::text) $$,
+  'A is told, with the quest'
+);
+select pg_temp.act_as(null);
+reset role;
+select ok(private.wants_push(pg_temp.rider('6801'), 'checkin_rejected'), 'A review''s decision is pushed');
 
 -- ---------- rejecting ----------
 set local role authenticated;
@@ -172,6 +185,28 @@ select results_eq(
   'C sees why, and the quest is still open'
 );
 select is_empty($$ select 1 from public.points_ledger $$, '...and got no points');
+select results_eq(
+  $$ select kind, note from public.my_notifications() where kind like 'checkin\_%' $$,
+  $$ values ('checkin_rejected'::text, 'The photo isn''t at the harbour'::text) $$,
+  '...and is told, with the reason in the inbox'
+);
+select pg_temp.act_as(null);
+reset role;
+select results_eq(
+  $$ select kind, quest_id, destination_name from public.push_job(
+       (select id from public.notifications where kind = 'checkin_rejected')) $$,
+  $$ values ('checkin_rejected'::text, pg_temp.id('a2'), 'Liepāja'::text) $$,
+  'The push names the quest, to open its page'
+);
+select ok(
+  not exists (
+    select 1 from pg_proc
+    where oid = 'public.push_job(uuid)'::regprocedure and 'note' = any(proargnames)
+  ),
+  '...and never the reason'
+);
+set local role authenticated;
+select pg_temp.act_as('6803');
 -- An hour later: the failed tries no longer count.
 select pg_temp.act_as(null);
 reset role;
@@ -181,6 +216,47 @@ select pg_temp.act_as('6803');
 select is(pg_temp.check_in('k4', pg_temp.id('c2'), 56.510, 21.010), 'done', 'C checks in there again');
 select is((select status from public.quest_runs where id = pg_temp.v('rc')), 'completed',
   '...and this time the quest completes');
+
+-- ---------- a rejected check-in's photo goes after 30 days ----------
+select pg_temp.act_as(null);
+reset role;
+set local role service_role;
+select is_empty($$ select name from public.checkin_photo_files_to_delete(100) $$,
+  'Just after the decision, no check-in photo may go');
+reset role;
+update public.checkins set reviewed_at = now() - interval '31 days' where id = pg_temp.v('k3');
+set local role service_role;
+select results_eq($$ select name from public.checkin_photo_files_to_delete(100) $$,
+  $$ values ('00000000-0000-4000-8000-000000006803/' || current_setting('t.k3') || '.webp') $$,
+  '30 days after it, the rejected check-in''s photo may go, and only that one'
+);
+select is(
+  public.checkin_photo_files_in_use(array[
+    '00000000-0000-4000-8000-000000006803/' || current_setting('t.k3') || '.webp',
+    '00000000-0000-4000-8000-000000006803/' || current_setting('t.k4') || '.webp',
+    '00000000-0000-4000-8000-000000006801/' || current_setting('t.k2') || '.webp'
+  ]),
+  2, 'The second look keeps the check-in done later and the approved quest''s photo'
+);
+reset role;
+insert into public.reports (reporter_id, target_rider_id, context, reason)
+values (pg_temp.rider('6804'), pg_temp.rider('6803'), 'profile', 'fake');
+set local role service_role;
+select is_empty($$ select name from public.checkin_photo_files_to_delete(100) $$,
+  'While a report about the rider is open, it stays');
+reset role;
+update public.reports set status = 'dismissed', handled_at = now() where target_rider_id = pg_temp.rider('6803');
+set local role service_role;
+select is((select count(*)::integer from public.checkin_photo_files_to_delete(100)), 1,
+  'Once the report is handled, it may go again');
+select ok(
+  not has_function_privilege('authenticated', 'public.checkin_photo_files_to_delete(integer)', 'execute')
+  and not has_function_privilege('authenticated', 'public.checkin_photo_files_in_use(text[])', 'execute'),
+  'Only the cleanup function asks which check-in photos may go'
+);
+reset role;
+select lives_ok($$ select private.chat_photo_cleanup() $$,
+  'The cleanup job looks at check-in photos too, and calls nothing without its secrets');
 
 select * from finish();
 rollback;

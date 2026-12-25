@@ -433,9 +433,10 @@ Version 0.8.3 · after entry 47, the phone that completed the test quest
 4. Download (on a computer, or where Share isn't offered): the picture is saved.
 
 ### 49. Reviewing flagged check-ins (M10 task 5, RK-191)
-Version 0.8.4 · **after the owner's OK for its migration** · a rider's phone and a moderator account with its code
+Version 0.8.4 · the owner approved its migration on 25 Dec 2026 · a rider's phone with notifications on, and a moderator account with its code
 
-1. As the rider, check in at a test quest's checkpoint, then within a few minutes at one of another test quest more than 1 km away (far enough that no motorcycle covers it in that time): the second quest says your check-ins are being checked.
+1. As the rider, check in at a test quest's checkpoint, then within a few minutes at one of another test quest more than 1 km away (far enough that no motorcycle covers it in that time): the second quest's page says "Waiting for review".
 2. In Admin as a moderator: Check-ins to review shows the rider, the quest and the check-in with "Travel: … km from the rider's previous check-in, … min before", and no speed. Open the photo: it shows; Admin › Audit log has the opening.
-3. Reject with a reason. On the rider's phone the quest page shows the reason, and Check in again on that checkpoint; check in there again: the quest completes and pays.
-4. Another flagged quest: Approve, then Approve: it pays its points. The rider's quest shows complete, and Progress has its points.
+3. Reject with a reason. The rider's phone gets a push, "Your check-ins at … weren't counted", without the reason; tapping it opens the quest. The inbox entry and the quest page show the reason, and Check in again on that checkpoint; check in there again: the quest completes and pays.
+4. Another flagged quest: Approve, then Approve: it pays its points. The rider gets "Your check-ins at … were approved" as a push and in the inbox; the quest shows complete, and Progress has its points.
+5. Nothing to see on the phone for the photo rule: a rejected check-in's photo goes 30 days after the decision (the database tests check it). After the deploy, Claude Code's dry run of the cleanup function found nothing in use.

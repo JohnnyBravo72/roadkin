@@ -1558,6 +1558,8 @@
     "safetyFriendAdded": "{{name}} picked you to get their SOS",
     "safetyFriendOptedOut": "{{name}} won't get your SOS",
     "serviceDue": "Service due on your {{destination}}",
+    "checkinApproved": "Your check-ins at {{destination}} were approved",
+    "checkinRejected": "Your check-ins at {{destination}} weren't counted",
     "groupRide": "{{name}} plans a group ride: {{destination}}"
   },
   "riding": {
@@ -2304,7 +2306,7 @@
       "done": "Checked in at {{name}}",
       "next": "Carry on to the next checkpoint, today or another day.",
       "complete": "That was the last one: the quest is complete.",
-      "review": "That was the last one. Your check-ins are being checked; you'll see the result on the quest's page.",
+      "review": "That was the last one. Your check-ins are waiting for review; you'll get a notification when they're checked.",
       "tooFar_one": "You're {{count}} m from the checkpoint. Get within {{radius}} m of it, then try again.",
       "tooFar_other": "You're {{count}} m from the checkpoint. Get within {{radius}} m of it, then try again.",
       "poorAccuracy": "Your position isn't accurate enough yet: it has to be within 50 m. Try again outdoors, away from tall buildings.",
@@ -2334,7 +2336,7 @@
       "count_other": "{{count}} of {{total}} checked in.",
       "later": "You can carry on another day.",
       "complete": "Quest complete",
-      "review": "Checking your check-ins",
+      "review": "Waiting for review",
       "done": "Checked in",
       "checking": "Being checked",
       "checkIn": "Check in",
