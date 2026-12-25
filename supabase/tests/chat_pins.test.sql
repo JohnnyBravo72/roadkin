@@ -126,7 +126,8 @@ select pg_temp.act_as(null);
 reset role;
 select ok(
   (select evidence -> 'messages' -> 0 ->> 'kind' = 'pin'
-      and evidence::text not like '%56.94%' and evidence::text not like '%24.10%'
+      -- The stored place, in full: a short part like 56.94 could be in a timestamp's seconds.
+      and evidence::text not like '%56.94961%' and evidence::text not like '%24.10519%'
    from public.reports where reporter_id = pg_temp.rider('6102') and context = 'message'),
   'The report says a location was shared, never where'
 );
