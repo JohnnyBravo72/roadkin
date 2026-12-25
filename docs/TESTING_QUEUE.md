@@ -462,8 +462,8 @@ Version 0.8.7 · a rider's phone, and an admin account with its code for step 1
 Version 0.8.9 · two riders' phones (A and B), friends with each other, B with notifications on
 
 1. As A, open a published test quest: Challenge friends. Pick B, 3 days, Challenge 1 friend: "Challenge sent." and Quest › Challenges shows "Your challenge".
-2. On B's phone: a push "A challenges you: …"; tapping it opens Challenges with the invitation, which says accepting shows B's progress. Accept.
-3. On A's phone: the challenge lists A and B with their checkpoints, alphabetically.
+2. On B's phone: a push "A challenges you: …"; tapping it opens Challenges with the invitation, which says "Riders in this challenge will see your progress in it." (from 0.9.2; in Latvian and Russian too). Accept.
+3. On A's phone: the challenge lists A and B with their checkpoints, alphabetically, and nothing about B's other quests, km or times.
 4. As B, check in at all the quest's checkpoints: B shows "Done in time" on both phones, and B's Progress has +50 points from the challenge.
 5. As B, Ride it together: the ride-out form starts with the quest's title as the destination (don't post it).
 6. As A, challenge B again on another quest, and as B decline: A sees nothing about the decline.

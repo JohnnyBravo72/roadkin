@@ -2656,7 +2656,7 @@
     "progress_one": "{{count}} no {{total}} kontrolpunktiem",
     "progress_other": "{{count}} no {{total}} kontrolpunktiem",
     "doneInTime": "Pabeigts laikā",
-    "shareNote": "Piekrītot izaicinājuma braucēji redzēs, cik tālu tu esi šajā uzdevumā.",
+    "shareNote": "Šī izaicinājuma braucēji redzēs tavu progresu tajā.",
     "accept": "Piekrist",
     "decline": "Atteikt",
     "leave": "Iziet",

@@ -107,9 +107,7 @@ test('Challenges lists invitations first; accepting says it shares progress', as
   const invite = page.locator('.challenge-card').first()
   await expect(invite).toContainText('Bruno Kalniņš challenges you')
   await expect(invite).toContainText('+50 points for finishing in time')
-  await expect(invite).toContainText(
-    "Accepting shows how far you are on this quest to the challenge's riders.",
-  )
+  await expect(invite).toContainText('Riders in this challenge will see your progress in it.')
   await expect(invite.locator('.challenge-members')).toHaveCount(0)
   await invite.getByRole('button', { name: 'Accept' }).click()
   await expect(page.getByText("You're in.")).toBeVisible()

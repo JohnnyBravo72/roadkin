@@ -2609,7 +2609,7 @@
     "progress_one": "{{count}} of {{total}} checkpoints",
     "progress_other": "{{count}} of {{total}} checkpoints",
     "doneInTime": "Done in time",
-    "shareNote": "Accepting shows how far you are on this quest to the challenge's riders.",
+    "shareNote": "Riders in this challenge will see your progress in it.",
     "accept": "Accept",
     "decline": "Decline",
     "leave": "Leave",
