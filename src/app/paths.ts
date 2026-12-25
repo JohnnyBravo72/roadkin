@@ -52,6 +52,8 @@ export const paths = {
   /** Behind Home's bell (RK-212). */
   inbox: '/inbox',
   progress: '/progress',
+  /** How points work (M10 task 3, D27). */
+  pointsRules: '/progress/points',
   settings: '/settings',
   // Settings
   account: '/settings/account',

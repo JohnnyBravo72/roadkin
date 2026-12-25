@@ -2336,7 +2336,10 @@
       "failed": "Kaut kas nogāja greizi. Mēģini vēlreiz.",
       "again": "Mēģināt vēlreiz",
       "back": "Atpakaļ uz uzdevumu",
-      "signIn": "Piesakies, lai atzīmētos."
+      "signIn": "Piesakies, lai atzīmētos.",
+      "points_zero": "+{{count}} punktu",
+      "points_one": "+{{count}} punkts",
+      "points_other": "+{{count}} punkti"
     },
     "progress": {
       "signIn": "Piesakies, lai atzīmētos kontrolpunktos.",
@@ -2350,6 +2353,69 @@
       "done": "Atzīmēts",
       "checking": "Tiek pārbaudīts",
       "checkIn": "Atzīmēties"
+    }
+  },
+  "points": {
+    "title": "Punkti",
+    "loading": "Ielādē tavus punktus…",
+    "failed": "Tavi punkti neielādējās.",
+    "signIn": "Piesakies, lai uzdevumos krātu punktus.",
+    "level": "{{number}}. līmenis",
+    "levels": {
+      "1": "Sānkājas zaļknābis",
+      "2": "Gāzes testētājs",
+      "3": "Līkumu pētnieks",
+      "4": "Grants iesācējs",
+      "5": "Joslu klejotājs",
+      "6": "Serpentīnu savaldītājs",
+      "7": "Ceļa izlūks",
+      "8": "Baltijas pētnieks",
+      "9": "Horizonta mednieks",
+      "10": "RoadKin leģenda"
+    },
+    "toNextLabel": "Punkti līdz nākamajam līmenim",
+    "toNext": "{{earned}} no {{next}} punktiem",
+    "top": "Augstākais līmenis",
+    "balance": "Atlikums",
+    "season_zero": "Šogad {{count}} punktu",
+    "season_one": "Šogad {{count}} punkts",
+    "season_other": "Šogad {{count}} punkti",
+    "history": "Vēsture",
+    "empty": "Punktu vēl nav. Izpildīts uzdevums dod savus punktus.",
+    "older": "Rādīt vecākus",
+    "kinds": {
+      "quest": "Uzdevums",
+      "challenge": "Draugu izaicinājums",
+      "official_challenge": "Izaicinājums",
+      "badge": "Nozīmīte",
+      "adjustment": "Labojums",
+      "reversal": "Atņemti",
+      "expiry": "Beidzās derīgums",
+      "spend": "Iztērēti"
+    },
+    "dailyLimit": "Sasniegts dienas limits: pārējais netiek ieskaitīts.",
+    "rulesLink": "Kā darbojas punkti",
+    "rules": {
+      "title": "Kā darbojas punkti",
+      "intro": "Punkti rāda, kas paveikts uzdevumos un izaicinājumos. Pagaidām tos krāj un redzi šeit; iztērēt tos balvām varēs vēlāk.",
+      "earningTitle": "Par ko dod punktus",
+      "earning": {
+        "quest": "Izpildīts uzdevums: tik punktu, cik tas rāda, no 50 līdz 500.",
+        "challenge": "Laikā pabeigts draugu izaicinājums: 50 punkti, ne vairāk kā 3 nedēļā.",
+        "official": "Oficiāli izaicinājumi un dažas nozīmītes: tik punktu, cik tie rāda.",
+        "cap": "Ne vairāk kā 1 000 punktu dienā. Nekas par kilometriem, ātrumu, laiku vai sērijām."
+      },
+      "levelsTitle": "Līmeņi",
+      "levels": "Tavs līmenis rāda punktus, kas sakrāti kopš reģistrācijas: desmit līmeņi, no 0 līdz 5 500 punktiem. Līmenis neko neatslēdz, un punktu iztērēšana vai to derīguma beigas to nekad nepazemina.",
+      "termsTitle": "Noteikumi",
+      "terms": {
+        "1": "Punktiem nav naudas vērtības. Tos nevar nopirkt, pārdot, atdot citam braucējam vai apmainīt pret naudu.",
+        "2": "Punktus krāj tikai tā, kā teikts šajos noteikumos. RoadKin var labot kļūdas un noņemt punktus, kas iegūti pret noteikumiem (viltota atrašanās vieta, atkārtoti izmantoti foto, vairāki konti), un pasaka, kāpēc; vari lūgt pārskatīt.",
+        "3": "Punktu derīgums beidzas tā kalendārā gada beigās, kas seko gadam, kurā tie iegūti: 2027. gada punktiem derīgums beidzas 2028. gada 31. decembrī. Neviena punkta derīgums nebeidzas ātrāk kā 12 mēnešus pēc tam, kad tos varēs tērēt.",
+        "4": "Punkti beidzas kopā ar tavu kontu; tos nevar pārcelt uz citu kontu.",
+        "5": "Tas, par ko dod punktus, var mainīties, par to 30 dienas iepriekš brīdinot lietotnē. Jau iegūtos punktus izmaiņas neatņem.",
+        "6": "Ja programma beidzas, vismaz 3 mēnešus iepriekš saņemsi ziņu, lai varētu izmantot savus punktus."
+      }
     }
   }
 }

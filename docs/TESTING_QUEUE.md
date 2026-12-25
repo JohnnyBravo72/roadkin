@@ -414,3 +414,12 @@ Version 0.8.1 · the admin account, and a rider's phone outdoors near a place th
 4. At the near one, Check in and Take photo: "Checked in at …". The camera light goes off. Back to the quest: "1 of 2 checked in" and Checked in on it.
 5. Close the app and open the quest the next day: the check-in is still there.
 6. Check (Claude Code): the check-in keeps only the distance and accuracy, the photo is in the rider's own folder, and it has no location or camera details.
+
+### 47. Points and levels (M10 task 3, RK-180, RK-181, RK-229)
+Version 0.8.2 · after entry 46, with the same test quest and phone
+
+1. Check in at the test quest's last checkpoint: the screen says the quest is complete and "+100 points" (the quest's points).
+2. Home › Progress: Level 2, "Throttle Tester", a gold bar with "100 of 300 points", the balance 100, "100 this year", and a history row with the quest's name and +100.
+3. How points work: what earns points, levels, and the six rules.
+4. As a guest (signed out), Progress says to sign in to earn points.
+5. Check (Claude Code): one quest row in the ledger for that run, and nothing can change or delete it.

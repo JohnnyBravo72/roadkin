@@ -2301,7 +2301,9 @@
       "failed": "Something went wrong. Try again.",
       "again": "Try again",
       "back": "Back to the quest",
-      "signIn": "Sign in to check in."
+      "signIn": "Sign in to check in.",
+      "points_one": "+{{count}} point",
+      "points_other": "+{{count}} points"
     },
     "progress": {
       "signIn": "Sign in to check in at the checkpoints.",
@@ -2314,6 +2316,68 @@
       "done": "Checked in",
       "checking": "Being checked",
       "checkIn": "Check in"
+    }
+  },
+  "points": {
+    "title": "Points",
+    "loading": "Loading your points…",
+    "failed": "Your points didn't load.",
+    "signIn": "Sign in to earn points on quests.",
+    "level": "Level {{number}}",
+    "levels": {
+      "1": "Kickstand Rookie",
+      "2": "Throttle Tester",
+      "3": "Corner Curious",
+      "4": "Gravel Dabbler",
+      "5": "Lane Wanderer",
+      "6": "Twisty Tamer",
+      "7": "Road Scout",
+      "8": "Baltic Explorer",
+      "9": "Horizon Chaser",
+      "10": "RoadKin Legend"
+    },
+    "toNextLabel": "Points to the next level",
+    "toNext": "{{earned}} of {{next}} points",
+    "top": "The top level",
+    "balance": "Balance",
+    "season_one": "{{count}} this year",
+    "season_other": "{{count}} this year",
+    "history": "History",
+    "empty": "No points yet. A completed quest brings its points.",
+    "older": "Show older",
+    "kinds": {
+      "quest": "A quest",
+      "challenge": "A friend challenge",
+      "official_challenge": "A challenge",
+      "badge": "A badge",
+      "adjustment": "A correction",
+      "reversal": "Taken back",
+      "expiry": "Expired",
+      "spend": "Spent"
+    },
+    "dailyLimit": "Daily limit reached: the rest isn't counted.",
+    "rulesLink": "How points work",
+    "rules": {
+      "title": "How points work",
+      "intro": "Points show what you've done on quests and challenges. For now you earn them and see them here; spending them on rewards comes later.",
+      "earningTitle": "What earns points",
+      "earning": {
+        "quest": "A completed quest: the points it shows, 50 to 500.",
+        "challenge": "A friend challenge finished in time: 50 points, at most 3 a week.",
+        "official": "Official challenges and some badges: the points they show.",
+        "cap": "At most 1 000 points a day. Nothing for km, speed, time or streaks."
+      },
+      "levelsTitle": "Levels",
+      "levels": "Your level shows the points you have earned since you joined: ten levels, from 0 to 5 500 points. A level unlocks nothing, and spending points or points expiring never lowers it.",
+      "termsTitle": "The rules",
+      "terms": {
+        "1": "Points have no cash value. They can't be bought, sold, given to another rider or exchanged for money.",
+        "2": "Points are earned only as these rules say. RoadKin may correct mistakes and remove points gained against the rules (fake locations, reused photos, several accounts), and tells you why; you can ask for a review.",
+        "3": "Points expire at the end of the calendar year after the one in which you earned them: points from 2027 expire on 31 December 2028. None expire sooner than 12 months after spending opens.",
+        "4": "Points end with your account; they can't be moved to another one.",
+        "5": "What earns points may change, with 30 days' notice in the app. Points you have earned aren't taken away by a change.",
+        "6": "If the programme ends, you get at least 3 months' notice to use your points."
+      }
     }
   }
 }
