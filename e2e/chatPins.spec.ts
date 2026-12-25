@@ -72,6 +72,7 @@ async function start(
     chats = [GROUP_CHAT, FRIEND_CHAT()],
     messages = { c1: [], c2: [] } as Record<string, MessageRow[]>,
     extras = true,
+    groupExtras = false,
   } = {},
 ) {
   await mockSupabaseAuth(page)
@@ -80,7 +81,7 @@ async function start(
   await mockGroupsServer(page, {
     groups: [groupRow({ id: 'g1', name: 'Vidzemes vilki', my_status: 'member' })],
   })
-  const server = await mockChatServer(page, { chats, messages, extras })
+  const server = await mockChatServer(page, { chats, messages, extras, groupExtras })
   await page.addInitScript((key) => localStorage.setItem(key, '1'), INTRO_SEEN_STORAGE_KEY)
   await startInLanguage(page, lang)
   await startSignedIn(page)
@@ -180,11 +181,45 @@ test('the rider takes back their own pin by deleting it', async ({ page }) => {
   await expect(page.getByText('Shared location')).toHaveCount(0)
 })
 
-test('no Share my location in a group chat (until M9b task 5)', async ({ page }) => {
+test('no Share my location in a group chat while its switch is off, as it starts', async ({
+  page,
+}) => {
   await start(page)
   await page.goto('/chat/c1')
   await expect(page.getByRole('textbox', { name: 'Message' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Share my location' })).toHaveCount(0)
+})
+
+test('in a group, a warning first, and a second tap before the whole group sees the place (M9b task 5)', async ({
+  page,
+  context,
+}) => {
+  const errors = collectErrors(page)
+  await fakeOpenFreeMap(context)
+  await context.grantPermissions(['geolocation'])
+  await context.setGeolocation({ latitude: 56.9496, longitude: 24.1052, accuracy: 12 })
+  const server = await start(page, { groupExtras: true })
+  await page.goto('/chat/c1')
+  await page.getByRole('button', { name: 'Share my location' }).click()
+  await expect(sheet(page)).toContainText(
+    'Everyone in Vidzemes vilki sees where you are now for 3 hours',
+  )
+  await expect(sheet(page)).toContainText(
+    "This goes to the whole group, also riders you don't know.",
+  )
+  await sheet(page).getByRole('button', { name: 'Find my position' }).click()
+  await sheet(page).getByRole('button', { name: 'Send to the group' }).click()
+  // The first tap only asks again.
+  expect(server.calls.some((call) => call.fn === 'send_pin')).toBe(false)
+  await sheet(page).getByRole('button', { name: 'Yes, send to everyone in Vidzemes vilki' }).click()
+  await expect(sheet(page)).toHaveAttribute('inert', '')
+  expect(server.calls.filter((call) => call.fn === 'send_pin').map((call) => call.body)).toEqual([
+    { conversation: 'c1', lat: 56.9496, lng: 24.1052, accuracy: 12 },
+  ])
+  await expect(
+    page.locator('.chat-msg__bubble').filter({ hasText: 'Shared location' }),
+  ).toBeVisible()
+  expect(errors).toEqual([])
 })
 
 test('no Share my location while its switch is off', async ({ page }) => {
@@ -219,7 +254,7 @@ for (const lang of LANGUAGE_CODES) {
     await fakeOpenFreeMap(context)
     await context.grantPermissions(['geolocation'])
     await context.setGeolocation({ latitude: 56.9496, longitude: 24.1052, accuracy: 240 })
-    await start(page, { lang, messages: { c1: [], c2: LAURAS_PINS } })
+    await start(page, { lang, messages: { c1: [], c2: LAURAS_PINS }, groupExtras: true })
     const fits = async (name: string) => {
       await page.evaluate(() => document.fonts.ready)
       await expectNoHorizontalOverflow(page)
@@ -242,5 +277,11 @@ for (const lang of LANGUAGE_CODES) {
       sheet(page).getByText(text(lang, 'chat.pin.rough_other').replace('{{count}}', '240')),
     ).toBeVisible()
     await fits('share')
+
+    // A group's warning is longer.
+    await page.goto('/chat/c1')
+    await page.getByRole('button', { name: text(lang, 'chat.pin.share') }).click()
+    await expect(sheet(page).getByText(text(lang, 'chat.pin.groupWarning'))).toBeVisible()
+    await fits('share-group')
   })
 }

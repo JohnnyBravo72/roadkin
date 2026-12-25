@@ -164,11 +164,13 @@ function ChatBody({ conversationId, chat }: { conversationId: string; chat: Conv
   })
   const nearEnd = useRef(true)
   const { user } = useAuth()
-  // Pins and photos: direct messages only for now; groups come with their warning (M9b task 5).
-  const friendChat = chat?.kind === 'friend'
+  // Pins and photos, where their switch is on: direct messages, and groups with a warning before a
+  // pin (M9b task 5). The database checks it again on sending.
+  const group = chat?.kind === 'group'
+  const known = chat !== null
   const [extras, setExtras] = useState(false)
   useEffect(() => {
-    if (!friendChat) return
+    if (!known) return
     let current = true
     void chatExtras(conversationId).then((result) => {
       if (current) setExtras(result.ok && result.value)
@@ -176,7 +178,7 @@ function ChatBody({ conversationId, chat }: { conversationId: string; chat: Conv
     return () => {
       current = false
     }
-  }, [conversationId, friendChat])
+  }, [conversationId, known])
 
   const newest = messages[messages.length - 1]?.id
   const oldest = messages[0]?.id
@@ -233,6 +235,7 @@ function ChatBody({ conversationId, chat }: { conversationId: string; chat: Conv
       <ShareLocationSheet
         conversationId={conversationId}
         name={chat?.title ?? ''}
+        group={group}
         onSent={reload}
       />,
       { label: title },
@@ -248,6 +251,7 @@ function ChatBody({ conversationId, chat }: { conversationId: string; chat: Conv
         riderId={user.id}
         file={file}
         name={chat?.title ?? ''}
+        group={group}
         onSent={reload}
       />,
       { label: title },
@@ -317,8 +321,8 @@ function ChatBody({ conversationId, chat }: { conversationId: string; chat: Conv
         <Composer
           conversationId={conversationId}
           onSent={reload}
-          onShareLocation={friendChat && extras ? shareLocation : undefined}
-          onChoosePhoto={friendChat && extras && user ? choosePhoto : undefined}
+          onShareLocation={extras ? shareLocation : undefined}
+          onChoosePhoto={extras && user ? choosePhoto : undefined}
         />
       )}
     </>

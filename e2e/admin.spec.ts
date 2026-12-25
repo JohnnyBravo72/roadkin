@@ -167,12 +167,27 @@ test('an admin turns pins and photos in direct messages off, and on again (M9b, 
   // Off in one click.
   await direct.click()
   await expect(direct).not.toBeChecked()
-  await expect(page.getByText(/^Off: nobody can share a new location pin or photo/)).toBeVisible()
+  await expect(
+    page.getByText(/^Off: nobody can share a new location pin or photo in direct messages/),
+  ).toBeVisible()
   expect(server.extras).toEqual({ direct: false, groups: false })
 
   await direct.click()
   await expect(direct).toBeChecked()
   expect(server.extras).toEqual({ direct: true, groups: false })
+
+  // Groups start off (M9b task 5).
+  const groups = page.getByRole('switch', { name: 'Location pins and photos in groups' })
+  await expect(groups).not.toBeChecked()
+  await expect(
+    page.getByText(/^Off: nobody can share a new location pin or photo in a group/),
+  ).toBeVisible()
+  await groups.click()
+  await expect(groups).toBeChecked()
+  await expect(
+    page.getByText(/^On: group members can share a location pin, after a warning/),
+  ).toBeVisible()
+  expect(server.extras).toEqual({ direct: true, groups: true })
   expect(errors).toEqual([])
 })
 

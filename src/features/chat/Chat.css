@@ -367,3 +367,8 @@
   height: 100%;
   object-fit: contain;
 }
+
+/* Before a pin goes to a group (M9b task 5): who will see it. */
+.chat-warning {
+  align-items: flex-start;
+}

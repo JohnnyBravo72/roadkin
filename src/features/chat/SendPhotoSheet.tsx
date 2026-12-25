@@ -26,12 +26,15 @@ export function SendPhotoSheet({
   riderId,
   file,
   name,
+  group = false,
   onSent,
 }: {
   conversationId: string
   riderId: string
   file: File
+  /** The friend's name, or the group's (task 5). */
   name: string
+  group?: boolean
   onSent: () => void
 }) {
   const { t } = useTranslation()
@@ -102,7 +105,9 @@ export function SendPhotoSheet({
           >
             <img src={state.url} alt={t('chat.photo.chosen')} />
           </div>
-          <p className="screen-note">{t('chat.photo.note', { name })}</p>
+          <p className="screen-note">
+            {t(group ? 'chat.photo.groupNote' : 'chat.photo.note', { name })}
+          </p>
           {problem ? (
             <p className="form-msg" role="alert">
               <Icon name="alert" />

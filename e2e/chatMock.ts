@@ -59,8 +59,9 @@ export interface ChatServer {
   /** The friends the signed-in rider may write to (can_message). */
   canMessage: string[]
   removals: RemovalRow[]
-  /** Whether pins and photos may be sent (chat_extras, its switch; M9b). */
+  /** Whether pins and photos may be sent (chat_extras, its switch; M9b): direct messages, groups. */
   extras: boolean
+  groupExtras: boolean
   /** The chat-photos bucket (M9b task 4): uploads, and the names downloaded, in order. */
   files: Map<string, StoredFile>
   downloads: string[]
@@ -125,7 +126,9 @@ export function messageRow(
 
 export async function mockChatServer(
   page: Page,
-  init: Partial<Pick<ChatServer, 'chats' | 'messages' | 'removals' | 'canMessage' | 'extras'>> & {
+  init: Partial<
+    Pick<ChatServer, 'chats' | 'messages' | 'removals' | 'canMessage' | 'extras' | 'groupExtras'>
+  > & {
     files?: Iterable<[string, StoredFile]>
   } = {},
 ): Promise<ChatServer> {
@@ -134,6 +137,8 @@ export async function mockChatServer(
     canMessage: [...(init.canMessage ?? [])],
     removals: structuredClone(init.removals ?? []),
     extras: init.extras ?? true,
+    // Groups start off, as on the live project (D83).
+    groupExtras: init.groupExtras ?? false,
     files: new Map(init.files ?? []),
     downloads: [],
     slots: new Map(),
@@ -151,6 +156,11 @@ export async function mockChatServer(
   const refuse = (route: Route, message: string) =>
     json(route, { code: message.startsWith('chat.unavailable') ? '42501' : '22023', message }, 400)
   const listOf = (chat: unknown) => (server.messages[String(chat)] ??= [])
+  // Each kind of chat has its switch.
+  const extrasOn = (conversation: unknown) => {
+    const chat = server.chats.find((row) => row.id === conversation)
+    return chat ? (chat.kind === 'group' ? server.groupExtras : server.extras) : false
+  }
   let nextId = 1000
 
   await page.route(new RegExp(`/rest/v1/rpc/(${FUNCTIONS.join('|')})$`), (route) => {
@@ -275,7 +285,9 @@ export async function mockChatServer(
         return json(route, id)
       }
       case 'start_photo': {
-        if (!server.extras) return json(route, { code: '42501', message: 'chat.photos_off' }, 400)
+        if (!extrasOn(body.conversation)) {
+          return json(route, { code: '42501', message: 'chat.photos_off' }, 400)
+        }
         const slot = `00000000-0000-4000-8000-${String(server.slots.size + 1).padStart(12, '0')}`
         server.slots.set(slot, String(body.conversation))
         return json(route, slot)
@@ -309,10 +321,7 @@ export async function mockChatServer(
         return json(route, id)
       }
       case 'chat_extras':
-        return json(
-          route,
-          server.extras && server.chats.some((row) => row.id === body.conversation),
-        )
+        return json(route, extrasOn(body.conversation))
       case 'ask_message_removal_review': {
         const removal = server.removals.find((row) => row.id === body.removal)
         if (!removal) return json(route, 'none')

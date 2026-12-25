@@ -23,15 +23,19 @@ type State =
 /**
  * Share my location (M9b task 2, D83): one reading of the phone's position, taken only on the
  * rider's tap, shown on a map before it is sent; the friend sees it for 3 hours. Nothing is read
- * or sent until the rider taps, and nothing follows them afterwards.
+ * or sent until the rider taps, and nothing follows them afterwards. In a group (task 5) a warning
+ * comes first: everyone in it sees the place, also riders the rider doesn't know.
  */
 export function ShareLocationSheet({
   conversationId,
   name,
+  group = false,
   onSent,
 }: {
   conversationId: string
+  /** The friend's name, or the group's. */
   name: string
+  group?: boolean
   onSent: () => void
 }) {
   const { t } = useTranslation()
@@ -40,11 +44,14 @@ export function ShareLocationSheet({
   const [state, setState] = useState<State>({ step: 'ask' })
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
+  // In a group, Send asks once more: everyone in it will see the place.
+  const [sure, setSure] = useState(!group)
 
   function find() {
     if (!('geolocation' in navigator)) return setState({ step: 'problem', key: 'failed' })
     setState({ step: 'finding' })
     setProblem(null)
+    if (group) setSure(false)
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const at = {
@@ -78,7 +85,13 @@ export function ShareLocationSheet({
   return (
     <div className="wrap kin-sheet chat-sheet">
       <h2 className="h-m">{t('chat.pin.shareTitle')}</h2>
-      <p className="screen-text">{t('chat.pin.intro', { name })}</p>
+      <p className="screen-text">{t(group ? 'chat.pin.groupIntro' : 'chat.pin.intro', { name })}</p>
+      {group ? (
+        <p className="form-msg chat-warning">
+          <Icon name="alert" />
+          {t('chat.pin.groupWarning')}
+        </p>
+      ) : null}
       {state.step === 'ask' ? (
         <button type="button" className="btn btn-primary" onClick={find}>
           <Icon name="locate" />
@@ -117,10 +130,12 @@ export function ShareLocationSheet({
             className="btn btn-primary"
             disabled={busy || !online}
             aria-busy={busy}
-            onClick={() => void send(state.at)}
+            onClick={() => (sure ? void send(state.at) : setSure(true))}
           >
             <Icon name="send" />
-            {t('chat.pin.send')}
+            {group
+              ? t(sure ? 'chat.pin.groupSure' : 'chat.pin.groupSend', { name })
+              : t('chat.pin.send')}
           </button>
           <button type="button" className="btn btn-ghost" disabled={busy} onClick={find}>
             {t('chat.pin.again')}

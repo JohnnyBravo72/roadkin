@@ -413,3 +413,12 @@ Version 0.7.45 · **Not live yet: merged only once Supabase Pro is on** · two a
 3. On phone B, open the chat: the photo, small; tap it: it opens larger and sharp. Home › Chat says "Photo" for the chat. Long-press it: no Copy; Report is there.
 4. Check (Claude Code, with the owner's OK to look at the file): the stored photo has no location or camera details; the log lines of the cleanup function hold counts only.
 5. On phone A, long-press the photo: Delete, Delete for everyone. On phone B it now says "Message deleted". Within about 25 minutes both files are gone from Storage (Claude Code checks the count, never the names).
+
+### 47. Pins and photos in groups (M9b task 5, D83)
+Version 0.7.46 · **Not live yet: merged only once Supabase Pro is on**, and only once the owner turns the groups switch on · the admin account, and two accounts in the same group on two phones
+
+1. In a group chat on phone A: no pin or camera button while Admin › Pins and photos in chat › groups is off (as it starts).
+2. In Admin, turn the groups switch on. Reopen the group chat on phone A: both buttons are there.
+3. Share my location: the sheet says everyone in the group sees it, also riders you don't know. Find my position, then Send to the group: it asks "Yes, send to everyone in …"; only that second tap sends it. Phone B sees the pin.
+4. Send a photo: the sheet says everyone in the group will see it. Phone B sees it.
+5. In Admin, turn the groups switch off again: on phone A the buttons are gone from the group chat after reopening it, and stay in the direct chat.
