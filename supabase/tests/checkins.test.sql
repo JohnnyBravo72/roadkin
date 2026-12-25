@@ -106,11 +106,11 @@ insert into public.quest_checkpoints (id, quest_id, position, name, photo_rule, 
   (pg_temp.id('c1'), pg_temp.id('a1'), 1, '{"en": "1", "lv": "1"}', '{"en": "Bike", "lv": "Moto"}', pg_temp.point(24.100, 56.950)),
   (pg_temp.id('c2'), pg_temp.id('a1'), 2, '{"en": "2", "lv": "2"}', '{"en": "Bike", "lv": "Moto"}', pg_temp.point(24.105, 56.950)),
   (pg_temp.id('c3'), pg_temp.id('a1'), 3, '{"en": "3", "lv": "3"}', '{"en": "Bike", "lv": "Moto"}', pg_temp.point(24.110, 56.950)),
-  (pg_temp.id('o1'), pg_temp.id('a2'), 1, '{"en": "1", "lv": "1"}', '{"en": "Bike", "lv": "Moto"}', pg_temp.point(24.200, 56.950)),
-  (pg_temp.id('o2'), pg_temp.id('a2'), 2, '{"en": "2", "lv": "2"}', '{"en": "Bike", "lv": "Moto"}', pg_temp.point(24.205, 56.950)),
-  (pg_temp.id('l1'), pg_temp.id('a3'), 1, '{"en": "1", "lv": "1"}', '{"en": "Bike", "lv": "Moto"}', pg_temp.point(21.010, 56.510)),
+  (pg_temp.id('b1'), pg_temp.id('a2'), 1, '{"en": "1", "lv": "1"}', '{"en": "Bike", "lv": "Moto"}', pg_temp.point(24.200, 56.950)),
+  (pg_temp.id('b2'), pg_temp.id('a2'), 2, '{"en": "2", "lv": "2"}', '{"en": "Bike", "lv": "Moto"}', pg_temp.point(24.205, 56.950)),
+  (pg_temp.id('f1'), pg_temp.id('a3'), 1, '{"en": "1", "lv": "1"}', '{"en": "Bike", "lv": "Moto"}', pg_temp.point(21.010, 56.510)),
   (pg_temp.id('d1'), pg_temp.id('ad'), 1, '{"en": "1", "lv": "1"}', '{"en": "Bike", "lv": "Moto"}', pg_temp.point(24.300, 56.950)),
-  (pg_temp.id('x1'), pg_temp.id('ae'), 1, '{"en": "1", "lv": "1"}', '{"en": "Bike", "lv": "Moto"}', pg_temp.point(24.400, 56.950));
+  (pg_temp.id('e2'), pg_temp.id('ae'), 1, '{"en": "1", "lv": "1"}', '{"en": "Bike", "lv": "Moto"}', pg_temp.point(24.400, 56.950));
 update public.quests set status = 'published' where id in (pg_temp.id('a1'), pg_temp.id('a2'), pg_temp.id('a3'), pg_temp.id('ae'));
 
 -- ---------- one reading, decided on the server ----------
@@ -188,13 +188,13 @@ select throws_ok($$ select public.start_quest(pg_temp.id('a1')) $$, '22023', 'qu
   'A completed quest isn''t started again: its points come once');
 
 -- ---------- order, closed quests ----------
-select is(pg_temp.check_in('o2', pg_temp.id('o2'), 56.9500, 24.2050), 'out_of_order',
+select is(pg_temp.check_in('o2', pg_temp.id('b2'), 56.9500, 24.2050), 'out_of_order',
   'A quest in order: the second checkpoint waits for the first');
 select is(pg_temp.check_in('d1', pg_temp.id('d1'), 56.9500, 24.3000), 'closed', 'A draft takes no check-ins');
-select is(pg_temp.check_in('x1', pg_temp.id('x1'), 56.9500, 24.4000), 'closed', '...nor a quest that ended yesterday');
+select is(pg_temp.check_in('x1', pg_temp.id('e2'), 56.9500, 24.4000), 'closed', '...nor a quest that ended yesterday');
 
 -- ---------- the flags ----------
-select is(pg_temp.check_in('l1', pg_temp.id('l1'), 56.5100, 21.0100), 'ok',
+select is(pg_temp.check_in('l1', pg_temp.id('f1'), 56.5100, 21.0100), 'ok',
   'Liepāja right after Rīga is still a check-in...');
 select is((select flags from public.checkins where id = pg_temp.v('l1')), array['travel'],
   '...flagged travel, as no motorcycle covers that in no time');
