@@ -1,8 +1,9 @@
 # Our own OpenStreetMap places for Latvia (M12 task 1, RK-076, D58; docs/ARCHITECTURE.md §4).
 # Started by hand (Actions › OpenStreetMap places › Run workflow, or gh workflow run
 # osm-places.yml). Downloads Geofabrik's Latvia file once, keeps fuel stations, viewpoints,
-# places to eat and stay, and motorcycle shops, repair and rental, and uploads one GeoJSON file per
-# kind as the artifact "osm-places". It never calls Overpass. The files go into public/places/
+# places to eat and stay, every shop, and car and vehicle rentals; scripts/osm-places.ts keeps
+# the shops, repair and rental its tags mark for motorcycles, and the job uploads one GeoJSON
+# file per kind as the artifact "osm-places". It never calls Overpass. The files go into public/places/
 # through a pull request, like any change. They stay under the ODbL and say so.
 name: OpenStreetMap places
 
@@ -32,9 +33,10 @@ jobs:
       - name: Keep the places
         run: |
           osmium tags-filter latvia.osm.pbf \
-            nwr/amenity=fuel,restaurant,cafe,fast_food,motorcycle_rental \
+            nwr/amenity=fuel,restaurant,cafe,fast_food,motorcycle_rental,car_rental,vehicle_rental \
             nwr/tourism=viewpoint,hotel,motel,guest_house,hostel,camp_site,chalet \
-            nwr/shop=motorcycle,motorcycle_repair \
+            nwr/shop \
+            nwr/craft=motorcycle_repair \
             -o places.osm.pbf
           osmium export places.osm.pbf -f geojsonseq -a type,id -o places.geojsonseq
 
