@@ -1,8 +1,9 @@
 -- Friend challenges (M11 task 2; supabase/migrations/*_friend_challenges.sql): who may challenge
 -- whom, the invitation in the inbox, answering, what members see of each other (never a decline,
--- never across a block), the bonus for finishing in time (at most 3 in 7 days), the limits, a
--- suspended rider, reporting and closing. Runs in CI on every push (npm run test:db locally, which
--- needs Docker). One transaction, rolled back.
+-- never across a block; only progress on the challenge's quest, never other quests, km or times),
+-- the bonus for finishing in time (at most 3 in 7 days), the limits, a suspended rider, reporting
+-- and closing. Runs in CI on every push (npm run test:db locally, which needs Docker). One
+-- transaction, rolled back.
 --
 -- Riders (70xx, which no other test file uses): A challenges; B and C are A's friends; D isn't; E
 -- is a friend who blocked A.
@@ -10,7 +11,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(38);
+select plan(43);
 
 create function pg_temp.act_as(suffix text) returns void language sql as $$
   select set_config('request.jwt.claims',
@@ -69,13 +70,18 @@ insert into public.quests (id, kind, theme_id, title, route, points) values
   (pg_temp.id('a1'), 'thematic', pg_temp.id('e1'), '{"en": "Lighthouses", "lv": "Bākas"}',
    'SRID=4326;LINESTRING(24.100 56.950, 24.110 56.950)', 100),
   (pg_temp.id('a2'), 'thematic', pg_temp.id('e1'), '{"en": "Harbours", "lv": "Ostas"}',
-   'SRID=4326;LINESTRING(24.105 56.950, 24.115 56.950)', 100);
+   'SRID=4326;LINESTRING(24.105 56.950, 24.115 56.950)', 100),
+  (pg_temp.id('a3'), 'thematic', pg_temp.id('e1'), '{"en": "Bridges", "lv": "Tilti"}',
+   'SRID=4326;LINESTRING(24.107 56.951, 24.117 56.951)', 100);
 insert into public.quest_checkpoints (id, quest_id, position, name, photo_rule, location) values
   (pg_temp.id('c1'), pg_temp.id('a1'), 1, '{"en": "Tower", "lv": "Tornis"}', '{"en": "Bike", "lv": "Moto"}',
    extensions.st_setsrid(extensions.st_makepoint(24.100, 56.950), 4326)::extensions.geography),
   (pg_temp.id('c2'), pg_temp.id('a2'), 1, '{"en": "Pier", "lv": "Mols"}', '{"en": "Bike", "lv": "Moto"}',
-   extensions.st_setsrid(extensions.st_makepoint(24.105, 56.950), 4326)::extensions.geography);
-update public.quests set status = 'published' where id in (pg_temp.id('a1'), pg_temp.id('a2'));
+   extensions.st_setsrid(extensions.st_makepoint(24.105, 56.950), 4326)::extensions.geography),
+  (pg_temp.id('c3'), pg_temp.id('a3'), 1, '{"en": "Arch", "lv": "Arka"}', '{"en": "Bike", "lv": "Moto"}',
+   extensions.st_setsrid(extensions.st_makepoint(24.107, 56.951), 4326)::extensions.geography);
+update public.quests set status = 'published'
+where id in (pg_temp.id('a1'), pg_temp.id('a2'), pg_temp.id('a3'));
 
 -- ---------- structure ----------
 select ok(
@@ -186,6 +192,43 @@ select is_empty(
   $$ select 1 from public.points_ledger where kind = 'challenge' and source_id = pg_temp.v('ch2') $$,
   '...but with 3 bonuses in 7 days, no fourth'
 );
+
+-- ---------- what accepting shares, and what it never does ----------
+-- B shows quest progress to nobody, completes Bridges (a quest in no challenge) and notes a
+-- bike's km. Accepting shares B's progress on each challenge's quest with its members, and nothing
+-- else: no other quest, no km, no times (owner's decision, 25 Dec 2026).
+update public.profiles set quest_progress_visibility = 'nobody' where id = pg_temp.rider('7002');
+insert into public.bikes (id, owner_id, manufacturer, model, type) values
+  (pg_temp.id('b1'), pg_temp.rider('7002'), 'Honda', 'Africa Twin', 'adventure');
+insert into public.odometer_readings (bike_id, km) values (pg_temp.id('b1'), 12345);
+set local role authenticated;
+select pg_temp.act_as('7002');
+select is(pg_temp.check_in(pg_temp.id('c3'), 56.951, 24.107), 'done',
+  'B completes Bridges, a quest in no challenge');
+select pg_temp.act_as('7001');
+select is(
+  (select array_agg(distinct k order by k)
+   from public.my_challenges() c, jsonb_array_elements(c.members) m, jsonb_object_keys(m) k),
+  array['avatar_path', 'completed', 'display_name', 'done', 'me', 'rider_id'],
+  'A member shows a name, a photo, the checkpoints done on the challenge''s quest and whether done: no km, no times'
+);
+select set_eq(
+  $$ select c.quest_id, (m ->> 'done')::integer
+     from public.my_challenges() c, jsonb_array_elements(c.members) m
+     where m ->> 'rider_id' = pg_temp.rider('7002')::text $$,
+  $$ values (pg_temp.id('a1'), 1), (pg_temp.id('a2'), 1) $$,
+  'A sees B''s progress only on the two challenges'' quests, though B shows quest progress to nobody: never on Bridges'
+);
+select is_empty(
+  $$ select 1 from public.quest_runs where rider_id = pg_temp.rider('7002')
+     union all
+     select 1 from public.checkins where rider_id = pg_temp.rider('7002') $$,
+  '...and reads none of B''s quest runs or check-ins, nor their times'
+);
+select is_empty($$ select 1 from public.odometer_readings where bike_id = pg_temp.id('b1') $$,
+  '...nor B''s km');
+select pg_temp.act_as(null);
+reset role;
 
 -- ---------- reporting ----------
 set local role authenticated;
