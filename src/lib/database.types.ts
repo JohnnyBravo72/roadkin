@@ -1081,6 +1081,120 @@ export type Database = {
           },
         ]
       }
+      official_challenge_riders: {
+        Row: {
+          challenge_id: string
+          completed_at: string | null
+          joined_at: string
+          rider_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          challenge_id: string
+          completed_at?: string | null
+          joined_at?: string
+          rider_id: string
+        }
+        Update: {
+          challenge_id?: string
+          completed_at?: string | null
+          joined_at?: string
+          rider_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "official_challenge_riders_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "official_challenges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "official_challenge_riders_rider_id_fkey"
+            columns: ["rider_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      official_challenges: {
+        Row: {
+          badge_id: string | null
+          created_at: string
+          ends_on: string
+          goal: string
+          goal_value: number
+          id: string
+          partner_id: string | null
+          points: number
+          slug: string
+          starts_on: string
+          status: string
+          summary: NonNullable<Json>
+          theme_id: string | null
+          title: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          badge_id?: string | null
+          created_at?: string
+          ends_on: string
+          goal: string
+          goal_value: number
+          id?: string
+          partner_id?: string | null
+          points?: number
+          slug: string
+          starts_on: string
+          status?: string
+          summary: NonNullable<Json>
+          theme_id?: string | null
+          title: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          badge_id?: string | null
+          created_at?: string
+          ends_on?: string
+          goal?: string
+          goal_value?: number
+          id?: string
+          partner_id?: string | null
+          points?: number
+          slug?: string
+          starts_on?: string
+          status?: string
+          summary?: NonNullable<Json>
+          theme_id?: string | null
+          title?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "official_challenges_badge_id_fkey"
+            columns: ["badge_id"]
+            isOneToOne: false
+            referencedRelation: "badges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "official_challenges_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "official_challenges_theme_id_fkey"
+            columns: ["theme_id"]
+            isOneToOne: false
+            referencedRelation: "quest_themes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       partner_locations: {
         Row: {
           address: string
@@ -2377,6 +2491,7 @@ export type Database = {
         Returns: string
       }
       join_group: { Args: { group_id: string }; Returns: string }
+      join_official_challenge: { Args: { challenge: string }; Returns: string }
       kin_suggestions: {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["CompositeTypes"]["rider_card"][]
@@ -2685,6 +2800,28 @@ export type Database = {
           ride_out_id: string
           rider_id: string
           sos_id: string
+        }[]
+      }
+      my_official_challenges: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          badge_icon: string
+          badge_name: Json
+          badge_tone: string
+          completed_at: string
+          ends_on: string
+          goal: string
+          goal_value: number
+          host_name: string
+          id: string
+          joined: boolean
+          points: number
+          progress: number
+          slug: string
+          starts_on: string
+          summary: Json
+          theme_name: Json
+          title: Json
         }[]
       }
       my_points: {
