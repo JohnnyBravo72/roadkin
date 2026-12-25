@@ -55,6 +55,14 @@ export async function mockQuestsServer(page: Page, quests: QuestRow[]) {
     )
     return json(route, rows)
   })
+  // The rider's progress (M10 task 2): none yet, unless a test registers mockCheckinServer after this.
+  await page.route(/\/rest\/v1\/(quest_runs|checkins)\?.*$/, async (route) => {
+    const request = route.request()
+    if (!request.url().startsWith(FAKE_SUPABASE_URL)) return route.fallback()
+    if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS })
+    const one = (request.headers()['accept'] ?? '').includes('vnd.pgrst.object')
+    return json(route, one ? null : [])
+  })
 }
 
 /** A published thematic quest on the coast north of Riga, with three checkpoints. */

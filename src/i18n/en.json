@@ -2269,6 +2269,51 @@
       "denied": "Location is off for RoadKin in this phone's settings.",
       "failed": "Your position isn't available right now. Try again in a moment."
     },
-    "pin": "Checkpoint {{number}}"
+    "pin": "Checkpoint {{number}}",
+    "checkin": {
+      "title": "Check in",
+      "intro": "Take the photo here at {{name}}. When you do, RoadKin checks your position once and keeps only how far you were from the checkpoint.",
+      "camera": "Camera",
+      "starting": "Starting the camera…",
+      "shoot": "Take photo",
+      "shotAlt": "The photo you took",
+      "checking": "Checking where you are…",
+      "sending": "Sending the photo…",
+      "done": "Checked in at {{name}}",
+      "next": "Carry on to the next checkpoint, today or another day.",
+      "complete": "That was the last one: the quest is complete.",
+      "review": "That was the last one. Your check-ins are being checked; you'll see the result on the quest's page.",
+      "tooFar_one": "You're {{count}} m from the checkpoint. Get within {{radius}} m of it, then try again.",
+      "tooFar_other": "You're {{count}} m from the checkpoint. Get within {{radius}} m of it, then try again.",
+      "poorAccuracy": "Your position isn't accurate enough yet: it has to be within 50 m. Try again outdoors, away from tall buildings.",
+      "outOfOrder": "This quest goes in order: check in at the checkpoints before this one first.",
+      "already": "You've already checked in here.",
+      "tooManyTries": "That's a lot of tries in the last hour. Take a break and try again later.",
+      "closed": "This quest isn't open for check-ins now.",
+      "expired": "The 10 minutes for the photo ran out. Check in again.",
+      "photoMissing": "The photo didn't arrive. Try again.",
+      "locationDenied": "Location is off for RoadKin in this phone's settings. A check-in needs your position once, when you take the photo.",
+      "locationFailed": "Your position couldn't be found. Try again, outdoors if you can.",
+      "cameraDenied": "The camera is off for RoadKin in this phone's settings. A check-in needs a photo taken here, with the app's own camera.",
+      "cameraMissing": "This phone has no camera RoadKin can use.",
+      "cameraFailed": "The camera didn't start. Close other apps that use it, then try again.",
+      "network": "No connection. Try again when you're online.",
+      "failed": "Something went wrong. Try again.",
+      "again": "Try again",
+      "back": "Back to the quest",
+      "signIn": "Sign in to check in."
+    },
+    "progress": {
+      "signIn": "Sign in to check in at the checkpoints.",
+      "start": "Check in at a checkpoint to start this quest. You can carry on another day.",
+      "count_one": "{{count}} of {{total}} checked in.",
+      "count_other": "{{count}} of {{total}} checked in.",
+      "later": "You can carry on another day.",
+      "complete": "Quest complete",
+      "review": "Checking your check-ins",
+      "done": "Checked in",
+      "checking": "Being checked",
+      "checkIn": "Check in"
+    }
   }
 }
