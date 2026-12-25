@@ -59,6 +59,10 @@ describe('PWA set-up', () => {
     expect(pwaOptions.workbox?.globPatterns?.join(' ')).not.toMatch(/mp4|jpe?g/)
   })
 
+  it('keeps the OpenStreetMap places out of the offline shell: they load when needed (M12)', () => {
+    expect(pwaOptions.workbox?.globPatterns?.join(' ')).not.toMatch(/geojson|json/)
+  })
+
   it('loads the push part of the service worker, and keeps it out of the offline shell', () => {
     expect(pwaOptions.workbox?.importScripts).toEqual(['push-sw.js'])
     expect(pwaOptions.workbox?.globIgnores).toContain('**/push-sw.js')
