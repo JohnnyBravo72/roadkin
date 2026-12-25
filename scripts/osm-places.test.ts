@@ -3,6 +3,7 @@ import {
   byKind,
   kindsOf,
   namedOnly,
+  once,
   placesFile,
   pointOf,
   readLines,
@@ -172,6 +173,15 @@ describe('OpenStreetMap places', () => {
     const kinds = byKind(readLines(lines))
     expect(kinds.fuel.map((p) => p.id)).toEqual(['n3', 'w7'])
     expect(kinds.eat).toEqual([])
+  })
+
+  it('counts an object written twice (as a line and an area) once', () => {
+    const twice = [
+      feature({ '@type': 'way', '@id': 5, shop: 'motorcycle', name: 'A' }),
+      feature({ '@type': 'way', '@id': 5, shop: 'motorcycle', name: 'A' }),
+      feature({ '@type': 'node', '@id': 5, shop: 'motorcycle', name: 'B' }),
+    ]
+    expect(once(twice)).toHaveLength(2)
   })
 
   it("says the files' licence and attribution", () => {

@@ -196,6 +196,14 @@ const website = (value: unknown): string | undefined => {
   return url && /^https?:\/\//i.test(url) ? url : undefined
 }
 
+/** `n`, `w` or `r` and the OpenStreetMap id. */
+const osmId = (tags: Tags) => `${String(tags['@type'] ?? 'node')[0]}${String(tags['@id'] ?? '')}`
+
+/** Each object once: osmium may write a closed way twice, as a line and as an area. */
+export function once(features: OsmFeature[]): OsmFeature[] {
+  return [...new Map(features.map((f) => [osmId(f.properties ?? {}), f])).values()]
+}
+
 /**
  * The places we keep from one exported object, one for each of its kinds, or none to leave it
  * out. Places to eat and stay, shops, services and rentals keep only those with a name; fuel
@@ -209,8 +217,7 @@ export function toPlaces(feature: OsmFeature): Place[] {
   if (!point) return []
   const name = text(tags.name, 120) ?? (kinds[0] === 'fuel' ? text(tags.brand, 120) : undefined)
   if (!name && kinds[0] !== 'fuel' && kinds[0] !== 'view') return []
-  const type = String(tags['@type'] ?? 'node')
-  const id = `${type[0]}${String(tags['@id'] ?? '')}`
+  const id = osmId(tags)
   const phone = text(tags.phone ?? tags['contact:phone'], 60)
   const site = website(tags.website ?? tags['contact:website'])
   const hours = text(tags.opening_hours, 255)
@@ -283,13 +290,13 @@ if (process.argv[1]?.endsWith('osm-places.ts')) {
     )
     console.log(`${kind}: ${kinds[kind].length}`)
   }
-  // Counts only, for the log: which tags brought the motorcycle places in, and how many places
-  // stay out until a mapper tags them for motorcycles.
-  const moto = features.filter((f) => toPlaces(f).some((p) => MOTO_KINDS.has(p.properties.kind)))
+  // Counts only, each place once, for the log: which tags brought the motorcycle places in, and
+  // how many places stay out until a mapper tags them for motorcycles.
+  const each = once(features)
+  const moto = each.filter((f) => toPlaces(f).some((p) => MOTO_KINDS.has(p.properties.kind)))
+  console.log(`motorcycle places (shop, service or rent): ${moto.length}`)
   for (const [label, test] of MOTO_SOURCES) {
     console.log(`  from ${label}: ${moto.filter((f) => test(f.properties ?? {})).length}`)
   }
-  console.log(
-    `named for motorcycles but not tagged (left out): ${features.filter(namedOnly).length}`,
-  )
+  console.log(`named for motorcycles but not tagged (left out): ${each.filter(namedOnly).length}`)
 }
