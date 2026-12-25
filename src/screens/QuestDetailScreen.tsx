@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
-import { paths, questCheckinPath } from '../app/paths'
+import { paths, questCardPath, questCheckinPath } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
 import { SubScreen } from '../components/screen/SubScreen'
 import { useAuth } from '../features/auth/authContext'
@@ -123,6 +123,7 @@ function QuestPage({ id }: { id: string }) {
         </h2>
         {quest.status === 'published' ? (
           <QuestProgressLine
+            questId={quest.id}
             signedIn={user !== null}
             progress={progress}
             total={quest.checkpoints.length}
@@ -160,10 +161,12 @@ function QuestPage({ id }: { id: string }) {
 
 /** Where the rider stands with this quest: not started, how far, complete, or being checked. */
 function QuestProgressLine({
+  questId,
   signedIn,
   progress,
   total,
 }: {
+  questId: string
   signedIn: boolean
   progress: QuestProgress | null | 'loading'
   total: number
@@ -174,10 +177,16 @@ function QuestProgressLine({
   if (!progress) return <p className="screen-note">{t('quests.progress.start')}</p>
   if (progress.status === 'completed') {
     return (
-      <p className="quest-progress is-done">
-        <Icon name="check" />
-        {t('quests.progress.complete')}
-      </p>
+      <>
+        <p className="quest-progress is-done">
+          <Icon name="check" />
+          {t('quests.progress.complete')}
+        </p>
+        <Link className="btn btn-primary" to={questCardPath(questId)}>
+          <Icon name="share" />
+          {t('quests.card.open')}
+        </Link>
+      </>
     )
   }
   if (progress.review === 'pending') {

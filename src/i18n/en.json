@@ -2316,6 +2316,21 @@
       "done": "Checked in",
       "checking": "Being checked",
       "checkIn": "Check in"
+    },
+    "card": {
+      "open": "Make a quest card",
+      "title": "Quest card",
+      "intro": "Made on your phone from your check-in photos. It shows no map and no coordinates.",
+      "format": "Card size",
+      "story": "Story",
+      "post": "Post",
+      "complete": "Quest complete",
+      "alt": "The card for {{title}}",
+      "share": "Share",
+      "download": "Download",
+      "making": "Making your card…",
+      "failed": "The card couldn't be made.",
+      "notComplete": "Complete the quest to make its card."
     }
   },
   "points": {

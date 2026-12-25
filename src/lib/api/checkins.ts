@@ -18,6 +18,8 @@ export interface QuestProgress {
   runId: string
   status: RunStatus
   review: RunReview
+  /** When it was completed, for the card. */
+  completedAt: string | null
   /** By checkpoint; a checkpoint not here has no check-in yet. */
   checkpoints: Record<string, CheckpointState>
 }
@@ -28,10 +30,15 @@ const BUCKET = 'checkin-photos'
 export async function myQuestProgress(
   questId: string,
 ): Promise<KinApiResult<QuestProgress | null>> {
-  const run = await call<{ id: string; status: string; review: string }>(() =>
+  const run = await call<{
+    id: string
+    status: string
+    review: string
+    completed_at: string | null
+  }>(() =>
     supabase()
       .from('quest_runs')
-      .select('id, status, review')
+      .select('id, status, review, completed_at')
       .eq('quest_id', questId)
       .maybeSingle(),
   )
@@ -61,6 +68,7 @@ export async function myQuestProgress(
       runId: row.id,
       status: row.status as RunStatus,
       review: row.review as RunReview,
+      completedAt: row.completed_at,
       checkpoints,
     },
   }
@@ -166,4 +174,34 @@ export async function finishCheckin(checkin: string): Promise<KinApiResult<Finis
   if (!result.ok) return result
   const answer = FINISHED[String(result.value)]
   return answer ? { ok: true, value: answer } : { ok: false, error: 'unknown' }
+}
+
+/** A run's check-in photos, the rider's own, with the checkpoint each is from. */
+export async function myRunPhotos(
+  runId: string,
+): Promise<KinApiResult<{ checkpointId: string; path: string }[]>> {
+  const result = await call<{ checkpoint_id: string; photo_path: string | null }[]>(() =>
+    supabase()
+      .from('checkins')
+      .select('checkpoint_id, photo_path')
+      .eq('run_id', runId)
+      .in('status', ['done', 'flagged']),
+  )
+  if (!result.ok) return result
+  return {
+    ok: true,
+    value: (result.value ?? []).flatMap((row) =>
+      row.photo_path ? [{ checkpointId: row.checkpoint_id, path: row.photo_path }] : [],
+    ),
+  }
+}
+
+/** One of the rider's own check-in photos, loaded with their session; null if it is gone. */
+export async function downloadCheckinPhoto(path: string): Promise<Blob | null> {
+  try {
+    const { data } = await supabase().storage.from(BUCKET).download(path)
+    return data ?? null
+  } catch {
+    return null
+  }
 }
