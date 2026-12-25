@@ -220,6 +220,84 @@ export type Database = {
           },
         ]
       }
+      checkins: {
+        Row: {
+          accuracy_m: number
+          checkpoint_id: string
+          created_at: string
+          distance_m: number
+          flags: string[]
+          id: string
+          photo_due_by: string
+          photo_path: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          rider_id: string
+          run_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          accuracy_m: number
+          checkpoint_id: string
+          created_at?: string
+          distance_m: number
+          flags?: string[]
+          id?: string
+          photo_due_by: string
+          photo_path?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          rider_id: string
+          run_id: string
+          status?: string
+        }
+        Update: {
+          accuracy_m?: number
+          checkpoint_id?: string
+          created_at?: string
+          distance_m?: number
+          flags?: string[]
+          id?: string
+          photo_due_by?: string
+          photo_path?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          rider_id?: string
+          run_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "checkins_checkpoint_id_fkey"
+            columns: ["checkpoint_id"]
+            isOneToOne: false
+            referencedRelation: "quest_checkpoints"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "checkins_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "checkins_rider_id_fkey"
+            columns: ["rider_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "checkins_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "quest_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       conversation_reads: {
         Row: {
           conversation_id: string
@@ -1051,6 +1129,52 @@ export type Database = {
           },
         ]
       }
+      quest_runs: {
+        Row: {
+          completed_at: string | null
+          id: string
+          quest_id: string
+          review: string
+          rider_id: string
+          started_at: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string | null
+          id?: string
+          quest_id: string
+          review?: string
+          rider_id: string
+          started_at?: string
+          status?: string
+        }
+        Update: {
+          completed_at?: string | null
+          id?: string
+          quest_id?: string
+          review?: string
+          rider_id?: string
+          started_at?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quest_runs_quest_id_fkey"
+            columns: ["quest_id"]
+            isOneToOne: false
+            referencedRelation: "quests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quest_runs_rider_id_fkey"
+            columns: ["rider_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       quest_themes: {
         Row: {
           created_at: string
@@ -1658,6 +1782,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      abandon_quest: { Args: { quest: string }; Returns: string }
       add_emergency_contact: {
         Args: { language?: string; name: string; phone: string }
         Returns: {
@@ -1827,6 +1952,7 @@ export type Database = {
           region: string
         }[]
       }
+      finish_checkin: { Args: { checkin: string }; Returns: string }
       group_member_list: {
         Args: { group_id: string }
         Returns: {
@@ -2604,7 +2730,17 @@ export type Database = {
           rider_id: string
         }[]
       }
+      start_checkin: {
+        Args: { accuracy: number; checkpoint: string; lat: number; lng: number }
+        Returns: {
+          checkin: string
+          distance_m: number
+          photo_due_by: string
+          result: string
+        }[]
+      }
       start_photo: { Args: { conversation: string }; Returns: string }
+      start_quest: { Args: { quest: string }; Returns: string }
       start_riding: { Args: Record<PropertyKey, never>; Returns: undefined }
       take_back_opt_out: { Args: { contact_token: string }; Returns: boolean }
       unblock_rider: { Args: { rider: string }; Returns: boolean }
