@@ -30,7 +30,7 @@ select set_eq(
   $$ values ('kin_requests'), ('kin_invites'), ('kin_links'), ('ride_outs'),
             ('ride_meeting_points'), ('ride_members'), ('profiles'), ('groups'),
             ('group_members'), ('messages'), ('chat_photo_slots'), ('challenges'),
-            ('challenge_members') $,
+            ('challenge_members') $$,
   'Every table through which one rider reaches another refuses a suspended rider'
 );
 
