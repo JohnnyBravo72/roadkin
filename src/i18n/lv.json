@@ -818,7 +818,11 @@
       "until": "Redzama līdz {{time}}",
       "directions": "Maršruts",
       "expired": "Atrašanās vieta kopīgota (vairs nav redzama)",
-      "shared": "Atrašanās vieta kopīgota"
+      "shared": "Atrašanās vieta kopīgota",
+      "groupIntro": "Visi grupā {{name}} 3 stundas redzēs, kur tu esi tagad; pēc tam tā tiek dzēsta. Tas ir viens nolasījums: tas tev neseko. Vari to dzēst arī ātrāk.",
+      "groupWarning": "To redzēs visa grupa, arī braucēji, kurus tu nepazīsti. Kopīgo to tikai tad, ja visiem viņiem pastāstītu, kur esi.",
+      "groupSend": "Sūtīt grupai",
+      "groupSure": "Jā, sūtīt visiem grupā {{name}}"
     },
     "photo": {
       "choose": "Sūtīt foto",
@@ -833,7 +837,8 @@
       "yours": "Tavs foto",
       "from": "Foto: {{name}}",
       "loading": "Ielādē foto…",
-      "failed": "Foto neielādējās."
+      "failed": "Foto neielādējās.",
+      "groupNote": "Visi grupā {{name}} redzēs šo foto grupas tērzēšanā. Uzņemšanas vieta un kameras dati paliek tavā tālrunī, un vēlāk foto vari izdzēst."
     }
   },
   "screens": {
@@ -1714,7 +1719,10 @@
       "title": "Atrašanās vietas un foto tērzēšanā",
       "direct": "Atrašanās vietas un foto tiešajās ziņās",
       "directOn": "Ieslēgts: draugi savā tērzēšanā var kopīgot atrašanās vietu vai nosūtīt foto.",
-      "directOff": "Izslēgts: tiešajās ziņās neviens nevar kopīgot jaunu atrašanās vietu vai foto. Teksts darbojas, un jau nosūtītais paliek."
+      "directOff": "Izslēgts: tiešajās ziņās neviens nevar kopīgot jaunu atrašanās vietu vai foto. Teksts darbojas, un jau nosūtītais paliek.",
+      "groups": "Atrašanās vietas un foto grupās",
+      "groupsOn": "Ieslēgts: grupas dalībnieki grupas tērzēšanā var kopīgot atrašanās vietu (pēc brīdinājuma) vai nosūtīt foto.",
+      "groupsOff": "Izslēgts: grupu tērzēšanā neviens nevar kopīgot jaunu atrašanās vietu vai foto. Teksts darbojas, un jau nosūtītais paliek."
     },
     "push": {
       "label": "Paziņojumi par ziņojumiem",

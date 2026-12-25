@@ -64,6 +64,7 @@ async function start(
     lang = 'en',
     messages = { c1: [], c2: [] } as Record<string, MessageRow[]>,
     extras = true,
+    groupExtras = false,
     files = [] as [string, StoredFile][],
   } = {},
 ) {
@@ -77,6 +78,7 @@ async function start(
     chats: [GROUP_CHAT, FRIEND_CHAT],
     messages,
     extras,
+    groupExtras,
     files,
   })
   await page.addInitScript((key) => localStorage.setItem(key, '1'), INTRO_SEEN_STORAGE_KEY)
@@ -228,7 +230,23 @@ test('a try that took too long asks again for a new slot', async ({ page }) => {
   await expect(page.locator('.chat-msg--mine .chat-photo img')).toBeVisible()
 })
 
-test('no Send a photo in a group chat (until M9b task 5), nor while its switch is off', async ({
+test('in a group with its switch on, the sheet says the whole group will see the photo (M9b task 5)', async ({
+  page,
+}) => {
+  const server = await start(page, { groupExtras: true })
+  await page.goto('/chat/c1')
+  await choosePhoto(page)
+  await expect(sheet(page)).toContainText(
+    "Everyone in Vidzemes vilki will see this photo in the group's chat.",
+  )
+  await sheet(page).getByRole('button', { name: 'Send photo' }).click()
+  await expect(sheet(page)).toHaveAttribute('inert', '')
+  expect(server.calls.find((call) => call.fn === 'start_photo')?.body).toEqual({
+    conversation: 'c1',
+  })
+})
+
+test('no Send a photo in a group chat while its switch is off, as it starts, nor in a direct one', async ({
   page,
 }) => {
   const server = await start(page)

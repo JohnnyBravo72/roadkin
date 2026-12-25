@@ -809,7 +809,11 @@
       "until": "Shown until {{time}}",
       "directions": "Directions",
       "expired": "Location shared (no longer shown)",
-      "shared": "Location shared"
+      "shared": "Location shared",
+      "groupIntro": "Everyone in {{name}} sees where you are now for 3 hours; then it is deleted. It is one reading: it doesn't follow you. You can delete it sooner.",
+      "groupWarning": "This goes to the whole group, also riders you don't know. Share it only if you would tell all of them where you are.",
+      "groupSend": "Send to the group",
+      "groupSure": "Yes, send to everyone in {{name}}"
     },
     "photo": {
       "choose": "Send a photo",
@@ -824,7 +828,8 @@
       "yours": "Your photo",
       "from": "Photo from {{name}}",
       "loading": "Loading the photo…",
-      "failed": "The photo didn't load."
+      "failed": "The photo didn't load.",
+      "groupNote": "Everyone in {{name}} will see this photo in the group's chat. Where it was taken and the camera details stay on your phone, and you can delete it later."
     }
   },
   "screens": {
@@ -1697,7 +1702,10 @@
       "title": "Pins and photos in chat",
       "direct": "Location pins and photos in direct messages",
       "directOn": "On: friends can share a location pin or send a photo in their chat.",
-      "directOff": "Off: nobody can share a new location pin or photo in direct messages. Text still works, and what was already sent stays."
+      "directOff": "Off: nobody can share a new location pin or photo in direct messages. Text still works, and what was already sent stays.",
+      "groups": "Location pins and photos in groups",
+      "groupsOn": "On: group members can share a location pin, after a warning, or send a photo in their group's chat.",
+      "groupsOff": "Off: nobody can share a new location pin or photo in a group chat. Text still works, and what was already sent stays."
     },
     "push": {
       "label": "Report notifications",

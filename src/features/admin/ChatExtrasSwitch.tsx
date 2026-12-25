@@ -2,18 +2,19 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/icons/Icon'
 import { SwitchRow } from '../../components/screen/SwitchRow'
-import { chatExtrasSwitches, setChatExtras } from '../../lib/api/staff'
+import { chatExtrasSwitches, setChatExtras, type ChatExtrasPlace } from '../../lib/api/staff'
 import { useOnline } from '../../pwa/useOnline'
 
 /**
- * Location pins and photos in direct messages (D83), on or off in one click. Off stops new ones at
- * once; those already sent stay. For admins; the database refuses anyone else and writes each
- * change to the audit log. Groups get their switch with their warning (M9b task 5).
+ * Location pins and photos in direct messages and in groups (D83), each on or off in one click.
+ * Off stops new ones at once; those already sent stay. Groups start off, until direct messages
+ * have run for a while (the project owner's call). For admins; the database refuses anyone else and
+ * writes each change to the audit log.
  */
 export function ChatExtrasSwitch() {
   const { t } = useTranslation()
   const online = useOnline()
-  const [on, setOn] = useState<boolean | null>(null)
+  const [on, setOn] = useState<Record<ChatExtrasPlace, boolean> | null>(null)
   const [busy, setBusy] = useState(true)
   const [failed, setFailed] = useState(false)
 
@@ -22,7 +23,7 @@ export function ChatExtrasSwitch() {
     return chatExtrasSwitches().then((result) => {
       setBusy(false)
       setFailed(!result.ok)
-      if (result.ok) setOn(result.value.direct)
+      if (result.ok) setOn(result.value)
     })
   }
 
@@ -32,19 +33,19 @@ export function ChatExtrasSwitch() {
       if (!current) return
       setBusy(false)
       setFailed(!result.ok)
-      if (result.ok) setOn(result.value.direct)
+      if (result.ok) setOn(result.value)
     })
     return () => {
       current = false
     }
   }, [])
 
-  async function change(next: boolean) {
+  async function change(place: ChatExtrasPlace, next: boolean) {
     setBusy(true)
-    const result = await setChatExtras('direct', next)
+    const result = await setChatExtras(place, next)
     setBusy(false)
     setFailed(!result.ok)
-    if (result.ok) setOn(result.value)
+    if (result.ok) setOn((now) => (now ? { ...now, [place]: result.value } : now))
   }
 
   return (
@@ -61,10 +62,17 @@ export function ChatExtrasSwitch() {
         <div className="card">
           <SwitchRow
             label={t('admin.extras.direct')}
-            hint={t(on ? 'admin.extras.directOn' : 'admin.extras.directOff')}
-            checked={on}
+            hint={t(on.direct ? 'admin.extras.directOn' : 'admin.extras.directOff')}
+            checked={on.direct}
             disabled={busy || !online}
-            onChange={(next) => void change(next)}
+            onChange={(next) => void change('direct', next)}
+          />
+          <SwitchRow
+            label={t('admin.extras.groups')}
+            hint={t(on.groups ? 'admin.extras.groupsOn' : 'admin.extras.groupsOff')}
+            checked={on.groups}
+            disabled={busy || !online}
+            onChange={(next) => void change('groups', next)}
           />
         </div>
       ) : null}
