@@ -176,7 +176,8 @@ select is((select status from public.quest_runs where quest_id = pg_temp.id('a1'
   'One checkpoint to go: the run is still going');
 
 -- ---------- the run completes ----------
-select pg_temp.check_in('k3', pg_temp.id('c3'), 56.9500, 24.1100);
+-- (Not a bare select: pg_prove would read its answer, ok, as a test.)
+select pg_temp.check_in('k3', pg_temp.id('c3'), 56.9500, 24.1100) = 'ok' as checked_in;
 select pg_temp.upload('k3');
 select public.finish_checkin(pg_temp.v('k3'));
 select results_eq(
