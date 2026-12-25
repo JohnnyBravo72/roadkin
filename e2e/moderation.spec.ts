@@ -103,10 +103,15 @@ const WAITING_REVIEW: SuspensionRow = {
   review_answer: null,
 }
 
+// A week from now at midday, so the card shows it whatever day the tests run.
+const SUSPENDED_UNTIL = new Date(
+  Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate() + 7, 12),
+)
+
 const SUSPENDED: MySuspensionRow = {
   reason: 'Threats to another rider',
-  until: '2026-12-25T10:00:00Z',
-  from_at: '2026-12-18T10:00:00Z',
+  until: SUSPENDED_UNTIL.toISOString(),
+  from_at: new Date(SUSPENDED_UNTIL.getTime() - 14 * 86_400_000).toISOString(),
   review_asked_at: null,
   review_answer: null,
 }
@@ -497,7 +502,9 @@ test('a suspended rider sees why on Home, asks once for a review, and is told wh
 
   const card = page.getByRole('region', { name: 'Your account is suspended' })
   await expect(card).toContainText('Threats to another rider')
-  await expect(card).toContainText(/Until 25 Dec 2026/)
+  await expect(card).toContainText(
+    `Until ${new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(SUSPENDED_UNTIL)}`,
+  )
   await expect(card).toContainText('SOS always works')
   await expectSosOnScreen(page)
   await card.getByRole('button', { name: 'Ask for a review' }).click()
