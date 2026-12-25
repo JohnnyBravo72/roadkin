@@ -1,0 +1,48 @@
+# Our own OpenStreetMap places for Latvia (M12 task 1, RK-076, D58; docs/ARCHITECTURE.md §4).
+# Started by hand (Actions › OpenStreetMap places › Run workflow, or gh workflow run
+# osm-places.yml). Downloads Geofabrik's Latvia file once, keeps fuel stations, viewpoints,
+# places to eat and stay, and motorcycle shops, repair and rental, and uploads one GeoJSON file per
+# kind as the artifact "osm-places". It never calls Overpass. The files go into public/places/
+# through a pull request, like any change. They stay under the ODbL and say so.
+name: OpenStreetMap places
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install osmium
+        run: sudo apt-get update && sudo apt-get install -y osmium-tool
+
+      - name: Download Latvia from Geofabrik
+        run: curl -fsSL --retry 3 -o latvia.osm.pbf https://download.geofabrik.de/europe/latvia-latest.osm.pbf
+
+      - name: Keep the places
+        run: |
+          osmium tags-filter latvia.osm.pbf \
+            nwr/amenity=fuel,restaurant,cafe,fast_food,motorcycle_rental \
+            nwr/tourism=viewpoint,hotel,motel,guest_house,hostel,camp_site,chalet \
+            nwr/shop=motorcycle,motorcycle_repair \
+            -o places.osm.pbf
+          osmium export places.osm.pbf -f geojsonseq -a type,id -o places.geojsonseq
+
+      - name: One file per kind
+        run: node scripts/osm-places.ts places.geojsonseq osm-places
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: osm-places
+          path: osm-places/
+          retention-days: 7
