@@ -440,3 +440,11 @@ Version 0.8.4 · the owner approved its migration on 25 Dec 2026 · a rider's ph
 3. Reject with a reason. The rider's phone gets a push, "Your check-ins at … weren't counted", without the reason; tapping it opens the quest. The inbox entry and the quest page show the reason, and Check in again on that checkpoint; check in there again: the quest completes and pays.
 4. Another flagged quest: Approve, then Approve: it pays its points. The rider gets "Your check-ins at … were approved" as a push and in the inbox; the quest shows complete, and Progress has its points.
 5. Nothing to see on the phone for the photo rule: a rejected check-in's photo goes 30 days after the decision (the database tests check it). After the deploy, Claude Code's dry run of the cleanup function found nothing in use.
+
+### 50. Admin › Badges (M11 task 1, RK-188)
+Version 0.8.6 · an admin account with its code
+
+1. Admin › Badges: it says badges never reward speed. Add a badge for one completed quest, 50 points, Published: it is listed under Quests with "Published · 50 points".
+2. Open it again: Points, Earned for and the days can't be changed, and there is no Delete; change its English name and save: that works.
+3. Add a limited edition for bikes: Points can't be set and the note says those badges pay no points; days 6 apart are refused, 7 apart are saved. It is listed under Limited edition. Delete it while it is a draft.
+4. On a rider's phone nothing shows yet: the rider's Awards come with the next part.

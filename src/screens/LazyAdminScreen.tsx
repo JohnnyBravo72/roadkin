@@ -8,6 +8,8 @@ const AdminQuestsScreen = lazy(() => import('./AdminQuestsScreen'))
 const AdminQuestScreen = lazy(() => import('./AdminQuestScreen'))
 const AdminQuestThemeScreen = lazy(() => import('./AdminQuestThemeScreen'))
 const AdminQuestCheckpointScreen = lazy(() => import('./AdminQuestCheckpointScreen'))
+const AdminBadgesScreen = lazy(() => import('./AdminBadgesScreen'))
+const AdminBadgeScreen = lazy(() => import('./AdminBadgeScreen'))
 
 /** The admin area as a part of its own: downloaded only when its address is opened. */
 export function LazyAdminScreen() {
@@ -55,6 +57,22 @@ export function LazyAdminQuestScreen() {
   return (
     <Suspense fallback={null}>
       <AdminQuestScreen />
+    </Suspense>
+  )
+}
+
+export function LazyAdminBadgesScreen() {
+  return (
+    <Suspense fallback={null}>
+      <AdminBadgesScreen />
+    </Suspense>
+  )
+}
+
+export function LazyAdminBadgeScreen() {
+  return (
+    <Suspense fallback={null}>
+      <AdminBadgeScreen />
     </Suspense>
   )
 }

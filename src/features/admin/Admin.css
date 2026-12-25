@@ -234,3 +234,29 @@
   border-radius: var(--r-sm);
   object-fit: contain;
 }
+
+/* Admin › Badges (M11 task 1): the medal colour beside its name. */
+.badge-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: -2px;
+}
+
+.badge-swatch.is-sun {
+  background: var(--sun);
+}
+
+.badge-swatch.is-visor {
+  background: var(--visor);
+}
+
+.badge-swatch.is-moss {
+  background: var(--moss);
+}
+
+.badge-swatch.is-accent {
+  background: var(--accent);
+}

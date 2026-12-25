@@ -34,6 +34,8 @@ export interface AdminServer {
   themes: Record<string, unknown>[]
   quests: Record<string, unknown>[]
   checkpoints: Record<string, unknown>[]
+  /** Badges (M11 task 1), as the table has them; a published one keeps what earns it. */
+  badges: Record<string, unknown>[]
 }
 
 const CORS = {
@@ -124,6 +126,7 @@ export async function mockAdminServer(
     themes: [],
     quests: [],
     checkpoints: [],
+    badges: [],
   }
   let pending = unfinished
   const factor = (status: string) => ({
@@ -156,7 +159,7 @@ export async function mockAdminServer(
     })
 
   await page.route(
-    /\/(auth\/v1\/(user|factors.*)|rest\/v1\/(rpc\/(my_staff_role|my_push_phones|copy_quest|move_quest_checkpoint|(set_)?groups_for_everyone|chat_extras_switches|set_chat_extras)|admin_audit_log.*|partners.*|partner_locations.*|quest_themes.*|quests.*|quest_checkpoints.*))$/,
+    /\/(auth\/v1\/(user|factors.*)|rest\/v1\/(rpc\/(my_staff_role|my_push_phones|copy_quest|move_quest_checkpoint|(set_)?groups_for_everyone|chat_extras_switches|set_chat_extras)|admin_audit_log.*|partners.*|partner_locations.*|quest_themes.*|quests.*|quest_checkpoints.*|badges.*))$/,
     (route) => {
       const request = route.request()
       if (!request.url().startsWith(FAKE_SUPABASE_URL)) return route.fallback()
@@ -239,6 +242,60 @@ export async function mockAdminServer(
         }
         if (method === 'DELETE') {
           server.checkpoints.splice(index, 1)
+          return route.fulfill({ status: 204, headers: CORS })
+        }
+      }
+      // Badges: an admin with the code reads and writes; once published, what earns a badge and
+      // what it pays stay, and only a draft is deleted (badges_guard).
+      if (path.endsWith('/badges')) {
+        const admin = level === 'aal2' && role === 'admin'
+        const method = request.method()
+        const id = new URL(request.url()).searchParams.get('id')?.replace(/^eq\./, '')
+        if (method === 'GET') {
+          return json(route, admin ? server.badges.filter((row) => !id || row.id === id) : [])
+        }
+        if (!admin) {
+          return json(
+            route,
+            { code: '42501', message: 'new row violates row-level security policy' },
+            403,
+          )
+        }
+        const locked = { code: '22023', message: 'badge.locked' }
+        if (method === 'POST') {
+          const body = request.postDataJSON() as Record<string, unknown>
+          if (server.badges.some((row) => row.slug === body.slug)) {
+            return json(route, { code: '23505', message: 'duplicate key value' }, 409)
+          }
+          server.badges.push({ id: randomUUID(), ...body })
+          return route.fulfill({ status: 201, headers: CORS })
+        }
+        const index = server.badges.findIndex((row) => row.id === id)
+        const row = server.badges[index]
+        if (method === 'PATCH') {
+          const body = request.postDataJSON() as Record<string, unknown>
+          const kept = [
+            'slug',
+            'rule',
+            'threshold',
+            'quest_id',
+            'theme_id',
+            'points',
+            'starts_on',
+            'ends_on',
+          ]
+          if (
+            row.status !== 'draft' &&
+            (kept.some((key) => key in body && body[key] !== row[key]) || body.status === 'draft')
+          ) {
+            return json(route, locked, 400)
+          }
+          server.badges[index] = { ...row, ...body }
+          return route.fulfill({ status: 204, headers: CORS })
+        }
+        if (method === 'DELETE') {
+          if (row.status !== 'draft') return json(route, locked, 400)
+          server.badges.splice(index, 1)
           return route.fulfill({ status: 204, headers: CORS })
         }
       }

@@ -34,6 +34,8 @@ import {
   LazyAdminQuestCheckpointScreen,
   LazyAdminQuestScreen,
   LazyAdminQuestsScreen,
+  LazyAdminBadgeScreen,
+  LazyAdminBadgesScreen,
   LazyAdminQuestThemeScreen,
   LazyAdminPartnersScreen,
   LazyAdminScreen,
@@ -171,6 +173,8 @@ export const routes: RouteObject[] = [
       { path: paths.adminQuest, element: <LazyAdminQuestScreen /> },
       { path: paths.adminQuestTheme, element: <LazyAdminQuestThemeScreen /> },
       { path: paths.adminQuestCheckpoint, element: <LazyAdminQuestCheckpointScreen /> },
+      { path: paths.adminBadges, element: <LazyAdminBadgesScreen /> },
+      { path: paths.adminBadge, element: <LazyAdminBadgeScreen /> },
       {
         path: paths.intro,
         element: <IntroScreen />,
