@@ -13,6 +13,7 @@ import {
   text,
 } from './helpers'
 import { BRUNO, ELINA, mockKinServer } from './kinMock'
+import { mockOfficialServer, officialRow, rigaDay, type OfficialRow } from './officialMock'
 import { fakeOpenFreeMap } from './openFreeMapMock'
 import { mockProfileServer } from './profileMock'
 import { coastQuest, mockQuestsServer } from './questsMock'
@@ -71,10 +72,17 @@ const ENDED = challengeRow('ch-ended', {
   quest_title: { en: 'Old town', lv: 'Vecrīga' },
 })
 
-async function start(page: Page, rows: ChallengeRow[], lang = 'en', friends = [ELINA, BRUNO]) {
+async function start(
+  page: Page,
+  rows: ChallengeRow[],
+  lang = 'en',
+  friends = [ELINA, BRUNO],
+  official: OfficialRow[] = [],
+) {
   await mockSupabaseAuth(page)
   await mockProfileServer(page, { display_name: 'Anna Ozola' })
   await mockKinServer(page, { kin: friends.map(friend) })
+  await mockOfficialServer(page, official)
   const server = await mockChallengesServer(page, rows)
   await page.addInitScript((key) => localStorage.setItem(key, '1'), INTRO_SEEN_STORAGE_KEY)
   await startInLanguage(page, lang)
@@ -167,6 +175,53 @@ test('from a quest, a rider challenges friends with a deadline', async ({ page, 
     friends: [ELINA.id],
     days: 14,
   })
+})
+
+const CASTLES = officialRow('castle-month', {
+  title: { en: 'Castle month', lv: 'Piļu mēnesis' },
+  summary: { en: 'Two castle quests this month.', lv: 'Divi piļu uzdevumi šomēnes.' },
+  goal: 'quests_in_theme',
+  theme_name: { en: 'Castles', lv: 'Pilis' },
+  host_name: 'Motoklubs',
+  badge_name: { en: 'Castle keeper', lv: 'Piļu sargs' },
+  badge_icon: 'flag',
+  badge_tone: 'visor',
+  progress: 1,
+})
+const SPRING = officialRow('spring', {
+  title: { en: 'Spring opener', lv: 'Pavasara sākums' },
+  starts_on: rigaDay(10),
+  ends_on: rigaDay(40),
+})
+
+test('official challenges come first: the goal, what it pays, and Join; progress on Ride too', async ({
+  page,
+}) => {
+  const errors = collectErrors(page)
+  await start(page, [], 'en', [ELINA], [CASTLES, SPRING])
+  await page.goto('/quest/challenges')
+  await expect(page.locator('.challenge-group > h2').first()).toHaveText('From RoadKin')
+  const castles = card(page, 'Castle month')
+  await expect(castles).toContainText('Hosted by Motoklubs')
+  await expect(castles).toContainText('Complete 2 quests in Castles · +100 points')
+  await expect(castles).toContainText('Badge: Castle keeper')
+  await expect(castles).toContainText('1 of 2')
+  await castles.getByRole('button', { name: 'Join' }).click()
+  await expect(page.getByText(/^You're in\. What you did since .+ counts\.$/)).toBeVisible()
+  await expect(castles.getByRole('button', { name: 'Join' })).toHaveCount(0)
+  // Not started yet: no Join.
+  const spring = card(page, 'Spring opener')
+  await expect(spring).toContainText('Opens')
+  await expect(spring.getByRole('button', { name: 'Join' })).toHaveCount(0)
+
+  expect(errors).toEqual([])
+
+  // The Ride tab's ride-outs aren't mocked here: only its challenges card is looked at.
+  await page.goto('/ride')
+  const mine = page.getByRole('region', { name: 'Your challenges' })
+  await expect(mine).toContainText('Castle month')
+  await expect(mine).toContainText('1 of 2')
+  await expect(mine).not.toContainText('Spring opener')
 })
 
 test('without friends, it says a challenge is for friends', async ({ page }) => {

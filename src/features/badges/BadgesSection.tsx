@@ -30,6 +30,7 @@ const HOW_PATHS: Record<BadgeRule, string> = {
   ride_outs_joined: paths.ride,
   ride_outs_led: paths.ride,
   groups: groupsTabPath('find'),
+  challenge: paths.questChallenges,
 }
 
 /**

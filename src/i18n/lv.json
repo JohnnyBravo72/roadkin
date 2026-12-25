@@ -1975,7 +1975,8 @@
         "friends": "Draugi",
         "ride_outs_joined": "Dalība izbraucienos, kas notikuši",
         "ride_outs_led": "Vadīti izbraucieni, kas notikuši ar citiem",
-        "groups": "Dalība grupās"
+        "groups": "Dalība grupās",
+        "challenge": "Pabeigts oficiāls izaicinājums"
       },
       "tones": {
         "sun": "Saule",
@@ -2001,6 +2002,51 @@
         "week": "Ierobežotā izdevuma pēdējā diena ir vismaz 7 dienas pēc pirmās.",
         "taken": "Citai nozīmītei ir šis īsais nosaukums.",
         "locked": "Pēc publicēšanas nevar mainīt, par ko to saņem un ko tā dod, un to nevar dzēst.",
+        "failed": "Neizdevās saglabāt. Pārbaudi savienojumu un mēģini vēlreiz."
+      }
+    },
+    "official": {
+      "title": "Izaicinājumi",
+      "add": "Pievienot izaicinājumu",
+      "none": "Oficiālu izaicinājumu vēl nav.",
+      "new": "Jauns izaicinājums",
+      "edit": "Izaicinājums",
+      "missing": "Šī izaicinājuma vairs nav.",
+      "saved": "Izaicinājums saglabāts.",
+      "deleted": "Izaicinājums izdzēsts.",
+      "save": "Saglabāt izaicinājumu",
+      "ethos": "Mērķis visiem, nekad ne sacensība: nav reitinga, nav laika, nekā par ātrumu. Viens tematisks izaicinājums mēnesī.",
+      "lockedNote": "Publicēts: tā mērķis, dienas, punkti un nozīmīte paliek nemainīgi, jo braucēji var būt pievienojušies. Tā vārdus un rīkotāju var mainīt, un to var izņemt no aprites.",
+      "daysNote": "Rīgas dienas, vismaz 7 viena no otras. Ieskaitās tas, ko braucēji izdarīja starp tām, arī pirms pievienošanās.",
+      "pointsNote": "0 vai no 25 līdz 500.",
+      "badgeNote": "Tikai nozīmītes par oficiāla izaicinājuma pabeigšanu (Admin › Nozīmītes).",
+      "noBadge": "Bez nozīmītes",
+      "noHost": "Bez rīkotāja",
+      "hostNote": "Norādīts izaicinājumā, kamēr partneris ir publicēts. Balvu vēl nav.",
+      "fields": {
+        "slug": "Īsais nosaukums",
+        "title": "Nosaukums ({{language}})",
+        "summary": "Apraksts ({{language}})",
+        "goal": "Mērķis",
+        "badge": "Nozīmīte",
+        "host": "Rīkotājs"
+      },
+      "goals": {
+        "quests_in_theme": "Pabeigti uzdevumi tēmā",
+        "quests": "Pabeigti uzdevumi",
+        "checkpoints": "Atzīmes",
+        "km": "Ierakstītie km"
+      },
+      "errors": {
+        "slug": "Izmanto mazos burtus, ciparus un defises, līdz 40.",
+        "title": "Norādi nosaukumu angliski un latviski, līdz 60 rakstzīmēm.",
+        "summary": "Norādi aprakstu angliski un latviski, līdz 300 rakstzīmēm.",
+        "goalValue": "Mērķis ir no 1 līdz 100 000.",
+        "theme": "Izvēlies tēmu.",
+        "points": "Punkti ir 0 vai no 25 līdz 500.",
+        "days": "Izvēlies abas dienas, vismaz 7 viena no otras.",
+        "taken": "Citam izaicinājumam ir šis īsais nosaukums.",
+        "locked": "Pēc publicēšanas nevar mainīt tā mērķi, dienas, punktus un nozīmīti, un to nevar dzēst.",
         "failed": "Neizdevās saglabāt. Pārbaudi savienojumu un mēģini vēlreiz."
       }
     },
@@ -2654,6 +2700,33 @@
         "network": "Nav savienojuma. Mēģini, kad būsi tiešsaistē.",
         "unknown": "Neizdevās. Mēģini vēlreiz."
       }
+    }
+  },
+  "official": {
+    "title": "No RoadKin",
+    "host": "Rīko {{name}}",
+    "goals": {
+      "quests_zero": "Pabeidz {{count}} uzdevumu",
+      "quests_one": "Pabeidz {{count}} uzdevumu",
+      "quests_other": "Pabeidz {{count}} uzdevumus",
+      "quests_in_theme_zero": "Pabeidz {{count}} uzdevumu tēmā {{theme}}",
+      "quests_in_theme_one": "Pabeidz {{count}} uzdevumu tēmā {{theme}}",
+      "quests_in_theme_other": "Pabeidz {{count}} uzdevumus tēmā {{theme}}",
+      "checkpoints_zero": "Atzīmējies {{count}} kontrolpunktos",
+      "checkpoints_one": "Atzīmējies {{count}} kontrolpunktā",
+      "checkpoints_other": "Atzīmējies {{count}} kontrolpunktos",
+      "km_zero": "Nobrauc {{count}} km",
+      "km_one": "Nobrauc {{count}} km",
+      "km_other": "Nobrauc {{count}} km"
+    },
+    "kmNote": "Ieskaita ierakstītos braucienus, kas nāks ar ierakstīšanu.",
+    "join": "Pievienoties",
+    "joined": "Tu piedalies. Ieskaitās tas, ko izdarīji kopš {{date}}.",
+    "none": "Šis izaicinājums tagad nav atvērts.",
+    "done": "Paveikts",
+    "ride": {
+      "title": "Tavi izaicinājumi",
+      "open": "Skatīt izaicinājumus"
     }
   }
 }

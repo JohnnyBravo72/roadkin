@@ -87,3 +87,43 @@
   height: 22px;
   accent-color: var(--accent);
 }
+
+/* Official challenges (M11 task 3): the rider's own progress, the badge it gives. */
+.official-bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--night-3);
+}
+
+.official-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--sun);
+}
+
+.official-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: var(--fs-body-s);
+}
+
+.official-badge .medal {
+  width: 40px;
+  height: 40px;
+}
+
+.official-ride li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+}
+
+.official-ride .num {
+  flex: none;
+  color: var(--muted);
+}

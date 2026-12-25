@@ -99,6 +99,9 @@ export const paths = {
   /** Admin › Badges (M11 task 1): the catalogue; one badge (or 'new'). */
   adminBadges: '/admin/badges',
   adminBadge: '/admin/badges/:badgeId',
+  /** Admin › Challenges (M11 task 3): official and monthly challenges; one (or 'new'). */
+  adminOfficial: '/admin/challenges',
+  adminOfficialChallenge: '/admin/challenges/:challengeId',
   // Before the app
   intro: '/welcome',
   signIn: '/sign-in',
@@ -231,6 +234,11 @@ export function adminPartnerPlacePath(partnerId: string, placeId: string): strin
 /** One quest in the admin area, or 'new'. */
 export function adminQuestPath(questId: string): string {
   return paths.adminQuest.replace(':questId', encodeURIComponent(questId))
+}
+
+/** One official challenge in the admin area, or 'new'. */
+export function adminOfficialChallengePath(challengeId: string): string {
+  return paths.adminOfficialChallenge.replace(':challengeId', encodeURIComponent(challengeId))
 }
 
 /** One badge in the admin area, or 'new'. */

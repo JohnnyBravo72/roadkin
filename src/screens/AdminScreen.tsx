@@ -67,6 +67,9 @@ export default function AdminScreen() {
               <Link to={paths.adminBadges} className="btn btn-ghost">
                 {t('admin.badges.title')}
               </Link>
+              <Link to={paths.adminOfficial} className="btn btn-ghost">
+                {t('admin.official.title')}
+              </Link>
             </section>
           ) : null}
           {staff.role === 'admin' ? <GroupsSwitch /> : null}
