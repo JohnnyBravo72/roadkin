@@ -18,6 +18,7 @@ import {
 } from '../../lib/api/moderation'
 import { GroupBadge } from '../groups/GroupRow'
 import { DeleteMessageSheet } from './DeleteMessageSheet'
+import { CheckinReviews } from './CheckinReviews'
 import { ReportedPhoto } from './ReportedPhoto'
 import { ResetGroupSheet } from './ResetGroupSheet'
 import { useOnline } from '../../pwa/useOnline'
@@ -100,6 +101,8 @@ export function Moderation() {
           </ul>
         </section>
       ) : null}
+      {/* Quests whose check-ins were flagged (M10 task 5). */}
+      {state.status === 'ready' ? <CheckinReviews /> : null}
       {state.status === 'ready' ? (
         <section className="admin-section" aria-labelledby="admin-suspensions">
           <h2 className="h-m" id="admin-suspensions">

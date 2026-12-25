@@ -1558,6 +1558,8 @@
     "safetyFriendAdded": "{{name}} picked you to get their SOS",
     "safetyFriendOptedOut": "{{name}} won't get your SOS",
     "serviceDue": "Service due on your {{destination}}",
+    "checkinApproved": "Your check-ins at {{destination}} were approved",
+    "checkinRejected": "Your check-ins at {{destination}} weren't counted",
     "groupRide": "{{name}} plans a group ride: {{destination}}"
   },
   "riding": {
@@ -2045,6 +2047,28 @@
       "restored": "Put back. The writer is told.",
       "gone": "There's no copy to put back, so it stays deleted. The writer is told.",
       "notAsked": "This review was answered already."
+    },
+    "checkins": {
+      "title": "Check-ins to review",
+      "intro": "These quests wait because a check-in looked unlikely. Look at the check-ins and their photos, then approve the quest (it pays its points) or reject it with a reason the rider sees.",
+      "quest_one": "{{title}} · {{count}} point",
+      "quest_other": "{{title}} · {{count}} points",
+      "reading": "{{distance}} m from the checkpoint, accurate to {{accuracy}} m",
+      "travel": "Travel: {{km}} km from the rider's previous check-in, {{minutes}} min before",
+      "flags": {
+        "travel": "Travel: unlikely after the rider's previous check-in",
+        "tries": "Many failed tries at this checkpoint before it"
+      },
+      "approve": "Approve",
+      "approveSure": "Approve: it pays its points",
+      "rejectOpen": "Reject…",
+      "reject": "Reject",
+      "cancel": "Cancel",
+      "reason": "Why (the rider sees this)",
+      "reasonHint": "The rider can then check in again at these checkpoints.",
+      "approved": "Approved. The quest pays its points.",
+      "rejected": "Rejected. The rider sees why.",
+      "notPending": "Already decided by someone else."
     }
   },
   "report": {
@@ -2282,7 +2306,7 @@
       "done": "Checked in at {{name}}",
       "next": "Carry on to the next checkpoint, today or another day.",
       "complete": "That was the last one: the quest is complete.",
-      "review": "That was the last one. Your check-ins are being checked; you'll see the result on the quest's page.",
+      "review": "That was the last one. Your check-ins are waiting for review; you'll get a notification when they're checked.",
       "tooFar_one": "You're {{count}} m from the checkpoint. Get within {{radius}} m of it, then try again.",
       "tooFar_other": "You're {{count}} m from the checkpoint. Get within {{radius}} m of it, then try again.",
       "poorAccuracy": "Your position isn't accurate enough yet: it has to be within 50 m. Try again outdoors, away from tall buildings.",
@@ -2312,10 +2336,11 @@
       "count_other": "{{count}} of {{total}} checked in.",
       "later": "You can carry on another day.",
       "complete": "Quest complete",
-      "review": "Checking your check-ins",
+      "review": "Waiting for review",
       "done": "Checked in",
       "checking": "Being checked",
-      "checkIn": "Check in"
+      "checkIn": "Check in",
+      "rejected": "These check-ins weren't counted: {{reason}} Check in again where it says Check in."
     },
     "card": {
       "open": "Make a quest card",

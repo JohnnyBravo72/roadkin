@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/icons/Icon'
-import { openReportedPhoto } from '../../lib/api/moderation'
+import { openCheckinPhoto, openReportedPhoto } from '../../lib/api/moderation'
 import { useOnline } from '../../pwa/useOnline'
 
 type State =
@@ -16,7 +16,9 @@ type State =
  * in the audit log, and the photo comes through a link valid for 60 seconds. It is kept on this
  * phone only while it is shown, never in the app's offline cache.
  */
-export function ReportedPhoto({ reportId }: { reportId: string }) {
+export function ReportedPhoto(
+  props: { reportId: string; checkinId?: never } | { checkinId: string; reportId?: never },
+) {
   const { t } = useTranslation()
   const online = useOnline()
   const [state, setState] = useState<State>({ step: 'closed' })
@@ -30,7 +32,10 @@ export function ReportedPhoto({ reportId }: { reportId: string }) {
 
   async function open() {
     setState({ step: 'opening' })
-    const opened = await openReportedPhoto(reportId)
+    // A report's photo, or a flagged check-in's for its review (M10 task 5).
+    const opened = props.reportId
+      ? await openReportedPhoto(props.reportId)
+      : await openCheckinPhoto(props.checkinId as string)
     if (opened.ok) return setState({ step: 'open', url: opened.url })
     setState({ step: opened.error === 'none' ? 'none' : 'failed' })
   }

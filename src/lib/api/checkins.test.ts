@@ -47,7 +47,13 @@ describe("a rider's progress on a quest", () => {
   })
 
   it('reads the run and its check-ins: done, being checked, or a photo still to send', async () => {
-    tables.quest_runs = { id: 'r1', status: 'active', review: 'none', completed_at: null }
+    tables.quest_runs = {
+      id: 'r1',
+      status: 'active',
+      review: 'none',
+      completed_at: null,
+      review_note: null,
+    }
     tables.checkins = [
       { checkpoint_id: 'c1', status: 'done', photo_due_by: '2026-12-25T09:10:00Z' },
       { checkpoint_id: 'c2', status: 'flagged', photo_due_by: '2026-12-25T09:20:00Z' },
@@ -62,6 +68,7 @@ describe("a rider's progress on a quest", () => {
         status: 'active',
         review: 'none',
         completedAt: null,
+        reviewNote: null,
         checkpoints: { c1: 'done', c2: 'checking', c3: 'awaitingPhoto' },
       },
     })

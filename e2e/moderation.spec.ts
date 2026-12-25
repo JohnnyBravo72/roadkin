@@ -103,10 +103,15 @@ const WAITING_REVIEW: SuspensionRow = {
   review_answer: null,
 }
 
+// A week from now at midday, so the card shows it whatever day the tests run.
+const SUSPENDED_UNTIL = new Date(
+  Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate() + 7, 12),
+)
+
 const SUSPENDED: MySuspensionRow = {
   reason: 'Threats to another rider',
-  until: '2026-12-25T10:00:00Z',
-  from_at: '2026-12-18T10:00:00Z',
+  until: SUSPENDED_UNTIL.toISOString(),
+  from_at: new Date(SUSPENDED_UNTIL.getTime() - 14 * 86_400_000).toISOString(),
   review_asked_at: null,
   review_answer: null,
 }
@@ -276,6 +281,99 @@ test('a reported photo opens only when the moderator asks, and a removed one can
   expect(errors).toEqual([])
 })
 
+test('flagged check-ins: the moderator sees them, opens a photo, approves one quest and rejects another (M10)', async ({
+  page,
+}) => {
+  const errors = collectErrors(page)
+  const photo = 'b7/00000000-0000-4000-8000-00000000c0a1.webp'
+  const files: [string, { bytes: Buffer; contentType: string }][] = [
+    [photo, { bytes: await storedPhoto(page, 1200, 900), contentType: 'image/jpeg' }],
+  ]
+  await start(page)
+  await mockAdminServer(page, 'moderator', { verified: true })
+  const checkin = (extra: Record<string, unknown>) => ({
+    id: '00000000-0000-4000-8000-00000000c0a1',
+    position: 2,
+    name: { en: 'Liepāja harbour', lv: 'Liepājas osta' },
+    at: '2026-12-24T10:12:00Z',
+    distance_m: 12,
+    accuracy_m: 8,
+    status: 'flagged',
+    flags: ['travel'],
+    has_photo: true,
+    previous_km: 192.3,
+    previous_minutes: 4,
+    ...extra,
+  })
+  const review = (run: string, name: string, extra: Record<string, unknown>) => ({
+    run_id: run,
+    quest_id: 'q1',
+    quest_title: { en: 'West coast', lv: 'Rietumu krasts' },
+    quest_points: 200,
+    rider_id: 'b7',
+    display_name: name,
+    handle: null,
+    started_at: '2026-12-24T09:00:00Z',
+    checkins: [checkin(extra)],
+  })
+  const server = await mockModerationServer(page, {
+    checkinReviews: [
+      review('run-a', 'Ance', {}),
+      review('run-b', 'Bruno', {
+        id: '00000000-0000-4000-8000-00000000c0b2',
+        flags: ['tries'],
+        has_photo: false,
+        previous_km: null,
+        previous_minutes: null,
+      }),
+    ],
+    checkinPhotos: { '00000000-0000-4000-8000-00000000c0a1': photo },
+    files,
+  })
+  await enterCode(page)
+
+  const section = page.getByRole('region', { name: 'Check-ins to review' })
+  const ance = section.getByRole('listitem').filter({ hasText: 'Ance' }).first()
+  await expect(ance).toContainText('West coast · 200 points')
+  await expect(ance).toContainText('12 m from the checkpoint, accurate to 8 m')
+  await expect(ance).toContainText(
+    "Travel: 192.3 km from the rider's previous check-in, 4 min before",
+  )
+  // Never a speed.
+  await expect(section).not.toContainText('km/h')
+  // The photo opens only on a tap, through its 60-second link.
+  expect(server.opened).toEqual([])
+  await ance.getByRole('button', { name: 'Open the photo' }).click()
+  await expect(ance.getByRole('img', { name: 'The reported photo' })).toHaveAttribute(
+    'src',
+    /^blob:/,
+  )
+  expect(server.opened).toEqual(['00000000-0000-4000-8000-00000000c0a1'])
+
+  await ance.getByRole('button', { name: 'Approve', exact: true }).click()
+  await ance.getByRole('button', { name: 'Approve: it pays its points' }).click()
+  await expect(toastRegion(page)).toContainText('Approved. The quest pays its points.')
+  expect(server.calls.find((call) => call.fn === 'answer_checkin_review')?.body).toMatchObject({
+    run: 'run-a',
+    approve: true,
+  })
+
+  const bruno = section.getByRole('listitem').filter({ hasText: 'Bruno' }).first()
+  await expect(bruno).toContainText('Many failed tries at this checkpoint before it')
+  await bruno.getByRole('button', { name: 'Reject…' }).click()
+  await expect(bruno.getByRole('button', { name: 'Reject', exact: true })).toBeDisabled()
+  await bruno.getByLabel('Why (the rider sees this)').fill('The photo is from the gallery')
+  await bruno.getByRole('button', { name: 'Reject', exact: true }).click()
+  await expect(toastRegion(page)).toContainText('Rejected. The rider sees why.')
+  expect(server.calls.filter((call) => call.fn === 'answer_checkin_review').at(-1)?.body).toEqual({
+    run: 'run-b',
+    approve: false,
+    reason: 'The photo is from the gallery',
+  })
+  await expect(section).toHaveCount(0)
+  expect(errors).toEqual([])
+})
+
 test('a group report names the part; the moderator resets it with a reason, and answers a review', async ({
   page,
 }) => {
@@ -404,7 +502,9 @@ test('a suspended rider sees why on Home, asks once for a review, and is told wh
 
   const card = page.getByRole('region', { name: 'Your account is suspended' })
   await expect(card).toContainText('Threats to another rider')
-  await expect(card).toContainText(/Until 25 Dec 2026/)
+  await expect(card).toContainText(
+    `Until ${new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(SUSPENDED_UNTIL)}`,
+  )
   await expect(card).toContainText('SOS always works')
   await expectSosOnScreen(page)
   await card.getByRole('button', { name: 'Ask for a review' }).click()

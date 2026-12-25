@@ -23,6 +23,8 @@ export interface CheckinServer {
     status: 'active' | 'completed' | 'abandoned'
     review: string
     completed_at: string | null
+    /** Why a review didn't count the flagged check-ins (M10 task 5). */
+    review_note?: string | null
   } | null
   checkins: CheckinRow[]
   files: Map<string, StoredFile>

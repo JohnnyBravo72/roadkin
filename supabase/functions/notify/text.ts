@@ -17,6 +17,8 @@ export interface PushRow {
   group_id: string | null
   /** The SOS an entry is about (M6 task 6); missing from a database before it. */
   sos_id?: string | null
+  /** The quest a review of check-ins is about (M10 task 5). Never the reason: that is inbox only. */
+  quest_id?: string | null
 }
 
 /** One row of push_summary_job(): how much waited while the rider rode (D63). */
@@ -86,6 +88,8 @@ export const LINES: Record<string, Record<string, Line>> = {
     safety_friend_added: (name) => `${name} picked you to get their SOS`,
     safety_friend_opted_out: (name) => `${name} won't get your SOS`,
     service_due: (_, bike) => `Service due on your ${bike}`,
+    checkin_approved: (_, quest) => `Your check-ins at ${quest} were approved`,
+    checkin_rejected: (_, quest) => `Your check-ins at ${quest} weren't counted`,
   },
   lv: {
     friend_request: (name) => `${name} vēlas būt tavs draugs`,
@@ -128,6 +132,8 @@ export const LINES: Record<string, Record<string, Line>> = {
     safety_friend_added: (name) => `${name} izvēlējās tevi saņemt savu SOS`,
     safety_friend_opted_out: (name) => `${name} nesaņems tavu SOS`,
     service_due: (_, bike) => `Laiks apkopei: ${bike}`,
+    checkin_approved: (_, quest) => `Tavas atzīmes apstiprinātas: ${quest}`,
+    checkin_rejected: (_, quest) => `Tavas atzīmes netika ieskaitītas: ${quest}`,
   },
   ru: {
     friend_request: (name) => `${name} хочет добавить тебя в друзья`,
@@ -171,6 +177,8 @@ export const LINES: Record<string, Record<string, Line>> = {
     safety_friend_added: (name) => `Ты будешь получать SOS: ${name}`,
     safety_friend_opted_out: (name) => `${name} не будет получать твой SOS`,
     service_due: (_, bike) => `Пора на ТО: ${bike}`,
+    checkin_approved: (_, quest) => `Твои отметки одобрены: ${quest}`,
+    checkin_rejected: (_, quest) => `Твои отметки не засчитаны: ${quest}`,
   },
 }
 
@@ -193,7 +201,7 @@ export function pushMessage(row: PushRow): PushMessage | null {
   return {
     body: line(row.display_name ?? A_RIDER[language], row.destination_name ?? ''),
     path: pathOf(row),
-    tag: `${row.kind}:${row.ride_out_id ?? row.group_id ?? row.sos_id ?? ''}:${row.rider_id ?? ''}`,
+    tag: `${row.kind}:${row.ride_out_id ?? row.group_id ?? row.sos_id ?? row.quest_id ?? ''}:${row.rider_id ?? ''}`,
   }
 }
 
@@ -277,6 +285,8 @@ function pathOf(row: PushRow): string {
   if (row.kind === 'safety_friend_opted_out') return 'settings/sos/friends'
   // A service that is due (M8 task 4): the Garage, where each bike shows its next one.
   if (row.kind === 'service_due') return 'garage'
+  // A review of the rider's check-ins (M10 task 5): the quest's page says where they stand.
+  if (row.kind.startsWith('checkin_') && row.quest_id) return `quests/${row.quest_id}`
   if (row.kind === 'friend_request') return 'friends?tab=requests'
   if (row.kind === 'contact_opted_out') return 'settings/sos/contacts'
   // Home shows a suspension: why, until when, and the review.

@@ -72,6 +72,28 @@ test('Mark all read; a ride the rider was taken off opens nothing', async ({ pag
   expect(inbox.marked).toEqual([null])
 })
 
+test("a review of the rider's check-ins opens the quest; a rejected one says why (M10 task 5)", async ({
+  page,
+}) => {
+  const quest = '00000000-0000-4000-8000-0000000000f1'
+  await start(page, [
+    inboxRow('checkin_rejected', {
+      destination_name: 'Liepāja',
+      quest_id: quest,
+      note: "The photo isn't at the harbour.",
+    }),
+    inboxRow('checkin_approved', { destination_name: 'Rīga', quest_id: quest }),
+  ])
+  await page.goto('/inbox')
+  const rejected = page.getByRole('link', { name: /Your check-ins at Liepāja weren't counted/ })
+  await expect(rejected).toContainText("The photo isn't at the harbour.")
+  await expect(
+    page.getByRole('link', { name: /Your check-ins at Rīga were approved/ }),
+  ).toBeVisible()
+  await rejected.click()
+  await expect(page).toHaveURL(new RegExp(`/quests/${quest}$`))
+})
+
 test("a report's outcome says what was decided, and the reporter may ask once for another look", async ({
   page,
 }) => {

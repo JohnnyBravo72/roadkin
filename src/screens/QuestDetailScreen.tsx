@@ -192,11 +192,22 @@ function QuestProgressLine({
   if (progress.review === 'pending') {
     return <p className="quest-progress is-checking">{t('quests.progress.review')}</p>
   }
+  // A review didn't count the flagged check-ins: why, and they can be done again (M10 task 5).
+  const rejected =
+    progress.review === 'rejected' && progress.reviewNote ? (
+      <p className="form-msg" role="status">
+        <Icon name="info" />
+        {t('quests.progress.rejected', { reason: progress.reviewNote })}
+      </p>
+    ) : null
   const count = Object.values(progress.checkpoints).filter((s) => s !== 'awaitingPhoto').length
   return (
-    <p className="quest-progress">
-      {t('quests.progress.count', { count, total })} {t('quests.progress.later')}
-    </p>
+    <>
+      {rejected}
+      <p className="quest-progress">
+        {t('quests.progress.count', { count, total })} {t('quests.progress.later')}
+      </p>
+    </>
   )
 }
 

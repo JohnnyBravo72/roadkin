@@ -104,6 +104,8 @@ function InboxRow({ entry }: { entry: InboxEntry }) {
       <Icon name={INBOX_ICONS[entry.kind]} />
       <span className="inbox-row__text">
         <span className="inbox-row__line">{inboxText(entry, t)}</span>
+        {/* Why check-ins weren't counted: here and on the quest's page, never in a push. */}
+        {entry.note ? <span className="inbox-row__note">{entry.note}</span> : null}
         <span className="inbox-row__age">{inboxAge(entry.at, now, i18n.language)}</span>
       </span>
       {entry.read ? null : (

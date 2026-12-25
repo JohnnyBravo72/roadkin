@@ -50,6 +50,8 @@ const KEYS = {
   safety_friend_added: 'safetyFriendAdded',
   safety_friend_opted_out: 'safetyFriendOptedOut',
   service_due: 'serviceDue',
+  checkin_approved: 'checkinApproved',
+  checkin_rejected: 'checkinRejected',
 } as const
 
 const row = (extra: Partial<PushRow>): PushRow => ({
@@ -152,6 +154,26 @@ describe('the text of a push', () => {
       body: 'Service due on your Honda',
       path: 'garage',
     })
+  })
+
+  it("opens the quest's page for a review of the rider's check-ins, and never gives the reason", () => {
+    const review = { display_name: null, rider_id: null, destination_name: 'Liepāja' }
+    expect(pushMessage(row({ ...review, kind: 'checkin_approved', quest_id: 'q1' }))).toMatchObject(
+      {
+        body: 'Your check-ins at Liepāja were approved',
+        path: 'quests/q1',
+        tag: 'checkin_approved:q1:',
+      },
+    )
+    expect(pushMessage(row({ ...review, kind: 'checkin_rejected', quest_id: 'q1' }))).toMatchObject(
+      {
+        body: "Your check-ins at Liepāja weren't counted",
+        path: 'quests/q1',
+      },
+    )
+    expect(pushMessage(row({ ...review, kind: 'checkin_rejected', quest_id: null }))?.path).toBe(
+      'inbox',
+    )
   })
 
   it('opens Invitations for an invite, and the group for a request or a request let in', () => {

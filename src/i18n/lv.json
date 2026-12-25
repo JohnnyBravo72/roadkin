@@ -1575,6 +1575,8 @@
     "safetyFriendAdded": "{{name}} izvēlējās tevi saņemt savu SOS",
     "safetyFriendOptedOut": "{{name}} nesaņems tavu SOS",
     "serviceDue": "Laiks apkopei: {{destination}}",
+    "checkinApproved": "Tavas atzīmes apstiprinātas: {{destination}}",
+    "checkinRejected": "Tavas atzīmes netika ieskaitītas: {{destination}}",
     "groupRide": "{{name}} plāno grupas braucienu: {{destination}}"
   },
   "riding": {
@@ -2066,6 +2068,29 @@
       "restored": "Atjaunots. Autoram paziņots.",
       "gone": "Nav kopijas, ko atjaunot, tāpēc ziņa paliek izdzēsta. Autoram paziņots.",
       "notAsked": "Uz šo lūgumu jau atbildēts."
+    },
+    "checkins": {
+      "title": "Pārbaudāmās atzīmes",
+      "intro": "Šie uzdevumi gaida, jo kāda atzīme šķita maz ticama. Apskati atzīmes un to foto, tad apstiprini uzdevumu (tas dod savus punktus) vai noraidi to ar iemeslu, ko braucējs redz.",
+      "quest_zero": "{{title}} · {{count}} punktu",
+      "quest_one": "{{title}} · {{count}} punkts",
+      "quest_other": "{{title}} · {{count}} punkti",
+      "reading": "{{distance}} m no kontrolpunkta, precizitāte {{accuracy}} m",
+      "travel": "Ceļš: {{km}} km no braucēja iepriekšējās atzīmes, {{minutes}} min pirms tam",
+      "flags": {
+        "travel": "Ceļš: maz ticams pēc braucēja iepriekšējās atzīmes",
+        "tries": "Pirms tās daudz neizdevušos mēģinājumu šajā kontrolpunktā"
+      },
+      "approve": "Apstiprināt",
+      "approveSure": "Apstiprināt: tas dod savus punktus",
+      "rejectOpen": "Noraidīt…",
+      "reject": "Noraidīt",
+      "cancel": "Atcelt",
+      "reason": "Kāpēc (braucējs to redz)",
+      "reasonHint": "Tad braucējs var šajos kontrolpunktos atzīmēties vēlreiz.",
+      "approved": "Apstiprināts. Uzdevums dod savus punktus.",
+      "rejected": "Noraidīts. Braucējs redz, kāpēc.",
+      "notPending": "Kāds cits jau ir izlēmis."
     }
   },
   "report": {
@@ -2316,7 +2341,7 @@
       "done": "Atzīmēts kontrolpunktā {{name}}",
       "next": "Turpini uz nākamo kontrolpunktu, šodien vai citu dienu.",
       "complete": "Tas bija pēdējais: uzdevums ir izpildīts.",
-      "review": "Tas bija pēdējais. Tavas atzīmes tiek pārbaudītas; rezultātu redzēsi uzdevuma lapā.",
+      "review": "Tas bija pēdējais. Tavas atzīmes gaida pārskatīšanu; saņemsi paziņojumu, kad tās būs pārbaudītas.",
       "tooFar_zero": "Līdz kontrolpunktam ir {{count}} m. Pietuvojies tam līdz {{radius}} m un mēģini vēlreiz.",
       "tooFar_one": "Līdz kontrolpunktam ir {{count}} m. Pietuvojies tam līdz {{radius}} m un mēģini vēlreiz.",
       "tooFar_other": "Līdz kontrolpunktam ir {{count}} m. Pietuvojies tam līdz {{radius}} m un mēģini vēlreiz.",
@@ -2349,10 +2374,11 @@
       "count_other": "Atzīmēti {{count}} no {{total}}.",
       "later": "Vari turpināt citu dienu.",
       "complete": "Uzdevums izpildīts",
-      "review": "Tavas atzīmes tiek pārbaudītas",
+      "review": "Gaida pārskatīšanu",
       "done": "Atzīmēts",
       "checking": "Tiek pārbaudīts",
-      "checkIn": "Atzīmēties"
+      "checkIn": "Atzīmēties",
+      "rejected": "Šīs atzīmes netika ieskaitītas: {{reason}} Atzīmējies vēlreiz tur, kur rakstīts „Atzīmēties”."
     },
     "card": {
       "open": "Izveidot uzdevuma kartīti",

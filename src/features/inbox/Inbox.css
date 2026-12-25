@@ -75,6 +75,10 @@ a.inbox-row:focus-visible {
   font-weight: 700;
 }
 
+.inbox-row__note {
+  font-size: var(--fs-body-s);
+}
+
 .inbox-row__age {
   font-size: var(--fs-body-xs);
   color: var(--muted);

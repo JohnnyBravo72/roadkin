@@ -1,6 +1,7 @@
+import type { TFunction } from 'i18next'
 import { describe, expect, it } from 'vitest'
 import type { InboxEntry } from '../../lib/api/inbox'
-import { inboxAge, inboxTarget } from './inboxEntry'
+import { inboxAge, inboxTarget, inboxText } from './inboxEntry'
 
 const entry = (extra: Partial<InboxEntry>): InboxEntry => ({
   id: 'n1',
@@ -14,6 +15,8 @@ const entry = (extra: Partial<InboxEntry>): InboxEntry => ({
   destination: 'Sigulda',
   groupId: null,
   sosId: null,
+  questId: null,
+  note: null,
   ...extra,
 })
 
@@ -67,9 +70,28 @@ describe('what an entry opens', () => {
     )
   })
 
+  it("a review of the rider's check-ins opens the quest's page (M10 task 5)", () => {
+    expect(inboxTarget(entry({ kind: 'checkinApproved', questId: 'q1' }))).toBe('/quests/q1')
+    expect(inboxTarget(entry({ kind: 'checkinRejected', questId: null }))).toBeNull()
+  })
+
   it("a report's outcome opens nothing: asking for another look is in the entry itself", () => {
     expect(inboxTarget(entry({ kind: 'reportActioned' }))).toBeNull()
     expect(inboxTarget(entry({ kind: 'reportDismissed' }))).toBeNull()
+  })
+})
+
+describe('what an entry says', () => {
+  const t = ((key: string, values?: Record<string, string>) =>
+    values ? `${key} ${JSON.stringify(values)}` : key) as unknown as TFunction
+
+  it('a rejected review names the quest; the reason is a line of its own, which a push never repeats', () => {
+    expect(
+      inboxText(
+        entry({ kind: 'checkinRejected', destination: 'Liepāja', note: 'Not at the harbour' }),
+        t,
+      ),
+    ).toBe('inbox.checkinRejected {"name":"kin.aRider","destination":"Liepāja"}')
   })
 })
 

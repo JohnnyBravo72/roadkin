@@ -751,6 +751,8 @@ export type Database = {
           held: boolean
           id: string
           kind: string
+          note: string | null
+          quest_id: string | null
           read_at: string | null
           report_id: string | null
           ride_out_id: string | null
@@ -767,6 +769,8 @@ export type Database = {
           held?: boolean
           id?: string
           kind: string
+          note?: string | null
+          quest_id?: string | null
           read_at?: string | null
           report_id?: string | null
           ride_out_id?: string | null
@@ -782,6 +786,8 @@ export type Database = {
           held?: boolean
           id?: string
           kind?: string
+          note?: string | null
+          quest_id?: string | null
           read_at?: string | null
           report_id?: string | null
           ride_out_id?: string | null
@@ -802,6 +808,13 @@ export type Database = {
             columns: ["group_id"]
             isOneToOne: false
             referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_quest_id_fkey"
+            columns: ["quest_id"]
+            isOneToOne: false
+            referencedRelation: "quests"
             referencedColumns: ["id"]
           },
           {
@@ -1194,6 +1207,7 @@ export type Database = {
           id: string
           quest_id: string
           review: string
+          review_note: string | null
           rider_id: string
           started_at: string
           status: string
@@ -1204,6 +1218,7 @@ export type Database = {
           id?: string
           quest_id: string
           review?: string
+          review_note?: string | null
           rider_id: string
           started_at?: string
           status?: string
@@ -1213,6 +1228,7 @@ export type Database = {
           id?: string
           quest_id?: string
           review?: string
+          review_note?: string | null
           rider_id?: string
           started_at?: string
           status?: string
@@ -1850,6 +1866,10 @@ export type Database = {
         }[]
       }
       add_sos_friend: { Args: { friend: string }; Returns: string }
+      answer_checkin_review: {
+        Args: { approve: boolean; reason?: string; run: string }
+        Returns: string
+      }
       answer_find_me: { Args: { find_me: boolean }; Returns: string }
       answer_group_invite: {
         Args: { accept: boolean; group_id: string }
@@ -1934,6 +1954,27 @@ export type Database = {
         Args: { batch?: number }
         Returns: {
           name: string
+        }[]
+      }
+      checkin_photo_files_in_use: { Args: { names: string[] }; Returns: number }
+      checkin_photo_files_to_delete: {
+        Args: { batch?: number }
+        Returns: {
+          name: string
+        }[]
+      }
+      checkin_review_queue: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          checkins: Json
+          display_name: string
+          handle: string
+          quest_id: string
+          quest_points: number
+          quest_title: Json
+          rider_id: string
+          run_id: string
+          started_at: string
         }[]
       }
       confirm_age: { Args: Record<PropertyKey, never>; Returns: undefined }
@@ -2360,6 +2401,8 @@ export type Database = {
           group_id: string
           id: string
           kind: string
+          note: string
+          quest_id: string
           read_at: string
           ride_out_id: string
           rider_id: string
@@ -2502,6 +2545,7 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      open_checkin_photo: { Args: { checkin: string }; Returns: string }
       open_direct_chat: { Args: { rider: string }; Returns: string }
       open_kin_invite: {
         Args: { code: string }
@@ -2588,6 +2632,7 @@ export type Database = {
           kind: string
           language: string
           p256dh: string
+          quest_id: string
           ride_out_id: string
           rider_id: string
           sos_id: string
