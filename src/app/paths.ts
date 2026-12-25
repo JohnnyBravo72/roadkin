@@ -93,6 +93,9 @@ export const paths = {
   adminQuest: '/admin/quests/:questId',
   adminQuestTheme: '/admin/quests/themes/:themeId',
   adminQuestCheckpoint: '/admin/quests/:questId/checkpoints/:checkpointId',
+  /** Admin › Badges (M11 task 1): the catalogue; one badge (or 'new'). */
+  adminBadges: '/admin/badges',
+  adminBadge: '/admin/badges/:badgeId',
   // Before the app
   intro: '/welcome',
   signIn: '/sign-in',
@@ -225,6 +228,11 @@ export function adminPartnerPlacePath(partnerId: string, placeId: string): strin
 /** One quest in the admin area, or 'new'. */
 export function adminQuestPath(questId: string): string {
   return paths.adminQuest.replace(':questId', encodeURIComponent(questId))
+}
+
+/** One badge in the admin area, or 'new'. */
+export function adminBadgePath(badgeId: string): string {
+  return paths.adminBadge.replace(':badgeId', encodeURIComponent(badgeId))
 }
 
 /** One quest theme in the admin area, or 'new'. */

@@ -680,12 +680,102 @@ test('a published quest is copied as a new version, its checkpoints moved and a 
   expect(errors).toEqual([])
 })
 
+test('an admin adds badges; a published one keeps what earns it (M11 task 1)', async ({ page }) => {
+  const errors = collectErrors(page)
+  await start(page)
+  const server = await mockAdminServer(page, 'admin', { verified: true, codeHoursAgo: 1 })
+  await page.goto('/admin')
+  await page.getByRole('link', { name: 'Badges' }).click()
+  await expect(page.getByText('No badges yet.')).toBeVisible()
+  await expect(page.getByText(/^Badges never reward speed/)).toBeVisible()
+
+  await page.getByRole('link', { name: 'Add a badge' }).click()
+  await page.getByLabel('Short name').fill('First Quest')
+  await page.getByRole('button', { name: 'Save badge' }).click()
+  await expect(page.getByRole('alert')).toHaveText(
+    'Use small letters, numbers and hyphens, up to 40.',
+  )
+  await page.getByLabel('Short name').fill('first-quest')
+  await page.getByLabel('Name in English').fill('First quest')
+  await page.getByLabel('Name in Latvian').fill('Pirmais uzdevums')
+  await page.getByLabel('How to earn it, in English').fill('Complete any quest.')
+  await page.getByLabel('How to earn it, in Latvian').fill('Pabeidz jebkuru uzdevumu.')
+  await page.getByLabel('Points').fill('10')
+  await page.getByRole('button', { name: 'Save badge' }).click()
+  await expect(page.getByRole('alert')).toHaveText('Points are 0, or 25 to 250.')
+  await page.getByLabel('Points').fill('50')
+  await page.getByRole('button', { name: 'Published' }).click()
+  await page.getByRole('button', { name: 'Save badge' }).click()
+  await expect(page.getByText('Badge saved.')).toBeVisible()
+  expect(server.badges).toMatchObject([
+    {
+      slug: 'first-quest',
+      category: 'quests',
+      rule: 'quests',
+      threshold: 1,
+      points: 50,
+      status: 'published',
+    },
+  ])
+  const first = page.getByRole('link', { name: /First quest/ })
+  await expect(first).toContainText('Published · 50 points')
+
+  // Published: what earns it and what it pays are shown, not changed; its words may change.
+  await first.click()
+  await expect(page.getByText(/^Published: what earns it/)).toBeVisible()
+  await expect(page.getByLabel('Points')).toBeDisabled()
+  await expect(page.getByLabel('Earned for')).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Delete draft' })).toHaveCount(0)
+  await page.getByLabel('Name in English').fill('First of many')
+  await page.getByRole('button', { name: 'Save badge' }).click()
+  await expect(page.getByText('Badge saved.')).toBeVisible()
+  expect(server.badges[0]).toMatchObject({ name: { en: 'First of many' }, points: 50 })
+
+  // A limited edition for bikes: no points, and open for at least a week.
+  await page.getByRole('link', { name: 'Add a badge' }).click()
+  await page.getByLabel('Short name').fill('midsummer')
+  await page.getByRole('button', { name: 'Season' }).click()
+  await page.getByLabel('Name in English').fill('Midsummer')
+  await page.getByLabel('Name in Latvian').fill('Jāņi')
+  await page.getByLabel('How to earn it, in English').fill('Add a bike in Midsummer week.')
+  await page.getByLabel('How to earn it, in Latvian').fill('Pievieno motociklu Jāņu nedēļā.')
+  await page.getByLabel('Earned for').selectOption('bikes')
+  await expect(page.getByLabel('Points')).toBeDisabled()
+  await expect(page.getByText(/pay no points/)).toBeVisible()
+  await page.getByLabel('First day').fill('2027-06-20')
+  await page.getByLabel('Last day').fill('2027-06-25')
+  await page.getByRole('button', { name: 'Save badge' }).click()
+  await expect(page.getByRole('alert')).toHaveText(
+    "A limited edition's last day is at least 7 days after its first.",
+  )
+  await page.getByLabel('Last day').fill('2027-06-27')
+  await page.getByRole('button', { name: 'Save badge' }).click()
+  await expect(page.getByText('Badge saved.')).toBeVisible()
+  expect(server.badges[1]).toMatchObject({
+    slug: 'midsummer',
+    rule: 'bikes',
+    points: 0,
+    starts_on: '2027-06-20',
+    ends_on: '2027-06-27',
+    status: 'draft',
+  })
+  await expect(page.getByRole('heading', { name: 'Limited edition' })).toBeVisible()
+
+  await page.getByRole('link', { name: /Midsummer/ }).click()
+  await page.getByRole('button', { name: 'Delete draft' }).click()
+  await page.getByRole('button', { name: 'Tap again to delete' }).click()
+  await expect(page.getByText('Badge deleted.')).toBeVisible()
+  expect(server.badges).toHaveLength(1)
+  expect(errors).toEqual([])
+})
+
 test('a moderator has no Partners', async ({ page }) => {
   await start(page)
   await mockAdminServer(page, 'moderator', { verified: true, codeHoursAgo: 1 })
   await page.goto('/admin')
   await expect(page.getByRole('heading', { name: 'Reports' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Partners' })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Badges' })).toHaveCount(0)
   await page.goto('/admin/partners')
   await expect(page).toHaveURL(/\/admin$/)
 })

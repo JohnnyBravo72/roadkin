@@ -1898,6 +1898,93 @@
         "failed": "That didn't save. Check your connection and try again."
       }
     },
+    "badges": {
+      "title": "Badges",
+      "add": "Add a badge",
+      "none": "No badges yet.",
+      "newBadge": "New badge",
+      "editBadge": "Badge",
+      "missing": "This badge isn't there any more.",
+      "saved": "Badge saved.",
+      "deleted": "Badge deleted.",
+      "save": "Save badge",
+      "delete": "Delete draft",
+      "ethos": "Badges never reward speed, km in one day, riding at night, daily streaks or answering an SOS: there is no rule for them.",
+      "lockedNote": "Published: what earns it and what it pays stay as they are, as riders may already have it. Its words, medal and order may change, and it may be retired.",
+      "slugNote": "Small letters, numbers and hyphens, such as first-quest. It never changes once the badge is published.",
+      "limited": "Limited edition",
+      "limitedNote": "Leave both empty for a badge that is always open. A limited edition counts only what is done between these days (Riga time), at least 7 days apart, and is never awarded after the last one.",
+      "kmNote": "Counts recorded rides, which come with Record. Until then nobody earns it.",
+      "pickQuest": "Pick a quest",
+      "pointsNote": "0, or 25 to 250.",
+      "noPointsNote": "Badges for bikes, service reminders, friends, ride-outs and groups pay no points.",
+      "pointsShort_one": "{{count}} point",
+      "pointsShort_other": "{{count}} points",
+      "fields": {
+        "slug": "Short name",
+        "category": "Category",
+        "name": "Name in {{language}}",
+        "how": "How to earn it, in {{language}}",
+        "icon": "Medal",
+        "tone": "Colour",
+        "rule": "Earned for",
+        "threshold": "How many",
+        "km": "Kilometres",
+        "quest": "Quest",
+        "theme": "Theme",
+        "points": "Points",
+        "startsOn": "First day",
+        "endsOn": "Last day",
+        "status": "Status"
+      },
+      "categories": {
+        "distance": "Distance",
+        "quests": "Quests",
+        "themes": "Themes",
+        "community": "Community",
+        "garage": "Garage",
+        "season": "Season"
+      },
+      "rules": {
+        "quests": "Completed quests",
+        "quest": "One quest completed",
+        "theme": "Completed quests in a theme",
+        "checkins": "Check-ins",
+        "km": "Recorded km",
+        "bikes": "Bikes in the Garage",
+        "service_items": "Service reminders set up",
+        "friends": "Friends",
+        "ride_outs_joined": "Ride-outs joined that set off",
+        "ride_outs_led": "Ride-outs led that set off with others",
+        "groups": "Groups joined"
+      },
+      "tones": {
+        "sun": "Sun",
+        "visor": "Visor",
+        "moss": "Moss",
+        "accent": "Accent"
+      },
+      "statuses": {
+        "draft": "Draft",
+        "published": "Published",
+        "retired": "Retired"
+      },
+      "errors": {
+        "slug": "Use small letters, numbers and hyphens, up to 40.",
+        "name": "Give the name in English and Latvian, up to 40 characters.",
+        "how": "Say how to earn it in English and Latvian, up to 200 characters.",
+        "threshold": "How many goes from 1 to 100 000.",
+        "quest": "Pick the quest.",
+        "theme": "Pick the theme.",
+        "points": "Points are 0, or 25 to 250.",
+        "pointsRule": "Only badges for quests, check-ins or km pay points.",
+        "dates": "Give both days of a limited edition, or neither.",
+        "week": "A limited edition's last day is at least 7 days after its first.",
+        "taken": "Another badge has that short name.",
+        "locked": "Once published, what earns it and what it pays can't change, and it can't be deleted.",
+        "failed": "That didn't save. Check your connection and try again."
+      }
+    },
     "log": {
       "title": "Audit log",
       "intro": "What staff changed, and each reported photo a moderator opened. Nobody can edit it; entries are kept for 24 months.",
