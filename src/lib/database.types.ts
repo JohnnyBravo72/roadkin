@@ -299,6 +299,111 @@ export type Database = {
           },
         ]
       }
+      challenge_members: {
+        Row: {
+          answered_at: string | null
+          challenge_id: string
+          completed_at: string | null
+          created_at: string
+          invited_by: string | null
+          rider_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          answered_at?: string | null
+          challenge_id: string
+          completed_at?: string | null
+          created_at?: string
+          invited_by?: string | null
+          rider_id: string
+          status?: string
+        }
+        Update: {
+          answered_at?: string | null
+          challenge_id?: string
+          completed_at?: string | null
+          created_at?: string
+          invited_by?: string | null
+          rider_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "challenge_members_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "challenges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "challenge_members_invited_by_fkey"
+            columns: ["invited_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "challenge_members_rider_id_fkey"
+            columns: ["rider_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      challenges: {
+        Row: {
+          bonus_points: number
+          created_at: string
+          created_by: string | null
+          ends_at: string
+          id: string
+          kind: string
+          quest_id: string
+          starts_at: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          bonus_points?: number
+          created_at?: string
+          created_by?: string | null
+          ends_at: string
+          id?: string
+          kind?: string
+          quest_id: string
+          starts_at?: string
+          status?: string
+        }
+        Update: {
+          bonus_points?: number
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string
+          id?: string
+          kind?: string
+          quest_id?: string
+          starts_at?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "challenges_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "challenges_quest_id_fkey"
+            columns: ["quest_id"]
+            isOneToOne: false
+            referencedRelation: "quests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       checkins: {
         Row: {
           accuracy_m: number
@@ -824,6 +929,7 @@ export type Database = {
       notifications: {
         Row: {
           actor_id: string | null
+          challenge_id: string | null
           created_at: string
           destination_name: string | null
           group_id: string | null
@@ -842,6 +948,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           actor_id?: string | null
+          challenge_id?: string | null
           created_at?: string
           destination_name?: string | null
           group_id?: string | null
@@ -859,6 +966,7 @@ export type Database = {
         }
         Update: {
           actor_id?: string | null
+          challenge_id?: string | null
           created_at?: string
           destination_name?: string | null
           group_id?: string | null
@@ -880,6 +988,13 @@ export type Database = {
             columns: ["actor_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "challenges"
             referencedColumns: ["id"]
           },
           {
@@ -1982,6 +2097,10 @@ export type Database = {
         }[]
       }
       add_sos_friend: { Args: { friend: string }; Returns: string }
+      answer_challenge: {
+        Args: { accept: boolean; challenge: string }
+        Returns: string
+      }
       answer_checkin_review: {
         Args: { approve: boolean; reason?: string; run: string }
         Returns: string
@@ -2126,6 +2245,10 @@ export type Database = {
         }[]
       }
       copy_quest: { Args: { quest: string }; Returns: string }
+      create_challenge: {
+        Args: { days: number; friends: string[]; quest: string }
+        Returns: string
+      }
       create_group: {
         Args: {
           description: string
@@ -2283,6 +2406,7 @@ export type Database = {
             }
             Returns: number
           }
+      leave_challenge: { Args: { challenge: string }; Returns: string }
       leave_group: {
         Args: { group_id: string }
         Returns: {
@@ -2440,6 +2564,23 @@ export type Database = {
           display_name: string
           handle: string
           rider_id: string
+        }[]
+      }
+      my_challenges: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          bonus_points: number
+          checkpoints: number
+          creator_name: string
+          ends_at: string
+          id: string
+          members: Json
+          mine: boolean
+          my_status: string
+          quest_id: string
+          quest_title: Json
+          starts_at: string
+          status: string
         }[]
       }
       my_conversations: {
@@ -2810,6 +2951,10 @@ export type Database = {
         Returns: boolean
       }
       remove_sos_friend: { Args: { friend: string }; Returns: boolean }
+      report_challenge: {
+        Args: { challenge: string; note?: string; reason: string }
+        Returns: string
+      }
       report_from_inbox: {
         Args: { note?: string; notification: string; reason: string }
         Returns: string
