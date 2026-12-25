@@ -44,6 +44,8 @@ export interface PointsEntry {
   at: string
   /** A quest's title, in every language it has. */
   questTitle: Record<string, string> | null
+  /** A badge's name, in every language it has (M11 task 1). */
+  badgeName: Record<string, string> | null
 }
 
 /** The page of history read at a time. */
@@ -80,6 +82,10 @@ export async function pointsHistory(before?: number): Promise<KinApiResult<Point
           questTitle:
             row.quest_title && typeof row.quest_title === 'object'
               ? (row.quest_title as Record<string, string>)
+              : null,
+          badgeName:
+            row.badge_name && typeof row.badge_name === 'object'
+              ? (row.badge_name as Record<string, string>)
               : null,
         },
       ]

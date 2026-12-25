@@ -2545,6 +2545,44 @@
         "5": "Tas, par ko dod punktus, var mainīties, par to 30 dienas iepriekš brīdinot lietotnē. Jau iegūtos punktus izmaiņas neatņem.",
         "6": "Ja programma beidzas, vismaz 3 mēnešus iepriekš saņemsi ziņu, lai varētu izmantot savus punktus."
       }
-    }
+    },
+    "badgeNamed": "Nozīmīte: {{name}}"
+  },
+  "badges": {
+    "title": "Apbalvojumi",
+    "loading": "Ielādē nozīmītes…",
+    "failed": "Nozīmītes neielādējās. Mēģini vēlāk.",
+    "none": "Nozīmīšu vēl nav.",
+    "earned_zero": "Nopelnītas {{count}} no {{total}}",
+    "earned_one": "Nopelnīta {{count}} no {{total}}",
+    "earned_other": "Nopelnītas {{count}} no {{total}}",
+    "limited": "Ierobežotie izdevumi",
+    "categories": {
+      "distance": "Attālums",
+      "quests": "Uzdevumi",
+      "themes": "Tēmas",
+      "community": "Kopiena",
+      "garage": "Garāža",
+      "season": "Sezona"
+    },
+    "ethos": "Nozīmītes nekad nedod par ātrumu, kilometriem vienā dienā, braukšanu naktī vai sērijām.",
+    "new_zero": "{{count}} jaunu nozīmīšu",
+    "new_one": "{{count}} jauna nozīmīte",
+    "new_other": "{{count}} jaunas nozīmītes",
+    "points_zero": "+{{count}} punktu",
+    "points_one": "+{{count}} punkts",
+    "points_other": "+{{count}} punkti",
+    "earnedOn": "Nopelnīta {{date}}",
+    "over": "Beidzies",
+    "soon": "Sākas {{date}}",
+    "days": "Tikai {{days}}",
+    "progress_zero": "{{count}} no {{total}}",
+    "progress_one": "{{count}} no {{total}}",
+    "progress_other": "{{count}} no {{total}}",
+    "progressKm_zero": "{{count}} no {{total}} km",
+    "progressKm_one": "{{count}} no {{total}} km",
+    "progressKm_other": "{{count}} no {{total}} km",
+    "progressLabel": "Cik tālu",
+    "showMe": "Kā to nopelnīt"
   }
 }

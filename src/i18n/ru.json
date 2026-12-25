@@ -2585,6 +2585,49 @@
         "5": "То, за что дают очки, может измениться; об этом предупреждают в приложении за 30 дней. Уже полученные очки изменения не отнимают.",
         "6": "Если программа закроется, ты узнаешь об этом минимум за 3 месяца, чтобы успеть использовать очки."
       }
-    }
+    },
+    "badgeNamed": "Значок: {{name}}"
+  },
+  "badges": {
+    "title": "Награды",
+    "loading": "Загружаем значки…",
+    "failed": "Значки не загрузились. Попробуй позже.",
+    "none": "Значков пока нет.",
+    "earned_one": "Получено {{count}} из {{total}}",
+    "earned_few": "Получено {{count}} из {{total}}",
+    "earned_many": "Получено {{count}} из {{total}}",
+    "earned_other": "Получено {{count}} из {{total}}",
+    "limited": "Ограниченные выпуски",
+    "categories": {
+      "distance": "Расстояние",
+      "quests": "Квесты",
+      "themes": "Темы",
+      "community": "Сообщество",
+      "garage": "Гараж",
+      "season": "Сезон"
+    },
+    "ethos": "Значки никогда не дают за скорость, километры за один день, езду ночью или серии.",
+    "new_one": "{{count}} новый значок",
+    "new_few": "{{count}} новых значка",
+    "new_many": "{{count}} новых значков",
+    "new_other": "{{count}} новых значка",
+    "points_one": "+{{count}} очко",
+    "points_few": "+{{count}} очка",
+    "points_many": "+{{count}} очков",
+    "points_other": "+{{count}} очка",
+    "earnedOn": "Получен {{date}}",
+    "over": "Завершён",
+    "soon": "Начнётся {{date}}",
+    "days": "Только {{days}}",
+    "progress_one": "{{count}} из {{total}}",
+    "progress_few": "{{count}} из {{total}}",
+    "progress_many": "{{count}} из {{total}}",
+    "progress_other": "{{count}} из {{total}}",
+    "progressKm_one": "{{count}} из {{total}} км",
+    "progressKm_few": "{{count}} из {{total}} км",
+    "progressKm_many": "{{count}} из {{total}} км",
+    "progressKm_other": "{{count}} из {{total}} км",
+    "progressLabel": "Прогресс",
+    "showMe": "Как получить"
   }
 }

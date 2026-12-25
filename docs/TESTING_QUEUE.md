@@ -448,3 +448,12 @@ Version 0.8.6 · an admin account with its code
 2. Open it again: Points, Earned for and the days can't be changed, and there is no Delete; change its English name and save: that works.
 3. Add a limited edition for bikes: Points can't be set and the note says those badges pay no points; days 6 apart are refused, 7 apart are saved. It is listed under Limited edition. Delete it while it is a draft.
 4. On a rider's phone nothing shows yet: the rider's Awards come with the next part.
+
+### 51. Awards on Progress (M11 task 1, RK-182, RK-230)
+Version 0.8.7 · a rider's phone, and an admin account with its code for step 1
+
+1. As the admin, publish two badges in Admin › Badges: one for one completed quest (50 points) and one for a bike in the Garage.
+2. As a rider who has completed a quest and has a bike: open Progress. "2 new badges" opens once with both medals and +50 points; close it, reopen Progress: it doesn't come back.
+3. Awards shows "2 of 2 earned", the medals in their categories; tap one: its sheet says how it was earned and when. The points history has "Badge: …" with +50.
+4. As the admin, add a badge for 5 check-ins: on the rider's phone it is dimmed, with "N of 5", a bar and Show me how, which opens Quest.
+5. Nothing opens on Home or after a check-in: the moment waits for Progress.

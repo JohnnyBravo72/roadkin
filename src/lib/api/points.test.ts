@@ -41,6 +41,16 @@ describe('points', () => {
           note: null,
           created_at: '2026-12-25T10:00:00Z',
           quest_title: { en: 'Lighthouses', lv: 'Bākas' },
+          badge_name: null,
+        },
+        {
+          id: 10,
+          amount: 50,
+          kind: 'badge',
+          note: null,
+          created_at: '2026-12-25T10:00:01Z',
+          quest_title: null,
+          badge_name: { en: 'First quest', lv: 'Pirmais' },
         },
         {
           id: 8,
@@ -72,6 +82,16 @@ describe('points', () => {
           note: null,
           at: '2026-12-25T10:00:00Z',
           questTitle: { en: 'Lighthouses', lv: 'Bākas' },
+          badgeName: null,
+        },
+        {
+          id: 10,
+          amount: 50,
+          kind: 'badge',
+          note: null,
+          at: '2026-12-25T10:00:01Z',
+          questTitle: null,
+          badgeName: { en: 'First quest', lv: 'Pirmais' },
         },
         {
           id: 8,
@@ -80,6 +100,7 @@ describe('points', () => {
           note: 'Counted twice',
           at: '2026-12-24T10:00:00Z',
           questTitle: null,
+          badgeName: null,
         },
       ],
     })

@@ -209,3 +209,56 @@ export async function deleteBadge(id: string): Promise<KinApiResult<'deleted' | 
     return failure(error)
   }
 }
+
+// ---------- the rider's own (Progress › Awards) ----------
+export interface MyBadge {
+  id: string
+  slug: string
+  category: BadgeCategory
+  name: Texts
+  how: Texts
+  icon: string
+  tone: BadgeTone
+  rule: BadgeRule
+  threshold: number
+  points: number
+  startsOn: string | null
+  endsOn: string | null
+  /** How far the rider is, at most the threshold; the threshold once earned. */
+  progress: number
+  earnedAt: string | null
+  /** When the rider saw the "New badge" moment for it. */
+  seenAt: string | null
+}
+
+/** Every published badge, and the retired ones the rider earned, in the catalogue's order. */
+export async function myBadges(): Promise<KinApiResult<MyBadge[]>> {
+  const result = await call(() => supabase().rpc('my_badges'))
+  if (!result.ok) return result
+  return {
+    ok: true,
+    value: (result.value ?? []).map((row) => ({
+      id: row.id,
+      slug: row.slug,
+      category: row.category as BadgeCategory,
+      name: texts(row.name),
+      how: texts(row.how),
+      icon: row.icon,
+      tone: row.tone as BadgeTone,
+      rule: row.rule as BadgeRule,
+      threshold: row.threshold,
+      points: row.points,
+      startsOn: row.starts_on,
+      endsOn: row.ends_on,
+      progress: row.progress,
+      earnedAt: row.earned_at,
+      seenAt: row.seen_at,
+    })),
+  }
+}
+
+/** The "New badge" moment was shown. If this fails, it shows again next time. */
+export async function markBadgesSeen(): Promise<KinApiResult<number>> {
+  const result = await call(() => supabase().rpc('mark_badges_seen'))
+  return result.ok ? { ok: true, value: result.value ?? 0 } : result
+}

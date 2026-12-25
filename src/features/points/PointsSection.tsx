@@ -126,7 +126,9 @@ export function PointsSection() {
                 <b>
                   {entry.kind === 'quest' && entry.questTitle
                     ? inLanguage(entry.questTitle, lang)
-                    : t(`points.kinds.${entry.kind}`)}
+                    : entry.kind === 'badge' && entry.badgeName
+                      ? t('points.badgeNamed', { name: inLanguage(entry.badgeName, lang) })
+                      : t(`points.kinds.${entry.kind}`)}
                 </b>
                 {entry.note ? <small>{entry.note}</small> : null}
                 <time dateTime={entry.at}>{when(entry.at)}</time>
