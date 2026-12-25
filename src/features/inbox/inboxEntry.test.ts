@@ -75,6 +75,10 @@ describe('what an entry opens', () => {
     expect(inboxTarget(entry({ kind: 'checkinRejected', questId: null }))).toBeNull()
   })
 
+  it("a friend's challenge opens Quest › Challenges (M11 task 2)", () => {
+    expect(inboxTarget(entry({ kind: 'challengeInvite', riderId: 'a1' }))).toBe('/quest/challenges')
+  })
+
   it("a report's outcome opens nothing: asking for another look is in the entry itself", () => {
     expect(inboxTarget(entry({ kind: 'reportActioned' }))).toBeNull()
     expect(inboxTarget(entry({ kind: 'reportDismissed' }))).toBeNull()

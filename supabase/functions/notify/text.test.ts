@@ -52,6 +52,7 @@ const KEYS = {
   service_due: 'serviceDue',
   checkin_approved: 'checkinApproved',
   checkin_rejected: 'checkinRejected',
+  challenge_invite: 'challengeInvite',
 } as const
 
 const row = (extra: Partial<PushRow>): PushRow => ({
@@ -174,6 +175,12 @@ describe('the text of a push', () => {
     expect(pushMessage(row({ ...review, kind: 'checkin_rejected', quest_id: null }))?.path).toBe(
       'inbox',
     )
+  })
+
+  it("opens Quest › Challenges for a friend's challenge", () => {
+    expect(
+      pushMessage(row({ kind: 'challenge_invite', destination_name: 'Lighthouses' })),
+    ).toMatchObject({ body: 'Anna challenges you: Lighthouses', path: 'quest/challenges' })
   })
 
   it('opens Invitations for an invite, and the group for a request or a request let in', () => {

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
-import { paths, questCardPath, questCheckinPath } from '../app/paths'
+import { paths, questCardPath, questChallengePath, questCheckinPath } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
 import { SubScreen } from '../components/screen/SubScreen'
 import { useAuth } from '../features/auth/authContext'
@@ -128,6 +128,12 @@ function QuestPage({ id }: { id: string }) {
             progress={progress}
             total={quest.checkpoints.length}
           />
+        ) : null}
+        {user && quest.status === 'published' ? (
+          <Link className="btn btn-ghost" to={questChallengePath(quest.id)}>
+            <Icon name="users" />
+            {t('challenges.create.open')}
+          </Link>
         ) : null}
         <FromYouControl phone={phone} problem={problem} locate={() => void locate()} note="page" />
         <ol className="quest-checkpoints">

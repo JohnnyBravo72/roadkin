@@ -1560,7 +1560,8 @@
     "serviceDue": "Service due on your {{destination}}",
     "checkinApproved": "Your check-ins at {{destination}} were approved",
     "checkinRejected": "Your check-ins at {{destination}} weren't counted",
-    "groupRide": "{{name}} plans a group ride: {{destination}}"
+    "groupRide": "{{name}} plans a group ride: {{destination}}",
+    "challengeInvite": "{{name}} challenges you: {{destination}}"
   },
   "riding": {
     "title": "Riding mode",
@@ -2539,5 +2540,70 @@
     "progressKm_other": "{{count}} of {{total}} km",
     "progressLabel": "How far",
     "showMe": "Show me how"
+  },
+  "challenges": {
+    "title": "Challenges",
+    "intro": "Challenge friends to a quest. Everyone who finishes it in time gets the same bonus: it's never about who is fastest.",
+    "signIn": "Sign in to challenge friends.",
+    "loading": "Loading challenges…",
+    "failed": "Challenges didn't load. Try again later.",
+    "empty": "No challenges yet. Open a quest and challenge friends.",
+    "groups": {
+      "invitations": "Invitations",
+      "going": "Going on",
+      "ended": "Ended"
+    },
+    "from": "{{name}} challenges you",
+    "fromYou": "Your challenge",
+    "you": "You",
+    "endsOn": "Ends {{date}}",
+    "endedOn": "Ended {{date}}",
+    "bonus_one": "+{{count}} point for finishing in time",
+    "bonus_other": "+{{count}} points for finishing in time",
+    "progress_one": "{{count}} of {{total}} checkpoints",
+    "progress_other": "{{count}} of {{total}} checkpoints",
+    "doneInTime": "Done in time",
+    "shareNote": "Accepting shows how far you are on this quest to the challenge's riders.",
+    "accept": "Accept",
+    "decline": "Decline",
+    "leave": "Leave",
+    "leaveConfirm": "Tap again to leave",
+    "rideTogether": "Ride it together",
+    "report": "Report this challenge",
+    "notes": {
+      "accepted": "You're in.",
+      "declined": "Declined.",
+      "left": "You left the challenge.",
+      "gone": "This invitation isn't open any more.",
+      "suspended": "Your account is suspended, so you can't join now.",
+      "failed": "That didn't work. Check your connection and try again."
+    },
+    "create": {
+      "open": "Challenge friends",
+      "title": "Challenge friends",
+      "intro": "Pick friends and a deadline. Each of them can accept or decline.",
+      "friends_one": "Up to {{count}} friend",
+      "friends_other": "Up to {{count}} friends",
+      "full": "That's the most for one challenge.",
+      "noFriends": "A challenge is for friends: add some first.",
+      "findFriends": "Find friends",
+      "deadline": "Deadline",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "bonusNote": "Everyone who completes the quest before the deadline gets 50 points, up to 3 challenges a week.",
+      "send_one": "Challenge {{count}} friend",
+      "send_other": "Challenge {{count}} friends",
+      "sent": "Challenge sent.",
+      "errors": {
+        "none": "Pick at least one friend.",
+        "friends": "Someone you picked can't be challenged. Pick again.",
+        "days": "Pick a deadline.",
+        "quest": "This quest isn't open now.",
+        "dailyLimit": "That's 5 challenges today. Try again tomorrow.",
+        "suspended": "Your account is suspended, so you can't challenge anyone now.",
+        "network": "No connection. Try again when you're online.",
+        "unknown": "That didn't work. Try again."
+      }
+    }
   }
 }

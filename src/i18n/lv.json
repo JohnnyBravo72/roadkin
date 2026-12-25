@@ -1577,7 +1577,8 @@
     "serviceDue": "Laiks apkopei: {{destination}}",
     "checkinApproved": "Tavas atzīmes apstiprinātas: {{destination}}",
     "checkinRejected": "Tavas atzīmes netika ieskaitītas: {{destination}}",
-    "groupRide": "{{name}} plāno grupas braucienu: {{destination}}"
+    "groupRide": "{{name}} plāno grupas braucienu: {{destination}}",
+    "challengeInvite": "{{name}} izaicina tevi: {{destination}}"
   },
   "riding": {
     "title": "Braukšanas režīms",
@@ -2584,5 +2585,75 @@
     "progressKm_other": "{{count}} no {{total}} km",
     "progressLabel": "Cik tālu",
     "showMe": "Kā to nopelnīt"
+  },
+  "challenges": {
+    "title": "Izaicinājumi",
+    "intro": "Izaicini draugus uz uzdevumu. Visi, kas to pabeidz laikā, saņem vienādu bonusu: tas nekad nav par to, kurš ātrāks.",
+    "signIn": "Pieraksties, lai izaicinātu draugus.",
+    "loading": "Ielādē izaicinājumus…",
+    "failed": "Izaicinājumi neielādējās. Mēģini vēlāk.",
+    "empty": "Izaicinājumu vēl nav. Atver uzdevumu un izaicini draugus.",
+    "groups": {
+      "invitations": "Uzaicinājumi",
+      "going": "Notiek",
+      "ended": "Beigušies"
+    },
+    "from": "{{name}} izaicina tevi",
+    "fromYou": "Tavs izaicinājums",
+    "you": "Tu",
+    "endsOn": "Beidzas {{date}}",
+    "endedOn": "Beidzās {{date}}",
+    "bonus_zero": "+{{count}} punktu par pabeigšanu laikā",
+    "bonus_one": "+{{count}} punkts par pabeigšanu laikā",
+    "bonus_other": "+{{count}} punkti par pabeigšanu laikā",
+    "progress_zero": "{{count}} no {{total}} kontrolpunktiem",
+    "progress_one": "{{count}} no {{total}} kontrolpunktiem",
+    "progress_other": "{{count}} no {{total}} kontrolpunktiem",
+    "doneInTime": "Pabeigts laikā",
+    "shareNote": "Piekrītot izaicinājuma braucēji redzēs, cik tālu tu esi šajā uzdevumā.",
+    "accept": "Piekrist",
+    "decline": "Atteikt",
+    "leave": "Iziet",
+    "leaveConfirm": "Pieskaries vēlreiz, lai izietu",
+    "rideTogether": "Braukt kopā",
+    "report": "Ziņot par šo izaicinājumu",
+    "notes": {
+      "accepted": "Tu piedalies.",
+      "declined": "Atteikts.",
+      "left": "Tu izgāji no izaicinājuma.",
+      "gone": "Šis uzaicinājums vairs nav spēkā.",
+      "suspended": "Tavs konts ir apturēts, tāpēc tagad nevari pievienoties.",
+      "failed": "Neizdevās. Pārbaudi savienojumu un mēģini vēlreiz."
+    },
+    "create": {
+      "open": "Izaicināt draugus",
+      "title": "Izaicināt draugus",
+      "intro": "Izvēlies draugus un termiņu. Katrs var piekrist vai atteikt.",
+      "friends_zero": "Līdz {{count}} draugiem",
+      "friends_one": "Līdz {{count}} draugam",
+      "friends_other": "Līdz {{count}} draugiem",
+      "full": "Vairāk vienā izaicinājumā nevar.",
+      "noFriends": "Izaicinājums ir draugiem: vispirms pievieno kādu.",
+      "findFriends": "Atrast draugus",
+      "deadline": "Termiņš",
+      "days_zero": "{{count}} dienu",
+      "days_one": "{{count}} diena",
+      "days_other": "{{count}} dienas",
+      "bonusNote": "Katrs, kas pabeidz uzdevumu līdz termiņam, saņem 50 punktus, ne vairāk kā 3 izaicinājumos nedēļā.",
+      "send_zero": "Izaicināt {{count}} draugu",
+      "send_one": "Izaicināt {{count}} draugu",
+      "send_other": "Izaicināt {{count}} draugus",
+      "sent": "Izaicinājums nosūtīts.",
+      "errors": {
+        "none": "Izvēlies vismaz vienu draugu.",
+        "friends": "Kādu no izvēlētajiem nevar izaicināt. Izvēlies vēlreiz.",
+        "days": "Izvēlies termiņu.",
+        "quest": "Šis uzdevums tagad nav atvērts.",
+        "dailyLimit": "Šodien jau ir 5 izaicinājumi. Mēģini rīt.",
+        "suspended": "Tavs konts ir apturēts, tāpēc tagad nevari nevienu izaicināt.",
+        "network": "Nav savienojuma. Mēģini, kad būsi tiešsaistē.",
+        "unknown": "Neizdevās. Mēģini vēlreiz."
+      }
+    }
   }
 }

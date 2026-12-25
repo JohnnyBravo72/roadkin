@@ -13,6 +13,9 @@ export const paths = {
   questCheckin: '/quests/:questId/checkin/:checkpointId',
   /** A completed quest's card (M10 task 4). */
   questCard: '/quests/:questId/card',
+  /** Quest › Challenges, and challenging friends to one quest (M11 task 2). */
+  questChallenges: '/quest/challenges',
+  questChallenge: '/quests/:questId/challenge',
   ride: '/ride',
   map: '/map',
   pitstop: '/pitstop',
@@ -258,6 +261,10 @@ export function questPath(questId: string): string {
 }
 
 /** A completed quest's card. */
+export function questChallengePath(questId: string): string {
+  return paths.questChallenge.replace(':questId', encodeURIComponent(questId))
+}
+
 export function questCardPath(questId: string): string {
   return paths.questCard.replace(':questId', encodeURIComponent(questId))
 }
