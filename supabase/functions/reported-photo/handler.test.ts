@@ -39,8 +39,18 @@ describe('reported-photo', () => {
     expect(response.headers.get('cache-control')).toBe('no-store')
     expect(response.headers.get('access-control-allow-origin')).toBe(APP)
     // The database decides with the moderator's own session, and names the file.
-    expect(open).toHaveBeenCalledWith('session', REPORT)
-    expect(sign).toHaveBeenCalledWith(FILE, 60)
+    expect(open).toHaveBeenCalledWith('session', { kind: 'report', id: REPORT })
+    expect(sign).toHaveBeenCalledWith({ kind: 'report', id: REPORT }, FILE, 60)
+  })
+
+  it("opens a flagged check-in's photo the same way (M10 task 5)", async () => {
+    const { open, sign, post } = setUp()
+    const response = await post({ checkin: REPORT })
+    expect(response.status).toBe(200)
+    expect(open).toHaveBeenCalledWith('session', { kind: 'checkin', id: REPORT })
+    expect(sign).toHaveBeenCalledWith({ kind: 'checkin', id: REPORT }, FILE, 60)
+    // One of them, never both.
+    expect((await post({ report: REPORT, checkin: REPORT })).status).toBe(400)
   })
 
   it('refuses a call without a session before asking anything', async () => {
@@ -73,7 +83,7 @@ describe('reported-photo', () => {
     }
     await post({ report: REPORT, path: 'someone/else.webp' })
     expect(open).toHaveBeenCalledTimes(1)
-    expect(open).toHaveBeenCalledWith('session', REPORT)
+    expect(open).toHaveBeenCalledWith('session', { kind: 'report', id: REPORT })
   })
 
   it("answers the app's own pages only, and its preflight", async () => {
