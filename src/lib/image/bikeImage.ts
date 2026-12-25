@@ -18,9 +18,9 @@ export type BikeImage = AvatarImage & { width: number; height: number }
 
 export type BikePhotoResult = { ok: true; image: BikeImage } | { ok: false; error: PhotoErrorKey }
 
-/** The size a width × height photo ends up: the long side at most 1600, the shape kept. */
-export function fitSize(width: number, height: number) {
-  const scale = Math.min(1, BIKE_PHOTO_MAX_SIDE / Math.max(width, height))
+/** The size a width × height photo ends up: the long side at most `maxSide`, the shape kept. */
+export function fitSize(width: number, height: number, maxSide = BIKE_PHOTO_MAX_SIDE) {
+  const scale = Math.min(1, maxSide / Math.max(width, height))
   return {
     width: Math.max(1, Math.round(width * scale)),
     height: Math.max(1, Math.round(height * scale)),
@@ -44,8 +44,9 @@ export async function makeBikePhoto(file: Blob): Promise<BikePhotoResult> {
     }
     if (!img.naturalWidth || !img.naturalHeight) return { ok: false, error: 'photoUnreadable' }
 
-    const canvas = draw(img, fitSize(img.naturalWidth, img.naturalHeight))
-    const image = canvas ? await encode(canvas) : null
+    const from = { width: img.naturalWidth, height: img.naturalHeight }
+    const canvas = drawScaled(img, from, fitSize(from.width, from.height))
+    const image = canvas ? await encodeUnder(canvas, BIKE_PHOTO_MAX_BYTES) : null
     return image && canvas
       ? { ok: true, image: { ...image, width: canvas.width, height: canvas.height } }
       : { ok: false, error: 'photoUnreadable' }
@@ -54,14 +55,18 @@ export async function makeBikePhoto(file: Blob): Promise<BikePhotoResult> {
   }
 }
 
-/** Draws the photo at its new size, halving in steps first (one big jump looks grainy). */
-function draw(
-  img: HTMLImageElement,
+/**
+ * Draws a picture (`from` its size) at its new size, halving in steps first (one big jump looks
+ * grainy). Also used for chat photos and their previews (chatImage.ts).
+ */
+export function drawScaled(
+  picture: CanvasImageSource,
+  from: { width: number; height: number },
   size: { width: number; height: number },
 ): HTMLCanvasElement | null {
-  let source: CanvasImageSource = img
-  let width = img.naturalWidth
-  let height = img.naturalHeight
+  let source: CanvasImageSource = picture
+  let width = from.width
+  let height = from.height
   let canvas: HTMLCanvasElement
   do {
     const half = width / 2 >= size.width
@@ -86,12 +91,15 @@ function toBlob(canvas: HTMLCanvasElement, type: string, quality: number): Promi
   return new Promise((resolve) => canvas.toBlob(resolve, type, quality))
 }
 
-/** WebP, or JPEG where the browser makes something else when asked for WebP; under 1 MB. */
-async function encode(canvas: HTMLCanvasElement): Promise<AvatarImage | null> {
+/** WebP, or JPEG where the browser makes something else when asked for WebP; under `maxBytes`. */
+export async function encodeUnder(
+  canvas: HTMLCanvasElement,
+  maxBytes: number,
+): Promise<AvatarImage | null> {
   for (const quality of [0.82, 0.7, 0.55]) {
     const webp = await toBlob(canvas, 'image/webp', quality)
     const blob = webp?.type === 'image/webp' ? webp : await toBlob(canvas, 'image/jpeg', quality)
-    if (!blob || blob.size > BIKE_PHOTO_MAX_BYTES) continue
+    if (!blob || blob.size > maxBytes) continue
     if (blob.type === 'image/webp') return { blob, extension: 'webp' }
     if (blob.type === 'image/jpeg') return { blob, extension: 'jpg' }
   }

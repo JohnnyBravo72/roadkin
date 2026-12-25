@@ -1,20 +1,23 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useParams } from 'react-router'
-import { paths } from '../app/paths'
+import { Link, useParams } from 'react-router'
+import { paths, questCheckinPath } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
 import { SubScreen } from '../components/screen/SubScreen'
+import { useAuth } from '../features/auth/authContext'
 import { RouteMap } from '../features/map/RouteMap'
 import { usePhonePosition } from '../features/map/usePhonePosition'
 import { FromYou, FromYouControl } from '../features/quests/FromYou'
 import { inLanguage } from '../features/quests/questText'
+import { myQuestProgress, type QuestProgress } from '../lib/api/checkins'
 import { questCoverUrl, questDetail, type QuestDetail } from '../lib/api/quests'
 import '../features/quests/Quests.css'
 
 /**
  * A quest's page (M9 task 4; /quests/<id>): its cover and story, the facts, the route with its
- * checkpoints, and each checkpoint's photo rule and hint. Start quest comes with quest runs (M10).
- * An admin opens a draft here too, as its preview (M9 task 3).
+ * checkpoints, and each checkpoint's photo rule and hint. An admin opens a draft here too, as its
+ * preview (M9 task 3). From M10 task 2 the rider's progress: each checkpoint checked in or Check in,
+ * and whether the quest is complete. The first check-in starts it; it can wait for another day.
  */
 export function QuestDetailScreen() {
   const { t } = useTranslation()
@@ -32,7 +35,22 @@ function QuestPage({ id }: { id: string }) {
     { status: 'loading' } | { status: 'error' } | { status: 'ready'; quest: QuestDetail | null }
   >({ status: 'loading' })
   const { phone, problem, locate } = usePhonePosition()
+  const { user } = useAuth()
   const lang = i18n.language
+  // The rider's own run, once the quest is known to be open for check-ins.
+  const [progress, setProgress] = useState<QuestProgress | null | 'loading'>('loading')
+  const open = state.status === 'ready' && state.quest?.status === 'published' && user !== null
+
+  useEffect(() => {
+    if (!open) return
+    let current = true
+    void myQuestProgress(id).then((result) => {
+      if (current) setProgress(result.ok ? result.value : null)
+    })
+    return () => {
+      current = false
+    }
+  }, [id, open])
 
   useEffect(() => {
     let current = true
@@ -103,6 +121,13 @@ function QuestPage({ id }: { id: string }) {
         <h2 className="h-m" id="quest-checkpoints">
           {t('admin.quests.checkpoints')}
         </h2>
+        {quest.status === 'published' ? (
+          <QuestProgressLine
+            signedIn={user !== null}
+            progress={progress}
+            total={quest.checkpoints.length}
+          />
+        ) : null}
         <FromYouControl phone={phone} problem={problem} locate={() => void locate()} note="page" />
         <ol className="quest-checkpoints">
           {quest.checkpoints.map((checkpoint, index) => (
@@ -118,10 +143,82 @@ function QuestPage({ id }: { id: string }) {
                 <small className="profile-note">{inLanguage(checkpoint.hint, lang)}</small>
               ) : null}
               <FromYou phone={phone} place={[checkpoint.lng, checkpoint.lat]} />
+              {open && progress !== 'loading' ? (
+                <CheckpointAction
+                  questId={quest.id}
+                  checkpointId={checkpoint.id}
+                  progress={progress}
+                />
+              ) : null}
             </li>
           ))}
         </ol>
       </section>
     </>
+  )
+}
+
+/** Where the rider stands with this quest: not started, how far, complete, or being checked. */
+function QuestProgressLine({
+  signedIn,
+  progress,
+  total,
+}: {
+  signedIn: boolean
+  progress: QuestProgress | null | 'loading'
+  total: number
+}) {
+  const { t } = useTranslation()
+  if (!signedIn) return <p className="screen-note">{t('quests.progress.signIn')}</p>
+  if (progress === 'loading') return null
+  if (!progress) return <p className="screen-note">{t('quests.progress.start')}</p>
+  if (progress.status === 'completed') {
+    return (
+      <p className="quest-progress is-done">
+        <Icon name="check" />
+        {t('quests.progress.complete')}
+      </p>
+    )
+  }
+  if (progress.review === 'pending') {
+    return <p className="quest-progress is-checking">{t('quests.progress.review')}</p>
+  }
+  const count = Object.values(progress.checkpoints).filter((s) => s !== 'awaitingPhoto').length
+  return (
+    <p className="quest-progress">
+      {t('quests.progress.count', { count, total })} {t('quests.progress.later')}
+    </p>
+  )
+}
+
+/** A checkpoint checked in, being checked, or Check in. */
+function CheckpointAction({
+  questId,
+  checkpointId,
+  progress,
+}: {
+  questId: string
+  checkpointId: string
+  progress: QuestProgress | null
+}) {
+  const { t } = useTranslation()
+  const state = progress?.checkpoints[checkpointId]
+  if (state === 'done' || state === 'checking') {
+    return (
+      <span className={state === 'done' ? 'quest-state is-done' : 'quest-state is-checking'}>
+        <Icon name="check" />
+        {t(state === 'done' ? 'quests.progress.done' : 'quests.progress.checking')}
+      </span>
+    )
+  }
+  if (progress && (progress.status === 'completed' || progress.review === 'pending')) return null
+  return (
+    <Link
+      className="btn btn-primary btn-sm quest-checkin"
+      to={questCheckinPath(questId, checkpointId)}
+    >
+      <Icon name="camera" />
+      {t('quests.progress.checkIn')}
+    </Link>
   )
 }

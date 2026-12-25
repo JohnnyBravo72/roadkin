@@ -9,6 +9,8 @@ export const paths = {
   /** Quest › Thematic or Partners (M9 task 4), and one quest's page. */
   questList: '/quest/:kind',
   questDetail: '/quests/:questId',
+  /** Checking in at one of a quest's checkpoints (M10 task 2). */
+  questCheckin: '/quests/:questId/checkin/:checkpointId',
   ride: '/ride',
   map: '/map',
   pitstop: '/pitstop',
@@ -241,4 +243,11 @@ export function questListPath(kind: 'thematic' | 'partners'): string {
 /** One quest's page. */
 export function questPath(questId: string): string {
   return paths.questDetail.replace(':questId', encodeURIComponent(questId))
+}
+
+/** Checking in at a quest's checkpoint. */
+export function questCheckinPath(questId: string, checkpointId: string): string {
+  return paths.questCheckin
+    .replace(':questId', encodeURIComponent(questId))
+    .replace(':checkpointId', encodeURIComponent(checkpointId))
 }

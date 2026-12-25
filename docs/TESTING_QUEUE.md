@@ -404,3 +404,13 @@ Version 0.7.44 · two friend accounts, and a moderator or admin account with its
 3. Once photos are live: A sends B a photo; B reports it. In Admin the report says opening it is written to the audit log; nothing of the photo shows yet. Open the photo: it shows; Close the photo. Admin › Audit log (as an admin) shows "Opened · reports" with your name and the time. Delete the photo with a reason: on phone B it says removed by a moderator.
 4. On phone A, ask for a review of the removal. In Admin (another moderator if there is one) the review can open the photo; Put it back: on phone B the photo is there again.
 5. Check (Claude Code): the link the app got stops working after 60 seconds, and the function's log lines name no report or file.
+
+### 46. Checking in at a quest's checkpoint (M10 tasks 1 and 2, RK-176, RK-145)
+Version 0.8.1 · the admin account, and a rider's phone outdoors near a place the admin picks
+
+1. In Admin › Quests, make a test quest with two checkpoints, one where you will be (radius 200 m) and one elsewhere, and publish it.
+2. On the phone, open the quest: it says to check in at a checkpoint to start it, and each checkpoint has Check in.
+3. Check in at the one elsewhere: allow the camera; the viewfinder shows the photo rule and there is no way to pick a photo from the gallery. Take photo, allow location: it says how many metres away you are and to get within 200 m.
+4. At the near one, Check in and Take photo: "Checked in at …". The camera light goes off. Back to the quest: "1 of 2 checked in" and Checked in on it.
+5. Close the app and open the quest the next day: the check-in is still there.
+6. Check (Claude Code): the check-in keeps only the distance and accuracy, the photo is in the rider's own folder, and it has no location or camera details.

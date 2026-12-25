@@ -15,8 +15,13 @@ const ERRORS: Record<string, CameraErrorKey> = {
   OverconstrainedError: 'missing',
 }
 
-/** Opens the back camera (or the only one), without sound. The phone asks the rider first. */
-export async function openCamera(): Promise<CameraResult> {
+/**
+ * Opens the back camera (or the only one), without sound. The phone asks the rider first. A QR
+ * needs little; a check-in photo (M10) asks for more.
+ */
+export async function openCamera(
+  ideal: { width: number; height: number } = { width: 1280, height: 720 },
+): Promise<CameraResult> {
   // Missing on old phones and on addresses that aren't https.
   const devices = navigator.mediaDevices as MediaDevices | undefined
   if (typeof devices?.getUserMedia !== 'function') return { ok: false, error: 'missing' }
@@ -25,8 +30,8 @@ export async function openCamera(): Promise<CameraResult> {
       audio: false,
       video: {
         facingMode: { ideal: 'environment' },
-        width: { ideal: 1280 },
-        height: { ideal: 720 },
+        width: { ideal: ideal.width },
+        height: { ideal: ideal.height },
       },
     })
     return { ok: true, stream }

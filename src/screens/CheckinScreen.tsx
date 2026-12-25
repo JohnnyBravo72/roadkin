@@ -1,0 +1,278 @@
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link, useParams } from 'react-router'
+import { paths, questPath } from '../app/paths'
+import { Icon } from '../components/icons/Icon'
+import { SubScreen } from '../components/screen/SubScreen'
+import { useAuth } from '../features/auth/authContext'
+import { CheckinCamera } from '../features/quests/CheckinCamera'
+import { inLanguage } from '../features/quests/questText'
+import type { CameraErrorKey } from '../lib/camera/qrCamera'
+import {
+  finishCheckin,
+  myQuestProgress,
+  startCheckin,
+  uploadCheckinPhoto,
+} from '../lib/api/checkins'
+import { questDetail, type Checkpoint, type QuestDetail } from '../lib/api/quests'
+import type { BikeImage } from '../lib/image/bikeImage'
+import { useOnline } from '../pwa/useOnline'
+import '../features/quests/Quests.css'
+
+/** Why a check-in didn't happen (keys under quests.checkin in the language files). */
+type Problem =
+  | 'tooFar'
+  | 'poorAccuracy'
+  | 'outOfOrder'
+  | 'already'
+  | 'tooManyTries'
+  | 'closed'
+  | 'expired'
+  | 'photoMissing'
+  | 'locationDenied'
+  | 'locationFailed'
+  | 'cameraDenied'
+  | 'cameraMissing'
+  | 'cameraFailed'
+  | 'network'
+  | 'failed'
+
+type Shot = { image: BikeImage; url: string }
+
+type Step =
+  | { step: 'camera' }
+  | { step: 'checking'; shot: Shot }
+  | { step: 'sending'; shot: Shot }
+  | { step: 'problem'; shot: Shot | null; problem: Problem; distance?: number }
+  | { step: 'done'; shot: Shot; finished: 'complete' | 'review' | null }
+
+const CAMERA_PROBLEMS: Record<CameraErrorKey, Problem> = {
+  denied: 'cameraDenied',
+  missing: 'cameraMissing',
+  failed: 'cameraFailed',
+}
+
+/**
+ * Checking in at a quest's checkpoint (M10 task 2, RK-176, RK-145; /quests/<id>/checkin/<id>):
+ * the app's own camera with the checkpoint's photo rule; on the shot one reading of the phone's
+ * position, which the server checks and forgets but for the distance; then the photo goes into
+ * its 10-minute slot. A quest can be carried on another day: what is done stays done.
+ */
+export function CheckinScreen() {
+  const { t } = useTranslation()
+  const { questId = '', checkpointId = '' } = useParams()
+  return (
+    <SubScreen
+      title={t('quests.checkin.title')}
+      eyebrow={t('screens.quest.title')}
+      fallback={questId ? questPath(questId) : paths.quest}
+    >
+      <Checkin key={checkpointId} questId={questId} checkpointId={checkpointId} />
+    </SubScreen>
+  )
+}
+
+function Checkin({ questId, checkpointId }: { questId: string; checkpointId: string }) {
+  const { t, i18n } = useTranslation()
+  const { user } = useAuth()
+  const [quest, setQuest] = useState<QuestDetail | null | 'loading' | 'error'>('loading')
+
+  useEffect(() => {
+    let current = true
+    void questDetail(questId).then((result) => {
+      if (current) setQuest(result.ok ? result.value : 'error')
+    })
+    return () => {
+      current = false
+    }
+  }, [questId])
+
+  if (quest === 'loading') {
+    return (
+      <p className="screen-note" aria-busy="true">
+        {t('quests.loading')}
+      </p>
+    )
+  }
+  if (quest === 'error') {
+    return (
+      <p className="form-msg" role="alert">
+        <Icon name="alert" />
+        {t('quests.failed')}
+      </p>
+    )
+  }
+  const checkpoint = quest?.checkpoints.find((c) => c.id === checkpointId)
+  if (!quest || !checkpoint) return <p className="screen-text">{t('quests.missing')}</p>
+  if (!user) return <p className="screen-text">{t('quests.checkin.signIn')}</p>
+  const name = inLanguage(checkpoint.name, i18n.language)
+  return (
+    <>
+      <header>
+        <span className="eyebrow">{inLanguage(quest.title, i18n.language)}</span>
+        <h2 className="h-l">{name}</h2>
+      </header>
+      <CheckinFlow
+        questId={quest.id}
+        checkpoint={checkpoint}
+        riderId={user.id}
+        name={name}
+        rule={inLanguage(checkpoint.photoRule, i18n.language)}
+      />
+    </>
+  )
+}
+
+function CheckinFlow({
+  questId,
+  checkpoint,
+  riderId,
+  name,
+  rule,
+}: {
+  questId: string
+  checkpoint: Checkpoint
+  riderId: string
+  name: string
+  rule: string
+}) {
+  const { t } = useTranslation()
+  const online = useOnline()
+  const [state, setState] = useState<Step>({ step: 'camera' })
+
+  // The shot's address goes with it.
+  const shotUrl = state.step === 'camera' ? null : (state.shot?.url ?? null)
+  useEffect(() => {
+    if (!shotUrl) return
+    return () => URL.revokeObjectURL(shotUrl)
+  }, [shotUrl])
+
+  function problem(shot: Shot | null, key: Problem, distance?: number) {
+    setState({ step: 'problem', shot, problem: key, distance })
+  }
+
+  function onShot(image: BikeImage) {
+    const shot = { image, url: URL.createObjectURL(image.blob) }
+    setState({ step: 'checking', shot })
+    if (!('geolocation' in navigator)) return problem(shot, 'locationFailed')
+    // One reading, taken now and only now: nothing older, nothing kept on the phone.
+    navigator.geolocation.getCurrentPosition(
+      (position) =>
+        void check(shot, {
+          lat: position.coords.latitude,
+          lng: position.coords.longitude,
+          accuracy: Math.max(1, position.coords.accuracy),
+        }),
+      (error) =>
+        problem(shot, error.code === error.PERMISSION_DENIED ? 'locationDenied' : 'locationFailed'),
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 20_000 },
+    )
+  }
+
+  async function check(shot: Shot, at: { lat: number; lng: number; accuracy: number }) {
+    const answer = await startCheckin(checkpoint.id, at)
+    if (!answer.ok) return problem(shot, answer.error === 'network' ? 'network' : 'failed')
+    const value = answer.value
+    if (value.result === 'tooFar') return problem(shot, 'tooFar', value.distance)
+    if (value.result !== 'ok') return problem(shot, value.result)
+    await send(shot, value.checkin)
+  }
+
+  async function send(shot: Shot, checkin: string) {
+    setState({ step: 'sending', shot })
+    const uploaded = await uploadCheckinPhoto(riderId, checkin, shot.image)
+    if (!uploaded.ok) return problem(shot, uploaded.error === 'network' ? 'network' : 'failed')
+    if (uploaded.value === 'late') return problem(shot, 'expired')
+    const finished = await finishCheckin(checkin)
+    if (!finished.ok) return problem(shot, finished.error === 'network' ? 'network' : 'failed')
+    if (finished.value === 'photoMissing') return problem(shot, 'photoMissing')
+    if (finished.value === 'expired') return problem(shot, 'expired')
+    if (finished.value === 'notFound') return problem(shot, 'failed')
+    const progress = await myQuestProgress(questId)
+    const run = progress.ok ? progress.value : null
+    setState({
+      step: 'done',
+      shot,
+      finished:
+        run?.status === 'completed' ? 'complete' : run?.review === 'pending' ? 'review' : null,
+    })
+  }
+
+  const back = (
+    <Link className="btn btn-ghost" to={questPath(questId)}>
+      {t('quests.checkin.back')}
+    </Link>
+  )
+
+  if (state.step === 'camera') {
+    return (
+      <>
+        <p className="screen-text">{t('quests.checkin.intro', { name })}</p>
+        <CheckinCamera
+          rule={rule}
+          onShot={onShot}
+          onProblem={(key) => problem(null, CAMERA_PROBLEMS[key])}
+        />
+        {back}
+      </>
+    )
+  }
+
+  const shot = state.shot ? (
+    <img className="checkin-shot" src={state.shot.url} alt={t('quests.checkin.shotAlt')} />
+  ) : null
+
+  if (state.step === 'checking' || state.step === 'sending') {
+    return (
+      <>
+        {shot}
+        <p className="screen-note" aria-busy="true">
+          {t(state.step === 'checking' ? 'quests.checkin.checking' : 'quests.checkin.sending')}
+        </p>
+      </>
+    )
+  }
+
+  if (state.step === 'done') {
+    return (
+      <>
+        {shot}
+        <p className="form-msg form-msg--ok" role="status">
+          <Icon name="check" />
+          {t('quests.checkin.done', { name })}
+        </p>
+        <p className="screen-text">
+          {state.finished === 'complete'
+            ? t('quests.checkin.complete')
+            : state.finished === 'review'
+              ? t('quests.checkin.review')
+              : t('quests.checkin.next')}
+        </p>
+        {back}
+      </>
+    )
+  }
+
+  return (
+    <>
+      {shot}
+      <p className="form-msg" role="alert">
+        <Icon name="alert" />
+        {state.problem === 'tooFar'
+          ? t('quests.checkin.tooFar', { count: state.distance ?? 0, radius: checkpoint.radiusM })
+          : t(`quests.checkin.${state.problem}`)}
+      </p>
+      {state.problem === 'already' || state.problem === 'closed' ? null : (
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={!online}
+          onClick={() => setState({ step: 'camera' })}
+        >
+          {t('quests.checkin.again')}
+        </button>
+      )}
+      {back}
+    </>
+  )
+}
