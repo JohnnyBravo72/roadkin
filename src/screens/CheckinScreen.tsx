@@ -14,6 +14,7 @@ import {
   startCheckin,
   uploadCheckinPhoto,
 } from '../lib/api/checkins'
+import { questPoints } from '../lib/api/points'
 import { questDetail, type Checkpoint, type QuestDetail } from '../lib/api/quests'
 import type { BikeImage } from '../lib/image/bikeImage'
 import { useOnline } from '../pwa/useOnline'
@@ -44,7 +45,7 @@ type Step =
   | { step: 'checking'; shot: Shot }
   | { step: 'sending'; shot: Shot }
   | { step: 'problem'; shot: Shot | null; problem: Problem; distance?: number }
-  | { step: 'done'; shot: Shot; finished: 'complete' | 'review' | null }
+  | { step: 'done'; shot: Shot; finished: 'complete' | 'review' | null; points: number | null }
 
 const CAMERA_PROBLEMS: Record<CameraErrorKey, Problem> = {
   denied: 'cameraDenied',
@@ -118,6 +119,7 @@ function Checkin({ questId, checkpointId }: { questId: string; checkpointId: str
         riderId={user.id}
         name={name}
         rule={inLanguage(checkpoint.photoRule, i18n.language)}
+        questPointsMax={quest.points}
       />
     </>
   )
@@ -129,12 +131,15 @@ function CheckinFlow({
   riderId,
   name,
   rule,
+  questPointsMax,
 }: {
   questId: string
   checkpoint: Checkpoint
   riderId: string
   name: string
   rule: string
+  /** The quest's points, to say when the day's 1 000 left fewer. */
+  questPointsMax: number
 }) {
   const { t } = useTranslation()
   const online = useOnline()
@@ -190,11 +195,13 @@ function CheckinFlow({
     if (finished.value === 'notFound') return problem(shot, 'failed')
     const progress = await myQuestProgress(questId)
     const run = progress.ok ? progress.value : null
+    const paid = run?.status === 'completed' ? await questPoints(run.runId) : null
     setState({
       step: 'done',
       shot,
       finished:
         run?.status === 'completed' ? 'complete' : run?.review === 'pending' ? 'review' : null,
+      points: paid?.ok ? paid.value : null,
     })
   }
 
@@ -248,6 +255,12 @@ function CheckinFlow({
               ? t('quests.checkin.review')
               : t('quests.checkin.next')}
         </p>
+        {state.points !== null ? (
+          <p className="points-earned num">{t('quests.checkin.points', { count: state.points })}</p>
+        ) : null}
+        {state.points !== null && state.points < questPointsMax ? (
+          <p className="screen-note">{t('points.dailyLimit')}</p>
+        ) : null}
         {back}
       </>
     )

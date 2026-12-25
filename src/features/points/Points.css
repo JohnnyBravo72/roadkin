@@ -1,0 +1,107 @@
+/* Points on Progress and Awards (M10 task 3; DESIGN.md: the level with a 6 px gold bar, the
+   balance large in gold mono, history rows). */
+.points {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.points-level {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+}
+
+.points-level__name {
+  font-family: var(--f-display);
+  font-size: var(--fs-display-m);
+  overflow-wrap: break-word;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.points-level__bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--night-3);
+}
+
+.points-level__bar span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--sun);
+}
+
+.points-level__to {
+  color: var(--muted);
+  font-size: var(--fs-body-s);
+}
+
+.points-balance {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+}
+
+.points-balance b {
+  color: var(--sun);
+  font-size: var(--fs-display-xl);
+  line-height: 1;
+}
+
+.points-subtitle {
+  margin: 8px 0 0;
+}
+
+.points-history {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.points-history__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.points-history__what {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.points-history__what small,
+.points-history__what time {
+  color: var(--muted);
+  font-size: var(--fs-body-s);
+}
+
+.points-history__amount {
+  flex: none;
+  color: var(--sun);
+  font-weight: 700;
+}
+
+.points-history__amount.is-minus {
+  color: var(--muted);
+}
+
+.points-rules ol,
+.points-rules ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
+}

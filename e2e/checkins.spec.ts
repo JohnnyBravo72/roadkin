@@ -152,9 +152,26 @@ test('the last checkpoint completes the quest', async ({ page, context }) => {
   await page.getByRole('link', { name: 'Check in' }).click()
   await page.getByRole('button', { name: 'Take photo' }).click()
   await expect(page.getByText('That was the last one: the quest is complete.')).toBeVisible()
+  // Its points (M10 task 3).
+  await expect(page.getByText('+150 points')).toBeVisible()
+  await expect(page.getByText('Daily limit reached')).toHaveCount(0)
   await page.getByRole('link', { name: 'Back to the quest' }).click()
   await expect(page.getByText('Quest complete')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Check in' })).toHaveCount(0)
+})
+
+test("with the day's 1 000 points nearly full, it says the rest isn't counted", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['geolocation'])
+  await context.setGeolocation({ latitude: 57.75, longitude: 24.36, accuracy: 10 })
+  const server = await start(page, { done: ['cp-1', 'cp-2'] })
+  server.paid = 40
+  await page.goto('/quests/q-coast/checkin/cp-3')
+  await page.getByRole('button', { name: 'Take photo' }).click()
+  await expect(page.getByText('+40 points')).toBeVisible()
+  await expect(page.getByText("Daily limit reached: the rest isn't counted.")).toBeVisible()
 })
 
 for (const lang of LANGUAGE_CODES) {

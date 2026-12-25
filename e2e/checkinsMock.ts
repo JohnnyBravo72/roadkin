@@ -25,6 +25,8 @@ export interface CheckinServer {
   next: { result: string; distance_m?: number } | null
   /** The quest's checkpoints: the run completes when all of them are done. */
   checkpoints: string[]
+  /** What the completed quest paid (M10 task 3): its points, fewer when the day's 1 000 was full. */
+  paid: number
 }
 
 const CORS = {
@@ -50,6 +52,7 @@ export async function mockCheckinServer(
     calls: [],
     next: null,
     checkpoints: init.checkpoints,
+    paid: 150,
   }
   let nextId = 1
   const json = (route: Route, body: unknown, status = 200) =>
@@ -61,7 +64,7 @@ export async function mockCheckinServer(
     })
 
   await page.route(
-    /\/(rest\/v1\/(quest_runs|checkins|rpc\/(start_checkin|finish_checkin))|storage\/v1\/object\/checkin-photos\/.+)(\?.*)?$/,
+    /\/(rest\/v1\/(quest_runs|checkins|points_ledger|rpc\/(start_checkin|finish_checkin))|storage\/v1\/object\/checkin-photos\/.+)(\?.*)?$/,
     (route) => {
       const request = route.request()
       if (!request.url().startsWith(FAKE_SUPABASE_URL)) return route.fallback()
@@ -71,6 +74,9 @@ export async function mockCheckinServer(
 
       if (pathname === '/rest/v1/quest_runs') return json(route, one ? server.run : [server.run])
       if (pathname === '/rest/v1/checkins') return json(route, server.checkins)
+      if (pathname === '/rest/v1/points_ledger') {
+        return json(route, server.run?.status === 'completed' ? { amount: server.paid } : null)
+      }
 
       if (pathname.startsWith('/storage/v1/object/checkin-photos/')) {
         const path = decodeURIComponent(pathname.replace('/storage/v1/object/checkin-photos/', ''))

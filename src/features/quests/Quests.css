@@ -203,3 +203,11 @@
   border-radius: var(--r-card);
   background: var(--night-3);
 }
+
+/* What the last check-in earned (M10 task 3). */
+.points-earned {
+  margin: 0;
+  color: var(--sun);
+  font-size: var(--fs-display-m);
+  font-weight: 700;
+}

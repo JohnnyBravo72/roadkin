@@ -47,6 +47,7 @@ import { PitstopScreen } from '../screens/PitstopScreen'
 import { PrivacyChoiceScreen } from '../screens/PrivacyChoiceScreen'
 import { PrivacyScreen } from '../screens/PrivacyScreen'
 import { ProfileScreen } from '../screens/ProfileScreen'
+import { PointsRulesScreen } from '../screens/PointsRulesScreen'
 import { ProgressScreen } from '../screens/ProgressScreen'
 import { QuestDetailScreen } from '../screens/QuestDetailScreen'
 import { CheckinScreen } from '../screens/CheckinScreen'
@@ -129,6 +130,7 @@ export const routes: RouteObject[] = [
       },
       { path: paths.inbox, element: <InboxScreen /> },
       { path: paths.progress, element: <ProgressScreen /> },
+      { path: paths.pointsRules, element: <PointsRulesScreen /> },
       { path: paths.settings, element: <SettingsScreen /> },
       { path: paths.account, element: <AccountScreen /> },
       { path: paths.profile, element: <ProfileScreen /> },

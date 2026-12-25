@@ -964,6 +964,65 @@ export type Database = {
         }
         Relationships: []
       }
+      points_ledger: {
+        Row: {
+          amount: number
+          created_at: string
+          created_by: string | null
+          id: number
+          kind: string
+          note: string | null
+          reverses: number | null
+          rider_id: string
+          source_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          created_by?: string | null
+          id?: never
+          kind: string
+          note?: string | null
+          reverses?: number | null
+          rider_id: string
+          source_id?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          id?: never
+          kind?: string
+          note?: string | null
+          reverses?: number | null
+          rider_id?: string
+          source_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "points_ledger_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "points_ledger_reverses_fkey"
+            columns: ["reverses"]
+            isOneToOne: false
+            referencedRelation: "points_ledger"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "points_ledger_rider_id_fkey"
+            columns: ["rider_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           age_confirmed_at: string | null
@@ -2305,6 +2364,25 @@ export type Database = {
           ride_out_id: string
           rider_id: string
           sos_id: string
+        }[]
+      }
+      my_points: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          balance: number
+          earned: number
+          season: number
+        }[]
+      }
+      my_points_history: {
+        Args: { before?: number; page?: number }
+        Returns: {
+          amount: number
+          created_at: string
+          id: number
+          kind: string
+          note: string
+          quest_title: Json
         }[]
       }
       my_profile: {
