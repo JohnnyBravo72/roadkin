@@ -6,6 +6,7 @@ import { rideNewPath, rideOutPath } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
 import { SoonCard } from '../components/screen/SoonCard'
 import { TabScreen } from '../components/screen/TabScreen'
+import { OfficialOnRide } from '../features/challenges/OfficialChallenges'
 import { useAuth } from '../features/auth/authContext'
 import { SignInFirst } from '../features/auth/SignInFirst'
 import { useLiveNow } from '../features/live/liveContext'
@@ -31,6 +32,7 @@ export function RideScreen() {
       <PlanRide />
       {status === 'signedIn' ? <StartRide /> : null}
       {status === 'signedIn' && user ? <MyRideOuts riderId={user.id} /> : null}
+      {status === 'signedIn' ? <OfficialOnRide /> : null}
       {status === 'signedIn' && user ? (
         <NearbyRideOuts riderId={user.id} />
       ) : status === 'signedOut' ? (

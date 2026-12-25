@@ -176,6 +176,10 @@ function defaultAnswer(request: RecordedRequest): Answer {
     case '/rest/v1/rpc/my_unread_notifications':
       // Home's bell, on every signed-in visit: nothing new, unless the test mocks the inbox.
       return { status: 200, body: 0 }
+    case '/rest/v1/rpc/my_official_challenges':
+      // The Ride tab shows the official challenges the rider joined (M11 task 3): none, unless
+      // the test mocks them (officialMock.ts), which sees requests first.
+      return { status: 200, body: [] }
     case 'authorize': {
       // Google said yes: back to the app with a one-time code.
       const back = new URL(request.query.redirect_to)

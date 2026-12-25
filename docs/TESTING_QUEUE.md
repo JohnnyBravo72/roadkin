@@ -467,3 +467,11 @@ Version 0.8.9 · two riders' phones (A and B), friends with each other, B with n
 4. As B, check in at all the quest's checkpoints: B shows "Done in time" on both phones, and B's Progress has +50 points from the challenge.
 5. As B, Ride it together: the ride-out form starts with the quest's title as the destination (don't post it).
 6. As A, challenge B again on another quest, and as B decline: A sees nothing about the decline.
+
+### 53. Official challenges (M11 task 3, RK-186, RK-188)
+Version 0.8.11 · an admin account with its code, and a rider's phone
+
+1. As the admin, Admin › Badges: add a badge "Earned for: Finished an official challenge", published. Admin › Challenges: add one for 2 completed quests, from 3 days ago to 3 weeks from now, 100 points, with that badge, Published. Open it again: the goal, days and points can't be changed.
+2. On the rider's phone, Quest › Challenges starts with "From RoadKin": the challenge with its goal, +100 points, the badge, and how far the rider already is (quests completed since its first day count). Join: "You're in. What you did since … counts."
+3. The Ride tab shows "Your challenges" with it and how far.
+4. Complete quests until the goal: it shows Done, Progress has +100 points and the badge (with the New badge moment there).

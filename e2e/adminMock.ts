@@ -36,6 +36,8 @@ export interface AdminServer {
   checkpoints: Record<string, unknown>[]
   /** Badges (M11 task 1), as the table has them; a published one keeps what earns it. */
   badges: Record<string, unknown>[]
+  /** Official challenges (M11 task 3); a published one keeps its goal, days, points and badge. */
+  official: Record<string, unknown>[]
 }
 
 const CORS = {
@@ -127,6 +129,7 @@ export async function mockAdminServer(
     quests: [],
     checkpoints: [],
     badges: [],
+    official: [],
   }
   let pending = unfinished
   const factor = (status: string) => ({
@@ -159,7 +162,7 @@ export async function mockAdminServer(
     })
 
   await page.route(
-    /\/(auth\/v1\/(user|factors.*)|rest\/v1\/(rpc\/(my_staff_role|my_push_phones|copy_quest|move_quest_checkpoint|(set_)?groups_for_everyone|chat_extras_switches|set_chat_extras)|admin_audit_log.*|partners.*|partner_locations.*|quest_themes.*|quests.*|quest_checkpoints.*|badges.*))$/,
+    /\/(auth\/v1\/(user|factors.*)|rest\/v1\/(rpc\/(my_staff_role|my_push_phones|copy_quest|move_quest_checkpoint|(set_)?groups_for_everyone|chat_extras_switches|set_chat_extras)|admin_audit_log.*|partners.*|partner_locations.*|quest_themes.*|quests.*|quest_checkpoints.*|badges.*|official_challenges.*))$/,
     (route) => {
       const request = route.request()
       if (!request.url().startsWith(FAKE_SUPABASE_URL)) return route.fallback()
@@ -247,12 +250,13 @@ export async function mockAdminServer(
       }
       // Badges: an admin with the code reads and writes; once published, what earns a badge and
       // what it pays stay, and only a draft is deleted (badges_guard).
-      if (path.endsWith('/badges')) {
+      if (path.endsWith('/badges') || path.endsWith('/official_challenges')) {
+        const table = path.endsWith('/badges') ? server.badges : server.official
         const admin = level === 'aal2' && role === 'admin'
         const method = request.method()
         const id = new URL(request.url()).searchParams.get('id')?.replace(/^eq\./, '')
         if (method === 'GET') {
-          return json(route, admin ? server.badges.filter((row) => !id || row.id === id) : [])
+          return json(route, admin ? table.filter((row) => !id || row.id === id) : [])
         }
         if (!admin) {
           return json(
@@ -261,24 +265,31 @@ export async function mockAdminServer(
             403,
           )
         }
-        const locked = { code: '22023', message: 'badge.locked' }
+        const locked = {
+          code: '22023',
+          message: table === server.badges ? 'badge.locked' : 'challenge.locked',
+        }
         if (method === 'POST') {
           const body = request.postDataJSON() as Record<string, unknown>
-          if (server.badges.some((row) => row.slug === body.slug)) {
+          if (table.some((row) => row.slug === body.slug)) {
             return json(route, { code: '23505', message: 'duplicate key value' }, 409)
           }
-          server.badges.push({ id: randomUUID(), ...body })
+          table.push({ id: randomUUID(), ...body })
           return route.fulfill({ status: 201, headers: CORS })
         }
-        const index = server.badges.findIndex((row) => row.id === id)
-        const row = server.badges[index]
+        const index = table.findIndex((row) => row.id === id)
+        const row = table[index]
         if (method === 'PATCH') {
           const body = request.postDataJSON() as Record<string, unknown>
+          // What the database keeps once published: a badge's rule, an official challenge's goal.
           const kept = [
             'slug',
             'rule',
             'threshold',
             'quest_id',
+            'goal',
+            'goal_value',
+            'badge_id',
             'theme_id',
             'points',
             'starts_on',
@@ -290,12 +301,12 @@ export async function mockAdminServer(
           ) {
             return json(route, locked, 400)
           }
-          server.badges[index] = { ...row, ...body }
+          table[index] = { ...row, ...body }
           return route.fulfill({ status: 204, headers: CORS })
         }
         if (method === 'DELETE') {
           if (row.status !== 'draft') return json(route, locked, 400)
-          server.badges.splice(index, 1)
+          table.splice(index, 1)
           return route.fulfill({ status: 204, headers: CORS })
         }
       }

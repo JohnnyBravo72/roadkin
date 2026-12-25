@@ -32,6 +32,8 @@ export const BADGE_RULES = [
   'ride_outs_joined',
   'ride_outs_led',
   'groups',
+  // Finishing an official challenge that names the badge (M11 task 3).
+  'challenge',
 ] as const
 export type BadgeRule = (typeof BADGE_RULES)[number]
 

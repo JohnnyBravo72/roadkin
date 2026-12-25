@@ -6,11 +6,15 @@ import { SubScreen } from '../components/screen/SubScreen'
 import { useAuth } from '../features/auth/authContext'
 import { SignInFirst } from '../features/auth/SignInFirst'
 import { ChallengeCard } from '../features/challenges/ChallengeCard'
+import { OfficialChallenges } from '../features/challenges/OfficialChallenges'
 import { useLiveNow } from '../features/live/liveContext'
 import { myChallenges, type Challenge } from '../lib/api/challenges'
 import '../features/challenges/Challenges.css'
 
-/** Quest › Challenges (M11 task 2, RK-151–153): invitations, those going on, then ended ones. */
+/**
+ * Quest › Challenges: official ones first (M11 task 3, RK-186), then friend challenges (task 2,
+ * RK-151–153): invitations, those going on, then ended ones.
+ */
 export function ChallengesScreen() {
   const { t } = useTranslation()
   const { status } = useAuth()
@@ -22,7 +26,10 @@ export function ChallengesScreen() {
       fallback={paths.quest}
     >
       {status === 'signedIn' ? (
-        <ChallengeLists />
+        <>
+          <OfficialChallenges />
+          <ChallengeLists />
+        </>
       ) : status === 'signedOut' ? (
         <SignInFirst text={t('challenges.signIn')} />
       ) : null}

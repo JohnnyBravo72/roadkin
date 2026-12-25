@@ -769,6 +769,53 @@ test('an admin adds badges; a published one keeps what earns it (M11 task 1)', a
   expect(errors).toEqual([])
 })
 
+test('an admin adds an official challenge; once published its goal stays (M11 task 3)', async ({
+  page,
+}) => {
+  const errors = collectErrors(page)
+  await start(page)
+  const server = await mockAdminServer(page, 'admin', { verified: true, codeHoursAgo: 1 })
+  await page.goto('/admin')
+  await page.getByRole('link', { name: 'Challenges' }).click()
+  await expect(page.getByText('No official challenges yet.')).toBeVisible()
+  await page.getByRole('link', { name: 'Add a challenge' }).click()
+  await page.getByLabel('Short name').fill('castle-month')
+  await page.getByLabel('Title in English').fill('Castle month')
+  await page.getByLabel('Title in Latvian').fill('Piļu mēnesis')
+  await page.getByLabel('Summary in English').fill('Two castle quests in May.')
+  await page.getByLabel('Summary in Latvian').fill('Divi piļu uzdevumi maijā.')
+  await page.getByLabel('How many').fill('2')
+  await page.getByLabel('First day').fill('2027-05-01')
+  await page.getByLabel('Last day').fill('2027-05-05')
+  await page.getByRole('button', { name: 'Save challenge' }).click()
+  await expect(page.getByRole('alert')).toHaveText('Pick both days, at least 7 apart.')
+  await page.getByLabel('Last day').fill('2027-05-31')
+  await page.getByLabel('Points').fill('600')
+  await page.getByRole('button', { name: 'Save challenge' }).click()
+  await expect(page.getByRole('alert')).toHaveText('Points are 0, or 25 to 500.')
+  await page.getByLabel('Points').fill('150')
+  await page.getByRole('button', { name: 'Published' }).click()
+  await page.getByRole('button', { name: 'Save challenge' }).click()
+  await expect(page.getByText('Challenge saved.')).toBeVisible()
+  expect(server.official).toMatchObject([
+    {
+      slug: 'castle-month',
+      goal: 'quests',
+      goal_value: 2,
+      points: 150,
+      starts_on: '2027-05-01',
+      ends_on: '2027-05-31',
+      status: 'published',
+    },
+  ])
+  await page.getByRole('link', { name: /Castle month/ }).click()
+  await expect(page.getByText(/^Published: its goal/)).toBeVisible()
+  await expect(page.getByLabel('Goal')).toBeDisabled()
+  await expect(page.getByLabel('Points')).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Delete draft' })).toHaveCount(0)
+  expect(errors).toEqual([])
+})
+
 test('a moderator has no Partners', async ({ page }) => {
   await start(page)
   await mockAdminServer(page, 'moderator', { verified: true, codeHoursAgo: 1 })

@@ -1957,7 +1957,8 @@
         "friends": "Friends",
         "ride_outs_joined": "Ride-outs joined that set off",
         "ride_outs_led": "Ride-outs led that set off with others",
-        "groups": "Groups joined"
+        "groups": "Groups joined",
+        "challenge": "Finished an official challenge"
       },
       "tones": {
         "sun": "Sun",
@@ -1983,6 +1984,51 @@
         "week": "A limited edition's last day is at least 7 days after its first.",
         "taken": "Another badge has that short name.",
         "locked": "Once published, what earns it and what it pays can't change, and it can't be deleted.",
+        "failed": "That didn't save. Check your connection and try again."
+      }
+    },
+    "official": {
+      "title": "Challenges",
+      "add": "Add a challenge",
+      "none": "No official challenges yet.",
+      "new": "New challenge",
+      "edit": "Challenge",
+      "missing": "This challenge isn't there any more.",
+      "saved": "Challenge saved.",
+      "deleted": "Challenge deleted.",
+      "save": "Save challenge",
+      "ethos": "A goal for everyone, never a race: no ranking, no times, nothing for speed. One themed challenge a month.",
+      "lockedNote": "Published: its goal, days, points and badge stay as they are, as riders may have joined. Its words and host may change, and it may be retired.",
+      "daysNote": "Riga days, at least 7 apart. What riders did between them counts, also before they join.",
+      "pointsNote": "0, or 25 to 500.",
+      "badgeNote": "Only badges earned for finishing an official challenge (Admin › Badges).",
+      "noBadge": "No badge",
+      "noHost": "No host",
+      "hostNote": "Named on the challenge while the partner is published. No prizes yet.",
+      "fields": {
+        "slug": "Short name",
+        "title": "Title in {{language}}",
+        "summary": "Summary in {{language}}",
+        "goal": "Goal",
+        "badge": "Badge",
+        "host": "Host"
+      },
+      "goals": {
+        "quests_in_theme": "Completed quests in a theme",
+        "quests": "Completed quests",
+        "checkpoints": "Check-ins",
+        "km": "Recorded km"
+      },
+      "errors": {
+        "slug": "Use small letters, numbers and hyphens, up to 40.",
+        "title": "Give the title in English and Latvian, up to 60 characters.",
+        "summary": "Give the summary in English and Latvian, up to 300 characters.",
+        "goalValue": "The goal goes from 1 to 100 000.",
+        "theme": "Pick the theme.",
+        "points": "Points are 0, or 25 to 500.",
+        "days": "Pick both days, at least 7 apart.",
+        "taken": "Another challenge has that short name.",
+        "locked": "Once published, its goal, days, points and badge can't change, and it can't be deleted.",
         "failed": "That didn't save. Check your connection and try again."
       }
     },
@@ -2604,6 +2650,29 @@
         "network": "No connection. Try again when you're online.",
         "unknown": "That didn't work. Try again."
       }
+    }
+  },
+  "official": {
+    "title": "From RoadKin",
+    "host": "Hosted by {{name}}",
+    "goals": {
+      "quests_one": "Complete {{count}} quest",
+      "quests_other": "Complete {{count}} quests",
+      "quests_in_theme_one": "Complete {{count}} quest in {{theme}}",
+      "quests_in_theme_other": "Complete {{count}} quests in {{theme}}",
+      "checkpoints_one": "Check in at {{count}} checkpoint",
+      "checkpoints_other": "Check in at {{count}} checkpoints",
+      "km_one": "Ride {{count}} km",
+      "km_other": "Ride {{count}} km"
+    },
+    "kmNote": "Counts recorded rides, which come with Record.",
+    "join": "Join",
+    "joined": "You're in. What you did since {{date}} counts.",
+    "none": "This challenge isn't open now.",
+    "done": "Done",
+    "ride": {
+      "title": "Your challenges",
+      "open": "See challenges"
     }
   }
 }
