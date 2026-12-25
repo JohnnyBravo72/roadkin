@@ -2353,6 +2353,21 @@
       "done": "Atzīmēts",
       "checking": "Tiek pārbaudīts",
       "checkIn": "Atzīmēties"
+    },
+    "card": {
+      "open": "Izveidot uzdevuma kartīti",
+      "title": "Uzdevuma kartīte",
+      "intro": "Izveidota tavā tālrunī no taviem atzīmju foto. Tajā nav kartes un nav koordinātu.",
+      "format": "Kartītes izmērs",
+      "story": "Stāsts",
+      "post": "Ieraksts",
+      "complete": "Uzdevums izpildīts",
+      "alt": "Kartīte uzdevumam {{title}}",
+      "share": "Kopīgot",
+      "download": "Lejupielādēt",
+      "making": "Veido tavu kartīti…",
+      "failed": "Kartīti neizdevās izveidot.",
+      "notComplete": "Izpildi uzdevumu, lai izveidotu tā kartīti."
     }
   },
   "points": {

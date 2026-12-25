@@ -423,3 +423,11 @@ Version 0.8.2 · after entry 46, with the same test quest and phone
 3. How points work: what earns points, levels, and the six rules.
 4. As a guest (signed out), Progress says to sign in to earn points.
 5. Check (Claude Code): one quest row in the ledger for that run, and nothing can change or delete it.
+
+### 48. The quest card (M10 task 4, RK-177, RK-142)
+Version 0.8.3 · after entry 47, the phone that completed the test quest
+
+1. On the completed quest's page, Make a quest card: the card shows your check-in photos, the quest's name, the day you completed it, its checkpoints and points, and RoadKin; no map.
+2. Story, then Post: the card changes shape.
+3. Share: the phone's share sheet offers the picture; share it to yourself (a messaging app) and open it: it is sharp.
+4. Download (on a computer, or where Share isn't offered): the picture is saved.

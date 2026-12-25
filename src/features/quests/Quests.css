@@ -211,3 +211,20 @@
   font-size: var(--fs-display-m);
   font-weight: 700;
 }
+
+/* A completed quest's card (M10 task 4): the 1080 px picture, shown at the screen's width. */
+.quest-card-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-card);
+  background: var(--night-3);
+}
+
+.quest-card-canvas.is-story {
+  aspect-ratio: 9 / 16;
+}
+
+.quest-card-canvas.is-post {
+  aspect-ratio: 4 / 5;
+}

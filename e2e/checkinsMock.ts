@@ -14,10 +14,16 @@ export interface CheckinRow {
   checkpoint_id: string
   status: 'awaiting_photo' | 'done' | 'flagged'
   photo_due_by: string
+  photo_path: string | null
 }
 
 export interface CheckinServer {
-  run: { id: string; status: 'active' | 'completed' | 'abandoned'; review: string } | null
+  run: {
+    id: string
+    status: 'active' | 'completed' | 'abandoned'
+    review: string
+    completed_at: string | null
+  } | null
   checkins: CheckinRow[]
   files: Map<string, StoredFile>
   calls: { fn: string; body: Record<string, unknown> }[]
@@ -27,6 +33,8 @@ export interface CheckinServer {
   checkpoints: string[]
   /** What the completed quest paid (M10 task 3): its points, fewer when the day's 1 000 was full. */
   paid: number
+  /** The check-in photos downloaded, for the quest card (M10 task 4). */
+  downloads: string[]
 }
 
 const CORS = {
@@ -37,18 +45,37 @@ const CORS = {
 
 export async function mockCheckinServer(
   page: Page,
-  init: { checkpoints: string[]; done?: string[] },
+  /** `photos`: the stored photo of each check-in in `done`, in the same order. */
+  init: { checkpoints: string[]; done?: string[]; photos?: StoredFile[] },
 ): Promise<CheckinServer> {
   const later = new Date(Date.now() + 10 * 60_000).toISOString()
-  const server: CheckinServer = {
-    run: init.done?.length ? { id: 'run-1', status: 'active', review: 'none' } : null,
-    checkins: (init.done ?? []).map((checkpoint, i) => ({
-      id: `00000000-0000-4000-8000-00000000d${String(i).padStart(3, '0')}`,
+  const done = (init.done ?? []).map((checkpoint, i) => {
+    const id = `00000000-0000-4000-8000-00000000d${String(i).padStart(3, '0')}`
+    return {
+      id,
       checkpoint_id: checkpoint,
-      status: 'done',
+      status: 'done' as const,
       photo_due_by: later,
-    })),
-    files: new Map(),
+      photo_path: init.photos?.[i] ? `${RIDER.id}/${id}.jpg` : null,
+    }
+  })
+  const complete = done.length > 0 && init.checkpoints.every((cp) => init.done?.includes(cp))
+  const server: CheckinServer = {
+    run: done.length
+      ? {
+          id: 'run-1',
+          status: complete ? 'completed' : 'active',
+          review: 'none',
+          completed_at: complete ? '2026-12-20T14:00:00Z' : null,
+        }
+      : null,
+    checkins: done,
+    files: new Map(
+      done.flatMap((row, i) =>
+        row.photo_path && init.photos?.[i] ? [[row.photo_path, init.photos[i]] as const] : [],
+      ),
+    ),
+    downloads: [],
     calls: [],
     next: null,
     checkpoints: init.checkpoints,
@@ -64,7 +91,7 @@ export async function mockCheckinServer(
     })
 
   await page.route(
-    /\/(rest\/v1\/(quest_runs|checkins|points_ledger|rpc\/(start_checkin|finish_checkin))|storage\/v1\/object\/checkin-photos\/.+)(\?.*)?$/,
+    /\/(rest\/v1\/(quest_runs|checkins|points_ledger|rpc\/(start_checkin|finish_checkin))|storage\/v1\/object\/(?:authenticated\/)?checkin-photos\/.+)(\?.*)?$/,
     (route) => {
       const request = route.request()
       if (!request.url().startsWith(FAKE_SUPABASE_URL)) return route.fallback()
@@ -78,8 +105,20 @@ export async function mockCheckinServer(
         return json(route, server.run?.status === 'completed' ? { amount: server.paid } : null)
       }
 
-      if (pathname.startsWith('/storage/v1/object/checkin-photos/')) {
-        const path = decodeURIComponent(pathname.replace('/storage/v1/object/checkin-photos/', ''))
+      if (pathname.includes('/checkin-photos/')) {
+        const path = decodeURIComponent(pathname.replace(/^.*\/checkin-photos\//, ''))
+        // The rider's own photos, for the quest card.
+        if (request.method() === 'GET') {
+          server.downloads.push(path)
+          const file = server.files.get(path)
+          if (!file) return json(route, { statusCode: '404', message: 'Object not found' }, 400)
+          return route.fulfill({
+            status: 200,
+            headers: CORS,
+            contentType: file.contentType,
+            body: file.bytes,
+          })
+        }
         const own = new RegExp(`^${RIDER.id}/([0-9a-f-]{36})\\.(webp|jpg)$`).exec(path)
         const checkin = own && server.checkins.find((row) => row.id === own[1])
         if (!checkin || checkin.status !== 'awaiting_photo') {
@@ -102,7 +141,7 @@ export async function mockCheckinServer(
           server.next = null
           return json(route, [{ checkin: null, photo_due_by: null, distance_m: null, ...answer }])
         }
-        server.run ??= { id: 'run-1', status: 'active', review: 'none' }
+        server.run ??= { id: 'run-1', status: 'active', review: 'none', completed_at: null }
         const id = `00000000-0000-4000-8000-${String(nextId++).padStart(12, '0')}`
         const due = new Date(Date.now() + 10 * 60_000).toISOString()
         server.checkins.push({
@@ -110,20 +149,23 @@ export async function mockCheckinServer(
           checkpoint_id: String(body.checkpoint),
           status: 'awaiting_photo',
           photo_due_by: due,
+          photo_path: null,
         })
         return json(route, [{ result: 'ok', checkin: id, photo_due_by: due, distance_m: 8 }])
       }
       // finish_checkin
       const checkin = server.checkins.find((row) => row.id === body.checkin)
       if (!checkin) return json(route, 'not_found')
-      const photo = [...server.files.keys()].some((path) => path.includes(checkin.id))
+      const photo = [...server.files.keys()].find((path) => path.includes(checkin.id))
       if (!photo) return json(route, 'photo_missing')
       checkin.status = 'done'
+      checkin.photo_path = photo
       const done = new Set(
         server.checkins.filter((row) => row.status === 'done').map((row) => row.checkpoint_id),
       )
       if (server.run && server.checkpoints.every((cp) => done.has(cp))) {
         server.run.status = 'completed'
+        server.run.completed_at = new Date().toISOString()
       }
       return json(route, 'done')
     },
