@@ -751,6 +751,8 @@ export type Database = {
           held: boolean
           id: string
           kind: string
+          note: string | null
+          quest_id: string | null
           read_at: string | null
           report_id: string | null
           ride_out_id: string | null
@@ -767,6 +769,8 @@ export type Database = {
           held?: boolean
           id?: string
           kind: string
+          note?: string | null
+          quest_id?: string | null
           read_at?: string | null
           report_id?: string | null
           ride_out_id?: string | null
@@ -782,6 +786,8 @@ export type Database = {
           held?: boolean
           id?: string
           kind?: string
+          note?: string | null
+          quest_id?: string | null
           read_at?: string | null
           report_id?: string | null
           ride_out_id?: string | null
@@ -802,6 +808,13 @@ export type Database = {
             columns: ["group_id"]
             isOneToOne: false
             referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_quest_id_fkey"
+            columns: ["quest_id"]
+            isOneToOne: false
+            referencedRelation: "quests"
             referencedColumns: ["id"]
           },
           {
@@ -1853,6 +1866,10 @@ export type Database = {
         }[]
       }
       add_sos_friend: { Args: { friend: string }; Returns: string }
+      answer_checkin_review: {
+        Args: { approve: boolean; reason?: string; run: string }
+        Returns: string
+      }
       answer_find_me: { Args: { find_me: boolean }; Returns: string }
       answer_group_invite: {
         Args: { accept: boolean; group_id: string }
@@ -1872,10 +1889,6 @@ export type Database = {
       }
       answer_kin_request: {
         Args: { accept: boolean; sender: string }
-        Returns: string
-      }
-      answer_checkin_review: {
-        Args: { approve: boolean; reason?: string; run: string }
         Returns: string
       }
       answer_message_removal_review: {
@@ -1937,6 +1950,19 @@ export type Database = {
         }[]
       }
       chat_photo_files_in_use: { Args: { names: string[] }; Returns: number }
+      chat_photo_files_to_delete: {
+        Args: { batch?: number }
+        Returns: {
+          name: string
+        }[]
+      }
+      checkin_photo_files_in_use: { Args: { names: string[] }; Returns: number }
+      checkin_photo_files_to_delete: {
+        Args: { batch?: number }
+        Returns: {
+          name: string
+        }[]
+      }
       checkin_review_queue: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1949,12 +1975,6 @@ export type Database = {
           rider_id: string
           run_id: string
           started_at: string
-        }[]
-      }
-      chat_photo_files_to_delete: {
-        Args: { batch?: number }
-        Returns: {
-          name: string
         }[]
       }
       confirm_age: { Args: Record<PropertyKey, never>; Returns: undefined }
@@ -2381,6 +2401,8 @@ export type Database = {
           group_id: string
           id: string
           kind: string
+          note: string
+          quest_id: string
           read_at: string
           ride_out_id: string
           rider_id: string
@@ -2610,6 +2632,7 @@ export type Database = {
           kind: string
           language: string
           p256dh: string
+          quest_id: string
           ride_out_id: string
           rider_id: string
           sos_id: string
