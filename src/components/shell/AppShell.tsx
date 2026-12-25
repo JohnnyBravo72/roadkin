@@ -21,6 +21,7 @@ import { SosButton } from '../sos/SosButton'
 import { ToastProvider } from '../toast/ToastProvider'
 import { ScreenFrame } from './ScreenFrame'
 import { TabBar } from './TabBar'
+import { useTabSwipe } from './useTabSwipe'
 import './AppShell.css'
 
 /**
@@ -131,6 +132,9 @@ function ShellBody({
 }: ShellBodyProps) {
   const askOnce = useAskOnce(chrome)
   const covered = askOnce.profile !== null
+  // A sideways swipe on a main tab moves to the tab beside it (F9, D84).
+  const mainRef = useRef<HTMLElement>(null)
+  useTabSwipe(mainRef, tabs && !covered)
 
   return (
     <>
@@ -142,7 +146,7 @@ function ShellBody({
       {/* First in the tab order on every app screen; drawn over the screen's first row. */}
       {chrome && <SosButton />}
       <div className={scrolled ? 'top-scrim is-on' : 'top-scrim'} aria-hidden="true" />
-      <main className="shell-main" inert={covered}>
+      <main ref={mainRef} className="shell-main" inert={covered}>
         {/* Keyed by path: each screen mounts fresh (top of page, slide-in animation). */}
         <ScreenFrame key={screenKey} ref={screenRef} onScrolled={onScrolled}>
           <Outlet />
