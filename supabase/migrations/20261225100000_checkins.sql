@@ -349,14 +349,14 @@ begin
     if extensions.st_distance(prev_place, cp.location) > 1000
        and extensions.st_distance(prev_place, cp.location) / 1000.0
          > 150 * greatest(extract(epoch from now() - prev.created_at), 1) / 3600.0 then
-      marks := marks || 'travel';
+      marks := array_append(marks, 'travel');
     end if;
   end if;
   if (
     select count(*) from private.checkin_tries t
     where t.rider_id = me and t.checkpoint_id = cp.id and not t.ok and t.tried_at > now() - interval '1 hour'
   ) >= 5 then
-    marks := marks || 'tries';
+    marks := array_append(marks, 'tries');
   end if;
 
   insert into private.checkin_tries (rider_id, checkpoint_id, ok) values (me, cp.id, true);
