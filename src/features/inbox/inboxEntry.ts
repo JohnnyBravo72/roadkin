@@ -54,6 +54,7 @@ export const INBOX_ICONS: Record<InboxKind, IconName> = {
   serviceDue: 'wrench',
   checkinApproved: 'check',
   checkinRejected: 'info',
+  challengeInvite: 'users',
 }
 
 /** One line, e.g. "Anna asks to join: Sigulda". */
@@ -119,6 +120,9 @@ export function inboxTarget(entry: InboxEntry): string | null {
     case 'checkinApproved':
     case 'checkinRejected':
       return entry.questId ? questPath(entry.questId) : null
+    // A friend's challenge (M11 task 2): Quest › Challenges, where it can be answered.
+    case 'challengeInvite':
+      return paths.questChallenges
     case 'directMessageRemoved':
     case 'directMessageRemovedKept':
     case 'directMessageRestored':

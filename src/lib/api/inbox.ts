@@ -47,6 +47,7 @@ const KINDS = {
   service_due: 'serviceDue',
   checkin_approved: 'checkinApproved',
   checkin_rejected: 'checkinRejected',
+  challenge_invite: 'challengeInvite',
 } as const
 
 export type InboxKind = (typeof KINDS)[keyof typeof KINDS]

@@ -90,6 +90,7 @@ export const LINES: Record<string, Record<string, Line>> = {
     service_due: (_, bike) => `Service due on your ${bike}`,
     checkin_approved: (_, quest) => `Your check-ins at ${quest} were approved`,
     checkin_rejected: (_, quest) => `Your check-ins at ${quest} weren't counted`,
+    challenge_invite: (name, quest) => `${name} challenges you: ${quest}`,
   },
   lv: {
     friend_request: (name) => `${name} vēlas būt tavs draugs`,
@@ -134,6 +135,7 @@ export const LINES: Record<string, Record<string, Line>> = {
     service_due: (_, bike) => `Laiks apkopei: ${bike}`,
     checkin_approved: (_, quest) => `Tavas atzīmes apstiprinātas: ${quest}`,
     checkin_rejected: (_, quest) => `Tavas atzīmes netika ieskaitītas: ${quest}`,
+    challenge_invite: (name, quest) => `${name} izaicina tevi: ${quest}`,
   },
   ru: {
     friend_request: (name) => `${name} хочет добавить тебя в друзья`,
@@ -179,6 +181,7 @@ export const LINES: Record<string, Record<string, Line>> = {
     service_due: (_, bike) => `Пора на ТО: ${bike}`,
     checkin_approved: (_, quest) => `Твои отметки одобрены: ${quest}`,
     checkin_rejected: (_, quest) => `Твои отметки не засчитаны: ${quest}`,
+    challenge_invite: (name, quest) => `${name} бросает тебе вызов: ${quest}`,
   },
 }
 
@@ -287,6 +290,8 @@ function pathOf(row: PushRow): string {
   if (row.kind === 'service_due') return 'garage'
   // A review of the rider's check-ins (M10 task 5): the quest's page says where they stand.
   if (row.kind.startsWith('checkin_') && row.quest_id) return `quests/${row.quest_id}`
+  // A friend's challenge (M11 task 2): Quest › Challenges.
+  if (row.kind === 'challenge_invite') return 'quest/challenges'
   if (row.kind === 'friend_request') return 'friends?tab=requests'
   if (row.kind === 'contact_opted_out') return 'settings/sos/contacts'
   // Home shows a suspension: why, until when, and the review.

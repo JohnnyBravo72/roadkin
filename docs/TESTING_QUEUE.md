@@ -457,3 +457,13 @@ Version 0.8.7 · a rider's phone, and an admin account with its code for step 1
 3. Awards shows "2 of 2 earned", the medals in their categories; tap one: its sheet says how it was earned and when. The points history has "Badge: …" with +50.
 4. As the admin, add a badge for 5 check-ins: on the rider's phone it is dimmed, with "N of 5", a bar and Show me how, which opens Quest.
 5. Nothing opens on Home or after a check-in: the moment waits for Progress.
+
+### 52. Friend challenges (M11 task 2, RK-151–153, RK-146)
+Version 0.8.9 · two riders' phones (A and B), friends with each other, B with notifications on
+
+1. As A, open a published test quest: Challenge friends. Pick B, 3 days, Challenge 1 friend: "Challenge sent." and Quest › Challenges shows "Your challenge".
+2. On B's phone: a push "A challenges you: …"; tapping it opens Challenges with the invitation, which says accepting shows B's progress. Accept.
+3. On A's phone: the challenge lists A and B with their checkpoints, alphabetically.
+4. As B, check in at all the quest's checkpoints: B shows "Done in time" on both phones, and B's Progress has +50 points from the challenge.
+5. As B, Ride it together: the ride-out form starts with the quest's title as the destination (don't post it).
+6. As A, challenge B again on another quest, and as B decline: A sees nothing about the decline.

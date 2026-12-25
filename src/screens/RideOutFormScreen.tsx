@@ -10,7 +10,7 @@ import { useGroupPage } from '../features/groups/useGroups'
 import { useMyBikes } from '../features/garage/useGarage'
 import { useMyProfile } from '../features/profile/useMyProfile'
 import { RideOutForm } from '../features/rideOut/RideOutForm'
-import { draftFrom, newDraft } from '../features/rideOut/rideOutFields'
+import { DESTINATION_MAX, draftFrom, newDraft } from '../features/rideOut/rideOutFields'
 import { useMyRideOuts } from '../features/rideOut/useRideOuts'
 import type { BikesVisibility } from '../lib/api/profile'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
@@ -19,7 +19,8 @@ import './ProfileScreen.css'
 /**
  * Posting a ride-out (/ride/new, M5 task 2): short by default, ?kind=long for a long one,
  * ?again=<id> to start from one of the rider's past rides ("Ride again", RK-135), ?group=<id> for
- * one of the rider's groups (M7 task 10): only its members see the ride.
+ * one of the rider's groups (M7 task 10): only its members see the ride. ?destination=<text> starts
+ * with that destination ("Ride it together" from a challenge, M11 task 2).
  */
 export function RideOutFormScreen() {
   const { t } = useTranslation()
@@ -45,6 +46,7 @@ export function RideOutFormScreen() {
           kind={params.get('kind') === 'long' ? 'long' : 'short'}
           again={again}
           group={params.get('group')}
+          destination={params.get('destination')}
         />
       ) : status === 'signedOut' ? (
         <SignInFirst text={t('rideOut.signInFirst')} />
@@ -58,9 +60,10 @@ interface PostRideOutProps {
   kind: 'short' | 'long'
   again: string | null
   group: string | null
+  destination: string | null
 }
 
-function PostRideOut({ riderId, kind, again, group }: PostRideOutProps) {
+function PostRideOut({ riderId, kind, again, group, destination }: PostRideOutProps) {
   const navigate = useNavigate()
   const bikes = useMyBikes(riderId).state
   const profile = useMyProfile(riderId).state
@@ -95,6 +98,7 @@ function PostRideOut({ riderId, kind, again, group }: PostRideOutProps) {
   return (
     <NewRide
       kind={kind}
+      destination={destination}
       riderId={riderId}
       bikes={bikes.status === 'ready' ? bikes.value : null}
       name={name}
@@ -119,8 +123,12 @@ function NewRide({
   name,
   bikesVisibility,
   onPosted,
-}: FormPartProps & { kind: 'short' | 'long' }) {
-  const [initial] = useState(() => newDraft(new Date(), kind))
+  destination,
+}: FormPartProps & { kind: 'short' | 'long'; destination: string | null }) {
+  const [initial] = useState(() => ({
+    ...newDraft(new Date(), kind),
+    destination: (destination ?? '').trim().slice(0, DESTINATION_MAX),
+  }))
   return (
     <RideOutForm
       key={kind}

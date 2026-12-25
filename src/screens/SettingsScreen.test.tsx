@@ -327,7 +327,7 @@ describe('Password', () => {
 })
 
 describe('the other tabs', () => {
-  it('Quest offers the two kinds of quest, and says what is still coming (M9 task 4)', async () => {
+  it('Quest offers the two kinds of quest, Challenges, and says what is still coming (M9 task 4)', async () => {
     renderAt('/quest')
     await titled('Quest')
     const take = screen.getByRole('heading', { level: 2, name: 'Take a quest' }).closest('section')!
@@ -340,10 +340,11 @@ describe('the other tabs', () => {
       '/quest/partners',
     )
     expect(screen.getByText('Create own quest').closest('p')).toHaveTextContent('Coming soon')
-    const challenges = screen
-      .getByRole('heading', { level: 2, name: 'Challenges' })
-      .closest('section')!
-    expect(challenges).toHaveTextContent('Soon')
+    // Friend challenges (M11 task 2).
+    expect(screen.getByRole('link', { name: /^Challenges/ })).toHaveAttribute(
+      'href',
+      '/quest/challenges',
+    )
   })
 
   it.each([
