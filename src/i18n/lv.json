@@ -825,7 +825,7 @@
       "title": "Sūtīt foto",
       "making": "Sagatavo foto…",
       "chosen": "Izvēlētais foto",
-      "note": "{{name}} redzēs šo foto jūsu sarakstē. Uzņemšanas vieta un kameras dati paliek tavā tālrunī, un vēlāk foto vari izdzēst.",
+      "note": "{{name}} redzēs šo foto jūsu tērzēšanā. Uzņemšanas vieta un kameras dati paliek tavā tālrunī, un vēlāk foto vari izdzēst.",
       "send": "Sūtīt foto",
       "cancel": "Atcelt",
       "shared": "Foto",
@@ -1710,6 +1710,12 @@
       "on": "Ieslēgts: grupas, grupu tērzēšanu un tiešās ziņas var lietot ikviens pierakstījies braucējs no 16 gadu vecuma.",
       "off": "Izslēgts: tikai testa braucēji no saraksta. Pārējie nevar atrast, izveidot grupas, tām pievienoties un rakstīt tērzēšanā, līdz tas atkal ir ieslēgts."
     },
+    "extras": {
+      "title": "Atrašanās vietas un foto tērzēšanā",
+      "direct": "Atrašanās vietas un foto tiešajās ziņās",
+      "directOn": "Ieslēgts: draugi savā tērzēšanā var kopīgot atrašanās vietu vai nosūtīt foto.",
+      "directOff": "Izslēgts: tiešajās ziņās neviens nevar kopīgot jaunu atrašanās vietu vai foto. Teksts darbojas, un jau nosūtītais paliek."
+    },
     "push": {
       "label": "Paziņojumi par ziņojumiem",
       "none": "Jauni ziņojumi tevi nesasniegs: neviens tavs telefons nesaņem RoadKin paziņojumus. Ieslēdz tos telefonā, kuru skaties visbiežāk.",
@@ -1929,11 +1935,12 @@
     },
     "log": {
       "title": "Izmaiņu žurnāls",
-      "intro": "Ko mainījusi komanda. To neviens nevar labot; ierakstus glabā 24 mēnešus.",
+      "intro": "Ko mainījusi komanda un kurus ziņotos foto atvēruši moderatori. To neviens nevar labot; ierakstus glabā 24 mēnešus.",
       "empty": "Vēl nekas nav mainīts.",
       "insert": "Pievienots",
       "update": "Mainīts",
       "delete": "Dzēsts",
+      "view": "Atvērts",
       "you": "Tu",
       "nobody": "Vadības panelis, automātisks darbs vai dzēsts konts",
       "details": "Sīkāk",
@@ -1986,7 +1993,16 @@
       "chat": "Grupas saruna: {{name}}",
       "messages": "Ziņa un līdz piecām pirms tās",
       "reported": "Ziņots",
-      "deleteMessage": "Dzēst ziņu…"
+      "deleteMessage": "Dzēst ziņu…",
+      "kinds": {
+        "pin": "Tika kopīgota atrašanās vieta (ziņojumā saglabāts tikai tas)",
+        "photo": "Foto"
+      },
+      "photoAlt": "Ziņotais foto",
+      "photoGone": "Foto vairs netiek glabāts.",
+      "photoOpen": "Atvērt foto",
+      "photoClose": "Aizvērt foto",
+      "photoNote": "Atvēršana tiek ierakstīta audita žurnālā. Saite uz foto darbojas vienu minūti."
     },
     "suspend": {
       "title": "Apturēt: {{name}}",

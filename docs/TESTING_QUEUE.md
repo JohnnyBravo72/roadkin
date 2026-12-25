@@ -388,8 +388,25 @@ Version 0.7.41 · **Not live yet** · two accounts that are friends, two phones,
 5. Send another pin and wait 3 hours (or check the next day): on both phones it says "Location shared (no longer shown)", and B has no Directions.
 6. Log check (Claude Code, `supabase logs --remote`): around the send, no log line holds the coordinates; the push to B says only "New messages in" and the name.
 
-### 44. Photos in direct messages (M9b tasks 3 and 4, D83, RK-105)
-Version 0.7.43 · **Not live yet: merged only once Supabase Pro is on** · two accounts that are friends, two phones
+### 44. Pins and photos switch in Admin (M9b task 6, part 1, D83)
+Version 0.7.43 · the admin account (with its code), and two friend accounts on two phones
+
+1. In Admin, after the code: a section "Pins and photos in chat" with "Location pins and photos in direct messages", on.
+2. Turn it off: it says new pins and photos can't be shared in direct messages, and that text still works.
+3. On phone A, open the chat with B again: no pin button beside the message field. A text message still sends.
+4. In Admin, turn it on again; on phone A, reopen the chat: the pin button is back. Admin › Audit log shows both changes, with your name.
+
+### 45. Reported pins and photos for moderators (M9b task 6, part 2, D83)
+Version 0.7.44 · two friend accounts, and a moderator or admin account with its code; steps 3 and 4 only once photos are live (after Supabase Pro)
+
+1. On phone A, share a location pin with B. On phone B, long-press it and Report it.
+2. In Admin as a moderator: the report shows "A location was shared (the report keeps only that)", and nothing of where.
+3. Once photos are live: A sends B a photo; B reports it. In Admin the report says opening it is written to the audit log; nothing of the photo shows yet. Open the photo: it shows; Close the photo. Admin › Audit log (as an admin) shows "Opened · reports" with your name and the time. Delete the photo with a reason: on phone B it says removed by a moderator.
+4. On phone A, ask for a review of the removal. In Admin (another moderator if there is one) the review can open the photo; Put it back: on phone B the photo is there again.
+5. Check (Claude Code): the link the app got stops working after 60 seconds, and the function's log lines name no report or file.
+
+### 46. Photos in direct messages (M9b tasks 3 and 4, D83, RK-105)
+Version 0.7.45 · **Not live yet: merged only once Supabase Pro is on** · two accounts that are friends, two phones
 
 1. On phone A, open the chat with B: a camera button is beside the message field. Tap it: the phone offers its camera and its gallery. Take a photo outdoors (location on for the camera).
 2. The sheet shows the photo the right way up and says B will see it and that where it was taken stays on the phone. Nothing is sent until Send photo. Send it: the chat shows the photo small.

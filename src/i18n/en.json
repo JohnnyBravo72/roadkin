@@ -1693,6 +1693,12 @@
       "on": "On: every signed-in rider who is 16 or older can use groups, group chat and direct messages.",
       "off": "Off: only riders on the tester list. Others can't find, create or join groups or write in a chat until it's on again."
     },
+    "extras": {
+      "title": "Pins and photos in chat",
+      "direct": "Location pins and photos in direct messages",
+      "directOn": "On: friends can share a location pin or send a photo in their chat.",
+      "directOff": "Off: nobody can share a new location pin or photo in direct messages. Text still works, and what was already sent stays."
+    },
     "push": {
       "label": "Report notifications",
       "none": "New reports can't reach you: none of your phones gets RoadKin notifications. Turn them on on the phone you check most.",
@@ -1912,11 +1918,12 @@
     },
     "log": {
       "title": "Audit log",
-      "intro": "What staff changed. Nobody can edit it; entries are kept for 24 months.",
+      "intro": "What staff changed, and each reported photo a moderator opened. Nobody can edit it; entries are kept for 24 months.",
       "empty": "Nothing has been changed yet.",
       "insert": "Added",
       "update": "Changed",
       "delete": "Deleted",
+      "view": "Opened",
       "you": "You",
       "nobody": "Dashboard, a job or a deleted account",
       "details": "Details",
@@ -1966,7 +1973,16 @@
       "chat": "Group chat: {{name}}",
       "messages": "The message and up to five before it",
       "reported": "Reported",
-      "deleteMessage": "Delete message…"
+      "deleteMessage": "Delete message…",
+      "kinds": {
+        "pin": "A location was shared (the report keeps only that)",
+        "photo": "A photo"
+      },
+      "photoAlt": "The reported photo",
+      "photoGone": "The photo is no longer kept.",
+      "photoOpen": "Open the photo",
+      "photoClose": "Close the photo",
+      "photoNote": "Opening it is written to the audit log. The link to it lasts a minute."
     },
     "suspend": {
       "title": "Suspend {{name}}",

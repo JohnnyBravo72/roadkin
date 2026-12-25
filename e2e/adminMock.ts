@@ -20,6 +20,8 @@ export interface AdminServer {
   log: Record<string, unknown>[]
   /** Groups and chat open to everyone (D79); it starts on. */
   groupsOpen: boolean
+  /** Pins and photos in direct messages and in groups (M9b, D83). */
+  extras: { direct: boolean; groups: boolean }
   /** Phones that get the staff member's notifications (my_push_phones). */
   phones: number
   /** Partners (M9 task 1), as the table has them; only an admin with the code reads or writes. */
@@ -114,6 +116,7 @@ export async function mockAdminServer(
     cleared: 0,
     log: [],
     groupsOpen: true,
+    extras: { direct: true, groups: false },
     phones: 1,
     partners: [],
     media: new Map(),
@@ -153,7 +156,7 @@ export async function mockAdminServer(
     })
 
   await page.route(
-    /\/(auth\/v1\/(user|factors.*)|rest\/v1\/(rpc\/(my_staff_role|my_push_phones|copy_quest|move_quest_checkpoint|(set_)?groups_for_everyone)|admin_audit_log.*|partners.*|partner_locations.*|quest_themes.*|quests.*|quest_checkpoints.*))$/,
+    /\/(auth\/v1\/(user|factors.*)|rest\/v1\/(rpc\/(my_staff_role|my_push_phones|copy_quest|move_quest_checkpoint|(set_)?groups_for_everyone|chat_extras_switches|set_chat_extras)|admin_audit_log.*|partners.*|partner_locations.*|quest_themes.*|quests.*|quest_checkpoints.*))$/,
     (route) => {
       const request = route.request()
       if (!request.url().startsWith(FAKE_SUPABASE_URL)) return route.fallback()
@@ -389,6 +392,18 @@ export async function mockAdminServer(
           server.partners.splice(index, 1)
           return route.fulfill({ status: 204, headers: CORS })
         }
+      }
+      if (path.endsWith('/chat_extras_switches') || path.endsWith('/set_chat_extras')) {
+        if (level !== 'aal2' || role !== 'admin') {
+          return json(route, { code: '42501', message: 'admin.forbidden' }, 403)
+        }
+        if (path.endsWith('/chat_extras_switches')) return json(route, [server.extras])
+        const { place, is_on } = request.postDataJSON() as {
+          place: 'direct' | 'groups'
+          is_on: boolean
+        }
+        server.extras[place] = is_on
+        return json(route, is_on)
       }
       if (path.endsWith('groups_for_everyone')) {
         if (level !== 'aal2' || role !== 'admin') {

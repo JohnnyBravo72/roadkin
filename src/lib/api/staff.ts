@@ -110,7 +110,8 @@ export interface AuditEntry {
   at: string
   /** Null: SQL on the dashboard, a job, or a deleted account. */
   actorId: string | null
-  action: 'insert' | 'update' | 'delete'
+  /** 'view': a moderator opened a reported photo (M9b, D83); the report is the row. */
+  action: 'insert' | 'update' | 'delete' | 'view'
   table: string
   rowId: string
   before: Record<string, unknown> | null
@@ -157,6 +158,28 @@ export async function groupsForEveryone(): Promise<KinApiResult<boolean>> {
 /** Turns it on or off; answers whether it is on now. */
 export async function setGroupsForEveryone(on: boolean): Promise<KinApiResult<boolean>> {
   const result = await call(() => supabase().rpc('set_groups_for_everyone', { is_on: on }))
+  return result.ok ? { ok: true, value: result.value === true } : result
+}
+
+/** Where location pins and photos can be switched on and off (M9b, D83). */
+export type ChatExtrasPlace = 'direct' | 'groups'
+
+/** Whether pins and photos are on in direct messages and in groups. Admins only, with the code. */
+export async function chatExtrasSwitches(): Promise<
+  KinApiResult<Record<ChatExtrasPlace, boolean>>
+> {
+  const result = await call(() => supabase().rpc('chat_extras_switches'))
+  if (!result.ok) return result
+  const row = (result.value as { direct?: boolean; groups?: boolean }[] | null)?.[0]
+  return { ok: true, value: { direct: row?.direct === true, groups: row?.groups === true } }
+}
+
+/** Turns pins and photos on or off in one place; answers whether they are on there now. */
+export async function setChatExtras(
+  place: ChatExtrasPlace,
+  on: boolean,
+): Promise<KinApiResult<boolean>> {
+  const result = await call(() => supabase().rpc('set_chat_extras', { place, is_on: on }))
   return result.ok ? { ok: true, value: result.value === true } : result
 }
 

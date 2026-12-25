@@ -1738,6 +1738,13 @@ export type Database = {
       can_message: { Args: { rider: string }; Returns: boolean }
       cancel_ride_out: { Args: { ride_id: string }; Returns: undefined }
       chat_extras: { Args: { conversation: string }; Returns: boolean }
+      chat_extras_switches: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          direct: boolean
+          groups: boolean
+        }[]
+      }
       chat_photo_files_in_use: { Args: { names: string[] }; Returns: number }
       chat_photo_files_to_delete: {
         Args: { batch?: number }
@@ -1995,8 +2002,10 @@ export type Database = {
           group_name: string
           handle: string
           id: string
+          kind: string
           mine: boolean
           reason: string
+          report_id: string
           review_asked_at: string
           review_note: string
           rider_id: string
@@ -2300,6 +2309,7 @@ export type Database = {
           rider_id: string
         }[]
       }
+      open_reported_photo: { Args: { report: string }; Returns: string }
       opt_out_as_contact: { Args: { contact_token: string }; Returns: boolean }
       opt_out_of_sos: { Args: { rider: string }; Returns: string }
       peek_kin_invite: {
@@ -2561,6 +2571,10 @@ export type Database = {
           lng: number
         }
         Returns: number
+      }
+      set_chat_extras: {
+        Args: { is_on: boolean; place: string }
+        Returns: boolean
       }
       set_group_photo: {
         Args: { group_id: string; path: string }

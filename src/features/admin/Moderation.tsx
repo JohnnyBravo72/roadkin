@@ -18,6 +18,7 @@ import {
 } from '../../lib/api/moderation'
 import { GroupBadge } from '../groups/GroupRow'
 import { DeleteMessageSheet } from './DeleteMessageSheet'
+import { ReportedPhoto } from './ReportedPhoto'
 import { ResetGroupSheet } from './ResetGroupSheet'
 import { useOnline } from '../../pwa/useOnline'
 import { SuspendSheet } from './SuspendSheet'
@@ -245,7 +246,14 @@ function ReportCard({ report, onChanged }: { report: QueuedReport; onChanged: ()
                       <span className="mod-card__line--sun"> · {t('admin.queue.reported')}</span>
                     ) : null}
                   </p>
-                  <p className="mod-card__quote">{message.body}</p>
+                  <p className="mod-card__quote">
+                    {message.kind === 'text'
+                      ? message.body
+                      : t(`admin.queue.kinds.${message.kind}`)}
+                  </p>
+                  {reported && message.kind === 'photo' ? (
+                    <ReportedPhoto reportId={report.id} />
+                  ) : null}
                 </li>
               )
             })}
@@ -559,7 +567,14 @@ function RemovalCard({
       ) : null}
       <div>
         <h4 className="mod-card__label">{t('admin.removals.message')}</h4>
-        <p className="mod-card__quote">{removal.body ?? t('admin.removals.noCopy')}</p>
+        <p className="mod-card__quote">
+          {removal.kind === 'text'
+            ? (removal.body ?? t('admin.removals.noCopy'))
+            : t(`admin.queue.kinds.${removal.kind}`)}
+        </p>
+        {removal.kind === 'photo' && removal.reportId ? (
+          <ReportedPhoto reportId={removal.reportId} />
+        ) : null}
       </div>
       <p className="mod-card__line">{t('admin.resets.reason', { reason: removal.reason })}</p>
       <div>
@@ -587,7 +602,11 @@ function RemovalCard({
         <button
           type="button"
           className="btn btn-primary"
-          disabled={busy || !online || removal.body === null}
+          disabled={
+            busy ||
+            !online ||
+            (removal.kind === 'photo' ? !removal.reportId : removal.body === null)
+          }
           onClick={() => void answer(true)}
         >
           {t('admin.removals.restore')}

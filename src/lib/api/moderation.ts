@@ -66,12 +66,21 @@ export interface ReportEvidence {
   messages?: ReportedMessage[]
 }
 
+/** What a reported message was (M9b, D83): a pin's place and a photo's file are never in the copy. */
+export type ReportedKind = 'text' | 'pin' | 'photo'
+
 /** One message as it was reported. */
 export interface ReportedMessage {
   id: number
   sender: string | null
-  body: string
+  /** Null for a pin or a photo. */
+  body: string | null
+  kind: ReportedKind
   at: string
+}
+
+function kindOf(value: unknown): ReportedKind {
+  return value === 'pin' || value === 'photo' ? value : 'text'
 }
 
 /** A part of a group a report names and a moderator may reset (task 9). */
@@ -138,10 +147,11 @@ function toEvidence(raw: unknown): ReportEvidence {
 
 function toReportedMessage(raw: unknown): ReportedMessage[] {
   const value = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
-  const body = text(value.body)
+  const body = text(value.body) ?? null
+  const kind = kindOf(value.kind)
   const at = text(value.at)
-  if (typeof value.id !== 'number' || !body || !at) return []
-  return [{ id: value.id, sender: text(value.sender) ?? null, body, at }]
+  if (typeof value.id !== 'number' || !at || (kind === 'text' && !body)) return []
+  return [{ id: value.id, sender: text(value.sender) ?? null, body, kind, at }]
 }
 
 export async function moderationQueue(): Promise<KinApiResult<QueuedReport[]>> {
@@ -366,8 +376,11 @@ export interface MessageRemovalReview {
   riderId: string
   riderName: string | null
   riderHandle: string | null
-  /** The message as it was reported; null when the report has gone. */
+  /** The message as it was reported; null when the report has gone, and for a pin or a photo. */
   body: string | null
+  /** A removed photo can be put back while its report holds it (M9b, D83). */
+  kind: ReportedKind
+  reportId: string | null
   reason: string
   at: string
   askedAt: string
@@ -388,12 +401,52 @@ export async function messageRemovalReviews(): Promise<KinApiResult<MessageRemov
       riderName: row.display_name,
       riderHandle: row.handle,
       body: row.body,
+      kind: kindOf(row.kind),
+      reportId: row.report_id ?? null,
       reason: row.reason,
       at: row.created_at,
       askedAt: row.review_asked_at,
       note: row.review_note,
       mine: row.mine === true,
     })),
+  }
+}
+
+/** Opening a reported photo: its address on this phone, or why not (M9b, D83). */
+export type OpenedPhoto =
+  { ok: true; url: string } | { ok: false; error: 'none' | 'network' | 'forbidden' | 'unknown' }
+
+/**
+ * Opens the photo a report holds (the project owner's rules of 24 Dec 2026): the reported-photo
+ * Edge Function writes the opening to the audit log and answers with a link valid for 60 seconds;
+ * the photo is fetched once from it without being kept by the browser (no-store), and the app's
+ * offline cache never holds it. The caller revokes the address when the photo is closed.
+ */
+export async function openReportedPhoto(report: string): Promise<OpenedPhoto> {
+  let link: string
+  try {
+    const { data, error } = await supabase().functions.invoke('reported-photo', {
+      body: { report },
+    })
+    if (error) {
+      const status = Number((error as { context?: { status?: unknown } }).context?.status ?? 0)
+      if (status === 404) return { ok: false, error: 'none' }
+      if (status === 401 || status === 403) return { ok: false, error: 'forbidden' }
+      if (status === 0) return { ok: false, error: 'network' }
+      return { ok: false, error: 'unknown' }
+    }
+    const url = (data as { url?: unknown } | null)?.url
+    if (typeof url !== 'string') return { ok: false, error: 'unknown' }
+    link = url
+  } catch {
+    return { ok: false, error: 'network' }
+  }
+  try {
+    const response = await fetch(link, { cache: 'no-store', credentials: 'omit' })
+    if (!response.ok) return { ok: false, error: 'unknown' }
+    return { ok: true, url: URL.createObjectURL(await response.blob()) }
+  } catch {
+    return { ok: false, error: 'network' }
   }
 }
 
