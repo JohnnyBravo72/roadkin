@@ -11,6 +11,9 @@ supabase/templates/
 supabase/config.jsonc
 src/lib/database.types.ts
 
+# OpenStreetMap places, written by scripts/osm-places.ts in the job (M12 task 1): kept compact.
+public/places/
+
 dist/
 coverage/
 playwright-report/
