@@ -78,6 +78,8 @@ select pg_temp.act_as(null);
 reset role;
 select set_config('t.ra', (select id::text from public.quest_runs where rider_id = pg_temp.rider('6801') and quest_id = pg_temp.id('a2')), true);
 select set_config('t.rc', (select id::text from public.quest_runs where rider_id = pg_temp.rider('6803')), true);
+-- In one transaction every check-in has the same time: A's Rīga one was 5 minutes before.
+update public.checkins set created_at = now() - interval '5 minutes' where id = pg_temp.v('k1');
 
 -- ---------- structure ----------
 select ok(
