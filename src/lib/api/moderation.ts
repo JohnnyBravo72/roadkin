@@ -422,12 +422,22 @@ export type OpenedPhoto =
  * the photo is fetched once from it without being kept by the browser (no-store), and the app's
  * offline cache never holds it. The caller revokes the address when the photo is closed.
  */
-export async function openReportedPhoto(report: string): Promise<OpenedPhoto> {
+export function openReportedPhoto(report: string): Promise<OpenedPhoto> {
+  return openHeldPhoto({ report })
+}
+
+/**
+ * Opens a flagged check-in's photo for its review (M10 task 5), the same way: in the audit log,
+ * and through a 60-second link the app doesn't keep.
+ */
+export function openCheckinPhoto(checkin: string): Promise<OpenedPhoto> {
+  return openHeldPhoto({ checkin })
+}
+
+async function openHeldPhoto(body: { report: string } | { checkin: string }): Promise<OpenedPhoto> {
   let link: string
   try {
-    const { data, error } = await supabase().functions.invoke('reported-photo', {
-      body: { report },
-    })
+    const { data, error } = await supabase().functions.invoke('reported-photo', { body })
     if (error) {
       const status = Number((error as { context?: { status?: unknown } }).context?.status ?? 0)
       if (status === 404) return { ok: false, error: 'none' }

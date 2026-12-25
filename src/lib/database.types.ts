@@ -1194,6 +1194,7 @@ export type Database = {
           id: string
           quest_id: string
           review: string
+          review_note: string | null
           rider_id: string
           started_at: string
           status: string
@@ -1204,6 +1205,7 @@ export type Database = {
           id?: string
           quest_id: string
           review?: string
+          review_note?: string | null
           rider_id: string
           started_at?: string
           status?: string
@@ -1213,6 +1215,7 @@ export type Database = {
           id?: string
           quest_id?: string
           review?: string
+          review_note?: string | null
           rider_id?: string
           started_at?: string
           status?: string
@@ -1871,6 +1874,10 @@ export type Database = {
         Args: { accept: boolean; sender: string }
         Returns: string
       }
+      answer_checkin_review: {
+        Args: { approve: boolean; reason?: string; run: string }
+        Returns: string
+      }
       answer_message_removal_review: {
         Args: { removal: string; restore: boolean }
         Returns: string
@@ -1930,6 +1937,20 @@ export type Database = {
         }[]
       }
       chat_photo_files_in_use: { Args: { names: string[] }; Returns: number }
+      checkin_review_queue: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          checkins: Json
+          display_name: string
+          handle: string
+          quest_id: string
+          quest_points: number
+          quest_title: Json
+          rider_id: string
+          run_id: string
+          started_at: string
+        }[]
+      }
       chat_photo_files_to_delete: {
         Args: { batch?: number }
         Returns: {
@@ -2502,6 +2523,7 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      open_checkin_photo: { Args: { checkin: string }; Returns: string }
       open_direct_chat: { Args: { rider: string }; Returns: string }
       open_kin_invite: {
         Args: { code: string }

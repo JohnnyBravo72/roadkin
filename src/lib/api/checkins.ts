@@ -20,6 +20,8 @@ export interface QuestProgress {
   review: RunReview
   /** When it was completed, for the card. */
   completedAt: string | null
+  /** Why a review didn't count the flagged check-ins (M10 task 5). */
+  reviewNote: string | null
   /** By checkpoint; a checkpoint not here has no check-in yet. */
   checkpoints: Record<string, CheckpointState>
 }
@@ -35,10 +37,11 @@ export async function myQuestProgress(
     status: string
     review: string
     completed_at: string | null
+    review_note: string | null
   }>(() =>
     supabase()
       .from('quest_runs')
-      .select('id, status, review, completed_at')
+      .select('id, status, review, completed_at, review_note')
       .eq('quest_id', questId)
       .maybeSingle(),
   )
@@ -69,6 +72,7 @@ export async function myQuestProgress(
       status: row.status as RunStatus,
       review: row.review as RunReview,
       completedAt: row.completed_at,
+      reviewNote: row.review_note,
       checkpoints,
     },
   }

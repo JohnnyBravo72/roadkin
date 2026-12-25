@@ -2045,6 +2045,28 @@
       "restored": "Put back. The writer is told.",
       "gone": "There's no copy to put back, so it stays deleted. The writer is told.",
       "notAsked": "This review was answered already."
+    },
+    "checkins": {
+      "title": "Check-ins to review",
+      "intro": "These quests wait because a check-in looked unlikely. Look at the check-ins and their photos, then approve the quest (it pays its points) or reject it with a reason the rider sees.",
+      "quest_one": "{{title}} · {{count}} point",
+      "quest_other": "{{title}} · {{count}} points",
+      "reading": "{{distance}} m from the checkpoint, accurate to {{accuracy}} m",
+      "travel": "Travel: {{km}} km from the rider's previous check-in, {{minutes}} min before",
+      "flags": {
+        "travel": "Travel: unlikely after the rider's previous check-in",
+        "tries": "Many failed tries at this checkpoint before it"
+      },
+      "approve": "Approve",
+      "approveSure": "Approve: it pays its points",
+      "rejectOpen": "Reject…",
+      "reject": "Reject",
+      "cancel": "Cancel",
+      "reason": "Why (the rider sees this)",
+      "reasonHint": "The rider can then check in again at these checkpoints.",
+      "approved": "Approved. The quest pays its points.",
+      "rejected": "Rejected. The rider sees why.",
+      "notPending": "Already decided by someone else."
     }
   },
   "report": {
@@ -2315,7 +2337,8 @@
       "review": "Checking your check-ins",
       "done": "Checked in",
       "checking": "Being checked",
-      "checkIn": "Check in"
+      "checkIn": "Check in",
+      "rejected": "These check-ins weren't counted: {{reason}} Check in again where it says Check in."
     },
     "card": {
       "open": "Make a quest card",

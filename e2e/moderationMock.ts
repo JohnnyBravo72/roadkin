@@ -89,6 +89,10 @@ export interface ModerationServer {
   removals: RemovalRow[]
   /** The photo each report holds (M9b task 6), and the chat-photos files behind its links. */
   photos: Record<string, string>
+  /** Quests waiting for a check of their flagged check-ins (M10 task 5), as the queue gives them. */
+  checkinReviews: Record<string, unknown>[]
+  /** Each flagged check-in's photo, by check-in, behind the same 60-second links. */
+  checkinPhotos: Record<string, string>
   /** The reports whose photo was opened (the reported-photo Edge Function), in order. */
   opened: string[]
   files: Map<string, StoredFile>
@@ -116,6 +120,8 @@ const FUNCTIONS = [
   'delete_reported_message',
   'moderation_message_removals',
   'answer_message_removal_review',
+  'checkin_review_queue',
+  'answer_checkin_review',
 ]
 
 export async function mockModerationServer(
@@ -133,6 +139,8 @@ export async function mockModerationServer(
     resets: (init.resets ?? []).map((row) => ({ ...row })),
     removals: (init.removals ?? []).map((row) => ({ ...row })),
     photos: { ...init.photos },
+    checkinReviews: structuredClone(init.checkinReviews ?? []),
+    checkinPhotos: { ...init.checkinPhotos },
     opened: [],
     files: new Map(init.files ?? []),
     downloads: [],
@@ -235,6 +243,17 @@ export async function mockModerationServer(
         server.removals = server.removals.filter((r) => r !== removal)
         return json(route, body.restore ? 'restored' : 'kept')
       }
+      case 'checkin_review_queue':
+        return json(route, server.checkinReviews)
+      case 'answer_checkin_review': {
+        const review = server.checkinReviews.find((r) => r.run_id === body.run)
+        if (!review) return json(route, 'not_pending')
+        if (!body.approve && !String(body.reason ?? '').trim()) {
+          return json(route, { code: '22023', message: 'moderation.reason' }, 400)
+        }
+        server.checkinReviews = server.checkinReviews.filter((r) => r !== review)
+        return json(route, body.approve ? 'approved' : 'rejected')
+      }
       case 'lift_suspension': {
         const before = server.suspensions.length
         server.suspensions = server.suspensions.filter((s) => s.rider_id !== body.rider)
@@ -252,23 +271,27 @@ export async function mockModerationServer(
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS })
     if (codeLevel(request.headers().authorization) !== 'aal2')
       return json(route, { error: 'forbidden' }, 403)
-    const report = String((request.postDataJSON() as { report?: unknown }).report)
-    const path = server.photos[report]
+    const body = request.postDataJSON() as { report?: unknown; checkin?: unknown }
+    // A report's photo, or a flagged check-in's (M10 task 5), never both.
+    const checkin = typeof body.checkin === 'string' ? body.checkin : null
+    const key = String(checkin ?? body.report)
+    const path = checkin ? server.checkinPhotos[checkin] : server.photos[key]
     if (!path) return json(route, { error: 'none' }, 404)
-    server.opened.push(report)
+    server.opened.push(key)
+    const bucket = checkin ? 'checkin-photos' : 'chat-photos'
     return json(route, {
-      url: `${FAKE_SUPABASE_URL}/storage/v1/object/sign/chat-photos/${path}?token=t`,
+      url: `${FAKE_SUPABASE_URL}/storage/v1/object/sign/${bucket}/${path}?token=t`,
       expires_in: 60,
     })
   })
 
   // The chat-photos bucket behind those links. Moderators have no other way in.
-  await page.route(/\/storage\/v1\/object\/sign\/chat-photos\/(.+)$/, (route) => {
+  await page.route(/\/storage\/v1\/object\/sign\/(chat|checkin)-photos\/(.+)$/, (route) => {
     const request = route.request()
     if (!request.url().startsWith(FAKE_SUPABASE_URL)) return route.fallback()
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS })
     const path = decodeURIComponent(
-      /chat-photos\/(.+)$/.exec(new URL(request.url()).pathname)?.[1] ?? '',
+      /(?:chat|checkin)-photos\/(.+)$/.exec(new URL(request.url()).pathname)?.[1] ?? '',
     )
     server.downloads.push(path)
     const file = server.files.get(path)
