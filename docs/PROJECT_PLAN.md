@@ -657,6 +657,13 @@ Removed:
 
 ## 10. Decisions
 
+### New on 25 Dec 2026
+**Decided by the project owner**:
+
+| # | Needed by | Decision |
+|---|---|---|
+| D84 | now | **Swiping between the main tabs**: on Home, Quest, Ride, Map and Pitstop, a horizontal swipe moves to the neighbouring tab, in the tab bar's order, never round the ends. Only a clear swipe counts (mostly sideways, at least about 60 px); vertical scrolling is never taken over. No tab swipe when it starts on something that scrolls or drags sideways by itself (the map, photo galleries, horizontal lists, sliders, chip rows), nor within about 20 px of the screen's edge (Android's back gesture). Only on the five main tab pages, never on inner pages. Swiping onto Ride only opens the tab and never starts a ride; the SOS pill's hold is never affected. With reduced motion, the tab changes without the slide. In the small-fixes batch (F9), with browser tests. |
+
 ### New on 23 Dec 2026
 **Decided by the project owner**:
 
@@ -838,7 +845,7 @@ Found tasks:
 | F6 | M5 task 9: Map picker's buttons always on screen | The project owner, 13 Dec 2026 | 13 Dec 2026 |
 | F7 | M5 task 10: Small UI fixes, batch 1 (Home's bike photo at once, its card mounted anew) | The project owner and e2e, 14 Dec 2026 | 15 Dec 2026 |
 | F8 | M5 task 11: SOS never pushed off the screen | E2e, 14 Dec 2026 | 14 Dec 2026 |
-| F9 | Small fixes, batch 2 (open until M6's live test): Decline in two taps on ride-outs (0.6.5); Add bike without the engine size and odometer (D81, 0.7.23); the engine size on the bike's page, by the odometer (0.7.29) | The project owner, 17 Dec 2026 | |
+| F9 | Small fixes, batch 2 (open until M6's live test): Decline in two taps on ride-outs (0.6.5); Add bike without the engine size and odometer (D81, 0.7.23); the engine size on the bike's page, by the odometer (0.7.29); swiping between the main tabs (D84, 0.9.1) | The project owner, 17 Dec 2026 | |
 | F10 | Stay signed in, with SOS, when the app opens without a network (0.6.3). | Claude Code, 17 Dec 2026 | |
 | F11 | A sheet opened while the last one slides down gets content of its own: a second report started with the first one's reason (a flaky e2e test, and a real bug; through D72's gate) | CI, 18 Dec 2026 | 18 Dec 2026 |
 | F12 | The project owner's three changes after reviewing the pending decisions: the reporter hears the outcome and may ask for another look, the block sheet names the groups a block ends a place in, a Groups switch in Settings › Notifications (0.7.5) | The project owner, 18 Dec 2026 | |
@@ -898,6 +905,7 @@ Newest first. The tables above hold the decisions themselves.
 
 | Date | Decided |
 |---|---|
+| 25 Dec 2026 | **D84 decided** (project owner): swiping between the five main tabs, in the small-fixes batch (F9). As built: (1) **The swipe is read from touch events that never cancel anything** (passive), so the browser scrolls as before; a touch during which the screen scrolled more than 8 px is a scroll. (2) **"Mostly sideways"** is at least twice as far sideways as up or down. (3) **What moves sideways by itself** is anything that overflows sideways and scrolls, the map, chip rows, sliders, text fields, and anything marked `data-no-tab-swipe` (for galleries and lists built later). (4) **The SOS pill and the sheets are outside the swipe area**; a sheet or Ask once makes the screen inert, so no swipe happens under them. |
 | 25 Dec 2026 | **Pending review: the OpenStreetMap places job** (M12 task 1). (1) **Seven files**: fuel, viewpoints, places to eat, places to stay, motorcycle shops, repair (Service) and rental; Pitstop's Shops, Service and Rent and the map's Food, Fuel and Views read them. (2) **What counts**: places to eat are restaurants, cafés and fast food; places to stay are hotels, motels, guest houses, hostels, campsites and chalets; pubs and bars are left out. (3) **Only what a rider needs to get there or call**: name, point, phone, website, opening hours; no addresses, operators or anything else. (4) **Nameless places to eat and stay and shops are left out**; fuel stations show their brand. (5) **The files reach the app through a pull request**, so a new extract is reviewed and tested like any change; the job only uploads them. (6) **Run before the beta and then each season** (not on a schedule), as places change slowly. |
 | 25 Dec 2026 | **Pending review: official challenges in the app** (M11 task 3, part 2). (1) **They come first on Quest › Challenges**, under "From RoadKin", above friend challenges. (2) **The Ride tab lists only the ones the rider joined that are on**, with how far, and nothing otherwise: no ads for challenges there. (3) **Join says that earlier work counts** ("What you did since 1 May counts"). (4) **No push or inbox entry** for a new official challenge or for finishing one: the points history and the badge say it. (5) **A host is named on the card**, never with a link or offer, until R3. |
 | 25 Dec 2026 | **Pending review: official challenges, the database** (M11 task 3). (1) **A table of their own**, not a kind of friend challenge: they have no quest or members, and admins write them like badges. (2) **What the rider did between its days counts, also before joining**, so joining late isn't a loss; nothing counts after its last day. (3) **Each rider sees only their own progress**: no list of who joined, no ranking. (4) **Points 0 or 25–500** (as quests), set by the admin (D26), within the day's 1 000. (5) **Its badge is a badge whose rule is "challenge"** and pays nothing of its own, so a rider never gets paid twice. (6) **A partner may host it**, named only while the partner is published; prizes wait for R3 (D45). (7) **One themed challenge a month** is how admins use it, not a rule the database keeps. (8) **km goals count from recorded rides** (M8 task 2). |

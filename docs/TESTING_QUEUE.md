@@ -475,3 +475,15 @@ Version 0.8.11 · an admin account with its code, and a rider's phone
 2. On the rider's phone, Quest › Challenges starts with "From RoadKin": the challenge with its goal, +100 points, the badge, and how far the rider already is (quests completed since its first day count). Join: "You're in. What you did since … counts."
 3. The Ride tab shows "Your challenges" with it and how far.
 4. Complete quests until the goal: it shows Done, Progress has +100 points and the badge (with the New badge moment there).
+
+### 54. Swiping between the main tabs (D84, small-fixes batch F9)
+Version 0.9.1 · a phone with the installed app (best an Android phone, for its back gesture)
+
+1. On Home, swipe left across the middle of the screen: Quest slides in from the right. Keep going: Ride (nothing starts), Map, Pitstop; one more swipe does nothing. Swipe right back to Home.
+2. Scroll the Ride tab up and down, even a little crooked: it scrolls and stays on Ride.
+3. On Ride, swipe along the Short · Long chips: the tab stays.
+4. Swipe in from the screen's left edge (Android's back gesture): it goes back as before, not to a tab.
+5. Open a quest, Settings or a chat and swipe sideways: nothing happens.
+6. Hold SOS: it opens as before.
+7. With "Remove animations" (Android) or "Reduce motion" (iPhone) on, a swipe changes the tab without sliding.
+
