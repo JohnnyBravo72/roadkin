@@ -11,7 +11,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(39);
+select plan(42);
 
 create function pg_temp.act_as(suffix text) returns void language sql as $$
   select set_config('request.jwt.claims',
@@ -219,18 +219,19 @@ select pg_temp.act_as('6602');
 select is((select result from public.start_checkin(pg_temp.id('c1'), 56.950, 24.100, 10)), 'too_many_tries',
   '20 tries in an hour: no more for now');
 select pg_temp.act_as('6603');
-select ok(
-  (select result = 'ok' from public.start_checkin(pg_temp.id('c1'), 56.950, 24.100, 10))
-  and (select flags from public.checkins where rider_id = pg_temp.rider('6603')) = array['tries'],
-  'After 5 failed tries at a checkpoint, the check-in is flagged'
-);
+-- Separate statements: one statement doesn't see what its own function calls wrote.
+select is((select result from public.start_checkin(pg_temp.id('c1'), 56.950, 24.100, 10)), 'ok',
+  'After 5 failed tries at a checkpoint, C still checks in...');
+select is((select flags from public.checkins where rider_id = pg_temp.rider('6603')), array['tries'],
+  '...flagged for the tries');
 
 -- ---------- leaving, and the account ----------
-select ok(
-  public.start_quest(pg_temp.id('a2')) = public.start_quest(pg_temp.id('a2'))
-  and public.abandon_quest(pg_temp.id('a2')) = 'left'
-  and (select status from public.quest_runs where quest_id = pg_temp.id('a2')) = 'abandoned',
-  'C starts a quest, once, and leaves it'
+select set_config('t.r2', public.start_quest(pg_temp.id('a2'))::text, true);
+select is(public.start_quest(pg_temp.id('a2')), pg_temp.v('r2'), 'C starts a quest, once');
+select is(public.abandon_quest(pg_temp.id('a2')), 'left', '...and leaves it');
+select is(
+  (select status from public.quest_runs where quest_id = pg_temp.id('a2') and rider_id = pg_temp.rider('6603')),
+  'abandoned', '...keeping its run, left for now'
 );
 select pg_temp.act_as(null);
 reset role;
