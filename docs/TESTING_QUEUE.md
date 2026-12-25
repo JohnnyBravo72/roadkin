@@ -404,3 +404,12 @@ Version 0.7.44 · two friend accounts, and a moderator or admin account with its
 3. Once photos are live: A sends B a photo; B reports it. In Admin the report says opening it is written to the audit log; nothing of the photo shows yet. Open the photo: it shows; Close the photo. Admin › Audit log (as an admin) shows "Opened · reports" with your name and the time. Delete the photo with a reason: on phone B it says removed by a moderator.
 4. On phone A, ask for a review of the removal. In Admin (another moderator if there is one) the review can open the photo; Put it back: on phone B the photo is there again.
 5. Check (Claude Code): the link the app got stops working after 60 seconds, and the function's log lines name no report or file.
+
+### 46. Photos in direct messages (M9b tasks 3 and 4, D83, RK-105)
+Version 0.7.45 · **Not live yet: merged only once Supabase Pro is on** · two accounts that are friends, two phones
+
+1. On phone A, open the chat with B: a camera button is beside the message field. Tap it: the phone offers its camera and its gallery. Take a photo outdoors (location on for the camera).
+2. The sheet shows the photo the right way up and says B will see it and that where it was taken stays on the phone. Nothing is sent until Send photo. Send it: the chat shows the photo small.
+3. On phone B, open the chat: the photo, small; tap it: it opens larger and sharp. Home › Chat says "Photo" for the chat. Long-press it: no Copy; Report is there.
+4. Check (Claude Code, with the owner's OK to look at the file): the stored photo has no location or camera details; the log lines of the cleanup function hold counts only.
+5. On phone A, long-press the photo: Delete, Delete for everyone. On phone B it now says "Message deleted". Within about 25 minutes both files are gone from Storage (Claude Code checks the count, never the names).

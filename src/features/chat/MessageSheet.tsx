@@ -70,7 +70,11 @@ export function MessageSheet({
     <div className="wrap kin-sheet chat-sheet">
       <h2 className="h-m">{t('chat.actions.title')}</h2>
       <p className="chat-sheet__quote">
-        {message.kind === 'pin' ? t('chat.pin.shared') : message.body}
+        {message.kind === 'pin'
+          ? t('chat.pin.shared')
+          : message.kind === 'photo'
+            ? t('chat.photo.shared')
+            : message.body}
       </p>
       {problem ? (
         <p className="form-msg" role="alert">
@@ -94,7 +98,7 @@ export function MessageSheet({
         </>
       ) : (
         <>
-          {message.kind === 'pin' ? null : (
+          {message.kind !== 'text' ? null : (
             <button type="button" className="btn btn-ghost" onClick={() => void copy()}>
               <Icon name="copy" />
               {t('chat.actions.copy')}

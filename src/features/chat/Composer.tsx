@@ -1,7 +1,8 @@
-import { useId, useState, type KeyboardEvent } from 'react'
+import { useId, useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/icons/Icon'
 import { MESSAGE_MAX, sendMessage } from '../../lib/api/chat'
+import { PHOTO_ACCEPT } from '../../lib/image/avatarImage'
 import { useOnline } from '../../pwa/useOnline'
 import './Chat.css'
 
@@ -17,11 +18,14 @@ export function Composer({
   conversationId,
   onSent,
   onShareLocation,
+  onChoosePhoto,
 }: {
   conversationId: string
   onSent: () => void
   /** Share my location (M9b, D83), where pins may be sent. */
   onShareLocation?: () => void
+  /** A photo chosen from the camera or the gallery (M9b, D83), where photos may be sent. */
+  onChoosePhoto?: (file: File) => void
 }) {
   const { t } = useTranslation()
   const online = useOnline()
@@ -29,7 +33,14 @@ export function Composer({
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
+  const photoInput = useRef<HTMLInputElement>(null)
   const left = MESSAGE_MAX - text.length
+
+  function choose(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (file && onChoosePhoto) onChoosePhoto(file)
+  }
   const empty = text.trim().length === 0
 
   async function send() {
@@ -80,6 +91,21 @@ export function Composer({
           >
             <Icon name="pin" />
           </button>
+        ) : null}
+        {onChoosePhoto ? (
+          <>
+            {/* No capture attribute: the phone offers its camera and its gallery. */}
+            <input ref={photoInput} type="file" accept={PHOTO_ACCEPT} hidden onChange={choose} />
+            <button
+              type="button"
+              className="chat-composer__extra"
+              aria-label={t('chat.photo.choose')}
+              disabled={!online}
+              onClick={() => photoInput.current?.click()}
+            >
+              <Icon name="camera" />
+            </button>
+          </>
         ) : null}
         <label className="visually-hidden" htmlFor={id}>
           {t('chat.field')}

@@ -1,3 +1,4 @@
+import type { ChatPhotoImages } from '../image/chatImage'
 import { supabase } from '../supabase'
 import { isSuspended } from './kin'
 import { report, type ReportReason } from './reports'
@@ -27,10 +28,10 @@ export interface Conversation {
   /** The last message the rider may read, or null in an empty chat. */
   last: {
     at: string
-    /** Null once deleted, and for a pin. */
+    /** Null once deleted, and for a pin or a photo. */
     body: string | null
-    /** A pin says "Location shared" (M9b, D83). */
-    kind: 'text' | 'pin'
+    /** A pin says "Location shared", a photo "Photo" (M9b, D83). */
+    kind: MessageKind
     sender: string | null
     mine: boolean
   } | null
@@ -52,18 +53,30 @@ export interface ChatPin {
   until: string
 }
 
+/** A photo message's two files in the chat-photos bucket, and the photo's size (M9b, D83). */
+export interface ChatPhoto {
+  path: string
+  previewPath: string
+  width: number
+  height: number
+}
+
+export type MessageKind = 'text' | 'pin' | 'photo'
+
 export interface ChatMessage {
   id: number
   senderId: string
   senderName: string | null
   /** As the reader may see it. */
   senderAvatar: string | null
-  /** Null once deleted, and for a pin. */
+  /** Null once deleted, and for a pin or a photo. */
   body: string | null
-  /** A text, or a location pin (M9b, D83). */
-  kind: 'text' | 'pin'
+  /** A text, a location pin or a photo (M9b, D83). */
+  kind: MessageKind
   /** A pin's place, or null once it expired, the message was deleted or the chat ended. */
   pin: ChatPin | null
+  /** A photo's files, or null once the message was deleted. */
+  photo: ChatPhoto | null
   at: string
   deletedBy: 'sender' | 'group_admin' | 'moderator' | null
   mine: boolean
@@ -82,6 +95,11 @@ export type ChatErrorKey =
   | 'pin'
   | 'pinVague'
   | 'pinsOff'
+  | 'photo'
+  | 'photosOff'
+  | 'photoDailyLimit'
+  | 'photoSlot'
+  | 'photoMissing'
   | 'unknown'
 
 export type ChatResult<T> = { ok: true; value: T } | { ok: false; error: ChatErrorKey }
@@ -94,6 +112,11 @@ const RULES: Record<string, ChatErrorKey> = {
   'chat.pin': 'pin',
   'chat.pin_vague': 'pinVague',
   'chat.pins_off': 'pinsOff',
+  'chat.photo': 'photo',
+  'chat.photos_off': 'photosOff',
+  'chat.photo_daily_limit': 'photoDailyLimit',
+  'chat.photo_slot': 'photoSlot',
+  'chat.photo_missing': 'photoMissing',
   'group.testers_only': 'testersOnly',
   'group.age': 'age',
 }
@@ -161,7 +184,7 @@ export async function myConversations(): Promise<ChatResult<Conversation[]>> {
         ? {
             at: row.last_at,
             body: row.last_body,
-            kind: row.last_kind === 'pin' ? 'pin' : 'text',
+            kind: kindOf(row.last_kind),
             sender: row.last_sender,
             mine: row.last_mine === true,
           }
@@ -192,6 +215,29 @@ interface MessageRow {
   pin_lng?: number | null
   pin_accuracy_m?: number | null
   pin_until?: string | null
+  /** Missing from a database before M9b task 3. */
+  photo_path?: string | null
+  photo_preview_path?: string | null
+  photo_width?: number | null
+  photo_height?: number | null
+}
+
+function kindOf(kind: string | null | undefined): MessageKind {
+  return kind === 'pin' || kind === 'photo' ? kind : 'text'
+}
+
+function photoOf(row: MessageRow): ChatPhoto | null {
+  return typeof row.photo_path === 'string' &&
+    typeof row.photo_preview_path === 'string' &&
+    typeof row.photo_width === 'number' &&
+    typeof row.photo_height === 'number'
+    ? {
+        path: row.photo_path,
+        previewPath: row.photo_preview_path,
+        width: row.photo_width,
+        height: row.photo_height,
+      }
+    : null
 }
 
 function pinOf(row: MessageRow): ChatPin | null {
@@ -223,8 +269,9 @@ export async function conversationMessages(
         senderName: row.display_name,
         senderAvatar: row.avatar_path,
         body: row.body,
-        kind: row.kind === 'pin' ? ('pin' as const) : ('text' as const),
+        kind: kindOf(row.kind),
         pin: row.kind === 'pin' ? pinOf(row) : null,
+        photo: row.kind === 'photo' ? photoOf(row) : null,
         at: row.created_at,
         deletedBy: DELETED_BY.includes(row.deleted_by as (typeof DELETED_BY)[number])
           ? (row.deleted_by as (typeof DELETED_BY)[number])
@@ -266,7 +313,115 @@ export async function sendPin(
     : { ok: false, error: 'unknown' }
 }
 
-/** Whether a location pin may be shared in this chat now (its switch, D83). */
+// ---------- photos (M9b task 4, D83) ----------
+const PHOTO_BUCKET = 'chat-photos'
+
+/**
+ * Asks to send a photo in a chat: answers the slot the two files are named after. The database
+ * checks the chat, its switch and the 30 photos a day here, before anything is uploaded.
+ */
+export async function startPhoto(conversation: string): Promise<ChatResult<string>> {
+  const result = await run(() => supabase().rpc('start_photo', { conversation }))
+  if (!result.ok) return result
+  return typeof result.value === 'string'
+    ? { ok: true, value: result.value }
+    : { ok: false, error: 'unknown' }
+}
+
+/** Where a slot's photo and preview go: the rider's own folder (account deletion relies on it). */
+export function chatPhotoPaths(riderId: string, slot: string, images: ChatPhotoImages) {
+  return {
+    photo: `${riderId}/${slot}.${images.photo.extension}`,
+    preview: `${riderId}/${slot}-preview.${images.preview.extension}`,
+  }
+}
+
+function storageStatus(error: unknown): number {
+  const status = (error as { status?: unknown; statusCode?: unknown } | null) ?? {}
+  return Number(status.status ?? status.statusCode ?? 0)
+}
+
+/**
+ * Uploads a slot's photo and preview. A file already there (from a try that stopped half way)
+ * counts as uploaded; Storage refusing one means the slot's 10 minutes are up ('photoSlot').
+ */
+export async function uploadChatPhoto(
+  riderId: string,
+  slot: string,
+  images: ChatPhotoImages,
+): Promise<ChatResult<null>> {
+  const paths = chatPhotoPaths(riderId, slot, images)
+  const files: [string, Blob][] = [
+    [paths.photo, images.photo.blob],
+    [paths.preview, images.preview.blob],
+  ]
+  for (const [path, blob] of files) {
+    try {
+      const { error } = await supabase().storage.from(PHOTO_BUCKET).upload(path, blob, {
+        contentType: blob.type,
+        // A name never gets another photo, so it can be kept for a year.
+        cacheControl: '31536000',
+        upsert: false,
+      })
+      if (error) {
+        const status = storageStatus(error)
+        if (status === 409 || /already exists|duplicate/i.test(String(error.message))) continue
+        if (isNetworkError(error)) return { ok: false, error: 'network' }
+        return { ok: false, error: status === 403 ? 'photoSlot' : 'photoMissing' }
+      }
+    } catch (error) {
+      return { ok: false, error: isNetworkError(error) ? 'network' : 'photoMissing' }
+    }
+  }
+  // The rider's own photo shows at once, from the phone.
+  rememberChatPhoto(paths.photo, images.photo.blob)
+  rememberChatPhoto(paths.preview, images.preview.blob)
+  return { ok: true, value: null }
+}
+
+/** Sends the photo uploaded for a slot, with its size; answers the message's id. */
+export async function sendPhoto(
+  slot: string,
+  size: { width: number; height: number },
+): Promise<ChatResult<number>> {
+  const result = await run(() =>
+    supabase().rpc('send_photo', { slot, width: size.width, height: size.height }),
+  )
+  if (!result.ok) return result
+  return typeof result.value === 'number'
+    ? { ok: true, value: result.value }
+    : { ok: false, error: 'unknown' }
+}
+
+// Photos load with the rider's session (the bucket is private; no shareable links), so the
+// database's rule decides who sees them. A name always means the same photo: each loads once per
+// visit, and a failed load is tried again next time.
+const photoUrls = new Map<string, Promise<string | null>>()
+
+function rememberChatPhoto(path: string, blob: Blob) {
+  if (!photoUrls.has(path)) photoUrls.set(path, Promise.resolve(URL.createObjectURL(blob)))
+}
+
+/** An address an <img> can show for a chat photo's file, or null if it can't be loaded. */
+export function chatPhotoUrl(path: string): Promise<string | null> {
+  let url = photoUrls.get(path)
+  if (!url) {
+    url = supabase()
+      .storage.from(PHOTO_BUCKET)
+      .download(path)
+      .then(
+        ({ data }) => (data ? URL.createObjectURL(data) : null),
+        () => null,
+      )
+    photoUrls.set(path, url)
+    void url.then((loaded) => {
+      if (!loaded) photoUrls.delete(path)
+    })
+  }
+  return url
+}
+
+/** Whether pins and photos may be sent in this chat now (its switch, D83). */
 export async function chatExtras(conversation: string): Promise<ChatResult<boolean>> {
   const result = await run(() => supabase().rpc('chat_extras', { conversation }))
   if (!result.ok) return result

@@ -12,6 +12,8 @@ import { Composer } from '../features/chat/Composer'
 import { MessageList } from '../features/chat/MessageList'
 import { MessageSheet } from '../features/chat/MessageSheet'
 import { RemovalSheet } from '../features/chat/RemovalSheet'
+import { PhotoSheet } from '../features/chat/PhotoSheet'
+import { SendPhotoSheet } from '../features/chat/SendPhotoSheet'
 import { ShareLocationSheet } from '../features/chat/ShareLocationSheet'
 import { useChatMessages, useConversations } from '../features/chat/useChat'
 import { ChatBadge } from '../features/chat/ChatBadge'
@@ -161,14 +163,15 @@ function ChatBody({ conversationId, chat }: { conversationId: string; chat: Conv
     height: 0,
   })
   const nearEnd = useRef(true)
-  // Share my location: direct messages only for now; groups come with their warning (M9b task 5).
+  const { user } = useAuth()
+  // Pins and photos: direct messages only for now; groups come with their warning (M9b task 5).
   const friendChat = chat?.kind === 'friend'
-  const [pins, setPins] = useState(false)
+  const [extras, setExtras] = useState(false)
   useEffect(() => {
     if (!friendChat) return
     let current = true
     void chatExtras(conversationId).then((result) => {
-      if (current) setPins(result.ok && result.value)
+      if (current) setExtras(result.ok && result.value)
     })
     return () => {
       current = false
@@ -236,6 +239,29 @@ function ChatBody({ conversationId, chat }: { conversationId: string; chat: Conv
     )
   }
 
+  function choosePhoto(file: File) {
+    if (!user) return
+    const title = t('chat.photo.title')
+    sheet.open(
+      <SendPhotoSheet
+        conversationId={conversationId}
+        riderId={user.id}
+        file={file}
+        name={chat?.title ?? ''}
+        onSent={reload}
+      />,
+      { label: title },
+    )
+  }
+
+  function openPhoto(message: ChatMessage) {
+    if (!message.photo) return
+    const title = message.mine
+      ? t('chat.photo.yours')
+      : t('chat.photo.from', { name: message.senderName ?? '' })
+    sheet.open(<PhotoSheet photo={message.photo} title={title} />, { label: title })
+  }
+
   function openWhy(message: ChatMessage) {
     sheet.open(<RemovalSheet conversationId={conversationId} messageId={message.id} />, {
       label: t('chat.removal.title'),
@@ -274,7 +300,13 @@ function ChatBody({ conversationId, chat }: { conversationId: string; chat: Conv
                 {t('chat.loadOlder')}
               </button>
             ) : null}
-            <MessageList messages={messages} now={now} onOptions={openOptions} onWhy={openWhy} />
+            <MessageList
+              messages={messages}
+              now={now}
+              onOptions={openOptions}
+              onWhy={openWhy}
+              onOpenPhoto={openPhoto}
+            />
           </>
         )}
       </div>
@@ -285,7 +317,8 @@ function ChatBody({ conversationId, chat }: { conversationId: string; chat: Conv
         <Composer
           conversationId={conversationId}
           onSent={reload}
-          onShareLocation={friendChat && pins ? shareLocation : undefined}
+          onShareLocation={friendChat && extras ? shareLocation : undefined}
+          onChoosePhoto={friendChat && extras && user ? choosePhoto : undefined}
         />
       )}
     </>

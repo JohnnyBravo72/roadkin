@@ -11,6 +11,12 @@ describe('bike photos', () => {
     expect(fitSize(1200, 800)).toEqual({ width: 1200, height: 800 })
   })
 
+  it("scale to another long side, for a chat photo's 480 px preview", () => {
+    expect(fitSize(1600, 1200, 480)).toEqual({ width: 480, height: 360 })
+    expect(fitSize(1200, 1600, 480)).toEqual({ width: 360, height: 480 })
+    expect(fitSize(300, 200, 480)).toEqual({ width: 300, height: 200 })
+  })
+
   it('refuse a file that is not a photo, or too big, before opening it', async () => {
     expect(await makeBikePhoto(new Blob(['x'], { type: 'application/pdf' }))).toEqual({
       ok: false,
