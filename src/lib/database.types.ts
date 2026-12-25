@@ -81,6 +81,85 @@ export type Database = {
           },
         ]
       }
+      badges: {
+        Row: {
+          category: string
+          created_at: string
+          ends_on: string | null
+          how: NonNullable<Json>
+          icon: string
+          id: string
+          name: NonNullable<Json>
+          points: number
+          position: number
+          quest_id: string | null
+          rule: string
+          slug: string
+          starts_on: string | null
+          status: string
+          theme_id: string | null
+          threshold: number
+          tone: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          created_at?: string
+          ends_on?: string | null
+          how: NonNullable<Json>
+          icon: string
+          id?: string
+          name: NonNullable<Json>
+          points?: number
+          position?: number
+          quest_id?: string | null
+          rule: string
+          slug: string
+          starts_on?: string | null
+          status?: string
+          theme_id?: string | null
+          threshold?: number
+          tone?: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          ends_on?: string | null
+          how?: NonNullable<Json>
+          icon?: string
+          id?: string
+          name?: NonNullable<Json>
+          points?: number
+          position?: number
+          quest_id?: string | null
+          rule?: string
+          slug?: string
+          starts_on?: string | null
+          status?: string
+          theme_id?: string | null
+          threshold?: number
+          tone?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "badges_quest_id_fkey"
+            columns: ["quest_id"]
+            isOneToOne: false
+            referencedRelation: "quests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "badges_theme_id_fkey"
+            columns: ["theme_id"]
+            isOneToOne: false
+            referencedRelation: "quest_themes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bike_photos: {
         Row: {
           bike_id: string
@@ -1626,6 +1705,43 @@ export type Database = {
           },
         ]
       }
+      rider_badges: {
+        Row: {
+          badge_id: string
+          earned_at: string
+          rider_id: string
+          seen_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          badge_id: string
+          earned_at?: string
+          rider_id: string
+          seen_at?: string | null
+        }
+        Update: {
+          badge_id?: string
+          earned_at?: string
+          rider_id?: string
+          seen_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rider_badges_badge_id_fkey"
+            columns: ["badge_id"]
+            isOneToOne: false
+            referencedRelation: "badges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rider_badges_rider_id_fkey"
+            columns: ["rider_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       rider_blocks: {
         Row: {
           blocked_id: string
@@ -2195,6 +2311,7 @@ export type Database = {
             }
             Returns: number
           }
+      mark_badges_seen: { Args: Record<PropertyKey, never>; Returns: number }
       mark_notifications_read: {
         Args: { notification?: string }
         Returns: number
@@ -2294,6 +2411,26 @@ export type Database = {
       mute_conversation: {
         Args: { conversation: string; muted: boolean }
         Returns: boolean
+      }
+      my_badges: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          category: string
+          earned_at: string
+          ends_on: string
+          how: Json
+          icon: string
+          id: string
+          name: Json
+          points: number
+          progress: number
+          rule: string
+          seen_at: string
+          slug: string
+          starts_on: string
+          threshold: number
+          tone: string
+        }[]
       }
       my_blocked_riders: {
         Args: Record<PropertyKey, never>
@@ -2421,6 +2558,7 @@ export type Database = {
         Args: { before?: number; page?: number }
         Returns: {
           amount: number
+          badge_name: Json
           created_at: string
           id: number
           kind: string
