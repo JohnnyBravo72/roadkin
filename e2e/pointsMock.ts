@@ -13,6 +13,8 @@ export interface PointsRow {
   note: string | null
   created_at: string
   quest_title: Record<string, string> | null
+  /** A badge's name (M11 task 1). */
+  badge_name?: Record<string, string> | null
 }
 
 export interface PointsServer {

@@ -2505,6 +2505,39 @@
         "5": "What earns points may change, with 30 days' notice in the app. Points you have earned aren't taken away by a change.",
         "6": "If the programme ends, you get at least 3 months' notice to use your points."
       }
-    }
+    },
+    "badgeNamed": "Badge: {{name}}"
+  },
+  "badges": {
+    "title": "Awards",
+    "loading": "Loading badges…",
+    "failed": "Badges didn't load. Try again later.",
+    "none": "No badges yet.",
+    "earned_one": "{{count}} of {{total}} earned",
+    "earned_other": "{{count}} of {{total}} earned",
+    "limited": "Limited editions",
+    "categories": {
+      "distance": "Distance",
+      "quests": "Quests",
+      "themes": "Themes",
+      "community": "Community",
+      "garage": "Garage",
+      "season": "Season"
+    },
+    "ethos": "Badges never reward speed, km in one day, riding at night or streaks.",
+    "new_one": "{{count}} new badge",
+    "new_other": "{{count}} new badges",
+    "points_one": "+{{count}} point",
+    "points_other": "+{{count}} points",
+    "earnedOn": "Earned {{date}}",
+    "over": "Ended",
+    "soon": "Opens {{date}}",
+    "days": "{{days}} only",
+    "progress_one": "{{count}} of {{total}}",
+    "progress_other": "{{count}} of {{total}}",
+    "progressKm_one": "{{count}} of {{total}} km",
+    "progressKm_other": "{{count}} of {{total}} km",
+    "progressLabel": "How far",
+    "showMe": "Show me how"
   }
 }

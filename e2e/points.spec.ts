@@ -10,6 +10,7 @@ import {
   startInLanguage,
   text,
 } from './helpers'
+import { mockBadgesServer } from './badgesMock'
 import { mockPointsServer, type PointsRow } from './pointsMock'
 import { mockProfileServer } from './profileMock'
 import { mockSupabaseAuth, startSignedIn } from './supabaseMock'
@@ -22,6 +23,15 @@ import { mockSupabaseAuth, startSignedIn } from './supabaseMock'
 test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
 
 const HISTORY: PointsRow[] = [
+  {
+    id: 4,
+    amount: 50,
+    kind: 'badge',
+    note: null,
+    created_at: '2026-12-20T10:00:01Z',
+    quest_title: null,
+    badge_name: { en: 'First quest', lv: 'Pirmais uzdevums' },
+  },
   {
     id: 3,
     amount: 150,
@@ -52,6 +62,7 @@ async function start(page: Page, lang = 'en', points = { balance: 360, earned: 3
   await mockSupabaseAuth(page)
   await mockProfileServer(page, { display_name: 'Anna Ozola' })
   const server = await mockPointsServer(page, { ...points, history: HISTORY })
+  await mockBadgesServer(page)
   await page.addInitScript((key) => localStorage.setItem(key, '1'), INTRO_SEEN_STORAGE_KEY)
   await startInLanguage(page, lang)
   await startSignedIn(page)
@@ -74,14 +85,16 @@ test('Progress shows the level, the balance, this year and what the points were 
   await expect(page.locator('.points-balance')).toContainText('360')
   await expect(page.getByText('150 this year')).toBeVisible()
   const rows = page.locator('.points-history__row')
-  await expect(rows).toHaveCount(3)
-  await expect(rows.nth(0)).toContainText('Lighthouses of the gulf')
-  await expect(rows.nth(0)).toContainText('+150')
-  await expect(rows.nth(1)).toContainText('A correction')
-  await expect(rows.nth(1)).toContainText('Counted twice by mistake')
-  await expect(rows.nth(1)).toContainText('−50')
-  // Badges come with M11.
-  await expect(page.getByRole('heading', { name: 'Badges' })).toBeVisible()
+  await expect(rows).toHaveCount(4)
+  await expect(rows.nth(0)).toContainText('Badge: First quest')
+  await expect(rows.nth(0)).toContainText('+50')
+  await expect(rows.nth(1)).toContainText('Lighthouses of the gulf')
+  await expect(rows.nth(1)).toContainText('+150')
+  await expect(rows.nth(2)).toContainText('A correction')
+  await expect(rows.nth(2)).toContainText('Counted twice by mistake')
+  await expect(rows.nth(2)).toContainText('−50')
+  // Badges (M11 task 1): e2e/badges.spec.ts.
+  await expect(page.getByRole('heading', { name: 'Awards', exact: true })).toBeVisible()
 
   await page.getByRole('link', { name: 'How points work' }).click()
   await expect(page.getByRole('heading', { name: 'How points work' })).toBeVisible()
