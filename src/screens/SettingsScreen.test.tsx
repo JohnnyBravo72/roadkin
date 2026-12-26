@@ -347,19 +347,29 @@ describe('the other tabs', () => {
     )
   })
 
-  it.each([
-    ['/map', 'Map', ['Road conditions', 'Places', 'Add your report']],
-    ['/pitstop', 'Pitstop', ['Top', 'Services']],
-  ])('%s shows what is coming, with nothing to tap', async (path, title, cards) => {
-    renderAt(path)
-    await titled(title)
+  it.each([['/map', 'Map', ['Road conditions', 'Places', 'Add your report']]])(
+    '%s shows what is coming, with nothing to tap',
+    async (path, title, cards) => {
+      renderAt(path)
+      await titled(title)
+      const headings = screen.getAllByRole('heading', { level: 2 })
+      expect(headings.map((heading) => heading.textContent)).toEqual(cards)
+      for (const heading of headings) {
+        const card = heading.closest('section')!
+        expect(card).toHaveTextContent('Soon')
+        expect(within(card).queryByRole('link')).toBeNull()
+        expect(within(card).queryByRole('button')).toBeNull()
+      }
+    },
+  )
+
+  it('/pitstop shows Top as coming, then Services (M12 task 2)', async () => {
+    renderAt('/pitstop')
+    await titled('Pitstop')
     const headings = screen.getAllByRole('heading', { level: 2 })
-    expect(headings.map((heading) => heading.textContent)).toEqual(cards)
-    for (const heading of headings) {
-      const card = heading.closest('section')!
-      expect(card).toHaveTextContent('Soon')
-      expect(within(card).queryByRole('link')).toBeNull()
-      expect(within(card).queryByRole('button')).toBeNull()
-    }
+    expect(headings.map((heading) => heading.textContent)).toEqual(['Top', 'Services'])
+    const top = headings[0]!.closest('section')!
+    expect(top).toHaveTextContent('Soon')
+    expect(within(top).queryByRole('link')).toBeNull()
   })
 })

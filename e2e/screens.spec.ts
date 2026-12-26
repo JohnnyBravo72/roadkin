@@ -15,6 +15,7 @@ import {
   startInLanguage,
   tabBar,
 } from './helpers'
+import { mockPitstop } from './pitstopMock'
 
 /** Every screen a guest can open (signedInScreens.spec.ts covers the signed-in states). */
 const SCREENS = [
@@ -51,6 +52,8 @@ for (const lang of LANGUAGE_CODES) {
     test.use({ reducedMotion: 'reduce' })
     test.beforeEach(async ({ page }) => {
       await startInLanguage(page, lang)
+      // Pitstop reads its partners, also for a guest (D32): none here, so only OpenStreetMap places.
+      await mockPitstop(page)
     })
 
     for (const path of SCREENS) {
@@ -148,6 +151,7 @@ for (const lang of LANGUAGE_CODES.filter((code) => code !== 'en')) {
     const shot = (name: string) =>
       page.screenshot({ path: testInfo.outputPath(`${name}.png`), animations: 'disabled' })
     await startInLanguage(page, lang)
+    await mockPitstop(page)
 
     for (const path of ['/welcome', '/sign-in', '/', '/ride', '/pitstop', '/settings']) {
       await page.goto(path)
@@ -163,11 +167,14 @@ for (const lang of LANGUAGE_CODES) {
     test.use({ reducedMotion: 'reduce', viewport: { width: 375, height: 667 } })
     test.beforeEach(async ({ page }) => {
       await startInLanguage(page, lang)
+      // Pitstop reads its partners, also for a guest (D32): none here, so only OpenStreetMap places.
+      await mockPitstop(page)
     })
 
     test('nothing hides behind the tab bar: focused controls and the last one scroll clear of it', async ({
       page,
     }) => {
+      test.slow() // every screen in one test, each focusable control on it
       for (const path of SCREENS) {
         await page.goto(path)
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible()

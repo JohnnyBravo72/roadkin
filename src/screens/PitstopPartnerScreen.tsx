@@ -1,0 +1,145 @@
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link, useParams } from 'react-router'
+import { paths, questPath, pitstopServicePath } from '../app/paths'
+import { Icon } from '../components/icons/Icon'
+import { SubScreen } from '../components/screen/SubScreen'
+import { partnerLogoUrl, pitstopPartner, type PitstopPartner } from '../lib/api/partners'
+import { partnerQuests, type QuestCard } from '../lib/api/quests'
+import { Km } from '../features/pitstop/LookFrom'
+import { useLookFrom } from '../features/pitstop/useLookFrom'
+import { PartnerHours } from '../features/pitstop/OpeningHours'
+import { PlaceActions } from '../features/pitstop/PlaceActions'
+import { nearestFirst } from '../features/pitstop/services'
+import { inLanguage } from '../features/quests/questText'
+import '../features/pitstop/Pitstop.css'
+
+/** The languages spoken there, in the rider's language ("latviešu, English"). */
+function languageNames(codes: string[], language: string): string {
+  const names = new Intl.DisplayNames([language], { type: 'language' })
+  return codes.map((code) => names.of(code) ?? code).join(', ')
+}
+
+/**
+ * A partner's page in Pitstop (M12 task 2, RK-193): logo, name, category, description, languages,
+ * Call and Website, each place with its address, opening hours and Directions (nearest first when
+ * the rider shared where to look from), and its quests. Readable signed out (D32).
+ */
+export function PitstopPartnerScreen() {
+  const { partnerId = '' } = useParams()
+  const { t, i18n } = useTranslation()
+  const look = useLookFrom()
+  const [partner, setPartner] = useState<PitstopPartner | null | undefined>(undefined)
+  const [quests, setQuests] = useState<QuestCard[]>([])
+  const [failed, setFailed] = useState(false)
+
+  useEffect(() => {
+    let current = true
+    void Promise.all([pitstopPartner(partnerId), partnerQuests(partnerId)]).then(([one, own]) => {
+      if (!current) return
+      setFailed(!one.ok)
+      if (one.ok) setPartner(one.value)
+      if (own.ok) setQuests(own.value)
+    })
+    return () => {
+      current = false
+    }
+  }, [partnerId])
+
+  const language = i18n.language
+  const title = partner ? partner.name : t('pitstop.partner.title')
+  const fallback = partner ? pitstopServicePath(partner.category) : paths.pitstop
+
+  return (
+    <SubScreen
+      title={title}
+      eyebrow={partner ? t(`pitstop.services.${partner.category}`) : t('nav.pitstop')}
+      fallback={fallback}
+    >
+      {failed ? (
+        <p className="form-msg" role="alert">
+          <Icon name="alert" />
+          {t('pitstop.category.failed')}
+        </p>
+      ) : partner === undefined ? (
+        <p className="screen-note" aria-busy="true">
+          {t('pitstop.category.loading')}
+        </p>
+      ) : partner === null ? (
+        <p className="screen-text">{t('pitstop.partner.notFound')}</p>
+      ) : (
+        <>
+          <div className="card pitstop-about">
+            {partner.logoPath ? (
+              <img className="pitstop-about__logo" src={partnerLogoUrl(partner.logoPath)} alt="" />
+            ) : null}
+            {inLanguage(partner.description, language) ? (
+              <p className="pitstop-about__text">{inLanguage(partner.description, language)}</p>
+            ) : null}
+            {partner.languages.length ? (
+              <p className="screen-note">
+                {t('pitstop.partner.languages', {
+                  languages: languageNames(partner.languages, language),
+                })}
+              </p>
+            ) : null}
+          </div>
+          <PlaceActions
+            name={partner.name}
+            phone={partner.phone}
+            website={partner.website}
+            point={null}
+            callFirst={partner.category === 'tow'}
+          />
+          {nearestFirst(
+            partner.places,
+            (place) => [place.lng, place.lat],
+            (place) => place.address,
+            look.from,
+            partner.places.length,
+            language,
+          ).map(({ item: place, km }) => {
+            const name = inLanguage(place.name, language)
+            return (
+              <section
+                key={place.id}
+                className="card pitstop-place"
+                aria-label={name || place.address}
+              >
+                {name ? <b>{name}</b> : null}
+                <p className="pitstop-place__address">
+                  {place.address} <Km km={km} />
+                </p>
+                {place.openingHours ? <PartnerHours hours={place.openingHours} /> : null}
+                <PlaceActions
+                  name={name || partner.name}
+                  phone={null}
+                  website={null}
+                  point={[place.lng, place.lat]}
+                />
+              </section>
+            )
+          })}
+          {quests.length ? (
+            <section className="pitstop-quests" aria-labelledby="pitstop-quests">
+              <h2 className="eyebrow" id="pitstop-quests">
+                {t('pitstop.partner.quests')}
+              </h2>
+              <ul className="card row-list">
+                {quests.map((quest) => (
+                  <li key={quest.id}>
+                    <Link to={questPath(quest.id)} className="row-link">
+                      <Icon name="flag" className="row-link__icon" />
+                      <span className="row-link__label">{inLanguage(quest.title, language)}</span>
+                      <Icon name="next" className="row-link__chevron" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+        </>
+      )}
+    </SubScreen>
+  )
+}

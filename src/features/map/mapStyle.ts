@@ -29,10 +29,13 @@ export function isNearPhone(pin: LngLat | null, phone: LngLat | null): boolean {
   return distanceM(at(pin), at(phone)) <= NEAR_PHONE_M
 }
 
+/** OpenStreetMap's copyright page, which the ODbL credit links to wherever its data shows. */
+export const OSM_COPYRIGHT_URL = 'https://www.openstreetmap.org/copyright'
+
 const LINKS = {
   openFreeMap: 'https://openfreemap.org',
   openMapTiles: 'https://www.openmaptiles.org/',
-  osmCopyright: 'https://www.openstreetmap.org/copyright',
+  osmCopyright: OSM_COPYRIGHT_URL,
 }
 
 function escapeHtml(text: string): string {

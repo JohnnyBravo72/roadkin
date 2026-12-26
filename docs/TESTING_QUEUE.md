@@ -487,3 +487,12 @@ Version 0.9.1 · a phone with the installed app (best an Android phone, for its 
 6. Hold SOS: it opens as before.
 7. With "Remove animations" (Android) or "Reduce motion" (iPhone) on, a swipe changes the tab without sliding.
 
+### 55. Pitstop's Services (M12 task 2, part 1, RK-192–194, D58)
+Version 0.9.3 · a phone with the installed app, signed out first; an admin account for step 6
+
+1. Signed out, open Pitstop: Services lists Places to eat, Places to stay, Shops and Service with their counts, "Where there are no partners yet, the places come from OpenStreetMap." and "© OpenStreetMap contributors", which opens OpenStreetMap's copyright page.
+2. Places to eat: it asks where to look from. Use my location (allow it): the 50 nearest, each with its distance, "From OpenStreetMap" above them and the credit at the end.
+3. Open one: its name, distance, opening hours if it has them, Call / Directions / Website as it has them, the out-of-date note and the credit. Directions opens the phone's maps app at the place.
+4. Back, Choose on the map: pick Sigulda; the list now starts near Sigulda.
+5. Shops: a short list by name (or nearest first once location is on), the same credit.
+6. As the admin, publish a test partner in Places to stay with a place and opening hours (and a draft partner in Moto schools): Places to stay now shows the partner instead of OpenStreetMap places, without the credit; its page has the description, languages, Call, Website, the week's hours and Directions; Moto schools stays hidden. Unpublish both afterwards.

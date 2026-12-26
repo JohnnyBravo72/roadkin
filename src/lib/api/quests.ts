@@ -523,6 +523,21 @@ export async function publishedQuests(kind: QuestKind): Promise<KinApiResult<Que
   return { ok: true, value: ((result.value ?? []) as unknown as CardRow[]).map(toCard) }
 }
 
+/** A partner's published quests, newest first, for its page in Pitstop (M12 task 2). */
+export async function partnerQuests(partnerId: string): Promise<KinApiResult<QuestCard[]>> {
+  const columns: string = `${CARD_COLUMNS}, quest_checkpoints(id, position, lat, lng)`
+  const result = await call(() =>
+    supabase()
+      .from('quests')
+      .select(columns)
+      .eq('status', 'published')
+      .eq('partner_id', partnerId)
+      .order('published_at', { ascending: false }),
+  )
+  if (!result.ok) return result
+  return { ok: true, value: ((result.value ?? []) as unknown as CardRow[]).map(toCard) }
+}
+
 /**
  * One quest with its route and checkpoints. Riders read only a published one; an admin may open a
  * draft too, as its preview (M9 task 3).

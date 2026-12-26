@@ -254,3 +254,49 @@ export async function deletePartnerPlace(id: string): Promise<KinApiResult<null>
   const result = await call(() => supabase().from('partner_locations').delete().eq('id', id))
   return result.ok ? { ok: true, value: null } : result
 }
+
+// ---------- Pitstop (M12 task 2) ----------
+/** A published partner with its places, as Pitstop shows it. */
+export interface PitstopPartner extends Partner {
+  places: PartnerPlace[]
+}
+
+type PitstopRow = PartnerRow & { partner_locations: PlaceRow[] | null }
+
+const PITSTOP_COLUMNS: string = `${COLUMNS}, partner_locations(${PLACE_COLUMNS})`
+
+function toPitstopPartner(row: PitstopRow): PitstopPartner {
+  return { ...toPartner(row), places: (row.partner_locations ?? []).map(toPlace) }
+}
+
+/**
+ * Published partners with their places, by name: for everyone, a visitor too (D32). The table's
+ * rules also let an admin read drafts, so Pitstop asks for published ones itself.
+ */
+export async function pitstopPartners(): Promise<KinApiResult<PitstopPartner[]>> {
+  const result = await call(() =>
+    supabase().from('partners').select(PITSTOP_COLUMNS).eq('status', 'published').order('name'),
+  )
+  if (!result.ok) return result
+  return {
+    ok: true,
+    value: ((result.value ?? []) as unknown as PitstopRow[]).map(toPitstopPartner),
+  }
+}
+
+/** One published partner with its places, or null. */
+export async function pitstopPartner(id: string): Promise<KinApiResult<PitstopPartner | null>> {
+  const result = await call(() =>
+    supabase()
+      .from('partners')
+      .select(PITSTOP_COLUMNS)
+      .eq('id', id)
+      .eq('status', 'published')
+      .maybeSingle(),
+  )
+  if (!result.ok) return result
+  return {
+    ok: true,
+    value: result.value ? toPitstopPartner(result.value as unknown as PitstopRow) : null,
+  }
+}
