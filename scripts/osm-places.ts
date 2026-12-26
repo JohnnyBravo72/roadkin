@@ -273,6 +273,21 @@ export function placesFile(places: Place[], generated: string) {
   }
 }
 
+/**
+ * index.json: how many places each file has, so Pitstop's Services can count them without
+ * downloading the files, with the same attribution and licence.
+ */
+export function indexFile(kinds: Record<PlaceKind, Place[]>, generated: string) {
+  const { attribution, copyright, license } = placesFile([], generated)
+  return {
+    attribution,
+    copyright,
+    license,
+    generated,
+    counts: Object.fromEntries(PLACE_KINDS.map((kind) => [kind, kinds[kind].length])),
+  }
+}
+
 if (process.argv[1]?.endsWith('osm-places.ts')) {
   const [input, outDir] = process.argv.slice(2)
   if (!input || !outDir) {
@@ -290,6 +305,7 @@ if (process.argv[1]?.endsWith('osm-places.ts')) {
     )
     console.log(`${kind}: ${kinds[kind].length}`)
   }
+  writeFileSync(join(outDir, 'index.json'), JSON.stringify(indexFile(kinds, generated)))
   // Counts only, each place once, for the log: which tags brought the motorcycle places in, and
   // how many places stay out until a mapper tags them for motorcycles.
   const each = once(features)

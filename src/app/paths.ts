@@ -19,6 +19,10 @@ export const paths = {
   ride: '/ride',
   map: '/map',
   pitstop: '/pitstop',
+  /** Pitstop › a Services category, a partner's page, an OpenStreetMap place's page (M12 task 2). */
+  pitstopService: '/pitstop/services/:category',
+  pitstopPartner: '/pitstop/partners/:partnerId',
+  pitstopPlace: '/pitstop/places/:kind/:placeId',
   // From Ride
   rideNew: '/ride/new',
   /** One ride-out; also where a shared link (/roadkin/?ride=<id>) opens. */
@@ -264,6 +268,20 @@ export function questListPath(kind: 'thematic' | 'partners'): string {
 }
 
 /** One quest's page. */
+export function pitstopServicePath(category: string): string {
+  return paths.pitstopService.replace(':category', encodeURIComponent(category))
+}
+
+export function partnerPath(partnerId: string): string {
+  return paths.pitstopPartner.replace(':partnerId', encodeURIComponent(partnerId))
+}
+
+export function placePath(kind: string, placeId: string): string {
+  return paths.pitstopPlace
+    .replace(':kind', encodeURIComponent(kind))
+    .replace(':placeId', encodeURIComponent(placeId))
+}
+
 export function questPath(questId: string): string {
   return paths.questDetail.replace(':questId', encodeURIComponent(questId))
 }

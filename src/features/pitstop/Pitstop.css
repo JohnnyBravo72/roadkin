@@ -1,0 +1,177 @@
+/* Pitstop's Services, partner and place pages (M12 task 2; DESIGN.md, Pitstop). */
+
+/* "© OpenStreetMap contributors": a muted line with its link at 44 px. */
+.osm-credit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 6px;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-body-s);
+}
+
+.osm-credit a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  color: var(--paper-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.look-from {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.look-from .screen-note {
+  margin: 0;
+}
+
+.look-from__actions,
+.place-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pitstop-km {
+  flex: none;
+  color: var(--muted);
+  font-size: var(--fs-body-s);
+}
+
+.pitstop-failed {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pitstop-source {
+  margin: 0;
+}
+
+.pitstop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pitstop-partner {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pitstop-partner__link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--btn-h);
+  color: inherit;
+}
+
+.pitstop-partner__logo,
+.pitstop-about__logo {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-sm);
+  object-fit: cover;
+  background: var(--night-3);
+}
+
+.pitstop-about__logo {
+  width: 64px;
+  height: 64px;
+}
+
+.pitstop-partner__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pitstop-partner__address,
+.pitstop-place__address {
+  color: var(--muted);
+  font-size: var(--fs-body-s);
+}
+
+.pitstop-places {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pitstop-places .row-link__label {
+  overflow-wrap: anywhere;
+}
+
+.pitstop-about,
+.pitstop-place {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pitstop-about__text,
+.pitstop-place__address,
+.pitstop-about .screen-note {
+  margin: 0;
+}
+
+.pitstop-osm-hours p {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.partner-hours {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-body-s);
+}
+
+.partner-hours caption {
+  margin-bottom: 4px;
+  text-align: left;
+}
+
+.partner-hours th {
+  padding: 3px 12px 3px 0;
+  color: var(--muted);
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.partner-hours td {
+  padding: 3px 0;
+}
+
+.partner-hours__closed {
+  color: var(--muted);
+}
+
+.pitstop-quests {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pitstop-quests h2 {
+  margin: 0;
+}
+
+.pitstop-quests ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

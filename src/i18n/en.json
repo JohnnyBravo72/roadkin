@@ -864,9 +864,7 @@
       "topText": "The most saved routes, the most ridden quests, and how your friends are doing this month.",
       "routes": "Routes",
       "bikers": "Riders",
-      "quests": "Quests",
-      "services": "Services",
-      "servicesText": "Places to eat and stay, moto schools, instructors, shops, rentals, bike service and bike evacuation, with opening hours and directions."
+      "quests": "Quests"
     },
     "progress": {
       "title": "Progress and Awards",
@@ -2673,6 +2671,61 @@
     "ride": {
       "title": "Your challenges",
       "open": "See challenges"
+    }
+  },
+  "pitstop": {
+    "services": {
+      "title": "Services",
+      "eat": "Places to eat",
+      "stay": "Places to stay",
+      "school": "Moto schools",
+      "instructor": "Instructors",
+      "shop": "Shops",
+      "rent": "Rent",
+      "service": "Service",
+      "tow": "Bike evacuation",
+      "loading": "Loading services…",
+      "failed": "Services couldn't load. Check your connection and try again.",
+      "retry": "Try again",
+      "osmNote": "Where there are no partners yet, the places come from OpenStreetMap."
+    },
+    "category": {
+      "loading": "Loading…",
+      "failed": "This couldn't load. Check your connection and try again.",
+      "none": "Nothing here yet.",
+      "fromOsm": "From OpenStreetMap",
+      "pickFirst_one": "Choose where to look from to see the {{count}} nearest place.",
+      "pickFirst_other": "Choose where to look from to see the {{count}} nearest places."
+    },
+    "near": {
+      "ask": "See the nearest first. Worked out on this phone: your position is never sent or kept.",
+      "onPhone": "Nearest to where you are now, worked out on this phone and never sent.",
+      "onPicked": "Nearest to the point you chose on the map.",
+      "use": "Use my location",
+      "pick": "Choose on the map",
+      "pickTitle": "Look from here",
+      "denied": "Location is off for RoadKin in this phone's settings. Choose a point on the map instead.",
+      "failed": "Your position isn't available right now. Try again, or choose a point on the map.",
+      "under1": "Under 1 km",
+      "km_one": "{{count}} km",
+      "km_other": "{{count}} km"
+    },
+    "place": {
+      "title": "Place",
+      "call": "Call",
+      "callNumber": "Call {{phone}}",
+      "directions": "Directions",
+      "website": "Website",
+      "outOfDate": "Details from OpenStreetMap can be out of date. Call before you ride there.",
+      "notFound": "This place isn't in Pitstop any more."
+    },
+    "partner": {
+      "title": "Partner",
+      "hours": "Opening hours",
+      "closed": "Closed",
+      "languages": "Languages spoken: {{languages}}",
+      "quests": "Quests",
+      "notFound": "This partner isn't in Pitstop any more."
     }
   }
 }

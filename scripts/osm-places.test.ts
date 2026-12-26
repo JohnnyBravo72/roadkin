@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   byKind,
+  indexFile,
   kindsOf,
   namedOnly,
   once,
@@ -182,6 +183,20 @@ describe('OpenStreetMap places', () => {
       feature({ '@type': 'node', '@id': 5, shop: 'motorcycle', name: 'B' }),
     ]
     expect(once(twice)).toHaveLength(2)
+  })
+
+  it('counts each file in index.json, with the same attribution', () => {
+    const kinds = byKind([
+      feature({ '@id': 1, amenity: 'fuel', name: 'A' }),
+      feature({ '@id': 2, shop: 'motorcycle', 'service:motorcycle:repair': 'yes', name: 'B' }),
+    ])
+    expect(indexFile(kinds, '2026-12-26')).toEqual({
+      attribution: '© OpenStreetMap contributors',
+      copyright: 'https://www.openstreetmap.org/copyright',
+      license: expect.stringContaining('ODbL'),
+      generated: '2026-12-26',
+      counts: { fuel: 1, view: 0, eat: 0, stay: 0, shop: 1, service: 1, rent: 0 },
+    })
   })
 
   it("says the files' licence and attribution", () => {

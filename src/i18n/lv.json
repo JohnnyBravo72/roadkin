@@ -873,9 +873,7 @@
       "topText": "Visvairāk saglabātie maršruti, visbiežāk izbrauktās misijas un tas, kā šomēnes veicas taviem draugiem.",
       "routes": "Maršruti",
       "bikers": "Braucēji",
-      "quests": "Misijas",
-      "services": "Pakalpojumi",
-      "servicesText": "Kur paēst un pārnakšņot, moto skolas, instruktori, veikali, noma, motoserviss un motociklu evakuācija ar darba laiku un ceļu līdz tiem."
+      "quests": "Misijas"
     },
     "progress": {
       "title": "Progress un balvas",
@@ -2727,6 +2725,63 @@
     "ride": {
       "title": "Tavi izaicinājumi",
       "open": "Skatīt izaicinājumus"
+    }
+  },
+  "pitstop": {
+    "services": {
+      "title": "Pakalpojumi",
+      "eat": "Kur paēst",
+      "stay": "Kur pārnakšņot",
+      "school": "Moto skolas",
+      "instructor": "Instruktori",
+      "shop": "Veikali",
+      "rent": "Noma",
+      "service": "Moto serviss",
+      "tow": "Motociklu evakuācija",
+      "loading": "Ielādē pakalpojumus…",
+      "failed": "Pakalpojumus neizdevās ielādēt. Pārbaudi savienojumu un mēģini vēlreiz.",
+      "retry": "Mēģināt vēlreiz",
+      "osmNote": "Kur partneru vēl nav, vietas ir no OpenStreetMap."
+    },
+    "category": {
+      "loading": "Ielādē…",
+      "failed": "Neizdevās ielādēt. Pārbaudi savienojumu un mēģini vēlreiz.",
+      "none": "Te vēl nekā nav.",
+      "fromOsm": "No OpenStreetMap",
+      "pickFirst_zero": "Izvēlies, no kurienes skatīties, lai redzētu {{count}} tuvākās vietas.",
+      "pickFirst_one": "Izvēlies, no kurienes skatīties, lai redzētu {{count}} tuvāko vietu.",
+      "pickFirst_other": "Izvēlies, no kurienes skatīties, lai redzētu {{count}} tuvākās vietas."
+    },
+    "near": {
+      "ask": "Redzi tuvākās vispirms. Aprēķina šajā tālrunī: tava atrašanās vieta netiek nosūtīta un netiek glabāta.",
+      "onPhone": "Tuvākās vietai, kur tu esi tagad. Aprēķināts šajā tālrunī, netiek nosūtīts.",
+      "onPicked": "Tuvākās kartē izvēlētajam punktam.",
+      "use": "Izmantot manu atrašanās vietu",
+      "pick": "Izvēlēties kartē",
+      "pickTitle": "Skatīties no šejienes",
+      "denied": "Šī tālruņa iestatījumos RoadKin nav atļauts izmantot atrašanās vietu. Izvēlies punktu kartē.",
+      "failed": "Tava atrašanās vieta šobrīd nav pieejama. Mēģini vēlreiz vai izvēlies punktu kartē.",
+      "under1": "Mazāk nekā 1 km",
+      "km_zero": "{{count}} km",
+      "km_one": "{{count}} km",
+      "km_other": "{{count}} km"
+    },
+    "place": {
+      "title": "Vieta",
+      "call": "Zvanīt",
+      "callNumber": "Zvanīt {{phone}}",
+      "directions": "Norādes",
+      "website": "Mājaslapa",
+      "outOfDate": "OpenStreetMap ziņas var būt novecojušas. Piezvani, pirms brauc turp.",
+      "notFound": "Šīs vietas Pitstopā vairs nav."
+    },
+    "partner": {
+      "title": "Partneris",
+      "hours": "Darba laiks",
+      "closed": "Slēgts",
+      "languages": "Runā: {{languages}}",
+      "quests": "Misijas",
+      "notFound": "Šī partnera Pitstopā vairs nav."
     }
   }
 }

@@ -10,6 +10,7 @@ import {
   tabBar,
   toastRegion,
 } from './helpers'
+import { mockPitstop } from './pitstopMock'
 
 /**
  * The SOS pill (DESIGN.md §4): level with every screen's first row, top right, the same place on
@@ -163,6 +164,8 @@ for (const lang of LANGUAGE_CODES) {
       test.use({ reducedMotion: 'reduce' })
       test.beforeEach(async ({ page }) => {
         await startInLanguage(page, lang)
+        // Pitstop reads its partners, also for a guest (D32).
+        await mockPitstop(page)
         if (notch) await simulateNotch(page)
       })
 
@@ -202,6 +205,8 @@ for (const lang of LANGUAGE_CODES) {
         page,
         context,
       }) => {
+        // Every screen in one test, offline and back: about 20–25 s alone, more in the full suite.
+        test.slow()
         for (const path of SCREENS) {
           await page.goto(path)
           await expect(page.getByRole('heading', { level: 1 })).toBeVisible()

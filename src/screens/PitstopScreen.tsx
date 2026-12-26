@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import { SoonCard } from '../components/screen/SoonCard'
 import { TabScreen } from '../components/screen/TabScreen'
+import { ServicesSection } from '../features/pitstop/ServicesSection'
 
 /**
- * Pitstop tab (D40; called Apex until M3 task 6): Top lists and Services, as "Soon" cards until
- * they ship (M12).
+ * Pitstop tab (D40; called Apex until M3 task 6): Top lists (a "Soon" card until M12 task 2,
+ * part 2), then Services (M12 task 2): readable signed out (D32).
  */
 export function PitstopScreen() {
   const { t } = useTranslation()
@@ -21,11 +22,7 @@ export function PitstopScreen() {
           t('screens.pitstop.quests'),
         ]}
       />
-      <SoonCard
-        icon="wrench"
-        title={t('screens.pitstop.services')}
-        text={t('screens.pitstop.servicesText')}
-      />
+      <ServicesSection />
     </TabScreen>
   )
 }

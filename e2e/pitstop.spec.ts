@@ -1,0 +1,255 @@
+import { expect, test, type Page } from '@playwright/test'
+import {
+  collectErrors,
+  expectNoHorizontalOverflow,
+  expectSosOnScreen,
+  expectTouchTargets,
+  expectWordsFit,
+  LANGUAGE_CODES,
+  startInLanguage,
+} from './helpers'
+import { mockPitstop, partner, type OsmFixture, type PlaceFiles } from './pitstopMock'
+import { coastQuest } from './questsMock'
+
+/**
+ * Pitstop's Services (M12 task 2, RK-192…RK-194, D58): partners first; without any, OpenStreetMap
+ * places, nearest first, with "© OpenStreetMap contributors" wherever they appear; a partner's
+ * page; Bike evacuation's numbers first. Signed out, as Pitstop is readable without an account
+ * (D32).
+ */
+test.use({ reducedMotion: 'reduce' })
+
+const RIGA = { latitude: 56.9496, longitude: 24.1052 }
+const COPYRIGHT = 'https://www.openstreetmap.org/copyright'
+
+const EAT: OsmFixture[] = [
+  { id: 'n1', name: 'Kafejnīca Jūrmalā', lng: 23.77, lat: 56.97 },
+  { id: 'n2', name: 'Bistro Centrs', lng: 24.11, lat: 56.95 },
+  { id: 'n3', name: 'Ceļmalas krogs', lng: 24.85, lat: 57.15 },
+]
+const SHOP: OsmFixture[] = [
+  {
+    id: 'w5',
+    name: 'Motocentrs',
+    lng: 24.12,
+    lat: 56.96,
+    phone: '+371 2000 0005',
+    website: 'https://motocentrs.example',
+    opening_hours: 'Mo-Fr 10:00-19:00; Sa 10:00-15:00',
+  },
+]
+const PLACES: PlaceFiles = { eat: EAT, shop: SHOP, fuel: [EAT[0]!] }
+
+const OZOLI = partner({ id: 'p-ozoli', category: 'stay', name: 'Viesu nams Ozoli' })
+const TOW = partner({
+  id: 'p-tow',
+  category: 'tow',
+  name: 'Moto evakuācija',
+  phone: '+371 2000 0002',
+  website: null,
+})
+const DRAFT = partner({ id: 'p-draft', category: 'school', name: 'Not yet', status: 'draft' })
+const PARTNERS = [OZOLI, TOW, DRAFT]
+
+async function start(page: Page, places: PlaceFiles = PLACES, lang = 'en') {
+  await startInLanguage(page, lang)
+  return mockPitstop(page, PARTNERS, {
+    places,
+    quests: [
+      {
+        ...coastQuest({ id: 'q-ozoli', kind: 'partner', partners: { name: 'Viesu nams Ozoli' } }),
+        partner_id: 'p-ozoli',
+      },
+    ],
+  })
+}
+
+const credit = (page: Page) => page.getByRole('link', { name: '© OpenStreetMap contributors' })
+const rowLabels = (page: Page) => page.locator('.row-link__label')
+
+test('Services lists partners and, without any, OpenStreetMap places, with the credit', async ({
+  page,
+}) => {
+  const errors = collectErrors(page)
+  const server = await start(page)
+  await page.goto('/pitstop')
+  await expect(rowLabels(page)).toHaveText([
+    'Places to eat',
+    'Places to stay',
+    'Shops',
+    'Bike evacuation',
+  ])
+  await expect(page.locator('.row-link__value')).toHaveText(['3', '1', '1', '1'])
+  // No row for a category with neither (Moto schools has only a draft, Rent and Service nothing).
+  await expect(page.getByText('Moto schools')).toHaveCount(0)
+  await expect(
+    page.getByText('Where there are no partners yet, the places come from OpenStreetMap.'),
+  ).toBeVisible()
+  await expect(credit(page)).toHaveAttribute('href', COPYRIGHT)
+  // The app asks for published partners itself: an admin's session reads drafts too.
+  expect(server.partnerQueries[0]).toContain('status=eq.published')
+  expect(errors).toEqual([])
+})
+
+test('a category without partners lists OpenStreetMap places by name, then nearest first, never sending the position', async ({
+  page,
+  context,
+}) => {
+  const errors = collectErrors(page)
+  const server = await start(page)
+  await page.goto('/pitstop')
+  await page.getByRole('link', { name: /^Places to eat/ }).click()
+  await expect(page.getByRole('heading', { name: 'Places to eat', level: 1 })).toBeVisible()
+  await expect(page.getByText('From OpenStreetMap', { exact: true })).toBeVisible()
+  await expect(rowLabels(page)).toHaveText(['Bistro Centrs', 'Ceļmalas krogs', 'Kafejnīca Jūrmalā'])
+  await expect(credit(page)).toHaveAttribute('href', COPYRIGHT)
+
+  await context.grantPermissions(['geolocation'])
+  await context.setGeolocation(RIGA)
+  await page.getByRole('button', { name: 'Use my location' }).click()
+  await expect(
+    page.getByText('Nearest to where you are now, worked out on this phone and never sent.'),
+  ).toBeVisible()
+  await expect(rowLabels(page)).toHaveText(['Bistro Centrs', 'Kafejnīca Jūrmalā', 'Ceļmalas krogs'])
+  await expect(page.locator('.pitstop-places .pitstop-km')).toHaveText([
+    'Under 1 km',
+    '20 km',
+    '50 km',
+  ])
+  // Worked out on the phone: no request carries the position.
+  expect(server.partnerQueries.join(' ')).not.toMatch(/56\.94|24\.10/)
+  expect(errors).toEqual([])
+})
+
+test('a long OpenStreetMap list asks where to look from before listing the 50 nearest', async ({
+  page,
+  context,
+}) => {
+  const many = Array.from({ length: 60 }, (_, i) => ({
+    id: `n${100 + i}`,
+    name: `Vieta ${100 + i}`,
+    lng: 24.106 + i * 0.01,
+    lat: 56.95,
+  }))
+  await start(page, { eat: many })
+  await page.goto('/pitstop/services/eat')
+  await expect(
+    page.getByText('Choose where to look from to see the 50 nearest places.'),
+  ).toBeVisible()
+  await expect(rowLabels(page)).toHaveCount(0)
+  await expect(credit(page)).toBeVisible()
+
+  await context.grantPermissions(['geolocation'])
+  await context.setGeolocation(RIGA)
+  await page.getByRole('button', { name: 'Use my location' }).click()
+  await expect(rowLabels(page)).toHaveCount(50)
+  await expect(rowLabels(page).first()).toHaveText('Vieta 100')
+})
+
+test("an OpenStreetMap place's page: its hours as written, Call, Directions, Website, and the credit", async ({
+  page,
+}) => {
+  const errors = collectErrors(page)
+  await start(page)
+  await page.goto('/pitstop/services/shop')
+  await page.getByRole('link', { name: /Motocentrs/ }).click()
+  await expect(page.getByRole('heading', { name: 'Motocentrs', level: 1 })).toBeVisible()
+  await expect(page.locator('.sub-head .eyebrow')).toHaveText('Shops')
+  await expect(page.getByText('From OpenStreetMap', { exact: true })).toBeVisible()
+  await expect(page.getByText('Mo-Fr 10:00-19:00; Sa 10:00-15:00')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Call' })).toHaveAttribute('href', 'tel:+37120000005')
+  await expect(page.getByRole('link', { name: 'Directions' })).toHaveAttribute(
+    'href',
+    /maps\.apple\.com|^geo:|google\.com\/maps/,
+  )
+  await expect(page.getByRole('link', { name: 'Website' })).toHaveAttribute(
+    'href',
+    'https://motocentrs.example',
+  )
+  await expect(
+    page.getByText('Details from OpenStreetMap can be out of date.', { exact: false }),
+  ).toBeVisible()
+  await expect(credit(page)).toHaveAttribute('href', COPYRIGHT)
+  expect(errors).toEqual([])
+})
+
+test("a partner's page: about, Call, Website, its place's hours and Directions, its quests; drafts never show", async ({
+  page,
+}) => {
+  const errors = collectErrors(page)
+  await start(page)
+  await page.goto('/pitstop')
+  await page.getByRole('link', { name: /^Places to stay/ }).click()
+  const row = page.getByRole('link', { name: /Viesu nams Ozoli/ })
+  await expect(row).toContainText('Brīvības iela 1, Rīga')
+  // Partners only here: nothing from OpenStreetMap, so no credit.
+  await expect(credit(page)).toHaveCount(0)
+  await row.click()
+
+  await expect(page.getByRole('heading', { name: 'Viesu nams Ozoli', level: 1 })).toBeVisible()
+  await expect(page.locator('.sub-head .eyebrow')).toHaveText('Places to stay')
+  await expect(page.getByText('Rooms for riders, a covered place for bikes.')).toBeVisible()
+  await expect(page.getByText('Languages spoken: Latvian, English')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Call' })).toHaveAttribute('href', 'tel:+37120000001')
+  await expect(page.getByRole('link', { name: 'Website' })).toHaveAttribute(
+    'href',
+    'https://ozoli.example',
+  )
+  const hours = page.locator('.partner-hours tr')
+  await expect(hours).toHaveCount(7)
+  await expect(hours.nth(0)).toHaveText(/Mon\s*09:00–18:00/)
+  await expect(hours.nth(1)).toHaveText(/Tue\s*Closed/)
+  await expect(hours.nth(5)).toHaveText(/Sat\s*10:00–14:00/)
+  await expect(page.getByRole('link', { name: 'Directions' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Lighthouses of the gulf' })).toHaveAttribute(
+    'href',
+    /\/quests\/q-ozoli$/,
+  )
+  await expect(credit(page)).toHaveCount(0)
+
+  await page.goto('/pitstop/partners/p-draft')
+  await expect(page.getByText("This partner isn't in Pitstop any more.")).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('Bike evacuation shows each number first, as a 54 px Call button', async ({ page }) => {
+  await start(page)
+  await page.goto('/pitstop/services/tow')
+  const call = page.getByRole('link', { name: 'Call +371 2000 0002' })
+  await expect(call).toHaveAttribute('href', 'tel:+37120000002')
+  expect((await call.boundingBox())?.height).toBeGreaterThanOrEqual(54)
+})
+
+test('Services that fail to load say so, and Try again works', async ({ page }) => {
+  const server = await start(page)
+  server.failPartners(true)
+  await page.goto('/pitstop')
+  await expect(page.getByRole('alert')).toHaveText(/Services couldn't load/)
+  server.failPartners(false)
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await expect(rowLabels(page)).toHaveCount(4)
+})
+
+for (const lang of LANGUAGE_CODES) {
+  test(`Pitstop fits a phone (${lang})`, async ({ page, context }) => {
+    await context.grantPermissions(['geolocation'])
+    await context.setGeolocation(RIGA)
+    await start(page, PLACES, lang)
+    for (const path of [
+      '/pitstop',
+      '/pitstop/services/eat',
+      '/pitstop/places/shop/w5',
+      '/pitstop/partners/p-ozoli',
+      '/pitstop/services/tow',
+    ]) {
+      await page.goto(path)
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      await expect(page.locator('[aria-busy="true"]')).toHaveCount(0)
+      await page.evaluate(() => document.fonts.ready)
+      await expectNoHorizontalOverflow(page)
+      await expectWordsFit(page)
+      await expectTouchTargets(page)
+      await expectSosOnScreen(page)
+    }
+  })
+}

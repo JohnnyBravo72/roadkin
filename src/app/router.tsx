@@ -48,6 +48,9 @@ import { MyQrScreen } from '../screens/MyQrScreen'
 import { NotificationsScreen } from '../screens/NotificationsScreen'
 import { PasswordScreen } from '../screens/PasswordScreen'
 import { PitstopScreen } from '../screens/PitstopScreen'
+import { PitstopPartnerScreen } from '../screens/PitstopPartnerScreen'
+import { PitstopPlaceScreen } from '../screens/PitstopPlaceScreen'
+import { PitstopServiceScreen } from '../screens/PitstopServiceScreen'
 import { PrivacyChoiceScreen } from '../screens/PrivacyChoiceScreen'
 import { PrivacyScreen } from '../screens/PrivacyScreen'
 import { ProfileScreen } from '../screens/ProfileScreen'
@@ -114,6 +117,9 @@ export const routes: RouteObject[] = [
       { path: paths.rideMeeting, element: <RideOutEditScreen screen="meeting" /> },
       { path: paths.map, element: <MapScreen /> },
       { path: paths.pitstop, element: <PitstopScreen /> },
+      { path: paths.pitstopService, element: <PitstopServiceScreen /> },
+      { path: paths.pitstopPartner, element: <PitstopPartnerScreen /> },
+      { path: paths.pitstopPlace, element: <PitstopPlaceScreen /> },
       { path: paths.garage, element: <GarageScreen /> },
       { path: paths.garageNew, element: <BikeFormScreen /> },
       { path: paths.garageBike, element: <BikeScreen /> },
