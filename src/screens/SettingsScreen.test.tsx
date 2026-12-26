@@ -363,13 +363,16 @@ describe('the other tabs', () => {
     },
   )
 
-  it('/pitstop shows Top as coming, then Services (M12 task 2)', async () => {
+  it('/pitstop shows Top (Riders, Quests), then Services (M12 task 2)', async () => {
     renderAt('/pitstop')
     await titled('Pitstop')
     const headings = screen.getAllByRole('heading', { level: 2 })
     expect(headings.map((heading) => heading.textContent)).toEqual(['Top', 'Services'])
     const top = headings[0]!.closest('section')!
-    expect(top).toHaveTextContent('Soon')
-    expect(within(top).queryByRole('link')).toBeNull()
+    expect(
+      within(top)
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('href')),
+    ).toEqual(['/pitstop/top/bikers', '/pitstop/top/quests'])
   })
 })

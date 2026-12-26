@@ -3286,6 +3286,27 @@ export type Database = {
       start_quest: { Args: { quest: string }; Returns: string }
       start_riding: { Args: Record<PropertyKey, never>; Returns: undefined }
       take_back_opt_out: { Args: { contact_token: string }; Returns: boolean }
+      top_bikers: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          avatar_path: string
+          display_name: string
+          me: boolean
+          place: number
+          quests: number
+          rider_id: string
+        }[]
+      }
+      top_quests: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          completions: number
+          kind: string
+          place: number
+          quest_id: string
+          title: Json
+        }[]
+      }
       unblock_rider: { Args: { rider: string }; Returns: boolean }
       undo_sos_opt_out: { Args: { rider: string }; Returns: string }
       update_ride_out: {

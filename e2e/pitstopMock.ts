@@ -160,3 +160,42 @@ export function partner(
     ...extra,
   }
 }
+
+/** Pitstop › Top (M12 task 2, part 2): the two lists as the database's functions answer them. */
+export async function mockTop(
+  page: Page,
+  {
+    quests = [],
+    bikers = [],
+  }: {
+    quests?: {
+      place: number
+      quest_id: string
+      title: Record<string, string>
+      kind: string
+      completions: number
+    }[]
+    bikers?: {
+      place: number
+      rider_id: string
+      display_name: string | null
+      avatar_path: string | null
+      quests: number
+      me: boolean
+    }[]
+  },
+) {
+  const answer = (body: unknown) => async (route: Route) => {
+    const request = route.request()
+    if (!request.url().startsWith(FAKE_SUPABASE_URL)) return route.fallback()
+    if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS })
+    return route.fulfill({
+      status: 200,
+      headers: CORS,
+      contentType: 'application/json',
+      body: JSON.stringify(body),
+    })
+  }
+  await page.route(/\/rest\/v1\/rpc\/top_quests$/, answer(quests))
+  await page.route(/\/rest\/v1\/rpc\/top_bikers$/, answer(bikers))
+}

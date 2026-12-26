@@ -859,12 +859,7 @@
     },
     "pitstop": {
       "title": "Pitstop",
-      "intro": "Top lists, and places and services for riders.",
-      "top": "Top",
-      "topText": "The most saved routes, the most ridden quests, and how your friends are doing this month.",
-      "routes": "Routes",
-      "bikers": "Riders",
-      "quests": "Quests"
+      "intro": "Top lists, and places and services for riders."
     },
     "progress": {
       "title": "Progress and Awards",
@@ -918,7 +913,7 @@
       "directMessagesHint": "Only your friends can write to you. Off: nobody can.",
       "directMessagesFailed": "That didn't save. Try again.",
       "signInFirst": "Sign in to choose who sees what.",
-      "questsNote": "Quests and badges arrive soon. This decides who sees yours.",
+      "questsNote": "This decides who sees your quests and badges, and whether your friends see you in Pitstop › Top › Riders. A friend challenge you accept always shows your progress in it to its riders.",
       "findNote": "An invite you send always works, whatever you choose here.",
       "bikesNote": "This also decides who sees the bike you ride on a ride-out you post or join.",
       "audience": {
@@ -2726,6 +2721,25 @@
       "languages": "Languages spoken: {{languages}}",
       "quests": "Quests",
       "notFound": "This partner isn't in Pitstop any more."
+    },
+    "top": {
+      "title": "Top",
+      "bikers": "Riders",
+      "bikersHint": "You and friends this month",
+      "quests": "Quests",
+      "questsHint": "Most completed in 30 days",
+      "bikersTitle": "Top riders",
+      "bikersIntro": "You and your friends, by quests completed this month. Only friends who show you their quest progress are here.",
+      "questsTitle": "Top quests",
+      "questsIntro": "The quests completed most in the last 30 days.",
+      "questsNone": "No quest has been completed in the last 30 days yet.",
+      "bikersNone": "No quests completed this month by you or your friends yet.",
+      "signIn": "Sign in to see how you and your friends are doing this month.",
+      "you": "You",
+      "completions_one": "{{count}} time",
+      "completions_other": "{{count}} times",
+      "questCount_one": "{{count}} quest",
+      "questCount_other": "{{count}} quests"
     }
   }
 }
