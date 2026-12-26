@@ -67,6 +67,8 @@ as $$
   from riders x
   join public.profiles p on p.id = x.id
   join public.quest_runs r on r.rider_id = p.id
+  -- A quest archived since still counts; a draft never does (only staff can reach one).
+  join public.quests q on q.id = r.quest_id and q.status <> 'draft'
   where (select auth.uid()) is not null
     and r.status = 'completed'
     and r.completed_at >= (select m.starts from month m)
