@@ -312,3 +312,15 @@
   align-items: center;
   gap: 8px;
 }
+
+/* A breakdown: Bike evacuation and the nearest bike service (M12 task 2, RK-237). */
+.breakdown-help__part,
+.breakdown-help__row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.breakdown-help__row > span {
+  overflow-wrap: anywhere;
+}

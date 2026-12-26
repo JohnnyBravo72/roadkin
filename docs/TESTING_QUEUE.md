@@ -504,3 +504,11 @@ Version 0.9.4 · two riders' phones (A and B, friends), each with a completed te
 2. As A, Pitstop › Riders: A ("You") and B, with how many quests each completed this month; with the same number they share a place.
 3. As B, Settings › Privacy › My quests and badges: Only me. On A's phone, reopen Riders: B is gone, and Quests counts B's completion no more.
 4. As B, set it back to My friends.
+
+### 57. Bike evacuation in a breakdown (M12 task 2, part 3, RK-237, RK-005)
+Version 0.9.5 · a phone with the installed app; for step 3 an admin account
+
+1. Hold SOS, then Breakdown (location allowed): under Request help, "Get the bike home" shows the nearest bike service from OpenStreetMap, with its distance, Directions and the "© OpenStreetMap contributors" link. Call 112 stays at the top.
+2. Accident and Out of fuel: the card goes.
+3. As the admin, publish a test Tow partner with a phone and a place: a breakdown now shows "Call +371 …" for it first. Unpublish it afterwards.
+4. With the phone in flight mode, a breakdown shows no card, and the rest of the sheet works as before.
