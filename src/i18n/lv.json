@@ -868,12 +868,7 @@
     },
     "pitstop": {
       "title": "Pitstops",
-      "intro": "Topi, kā arī vietas un pakalpojumi braucējiem.",
-      "top": "Tops",
-      "topText": "Visvairāk saglabātie maršruti, visbiežāk izbrauktās misijas un tas, kā šomēnes veicas taviem draugiem.",
-      "routes": "Maršruti",
-      "bikers": "Braucēji",
-      "quests": "Misijas"
+      "intro": "Topi, kā arī vietas un pakalpojumi braucējiem."
     },
     "progress": {
       "title": "Progress un balvas",
@@ -927,7 +922,7 @@
       "directMessagesHint": "Rakstīt tev var tikai draugi. Izslēgts: neviens.",
       "directMessagesFailed": "Neizdevās saglabāt. Mēģini vēlreiz.",
       "signInFirst": "Piesakies, lai izvēlētos, kas ko redz.",
-      "questsNote": "Misijas un nozīmītes būs pieejamas drīzumā. Šis iestatījums noteiks, kas redz tavējās.",
+      "questsNote": "Šis iestatījums nosaka, kas redz tavas misijas un nozīmītes un vai draugi redz tevi Pitstops › Tops › Braucēji. Draugu izaicinājumā, kuram piekrīti, tā braucēji vienmēr redz tavu progresu tajā.",
       "findNote": "Tavs nosūtītais uzaicinājums darbojas vienmēr, lai ko tu šeit izvēlētos.",
       "bikesNote": "Tas nosaka arī, kas redz motociklu, ar kuru brauc izbraucienā, ko publicē vai kuram pievienojies.",
       "audience": {
@@ -2782,6 +2777,27 @@
       "languages": "Runā: {{languages}}",
       "quests": "Misijas",
       "notFound": "Šī partnera Pitstopā vairs nav."
+    },
+    "top": {
+      "title": "Tops",
+      "bikers": "Braucēji",
+      "bikersHint": "Tu un draugi šomēnes",
+      "quests": "Misijas",
+      "questsHint": "Visvairāk paveiktās 30 dienās",
+      "bikersTitle": "Top braucēji",
+      "bikersIntro": "Tu un tavi draugi pēc šomēnes paveiktajām misijām. Te ir tikai draugi, kas tev rāda savu misiju progresu.",
+      "questsTitle": "Top misijas",
+      "questsIntro": "Misijas, kas pēdējās 30 dienās paveiktas visvairāk.",
+      "questsNone": "Pēdējās 30 dienās vēl neviena misija nav paveikta.",
+      "bikersNone": "Šomēnes tev un taviem draugiem vēl nav paveiktu misiju.",
+      "signIn": "Pieraksties, lai redzētu, kā šomēnes veicas tev un taviem draugiem.",
+      "you": "Tu",
+      "completions_zero": "{{count}} reižu",
+      "completions_one": "{{count}} reize",
+      "completions_other": "{{count}} reizes",
+      "questCount_zero": "{{count}} misiju",
+      "questCount_one": "{{count}} misija",
+      "questCount_other": "{{count}} misijas"
     }
   }
 }

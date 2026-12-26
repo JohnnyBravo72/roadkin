@@ -496,3 +496,11 @@ Version 0.9.3 · a phone with the installed app, signed out first; an admin acco
 4. Back, Choose on the map: pick Sigulda; the list now starts near Sigulda.
 5. Shops: a short list by name (or nearest first once location is on), the same credit.
 6. As the admin, publish a test partner in Places to stay with a place and opening hours (and a draft partner in Moto schools): Places to stay now shows the partner instead of OpenStreetMap places, without the credit; its page has the description, languages, Call, Website, the week's hours and Directions; Moto schools stays hidden. Unpublish both afterwards.
+
+### 56. Pitstop's Top (M12 task 2, part 2, RK-194, D61)
+Version 0.9.4 · two riders' phones (A and B, friends), each with a completed test quest this month
+
+1. Signed out, Pitstop › Quests: the quests completed most in 30 days, with places and counts ("5 times"), nothing about km or time. Riders asks to sign in.
+2. As A, Pitstop › Riders: A ("You") and B, with how many quests each completed this month; with the same number they share a place.
+3. As B, Settings › Privacy › My quests and badges: Only me. On A's phone, reopen Riders: B is gone, and Quests counts B's completion no more.
+4. As B, set it back to My friends.

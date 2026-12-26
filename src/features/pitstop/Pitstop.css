@@ -175,3 +175,60 @@
   padding: 0;
   list-style: none;
 }
+
+/* Top: outlined tiles, then a ranked list (a place, a name, a count; never km or time). */
+.top-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.top-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 96px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+
+.top-tile:active {
+  transform: scale(var(--press-scale));
+}
+
+.top-tile span {
+  color: var(--muted);
+  font-size: var(--fs-body-s);
+}
+
+.top-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.top-list__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--btn-h);
+  padding: 8px 16px;
+}
+
+.top-list__row .row-link__label {
+  overflow-wrap: anywhere;
+}
+
+.top-list__row--me .row-link__label {
+  font-weight: 700;
+}
+
+.top-list__place {
+  flex: none;
+  min-width: 1.5em;
+  color: var(--sun);
+  font-weight: 700;
+}

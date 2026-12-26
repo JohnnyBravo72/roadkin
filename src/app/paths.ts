@@ -23,6 +23,8 @@ export const paths = {
   pitstopService: '/pitstop/services/:category',
   pitstopPartner: '/pitstop/partners/:partnerId',
   pitstopPlace: '/pitstop/places/:kind/:placeId',
+  /** Pitstop › Top › Quests or Bikers (M12 task 2, part 2). */
+  pitstopTop: '/pitstop/top/:list',
   // From Ride
   rideNew: '/ride/new',
   /** One ride-out; also where a shared link (/roadkin/?ride=<id>) opens. */
@@ -268,6 +270,10 @@ export function questListPath(kind: 'thematic' | 'partners'): string {
 }
 
 /** One quest's page. */
+export function topPath(list: 'quests' | 'bikers'): string {
+  return paths.pitstopTop.replace(':list', list)
+}
+
 export function pitstopServicePath(category: string): string {
   return paths.pitstopService.replace(':category', encodeURIComponent(category))
 }
