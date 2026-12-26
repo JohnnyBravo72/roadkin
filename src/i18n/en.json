@@ -62,6 +62,11 @@
       "title": "For whoever helps you",
       "bloodType": "Blood type",
       "onlyHere": "Kept only on this phone."
+    },
+    "bikeHome": {
+      "title": "Get the bike home",
+      "tow": "Bike evacuation",
+      "service": "Nearest bike service"
     }
   },
   "sheet": {

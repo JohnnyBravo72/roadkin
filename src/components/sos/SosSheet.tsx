@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { BreakdownHelp } from '../../features/sos/BreakdownHelp'
 import { medicalInfo } from '../../features/sos/medical'
 import { RequestHelp } from '../../features/sos/RequestHelp'
 import { TextContacts } from '../../features/contacts/TextContacts'
@@ -20,7 +21,8 @@ type Category = (typeof CATEGORIES)[number]
  * tank, where help wording takes over. RoadKin never claims to replace emergency services.
  *
  * Request help (M6 task 6) sends it to the friends the rider picked; everything else here works
- * without a network and without an account, and nothing else in it is stored or sent.
+ * without a network and without an account, and nothing else in it is stored or sent. A breakdown
+ * also lists Bike evacuation and the nearest bike service (M12 task 2, RK-237), when they load.
  */
 export function SosSheet() {
   const { t } = useTranslation()
@@ -87,6 +89,10 @@ export function SosSheet() {
           position={where.status === 'found' ? where.position : null}
         />
       </section>
+
+      {category === 'breakdown' ? (
+        <BreakdownHelp position={where.status === 'found' ? where.position : null} />
+      ) : null}
 
       <TextContacts
         what={category ?? 'other'}
