@@ -2610,7 +2610,22 @@
     "savedTitle": "Saved routes",
     "savedNone": "No saved routes yet. Save one from the route library and it waits here.",
     "openLibrary": "Open the route library",
-    "rideHint": "Roads picked by RoadKin, for a day out."
+    "rideHint": "Roads picked by RoadKin, for a day out.",
+    "random": {
+      "title": "Random route",
+      "intro": "Pick a length and RoadKin opens a library route you haven't saved.",
+      "introGuest": "Pick a length and RoadKin opens a route from the library.",
+      "band": "Length",
+      "bands": {
+        "upTo40": "Up to 40 km",
+        "from40to80": "40–80 km",
+        "from80to150": "80–150 km",
+        "over150": "Over 150 km"
+      },
+      "pick": "Pick a route",
+      "none": "No route of that length that you haven't saved yet.",
+      "noneGuest": "No route of that length yet."
+    }
   },
   "points": {
     "title": "Points",

@@ -14,6 +14,7 @@ import {
 import { fakeOpenFreeMap } from './openFreeMapMock'
 import { mockPitstop, mockTop } from './pitstopMock'
 import { mockProfileServer } from './profileMock'
+import { mockRideOutServer } from './rideOutMock'
 import { mockRoutes, routeRow, type RouteRow } from './routesMock'
 import { mockSupabaseAuth, startSignedIn } from './supabaseMock'
 
@@ -57,6 +58,8 @@ async function signedIn(page: Page, lang = 'en') {
   await page.addInitScript((key) => localStorage.setItem(key, '1'), INTRO_SEEN_STORAGE_KEY)
   await startInLanguage(page, lang)
   await startSignedIn(page)
+  // The Ride tab lists the rider's own ride-outs: none here.
+  await mockRideOutServer(page)
 }
 
 test('a visitor finds the library from Ride, filters it, and sees no Save', async ({ page }) => {
@@ -239,6 +242,46 @@ test('Pitstop › Top › Routes: the routes saved most in 30 days, never who sa
   expect(errors).toEqual([])
 })
 
+test('Ride › Random opens a route of the length picked that the rider has not saved', async ({
+  page,
+  context,
+}) => {
+  const errors = collectErrors(page)
+  await fakeOpenFreeMap(context)
+  const FOREST = '00000000-0000-4000-8000-0000000000a4'
+  const LAKES = '00000000-0000-4000-8000-0000000000a5'
+  const library = [
+    ...ROUTES,
+    routeRow({ id: FOREST, title: { en: 'Forest roads', lv: 'Meža ceļi' }, route_km: 52 }),
+    routeRow({ id: LAKES, title: { en: 'Lakes of Latgale', lv: 'Latgales ezeri' }, route_km: 78 }),
+  ]
+  await signedIn(page)
+  const server = await mockRoutes(page, library, { saved: [FOREST] })
+  await page.goto('/ride')
+  const random = page.getByRole('region', { name: 'Random route' })
+  await expect(random.getByRole('button', { name: '40–80 km' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await random.getByRole('button', { name: 'Pick a route' }).click()
+  // The only 40–80 km route not saved.
+  await expect(page).toHaveURL(new RegExp(`/routes/${LAKES}$`))
+  await expect(page.getByRole('heading', { name: 'Lakes of Latgale' })).toBeVisible()
+
+  // With both saved, none is left; a draft never comes up.
+  server.saved.push({ route_id: LAKES, saved_at: new Date().toISOString() })
+  await page.goto('/ride')
+  await random.getByRole('button', { name: 'Pick a route' }).click()
+  await expect(random.getByRole('status')).toHaveText(
+    "No route of that length that you haven't saved yet.",
+  )
+  await random.getByRole('button', { name: 'Over 150 km' }).click()
+  await expect(random.getByRole('status')).toHaveCount(0)
+  await random.getByRole('button', { name: 'Up to 40 km' }).click()
+  await random.getByRole('button', { name: 'Pick a route' }).click()
+  await expect(page).toHaveURL(new RegExp(`/routes/${COAST}$`))
+  expect(errors).toEqual([])
+})
 for (const lang of LANGUAGE_CODES) {
   test(`the library and a route's page fit a phone (${lang})`, async ({
     page,
@@ -269,5 +312,10 @@ for (const lang of LANGUAGE_CODES) {
     await page.goto('/routes/saved')
     await expect(titles(page)).toHaveCount(1)
     await fits('saved')
+    await page.goto('/ride')
+    await expect(
+      page.getByRole('heading', { name: text(lang, 'routes.random.title') }),
+    ).toBeVisible()
+    await fits('ride')
   })
 }
