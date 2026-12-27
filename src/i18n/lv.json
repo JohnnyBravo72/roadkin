@@ -1970,7 +1970,7 @@
       "line": "Līnija",
       "noLine": "Līnijas vēl nav.",
       "lineSaved": "Līnija saglabāta.",
-      "lineNote": "GPX fails no jebkura maršruta plānotāja. Garums un pilsēta, kur tas sākas, izriet no līnijas. To var mainīt arī pēc publicēšanas.",
+      "lineNote": "GPX fails no jebkura maršruta plānotāja vai kartē uzzīmēti punkti. Garums un pilsēta, kur tas sākas, izriet no līnijas. To var mainīt arī pēc publicēšanas; jau publicētie izbraucieni patur savas tikšanās vietas.",
       "historyRoute": "maršruts",
       "needs": "Pirms publicēšanas maršrutam vajag nosaukumu angliski un latviski un līniju.",
       "published": "Maršruts publicēts.",
@@ -1996,7 +1996,14 @@
       "libraryNote": "Izveido maršrutu no šī uzdevuma: tā pati līnija un teksti, kā melnraksts bibliotēkā. Tā lapā būs šī uzdevuma izaicinājums draugiem.",
       "libraryNeedsLine": "Vispirms pievieno uzdevuma maršrutu. Tad no tā var izveidot arī maršrutu bibliotēkā.",
       "make": "Izveidot maršrutu no uzdevuma",
-      "made": "Maršruts izveidots: pārbaudi un publicē to."
+      "made": "Maršruts izveidots: pārbaudi un publicē to.",
+      "draw": {
+        "open": "Zīmēt kartē",
+        "title": "Uzzīmēt maršrutu",
+        "how": "Pieskaries kartei gar ceļu, no sākuma līdz beigām. Punktus savieno taisnas līnijas, tāpēc atzīmē katru svarīgo līkumu. Velc punktu, lai to pārvietotu, pieskaries tam, lai noņemtu.",
+        "save": "Saglabāt līniju",
+        "replaces": "Šim maršrutam ir līnija no GPX faila. Saglabājot uzzīmēto, tā tiks aizstāta."
+      }
     },
     "badges": {
       "title": "Nozīmītes",

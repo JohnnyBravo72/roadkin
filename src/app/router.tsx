@@ -42,6 +42,7 @@ import {
   LazyAdminQuestSpotsScreen,
   LazyAdminQuestThemeScreen,
   LazyAdminPartnersScreen,
+  LazyAdminRouteDrawScreen,
   LazyAdminRouteScreen,
   LazyAdminRoutesScreen,
   LazyAdminScreen,
@@ -204,6 +205,7 @@ export const routes: RouteObject[] = [
       { path: paths.adminOfficialChallenge, element: <LazyAdminOfficialChallengeScreen /> },
       { path: paths.adminRoutes, element: <LazyAdminRoutesScreen /> },
       { path: paths.adminRoute, element: <LazyAdminRouteScreen /> },
+      { path: paths.adminRouteDraw, element: <LazyAdminRouteDrawScreen /> },
       {
         path: paths.intro,
         element: <IntroScreen />,

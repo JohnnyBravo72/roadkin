@@ -548,3 +548,10 @@ Version 0.9.10 · a rider's phone with a completed quest
 
 1. Open the completed quest › Make a quest card: every check-in photo is on it, and under the name the date and time it was completed. Try Story and Post.
 2. With a quest of 10 or more checkpoints: "Pick up to 9 photos" shows above the card. Take one off and pick another; the card changes with it.
+
+### 63. Drawing a route on the map (M12 task 9, D89)
+Version 0.9.11 · an admin account with its code; a rider's phone
+
+1. Admin › Routes › a draft › Draw on the map: tap along a road you know, drag a point, remove one, Undo, Save the line. The route shows its line, km and start town.
+2. Publish it. On the rider's phone open it, Post as a ride-out, and pick a meeting point.
+3. As the admin, draw the route again with another start and save. The ride-out's meeting point is where it was.

@@ -118,6 +118,8 @@ export const paths = {
   /** Admin › Routes (M12 task 3): the route library; one route (or 'new'). */
   adminRoutes: '/admin/routes',
   adminRoute: '/admin/routes/:routeId',
+  /** Its line drawn by marking points (D89). */
+  adminRouteDraw: '/admin/routes/:routeId/map',
   // Before the app
   intro: '/welcome',
   signIn: '/sign-in',
@@ -270,6 +272,11 @@ export function adminOfficialChallengePath(challengeId: string): string {
 /** One badge in the admin area, or 'new'. */
 export function adminBadgePath(badgeId: string): string {
   return paths.adminBadge.replace(':badgeId', encodeURIComponent(badgeId))
+}
+
+/** Drawing a library route's line on the map. */
+export function adminRouteDrawPath(routeId: string): string {
+  return paths.adminRouteDraw.replace(':routeId', encodeURIComponent(routeId))
 }
 
 /** One library route in the admin area, or 'new'. */
