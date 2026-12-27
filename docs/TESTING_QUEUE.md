@@ -529,3 +529,9 @@ Version 0.9.7 · a phone with the installed app; at least one published route fr
 3. Signed in, tap + on a card: "Saved…". Home shows Saved routes with 1; it lists the route. Take it off there: it stays until you go back, and Home then shows no count.
 4. On a route with a published quest: Challenge friends and Open the quest. Post as a ride-out opens the ride-out form with the route's name as the destination.
 5. Pitstop › Top › Routes: the route with "1 save" after step 3 (save it again first); All routes opens the library.
+### 60. Ride › Random (M12 task 4, part 2, RK-134)
+Version 0.9.8 · a phone with the installed app; published routes of different lengths
+
+1. Ride tab, Random route: 40–80 km is picked. Pick a route: a route of that length opens.
+2. Save it, go back and pick again: another route of that length opens, or "No route of that length that you haven't saved yet." when there is none left.
+3. Choose another length: the message goes; Pick a route opens a route of that length.

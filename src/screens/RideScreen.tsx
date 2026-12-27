@@ -13,6 +13,7 @@ import { useLiveNow } from '../features/live/liveContext'
 import { NearbyRideOuts } from '../features/rideOut/NearbyRideOuts'
 import { RideOutCard } from '../features/rideOut/RideOutCard'
 import { rideDay } from '../features/rideOut/rideText'
+import { RandomRoute } from '../features/routes/RandomRoute'
 import { StartRide } from '../features/riding/StartRide'
 import { splitRideOuts, useMyRideOuts } from '../features/rideOut/useRideOuts'
 import type { RideKind } from '../lib/api/rideOuts'
@@ -20,9 +21,9 @@ import '../features/rideOut/RideOut.css'
 import '../features/routes/Routes.css'
 
 /**
- * Ride tab (the centre button): Plan a ride (M5: short or long; Random from M12), the route library
- * (M12 task 4), the rider's ride-outs and "Ride again", Ride-outs near you (M5 task 3), Start ride and riding mode (M6 task
- * 4); recording and progress (M8) as "Soon" cards until each ships.
+ * Ride tab (the centre button): Plan a ride (M5: short or long), Start ride and riding mode (M6 task
+ * 4), the route library and Random (M12 task 4), the rider's ride-outs and "Ride again", Ride-outs
+ * near you (M5 task 3); recording and progress (M8) as "Soon" cards until each ships.
  */
 export function RideScreen() {
   const { t } = useTranslation()
@@ -31,8 +32,10 @@ export function RideScreen() {
   return (
     <TabScreen title={t('screens.ride.title')} intro={t('screens.ride.intro')}>
       <PlanRide />
-      <RouteLibraryLink />
       {status === 'signedIn' ? <StartRide /> : null}
+      {/* Under Start ride, the screen's one big action (DESIGN.md, Ride). */}
+      <RouteLibraryLink />
+      <RandomRoute signedIn={status === 'signedIn'} />
       {status === 'signedIn' && user ? <MyRideOuts riderId={user.id} /> : null}
       {status === 'signedIn' ? <OfficialOnRide /> : null}
       {status === 'signedIn' && user ? (

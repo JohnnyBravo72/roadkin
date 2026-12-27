@@ -49,3 +49,35 @@ export function sketchPath(line: LngLat[], width = 100, height = 60, pad = 6): s
     })
     .join(' ')
 }
+
+/** Ride › Random's distance bands (RK-134), each from above its first number up to its second. */
+export const DISTANCE_BANDS = ['upTo40', 'from40to80', 'from80to150', 'over150'] as const
+export type DistanceBand = (typeof DISTANCE_BANDS)[number]
+
+const BAND_KM: Record<DistanceBand, [number, number]> = {
+  upTo40: [0, 40],
+  from40to80: [40, 80],
+  from80to150: [80, 150],
+  over150: [150, Infinity],
+}
+
+export function inBand(km: number | null, band: DistanceBand): boolean {
+  if (km === null) return false
+  const [above, upTo] = BAND_KM[band]
+  return km > above && km <= upTo
+}
+
+/**
+ * A random route in the band that the rider hasn't saved (RK-134), or null when there is none.
+ * "Or ridden" waits for recorded rides (M8). `random` is Math.random, or a fixed one in tests.
+ */
+export function pickRandomRoute<T extends Pick<RouteCard, 'id' | 'routeKm'>>(
+  routes: T[],
+  band: DistanceBand,
+  saved: Set<string>,
+  random: () => number = Math.random,
+): T | null {
+  const choices = routes.filter((route) => inBand(route.routeKm, band) && !saved.has(route.id))
+  if (choices.length === 0) return null
+  return choices[Math.min(choices.length - 1, Math.floor(random() * choices.length))]
+}

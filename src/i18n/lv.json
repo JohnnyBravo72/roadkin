@@ -2649,7 +2649,22 @@
     "savedTitle": "Saglabātie maršruti",
     "savedNone": "Saglabātu maršrutu vēl nav. Saglabā kādu no bibliotēkas, un tas gaidīs šeit.",
     "openLibrary": "Atvērt maršrutu bibliotēku",
-    "rideHint": "RoadKin izvēlēti ceļi brīvai dienai."
+    "rideHint": "RoadKin izvēlēti ceļi brīvai dienai.",
+    "random": {
+      "title": "Nejaušs maršruts",
+      "intro": "Izvēlies garumu, un RoadKin atvērs bibliotēkas maršrutu, kura nav tavos saglabātajos.",
+      "introGuest": "Izvēlies garumu, un RoadKin atvērs maršrutu no bibliotēkas.",
+      "band": "Garums",
+      "bands": {
+        "upTo40": "Līdz 40 km",
+        "from40to80": "40–80 km",
+        "from80to150": "80–150 km",
+        "over150": "Vairāk par 150 km"
+      },
+      "pick": "Izvēlēties maršrutu",
+      "none": "Šāda garuma maršruta, kura nav tavos saglabātajos, vēl nav.",
+      "noneGuest": "Šāda garuma maršruta vēl nav."
+    }
   },
   "points": {
     "title": "Punkti",

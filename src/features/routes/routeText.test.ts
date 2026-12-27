@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { filterRoutes, sketchPath } from './routeText'
+import { filterRoutes, inBand, pickRandomRoute, sketchPath } from './routeText'
 
 const routes = [
   { id: 'a', kinds: ['coast' as const], learnerFriendly: true },
@@ -45,5 +45,35 @@ describe('sketchPath', () => {
 
   it('draws nothing for a single point', () => {
     expect(sketchPath([[24, 57]])).toBeNull()
+  })
+})
+
+describe('Random (RK-134)', () => {
+  it('puts a route in one band only, its upper number included', () => {
+    expect(inBand(40, 'upTo40')).toBe(true)
+    expect(inBand(40, 'from40to80')).toBe(false)
+    expect(inBand(80, 'from40to80')).toBe(true)
+    expect(inBand(80.1, 'from80to150')).toBe(true)
+    expect(inBand(400, 'over150')).toBe(true)
+    expect(inBand(null, 'upTo40')).toBe(false)
+  })
+
+  const library = [
+    { id: 'short', routeKm: 25 },
+    { id: 'coast', routeKm: 52 },
+    { id: 'forest', routeKm: 78.5 },
+    { id: 'long', routeKm: 210 },
+  ]
+
+  it('picks among the routes in the band that the rider has not saved', () => {
+    const saved = new Set(['coast'])
+    expect(pickRandomRoute(library, 'from40to80', saved, () => 0)?.id).toBe('forest')
+    expect(pickRandomRoute(library, 'from40to80', new Set(), () => 0)?.id).toBe('coast')
+    expect(pickRandomRoute(library, 'from40to80', new Set(), () => 0.999)?.id).toBe('forest')
+  })
+
+  it('finds none when every route in the band is saved, or there is none', () => {
+    expect(pickRandomRoute(library, 'upTo40', new Set(['short']))).toBeNull()
+    expect(pickRandomRoute(library, 'from80to150', new Set())).toBeNull()
   })
 })
