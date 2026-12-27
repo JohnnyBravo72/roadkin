@@ -4,21 +4,16 @@ import { Link, useParams } from 'react-router'
 import { partnerPath, paths, placePath } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
 import { SubScreen } from '../components/screen/SubScreen'
+import { shownCategories, type Category } from '../lib/api/categories'
 import { partnerLogoUrl, pitstopPartners, type PitstopPartner } from '../lib/api/partners'
 import { placesOf, type OsmPlace } from '../lib/api/places'
 import { Km, LookFromControl } from '../features/pitstop/LookFrom'
 import { useLookFrom } from '../features/pitstop/useLookFrom'
 import { OsmCredit } from '../features/pitstop/OsmCredit'
 import { PlaceActions } from '../features/pitstop/PlaceActions'
-import {
-  isService,
-  LIST_LIMIT,
-  nearestFirst,
-  nearestPlace,
-  needsPoint,
-  OSM_KIND,
-} from '../features/pitstop/services'
-import type { PartnerCategory } from '../lib/api/partners'
+import { LIST_LIMIT, nearestFirst, nearestPlace, needsPoint } from '../features/pitstop/services'
+import { inLanguage } from '../features/quests/questText'
+import { questCoverUrl } from '../lib/api/quests'
 import '../features/pitstop/Pitstop.css'
 
 type Loaded =
@@ -32,25 +27,65 @@ type Loaded =
  * (D58). Bike evacuation shows each number as a Call button. Readable signed out (D32).
  */
 export function PitstopServiceScreen() {
-  const { category } = useParams()
-  const { t } = useTranslation()
-  const known = isService(category)
+  const { category: slug } = useParams()
+  const { t, i18n } = useTranslation()
+  // Undefined while loading; null for an address with no category shown.
+  const [category, setCategory] = useState<Category | null | undefined>()
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    let current = true
+    void shownCategories().then((result) => {
+      if (!current) return
+      setFailed(!result.ok)
+      if (result.ok) setCategory(result.value.find((one) => one.slug === slug) ?? null)
+    })
+    return () => {
+      current = false
+    }
+  }, [slug, attempt])
+
   return (
     <SubScreen
-      title={known ? t(`pitstop.services.${category}`) : t('pitstop.services.title')}
+      title={category ? inLanguage(category.name, i18n.language) : t('pitstop.services.title')}
       eyebrow={t('nav.pitstop')}
       fallback={paths.pitstop}
     >
-      {known ? (
-        <ServiceList category={category} />
-      ) : (
+      {category?.coverPath ? (
+        <img className="pitstop-cover" src={questCoverUrl(category.coverPath)} alt="" />
+      ) : null}
+      {category ? (
+        <ServiceList key={category.slug} category={category} />
+      ) : failed ? (
+        <LoadFailed retry={() => setAttempt((n) => n + 1)} />
+      ) : category === null ? (
         <p className="screen-text">{t('pitstop.category.none')}</p>
+      ) : (
+        <p className="screen-note" aria-busy="true">
+          {t('pitstop.category.loading')}
+        </p>
       )}
     </SubScreen>
   )
 }
 
-function ServiceList({ category }: { category: PartnerCategory }) {
+function LoadFailed({ retry }: { retry: () => void }) {
+  const { t } = useTranslation()
+  return (
+    <div className="pitstop-failed">
+      <p className="form-msg" role="alert">
+        <Icon name="alert" />
+        {t('pitstop.category.failed')}
+      </p>
+      <button type="button" className="btn btn-ghost" onClick={retry}>
+        {t('pitstop.services.retry')}
+      </button>
+    </div>
+  )
+}
+
+function ServiceList({ category }: { category: Category }) {
   const { t } = useTranslation()
   const look = useLookFrom()
   const [loaded, setLoaded] = useState<Loaded | null>(null)
@@ -63,8 +98,8 @@ function ServiceList({ category }: { category: PartnerCategory }) {
       const partners = await pitstopPartners()
       if (!current) return
       if (!partners.ok) return setFailed(true)
-      const own = partners.value.filter((partner) => partner.category === category)
-      const kind = OSM_KIND[category]
+      const own = partners.value.filter((partner) => partner.category === category.slug)
+      const kind = category.osmKind
       if (own.length > 0 || !kind) {
         return setLoaded(own.length ? { source: 'partners', partners: own } : { source: 'none' })
       }
@@ -83,19 +118,7 @@ function ServiceList({ category }: { category: PartnerCategory }) {
     setAttempt((n) => n + 1)
   }, [])
 
-  if (failed) {
-    return (
-      <div className="pitstop-failed">
-        <p className="form-msg" role="alert">
-          <Icon name="alert" />
-          {t('pitstop.category.failed')}
-        </p>
-        <button type="button" className="btn btn-ghost" onClick={retry}>
-          {t('pitstop.services.retry')}
-        </button>
-      </div>
-    )
-  }
+  if (failed) return <LoadFailed retry={retry} />
   if (!loaded) {
     return (
       <p className="screen-note" aria-busy="true">
@@ -108,7 +131,7 @@ function ServiceList({ category }: { category: PartnerCategory }) {
     <>
       <LookFromControl look={look} />
       {loaded.source === 'partners' ? (
-        <PartnerList partners={loaded.partners} from={look.from} tow={category === 'tow'} />
+        <PartnerList partners={loaded.partners} from={look.from} tow={category.slug === 'tow'} />
       ) : (
         <PlaceList places={loaded.places} from={look.from} />
       )}

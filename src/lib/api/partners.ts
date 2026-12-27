@@ -6,18 +6,6 @@ import { call, type KinApiResult } from './kin'
  * the code read and write every partner; others read published ones. The database checks
  * everything again; partnerFields.ts says what is wrong before saving.
  */
-export const PARTNER_CATEGORIES = [
-  'eat',
-  'stay',
-  'school',
-  'instructor',
-  'shop',
-  'rent',
-  'service',
-  'tow',
-] as const
-export type PartnerCategory = (typeof PARTNER_CATEGORIES)[number]
-
 export const PARTNER_STATUSES = ['draft', 'published', 'hidden'] as const
 export type PartnerStatus = (typeof PARTNER_STATUSES)[number]
 
@@ -29,7 +17,8 @@ export type TextLanguage = (typeof TEXT_LANGUAGES)[number]
 export type PartnerTexts = Partial<Record<TextLanguage, string>>
 
 export interface PartnerFields {
-  category: PartnerCategory
+  /** A category's slug (categories.ts). */
+  category: string
   name: string
   description: PartnerTexts
   website: string | null
@@ -67,7 +56,7 @@ function toPartner(row: PartnerRow): Partner {
   const texts = (row.description ?? {}) as Record<string, unknown>
   return {
     id: row.id,
-    category: row.category as PartnerCategory,
+    category: row.category,
     name: row.name,
     description: Object.fromEntries(
       TEXT_LANGUAGES.filter((lang) => typeof texts[lang] === 'string').map((lang) => [
@@ -188,7 +177,7 @@ interface PlaceRow {
   opening_hours: unknown
 }
 
-function texts(value: unknown): PartnerTexts {
+export function partnerTexts(value: unknown): PartnerTexts {
   const record = (value ?? {}) as Record<string, unknown>
   return Object.fromEntries(
     TEXT_LANGUAGES.filter((lang) => typeof record[lang] === 'string').map((lang) => [
@@ -202,7 +191,7 @@ function toPlace(row: PlaceRow): PartnerPlace {
   return {
     id: row.id,
     partnerId: row.partner_id,
-    name: texts(row.name),
+    name: partnerTexts(row.name),
     address: row.address,
     lat: row.lat,
     lng: row.lng,

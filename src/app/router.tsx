@@ -30,6 +30,8 @@ import { IntroScreen } from '../screens/IntroScreen'
 import { KinScreen } from '../screens/KinScreen'
 import { LanguageScreen } from '../screens/LanguageScreen'
 import {
+  LazyAdminCategoriesScreen,
+  LazyAdminCategoryScreen,
   LazyAdminPartnerPlaceScreen,
   LazyAdminPartnerScreen,
   LazyAdminQuestCheckpointScreen,
@@ -194,6 +196,8 @@ export const routes: RouteObject[] = [
       { path: paths.adminPartners, element: <LazyAdminPartnersScreen /> },
       { path: paths.adminPartner, element: <LazyAdminPartnerScreen /> },
       { path: paths.adminPartnerPlace, element: <LazyAdminPartnerPlaceScreen /> },
+      { path: paths.adminCategories, element: <LazyAdminCategoriesScreen /> },
+      { path: paths.adminCategory, element: <LazyAdminCategoryScreen /> },
       { path: paths.adminQuests, element: <LazyAdminQuestsScreen /> },
       { path: paths.adminQuest, element: <LazyAdminQuestScreen /> },
       { path: paths.adminQuestTheme, element: <LazyAdminQuestThemeScreen /> },

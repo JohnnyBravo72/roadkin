@@ -1,5 +1,6 @@
 import type { Page, Route } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
+import { categoryRows, type CategoryRow } from './categoriesFixture'
 import { FAKE_SUPABASE_URL } from './fakeSupabase'
 import { RIDER, SESSION_STORAGE_KEY } from './supabaseMock'
 
@@ -38,6 +39,8 @@ export interface AdminServer {
   badges: Record<string, unknown>[]
   /** Official challenges (M11 task 3); a published one keeps its goal, days, points and badge. */
   official: Record<string, unknown>[]
+  /** Pitstop's categories (D86). */
+  categories: CategoryRow[]
   /** Library routes (M12 task 3), with what the database works out from the line. */
   routes: Record<string, unknown>[]
 }
@@ -184,6 +187,7 @@ export async function mockAdminServer(
     badges: [],
     official: [],
     routes: [],
+    categories: categoryRows(),
   }
   let pending = unfinished
   const factor = (status: string) => ({
@@ -216,7 +220,7 @@ export async function mockAdminServer(
     })
 
   await page.route(
-    /\/(auth\/v1\/(user|factors.*)|rest\/v1\/(rpc\/(my_staff_role|my_push_phones|copy_quest|move_quest_checkpoint|save_quest_spots|route_from_quest|(set_)?groups_for_everyone|chat_extras_switches|set_chat_extras)|admin_audit_log.*|partners.*|partner_locations.*|quest_themes.*|quests.*|quest_checkpoints.*|badges.*|official_challenges.*|routes.*))$/,
+    /\/(auth\/v1\/(user|factors.*)|rest\/v1\/(rpc\/(my_staff_role|my_push_phones|copy_quest|move_quest_checkpoint|save_quest_spots|move_partner_category|route_from_quest|(set_)?groups_for_everyone|chat_extras_switches|set_chat_extras)|admin_audit_log.*|partners.*|partner_locations.*|partner_categories.*|quest_themes.*|quests.*|quest_checkpoints.*|badges.*|official_challenges.*|routes.*))$/,
     (route) => {
       const request = route.request()
       if (!request.url().startsWith(FAKE_SUPABASE_URL)) return route.fallback()
@@ -256,6 +260,44 @@ export async function mockAdminServer(
         if (!other) return json(route, false)
         ;[mine.position, other.position] = [other.position, mine.position]
         return json(route, true)
+      }
+      // Pitstop's categories: an admin with the code writes; one with partners isn't deleted.
+      if (path.endsWith('/partner_categories') || path.endsWith('/rpc/move_partner_category')) {
+        const admin = level === 'aal2' && role === 'admin'
+        const method = request.method()
+        const sorted = () => server.categories.sort((a, b) => a.position - b.position)
+        if (path.endsWith('/partner_categories') && method === 'GET') {
+          return json(
+            route,
+            sorted().filter((c) => admin || !c.hidden),
+          )
+        }
+        if (!admin) return json(route, { code: '42501', message: 'admin.forbidden' }, 403)
+        if (path.endsWith('/rpc/move_partner_category')) {
+          const { category, up } = request.postDataJSON() as { category: string; up: boolean }
+          const at = sorted().findIndex((c) => c.slug === category)
+          const [mine, other] = [server.categories[at], server.categories[up ? at - 1 : at + 1]]
+          if (!other) return json(route, false)
+          ;[mine.position, other.position] = [other.position, mine.position]
+          return json(route, true)
+        }
+        const slug = new URL(request.url()).searchParams.get('slug')?.replace(/^eq\./, '')
+        if (method === 'POST') {
+          server.categories.push({ cover_path: null, osm_kind: null, ...request.postDataJSON() })
+          return route.fulfill({ status: 201, headers: CORS })
+        }
+        if (method === 'PATCH') {
+          Object.assign(
+            server.categories.find((c) => c.slug === slug)!,
+            request.postDataJSON(),
+          )
+          return route.fulfill({ status: 204, headers: CORS })
+        }
+        if (server.partners.some((p) => p.category === slug)) {
+          return json(route, { code: '23503', message: 'violates foreign key constraint' }, 409)
+        }
+        server.categories = server.categories.filter((c) => c.slug !== slug)
+        return route.fulfill({ status: 204, headers: CORS })
       }
       // All of a draft's marks at once (quest_spots.sql).
       if (path.endsWith('/rpc/save_quest_spots')) {

@@ -61,6 +61,9 @@ export default function AdminScreen() {
               <Link to={paths.adminPartners} className="btn btn-ghost">
                 {t('admin.partners.title')}
               </Link>
+              <Link to={paths.adminCategories} className="btn btn-ghost">
+                {t('admin.categories.title')}
+              </Link>
               <Link to={paths.adminQuests} className="btn btn-ghost">
                 {t('admin.quests.title')}
               </Link>

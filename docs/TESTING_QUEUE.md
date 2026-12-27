@@ -555,3 +555,12 @@ Version 0.9.11 · an admin account with its code; a rider's phone
 1. Admin › Routes › a draft › Draw on the map: tap along a road you know, drag a point, remove one, Undo, Save the line. The route shows its line, km and start town.
 2. Publish it. On the rider's phone open it, Post as a ride-out, and pick a meeting point.
 3. As the admin, draw the route again with another start and save. The ride-out's meeting point is where it was.
+
+### 64. Pitstop's categories (M12 task 10, D86)
+Version 0.9.12 · an admin account with its code; a rider's phone
+
+1. Admin › Pitstop categories: the eight, in Pitstop's order. Move one up; on the rider's phone Pitstop lists them in the new order.
+2. Add category: names in English and Latvian, an icon, Save category, then a cover. It isn't in Pitstop yet. Publish a test partner in it: now it is, with the cover at the top of its page.
+3. Delete that category: refused, as it has a partner. Hide it: gone from Pitstop.
+4. Hide Bike evacuation with a published tow partner: it goes from Pitstop, but SOS › Breakdown still shows the number. Show it again.
+5. Delete the test partner, then the test category.

@@ -3,10 +3,13 @@ import { useTranslation } from 'react-i18next'
 import { pitstopServicePath } from '../../app/paths'
 import { Icon } from '../../components/icons/Icon'
 import { GroupHeading, RowLink, RowList } from '../../components/screen/RowLink'
+import type { IconName } from '../../components/icons/iconNames'
+import { shownCategories } from '../../lib/api/categories'
 import { pitstopPartners } from '../../lib/api/partners'
 import { placeCounts } from '../../lib/api/places'
 import { OsmCredit } from './OsmCredit'
-import { SERVICE_ICONS, serviceRows, type ServiceRow } from './services'
+import { inLanguage } from '../quests/questText'
+import { serviceRows, type ServiceRow } from './services'
 
 /**
  * Pitstop's Services (M12 task 2, RK-192): a row for each category with partners or, without
@@ -21,12 +24,16 @@ export function ServicesSection() {
 
   useEffect(() => {
     let current = true
-    void Promise.all([pitstopPartners(), placeCounts()]).then(([partners, counts]) => {
-      if (!current) return
-      // Without the partners the list would be wrong; without the counts it lists partners only.
-      setFailed(!partners.ok)
-      if (partners.ok) setRows(serviceRows(partners.value, counts.ok ? counts.value : null))
-    })
+    void Promise.all([shownCategories(), pitstopPartners(), placeCounts()]).then(
+      ([categories, partners, counts]) => {
+        if (!current) return
+        // Without the partners the list would be wrong; without the counts it lists partners only.
+        setFailed(!categories.ok || !partners.ok)
+        if (categories.ok && partners.ok) {
+          setRows(serviceRows(categories.value, partners.value, counts.ok ? counts.value : null))
+        }
+      },
+    )
     return () => {
       current = false
     }
@@ -62,10 +69,10 @@ export function ServicesSection() {
           <RowList>
             {rows.map((row) => (
               <RowLink
-                key={row.category}
-                to={pitstopServicePath(row.category)}
-                icon={SERVICE_ICONS[row.category]}
-                label={t(`pitstop.services.${row.category}`)}
+                key={row.category.slug}
+                to={pitstopServicePath(row.category.slug)}
+                icon={row.category.icon as IconName}
+                label={inLanguage(row.category.name, i18n.language)}
                 value={count.format(row.count)}
               />
             ))}

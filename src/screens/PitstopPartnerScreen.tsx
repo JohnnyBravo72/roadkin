@@ -11,6 +11,7 @@ import { useLookFrom } from '../features/pitstop/useLookFrom'
 import { PartnerHours } from '../features/pitstop/OpeningHours'
 import { PlaceActions } from '../features/pitstop/PlaceActions'
 import { nearestFirst } from '../features/pitstop/services'
+import { useCategories } from '../features/pitstop/useCategories'
 import { inLanguage } from '../features/quests/questText'
 import '../features/pitstop/Pitstop.css'
 
@@ -48,12 +49,14 @@ export function PitstopPartnerScreen() {
 
   const language = i18n.language
   const title = partner ? partner.name : t('pitstop.partner.title')
-  const fallback = partner ? pitstopServicePath(partner.category) : paths.pitstop
+  // None while its category is hidden: the page still opens, under Pitstop.
+  const category = useCategories()?.find((one) => one.slug === partner?.category)
+  const fallback = category ? pitstopServicePath(category.slug) : paths.pitstop
 
   return (
     <SubScreen
       title={title}
-      eyebrow={partner ? t(`pitstop.services.${partner.category}`) : t('nav.pitstop')}
+      eyebrow={category ? inLanguage(category.name, language) : t('nav.pitstop')}
       fallback={fallback}
     >
       {failed ? (

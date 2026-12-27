@@ -102,6 +102,9 @@ export const paths = {
   adminPartners: '/admin/partners',
   adminPartner: '/admin/partners/:partnerId',
   adminPartnerPlace: '/admin/partners/:partnerId/places/:placeId',
+  /** Admin › Pitstop categories (D86): the list, and one (or 'new'). */
+  adminCategories: '/admin/categories',
+  adminCategory: '/admin/categories/:slug',
   /** Admin › Quests (M9 task 3): themes and quests; one quest or theme (or 'new'). */
   adminQuests: '/admin/quests',
   adminQuest: '/admin/quests/:questId',
@@ -252,6 +255,11 @@ export function adminPartnerPlacePath(partnerId: string, placeId: string): strin
   return paths.adminPartnerPlace
     .replace(':partnerId', encodeURIComponent(partnerId))
     .replace(':placeId', encodeURIComponent(placeId))
+}
+
+/** One Pitstop category in the admin area, or 'new'. */
+export function adminCategoryPath(slug: string): string {
+  return paths.adminCategory.replace(':slug', encodeURIComponent(slug))
 }
 
 /** One quest in the admin area, or 'new'. */

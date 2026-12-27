@@ -79,7 +79,7 @@ export function QuestCheckpoints({
                   <span className="admin-cp__move">
                     <button
                       type="button"
-                      className="icon-btn"
+                      className="iconbtn"
                       disabled={busy || !online || index === 0}
                       aria-label={t('admin.quests.moveUp', { name })}
                       onClick={() => void move(checkpoint.id, true)}
@@ -88,7 +88,7 @@ export function QuestCheckpoints({
                     </button>
                     <button
                       type="button"
-                      className="icon-btn"
+                      className="iconbtn"
                       disabled={busy || !online || index === checkpoints.length - 1}
                       aria-label={t('admin.quests.moveDown', { name })}
                       onClick={() => void move(checkpoint.id, false)}

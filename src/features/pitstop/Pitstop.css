@@ -43,6 +43,16 @@
   font-size: var(--fs-body-s);
 }
 
+/* A category's cover (D86) or a partner's. */
+.pitstop-cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--r-card);
+  background: var(--night-3);
+}
+
 .pitstop-failed {
   display: flex;
   flex-direction: column;

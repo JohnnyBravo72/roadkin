@@ -2291,6 +2291,24 @@
       "approved": "Approved. The quest pays its points.",
       "rejected": "Rejected. The rider sees why.",
       "notPending": "Already decided by someone else."
+    },
+    "categories": {
+      "title": "Pitstop categories",
+      "intro": "Pitstop › Services lists them in this order. One with neither partners nor OpenStreetMap places isn't listed.",
+      "add": "Add category",
+      "new": "New category",
+      "edit": "Edit category",
+      "missing": "This category isn't there any more.",
+      "save": "Save category",
+      "saved": "Category saved.",
+      "delete": "Delete category",
+      "deleted": "Category deleted.",
+      "hidden": "Hidden",
+      "hiddenHint": "Riders don't see it in Pitstop. Its partners' own pages still open.",
+      "hiddenKept": "Riders don't see it in Pitstop. The breakdown help still uses its partners, so it can't be deleted.",
+      "osm": "While it has no partners, places from OpenStreetMap fill it.",
+      "hasPartners": "A category with partners can't be deleted, drafts included. Move its partners first, or hide it.",
+      "coverAfterSave": "Save the category first, then add its cover."
     }
   },
   "report": {
@@ -2472,16 +2490,6 @@
     "offline": "Sending needs a connection. Call 112 or text your contacts."
   },
   "partners": {
-    "categories": {
-      "eat": "Food",
-      "stay": "Stay",
-      "school": "Moto schools",
-      "instructor": "Instructors",
-      "shop": "Shops",
-      "rent": "Rentals",
-      "service": "Bike service",
-      "tow": "Tow"
-    },
     "statuses": {
       "draft": "Draft",
       "published": "Published",
@@ -2843,14 +2851,6 @@
   "pitstop": {
     "services": {
       "title": "Services",
-      "eat": "Places to eat",
-      "stay": "Places to stay",
-      "school": "Moto schools",
-      "instructor": "Instructors",
-      "shop": "Shops",
-      "rent": "Rent",
-      "service": "Service",
-      "tow": "Bike evacuation",
       "loading": "Loading services…",
       "failed": "Services couldn't load. Check your connection and try again.",
       "retry": "Try again",

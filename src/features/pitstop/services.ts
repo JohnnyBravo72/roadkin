@@ -1,68 +1,31 @@
-import type { IconName } from '../../components/icons/iconNames'
-import type { PartnerCategory, PitstopPartner } from '../../lib/api/partners'
-import type { OsmPlace, PlaceCounts, PlaceKind } from '../../lib/api/places'
+import type { Category } from '../../lib/api/categories'
+import type { PitstopPartner } from '../../lib/api/partners'
+import type { OsmPlace, PlaceCounts } from '../../lib/api/places'
 import type { LngLat } from '../map/mapStyle'
 import { kmBetween } from '../quests/distance'
-
-/** Pitstop's Services in the order they are listed (DESIGN.md, Pitstop). */
-export const SERVICES = [
-  'eat',
-  'stay',
-  'school',
-  'instructor',
-  'shop',
-  'rent',
-  'service',
-  'tow',
-] as const satisfies readonly PartnerCategory[]
-
-export const SERVICE_ICONS: Record<PartnerCategory, IconName> = {
-  eat: 'cup',
-  stay: 'moon',
-  school: 'helmet',
-  instructor: 'user',
-  shop: 'ticket',
-  rent: 'moto',
-  service: 'wrench',
-  tow: 'phone',
-}
-
-/** The OpenStreetMap file that fills a category without partners (D58). */
-export const OSM_KIND: Partial<Record<PartnerCategory, PlaceKind>> = {
-  eat: 'eat',
-  stay: 'stay',
-  shop: 'shop',
-  rent: 'rent',
-  service: 'service',
-}
-
-/** The Services category an OpenStreetMap file fills, for a place page's eyebrow and Back. */
-export function categoryFor(kind: PlaceKind): PartnerCategory | null {
-  return SERVICES.find((category) => OSM_KIND[category] === kind) ?? null
-}
 
 /** At most this many places in a list, nearest first (ARCHITECTURE.md, Pitstop). */
 export const LIST_LIMIT = 50
 
 export interface ServiceRow {
-  category: PartnerCategory
+  category: Category
   source: 'partners' | 'osm'
   count: number
 }
 
-export const isService = (value: string | undefined): value is PartnerCategory =>
-  (SERVICES as readonly string[]).includes(value ?? '')
-
 /**
- * The Services rows: a category's partners; without any, its OpenStreetMap places; with neither,
- * no row at all, never an empty or "Soon" one (D58).
+ * The Services rows, in the admin's order (D86): a category's partners; without any, its
+ * OpenStreetMap places; with neither, no row at all, never an empty or "Soon" one (D58).
  */
-export function serviceRows(partners: PitstopPartner[], counts: PlaceCounts | null): ServiceRow[] {
-  return SERVICES.flatMap((category): ServiceRow[] => {
-    const own = partners.filter((partner) => partner.category === category).length
+export function serviceRows(
+  categories: Category[],
+  partners: PitstopPartner[],
+  counts: PlaceCounts | null,
+): ServiceRow[] {
+  return categories.flatMap((category): ServiceRow[] => {
+    const own = partners.filter((partner) => partner.category === category.slug).length
     if (own > 0) return [{ category, source: 'partners', count: own }]
-    const kind = OSM_KIND[category]
-    const osm = kind && counts ? counts[kind] : 0
+    const osm = category.osmKind && counts ? counts[category.osmKind] : 0
     return osm > 0 ? [{ category, source: 'osm', count: osm }] : []
   })
 }
