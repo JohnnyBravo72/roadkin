@@ -26,17 +26,25 @@ export interface PartnerFields {
   email: string | null
   languages: string[]
   status: PartnerStatus
+  /** Riders see "Sponsored" on it (D88); it changes no order. */
+  sponsored: boolean
 }
+
+/** Photos on a partner's page, at most (D87). */
+export const PARTNER_PHOTOS = 6
 
 export interface Partner extends PartnerFields {
   id: string
   /** In the public bucket partner-media (partnerLogoUrl); null without a logo. */
   logoPath: string | null
+  /** The page's cover and its photos, in the same bucket (D87). */
+  coverPath: string | null
+  photoPaths: string[]
   updatedAt: string
 }
 
 const COLUMNS =
-  'id, category, name, description, logo_path, website, phone, email, languages, status, updated_at'
+  'id, category, name, description, logo_path, website, phone, email, languages, status, updated_at, cover_path, photo_paths, sponsored'
 
 interface PartnerRow {
   id: string
@@ -50,6 +58,9 @@ interface PartnerRow {
   languages: string[]
   status: string
   updated_at: string
+  cover_path: string | null
+  photo_paths: string[] | null
+  sponsored: boolean
 }
 
 function toPartner(row: PartnerRow): Partner {
@@ -71,6 +82,9 @@ function toPartner(row: PartnerRow): Partner {
     languages: row.languages ?? [],
     status: row.status as PartnerStatus,
     updatedAt: row.updated_at,
+    coverPath: row.cover_path ?? null,
+    photoPaths: row.photo_paths ?? [],
+    sponsored: row.sponsored === true,
   }
 }
 
@@ -104,12 +118,18 @@ export async function savePartner(
   return saved ? { ok: true, value: saved.id } : { ok: false, error: 'unknown' }
 }
 
-export async function deletePartner(id: string): Promise<KinApiResult<null>> {
-  const result = await call(() => supabase().from('partners').delete().eq('id', id))
-  return result.ok ? { ok: true, value: null } : result
-}
-
 const MEDIA = 'partner-media'
+
+/** Deletes a partner, then its pictures. */
+export async function deletePartner(partner: Partner): Promise<KinApiResult<null>> {
+  const result = await call(() => supabase().from('partners').delete().eq('id', partner.id))
+  if (!result.ok) return result
+  const files = [partner.logoPath, partner.coverPath, ...partner.photoPaths].filter(
+    (path): path is string => path !== null,
+  )
+  if (files.length) await call(() => supabase().storage.from(MEDIA).remove(files))
+  return { ok: true, value: null }
+}
 
 /** A logo's public address (the bucket is public: anyone may show it). */
 export function partnerLogoUrl(path: string): string {
@@ -117,10 +137,11 @@ export function partnerLogoUrl(path: string): string {
 }
 
 /**
- * Puts up a new logo (already re-encoded on the phone: no metadata), or with null takes it away;
- * the old file goes once the partner points elsewhere. Answers the new path.
+ * Puts up a new logo or cover (already re-encoded on the phone: no metadata), or with null takes it
+ * away; the old file goes once the partner points elsewhere. Answers the new path.
  */
-export async function setPartnerLogo(
+async function setPartnerImage(
+  column: 'logo_path' | 'cover_path',
   partnerId: string,
   image: { blob: Blob; extension: string } | null,
   oldPath: string | null,
@@ -134,7 +155,10 @@ export async function setPartnerLogo(
     if (!uploaded.ok) return uploaded
   }
   const saved = await call(() =>
-    supabase().from('partners').update({ logo_path: path }).eq('id', partnerId),
+    supabase()
+      .from('partners')
+      .update(column === 'logo_path' ? { logo_path: path } : { cover_path: path })
+      .eq('id', partnerId),
   )
   if (!saved.ok) {
     if (path) await call(() => storage().remove([path]))
@@ -142,6 +166,50 @@ export async function setPartnerLogo(
   }
   if (oldPath) await call(() => storage().remove([oldPath]))
   return { ok: true, value: path }
+}
+
+type NewImage = { blob: Blob; extension: string }
+
+export const setPartnerLogo = (id: string, image: NewImage | null, oldPath: string | null) =>
+  setPartnerImage('logo_path', id, image, oldPath)
+
+export const setPartnerCover = (id: string, image: NewImage | null, oldPath: string | null) =>
+  setPartnerImage('cover_path', id, image, oldPath)
+
+/** Adds a photo after the others; answers them all. The database keeps it to six. */
+export async function addPartnerPhoto(
+  id: string,
+  image: NewImage,
+  paths: string[],
+): Promise<KinApiResult<string[]>> {
+  const storage = () => supabase().storage.from(MEDIA)
+  const path = `partners/${id}/${Date.now()}.${image.extension}`
+  const uploaded = await call(() =>
+    storage().upload(path, image.blob, { contentType: image.blob.type, upsert: false }),
+  )
+  if (!uploaded.ok) return uploaded
+  const next = [...paths, path]
+  const saved = await call(() =>
+    supabase().from('partners').update({ photo_paths: next }).eq('id', id),
+  )
+  if (saved.ok) return { ok: true, value: next }
+  await call(() => storage().remove([path]))
+  return saved
+}
+
+/** Takes a photo off the page, then deletes its file; answers the rest. */
+export async function removePartnerPhoto(
+  id: string,
+  path: string,
+  paths: string[],
+): Promise<KinApiResult<string[]>> {
+  const next = paths.filter((one) => one !== path)
+  const saved = await call(() =>
+    supabase().from('partners').update({ photo_paths: next }).eq('id', id),
+  )
+  if (!saved.ok) return saved
+  await call(() => supabase().storage.from(MEDIA).remove([path]))
+  return { ok: true, value: next }
 }
 
 // ---------- places ----------

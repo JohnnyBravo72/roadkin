@@ -9,6 +9,7 @@ import { partnerQuests, type QuestCard } from '../lib/api/quests'
 import { Km } from '../features/pitstop/LookFrom'
 import { useLookFrom } from '../features/pitstop/useLookFrom'
 import { PartnerHours } from '../features/pitstop/OpeningHours'
+import { Sponsored } from '../features/pitstop/Sponsored'
 import { PlaceActions } from '../features/pitstop/PlaceActions'
 import { nearestFirst } from '../features/pitstop/services'
 import { useCategories } from '../features/pitstop/useCategories'
@@ -72,7 +73,11 @@ export function PitstopPartnerScreen() {
         <p className="screen-text">{t('pitstop.partner.notFound')}</p>
       ) : (
         <>
+          {partner.coverPath ? (
+            <img className="pitstop-cover" src={partnerLogoUrl(partner.coverPath)} alt="" />
+          ) : null}
           <div className="card pitstop-about">
+            <Sponsored partner={partner} />
             {partner.logoPath ? (
               <img className="pitstop-about__logo" src={partnerLogoUrl(partner.logoPath)} alt="" />
             ) : null}
@@ -123,6 +128,24 @@ export function PitstopPartnerScreen() {
               </section>
             )
           })}
+          {partner.photoPaths.length ? (
+            <section className="pitstop-quests" aria-labelledby="pitstop-photos">
+              <h2 className="eyebrow" id="pitstop-photos">
+                {t('pitstop.partner.photos')}
+              </h2>
+              <ul className="partner-photos">
+                {partner.photoPaths.map((path, index) => (
+                  <li key={path}>
+                    <img
+                      src={partnerLogoUrl(path)}
+                      alt={t('pitstop.partner.photo', { number: index + 1, name: partner.name })}
+                      loading="lazy"
+                    />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
           {quests.length ? (
             <section className="pitstop-quests" aria-labelledby="pitstop-quests">
               <h2 className="eyebrow" id="pitstop-quests">

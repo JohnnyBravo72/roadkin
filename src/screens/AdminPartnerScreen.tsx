@@ -4,9 +4,11 @@ import { useNavigate, useParams } from 'react-router'
 import { paths } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
 import { SubScreen } from '../components/screen/SubScreen'
+import { CoverSection } from '../features/admin/CoverSection'
 import { PartnerForm } from '../features/admin/partners/PartnerForm'
+import { PartnerPhotos } from '../features/admin/partners/PartnerPhotos'
 import { StaffOnly } from '../features/admin/StaffOnly'
-import { adminPartner, type Partner } from '../lib/api/partners'
+import { adminPartner, setPartnerCover, type Partner } from '../lib/api/partners'
 import '../features/admin/Admin.css'
 
 /** Admin › Partners › one partner, or a new one (/admin/partners/new). Admins only (M9 task 1). */
@@ -62,5 +64,32 @@ function PartnerEditor({ id }: { id: string | null }) {
       </p>
     )
   }
-  return <PartnerForm partner={state.partner} onSaved={back} onDeleted={back} />
+  const partner = state.partner
+  const change = (part: Partial<Partner>) =>
+    partner && setState({ status: 'ready', partner: { ...partner, ...part } })
+  return (
+    <>
+      <PartnerForm partner={partner} onSaved={back} onDeleted={back} />
+      {partner ? (
+        <>
+          <CoverSection
+            id={partner.id}
+            coverPath={partner.coverPath}
+            save={async (image) => {
+              const result = await setPartnerCover(partner.id, image, partner.coverPath)
+              if (result.ok) change({ coverPath: result.value })
+              return result
+            }}
+            onChanged={() => {}}
+          />
+          <PartnerPhotos
+            partnerId={partner.id}
+            name={partner.name}
+            paths={partner.photoPaths}
+            onChange={(photoPaths) => change({ photoPaths })}
+          />
+        </>
+      ) : null}
+    </>
+  )
 }

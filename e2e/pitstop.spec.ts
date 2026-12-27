@@ -253,6 +253,44 @@ test("a partner's page: about, Call, Website, its place's hours and Directions, 
   expect(errors).toEqual([])
 })
 
+test('a sponsored partner says so in the list and on its page, which has its cover and photos (D87, D88)', async ({
+  page,
+}) => {
+  const errors = collectErrors(page)
+  await startInLanguage(page, 'en')
+  const file = (n: number) =>
+    `partners/00000000-0000-4000-8000-0000000000f1/${1766000000000 + n}.webp`
+  const far = partner({
+    id: 'p-far',
+    category: 'stay',
+    name: 'Zvejnieku sēta',
+    sponsored: true,
+    cover_path: file(0),
+    photo_paths: [1, 2, 3, 4, 5, 6].map(file),
+  })
+  await mockPitstop(page, [far, OZOLI], { places: PLACES })
+  await page.route('**/partner-media/partners/**', (route) =>
+    route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg"/>',
+    }),
+  )
+  await page.goto('/pitstop/services/stay')
+  const partners = page.locator('.pitstop-partner')
+  // The label moves nobody up: still by name.
+  await expect(partners.nth(0)).toContainText('Viesu nams Ozoli')
+  await expect(partners.nth(0)).not.toContainText('Sponsored')
+  await expect(partners.nth(1)).toContainText('Zvejnieku sēta')
+  await expect(partners.nth(1).getByText('Sponsored', { exact: true })).toBeVisible()
+  await partners.nth(1).getByRole('link').click()
+  await expect(page.getByText('Sponsored', { exact: true })).toBeVisible()
+  await expect(page.locator('.pitstop-cover')).toBeVisible()
+  await expect(page.locator('.partner-photos img')).toHaveCount(6)
+  await expect(page.getByRole('img', { name: 'Photo 6 of Zvejnieku sēta' })).toBeAttached()
+  await expectNoHorizontalOverflow(page)
+  expect(errors).toEqual([])
+})
+
 test('Bike evacuation shows each number first, as a 54 px Call button', async ({ page }) => {
   await start(page)
   await page.goto('/pitstop/services/tow')

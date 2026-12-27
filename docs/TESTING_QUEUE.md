@@ -564,3 +564,10 @@ Version 0.9.12 · an admin account with its code; a rider's phone
 3. Delete that category: refused, as it has a partner. Hide it: gone from Pitstop.
 4. Hide Bike evacuation with a published tow partner: it goes from Pitstop, but SOS › Breakdown still shows the number. Show it again.
 5. Delete the test partner, then the test category.
+
+### 65. Partner cover, photos and Sponsored (M12 task 11, D87, D88)
+Version 0.9.13 · an admin account with its code; a rider's phone
+
+1. Admin › Partners › a published partner: Add cover, then photos one by one; after six, Add photo is gone. Remove one.
+2. Turn Sponsored on and save. On the rider's phone the partner has "Sponsored" in its list and on its page, at the same place in the list as before; its page shows the cover and the photos.
+3. Turn it off: the label is gone.

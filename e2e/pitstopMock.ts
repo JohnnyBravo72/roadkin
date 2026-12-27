@@ -21,6 +21,9 @@ export interface PartnerRow {
   languages: string[]
   status: 'draft' | 'published' | 'hidden'
   updated_at: string
+  cover_path: string | null
+  photo_paths: string[]
+  sponsored: boolean
   partner_locations: {
     id: string
     partner_id: string
@@ -163,6 +166,9 @@ export function partner(
     languages: ['lv', 'en'],
     status: 'published',
     updated_at: '2026-12-20T10:00:00Z',
+    cover_path: null,
+    photo_paths: [],
+    sponsored: false,
     partner_locations: [
       {
         id: `${extra.id}-place`,

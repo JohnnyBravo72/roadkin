@@ -280,3 +280,10 @@
   color: var(--muted);
   font-size: var(--fs-body-s);
 }
+
+/* Numbered lists as cards: no indent for numbers they don't show. */
+ol.row-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

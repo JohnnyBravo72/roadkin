@@ -11,6 +11,7 @@ const base: PartnerFields = {
   email: null,
   languages: [],
   status: 'draft',
+  sponsored: false,
 }
 
 describe('a partner before saving (M9 task 1)', () => {

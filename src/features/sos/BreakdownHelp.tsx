@@ -6,6 +6,7 @@ import type { LngLat } from '../map/mapStyle'
 import { Km } from '../pitstop/LookFrom'
 import { OsmCredit } from '../pitstop/OsmCredit'
 import { PlaceActions } from '../pitstop/PlaceActions'
+import { Sponsored } from '../pitstop/Sponsored'
 import { nearestFirst, nearestPlace } from '../pitstop/services'
 import type { SosPosition } from './useSosPosition'
 
@@ -75,7 +76,7 @@ export function BreakdownHelp({ position }: { position: SosPosition | null }) {
           {tow.map(({ item, km }) => (
             <div key={item.id} className="breakdown-help__row">
               <span>
-                {item.name} <Km km={km} />
+                {item.name} <Km km={km} /> <Sponsored partner={item} />
               </span>
               <PlaceActions
                 name={item.name}
@@ -94,7 +95,7 @@ export function BreakdownHelp({ position }: { position: SosPosition | null }) {
           {partner ? (
             <div className="breakdown-help__row">
               <span>
-                {partner.item.name} <Km km={partner.km} />
+                {partner.item.name} <Km km={partner.km} /> <Sponsored partner={partner.item} />
               </span>
               <PlaceActions
                 name={partner.item.name}
