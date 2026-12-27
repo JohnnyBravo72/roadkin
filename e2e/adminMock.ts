@@ -38,6 +38,8 @@ export interface AdminServer {
   badges: Record<string, unknown>[]
   /** Official challenges (M11 task 3); a published one keeps its goal, days, points and badge. */
   official: Record<string, unknown>[]
+  /** Library routes (M12 task 3), with what the database works out from the line. */
+  routes: Record<string, unknown>[]
 }
 
 const CORS = {
@@ -47,6 +49,57 @@ const CORS = {
 }
 const FACTOR_ID = '0f8e2c4a-6b1d-4e3f-9a7c-5d2b8e1f4a6c'
 const base64url = (value: object) => Buffer.from(JSON.stringify(value)).toString('base64url')
+const now = () => new Date().toISOString()
+
+/** A line sent as `SRID=4326;LINESTRING(lng lat, …)`, as its points. */
+const lineOf = (text: string): [number, number][] =>
+  /LINESTRING\((.+)\)/
+    .exec(text)![1]
+    .split(',')
+    .map((pair) => pair.trim().split(' ').map(Number) as [number, number])
+
+/** Its length in km, to one decimal, near enough to the database's. */
+function kmOf(line: [number, number][]): number {
+  let km = 0
+  for (let i = 1; i < line.length; i++) {
+    const [lng1, lat1] = line[i - 1]
+    const [lng2, lat2] = line[i]
+    const x = (lng2 - lng1) * Math.cos(((lat1 + lat2) / 2) * (Math.PI / 180))
+    km += Math.sqrt(x * x + (lat2 - lat1) ** 2) * 111.195
+  }
+  return Math.round(km * 10) / 10
+}
+
+/**
+ * What the database works out from a route's line (routes_line): its points, length and start
+ * town; here only Rīga is known, as the tests start there.
+ */
+const withLine = (line: [number, number][] | null) => ({
+  route_line: line,
+  route_km: line ? kmOf(line) : null,
+  start_town:
+    line && Math.abs(line[0][0] - 24.106) < 0.1 && Math.abs(line[0][1] - 56.946) < 0.1
+      ? 'Rīga'
+      : null,
+  start_near: line ? false : null,
+})
+
+const newRoute = (): Record<string, unknown> => ({
+  id: randomUUID(),
+  title: {},
+  summary: {},
+  kinds: [],
+  surface: 'paved',
+  learner_friendly: false,
+  quest_id: null,
+  status: 'draft',
+  route_km: null,
+  route_line: null,
+  start_town: null,
+  start_near: null,
+  cover_path: null,
+  updated_at: now(),
+})
 
 /**
  * The session's level as the database sees it (private.has_second_factor()): 'aal2' only with the
@@ -130,6 +183,7 @@ export async function mockAdminServer(
     checkpoints: [],
     badges: [],
     official: [],
+    routes: [],
   }
   let pending = unfinished
   const factor = (status: string) => ({
@@ -162,7 +216,7 @@ export async function mockAdminServer(
     })
 
   await page.route(
-    /\/(auth\/v1\/(user|factors.*)|rest\/v1\/(rpc\/(my_staff_role|my_push_phones|copy_quest|move_quest_checkpoint|(set_)?groups_for_everyone|chat_extras_switches|set_chat_extras)|admin_audit_log.*|partners.*|partner_locations.*|quest_themes.*|quests.*|quest_checkpoints.*|badges.*|official_challenges.*))$/,
+    /\/(auth\/v1\/(user|factors.*)|rest\/v1\/(rpc\/(my_staff_role|my_push_phones|copy_quest|move_quest_checkpoint|route_from_quest|(set_)?groups_for_everyone|chat_extras_switches|set_chat_extras)|admin_audit_log.*|partners.*|partner_locations.*|quest_themes.*|quests.*|quest_checkpoints.*|badges.*|official_challenges.*|routes.*))$/,
     (route) => {
       const request = route.request()
       if (!request.url().startsWith(FAKE_SUPABASE_URL)) return route.fallback()
@@ -202,6 +256,95 @@ export async function mockAdminServer(
         if (!other) return json(route, false)
         ;[mine.position, other.position] = [other.position, mine.position]
         return json(route, true)
+      }
+      // A draft route from a quest, or the quest's own (routes.sql).
+      if (path.endsWith('/rpc/route_from_quest')) {
+        if (level !== 'aal2' || role !== 'admin') {
+          return json(route, { code: '42501', message: 'admin.forbidden' }, 403)
+        }
+        const { quest } = request.postDataJSON() as { quest: string }
+        const own = server.routes.find((r) => r.quest_id === quest)
+        if (own) return json(route, own.id)
+        const q = server.quests.find((row) => row.id === quest)!
+        const slug = server.themes.find((theme) => theme.id === q.theme_id)?.slug
+        const made: Record<string, unknown> = {
+          ...newRoute(),
+          title: q.title,
+          summary: q.summary,
+          kinds: ['coast', 'twisties', 'forest', 'castles', 'abroad'].includes(String(slug))
+            ? [slug]
+            : [],
+          learner_friendly: q.beginner_friendly,
+          quest_id: q.id,
+          ...withLine(q.route_line as [number, number][] | null),
+        }
+        server.routes.push(made)
+        return json(route, made.id)
+      }
+      // Library routes: an admin with the code reads and writes; publishing needs both titles and
+      // a line; only a draft is deleted; one route a quest (routes_guard and the checks).
+      if (path.endsWith('/routes')) {
+        const admin = level === 'aal2' && role === 'admin'
+        const method = request.method()
+        const params = new URL(request.url()).searchParams
+        const eq = (key: string) => params.get(key)?.replace(/^eq\./, '')
+        if (method === 'GET') {
+          const rows = admin
+            ? server.routes.filter(
+                (r) =>
+                  (!eq('id') || r.id === eq('id')) &&
+                  (!eq('quest_id') || r.quest_id === eq('quest_id')),
+              )
+            : []
+          return json(route, rows)
+        }
+        if (!admin) {
+          return json(
+            route,
+            { code: '42501', message: 'new row violates row-level security policy' },
+            403,
+          )
+        }
+        const body = request.postDataJSON() as Record<string, unknown> | null
+        const id = eq('id')
+        const taken = (questId: unknown, self?: string) =>
+          questId && server.routes.some((r) => r.quest_id === questId && r.id !== self)
+        if (method === 'POST') {
+          if (taken(body?.quest_id)) {
+            return json(route, { code: '23505', message: 'duplicate key value' }, 409)
+          }
+          const row = { ...newRoute(), ...body }
+          server.routes.push(row)
+          return json(route, { id: row.id }, 201)
+        }
+        const index = server.routes.findIndex((r) => r.id === id)
+        const row = server.routes[index]
+        if (method === 'PATCH' && body) {
+          if (taken(body.quest_id, id)) {
+            return json(route, { code: '23505', message: 'duplicate key value' }, 409)
+          }
+          const next: Record<string, unknown> = { ...row, ...body, updated_at: now() }
+          if (typeof body.line === 'string') {
+            Object.assign(next, withLine(lineOf(body.line)))
+            delete next.line
+          }
+          const title = next.title as { en?: string; lv?: string }
+          if (next.status === 'published' && (!title.en || !title.lv || !next.route_line)) {
+            return json(route, { code: '23514', message: 'new row violates check constraint' }, 400)
+          }
+          if (next.status === 'draft' && row.status !== 'draft') {
+            return json(route, { code: '22023', message: 'route.status' }, 400)
+          }
+          server.routes[index] = next
+          return json(route, { id })
+        }
+        if (method === 'DELETE') {
+          if (row.status !== 'draft') {
+            return json(route, { code: '22023', message: 'route.published' }, 400)
+          }
+          server.routes.splice(index, 1)
+          return route.fulfill({ status: 204, headers: CORS })
+        }
       }
       if (path.endsWith('/quest_checkpoints')) {
         const admin = level === 'aal2' && role === 'admin'
@@ -350,19 +493,9 @@ export async function mockAdminServer(
           const body = request.postDataJSON() as Record<string, unknown>
           // A route comes as text: its points and length, as the database works them out.
           if (typeof body.route === 'string') {
-            const line = /LINESTRING\((.+)\)/
-              .exec(body.route)![1]
-              .split(',')
-              .map((pair) => pair.trim().split(' ').map(Number))
+            const line = lineOf(body.route)
             body.route_line = line
-            let km = 0
-            for (let i = 1; i < line.length; i++) {
-              const [lng1, lat1] = line[i - 1]
-              const [lng2, lat2] = line[i]
-              const x = (lng2 - lng1) * Math.cos(((lat1 + lat2) / 2) * (Math.PI / 180))
-              km += Math.sqrt(x * x + (lat2 - lat1) ** 2) * 111.195
-            }
-            body.route_km = Math.round(km * 10) / 10
+            body.route_km = kmOf(line)
           }
           // Publishing needs a checkpoint, as quests_guard says.
           if (

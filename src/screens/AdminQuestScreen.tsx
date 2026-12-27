@@ -4,14 +4,22 @@ import { useNavigate, useParams } from 'react-router'
 import { adminQuestPath, paths } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
 import { SubScreen } from '../components/screen/SubScreen'
+import { CoverSection } from '../features/admin/CoverSection'
+import { GpxLine } from '../features/admin/GpxLine'
 import { QuestForm } from '../features/admin/quests/QuestForm'
 import { QuestCheckpoints, QuestPublish } from '../features/admin/quests/QuestCheckpoints'
-import { QuestCover } from '../features/admin/quests/QuestCover'
 import { QuestHistory } from '../features/admin/quests/QuestHistory'
-import { QuestRoute } from '../features/admin/quests/QuestRoute'
+import { QuestLibraryRoute } from '../features/admin/quests/QuestLibraryRoute'
 import { StaffOnly } from '../features/admin/StaffOnly'
 import { useAuth } from '../features/auth/authContext'
-import { adminCheckpoints, adminQuest, type Checkpoint, type Quest } from '../lib/api/quests'
+import {
+  adminCheckpoints,
+  adminQuest,
+  saveQuestRoute,
+  setQuestCover,
+  type Checkpoint,
+  type Quest,
+} from '../lib/api/quests'
 import '../features/admin/Admin.css'
 
 /** Admin › Quests › one quest, or a new draft (M9 task 3). Admins only. */
@@ -75,36 +83,51 @@ function QuestEditor({ id }: { id: string | null }) {
       </p>
     )
   }
+  const quest = state.quest
+  const reload = () => setAttempt((n) => n + 1)
   return (
     <>
       <QuestForm
-        quest={state.quest}
+        quest={quest}
         // A new draft opens as itself, ready for its route and checkpoints.
         onSaved={(savedId) =>
           void navigate(id ? paths.adminQuests : adminQuestPath(savedId), { replace: true })
         }
         onDeleted={() => void navigate(paths.adminQuests, { replace: true })}
       />
-      {state.quest ? (
+      {quest ? (
         <>
-          <QuestRoute
-            quest={state.quest}
+          {/* A draft's route may be replaced; a published quest keeps its own. */}
+          <GpxLine
+            id={quest.id}
+            title={t('admin.quests.route')}
+            line={quest.routeLine}
+            km={quest.routeKm}
             pins={state.checkpoints.map((c) => [c.lng, c.lat])}
-            onChanged={() => setAttempt((n) => n + 1)}
+            editable={quest.status === 'draft'}
+            texts={{
+              empty: t('admin.quests.noRoute'),
+              saved: t('admin.quests.routeSaved'),
+              note: t(quest.status === 'draft' ? 'admin.quests.gpxNote' : 'admin.quests.routeKept'),
+            }}
+            save={(points) => saveQuestRoute(quest.id, points)}
+            onChanged={reload}
           />
-          <QuestCheckpoints
-            quest={state.quest}
-            checkpoints={state.checkpoints}
-            onChanged={() => setAttempt((n) => n + 1)}
+          <QuestCheckpoints quest={quest} checkpoints={state.checkpoints} onChanged={reload} />
+          <CoverSection
+            id={quest.id}
+            coverPath={quest.coverPath}
+            save={(image) => setQuestCover(quest.id, image, quest.coverPath)}
+            onChanged={reload}
           />
-          <QuestCover quest={state.quest} onChanged={() => setAttempt((n) => n + 1)} />
+          <QuestLibraryRoute quest={quest} />
           {user ? (
             <QuestHistory
               ownId={user.id}
-              rowIds={[state.quest.id, ...state.checkpoints.map((c) => c.id)]}
+              rowIds={[quest.id, ...state.checkpoints.map((c) => c.id)]}
             />
           ) : null}
-          <QuestPublish quest={state.quest} onChanged={() => setAttempt((n) => n + 1)} />
+          <QuestPublish quest={quest} onChanged={reload} />
         </>
       ) : null}
     </>

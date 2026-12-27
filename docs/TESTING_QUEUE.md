@@ -512,3 +512,12 @@ Version 0.9.5 · a phone with the installed app; for step 3 an admin account
 2. Accident and Out of fuel: the card goes.
 3. As the admin, publish a test Tow partner with a phone and a place: a breakdown now shows "Call +371 …" for it first. Unpublish it afterwards.
 4. With the phone in flight mode, a breakdown shows no card, and the rest of the sheet works as before.
+
+### 58. The route library's database and admin (M12 task 3, RK-051, RK-130)
+Version 0.9.6 · an admin account with its code, and a GPX file of a route in Latvia
+
+1. Admin › Routes: "No routes yet." Add route: titles in English and Latvian, Coast and Twisties, Paved, Learner-friendly. Save route: it opens as a draft.
+2. Add from a GPX file: the line on the map, its km, and "Starts in …" or "Starts near …" with the town where it starts.
+3. Add cover, then Publish route (two taps): it says "Route published." Archive route, then Publish again: it comes back.
+4. Admin › Quests › a quest with a route: under Route library, Make a route from this quest. A draft route opens with the quest's title, line and learner flag, and the quest picked. Back on the quest, Route library links to it.
+5. Riders don't see routes yet (the app comes with M12 task 4). Archive the test route from step 3 and delete the draft from step 4 afterwards.

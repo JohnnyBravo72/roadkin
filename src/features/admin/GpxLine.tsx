@@ -1,24 +1,36 @@
 import { useRef, useState, type ChangeEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Icon } from '../../../components/icons/Icon'
-import { useToast } from '../../../components/toast/toastContext'
-import { saveQuestRoute, type Quest } from '../../../lib/api/quests'
-import { useOnline } from '../../../pwa/useOnline'
-import { RouteMap } from '../../map/RouteMap'
-import { GPX_MAX_BYTES, readGpx, type GpxError } from './gpx'
+import { Icon } from '../../components/icons/Icon'
+import { useToast } from '../../components/toast/toastContext'
+import type { KinApiResult } from '../../lib/api/kin'
+import { useOnline } from '../../pwa/useOnline'
+import { RouteMap } from '../map/RouteMap'
+import { GPX_MAX_BYTES, readGpx, type GpxError } from './quests/gpx'
 
 /**
- * A quest's route (M9 task 3, part 3b): from a GPX file any route planner writes, shown on the
- * map. A draft's route may be replaced; a published quest keeps its own.
+ * A line from a GPX file any route planner writes, shown on the map: a quest's route (M9 task 3,
+ * part 3b) and a library route's line (M12 task 3). The database works out its length.
  */
-export function QuestRoute({
-  quest,
-  pins,
+export function GpxLine({
+  id,
+  title,
+  line,
+  km,
+  pins = [],
+  editable,
+  texts,
+  save,
   onChanged,
 }: {
-  quest: Quest
-  /** The checkpoints, as pins on the route. */
-  pins: [number, number][]
+  id: string
+  title: string
+  line: [number, number][] | null
+  km: number | null
+  /** Pins on the line, such as a quest's checkpoints. */
+  pins?: [number, number][]
+  editable: boolean
+  texts: { empty: string; saved: string; note: string }
+  save: (points: [number, number][]) => Promise<KinApiResult<null>>
   onChanged: () => void
 }) {
   const { t, i18n } = useTranslation()
@@ -27,7 +39,6 @@ export function QuestRoute({
   const input = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<GpxError | 'failed' | null>(null)
-  const draft = quest.status === 'draft'
 
   async function choose(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
@@ -38,31 +49,31 @@ export function QuestRoute({
     const read = readGpx(await file.text())
     if (!read.ok) return setError(read.error)
     setBusy(true)
-    const result = await saveQuestRoute(quest.id, read.points)
+    const result = await save(read.points)
     setBusy(false)
     if (!result.ok) return setError('failed')
-    toast(t('admin.quests.routeSaved'))
+    toast(texts.saved)
     onChanged()
   }
 
   return (
-    <section className="admin-section" aria-labelledby={`route-${quest.id}`}>
-      <h2 className="h-m" id={`route-${quest.id}`}>
-        {t('admin.quests.route')}
+    <section className="admin-section" aria-labelledby={`route-${id}`}>
+      <h2 className="h-m" id={`route-${id}`}>
+        {title}
       </h2>
-      {quest.routeLine && quest.routeLine.length > 1 ? (
+      {line && line.length > 1 ? (
         <>
-          <RouteMap line={quest.routeLine} pins={pins} label={t('admin.quests.route')} />
-          {quest.routeKm !== null ? (
+          <RouteMap line={line} pins={pins} label={title} />
+          {km !== null ? (
             <p className="profile-note num">
-              {t('garage.km', { km: quest.routeKm.toLocaleString(i18n.language) })}
+              {t('garage.km', { km: km.toLocaleString(i18n.language) })}
             </p>
           ) : null}
         </>
       ) : (
-        <p className="screen-note">{t('admin.quests.noRoute')}</p>
+        <p className="screen-note">{texts.empty}</p>
       )}
-      {draft ? (
+      {editable ? (
         <>
           <button
             type="button"
@@ -70,7 +81,7 @@ export function QuestRoute({
             disabled={busy || !online}
             onClick={() => input.current?.click()}
           >
-            {t(quest.routeLine ? 'admin.quests.replaceGpx' : 'admin.quests.addGpx')}
+            {t(line ? 'admin.quests.replaceGpx' : 'admin.quests.addGpx')}
           </button>
           <input
             ref={input}
@@ -80,11 +91,9 @@ export function QuestRoute({
             aria-label={t('admin.quests.addGpx')}
             onChange={(event) => void choose(event)}
           />
-          <p className="profile-note">{t('admin.quests.gpxNote')}</p>
         </>
-      ) : (
-        <p className="profile-note">{t('admin.quests.routeKept')}</p>
-      )}
+      ) : null}
+      <p className="profile-note">{texts.note}</p>
       {error ? (
         <p className="form-msg" role="alert">
           <Icon name="alert" />

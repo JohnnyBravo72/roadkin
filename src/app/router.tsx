@@ -40,6 +40,8 @@ import {
   LazyAdminOfficialChallengesScreen,
   LazyAdminQuestThemeScreen,
   LazyAdminPartnersScreen,
+  LazyAdminRouteScreen,
+  LazyAdminRoutesScreen,
   LazyAdminScreen,
 } from '../screens/LazyAdminScreen'
 import { MapScreen } from '../screens/MapScreen'
@@ -191,6 +193,8 @@ export const routes: RouteObject[] = [
       { path: paths.adminBadge, element: <LazyAdminBadgeScreen /> },
       { path: paths.adminOfficial, element: <LazyAdminOfficialChallengesScreen /> },
       { path: paths.adminOfficialChallenge, element: <LazyAdminOfficialChallengeScreen /> },
+      { path: paths.adminRoutes, element: <LazyAdminRoutesScreen /> },
+      { path: paths.adminRoute, element: <LazyAdminRouteScreen /> },
       {
         path: paths.intro,
         element: <IntroScreen />,

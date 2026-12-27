@@ -911,5 +911,11 @@ for (const lang of LANGUAGE_CODES) {
       page.getByRole('heading', { name: text(lang, 'admin.quests.newCheckpoint') }),
     ).toBeVisible()
     await fits('checkpoint')
+    await page.goto('/admin/routes')
+    await expect(page.getByText(text(lang, 'admin.routes.none'))).toBeVisible()
+    await fits('routes')
+    await page.goto('/admin/routes/new')
+    await expect(page.getByRole('heading', { name: text(lang, 'admin.routes.new') })).toBeVisible()
+    await fits('route')
   })
 }

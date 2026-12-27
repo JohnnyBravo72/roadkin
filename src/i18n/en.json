@@ -1897,6 +1897,71 @@
         "failed": "That didn't save. Check your connection and try again."
       }
     },
+    "routes": {
+      "title": "Routes",
+      "intro": "Routes picked by RoadKin, for riders to ride, save and post as a ride-out. Nothing about time or speed.",
+      "none": "No routes yet.",
+      "add": "Add route",
+      "new": "New route",
+      "edit": "Edit route",
+      "missing": "This route isn't there any more.",
+      "save": "Save route",
+      "saved": "Route saved.",
+      "deleted": "Route deleted.",
+      "fields": {
+        "kinds": "Kind of road",
+        "surface": "Surface",
+        "learner": "Learner-friendly",
+        "quest": "Quest on this route"
+      },
+      "kinds": {
+        "coast": "Coast",
+        "twisties": "Twisties",
+        "forest": "Forest",
+        "castles": "Castles",
+        "abroad": "Abroad"
+      },
+      "kindsNote": "Pick any that fit, or none: riders filter by them.",
+      "surfaces": {
+        "paved": "Paved",
+        "some_gravel": "Some gravel",
+        "gravel": "Gravel"
+      },
+      "learnerHint": "Short, paved and easy to follow: shown to new riders first.",
+      "noQuest": "No quest",
+      "questNote": "Its page will offer that quest's friend challenge.",
+      "questTaken": "That quest already runs on another route.",
+      "line": "Line",
+      "noLine": "No line yet.",
+      "lineSaved": "Line saved.",
+      "lineNote": "A GPX file from any route planner. The length and the town it starts in come from the line. It may change after publishing too.",
+      "historyRoute": "the route",
+      "needs": "A route needs its title in English and Latvian and a line before it is published.",
+      "published": "Route published.",
+      "archived": "Route archived.",
+      "steps": {
+        "publish": {
+          "title": "Publish",
+          "note": "Riders see it once it is published, also signed out. Everything on it may still change.",
+          "button": "Publish route"
+        },
+        "archive": {
+          "title": "Archive",
+          "note": "Riders no longer see it, also in their saved routes. You can publish it again later.",
+          "button": "Archive route"
+        },
+        "again": {
+          "title": "Publish again",
+          "note": "Archived: riders don't see it. Publishing it again brings it back, also to riders who saved it.",
+          "button": "Publish again"
+        }
+      },
+      "libraryTitle": "Route library",
+      "libraryNote": "Make a route from this quest: the same line and texts, as a draft in the library. Its page will offer this quest's friend challenge.",
+      "libraryNeedsLine": "Add the quest's route first. Then it can be a route in the library too.",
+      "make": "Make a route from this quest",
+      "made": "A route was made: check it, then publish it."
+    },
     "badges": {
       "title": "Badges",
       "add": "Add a badge",

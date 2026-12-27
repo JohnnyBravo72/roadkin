@@ -1,17 +1,29 @@
 import { useRef, useState, type ChangeEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useToast } from '../../../components/toast/toastContext'
-import { questCoverUrl, setQuestCover, type Quest } from '../../../lib/api/quests'
-import { PHOTO_ACCEPT, type PhotoErrorKey } from '../../../lib/image/avatarImage'
-import { makeBikePhoto } from '../../../lib/image/bikeImage'
-import { useOnline } from '../../../pwa/useOnline'
-import { ProfileMessage } from '../../profile/ProfileMessage'
+import { useToast } from '../../components/toast/toastContext'
+import type { KinApiResult } from '../../lib/api/kin'
+import { questCoverUrl } from '../../lib/api/quests'
+import { PHOTO_ACCEPT, type PhotoErrorKey } from '../../lib/image/avatarImage'
+import { makeBikePhoto } from '../../lib/image/bikeImage'
+import { useOnline } from '../../pwa/useOnline'
+import { ProfileMessage } from '../profile/ProfileMessage'
 
 /**
- * A quest's cover (M9 task 3, part 3d): a landscape photo re-encoded on the phone as bike photos
- * are (at most 1 600 px, 1 MB, no metadata), saved at once; also on a published quest.
+ * A cover in the public bucket partner-media: a quest's (M9 task 3, part 3d) or a library route's
+ * (M12 task 3). A landscape photo re-encoded on the phone as bike photos are (at most 1 600 px,
+ * 1 MB, no metadata), saved at once; also once published.
  */
-export function QuestCover({ quest, onChanged }: { quest: Quest; onChanged: () => void }) {
+export function CoverSection({
+  id,
+  coverPath,
+  save,
+  onChanged,
+}: {
+  id: string
+  coverPath: string | null
+  save: (image: { blob: Blob; extension: string } | null) => Promise<KinApiResult<string | null>>
+  onChanged: () => void
+}) {
   const { t } = useTranslation()
   const toast = useToast()
   const online = useOnline()
@@ -19,9 +31,9 @@ export function QuestCover({ quest, onChanged }: { quest: Quest; onChanged: () =
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<PhotoErrorKey | 'failed' | null>(null)
 
-  async function save(image: { blob: Blob; extension: string } | null) {
+  async function put(image: { blob: Blob; extension: string } | null) {
     setBusy(true)
-    const result = await setQuestCover(quest.id, image, quest.coverPath)
+    const result = await save(image)
     setBusy(false)
     if (!result.ok) return setError('failed')
     toast(t(image ? 'admin.quests.coverSaved' : 'admin.quests.coverRemoved'))
@@ -37,20 +49,16 @@ export function QuestCover({ quest, onChanged }: { quest: Quest; onChanged: () =
     const made = await makeBikePhoto(file)
     setBusy(false)
     if (!made.ok) return setError(made.error)
-    await save(made.image)
+    await put(made.image)
   }
 
   return (
-    <section className="admin-section" aria-labelledby={`cover-${quest.id}`}>
-      <h2 className="h-m" id={`cover-${quest.id}`}>
+    <section className="admin-section" aria-labelledby={`cover-${id}`}>
+      <h2 className="h-m" id={`cover-${id}`}>
         {t('admin.quests.cover')}
       </h2>
-      {quest.coverPath ? (
-        <img
-          className="admin-cover"
-          src={questCoverUrl(quest.coverPath)}
-          alt={t('admin.quests.cover')}
-        />
+      {coverPath ? (
+        <img className="admin-cover" src={questCoverUrl(coverPath)} alt={t('admin.quests.cover')} />
       ) : (
         <p className="screen-note">{t('admin.quests.noCover')}</p>
       )}
@@ -60,14 +68,14 @@ export function QuestCover({ quest, onChanged }: { quest: Quest; onChanged: () =
         disabled={busy || !online}
         onClick={() => input.current?.click()}
       >
-        {t(quest.coverPath ? 'admin.quests.changeCover' : 'admin.quests.addCover')}
+        {t(coverPath ? 'admin.quests.changeCover' : 'admin.quests.addCover')}
       </button>
-      {quest.coverPath ? (
+      {coverPath ? (
         <button
           type="button"
           className="btn btn-ghost"
           disabled={busy || !online}
-          onClick={() => void save(null)}
+          onClick={() => void put(null)}
         >
           {t('admin.quests.removeCover')}
         </button>
