@@ -1,4 +1,5 @@
 import type { Page, Route } from '@playwright/test'
+import { categoryRows, type CategoryRow } from './categoriesFixture'
 import { FAKE_SUPABASE_URL } from './fakeSupabase'
 import type { QuestRow } from './questsMock'
 
@@ -64,7 +65,12 @@ export async function mockPitstop(
   {
     places,
     quests = [],
-  }: { places?: PlaceFiles; quests?: (QuestRow & { partner_id?: string })[] } = {},
+    categories = categoryRows(),
+  }: {
+    categories?: CategoryRow[]
+    places?: PlaceFiles
+    quests?: (QuestRow & { partner_id?: string })[]
+  } = {},
 ): Promise<PitstopServer> {
   const server: PitstopServer = { partnerQueries: [], failPartners: () => {} }
   let failing = false
@@ -79,6 +85,17 @@ export async function mockPitstop(
       body: JSON.stringify(body),
     })
 
+  await page.route(/\/rest\/v1\/partner_categories\?.*$/, async (route) => {
+    const request = route.request()
+    if (!request.url().startsWith(FAKE_SUPABASE_URL)) return route.fallback()
+    if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS })
+    // As the table's rule for riders: never a hidden one.
+    const shown = categories.filter((category) => !category.hidden)
+    return json(
+      route,
+      shown.sort((a, b) => a.position - b.position),
+    )
+  })
   await page.route(/\/rest\/v1\/partners\?.*$/, async (route) => {
     const request = route.request()
     if (!request.url().startsWith(FAKE_SUPABASE_URL)) return route.fallback()

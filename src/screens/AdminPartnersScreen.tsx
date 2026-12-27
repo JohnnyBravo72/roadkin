@@ -5,7 +5,9 @@ import { adminPartnerPath, paths } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
 import { SubScreen } from '../components/screen/SubScreen'
 import { StaffOnly } from '../features/admin/StaffOnly'
+import { allCategories, type Category } from '../lib/api/categories'
 import { adminPartners, type Partner } from '../lib/api/partners'
+import { inLanguage } from '../features/quests/questText'
 import '../features/admin/Admin.css'
 
 /** Admin › Partners (M9 task 1, RK-189): every partner, by name, and Add partner. Admins only. */
@@ -21,13 +23,15 @@ export default function AdminPartnersScreen() {
 }
 
 function PartnerList() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const [categories, setCategories] = useState<Category[]>([])
   const [partners, setPartners] = useState<Partner[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     let current = true
+    void allCategories().then((result) => current && result.ok && setCategories(result.value))
     void adminPartners().then((result) => {
       if (!current) return
       setFailed(!result.ok)
@@ -67,8 +71,11 @@ function PartnerList() {
               <Link to={adminPartnerPath(partner.id)} className="admin-partner">
                 <b>{partner.name}</b>
                 <small>
-                  {t(`partners.categories.${partner.category}`)} ·{' '}
-                  {t(`partners.statuses.${partner.status}`)}
+                  {inLanguage(
+                    categories.find((one) => one.slug === partner.category)?.name,
+                    i18n.language,
+                  ) || partner.category}{' '}
+                  · {t(`partners.statuses.${partner.status}`)}
                 </small>
               </Link>
             </li>

@@ -2315,6 +2315,24 @@
       "approved": "Apstiprināts. Uzdevums dod savus punktus.",
       "rejected": "Noraidīts. Braucējs redz, kāpēc.",
       "notPending": "Kāds cits jau ir izlēmis."
+    },
+    "categories": {
+      "title": "Pitstop kategorijas",
+      "intro": "Pitstops › Pakalpojumi rāda tās šādā secībā. Kategoriju bez partneriem un bez OpenStreetMap vietām nerāda.",
+      "add": "Pievienot kategoriju",
+      "new": "Jauna kategorija",
+      "edit": "Labot kategoriju",
+      "missing": "Šīs kategorijas vairs nav.",
+      "save": "Saglabāt kategoriju",
+      "saved": "Kategorija saglabāta.",
+      "delete": "Dzēst kategoriju",
+      "deleted": "Kategorija izdzēsta.",
+      "hidden": "Paslēpta",
+      "hiddenHint": "Braucēji to Pitstopā neredz. Tās partneru lapas joprojām atveras.",
+      "hiddenKept": "Braucēji to Pitstopā neredz. Palīdzība bojājuma gadījumā joprojām izmanto tās partnerus, tāpēc to nevar dzēst.",
+      "osm": "Kamēr tajā nav partneru, to aizpilda vietas no OpenStreetMap.",
+      "hasPartners": "Kategoriju ar partneriem nevar dzēst, arī ja tie ir melnraksti. Vispirms pārcel partnerus vai paslēp kategoriju.",
+      "coverAfterSave": "Vispirms saglabā kategoriju, tad pievieno vāka attēlu."
     }
   },
   "report": {
@@ -2506,16 +2524,6 @@
     "offline": "Sūtīšanai vajag savienojumu. Zvani 112 vai sūti ziņu kontaktpersonām."
   },
   "partners": {
-    "categories": {
-      "eat": "Ēdināšana",
-      "stay": "Naktsmītnes",
-      "school": "Moto skolas",
-      "instructor": "Instruktori",
-      "shop": "Veikali",
-      "rent": "Noma",
-      "service": "Moto serviss",
-      "tow": "Evakuācija"
-    },
     "statuses": {
       "draft": "Melnraksts",
       "published": "Publicēts",
@@ -2899,14 +2907,6 @@
   "pitstop": {
     "services": {
       "title": "Pakalpojumi",
-      "eat": "Kur paēst",
-      "stay": "Kur pārnakšņot",
-      "school": "Moto skolas",
-      "instructor": "Instruktori",
-      "shop": "Veikali",
-      "rent": "Noma",
-      "service": "Moto serviss",
-      "tow": "Motociklu evakuācija",
       "loading": "Ielādē pakalpojumus…",
       "failed": "Pakalpojumus neizdevās ielādēt. Pārbaudi savienojumu un mēģini vēlreiz.",
       "retry": "Mēģināt vēlreiz",

@@ -1195,6 +1195,43 @@ export type Database = {
           },
         ]
       }
+      partner_categories: {
+        Row: {
+          cover_path: string | null
+          created_at: string
+          hidden: boolean
+          icon: string
+          name: NonNullable<Json>
+          osm_kind: string | null
+          position: number
+          slug: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          cover_path?: string | null
+          created_at?: string
+          hidden?: boolean
+          icon: string
+          name: NonNullable<Json>
+          osm_kind?: string | null
+          position: number
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          cover_path?: string | null
+          created_at?: string
+          hidden?: boolean
+          icon?: string
+          name?: NonNullable<Json>
+          osm_kind?: string | null
+          position?: number
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       partner_locations: {
         Row: {
           address: string
@@ -1283,7 +1320,15 @@ export type Database = {
           updated_at?: string
           website?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "partners_category_fkey"
+            columns: ["category"]
+            isOneToOne: false
+            referencedRelation: "partner_categories"
+            referencedColumns: ["slug"]
+          },
+        ]
       }
       points_ledger: {
         Row: {
@@ -2744,6 +2789,10 @@ export type Database = {
           start_town?: string
         }
         Returns: undefined
+      }
+      move_partner_category: {
+        Args: { category: string; up: boolean }
+        Returns: boolean
       }
       move_quest_checkpoint: {
         Args: { checkpoint: string; up: boolean }

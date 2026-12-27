@@ -1,3 +1,4 @@
+import { categoryRows } from './categoriesFixture'
 import { expect, test, type Page } from '@playwright/test'
 import {
   collectErrors,
@@ -118,6 +119,46 @@ test('a category without partners lists OpenStreetMap places by name, then neare
   ])
   // Worked out on the phone: no request carries the position.
   expect(server.partnerQueries.join(' ')).not.toMatch(/56\.94|24\.10/)
+  expect(errors).toEqual([])
+})
+
+test("the admin's categories: their order, names and covers; a hidden one is gone, its partner's page isn't (D86)", async ({
+  page,
+}) => {
+  const errors = collectErrors(page)
+  await startInLanguage(page, 'en')
+  const rows = categoryRows().map((c) =>
+    c.slug === 'stay' ? { ...c, hidden: true } : c.slug === 'tow' ? { ...c, position: 0 } : c,
+  )
+  rows.push({
+    slug: 'tyres',
+    name: { en: 'Tyres', lv: 'Riepas' },
+    icon: 'moto',
+    cover_path: 'categories/tyres/1766000000000.webp',
+    position: 9,
+    hidden: false,
+    osm_kind: null,
+  })
+  const tyres = partner({ id: 'p-tyres', category: 'tyres', name: 'Riepu serviss' })
+  await mockPitstop(page, [OZOLI, TOW, tyres], { places: PLACES, categories: rows })
+  await page.route('**/partner-media/categories/**', (route) =>
+    route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg"/>',
+    }),
+  )
+  await page.goto('/pitstop')
+  await expect(rowLabels(page)).toHaveText(['Bike evacuation', 'Places to eat', 'Shops', 'Tyres'])
+  await page.getByRole('link', { name: /^Tyres/ }).click()
+  await expect(page.getByRole('heading', { name: 'Tyres', level: 1 })).toBeVisible()
+  await expect(page.locator('.pitstop-cover')).toHaveAttribute('src', /categories\/tyres\//)
+  await expect(page.getByRole('link', { name: /Riepu serviss/ })).toBeVisible()
+
+  await page.goto('/pitstop/services/stay')
+  await expect(page.getByRole('link', { name: /Viesu nams Ozoli/ })).toHaveCount(0)
+  await page.goto('/pitstop/partners/p-ozoli')
+  await expect(page.getByRole('heading', { name: 'Viesu nams Ozoli', level: 1 })).toBeVisible()
+  await expect(page.locator('.sub-head .eyebrow')).toHaveText('Pitstop')
   expect(errors).toEqual([])
 })
 

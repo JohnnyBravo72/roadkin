@@ -1,10 +1,9 @@
-import { useId, useState, type FormEvent } from 'react'
+import { useEffect, useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../../components/icons/Icon'
 import { useToast } from '../../../components/toast/toastContext'
 import {
   deletePartner,
-  PARTNER_CATEGORIES,
   PARTNER_LANGUAGES,
   PARTNER_STATUSES,
   savePartner,
@@ -12,6 +11,7 @@ import {
   type Partner,
   type PartnerFields,
 } from '../../../lib/api/partners'
+import { allCategories, type Category } from '../../../lib/api/categories'
 import { useOnline } from '../../../pwa/useOnline'
 import {
   DESCRIPTION_MAX,
@@ -20,11 +20,13 @@ import {
   tidyPartner,
   type PartnerFieldError,
 } from './partnerFields'
+import { inLanguage } from '../../quests/questText'
 import { PartnerLogo } from './PartnerLogo'
 import { PartnerPlaces } from './PartnerPlaces'
 
 const EMPTY: PartnerFields = {
-  category: 'eat',
+  // The first category, once they are read.
+  category: '',
   name: '',
   description: {},
   website: null,
@@ -64,6 +66,18 @@ export function PartnerForm({
   const [confirming, setConfirming] = useState(false)
   const [logoPath, setLogoPath] = useState(partner?.logoPath ?? null)
   const set = (change: Partial<PartnerFields>) => setFields((last) => ({ ...last, ...change }))
+  const [categories, setCategories] = useState<Category[]>([])
+  useEffect(() => {
+    let current = true
+    void allCategories().then((result) => {
+      if (!current || !result.ok) return
+      setCategories(result.value)
+      setFields((last) => ({ ...last, category: last.category || (result.value[0]?.slug ?? '') }))
+    })
+    return () => {
+      current = false
+    }
+  }, [])
   const languageName = new Intl.DisplayNames([i18n.language], { type: 'language' })
 
   async function save(event: FormEvent) {
@@ -120,15 +134,15 @@ export function PartnerForm({
           {t('admin.partners.fields.category')}
         </span>
         <div className="chips" role="group" aria-labelledby={`${ids}-category`}>
-          {PARTNER_CATEGORIES.map((category) => (
+          {categories.map((category) => (
             <button
-              key={category}
+              key={category.slug}
               type="button"
               className="chip hit"
-              aria-pressed={fields.category === category}
-              onClick={() => set({ category })}
+              aria-pressed={fields.category === category.slug}
+              onClick={() => set({ category: category.slug })}
             >
-              {t(`partners.categories.${category}`)}
+              {inLanguage(category.name, i18n.language)}
             </button>
           ))}
         </div>

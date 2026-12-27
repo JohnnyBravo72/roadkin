@@ -206,7 +206,7 @@ test('an admin adds a partner, publishes it with both texts, and deletes it (M9 
   await page.getByRole('link', { name: 'Partners' }).click()
   await expect(page.getByText('No partners yet.')).toBeVisible()
   await page.getByRole('link', { name: 'Add partner' }).click()
-  await page.getByRole('button', { name: 'Bike service' }).click()
+  await page.getByRole('button', { name: 'Service', exact: true }).click()
   await page.getByLabel('Name').fill(' Moto Serviss ')
   await page.getByRole('button', { name: 'Published' }).click()
   await page.getByRole('button', { name: 'Save partner' }).click()
@@ -230,7 +230,7 @@ test('an admin adds a partner, publishes it with both texts, and deletes it (M9 
       phone: null,
     },
   ])
-  await expect(page.getByText('Bike service · Published')).toBeVisible()
+  await expect(page.getByText('Service · Published')).toBeVisible()
 
   await page.getByRole('link', { name: /Moto Serviss/ }).click()
   await expect(page.getByLabel('Name')).toHaveValue('Moto Serviss')
@@ -771,6 +771,73 @@ test('a quest from spots: several marked in one go, moved, removed, and publishe
   expect(errors).toEqual([])
 })
 
+test('Pitstop categories: added, moved, hidden, given a cover, and deleted only without partners (D86)', async ({
+  page,
+}) => {
+  const errors = collectErrors(page)
+  await start(page)
+  const server = await mockAdminServer(page, 'admin', { verified: true, codeHoursAgo: 1 })
+  server.partners.push({ id: 'p1', category: 'school', name: 'Moto skola', status: 'draft' })
+  await page.goto('/admin')
+  await page.getByRole('link', { name: 'Pitstop categories' }).click()
+  const names = page.locator('.admin-cp b')
+  await expect(names).toHaveCount(8)
+  await page.getByRole('link', { name: 'Add category' }).click()
+  await page.getByLabel('Name in English').fill('Tyres & more')
+  await page.getByRole('button', { name: 'Save category' }).click()
+  await expect(page.getByRole('alert')).toHaveText(
+    'Give the name in English and Latvian, up to 60 characters.',
+  )
+  await page.getByLabel('Name in Latvian').fill('Riepas')
+  await page.getByRole('button', { name: 'fuel', exact: true }).click()
+  await page.getByRole('button', { name: 'Save category' }).click()
+  await expect(page.getByText('Category saved.')).toBeVisible()
+  // It opens as itself, ready for its cover.
+  await expect(page).toHaveURL(/\/admin\/categories\/tyres-more$/)
+  const chooser = page.waitForEvent('filechooser')
+  await page.getByRole('button', { name: 'Add cover' }).click()
+  await (
+    await chooser
+  ).setFiles({ name: 'tyres.jpg', mimeType: 'image/jpeg', buffer: await phonePhoto(page) })
+  await expect(page.getByText('Cover saved.')).toBeVisible()
+  const [path, file] = [...server.media.entries()][0]
+  expect(path).toMatch(/^categories\/tyres-more\/[0-9]{13}\.(webp|jpg)$/)
+  expectNoMetadata(file.bytes)
+  expect(server.categories.find((c) => c.slug === 'tyres-more')).toMatchObject({
+    name: { en: 'Tyres & more', lv: 'Riepas' },
+    icon: 'fuel',
+    position: 9,
+    hidden: false,
+    cover_path: path,
+  })
+
+  await page.goto('/admin/categories')
+  await page.getByRole('button', { name: 'Move Tyres & more up' }).click()
+  await expect(names.nth(7)).toContainText('Tyres & more')
+
+  // With a partner, even a draft: hidden, never deleted.
+  await page.getByRole('link', { name: /Moto schools/ }).click()
+  await page.getByRole('button', { name: 'Delete category' }).click()
+  await page.getByRole('button', { name: 'Tap again to delete' }).click()
+  await expect(page.getByRole('alert')).toHaveText(/^A category with partners can't be deleted/)
+  await page.getByRole('switch', { name: 'Hidden' }).check()
+  await page.getByRole('button', { name: 'Save category' }).click()
+  await expect(page.getByRole('link', { name: /Moto schools/ })).toContainText('Hidden')
+  expect(server.categories.find((c) => c.slug === 'school')?.hidden).toBe(true)
+
+  // Bike evacuation stays for the breakdown help; one without partners goes.
+  await page.getByRole('link', { name: /Bike evacuation/ }).click()
+  await expect(page.getByText(/^Riders don't see it in Pitstop. The breakdown help/)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Delete category' })).toHaveCount(0)
+  await page.goto('/admin/categories/instructor')
+  await page.getByRole('button', { name: 'Delete category' }).click()
+  await page.getByRole('button', { name: 'Tap again to delete' }).click()
+  await expect(page.getByText('Category deleted.')).toBeVisible()
+  await expect(names).toHaveCount(8)
+  // The refused delete answered 409 on purpose.
+  expect(errors.filter((error) => !error.includes('status of 409'))).toEqual([])
+})
+
 test('an admin adds badges; a published one keeps what earns it (M11 task 1)', async ({ page }) => {
   const errors = collectErrors(page)
   await start(page)
@@ -1009,6 +1076,12 @@ for (const lang of LANGUAGE_CODES) {
     await page.getByRole('button', { name: text(lang, 'map.points.middle') }).click()
     await page.locator('.map-mark').click()
     await fits('spots')
+    await page.goto('/admin/categories')
+    await expect(page.locator('.admin-cp')).toHaveCount(8)
+    await fits('categories')
+    await page.goto('/admin/categories/tow')
+    await expect(page.locator('.chip')).not.toHaveCount(0)
+    await fits('category')
     await page.goto('/admin/routes')
     await expect(page.getByText(text(lang, 'admin.routes.none'))).toBeVisible()
     await fits('routes')

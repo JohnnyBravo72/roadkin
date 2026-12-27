@@ -4,6 +4,8 @@ const AdminScreen = lazy(() => import('./AdminScreen'))
 const AdminPartnersScreen = lazy(() => import('./AdminPartnersScreen'))
 const AdminPartnerScreen = lazy(() => import('./AdminPartnerScreen'))
 const AdminPartnerPlaceScreen = lazy(() => import('./AdminPartnerPlaceScreen'))
+const AdminCategoriesScreen = lazy(() => import('./AdminCategoriesScreen'))
+const AdminCategoryScreen = lazy(() => import('./AdminCategoryScreen'))
 const AdminQuestsScreen = lazy(() => import('./AdminQuestsScreen'))
 const AdminQuestScreen = lazy(() => import('./AdminQuestScreen'))
 const AdminQuestThemeScreen = lazy(() => import('./AdminQuestThemeScreen'))
@@ -47,6 +49,22 @@ export function LazyAdminPartnerPlaceScreen() {
   return (
     <Suspense fallback={null}>
       <AdminPartnerPlaceScreen />
+    </Suspense>
+  )
+}
+
+export function LazyAdminCategoriesScreen() {
+  return (
+    <Suspense fallback={null}>
+      <AdminCategoriesScreen />
+    </Suspense>
+  )
+}
+
+export function LazyAdminCategoryScreen() {
+  return (
+    <Suspense fallback={null}>
+      <AdminCategoryScreen />
     </Suspense>
   )
 }

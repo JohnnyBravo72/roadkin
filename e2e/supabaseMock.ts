@@ -1,3 +1,4 @@
+import { categoryRows } from './categoriesFixture'
 import type { Page, Route } from '@playwright/test'
 import { FAKE_SUPABASE_URL } from './fakeSupabase'
 import { mockRealtime, type RealtimeMock } from './realtimeMock'
@@ -179,6 +180,9 @@ function defaultAnswer(request: RecordedRequest): Answer {
     case '/rest/v1/partners':
       // Pitstop's Services (M12 task 2): no partners, unless the test mocks them (pitstopMock.ts).
       return { status: 200, body: [] }
+    case '/rest/v1/partner_categories':
+      // Pitstop's categories (D86), as the migration made them.
+      return { status: 200, body: categoryRows() }
     case '/rest/v1/saved_routes':
     case '/rest/v1/routes':
       // Home counts the rider's saved routes (M12 task 4); the library is empty, unless the test

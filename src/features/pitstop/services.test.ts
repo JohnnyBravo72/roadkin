@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { Category } from '../../lib/api/categories'
 import type { PitstopPartner } from '../../lib/api/partners'
 import type { OsmPlace, PlaceCounts } from '../../lib/api/places'
 import { nearestFirst, nearestPlace, needsPoint, serviceRows, telHref } from './services'
@@ -31,6 +32,21 @@ const partner = (
     })),
   }) satisfies PitstopPartner
 
+const category = (slug: string, osmKind: Category['osmKind'] = null): Category => ({
+  slug,
+  name: { en: slug },
+  icon: 'moto',
+  coverPath: null,
+  position: 1,
+  hidden: false,
+  osmKind,
+})
+const eat = category('eat', 'eat')
+const stay = category('stay', 'stay')
+const school = category('school')
+const rent = category('rent', 'rent')
+const tow = category('tow')
+
 const counts: PlaceCounts = {
   fuel: 620,
   view: 527,
@@ -44,21 +60,21 @@ const counts: PlaceCounts = {
 describe('Pitstop Services', () => {
   it("lists a category's partners; without any, its OpenStreetMap places; with neither, nothing", () => {
     const rows = serviceRows(
+      // The admin's order, not the code's.
+      [tow, eat, stay, school, rent],
       [partner('a', 'stay'), partner('b', 'stay'), partner('c', 'tow')],
       counts,
     )
     expect(rows).toEqual([
-      { category: 'eat', source: 'osm', count: 2176 },
-      { category: 'stay', source: 'partners', count: 2 },
-      { category: 'shop', source: 'osm', count: 26 },
-      { category: 'service', source: 'osm', count: 3 },
-      { category: 'tow', source: 'partners', count: 1 },
+      { category: tow, source: 'partners', count: 1 },
+      { category: eat, source: 'osm', count: 2176 },
+      { category: stay, source: 'partners', count: 2 },
     ])
   })
 
   it('without the counts, lists only the categories with partners', () => {
-    expect(serviceRows([partner('a', 'school')], null)).toEqual([
-      { category: 'school', source: 'partners', count: 1 },
+    expect(serviceRows([eat, school], [partner('a', 'school')], null)).toEqual([
+      { category: school, source: 'partners', count: 1 },
     ])
   })
 

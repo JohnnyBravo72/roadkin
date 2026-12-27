@@ -9,7 +9,8 @@ import { Km } from '../features/pitstop/LookFrom'
 import { useLookFrom } from '../features/pitstop/useLookFrom'
 import { OsmCredit } from '../features/pitstop/OsmCredit'
 import { PlaceActions } from '../features/pitstop/PlaceActions'
-import { categoryFor } from '../features/pitstop/services'
+import { useCategories } from '../features/pitstop/useCategories'
+import { inLanguage } from '../features/quests/questText'
 import { kmBetween } from '../features/quests/distance'
 import '../features/pitstop/Pitstop.css'
 
@@ -23,7 +24,7 @@ const isKind = (value: string | undefined): value is PlaceKind =>
  */
 export function PitstopPlaceScreen() {
   const { kind, placeId = '' } = useParams()
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const look = useLookFrom()
   const [place, setPlace] = useState<OsmPlace | null | undefined>(undefined)
   const [failed, setFailed] = useState(false)
@@ -41,13 +42,13 @@ export function PitstopPlaceScreen() {
     }
   }, [kind, placeId])
 
-  const category = isKind(kind) ? categoryFor(kind) : null
+  const category = useCategories()?.find((one) => one.osmKind === kind)
   const name = place?.name ?? t('pitstop.place.title')
   return (
     <SubScreen
       title={name}
-      eyebrow={category ? t(`pitstop.services.${category}`) : t('nav.pitstop')}
-      fallback={category ? pitstopServicePath(category) : paths.pitstop}
+      eyebrow={category ? inLanguage(category.name, i18n.language) : t('nav.pitstop')}
+      fallback={category ? pitstopServicePath(category.slug) : paths.pitstop}
     >
       {!isKind(kind) || place === null ? (
         <p className="screen-text">{t('pitstop.place.notFound')}</p>
