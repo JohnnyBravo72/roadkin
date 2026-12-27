@@ -1213,6 +1213,15 @@
       "pinMiddle": "Pin the middle of the map",
       "use": "Use this point",
       "publicPlace": "This pin is close to where you are now. Meet at a public place, such as a fuel station or a car park, rather than at home."
+    },
+    "points": {
+      "mark": "Mark {{number}}",
+      "count_one": "{{count}} mark.",
+      "count_other": "{{count}} marks.",
+      "full": "That is the most it can have.",
+      "middle": "Mark the middle of the map",
+      "remove": "Remove mark {{number}}",
+      "undo": "Undo"
     }
   },
   "rideOut": {
@@ -1791,8 +1800,8 @@
       "noRoute": "No route yet.",
       "addGpx": "Add from a GPX file",
       "replaceGpx": "Replace from a GPX file",
-      "gpxNote": "A GPX file from any route planner. Its track is thinned to what the line needs.",
-      "routeKept": "A published quest keeps its route.",
+      "gpxNote": "Optional. Without a route, riders see the numbered checkpoints and directions to the next. With one: a GPX file from any route planner, thinned to what the line needs.",
+      "routeKept": "A published quest keeps its route, or stays without one.",
       "routeSaved": "Route saved.",
       "history": "History",
       "historyQuest": "the quest",
@@ -1835,7 +1844,7 @@
       "publishErrors": {
         "noCheckpoints": "Add at least one checkpoint first.",
         "checkpointTexts": "Each checkpoint needs its name and photo rule in English and Latvian.",
-        "needs": "A quest needs its title in English and Latvian and a route before it is published.",
+        "needs": "A quest needs its title in English and Latvian before it is published.",
         "failed": "That didn't work. Check your connection and try again."
       },
       "status": {
@@ -1895,6 +1904,15 @@
         "cpOutside": "Pick a place in Latvia or its neighbours.",
         "cpRadius": "Pick how near a rider must be.",
         "failed": "That didn't save. Check your connection and try again."
+      },
+      "spots": {
+        "open": "Mark spots on the map",
+        "title": "Spots on the map",
+        "how": "Tap the map where each checkpoint goes, one after another. Drag a mark to move it, tap it to remove it. Give each its name and photo rule afterwards.",
+        "save": "Save marks",
+        "saved": "Marks saved.",
+        "needsTexts": "Needs its name and photo rule",
+        "closed": "Only a draft's spots can be changed. Copy the quest as a new version first."
       }
     },
     "routes": {
@@ -2553,7 +2571,9 @@
       "making": "Making your card…",
       "failed": "The card couldn't be made.",
       "notComplete": "Complete the quest to make its card."
-    }
+    },
+    "marksMap": "The quest's checkpoints",
+    "toNext": "Directions to checkpoint {{number}}"
   },
   "routes": {
     "title": "Route library",

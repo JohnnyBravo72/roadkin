@@ -8,7 +8,8 @@ import { useAuth } from '../features/auth/authContext'
 import { RouteMap } from '../features/map/RouteMap'
 import { usePhonePosition } from '../features/map/usePhonePosition'
 import { FromYou, FromYouControl } from '../features/quests/FromYou'
-import { inLanguage } from '../features/quests/questText'
+import { inLanguage, nextCheckpoint } from '../features/quests/questText'
+import { directionsHere } from '../features/rideOut/directions'
 import { myQuestProgress, type QuestProgress } from '../lib/api/checkins'
 import { questCoverUrl, questDetail, type QuestDetail } from '../lib/api/quests'
 import '../features/quests/Quests.css'
@@ -80,6 +81,8 @@ function QuestPage({ id }: { id: string }) {
   }
   const quest = state.quest
   if (!quest) return <p className="screen-text">{t('quests.missing')}</p>
+  const checked = progress === 'loading' ? undefined : progress?.checkpoints
+  const next = nextCheckpoint(quest.checkpoints, checked)
   return (
     <>
       {quest.status !== 'published' ? (
@@ -110,12 +113,22 @@ function QuestPage({ id }: { id: string }) {
         <span className="quest-points num">{t('quests.points', { count: quest.points })}</span>
       </p>
       {quest.inOrder ? <p className="screen-note">{t('quests.inOrder')}</p> : null}
-      {quest.routeLine && quest.routeLine.length > 1 ? (
+      {quest.routeLine || quest.checkpoints.length > 0 ? (
         <RouteMap
-          line={quest.routeLine}
+          line={quest.routeLine ?? []}
           pins={quest.checkpoints.map((c) => [c.lng, c.lat])}
-          label={t('quests.routeMap')}
+          label={t(quest.routeLine ? 'quests.routeMap' : 'quests.marksMap')}
         />
+      ) : null}
+      {/* Without a route, the way is to the next numbered mark. */}
+      {!quest.routeLine && next ? (
+        <a
+          className="btn btn-ghost"
+          href={directionsHere([next.lng, next.lat], inLanguage(next.name, lang))}
+        >
+          <Icon name="route" />
+          {t('quests.toNext', { number: quest.checkpoints.indexOf(next) + 1 })}
+        </a>
       ) : null}
       <section aria-labelledby="quest-checkpoints">
         <h2 className="h-m" id="quest-checkpoints">

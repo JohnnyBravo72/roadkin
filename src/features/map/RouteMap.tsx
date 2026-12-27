@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { loadMapLibre, loadStyle } from './loadMapLibre'
 import { mapCredit, withCredit, type LngLat } from './mapStyle'
+import { boundsOf } from './points'
 import './RouteMap.css'
 
 /** A checkpoint's pin: its number in a ring, in the checkpoints' order (M9 task 4). */
@@ -14,8 +15,9 @@ function numberedPin(number: number, label: string): HTMLElement {
 }
 
 /**
- * A route on the map, and its checkpoints as numbered pins (M9 task 3, parts 3b and 3c): fitted to the
- * route, north up, with OpenFreeMap's and OpenStreetMap's credit. Loaded only when shown.
+ * A route on the map, and its checkpoints as numbered pins (M9 task 3, parts 3b and 3c), or the pins
+ * alone for a quest without a route (never joined: they aren't the way to ride). Fitted to them,
+ * north up, with OpenFreeMap's and OpenStreetMap's credit. Loaded only when shown.
  */
 export function RouteMap({
   line,
@@ -38,15 +40,13 @@ export function RouteMap({
     const { line, pins } = JSON.parse(shape) as { line: LngLat[]; pins: LngLat[] }
     Promise.all([loadMapLibre(), loadStyle()])
       .then(([lib, style]) => {
-        if (cancelled || !container.current || line.length < 2) return
+        const bounds = boundsOf([...line, ...pins])
+        if (cancelled || !container.current || !bounds) return
         const map = new lib.Map({
           container: container.current,
           style: withCredit(style, mapCredit(t('map.credit.osm'))),
-          bounds: [
-            [Math.min(...line.map((p) => p[0])), Math.min(...line.map((p) => p[1]))],
-            [Math.max(...line.map((p) => p[0])), Math.max(...line.map((p) => p[1]))],
-          ],
-          fitBoundsOptions: { padding: 32 },
+          bounds,
+          fitBoundsOptions: { padding: 32, maxZoom: 14 },
           attributionControl: false,
           dragRotate: false,
           pitchWithRotate: false,
@@ -56,8 +56,7 @@ export function RouteMap({
         created = map
         map.touchZoomRotate.disableRotation()
         map.addControl(new lib.AttributionControl({ compact: false }), 'bottom-left')
-        map.on('load', () => {
-          if (cancelled) return
+        const drawLine = () => {
           // Cyan, the design's colour for routes (tokens.css --visor), never written here.
           const color = getComputedStyle(container.current!).getPropertyValue('--visor').trim()
           map.addSource('route', {
@@ -75,6 +74,10 @@ export function RouteMap({
             layout: { 'line-join': 'round', 'line-cap': 'round' },
             paint: { 'line-color': color, 'line-width': 4 },
           })
+        }
+        map.on('load', () => {
+          if (cancelled) return
+          if (line.length > 1) drawLine()
           pins.forEach((pin, index) =>
             new lib.Marker({
               element: numberedPin(index + 1, t('quests.pin', { number: index + 1 })),

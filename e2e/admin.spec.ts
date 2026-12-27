@@ -354,8 +354,10 @@ test("a partner's place: an address, a point on the map and opening hours (M9 ta
 
 test('an admin adds a theme, then a draft quest in it, and deletes the draft (M9 task 3)', async ({
   page,
+  context,
 }) => {
   const errors = collectErrors(page)
+  await fakeOpenFreeMap(context)
   await start(page)
   const server = await mockAdminServer(page, 'admin', { verified: true, codeHoursAgo: 1 })
   await page.goto('/admin')
@@ -398,9 +400,13 @@ test('an admin adds a theme, then a draft quest in it, and deletes the draft (M9
       title: { en: 'Lighthouses', lv: 'Bākas' },
       difficulty: 'hard',
       points: 150,
+      // New quests are done in order, unless the admin turns it off.
+      in_order: true,
     },
   ])
-  // A new draft opens as itself, ready for its route and checkpoints.
+  // A new draft goes on to its map; Back is the draft itself.
+  await expect(page).toHaveURL(new RegExp(`/admin/quests/${String(server.quests[0].id)}/map$`))
+  await page.getByRole('button', { name: 'Back' }).click()
   await expect(page).toHaveURL(new RegExp(`/admin/quests/${String(server.quests[0].id)}$`))
   await expect(page.getByText('Draft', { exact: true })).toBeVisible()
 
@@ -680,6 +686,91 @@ test('a published quest is copied as a new version, its checkpoints moved and a 
   expect(errors).toEqual([])
 })
 
+const DRAFT_QUEST = {
+  kind: 'thematic',
+  theme_id: 't1',
+  partner_id: null,
+  title: { en: 'Towers', lv: 'Torņi' },
+  summary: {},
+  difficulty: 'medium',
+  beginner_friendly: false,
+  in_order: true,
+  points: 100,
+  available_from: null,
+  available_until: null,
+  status: 'draft',
+  route_km: null,
+  route_line: null,
+  updated_at: '2026-12-27T10:00:00Z',
+}
+
+test('a quest from spots: several marked in one go, moved, removed, and published without a route', async ({
+  page,
+  context,
+}) => {
+  const errors = collectErrors(page)
+  await fakeOpenFreeMap(context)
+  await start(page)
+  const server = await mockAdminServer(page, 'admin', { verified: true, codeHoursAgo: 1 })
+  const id = '00000000-0000-4000-8000-0000000000d7'
+  server.quests.push({ ...DRAFT_QUEST, id })
+  await page.goto(`/admin/quests/${id}`)
+  await page.getByRole('link', { name: 'Mark spots on the map' }).click()
+  const map = page.locator('.map-picker__map')
+  await expect(page.getByRole('button', { name: 'Show where I am' })).toBeVisible()
+  await expect(page.getByText('0 marks.')).toBeVisible()
+  await map.click({ position: { x: 80, y: 120 } })
+  await map.click({ position: { x: 180, y: 180 } })
+  await map.click({ position: { x: 260, y: 100 } })
+  await map.click({ position: { x: 120, y: 260 } })
+  await expect(page.getByText('4 marks.')).toBeVisible()
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(page.getByText('3 marks.')).toBeVisible()
+  // A tap on a mark picks it: no new mark under it. Removed, the others close up.
+  await page.getByRole('button', { name: 'Mark 2', exact: true }).click()
+  await expect(page.getByText('3 marks.')).toBeVisible()
+  await page.getByRole('button', { name: 'Remove mark 2' }).click()
+  await expect(page.locator('.map-mark')).toHaveText(['1', '2'])
+  // Dragged, a mark moves and stays the same mark.
+  const mark = (await page.getByRole('button', { name: 'Mark 1', exact: true }).boundingBox())!
+  await page.mouse.move(mark.x + 22, mark.y + 22)
+  await page.mouse.down()
+  await page.mouse.move(mark.x + 82, mark.y + 62, { steps: 5 })
+  await page.mouse.up()
+  await expect(page.getByText('2 marks.')).toBeVisible()
+  await page.getByRole('button', { name: 'Save marks' }).click()
+  await expect(page.getByText('Marks saved.')).toBeVisible()
+  await expect(page).toHaveURL(new RegExp(`/admin/quests/${id}$`))
+  expect(server.checkpoints).toMatchObject([
+    { quest_id: id, position: 1, radius_m: 50, name: {} },
+    { quest_id: id, position: 2, radius_m: 50, name: {} },
+  ])
+
+  // Each mark waits for its texts; saving the map again keeps the ones it has.
+  await expect(page.getByText(/Needs its name and photo rule/)).toHaveCount(2)
+  for (const c of server.checkpoints) {
+    c.name = { en: 'Tower', lv: 'Tornis' }
+    c.photo_rule = { en: 'Your bike', lv: 'Tavs motocikls' }
+  }
+  await page.getByRole('link', { name: 'Mark spots on the map' }).click()
+  await page.getByRole('button', { name: 'Mark the middle of the map' }).click()
+  await page.getByRole('button', { name: 'Save marks' }).click()
+  await expect(page.getByText('Marks saved.')).toBeVisible()
+  expect(server.checkpoints.map((c) => c.name)).toEqual([
+    { en: 'Tower', lv: 'Tornis' },
+    { en: 'Tower', lv: 'Tornis' },
+    {},
+  ])
+
+  await expect(page.getByText('No route yet.')).toBeVisible()
+  await page.getByRole('button', { name: 'Publish quest' }).click()
+  await page.getByRole('button', { name: 'Tap again to confirm' }).click()
+  await expect(page.getByText('Quest published.')).toBeVisible()
+  await page.goto(`/admin/quests/${id}/map`)
+  await expect(page.getByText(/^Only a draft's spots can be changed/)).toBeVisible()
+  expect(errors).toEqual([])
+})
+
 test('an admin adds badges; a published one keeps what earns it (M11 task 1)', async ({ page }) => {
   const errors = collectErrors(page)
   await start(page)
@@ -868,7 +959,9 @@ test('an admin area left open closes when the code is 12 hours old', async ({ pa
 })
 
 for (const lang of LANGUAGE_CODES) {
-  test(`the admin area fits a phone (${lang})`, async ({ page }, testInfo) => {
+  test(`the admin area fits a phone (${lang})`, async ({ page, context }, testInfo) => {
+    test.slow()
+    await fakeOpenFreeMap(context)
     await start(page, lang)
     const server = await mockAdminServer(page, 'admin')
     server.log = LOG
@@ -911,6 +1004,11 @@ for (const lang of LANGUAGE_CODES) {
       page.getByRole('heading', { name: text(lang, 'admin.quests.newCheckpoint') }),
     ).toBeVisible()
     await fits('checkpoint')
+    server.quests.push({ ...DRAFT_QUEST, id: '00000000-0000-4000-8000-0000000000c5' })
+    await page.goto('/admin/quests/00000000-0000-4000-8000-0000000000c5/map')
+    await page.getByRole('button', { name: text(lang, 'map.points.middle') }).click()
+    await page.locator('.map-mark').click()
+    await fits('spots')
     await page.goto('/admin/routes')
     await expect(page.getByText(text(lang, 'admin.routes.none'))).toBeVisible()
     await fits('routes')

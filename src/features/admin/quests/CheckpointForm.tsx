@@ -53,7 +53,7 @@ export function CheckpointForm({
   const [point, setPoint] = useState<LngLat | null>(
     checkpoint ? [checkpoint.lng, checkpoint.lat] : null,
   )
-  const [radiusM, setRadiusM] = useState(checkpoint?.radiusM ?? 200)
+  const [radiusM, setRadiusM] = useState(checkpoint?.radiusM ?? 50)
   const [error, setError] = useState<CheckpointFieldError | 'failed' | null>(null)
   const [busy, setBusy] = useState(false)
   const [confirming, setConfirming] = useState(false)

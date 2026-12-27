@@ -8,6 +8,7 @@ const AdminQuestsScreen = lazy(() => import('./AdminQuestsScreen'))
 const AdminQuestScreen = lazy(() => import('./AdminQuestScreen'))
 const AdminQuestThemeScreen = lazy(() => import('./AdminQuestThemeScreen'))
 const AdminQuestCheckpointScreen = lazy(() => import('./AdminQuestCheckpointScreen'))
+const AdminQuestSpotsScreen = lazy(() => import('./AdminQuestSpotsScreen'))
 const AdminBadgesScreen = lazy(() => import('./AdminBadgesScreen'))
 const AdminBadgeScreen = lazy(() => import('./AdminBadgeScreen'))
 const AdminOfficialChallengesScreen = lazy(() => import('./AdminOfficialChallengesScreen'))
@@ -93,6 +94,14 @@ export function LazyAdminBadgeScreen() {
   return (
     <Suspense fallback={null}>
       <AdminBadgeScreen />
+    </Suspense>
+  )
+}
+
+export function LazyAdminQuestSpotsScreen() {
+  return (
+    <Suspense fallback={null}>
+      <AdminQuestSpotsScreen />
     </Suspense>
   )
 }

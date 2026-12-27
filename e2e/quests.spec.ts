@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { mockCheckinServer } from './checkinsMock'
 import { INTRO_SEEN_STORAGE_KEY } from './fakeSupabase'
 import {
   collectErrors,
@@ -66,6 +67,22 @@ test('a rider takes a thematic quest: its card, then its page with the route and
   await expect(page.locator('.route-map__canvas canvas')).toBeVisible()
   // Starting a quest comes with quest runs (M10).
   await expect(page.getByRole('button', { name: /Start quest/ })).toHaveCount(0)
+  expect(errors).toEqual([])
+})
+
+test('a quest without a route: its numbered marks, and directions to the next one', async ({
+  page,
+  context,
+}) => {
+  const errors = collectErrors(page)
+  await fakeOpenFreeMap(context)
+  await start(page, [coastQuest({ route_line: null, route_km: null, in_order: true })])
+  await mockCheckinServer(page, { checkpoints: ['cp-1', 'cp-2', 'cp-3'], done: ['cp-1'] })
+  await page.goto('/quests/q-coast')
+  await expect(page.locator('.route-pin')).toHaveText(['1', '2', '3'])
+  const next = page.getByRole('link', { name: 'Directions to checkpoint 2' })
+  await expect(next).toHaveAttribute('href', /57\.260000.*24\.390000|24\.390000.*57\.260000/)
+  await expect(page.locator('.quest-card__facts')).not.toContainText('km')
   expect(errors).toEqual([])
 })
 
