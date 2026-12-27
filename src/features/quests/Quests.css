@@ -255,3 +255,44 @@
   color: var(--muted);
   font-size: var(--fs-body-s);
 }
+
+/* Picking the card's nine photos (D85). */
+.card-photos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.card-photo {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  aspect-ratio: 1;
+  border: 2px solid transparent;
+  border-radius: var(--r-md);
+  background: var(--night-3);
+}
+
+.card-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.card-photo[aria-pressed='true'] {
+  border-color: var(--moss);
+}
+
+.card-photo:disabled {
+  opacity: 0.45;
+}
+
+.card-photo .i {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  border-radius: 50%;
+  background: var(--night);
+  color: var(--moss);
+}

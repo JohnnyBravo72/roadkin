@@ -2610,7 +2610,11 @@
       "download": "Lejupielādēt",
       "making": "Veido tavu kartīti…",
       "failed": "Kartīti neizdevās izveidot.",
-      "notComplete": "Izpildi uzdevumu, lai izveidotu tā kartīti."
+      "notComplete": "Izpildi uzdevumu, lai izveidotu tā kartīti.",
+      "pick": "Izvēlies līdz {{max}} foto",
+      "picked_zero": "Izvēlēti {{count}} no {{max}}.",
+      "picked_one": "Izvēlēts {{count}} no {{max}}.",
+      "picked_other": "Izvēlēti {{count}} no {{max}}."
     },
     "marksMap": "Uzdevuma kontrolpunkti",
     "toNext": "Norādes līdz {{number}}. kontrolpunktam"
