@@ -25,18 +25,27 @@ import { mockSupabaseAuth, startSignedIn } from './supabaseMock'
  */
 test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
 
-const CHECKPOINTS = ['cp-1', 'cp-2', 'cp-3']
-
-async function start(page: Page, { lang = 'en', complete = true } = {}) {
+async function start(page: Page, { lang = 'en', complete = true, count = 3 } = {}) {
+  const ids = Array.from({ length: count }, (_, i) => `cp-${i + 1}`)
   // The rider's three check-in photos, made in the page before it navigates.
   const photo = { bytes: await storedPhoto(page, 1200, 900), contentType: 'image/jpeg' }
   await mockSupabaseAuth(page)
   await mockProfileServer(page, { display_name: 'Anna Ozola' })
-  await mockQuestsServer(page, [coastQuest()])
+  const quest = coastQuest()
+  const [first] = quest.quest_checkpoints
+  if (count > 3) {
+    quest.quest_checkpoints = ids.map((id, i) => ({
+      ...first,
+      id,
+      position: i + 1,
+      name: { en: `Tower ${i + 1}` },
+    }))
+  }
+  await mockQuestsServer(page, [quest])
   const server = await mockCheckinServer(page, {
-    checkpoints: CHECKPOINTS,
-    done: complete ? CHECKPOINTS : ['cp-1'],
-    photos: complete ? [photo, photo, photo] : [photo],
+    checkpoints: ids,
+    done: complete ? ids : ['cp-1'],
+    photos: complete ? ids.map(() => photo) : [photo],
   })
   // The phone's share sheet, as the test sees it.
   await page.addInitScript(() => {
@@ -105,6 +114,77 @@ test("a completed quest's card: story or post, from the rider's own photos, to s
   expect((await download).suggestedFilename()).toBe('roadkin-quest-post.jpg')
   // The card never went to the server.
   expect(server.calls).toEqual([])
+  expect(errors).toEqual([])
+})
+
+/** The words drawn on the card's canvas, read as they are written. */
+async function watchWords(page: Page) {
+  await page.addInitScript(() => {
+    const words: string[] = []
+    ;(window as unknown as { words: string[] }).words = words
+    const draw = CanvasRenderingContext2D.prototype.fillText
+    CanvasRenderingContext2D.prototype.fillText = function (
+      this: CanvasRenderingContext2D,
+      text,
+      x,
+      y,
+    ) {
+      words.push(text)
+      draw.call(this, text, x, y)
+    }
+    const drawImage = CanvasRenderingContext2D.prototype.drawImage as (...a: unknown[]) => void
+    CanvasRenderingContext2D.prototype.drawImage = function (
+      this: CanvasRenderingContext2D,
+      ...args: unknown[]
+    ) {
+      words.push('photo')
+      drawImage.apply(this, args)
+    } as typeof CanvasRenderingContext2D.prototype.drawImage
+  })
+}
+const drawn = (page: Page) => page.evaluate(() => (window as unknown as { words: string[] }).words)
+
+test('all of up to nine photos are on the card, with the date and time it was completed', async ({
+  page,
+}) => {
+  await watchWords(page)
+  await start(page, { count: 9 })
+  await page.goto('/quests/q-coast/card')
+  await expect(page.getByRole('button', { name: 'Download' })).toBeVisible()
+  await expect.poll(() => drawn(page)).toContain('photo')
+  const all = await drawn(page)
+  expect(
+    all.slice(
+      0,
+      all.findIndex((w) => w !== 'photo'),
+    ),
+  ).toHaveLength(9)
+  // 14:00 UTC, as the phone's own clock has it.
+  const when = await page.evaluate(() =>
+    new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeStyle: 'short' }).format(
+      new Date('2026-12-20T14:00:00Z'),
+    ),
+  )
+  expect(when).toMatch(/2026.*\d\d:\d\d/)
+  expect(all).toContain(when)
+  await expect(page.getByRole('heading', { name: /^Pick up to/ })).toHaveCount(0)
+})
+
+test('with more than nine photos the rider picks the nine', async ({ page }) => {
+  const errors = collectErrors(page)
+  await start(page, { count: 11 })
+  await page.goto('/quests/q-coast/card')
+  await expect(page.getByRole('heading', { name: 'Pick up to 9 photos' })).toBeVisible()
+  await expect(page.getByText('9 of 9 picked.')).toBeVisible()
+  const tenth = page.getByRole('button', { name: '10. Tower 10' })
+  await expect(tenth).toBeDisabled()
+  await page.getByRole('button', { name: '2. Tower 2' }).click()
+  await expect(page.getByText('8 of 9 picked.')).toBeVisible()
+  await tenth.click()
+  await expect(tenth).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByText('9 of 9 picked.')).toBeVisible()
+  await expectTouchTargets(page)
+  await expectNoHorizontalOverflow(page)
   expect(errors).toEqual([])
 })
 

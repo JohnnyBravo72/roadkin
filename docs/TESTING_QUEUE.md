@@ -542,3 +542,9 @@ Version 0.9.9 · an admin account with its code; a rider's phone near one of the
 2. The quest lists them as marks that need their name and photo rule. Open each: the radius is 50 m. Fill them in.
 3. Publish without adding a route: it works. An older quest still has its own radius and order.
 4. On the rider's phone the quest's map shows the numbers without a line, and "Directions to checkpoint 1" opens the maps app there. After checking in at 1, it says checkpoint 2. **Note whether 50 m is enough where you stand**: a phone's GPS may be up to 50 m off.
+
+### 62. The quest card with all photos (M12 task 8, D85)
+Version 0.9.10 · a rider's phone with a completed quest
+
+1. Open the completed quest › Make a quest card: every check-in photo is on it, and under the name the date and time it was completed. Try Story and Post.
+2. With a quest of 10 or more checkpoints: "Pick up to 9 photos" shows above the card. Take one off and pick another; the card changes with it.

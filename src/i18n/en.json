@@ -2570,7 +2570,10 @@
       "download": "Download",
       "making": "Making your card…",
       "failed": "The card couldn't be made.",
-      "notComplete": "Complete the quest to make its card."
+      "notComplete": "Complete the quest to make its card.",
+      "pick": "Pick up to {{max}} photos",
+      "picked_one": "{{count}} of {{max}} picked.",
+      "picked_other": "{{count}} of {{max}} picked."
     },
     "marksMap": "The quest's checkpoints",
     "toNext": "Directions to checkpoint {{number}}"

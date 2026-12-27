@@ -13,8 +13,30 @@ describe('the completion card', () => {
       { x: 544, y: 0, width: 536, height: 496 },
       { x: 544, y: 504, width: 536, height: 496 },
     ])
-    expect(photoCells(4, 1080, 1000, 8)).toHaveLength(4)
+    expect(photoCells(4, 1080, 1000, 8)[3]).toEqual({ x: 544, y: 504, width: 536, height: 496 })
   })
+
+  it.each([5, 6, 7, 8, 9])(
+    'lays out %i photos in rows that fill the area, none over another',
+    (count) => {
+      const cells = photoCells(count, 1080, 1152, 8)
+      expect(cells).toHaveLength(count)
+      const right = Math.max(...cells.map((c) => c.x + c.width))
+      const bottom = Math.max(...cells.map((c) => c.y + c.height))
+      expect(right).toBeCloseTo(1080)
+      expect(bottom).toBeCloseTo(1152)
+      cells.forEach((a, i) =>
+        cells.slice(i + 1).forEach((b) => {
+          const apart =
+            a.x + a.width <= b.x + 0.01 ||
+            b.x + b.width <= a.x + 0.01 ||
+            a.y + a.height <= b.y + 0.01 ||
+            b.y + b.height <= a.y + 0.01
+          expect(apart).toBe(true)
+        }),
+      )
+    },
+  )
 
   it('fills a cell with the middle of a photo, never stretching it', () => {
     // A landscape photo in a square cell: its middle square.
