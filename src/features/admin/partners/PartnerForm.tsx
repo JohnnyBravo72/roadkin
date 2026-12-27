@@ -1,6 +1,7 @@
 import { useEffect, useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../../components/icons/Icon'
+import { SwitchRow } from '../../../components/screen/SwitchRow'
 import { useToast } from '../../../components/toast/toastContext'
 import {
   deletePartner,
@@ -34,12 +35,14 @@ const EMPTY: PartnerFields = {
   email: null,
   languages: [],
   status: 'draft',
+  sponsored: false,
 }
 
 /** The fields the form saves: the logo is saved on its own (PartnerLogo). */
 function fieldsOf(partner: Partner): PartnerFields {
-  const { category, name, description, website, phone, email, languages, status } = partner
-  return { category, name, description, website, phone, email, languages, status }
+  const { category, name, description, website, phone, email, languages, status, sponsored } =
+    partner
+  return { category, name, description, website, phone, email, languages, status, sponsored }
 }
 
 /**
@@ -98,7 +101,7 @@ export function PartnerForm({
     if (!partner) return
     if (!confirming) return setConfirming(true)
     setBusy(true)
-    const result = await deletePartner(partner.id)
+    const result = await deletePartner({ ...partner, logoPath })
     setBusy(false)
     if (!result.ok) return setError('failed')
     toast(t('admin.partners.deleted', { name: partner.name }))
@@ -223,6 +226,15 @@ export function PartnerForm({
           ))}
         </div>
         <p className="profile-note">{t('admin.partners.statusNote')}</p>
+      </div>
+      <div className="card">
+        <SwitchRow
+          label={t('admin.partners.fields.sponsored')}
+          hint={t('admin.partners.sponsoredHint')}
+          checked={fields.sponsored}
+          disabled={busy}
+          onChange={(sponsored) => set({ sponsored })}
+        />
       </div>
       {error ? (
         <p className="form-msg" role="alert">

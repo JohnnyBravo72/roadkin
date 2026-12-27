@@ -1745,7 +1745,8 @@
         "email": "E-pasts",
         "languages": "Runātās valodas",
         "status": "Statuss",
-        "logo": "Logotips"
+        "logo": "Logotips",
+        "sponsored": "Sponsorēts"
       },
       "errors": {
         "name": "Ievadi nosaukumu, līdz 80 rakstzīmēm.",
@@ -1756,7 +1757,16 @@
         "towPhone": "Evakuācijai vajadzīgs tālruņa numurs.",
         "email": "Ievadi e-pasta adresi vai atstāj tukšu.",
         "failed": "Neizdevās saglabāt. Pārbaudi savienojumu un mēģini vēlreiz."
-      }
+      },
+      "photos": "Foto",
+      "photosNote_zero": "{{count}} no {{max}}. Tie redzami tā lapā šādā secībā.",
+      "photosNote_one": "{{count}} no {{max}}. Tie redzami tā lapā šādā secībā.",
+      "photosNote_other": "{{count}} no {{max}}. Tie redzami tā lapā šādā secībā.",
+      "addPhoto": "Pievienot foto",
+      "removePhoto": "Noņemt foto {{number}}",
+      "photoSaved": "Foto saglabāts.",
+      "photoRemoved": "Foto noņemts.",
+      "sponsoredHint": "Ieslēgts: braucēji pie tā redz “Sponsorēts” sarakstos un tā lapā. Secību tas nemaina, un maksājumi lietotnē nenotiek."
     },
     "places": {
       "title": "Vietas",
@@ -2950,7 +2960,10 @@
       "closed": "Slēgts",
       "languages": "Runā: {{languages}}",
       "quests": "Misijas",
-      "notFound": "Šī partnera Pitstopā vairs nav."
+      "notFound": "Šī partnera Pitstopā vairs nav.",
+      "sponsored": "Sponsorēts",
+      "photos": "Foto",
+      "photo": "{{name}}: foto {{number}}"
     },
     "top": {
       "title": "Tops",

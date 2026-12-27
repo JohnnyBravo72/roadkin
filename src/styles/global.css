@@ -474,3 +474,32 @@ button,
     scroll-behavior: auto !important;
   }
 }
+
+/* A partner's photos (D87), in Pitstop and in its admin form: two in a row, whole at 4:3. */
+.partner-photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.partner-photos li {
+  position: relative;
+}
+
+.partner-photos img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--r-md);
+  background: var(--night-3);
+}
+
+.partner-photos .iconbtn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}

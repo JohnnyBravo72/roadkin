@@ -20,6 +20,9 @@ const partner = (
     languages: [],
     status: 'published',
     logoPath: null,
+    coverPath: null,
+    photoPaths: [],
+    sponsored: false,
     updatedAt: '2026-12-26T10:00:00Z',
     places: places.map(([lng, lat], i) => ({
       id: `${id}-${i}`,

@@ -247,3 +247,9 @@
   color: var(--sun);
   font-weight: 700;
 }
+
+/* "Sponsored" (D88): plain and readable, never dressed up. */
+.pitstop-sponsored {
+  align-self: flex-start;
+  color: var(--paper-soft);
+}

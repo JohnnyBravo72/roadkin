@@ -1279,6 +1279,7 @@ export type Database = {
       partners: {
         Row: {
           category: string
+          cover_path: string | null
           created_at: string
           description: NonNullable<Json>
           email: string | null
@@ -1287,6 +1288,8 @@ export type Database = {
           logo_path: string | null
           name: string
           phone: string | null
+          photo_paths: string[]
+          sponsored: boolean
           status: string
           updated_at: string
           website: string | null
@@ -1294,6 +1297,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           category: string
+          cover_path?: string | null
           created_at?: string
           description?: NonNullable<Json>
           email?: string | null
@@ -1302,12 +1306,15 @@ export type Database = {
           logo_path?: string | null
           name: string
           phone?: string | null
+          photo_paths?: string[]
+          sponsored?: boolean
           status?: string
           updated_at?: string
           website?: string | null
         }
         Update: {
           category?: string
+          cover_path?: string | null
           created_at?: string
           description?: NonNullable<Json>
           email?: string | null
@@ -1316,6 +1323,8 @@ export type Database = {
           logo_path?: string | null
           name?: string
           phone?: string | null
+          photo_paths?: string[]
+          sponsored?: boolean
           status?: string
           updated_at?: string
           website?: string | null

@@ -10,6 +10,7 @@ import { placesOf, type OsmPlace } from '../lib/api/places'
 import { Km, LookFromControl } from '../features/pitstop/LookFrom'
 import { useLookFrom } from '../features/pitstop/useLookFrom'
 import { OsmCredit } from '../features/pitstop/OsmCredit'
+import { Sponsored } from '../features/pitstop/Sponsored'
 import { PlaceActions } from '../features/pitstop/PlaceActions'
 import { LIST_LIMIT, nearestFirst, nearestPlace, needsPoint } from '../features/pitstop/services'
 import { inLanguage } from '../features/quests/questText'
@@ -176,6 +177,7 @@ function PartnerList({
               ) : null}
               <span className="pitstop-partner__body">
                 <b>{partner.name}</b>
+                <Sponsored partner={partner} />
                 {place ? <span className="pitstop-partner__address">{place.address}</span> : null}
               </span>
               <Km km={km} />

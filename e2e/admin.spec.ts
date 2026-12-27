@@ -285,6 +285,64 @@ test("a partner's logo: added once it is saved, without metadata, and removed (M
   expect(errors).toEqual([])
 })
 
+test("a partner's cover and photos, six at most, and Sponsored (D87, D88)", async ({ page }) => {
+  const errors = collectErrors(page)
+  await start(page)
+  const server = await mockAdminServer(page, 'admin', { verified: true, codeHoursAgo: 1 })
+  const id = '00000000-0000-4000-8000-0000000000f2'
+  server.partners.push({
+    id,
+    category: 'stay',
+    name: 'Viesu nams',
+    description: {},
+    logo_path: null,
+    website: null,
+    phone: null,
+    email: null,
+    languages: [],
+    status: 'draft',
+    updated_at: '2026-12-27T10:00:00Z',
+    cover_path: null,
+    photo_paths: [],
+    sponsored: false,
+  })
+  const buffer = await phonePhoto(page)
+  await page.goto(`/admin/partners/${id}`)
+  const put = async (button: string) => {
+    const chooser = page.waitForEvent('filechooser')
+    await page.getByRole('button', { name: button }).click()
+    await (await chooser).setFiles({ name: 'a.jpg', mimeType: 'image/jpeg', buffer })
+  }
+  await put('Add cover')
+  await expect(page.getByRole('button', { name: 'Change cover' })).toBeVisible()
+  for (let n = 1; n <= 6; n += 1) {
+    await put('Add photo')
+    await expect(page.locator('.partner-photos li')).toHaveCount(n)
+  }
+  // Six is the most.
+  await expect(page.getByRole('button', { name: 'Add photo' })).toHaveCount(0)
+  expect(server.media.size).toBe(7)
+  for (const file of server.media.values()) expectNoMetadata(file.bytes)
+  await page.getByRole('button', { name: 'Remove photo 2' }).click()
+  await expect(page.locator('.partner-photos li')).toHaveCount(5)
+  expect(server.partners[0].photo_paths).toHaveLength(5)
+  expect(server.media.size).toBe(6)
+
+  const sponsored = page.getByRole('switch', { name: 'Sponsored' })
+  await expect(sponsored).not.toBeChecked()
+  await sponsored.check()
+  await page.getByRole('button', { name: 'Save partner' }).click()
+  await expect(page.getByText('Partner saved.')).toBeVisible()
+  expect(server.partners[0]).toMatchObject({ sponsored: true, cover_path: expect.any(String) })
+  // Deleted, it takes its pictures with it.
+  await page.getByRole('link', { name: /Viesu nams/ }).click()
+  await page.getByRole('button', { name: 'Delete partner' }).click()
+  await page.getByRole('button', { name: 'Tap again to delete' }).click()
+  await expect(page.getByText('No partners yet.')).toBeVisible()
+  expect(server.media.size).toBe(0)
+  expect(errors).toEqual([])
+})
+
 test("a partner's place: an address, a point on the map and opening hours (M9 task 1)", async ({
   page,
   context,

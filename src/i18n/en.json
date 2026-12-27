@@ -1727,7 +1727,8 @@
         "email": "Email",
         "languages": "Languages spoken",
         "status": "Status",
-        "logo": "Logo"
+        "logo": "Logo",
+        "sponsored": "Sponsored"
       },
       "errors": {
         "name": "Enter a name, up to 80 characters.",
@@ -1738,7 +1739,15 @@
         "towPhone": "Tow needs a phone number.",
         "email": "Enter an email address, or leave it empty.",
         "failed": "That didn't save. Check your connection and try again."
-      }
+      },
+      "photos": "Photos",
+      "photosNote_one": "{{count}} of {{max}}. They show on its page, in this order.",
+      "photosNote_other": "{{count}} of {{max}}. They show on its page, in this order.",
+      "addPhoto": "Add photo",
+      "removePhoto": "Remove photo {{number}}",
+      "photoSaved": "Photo saved.",
+      "photoRemoved": "Photo removed.",
+      "sponsoredHint": "On: riders see \"Sponsored\" on it, in lists and on its page. It changes no order, and no payment goes through the app."
     },
     "places": {
       "title": "Places",
@@ -2892,7 +2901,10 @@
       "closed": "Closed",
       "languages": "Languages spoken: {{languages}}",
       "quests": "Quests",
-      "notFound": "This partner isn't in Pitstop any more."
+      "notFound": "This partner isn't in Pitstop any more.",
+      "sponsored": "Sponsored",
+      "photos": "Photos",
+      "photo": "Photo {{number}} of {{name}}"
     },
     "top": {
       "title": "Top",
