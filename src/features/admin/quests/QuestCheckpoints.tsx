@@ -1,7 +1,12 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
-import { adminQuestCheckpointPath, adminQuestPath, questPath } from '../../../app/paths'
+import {
+  adminQuestCheckpointPath,
+  adminQuestPath,
+  adminQuestSpotsPath,
+  questPath,
+} from '../../../app/paths'
 import { Icon } from '../../../components/icons/Icon'
 import { useToast } from '../../../components/toast/toastContext'
 import {
@@ -15,7 +20,10 @@ import {
 } from '../../../lib/api/quests'
 import { useOnline } from '../../../pwa/useOnline'
 
-/** A quest's checkpoints in order, each opening its page; Add checkpoint while it is a draft. */
+/**
+ * A quest's checkpoints in order, each opening its page; while it is a draft, Mark spots on the map
+ * puts several down in one go, and Add checkpoint adds one with its texts.
+ */
 export function QuestCheckpoints({
   quest,
   checkpoints,
@@ -46,54 +54,64 @@ export function QuestCheckpoints({
         <p className="screen-note">{t('admin.quests.noCheckpoints')}</p>
       ) : (
         <ol className="card row-list">
-          {checkpoints.map((checkpoint, index) => (
-            <li key={checkpoint.id} className="admin-cp">
-              <Link
-                to={adminQuestCheckpointPath(quest.id, checkpoint.id)}
-                className="admin-partner"
-              >
-                <b>
-                  {index + 1}. {checkpoint.name[lang] ?? checkpoint.name.en}
-                </b>
-                <small>
-                  {checkpoint.photoRule[lang] ?? checkpoint.photoRule.en} ·{' '}
-                  {t('admin.quests.metres', { m: checkpoint.radiusM })}
-                </small>
-              </Link>
-              {draft ? (
-                <span className="admin-cp__move">
-                  <button
-                    type="button"
-                    className="icon-btn"
-                    disabled={busy || !online || index === 0}
-                    aria-label={t('admin.quests.moveUp', {
-                      name: checkpoint.name[lang] ?? checkpoint.name.en,
-                    })}
-                    onClick={() => void move(checkpoint.id, true)}
-                  >
-                    <Icon name="back" />
-                  </button>
-                  <button
-                    type="button"
-                    className="icon-btn"
-                    disabled={busy || !online || index === checkpoints.length - 1}
-                    aria-label={t('admin.quests.moveDown', {
-                      name: checkpoint.name[lang] ?? checkpoint.name.en,
-                    })}
-                    onClick={() => void move(checkpoint.id, false)}
-                  >
-                    <Icon name="next" />
-                  </button>
-                </span>
-              ) : null}
-            </li>
-          ))}
+          {checkpoints.map((checkpoint, index) => {
+            const name =
+              checkpoint.name[lang] ??
+              checkpoint.name.en ??
+              t('map.points.mark', { number: index + 1 })
+            return (
+              <li key={checkpoint.id} className="admin-cp">
+                <Link
+                  to={adminQuestCheckpointPath(quest.id, checkpoint.id)}
+                  className="admin-partner"
+                >
+                  <b>
+                    {index + 1}. {name}
+                  </b>
+                  <small>
+                    {checkpoint.photoRule[lang] ??
+                      checkpoint.photoRule.en ??
+                      t('admin.quests.spots.needsTexts')}{' '}
+                    · {t('admin.quests.metres', { m: checkpoint.radiusM })}
+                  </small>
+                </Link>
+                {draft ? (
+                  <span className="admin-cp__move">
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      disabled={busy || !online || index === 0}
+                      aria-label={t('admin.quests.moveUp', { name })}
+                      onClick={() => void move(checkpoint.id, true)}
+                    >
+                      <Icon name="back" />
+                    </button>
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      disabled={busy || !online || index === checkpoints.length - 1}
+                      aria-label={t('admin.quests.moveDown', { name })}
+                      onClick={() => void move(checkpoint.id, false)}
+                    >
+                      <Icon name="next" />
+                    </button>
+                  </span>
+                ) : null}
+              </li>
+            )
+          })}
         </ol>
       )}
-      {quest.status === 'draft' ? (
-        <Link to={adminQuestCheckpointPath(quest.id, 'new')} className="btn btn-ghost">
-          {t('admin.quests.addCheckpoint')}
-        </Link>
+      {draft ? (
+        <>
+          <Link to={adminQuestSpotsPath(quest.id)} className="btn btn-primary">
+            <Icon name="pin" />
+            {t('admin.quests.spots.open')}
+          </Link>
+          <Link to={adminQuestCheckpointPath(quest.id, 'new')} className="btn btn-ghost">
+            {t('admin.quests.addCheckpoint')}
+          </Link>
+        </>
       ) : null}
     </section>
   )

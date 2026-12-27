@@ -25,7 +25,8 @@ const EMPTY: QuestFields = {
   summary: {},
   difficulty: 'medium',
   beginnerFriendly: false,
-  inOrder: false,
+  // The owner's defaults for new quests (27 Dec 2026): in order, and 50 m (CheckpointForm).
+  inOrder: true,
   points: 100,
   availableFrom: null,
   availableUntil: null,

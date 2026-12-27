@@ -250,6 +250,25 @@ export async function saveQuestRoute(
 
 // ---------- checkpoints (M9 task 3, part 3c) ----------
 export const RADII = [50, 100, 150, 200] as const
+/** A quest's checkpoints, at most (quest_checkpoints.position). */
+export const MAX_SPOTS = 30
+
+/**
+ * Saves all of a draft's marks at once, in this order: one with an id moves and keeps its texts,
+ * one without is new, and a checkpoint left out goes (save_quest_spots, *_quest_spots.sql).
+ */
+export async function saveQuestSpots(
+  questId: string,
+  spots: { id?: string; at: [number, number] }[],
+): Promise<KinApiResult<null>> {
+  const result = await call(() =>
+    supabase().rpc('save_quest_spots', {
+      quest: questId,
+      spots: spots.map(({ id, at: [lng, lat] }) => ({ ...(id ? { id } : {}), lat, lng })),
+    }),
+  )
+  return result.ok ? { ok: true, value: null } : result
+}
 
 export interface CheckpointFields {
   name: Texts

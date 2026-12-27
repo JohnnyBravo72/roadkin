@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router'
-import { adminQuestPath, paths } from '../app/paths'
+import { adminQuestPath, adminQuestSpotsPath, paths } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
 import { SubScreen } from '../components/screen/SubScreen'
 import { CoverSection } from '../features/admin/CoverSection'
@@ -85,19 +85,23 @@ function QuestEditor({ id }: { id: string | null }) {
   }
   const quest = state.quest
   const reload = () => setAttempt((n) => n + 1)
+  // A new draft goes on to its map, to mark its spots; Back from there is the draft itself.
+  async function saved(savedId: string) {
+    if (id) return navigate(paths.adminQuests, { replace: true })
+    await navigate(adminQuestPath(savedId), { replace: true })
+    await navigate(adminQuestSpotsPath(savedId))
+  }
   return (
     <>
       <QuestForm
         quest={quest}
-        // A new draft opens as itself, ready for its route and checkpoints.
-        onSaved={(savedId) =>
-          void navigate(id ? paths.adminQuests : adminQuestPath(savedId), { replace: true })
-        }
+        onSaved={(savedId) => void saved(savedId)}
         onDeleted={() => void navigate(paths.adminQuests, { replace: true })}
       />
       {quest ? (
         <>
-          {/* A draft's route may be replaced; a published quest keeps its own. */}
+          <QuestCheckpoints quest={quest} checkpoints={state.checkpoints} onChanged={reload} />
+          {/* Optional. A draft's route may be replaced; a published quest keeps its own. */}
           <GpxLine
             id={quest.id}
             title={t('admin.quests.route')}
@@ -113,7 +117,6 @@ function QuestEditor({ id }: { id: string | null }) {
             save={(points) => saveQuestRoute(quest.id, points)}
             onChanged={reload}
           />
-          <QuestCheckpoints quest={quest} checkpoints={state.checkpoints} onChanged={reload} />
           <CoverSection
             id={quest.id}
             coverPath={quest.coverPath}

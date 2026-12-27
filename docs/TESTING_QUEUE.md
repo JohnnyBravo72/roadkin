@@ -535,3 +535,10 @@ Version 0.9.8 · a phone with the installed app; published routes of different l
 1. Ride tab, Random route: 40–80 km is picked. Pick a route: a route of that length opens.
 2. Save it, go back and pick again: another route of that length opens, or "No route of that length that you haven't saved yet." when there is none left.
 3. Choose another length: the message goes; Pick a route opens a route of that length.
+### 61. Quests from spots on the map (M12 task 7, D85)
+Version 0.9.9 · an admin account with its code; a rider's phone near one of the marks for step 4
+
+1. Admin › Quests › Add quest: "In order" is already on. Save it: the map opens. Tap four places one after another, drag one, tap one and remove it, Undo. Save marks.
+2. The quest lists them as marks that need their name and photo rule. Open each: the radius is 50 m. Fill them in.
+3. Publish without adding a route: it works. An older quest still has its own radius and order.
+4. On the rider's phone the quest's map shows the numbers without a line, and "Directions to checkpoint 1" opens the maps app there. After checking in at 1, it says checkpoint 2. **Note whether 50 m is enough where you stand**: a phone's GPS may be up to 50 m off.

@@ -131,7 +131,7 @@ The target stays mid-April 2027, the start of the season: at five a week the bui
 ### Milestone dates and checks (D62)
 Five tasks a week from 8 December 2026, weekends included; **no work on the public holidays 24, 25, 26 and 31 December and 1 January** (D65). With the reserve, every milestone takes a fifth longer.
 
-| Milestone | Tasks | Finished by then | Planned end (71 tasks) | With the reserve (85) |
+| Milestone | Tasks | Finished by then | Planned end (76 tasks) | With the reserve (91) |
 |---|---|---|---|---|
 | M3 Five tabs, Settings, Friends (what is left) | 3 | 3 | 13 Dec 2026 | 14 Dec 2026 |
 | M4 Garage and main bike | 4 | 7 | 18 Dec | 20 Dec |
@@ -143,8 +143,8 @@ Five tasks a week from 8 December 2026, weekends included; **no work on the publ
 | M9b Location pins and photos in chat (D83) | 6 | 50 | 21 Feb | 7 Mar |
 | M10 Quest play, points and levels | 5 | 55 | 28 Feb | 16 Mar |
 | M11 Badges and challenges | 3 | 58 | 4 Mar | 21 Mar |
-| M12 Pitstop, routes and map | 6 | 64 | 13 Mar | 31 Mar |
-| M13 Beta, by task count | 7 | 71 | 22 Mar | 12 Apr |
+| M12 Pitstop, routes and map (five tasks added 27 Dec, D85–D89) | 11 | 69 | 20 Mar | 8 Apr |
+| M13 Beta, by task count | 7 | 76 | 29 Mar | 20 Apr |
 
 M13 really ends later, on fixed dates: the bike test by 10 April, the beta on 15 April.
 
@@ -159,7 +159,7 @@ M13 really ends later, on fixed dates: the bike test by 10 April, the beta on 15
 | Team OK on the bike-type icons (M4 tasks 2 and 6, D16, D66) | Team | **15 January 2027** | The line icons went to the team on 9 Dec 2026; the filled set (D66) replaces them: the project owner approved it on 10 Dec 2026, and it goes to the team. M4 ships without waiting (project owner); any change the team asks for follows as a small fix |
 | Partner outreach starts | Team (partnerships) | **January 2027** | Partners need weeks to agree; their listings go in once the partner editor ships (M9 task 1, about 9 February). A category without partners shows OpenStreetMap places or stays hidden, so it doesn't block the launch (D58) |
 | Quest and route content: **8 quests and 6 routes** | Team (content) | **M12's planned end, 5 March** (21 March at the latest) | Stage 2's minimum. Routes as GPX, texts in English and Latvian (Russian optional, D25), photo rules: prepared from January, entered once the quest editor (M9 task 3, about 12 February) and the route editor (M12 task 3, about 28 February) ship. The full beta wants 15–20 quests and 10–15 routes (M13 task 1) |
-| Legal check: privacy policy, terms, 16+ for the whole app (D77), chat rules, what a reporter is told of the decision (DSA Art. 16(5); built with F12) and for how long they may disagree (the inbox keeps it 30 days; Art. 20 asks for six months, but Art. 19 exempts micro and small enterprises from that section, so 30 days may be enough), and the suspension card's words on other ways to challenge a decision (Art. 17); **D83**: location pins (consent at each share, the 3-hour expiry, who sees one in a group, a report keeping only that a location was shared) and chat photos (other people in them, special-category data by chance, 12 months and deletion with the account, export, DSA notice and action for illegal images, whether child sexual abuse material must be reported to the authorities and how fast removed, riders of 16–17, the licence to show riders' photos to a chat) | Project owner (books a lawyer in January) | **February 2027** | Stage 1 can't open without it. So M13 task 2's drafts are written right after M7, about 31 January, ahead of their milestone; the final text follows the check |
+| Legal check: **the "Sponsored" label on partners** (D88: its wording in EN, LV and RU, and whether it is enough for paid placement under advertising and platform law), privacy policy, terms, 16+ for the whole app (D77), chat rules, what a reporter is told of the decision (DSA Art. 16(5); built with F12) and for how long they may disagree (the inbox keeps it 30 days; Art. 20 asks for six months, but Art. 19 exempts micro and small enterprises from that section, so 30 days may be enough), and the suspension card's words on other ways to challenge a decision (Art. 17); **D83**: location pins (consent at each share, the 3-hour expiry, who sees one in a group, a report keeping only that a location was shared) and chat photos (other people in them, special-category data by chance, 12 months and deletion with the account, export, DSA notice and action for illegal images, whether child sexual abuse material must be reported to the authorities and how fast removed, riders of 16–17, the licence to show riders' photos to a chat) | Project owner (books a lawyer in January) | **February 2027** | Stage 1 can't open without it. So M13 task 2's drafts are written right after M7, about 31 January, ahead of their milestone; the final text follows the check |
 | Also needed: past-ride GPX files, with each rider's OK | Team | 20 December 2026 | The December recording test (M8 task 1) |
 | Borrow an iPhone for the recording test | Project owner | **20 December 2026** | M8 task 1 has only an Android phone so far. The iPhone's owner can do the two parked trials alone and can be the passenger on the drive. No iPhone by 31 December: see §10, Open risks |
 | Also needed: own domain and an email provider account | Project owner | 30 December 2026 | M6 task 1, planned about 5 January (D9; about €10–20 a year) |
@@ -528,6 +528,11 @@ Done when: two riders accept a friend challenge, both finish on different days a
 4. **Route library: app** (RK-044, RK-045, RK-134): list with filters, the route's page (map, km, surface, learner tag) with **Ride it** (Directions to the start, then Record with the route on the map; GPX download), **Save**, **Post as a ride-out**, Share and, where it has a quest, **Challenge friends**. Home › Saved routes. Ride › **Random**: a distance band gives a random route you haven't saved or ridden.
 5. **Map tab** (RK-076): full-screen map, my position, the layer sheet (road reports, garages, food, fuel, views, quest checkpoints) and filters; a partner, place or checkpoint opens its page. No Riders or Radar layer (D30, D44).
 6. **Rider reports** (RK-196, RK-197, RK-071): + Accident, + Observation (gravel, roadworks, oil, animals, pothole, water, obstacle, broken-down vehicle, poor visibility); no free text or photos in R1; expiry per type; Still there / Gone; the reporter is never shown; limits; an accident report says "Someone hurt? Call 112". No radar (D30). Alerts while riding: R2 (RK-215).
+7. **Quests from spots** (D85; before task 5): several marks in one go on one map screen, the GPX route optional, 50 m and In order for new quests; riders without a route see the numbered marks and Directions to the next.
+8. **The quest card** (D85): date and time of completion, all check-in photos up to 9, the rider picks 9 of more.
+9. **Draw a library route on the map** (D89), and the test that a route's change never moves a posted ride-out's meeting point.
+10. **Pitstop categories** (D86): the table, Admin › Pitstop categories, and Pitstop reading them.
+11. **Partner cover, photos and Sponsored** (D87, D88).
 
 Done when: a rider finds a bike service and calls it, sees no empty category in Pitstop, saves a coast route and posts it as a ride-out, gets a random route 40–80 km long, sees fuel stations on the map, and reports gravel that a second phone sees and marks gone.
 
@@ -656,6 +661,17 @@ Removed:
 - The location setting moves out of R1 (RK-032 → Native): the stored `location_visibility` stays for live location.
 
 ## 10. Decisions
+
+### New on 27 Dec 2026
+**Decided by the project owner**:
+
+| # | Needed by | Decision |
+|---|---|---|
+| D85 | M12 | **Quests from spots on the map.** (1) The admin marks a quest's checkpoints on the map, several in one go, on one map screen. (2) **The GPX route is optional**: without one, riders see the numbered marks and Directions to the next. (3) **New quests default to a 50 m radius and "In order" on**; both can still be changed, and existing quests stay as they are. (4) **The quest card shows the date and time of completion and all check-in photos**: a grid of up to 9; with more, the rider picks 9 |
+| D86 | M12 | **Pitstop's categories are the admin's** (changes D40's fixed list). (1) Admin › Pitstop categories: add, edit, reorder and hide, each with a name in EN/LV/RU, an icon and a cover image. (2) The 8 current ones move into it and keep their OpenStreetMap fallback and the tow rules. (3) A category with partners can't be deleted, only hidden |
+| D87 | M12 | **Partner pages get a cover and up to 6 photos** |
+| D88 | M12 | **"Sponsored"**: a switch per partner, off by default. When on, riders see the label in lists and on the page. Its wording goes into February's legal check. No payments in the app |
+| D89 | M12 | **A library route can be drawn on the map** by marking points, not only from a GPX file; and changing a route's line never moves the meeting point of a ride-out already posted from it |
 
 ### New on 25 Dec 2026
 **Decided by the project owner**:
@@ -811,19 +827,19 @@ Removed:
 | 10 Dec 2026 | **No iPhone for the December recording test** (M8 task 1). Only an Android phone is at hand; borrowing an iPhone is a dated item (§3, by 20 December) | If there is no iPhone by 31 December: the Android drives are done in December, the iPhone drive by **15 January 2027**. The iPhone is the stricter phone for a web app (a locked screen or another app in front stops the page), so D22's verdict on recording waits for that drive; 15 January is still well before M8 starts (planned end of M7, 29 January; M8's trigger 27 February) |
 
 ### Task count and reserve (D62)
-R1 is planned at **71 tasks** (63 until D71 added M7 task 9 on 13 Dec 2026, 64 until D73 added M5 task 12 on 16 Dec, 65 until D83 added M9b's six on 23 Dec). The reserve is a fifth on top, **14 tasks** (71 × 1.2 = 85 in all; 13 on 65), and the dates "with the reserve" in §3 are worked out on 85. A **found task** is work that turns up during a task or a live test: it doesn't belong to the 65, it uses the reserve, and the pace checks count planned tasks only (§3). **From 13 Dec 2026, small UI findings are collected into one batch task** (one found task, so one reserve task, for the batch) instead of one task each, unless one is urgent (project owner).
+R1 is planned at **76 tasks** (71 until D85–D89 added five to M12 on 27 Dec 2026, 63 until D71 added M7 task 9 on 13 Dec 2026, 64 until D73 added M5 task 12 on 16 Dec, 65 until D83 added M9b's six on 23 Dec). The reserve is a fifth on top, **15 tasks** (76 × 1.2 = 91 in all; 14 on 71), and the dates "with the reserve" in §3 are worked out on 91. A **found task** is work that turns up during a task or a live test: it doesn't belong to the 65, it uses the reserve, and the pace checks count planned tasks only (§3). **From 13 Dec 2026, small UI findings are collected into one batch task** (one found task, so one reserve task, for the batch) instead of one task each, unless one is urgent (project owner).
 
 | | Planned | Found | R1 in all |
 |---|---|---|---|
-| Tasks | 71 | 11 | **82** |
+| Tasks | 76 | 11 | **87** |
 | Closed | 14 | 9 | 23 |
-| Open | 57 | 2 | 59 |
+| Open | 62 | 2 | 64 |
 
 | Reserve | Tasks |
 |---|---|
-| Reserve (85 − 71) | 14 |
-| Used by found tasks | 11 (79 %) |
-| **Left** | **3** since D83 (23 Dec 2026): one more, then the last two only for the gate (D72): a finding that isn't about safety, privacy, a blocked test or a regression waits for R2 |
+| Reserve (91 − 76) | 15 |
+| Used by found tasks | 11 (73 %) |
+| **Left** | **4** since D85–D89 (27 Dec 2026): two more, then the last two only for the gate (D72): a finding that isn't about safety, privacy, a blocked test or a regression waits for R2 |
 | Over the reserve (D72) | 0 |
 
 Planned tasks closed: 8 Dec 2026, M3 tasks 3b, 4 and 6 and M4 tasks 1, 2 and 3 (M4's merged on 9 Dec 2026, #5, and passed their live test that day); 10 Dec 2026, M4 task 4; 16 Dec 2026, M5 tasks 4 and 12; 17 Dec 2026, M5 tasks 1, 2, 3 and 5; 18 Dec 2026, M5 task 6.
@@ -905,6 +921,9 @@ Newest first. The tables above hold the decisions themselves.
 
 | Date | Decided |
 |---|---|
+| 27 Dec 2026 | **D85–D89 decided** (project owner): the quest and Pitstop changes, built before M12 task 5 as five tasks (M12 tasks 7–11), quests first. **R1 goes from 71 to 76 planned tasks** (91 with the reserve). At five a week M13 by task count moves from 22 to 29 March, and from 12 to about 20 April with the reserve; the building is well ahead of the plan (M12 task 4 closed 11 weeks before M12's planned end), so **the beta stays on 15 April 2027**. The OK covers the migrations, as long as no existing data is lost (a dump first) |
+| 27 Dec 2026 | **Three pending decisions approved** (project owner): a route's start town worked out from its line; everything on a published route may change, its line too, **as long as that never moves the meeting point of a ride-out already posted from it** (D89, with a test); Random as a card of its own. The rest of those rows stays pending review |
+| 27 Dec 2026 | **Pending review: quests from spots, as built** (M12 task 7, D85). (1) **A new draft goes straight on to its map** once its details are saved; names and photo rules are typed on each checkpoint's page afterwards, and publishing asks for them. (2) **At most 30 marks**, as the table had it. (3) **Without a route the marks aren't joined by a line** and the quest has no km: straight lines would look like the way to ride. (4) **"Next" is the first checkpoint, in their order, without a check-in**, also when they may be done in any order. (5) **A quest without a route can't become a library route** until one is added. Version 0.9.9 |
 | 27 Dec 2026 | **Pending review: Ride › Random** (M12 task 4, part 2; RK-134). (1) **A card of its own on the Ride tab**, under the Route library card, not a third chip beside Short and Long (DESIGN.md had it there): those chips pick the kind of ride-out to post, while Random needs a length and opens a route. (2) **Four lengths**: up to 40 km, 40–80 km (the default), 80–150 km, over 150 km; a route of exactly 80 km is in 40–80. (3) **"Haven't saved or ridden" is "haven't saved" for now**; ridden joins once rides are recorded (M8). (4) **Picked on the phone** from the published routes, as the library has 10–15. A visitor gets any route of that length. Version 0.9.8. |
 | 27 Dec 2026 | **Pending review: the route library in the app** (M12 task 4, part 1; RK-044, RK-045, RK-051, RK-130, D57, D61). (1) **Ride it opens Directions to the start** in the phone's maps app, as for ride-outs; starting Record with the route on the map waits for Record (M8 task 3, after the recording test). (2) **Cards draw the route's outline themselves**, an SVG from the line simplified to about 200 m, instead of a small map per card: no map tiles to load in a list of 15. (3) **One filter at a time** (All, a kind, Learner-friendly), worked out on the phone. (4) **Save is for signed-in riders**; the list and a route's page are open signed out (D32), with Share and Copy link for everyone. The link is `/roadkin/?route=<id>`, as ride-out links. (5) **Post as a ride-out fills in the destination** with the route's name; the meeting point stays the leader's pin. (6) **Challenge friends shows only while a published quest runs on the route**, with Open the quest. (7) **Top › Routes counts saves in 30 days**, a place and a count, never who saved; it is a tile across the row above Riders and Quests, with All routes under its list. (8) **Home › Saved routes shows how many** are still in the library; a route taken off stays on screen until the rider leaves, so a mistaken tap can be undone. (9) **The GPX file is made on the phone** from the line: its name and points only. Random (Ride tab) comes in part 2. Version 0.9.7. |
 | 27 Dec 2026 | **Pending review: the route library's database and admin** (M12 task 3; RK-051, RK-130, D57). (1) **The start town comes from the line**, with the ride-outs' town list (D73): "Starts in Rīga", "Starts near Talsi", instead of a start name typed in three languages. Town names are as the list writes them. (2) **No `created_by`**: as for quests and partners, the audit log says who made a route, so riders can't learn who is staff. (3) **Everything on a published route may change, its line too**, since a route earns nothing (a quest on it keeps its own rules). Only a draft is deleted, as riders may have saved the others; an archived route may be published again (a road closed for a season) and keeps when it was first published. (4) **One route per quest.** The quest editor's "Make a route from this quest" makes a draft with the quest's title, summary, line and learner flag, and its theme as the kind when the theme is one (coast, castles…); asked again, it opens the same route. A quest's new version, once published, takes over its route. (5) **A route may have no kind, or several**, kept in the library's order; no riding time and no "fast" kind (RK-150). (6) **A line stays inside the Baltics** (the box the GPX import and checkpoints use), with at most 2 000 points; so "Abroad" means Lithuania or Estonia for now. (7) **When a route was saved is the database's**, so a save can't be dated back to lift it in Top › Routes. Version 0.9.6. |

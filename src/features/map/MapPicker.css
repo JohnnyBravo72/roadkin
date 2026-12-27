@@ -131,3 +131,19 @@
 .map-pin--still {
   cursor: default;
 }
+
+/* One of several marks (PointsMap): the numbered ring inside a 44 px square a finger can grab. */
+.map-mark {
+  display: grid;
+  place-items: center;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+}
+
+.map-mark.is-picked .route-pin {
+  border-color: var(--sun);
+}

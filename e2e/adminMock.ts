@@ -216,7 +216,7 @@ export async function mockAdminServer(
     })
 
   await page.route(
-    /\/(auth\/v1\/(user|factors.*)|rest\/v1\/(rpc\/(my_staff_role|my_push_phones|copy_quest|move_quest_checkpoint|route_from_quest|(set_)?groups_for_everyone|chat_extras_switches|set_chat_extras)|admin_audit_log.*|partners.*|partner_locations.*|quest_themes.*|quests.*|quest_checkpoints.*|badges.*|official_challenges.*|routes.*))$/,
+    /\/(auth\/v1\/(user|factors.*)|rest\/v1\/(rpc\/(my_staff_role|my_push_phones|copy_quest|move_quest_checkpoint|save_quest_spots|route_from_quest|(set_)?groups_for_everyone|chat_extras_switches|set_chat_extras)|admin_audit_log.*|partners.*|partner_locations.*|quest_themes.*|quests.*|quest_checkpoints.*|badges.*|official_challenges.*|routes.*))$/,
     (route) => {
       const request = route.request()
       if (!request.url().startsWith(FAKE_SUPABASE_URL)) return route.fallback()
@@ -256,6 +256,33 @@ export async function mockAdminServer(
         if (!other) return json(route, false)
         ;[mine.position, other.position] = [other.position, mine.position]
         return json(route, true)
+      }
+      // All of a draft's marks at once (quest_spots.sql).
+      if (path.endsWith('/rpc/save_quest_spots')) {
+        if (level !== 'aal2' || role !== 'admin') {
+          return json(route, { code: '42501', message: 'admin.forbidden' }, 403)
+        }
+        const { quest, spots } = request.postDataJSON() as {
+          quest: string
+          spots: { id?: string; lat: number; lng: number }[]
+        }
+        const old = server.checkpoints.filter((c) => c.quest_id === quest)
+        server.checkpoints = [
+          ...server.checkpoints.filter((c) => c.quest_id !== quest),
+          ...spots.map(({ id, lat, lng }, i) => ({
+            ...(old.find((c) => c.id === id) ?? {
+              id: randomUUID(),
+              quest_id: quest,
+              name: {},
+              hint: null,
+              photo_rule: {},
+              radius_m: 50,
+            }),
+            position: i + 1,
+            location: `SRID=4326;POINT(${lng} ${lat})`,
+          })),
+        ]
+        return json(route, spots.length)
       }
       // A draft route from a quest, or the quest's own (routes.sql).
       if (path.endsWith('/rpc/route_from_quest')) {

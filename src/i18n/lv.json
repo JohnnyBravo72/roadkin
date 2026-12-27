@@ -1222,6 +1222,16 @@
       "pinMiddle": "Likt atzīmi kartes vidū",
       "use": "Izmantot šo vietu",
       "publicPlace": "Šī atzīme ir tuvu vietai, kur tu esi tagad. Satiecieties publiskā vietā, piemēram, degvielas uzpildes stacijā vai stāvlaukumā, nevis pie mājām."
+    },
+    "points": {
+      "mark": "Atzīme {{number}}",
+      "count_zero": "{{count}} atzīmju.",
+      "count_one": "{{count}} atzīme.",
+      "count_other": "{{count}} atzīmes.",
+      "full": "Vairāk pievienot nevar.",
+      "middle": "Likt atzīmi kartes vidū",
+      "remove": "Noņemt atzīmi {{number}}",
+      "undo": "Atsaukt"
     }
   },
   "rideOut": {
@@ -1808,8 +1818,8 @@
       "noRoute": "Maršruta vēl nav.",
       "addGpx": "Pievienot no GPX faila",
       "replaceGpx": "Aizstāt no GPX faila",
-      "gpxNote": "GPX fails no jebkura maršruta plānotāja. Tā līnija tiek vienkāršota līdz vajadzīgajam.",
-      "routeKept": "Publicēts uzdevums savu maršrutu patur.",
+      "gpxNote": "Nav obligāts. Bez maršruta braucēji redz numurētos kontrolpunktus un norādes līdz nākamajam. Ar maršrutu: GPX fails no jebkura maršruta plānotāja, līnija tiek vienkāršota līdz vajadzīgajam.",
+      "routeKept": "Publicēts uzdevums patur savu maršrutu vai paliek bez tā.",
       "routeSaved": "Maršruts saglabāts.",
       "history": "Vēsture",
       "historyQuest": "uzdevums",
@@ -1852,7 +1862,7 @@
       "publishErrors": {
         "noCheckpoints": "Vispirms pievieno vismaz vienu kontrolpunktu.",
         "checkpointTexts": "Katram kontrolpunktam vajag nosaukumu un foto noteikumu angliski un latviski.",
-        "needs": "Pirms publicēšanas uzdevumam vajag nosaukumu angliski un latviski un maršrutu.",
+        "needs": "Pirms publicēšanas uzdevumam vajag nosaukumu angliski un latviski.",
         "failed": "Neizdevās. Pārbaudi savienojumu un mēģini vēlreiz."
       },
       "status": {
@@ -1912,6 +1922,15 @@
         "cpOutside": "Izvēlies vietu Latvijā vai kaimiņvalstīs.",
         "cpRadius": "Izvēlies, cik tuvu braucējam jābūt.",
         "failed": "Neizdevās saglabāt. Pārbaudi savienojumu un mēģini vēlreiz."
+      },
+      "spots": {
+        "open": "Atzīmēt vietas kartē",
+        "title": "Vietas kartē",
+        "how": "Pieskaries kartei katrā kontrolpunkta vietā, vienā pēc otras. Velc atzīmi, lai to pārvietotu, pieskaries tai, lai noņemtu. Nosaukumu un foto noteikumu katrai pievieno pēc tam.",
+        "save": "Saglabāt atzīmes",
+        "saved": "Atzīmes saglabātas.",
+        "needsTexts": "Vajag nosaukumu un foto noteikumu",
+        "closed": "Mainīt var tikai melnraksta vietas. Vispirms kopē uzdevumu kā jaunu versiju."
       }
     },
     "routes": {
@@ -2592,7 +2611,9 @@
       "making": "Veido tavu kartīti…",
       "failed": "Kartīti neizdevās izveidot.",
       "notComplete": "Izpildi uzdevumu, lai izveidotu tā kartīti."
-    }
+    },
+    "marksMap": "Uzdevuma kontrolpunkti",
+    "toNext": "Norādes līdz {{number}}. kontrolpunktam"
   },
   "routes": {
     "title": "Maršrutu bibliotēka",

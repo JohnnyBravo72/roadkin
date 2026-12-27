@@ -3329,6 +3329,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      save_quest_spots: { Args: { quest: string; spots: Json }; Returns: number }
       search_riders: {
         Args: { query: string }
         Returns: Database["public"]["CompositeTypes"]["rider_card"][]
