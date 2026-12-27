@@ -347,11 +347,12 @@ describe('the other tabs', () => {
     )
   })
 
-  it('/map has its layers, and no riders or radar among them (M12 task 5, D30, D44)', async () => {
+  it('/map has its layers, and no riders or radar among them (M12 tasks 5 and 6, D30, D44)', async () => {
     renderAt('/map')
     await titled('Map')
     const layers = within(screen.getByRole('group', { name: 'Layers' }))
     expect(layers.getAllByRole('button').map((button) => button.textContent)).toEqual([
+      'Road reports',
       'Garages',
       'Food',
       'Fuel',

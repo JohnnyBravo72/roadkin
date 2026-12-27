@@ -3,15 +3,16 @@ import type { KinApiResult } from '../../lib/api/kin'
 import { pitstopPartners, type PartnerTexts } from '../../lib/api/partners'
 import { placesOf, type PlaceKind } from '../../lib/api/places'
 import { questCheckpointPlaces } from '../../lib/api/quests'
+import { roadReports, type RoadReport } from '../../lib/api/roadReports'
 import { partnerPath, placePath, questPath } from '../../app/paths'
 import type { LngLat } from './mapStyle'
 
 /**
- * The Map tab's layers (M12 task 5, RK-076, D57, D58). Road reports join with task 6. There is no
+ * The Map tab's layers (M12 task 5, RK-076, D57, D58). Road reports need an account. There is no
  * Riders and no Radar layer (D30, D44). Each layer is read only once it is shown; nothing asks
  * with the rider's position.
  */
-export const MAP_LAYERS = ['garages', 'food', 'fuel', 'views', 'checkpoints'] as const
+export const MAP_LAYERS = ['reports', 'garages', 'food', 'fuel', 'views', 'checkpoints'] as const
 export type MapLayer = (typeof MAP_LAYERS)[number]
 
 export interface MapItem {
@@ -21,7 +22,9 @@ export interface MapItem {
   name: string | PartnerTexts | null
   /** Under the name: a checkpoint's quest. */
   detail: PartnerTexts | null
-  source: 'partner' | 'osm' | 'quest'
+  source: 'partner' | 'osm' | 'quest' | 'report'
+  /** A road report, which has Still there and Gone instead of a page. */
+  report?: RoadReport
   sponsored: boolean
   point: LngLat
   /** Its page. */
@@ -29,7 +32,10 @@ export interface MapItem {
 }
 
 /** Where a layer's items come from: Pitstop categories, and an OpenStreetMap file. */
-const PLACES: Record<Exclude<MapLayer, 'checkpoints'>, { categories: string[]; osm: PlaceKind }> = {
+const PLACES: Record<
+  Exclude<MapLayer, 'checkpoints' | 'reports'>,
+  { categories: string[]; osm: PlaceKind }
+> = {
   garages: { categories: ['service', 'tow'], osm: 'service' },
   food: { categories: ['eat'], osm: 'eat' },
   fuel: { categories: [], osm: 'fuel' },
@@ -50,6 +56,25 @@ async function checkpoints(): Promise<KinApiResult<MapItem[]>> {
       sponsored: false,
       point: one.point,
       to: questPath(one.questId),
+    })),
+  }
+}
+
+async function reports(): Promise<KinApiResult<MapItem[]>> {
+  const result = await roadReports()
+  if (!result.ok) return result
+  return {
+    ok: true,
+    value: result.value.map((report) => ({
+      key: `report-${report.id}`,
+      layer: 'reports',
+      name: null,
+      detail: null,
+      source: 'report',
+      report,
+      sponsored: false,
+      point: report.point,
+      to: '',
     })),
   }
 }
@@ -82,8 +107,8 @@ async function partners(layer: MapLayer, slugs: string[]): Promise<KinApiResult<
 
 /** A layer's items; `complete` is false when one of its two sources couldn't be read. */
 export async function loadLayer(layer: MapLayer): Promise<{ items: MapItem[]; complete: boolean }> {
-  if (layer === 'checkpoints') {
-    const result = await checkpoints()
+  if (layer === 'checkpoints' || layer === 'reports') {
+    const result = await (layer === 'reports' ? reports() : checkpoints())
     return { items: result.ok ? result.value : [], complete: result.ok }
   }
   const { categories, osm } = PLACES[layer]
@@ -128,10 +153,11 @@ export function tapped(
     .map((one) => one.item)
 }
 
-const STORAGE_KEY = 'roadkin.mapLayers'
-const FIRST: MapLayer[] = ['garages', 'fuel', 'checkpoints']
+const STORAGE_KEY = 'roadkin.mapLayers.2'
+const FIRST: MapLayer[] = ['reports', 'garages', 'fuel', 'checkpoints']
 
-/** The layers the rider left on, kept on this phone; the first time garages, fuel and checkpoints. */
+/** The layers the rider left on, kept on this phone; the first time all but food and views. The
+ * key is new with road reports, so they start on for everyone. */
 export function rememberedLayers(): MapLayer[] {
   try {
     const stored: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')

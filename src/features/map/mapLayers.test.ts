@@ -29,8 +29,8 @@ describe('tapped', () => {
 describe('remembered layers', () => {
   afterEach(() => localStorage.clear())
 
-  it('start with garages, fuel and checkpoints, then are what the rider left on', () => {
-    expect(rememberedLayers()).toEqual(['garages', 'fuel', 'checkpoints'])
+  it('start with road reports, garages, fuel and checkpoints, then are what the rider left on', () => {
+    expect(rememberedLayers()).toEqual(['reports', 'garages', 'fuel', 'checkpoints'])
     rememberLayers([])
     expect(rememberedLayers()).toEqual([])
     rememberLayers(['views', 'food'])
@@ -38,9 +38,9 @@ describe('remembered layers', () => {
   })
 
   it('ignore what they do not know', () => {
-    localStorage.setItem('roadkin.mapLayers', '["radar", "fuel"]')
+    localStorage.setItem('roadkin.mapLayers.2', '["radar", "fuel"]')
     expect(rememberedLayers()).toEqual(['fuel'])
-    localStorage.setItem('roadkin.mapLayers', '{')
-    expect(rememberedLayers()).toEqual(['garages', 'fuel', 'checkpoints'])
+    localStorage.setItem('roadkin.mapLayers.2', '{')
+    expect(rememberedLayers()).toEqual(['reports', 'garages', 'fuel', 'checkpoints'])
   })
 })

@@ -190,6 +190,9 @@ function defaultAnswer(request: RecordedRequest): Answer {
       // mocks routes (routesMock.ts), which sees requests first. The Map tab reads the quests'
       // checkpoints (M12 task 5): none, unless the test mocks quests (questsMock.ts).
       return { status: 200, body: [] }
+    case '/rest/v1/rpc/road_reports_now':
+      // Road reports on the Map tab (M12 task 6): none, unless the test mocks them.
+      return { status: 200, body: [] }
     case '/rest/v1/rpc/my_official_challenges':
       // The Ride tab shows the official challenges the rider joined (M11 task 3): none, unless
       // the test mocks them (officialMock.ts), which sees requests first.
