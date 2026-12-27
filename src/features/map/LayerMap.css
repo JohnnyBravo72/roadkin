@@ -169,3 +169,122 @@
 .map-found__text small {
   color: var(--muted);
 }
+
+/* Road reports (task 6): gold, never red, since they aren't an SOS. The age is part of the pin. */
+.map-dot.is-reports {
+  border-radius: 3px;
+  background: var(--sun);
+}
+
+.report-pin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.report-pin span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--night);
+  border-radius: 8px;
+  background: var(--sun);
+  color: var(--night);
+  font-weight: 800;
+}
+
+.report-pin.is-accident span {
+  background: var(--night);
+  border-color: var(--sun);
+  color: var(--sun);
+}
+
+.report-pin small {
+  padding: 0 5px;
+  border-radius: 6px;
+  background: var(--night);
+  color: var(--paper);
+  font-size: var(--fs-body-xs);
+  white-space: nowrap;
+}
+
+.map-report {
+  position: absolute;
+  left: var(--gut-l);
+  right: var(--gut-r);
+  bottom: calc(var(--chrome-clearance) + 52px);
+  z-index: 2;
+  display: flex;
+  gap: 10px;
+}
+
+.map-report__btn {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 10px;
+  border: 2px solid var(--accent);
+  background: var(--night-2);
+  color: var(--paper);
+}
+
+.map-found__report {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 16px 12px;
+}
+
+.map-found__report small {
+  color: var(--muted);
+}
+
+.map-found__votes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.map-found__report .btn {
+  min-height: var(--touch-min);
+}
+
+.map-found__report .btn[aria-pressed='true'] {
+  border-color: var(--moss);
+  color: var(--moss);
+}
+
+.report-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.report-sheet > * {
+  margin: 0;
+}
+
+/* Clear of the sheet's close button. */
+.report-sheet__title {
+  padding-right: 52px;
+}
+
+.report-sheet__kinds {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.report-sheet__kinds .btn {
+  min-width: 0;
+  padding-inline: 8px;
+}

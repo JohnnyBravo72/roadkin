@@ -856,6 +856,7 @@
       "title": "Map",
       "layersLabel": "Layers",
       "layers": {
+        "reports": "Road reports",
         "garages": "Garages",
         "food": "Food",
         "fuel": "Fuel",
@@ -2943,6 +2944,51 @@
       "allRoutes": "All routes",
       "saves_one": "{{count}} save",
       "saves_other": "{{count}} saves"
+    }
+  },
+  "roadReports": {
+    "title": "Add your report",
+    "accident": "Accident",
+    "observation": "Observation",
+    "signIn": "Sign in to see other riders' road reports and add your own.",
+    "accidentTitle": "Report an accident",
+    "observationTitle": "What's on the road?",
+    "hurt": "Someone hurt? Call 112 first.",
+    "call112": "Call 112",
+    "noHelp": "A report only warns other riders. It brings no help.",
+    "stopped": "Only when you have stopped. It is reported where you are now, and nobody sees who reported it.",
+    "reportHere": "Report an accident here",
+    "sending": "Finding where you are…",
+    "offline": "You're offline. Try again when there is a network.",
+    "thanks": "Reported. Thank you: riders behind you see it now.",
+    "already": "It was reported already. You confirmed it is still there.",
+    "kinds": {
+      "accident": "Accident",
+      "gravel": "Gravel",
+      "roadworks": "Roadworks",
+      "oil": "Oil",
+      "animals": "Animals",
+      "pothole": "Pothole",
+      "water": "Water",
+      "obstacle": "Obstacle",
+      "broken_down_vehicle": "Broken-down vehicle",
+      "poor_visibility": "Poor visibility"
+    },
+    "lastSeen": "Last seen {{when}}",
+    "stillThere": "Still there",
+    "gone": "Gone",
+    "voted": "Thank you. The map is more up to date.",
+    "ended": "It was gone already.",
+    "hide": "Take off the map (staff)",
+    "hidden": "Taken off the map.",
+    "hideFailed": "That didn't work. Open the admin area and type your code first.",
+    "problems": {
+      "poorAccuracy": "The phone doesn't know well enough where you are. Wait a moment under open sky and try again.",
+      "tooMany": "That is a lot for one hour. Try again later.",
+      "denied": "RoadKin isn't allowed to use your location, which a report needs. Allow it in the phone's settings.",
+      "noPosition": "Your position isn't available right now. Try again in a moment.",
+      "suspended": "Your account is suspended, so you can't report. SOS still works.",
+      "failed": "That didn't work. Check your connection and try again."
     }
   }
 }

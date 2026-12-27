@@ -2642,6 +2642,7 @@ export type Database = {
           urgent: boolean
         }[]
       }
+      hide_road_report: { Args: { report: string }; Returns: boolean }
       invite_to_group: {
         Args: { group_id: string; rider: string }
         Returns: string
@@ -3277,6 +3278,16 @@ export type Database = {
         }
         Returns: string
       }
+      report_road: {
+        Args: {
+          accuracy: number
+          kind: string
+          lat: number
+          lng: number
+          subtype: string
+        }
+        Returns: string
+      }
       request_help: {
         Args: {
           accuracy: number
@@ -3347,6 +3358,20 @@ export type Database = {
         Returns: {
           bucket_id: string
           name: string
+        }[]
+      }
+      road_reports_now: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          confirmed_at: string
+          created_at: string
+          id: string
+          kind: string
+          lat: number
+          lng: number
+          mine: boolean
+          my_vote: boolean
+          subtype: string
         }[]
       }
       route_from_quest: { Args: { quest: string }; Returns: string }
@@ -3519,6 +3544,10 @@ export type Database = {
         Returns: undefined
       }
       withdraw_kin_request: { Args: { rider: string }; Returns: boolean }
+      vote_road_report: {
+        Args: { report: string; still_there: boolean }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never

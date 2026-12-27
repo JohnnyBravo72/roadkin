@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/icons/Icon'
-import { loadMapLibre, loadStyle } from './loadMapLibre'
+import { ago } from './ago'
+import { loadMapLibre, loadStyle, type MapLibre } from './loadMapLibre'
 import { tapped, type MapItem } from './mapLayers'
 import type { GeoJSONSource, Map as MapLibreMap } from './maplibre'
 import { LATVIA_VIEW, mapCredit, withCredit, type LngLat } from './mapStyle'
@@ -15,11 +16,14 @@ let lastView: { center: LngLat; zoom: number } | null = null
 
 const collection = (items: MapItem[]) => ({
   type: 'FeatureCollection' as const,
-  features: items.map((item) => ({
-    type: 'Feature' as const,
-    geometry: { type: 'Point' as const, coordinates: item.point },
-    properties: { layer: item.layer, big: item.source !== 'osm' },
-  })),
+  // Road reports are pins of their own.
+  features: items
+    .filter((item) => !item.report)
+    .map((item) => ({
+      type: 'Feature' as const,
+      geometry: { type: 'Point' as const, coordinates: item.point },
+      properties: { layer: item.layer, big: item.source !== 'osm' },
+    })),
 })
 
 /**
@@ -34,9 +38,10 @@ export function LayerMap({
   items: MapItem[]
   onTap: (found: MapItem[]) => void
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const container = useRef<HTMLDivElement>(null)
   const map = useRef<MapLibreMap | null>(null)
+  const library = useRef<MapLibre | null>(null)
   const moved = useRef(lastView !== null)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [attempt, setAttempt] = useState(0)
@@ -141,6 +146,7 @@ export function LayerMap({
         })
         map_.on('click', (event) => tap.current(event.point))
         map.current = map_
+        library.current = lib
       })
       .catch(() => {
         if (!cancelled) setStatus('error')
@@ -155,6 +161,33 @@ export function LayerMap({
   useEffect(() => {
     if (status === 'ready') map.current?.getSource<GeoJSONSource>(ITEMS)?.setData(collection(items))
   }, [status, items])
+
+  // Road reports: gold pins with their age, buttons of their own (also from the keyboard).
+  useEffect(() => {
+    const current = map.current
+    const lib = library.current
+    if (status !== 'ready' || !current || !lib) return
+    const markers = items.flatMap((item) => {
+      if (!item.report) return []
+      const when = ago(item.report.confirmedAt, i18n.language)
+      const element = document.createElement('button')
+      element.type = 'button'
+      element.className = `report-pin${item.report.what === 'accident' ? ' is-accident' : ''}`
+      const mark = document.createElement('span')
+      mark.textContent = '!'
+      const label = document.createElement('small')
+      label.textContent = when
+      element.append(mark, label)
+      const marker = new lib.Marker({ element }).setLngLat(item.point).addTo(current)
+      element.setAttribute('aria-label', `${t(`roadReports.kinds.${item.report.what}`)}, ${when}`)
+      element.addEventListener('click', (event) => {
+        event.stopPropagation()
+        tap.current(current.project(item.point))
+      })
+      return [marker]
+    })
+    return () => markers.forEach((marker) => marker.remove())
+  }, [status, items, t, i18n.language])
 
   useEffect(() => {
     const current = map.current

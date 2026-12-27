@@ -865,6 +865,7 @@
       "title": "Karte",
       "layersLabel": "Slāņi",
       "layers": {
+        "reports": "Ceļa ziņas",
         "garages": "Servisi",
         "food": "Ēdināšana",
         "fuel": "Degviela",
@@ -3005,6 +3006,51 @@
       "saves_zero": "{{count}} saglabāšanu",
       "saves_one": "{{count}} saglabāšana",
       "saves_other": "{{count}} saglabāšanas"
+    }
+  },
+  "roadReports": {
+    "title": "Pievienot ziņu",
+    "accident": "Negadījums",
+    "observation": "Novērojums",
+    "signIn": "Pieraksties, lai redzētu citu braucēju ziņas par ceļu un pievienotu savas.",
+    "accidentTitle": "Ziņot par negadījumu",
+    "observationTitle": "Kas ir uz ceļa?",
+    "hurt": "Kāds cietis? Vispirms zvani 112.",
+    "call112": "Zvanīt 112",
+    "noHelp": "Ziņa tikai brīdina citus braucējus. Palīdzību tā neizsauc.",
+    "stopped": "Tikai tad, kad stāvi. Ziņa tiek pievienota vietā, kur esi tagad, un neviens neredz, kas to pievienoja.",
+    "reportHere": "Ziņot par negadījumu šeit",
+    "sending": "Nosaka, kur tu esi…",
+    "offline": "Nav savienojuma. Mēģini vēlreiz, kad būs tīkls.",
+    "thanks": "Pievienots. Paldies: braucēji aiz tevis to jau redz.",
+    "already": "Par to jau bija ziņots. Tavs apstiprinājums, ka tas vēl ir tur, ir saglabāts.",
+    "kinds": {
+      "accident": "Negadījums",
+      "gravel": "Grants",
+      "roadworks": "Ceļa darbi",
+      "oil": "Eļļa",
+      "animals": "Dzīvnieki",
+      "pothole": "Bedre",
+      "water": "Ūdens",
+      "obstacle": "Šķērslis",
+      "broken_down_vehicle": "Salūzis auto",
+      "poor_visibility": "Slikta redzamība"
+    },
+    "lastSeen": "Pēdējoreiz manīts {{when}}",
+    "stillThere": "Vēl ir",
+    "gone": "Vairs nav",
+    "voted": "Paldies. Karte ir precīzāka.",
+    "ended": "Tā jau vairs nebija.",
+    "hide": "Noņemt no kartes (komanda)",
+    "hidden": "Noņemts no kartes.",
+    "hideFailed": "Neizdevās. Vispirms atver administrēšanu un ievadi savu kodu.",
+    "problems": {
+      "poorAccuracy": "Tālrunis pietiekami precīzi nezina, kur tu esi. Uzgaidi brīdi zem klajas debess un mēģini vēlreiz.",
+      "tooMany": "Vienai stundai tas ir daudz. Mēģini vēlāk.",
+      "denied": "RoadKin nav atļauts izmantot tavu atrašanās vietu, bet ziņai tā ir vajadzīga. Atļauj to tālruņa iestatījumos.",
+      "noPosition": "Tava atrašanās vieta šobrīd nav pieejama. Mēģini vēlreiz pēc brīža.",
+      "suspended": "Tavs konts ir apturēts, tāpēc ziņot nevar. SOS joprojām darbojas.",
+      "failed": "Neizdevās. Pārbaudi savienojumu un mēģini vēlreiz."
     }
   }
 }

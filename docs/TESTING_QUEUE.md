@@ -580,3 +580,13 @@ Version 0.9.14 · a phone with the installed app, signed out is fine
 3. Tap a dot: a card says what is there. Open a fuel station, then Back: the map is where you left it.
 4. Turn some layers off, close the app and open it again: the same layers are on.
 5. In sunlight, can you tell the layers' dots apart?
+
+### 67. Road reports (M12 task 6, RK-196, RK-197, RK-071)
+Version 0.9.15 · two phones signed in as different riders (A and B), outdoors; a moderator's account for step 6. **Don't call 112**
+
+1. On A, Map › + Observation › Gravel: "Reported". A gold pin with its age is where A stands.
+2. On B, the pin is on the map within a minute. Tap it: "Last seen …", with nothing about who. Still there.
+3. On B, report Gravel at the same spot: "It was reported already", and there is still one pin.
+4. On A, tap the pin › Gone: it goes, and on B within a minute.
+5. + Accident: "Someone hurt? Call 112 first." stands above the report button. Close it: nothing was reported.
+6. As a moderator with the code typed, Take off the map (staff) removes B's report.
