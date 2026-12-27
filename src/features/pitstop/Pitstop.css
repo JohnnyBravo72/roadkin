@@ -183,6 +183,11 @@
   gap: 10px;
 }
 
+/* Routes (M12 task 4) across the row, above Riders and Quests. */
+.top-tile--wide {
+  grid-column: 1 / -1;
+}
+
 .top-tile {
   display: flex;
   flex-direction: column;

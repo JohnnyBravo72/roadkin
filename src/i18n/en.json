@@ -2555,6 +2555,63 @@
       "notComplete": "Complete the quest to make its card."
     }
   },
+  "routes": {
+    "title": "Route library",
+    "routeTitle": "Route",
+    "intro": "Roads picked by RoadKin. Save one for later, ride it, or post it as a ride-out.",
+    "filter": "Show routes",
+    "all": "All",
+    "learner": "Learner-friendly",
+    "kindsLabel": "Kind of road",
+    "kinds": {
+      "coast": "Coast",
+      "twisties": "Twisties",
+      "forest": "Forest",
+      "castles": "Castles",
+      "abroad": "Abroad"
+    },
+    "surfaces": {
+      "paved": "Paved",
+      "some_gravel": "Some gravel",
+      "gravel": "Gravel"
+    },
+    "loading": "Loading routes…",
+    "failed": "The routes didn't load. Check your connection and try again.",
+    "missing": "This route isn't in the library any more.",
+    "none": "No routes in the library yet.",
+    "noneHere": "No routes of this kind yet.",
+    "startsIn": "Starts in {{town}}",
+    "startsNear": "Starts near {{town}}",
+    "saveLabel": "Save {{title}}",
+    "save": "Save",
+    "saved": "Saved",
+    "savedToast": "Saved. You'll find it on Home, under Saved routes.",
+    "removedToast": "Taken off your saved routes.",
+    "saveFailed": "That didn't work. Check your connection and try again.",
+    "previewNote": "A draft: riders don't see it yet.",
+    "mapLabel": "The route on the map",
+    "rideTitle": "Ride this route",
+    "rideIt": "Ride it",
+    "rideItNote": "Opens your maps app with directions to where the route starts.",
+    "nearStart": "See how far the start is from you. Worked out on this phone: your position is never sent or kept.",
+    "gpx": "Download GPX",
+    "gpxNote": "The route as a file for a GPS unit or another app.",
+    "keepTitle": "Save and share",
+    "post": "Post as a ride-out",
+    "questNote": "A quest runs on this route: {{quest}}.",
+    "challenge": "Challenge friends",
+    "openQuest": "Open the quest",
+    "signIn": "Sign in to save routes and post them as ride-outs.",
+    "share": "Share",
+    "copy": "Copy link",
+    "copied": "Link copied.",
+    "copyFailed": "The link couldn't be copied.",
+    "shareText": "{{title}}, a route on RoadKin: {{link}}",
+    "savedTitle": "Saved routes",
+    "savedNone": "No saved routes yet. Save one from the route library and it waits here.",
+    "openLibrary": "Open the route library",
+    "rideHint": "Roads picked by RoadKin, for a day out."
+  },
   "points": {
     "title": "Points",
     "loading": "Loading your points…",
@@ -2809,7 +2866,15 @@
       "completions_one": "{{count}} time",
       "completions_other": "{{count}} times",
       "questCount_one": "{{count}} quest",
-      "questCount_other": "{{count}} quests"
+      "questCount_other": "{{count}} quests",
+      "routes": "Routes",
+      "routesHint": "Saved most in 30 days",
+      "routesTitle": "Top routes",
+      "routesIntro": "The library's routes riders saved most in the last 30 days.",
+      "routesNone": "No route has been saved in the last 30 days yet.",
+      "allRoutes": "All routes",
+      "saves_one": "{{count}} save",
+      "saves_other": "{{count}} saves"
     }
   }
 }

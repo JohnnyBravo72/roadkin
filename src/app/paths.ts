@@ -23,8 +23,13 @@ export const paths = {
   pitstopService: '/pitstop/services/:category',
   pitstopPartner: '/pitstop/partners/:partnerId',
   pitstopPlace: '/pitstop/places/:kind/:placeId',
-  /** Pitstop › Top › Quests or Bikers (M12 task 2, part 2). */
+  /** Pitstop › Top › Routes, Bikers or Quests (M12 task 2, part 2; Routes from task 4). */
   pitstopTop: '/pitstop/top/:list',
+  /** The route library (M12 task 4): the list, the rider's saved routes, and one route's page; also
+   * where a shared link (/roadkin/?route=<id>) opens. */
+  routes: '/routes',
+  savedRoutes: '/routes/saved',
+  route: '/routes/:routeId',
   // From Ride
   rideNew: '/ride/new',
   /** One ride-out; also where a shared link (/roadkin/?ride=<id>) opens. */
@@ -179,6 +184,11 @@ export function rideNewPath(
   return query ? `${paths.rideNew}?${query}` : paths.rideNew
 }
 
+/** One library route's page (M12 task 4). */
+export function routePath(routeId: string): string {
+  return paths.route.replace(':routeId', encodeURIComponent(routeId))
+}
+
 /** One ride-out's page. */
 export function rideOutPath(rideId: string): string {
   return paths.rideOut.replace(':rideId', encodeURIComponent(rideId))
@@ -277,8 +287,8 @@ export function questListPath(kind: 'thematic' | 'partners'): string {
   return paths.questList.replace(':kind', kind)
 }
 
-/** One quest's page. */
-export function topPath(list: 'quests' | 'bikers'): string {
+/** Pitstop › Top › one list. */
+export function topPath(list: 'routes' | 'quests' | 'bikers'): string {
   return paths.pitstopTop.replace(':list', list)
 }
 

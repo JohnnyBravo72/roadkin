@@ -363,7 +363,7 @@ describe('the other tabs', () => {
     },
   )
 
-  it('/pitstop shows Top (Riders, Quests), then Services (M12 task 2)', async () => {
+  it('/pitstop shows Top (Routes, Riders, Quests), then Services (M12 tasks 2 and 4)', async () => {
     renderAt('/pitstop')
     await titled('Pitstop')
     const headings = screen.getAllByRole('heading', { level: 2 })
@@ -373,6 +373,6 @@ describe('the other tabs', () => {
       within(top)
         .getAllByRole('link')
         .map((link) => link.getAttribute('href')),
-    ).toEqual(['/pitstop/top/bikers', '/pitstop/top/quests'])
+    ).toEqual(['/pitstop/top/routes', '/pitstop/top/bikers', '/pitstop/top/quests'])
   })
 })

@@ -521,3 +521,11 @@ Version 0.9.6 · an admin account with its code, and a GPX file of a route in La
 3. Add cover, then Publish route (two taps): it says "Route published." Archive route, then Publish again: it comes back.
 4. Admin › Quests › a quest with a route: under Route library, Make a route from this quest. A draft route opens with the quest's title, line and learner flag, and the quest picked. Back on the quest, Route library links to it.
 5. Riders don't see routes yet (the app comes with M12 task 4). Archive the test route from step 3 and delete the draft from step 4 afterwards.
+### 59. The route library in the app (M12 task 4, part 1, RK-044, RK-045, RK-051, RK-130)
+Version 0.9.7 · a phone with the installed app; at least one published route from entry 58
+
+1. Signed out, Ride › Route library: the published routes with their outline, km, surface and where they start; the filters show only the routes of that kind. No Save button.
+2. Open a route: its map with "© OpenStreetMap contributors", Ride it opens the phone's maps app with directions to the start, Download GPX gives a file that a GPS app opens. Copy link, then open the link in another browser: the route's page opens.
+3. Signed in, tap + on a card: "Saved…". Home shows Saved routes with 1; it lists the route. Take it off there: it stays until you go back, and Home then shows no count.
+4. On a route with a published quest: Challenge friends and Open the quest. Post as a ride-out opens the ride-out form with the route's name as the destination.
+5. Pitstop › Top › Routes: the route with "1 save" after step 3 (save it again first); All routes opens the library.

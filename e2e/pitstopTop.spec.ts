@@ -57,7 +57,7 @@ test('a visitor sees Top quests by completions; Riders asks to sign in', async (
   await mockPitstop(page)
   await mockTop(page, { quests: QUESTS })
   await page.goto('/pitstop')
-  await expect(page.locator('.top-tile b')).toHaveText(['Riders', 'Quests'])
+  await expect(page.locator('.top-tile b')).toHaveText(['Routes', 'Riders', 'Quests'])
   await page.getByRole('link', { name: /^Quests/ }).click()
   await expect(page.getByRole('heading', { name: 'Top quests', level: 1 })).toBeVisible()
   await expect(page.locator('.top-list__place')).toHaveText(['1', '2'])

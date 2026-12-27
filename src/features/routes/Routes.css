@@ -1,0 +1,136 @@
+/* The route library (M12 task 4; DESIGN.md, Route library): cards with the route's outline, and a
+   route's page. */
+.route-cards {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.route-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 0;
+}
+
+.route-card__link {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 14px;
+  min-height: 88px;
+  padding: 12px 4px 12px 14px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.route-sketch {
+  flex: none;
+  width: 88px;
+  height: 53px;
+  border-radius: 12px;
+  background: var(--night-3);
+}
+
+.route-sketch path {
+  fill: none;
+  stroke: var(--visor);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.route-card__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+}
+
+.route-card__title {
+  font-family: var(--f-display);
+  font-size: var(--fs-body);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.route-card__facts,
+.route-card__body small {
+  color: var(--muted);
+  font-size: var(--fs-body-s);
+}
+
+.route-save {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  margin: 8px 8px 0 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: none;
+  color: var(--paper);
+  cursor: pointer;
+}
+
+.route-save[aria-pressed='true'] {
+  border-color: var(--moss);
+  color: var(--moss);
+}
+
+/* A route's page. */
+.route-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.route-tags li {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--paper-soft);
+  font-size: var(--fs-body-s);
+}
+
+.route-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Home › Saved routes and the Ride tab's way in. */
+.route-library-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  padding: 14px 16px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.route-library-link > .i {
+  flex: none;
+  color: var(--visor);
+}
+
+.route-library-link span {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.route-library-link small {
+  color: var(--muted);
+  font-size: var(--fs-body-s);
+}

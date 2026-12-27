@@ -161,13 +161,15 @@ export function partner(
   }
 }
 
-/** Pitstop › Top (M12 task 2, part 2): the two lists as the database's functions answer them. */
+/** Pitstop › Top (M12 task 2, part 2, and task 4): the lists as the database's functions answer them. */
 export async function mockTop(
   page: Page,
   {
     quests = [],
     bikers = [],
+    routes = [],
   }: {
+    routes?: { place: number; route_id: string; title: Record<string, string>; saves: number }[]
     quests?: {
       place: number
       quest_id: string
@@ -198,4 +200,5 @@ export async function mockTop(
   }
   await page.route(/\/rest\/v1\/rpc\/top_quests$/, answer(quests))
   await page.route(/\/rest\/v1\/rpc\/top_bikers$/, answer(bikers))
+  await page.route(/\/rest\/v1\/rpc\/top_routes$/, answer(routes))
 }
