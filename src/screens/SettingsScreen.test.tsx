@@ -347,21 +347,18 @@ describe('the other tabs', () => {
     )
   })
 
-  it.each([['/map', 'Map', ['Road conditions', 'Places', 'Add your report']]])(
-    '%s shows what is coming, with nothing to tap',
-    async (path, title, cards) => {
-      renderAt(path)
-      await titled(title)
-      const headings = screen.getAllByRole('heading', { level: 2 })
-      expect(headings.map((heading) => heading.textContent)).toEqual(cards)
-      for (const heading of headings) {
-        const card = heading.closest('section')!
-        expect(card).toHaveTextContent('Soon')
-        expect(within(card).queryByRole('link')).toBeNull()
-        expect(within(card).queryByRole('button')).toBeNull()
-      }
-    },
-  )
+  it('/map has its layers, and no riders or radar among them (M12 task 5, D30, D44)', async () => {
+    renderAt('/map')
+    await titled('Map')
+    const layers = within(screen.getByRole('group', { name: 'Layers' }))
+    expect(layers.getAllByRole('button').map((button) => button.textContent)).toEqual([
+      'Garages',
+      'Food',
+      'Fuel',
+      'Views',
+      'Checkpoints',
+    ])
+  })
 
   it('/pitstop shows Top (Routes, Riders, Quests), then Services (M12 tasks 2 and 4)', async () => {
     renderAt('/pitstop')

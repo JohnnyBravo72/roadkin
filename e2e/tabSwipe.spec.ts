@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { INTRO_SEEN_STORAGE_KEY } from './fakeSupabase'
 import { startInLanguage } from './helpers'
+import { fakeOpenFreeMap } from './openFreeMapMock'
 import { mockProfileServer } from './profileMock'
 import { mockSupabaseAuth, startSignedIn } from './supabaseMock'
 
@@ -12,6 +13,7 @@ import { mockSupabaseAuth, startSignedIn } from './supabaseMock'
 test.use({ storageState: { cookies: [], origins: [] } })
 
 async function start(page: Page) {
+  await fakeOpenFreeMap(page.context())
   await mockSupabaseAuth(page)
   await mockProfileServer(page, { display_name: 'Anna Ozola' })
   await page.addInitScript((key) => localStorage.setItem(key, '1'), INTRO_SEEN_STORAGE_KEY)
@@ -64,7 +66,12 @@ test('a sideways swipe moves to the next tab in the tab bar, and back; never rou
   await left(page)
   await expect(page).toHaveURL(/\/map$/)
   await heading(page, 'Map')
+  // A swipe on the map moves the map; beside the title it still changes the tab.
   await left(page)
+  await page.waitForTimeout(300)
+  await expect(page).toHaveURL(/\/map$/)
+  const title = (await page.locator('.map-tab .first-row').boundingBox())!
+  await swipe(page, [270, title.y + 22], [60, title.y + 22])
   await expect(page).toHaveURL(/\/pitstop$/)
   await heading(page, 'Pitstop')
   await left(page)

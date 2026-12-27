@@ -854,13 +854,24 @@
     },
     "map": {
       "title": "Map",
-      "intro": "What's happening on the road, and places worth a stop.",
-      "conditions": "Road conditions",
-      "conditionsText": "Accidents and observations from other riders, with how long ago.",
-      "places": "Places",
-      "placesText": "Partners, bike services and quest checkpoints.",
-      "report": "Add your report",
-      "reportText": "Warn the riders behind you about an accident or something on the road."
+      "layersLabel": "Layers",
+      "layers": {
+        "garages": "Garages",
+        "food": "Food",
+        "fuel": "Fuel",
+        "views": "Views",
+        "checkpoints": "Checkpoints"
+      },
+      "kinds": {
+        "garages": "Bike service",
+        "food": "Place to eat",
+        "fuel": "Fuel station",
+        "views": "Viewpoint",
+        "checkpoints": "Checkpoint"
+      },
+      "found": "Here",
+      "closeFound": "Close",
+      "missing": "Some places couldn't load. Turn the layer off and on to try again."
     },
     "pitstop": {
       "title": "Pitstop",

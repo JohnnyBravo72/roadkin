@@ -863,13 +863,24 @@
     },
     "map": {
       "title": "Karte",
-      "intro": "Kas notiek uz ceļa un kur vērts apstāties.",
-      "conditions": "Ceļa apstākļi",
-      "conditionsText": "Citu braucēju ziņas par negadījumiem un novērojumiem, ar to, cik sen.",
-      "places": "Vietas",
-      "placesText": "Partneri, motoservisi un misiju kontrolpunkti.",
-      "report": "Pievienot ziņu",
-      "reportText": "Brīdini aiz tevis braucošos par negadījumu vai kaut ko uz ceļa."
+      "layersLabel": "Slāņi",
+      "layers": {
+        "garages": "Servisi",
+        "food": "Ēdināšana",
+        "fuel": "Degviela",
+        "views": "Skati",
+        "checkpoints": "Kontrolpunkti"
+      },
+      "kinds": {
+        "garages": "Moto serviss",
+        "food": "Ēdināšanas vieta",
+        "fuel": "Degvielas uzpildes stacija",
+        "views": "Skatu vieta",
+        "checkpoints": "Kontrolpunkts"
+      },
+      "found": "Šeit",
+      "closeFound": "Aizvērt",
+      "missing": "Dažas vietas neizdevās ielādēt. Izslēdz un ieslēdz slāni, lai mēģinātu vēlreiz."
     },
     "pitstop": {
       "title": "Pitstops",

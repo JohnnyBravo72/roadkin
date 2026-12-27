@@ -1,0 +1,171 @@
+/*
+ * The Map tab (M12 task 5): the title row and the layer chips on night, the map from there to the
+ * screen's bottom edge, under the floating tab bar. The credit and the tapped places sit above it.
+ */
+.map-tab {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.map-tab__head {
+  flex: none;
+  padding-top: var(--first-row);
+}
+
+.map-tab__layers {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding: 10px var(--gut-r) 10px var(--gut-l);
+  scrollbar-width: none;
+}
+
+.map-tab__layers::-webkit-scrollbar {
+  display: none;
+}
+
+.map-tab__layers .chip {
+  flex: none;
+}
+
+/* Each layer's own dot, as on the map: the chips are its legend. */
+.map-dot {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border: 2px solid var(--night);
+  border-radius: 50%;
+  background: var(--night);
+}
+
+.map-dot.is-garages {
+  background: var(--sun);
+}
+
+.map-dot.is-food {
+  background: var(--moss);
+}
+
+.map-dot.is-fuel {
+  background: var(--paper);
+}
+
+.map-dot.is-views {
+  background: var(--muted);
+}
+
+.map-dot.is-checkpoints {
+  border-color: var(--visor);
+}
+
+.layer-map {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: var(--night-3);
+}
+
+/* Sized, not positioned: MapLibre's own CSS makes the map's container position: relative. */
+.layer-map__canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.layer-map .maplibregl-ctrl-bottom-left {
+  bottom: var(--chrome-clearance);
+}
+
+.layer-map__status {
+  position: absolute;
+  inset: 0 0 var(--chrome-clearance);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+  color: var(--paper);
+}
+
+.layer-map__status[role='status'] {
+  pointer-events: none;
+}
+
+.layer-map__locate {
+  position: absolute;
+  top: 12px;
+  right: var(--gut-r);
+  z-index: 2;
+}
+
+.layer-map__note,
+.map-tab__note {
+  position: absolute;
+  top: 12px;
+  left: var(--gut-l);
+  right: calc(var(--gut-r) + 56px);
+  z-index: 2;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  background: var(--night-2);
+  font-size: var(--fs-body-s);
+}
+
+.map-tab__body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+/* What a tap found: above the credit, each a row that opens its page. */
+.map-found {
+  position: absolute;
+  left: var(--gut-l);
+  right: var(--gut-r);
+  bottom: calc(var(--chrome-clearance) + 52px);
+  z-index: 2;
+  max-height: 60%;
+  overflow-y: auto;
+}
+
+.map-found__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 6px 0 16px;
+}
+
+.map-found__head h2 {
+  margin: 0;
+}
+
+.map-found ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.map-found__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--btn-h);
+  padding: 8px 16px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.map-found__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.map-found__text small {
+  color: var(--muted);
+}
