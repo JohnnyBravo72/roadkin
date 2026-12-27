@@ -10,7 +10,9 @@ import {
   tabBar,
   toastRegion,
 } from './helpers'
+import { fakeOpenFreeMap } from './openFreeMapMock'
 import { mockPitstop } from './pitstopMock'
+import { mockQuestsServer } from './questsMock'
 
 /**
  * The SOS pill (DESIGN.md §4): level with every screen's first row, top right, the same place on
@@ -166,6 +168,9 @@ for (const lang of LANGUAGE_CODES) {
         await startInLanguage(page, lang)
         // Pitstop reads its partners, also for a guest (D32).
         await mockPitstop(page)
+        // The Map tab reads its tiles and the quests' checkpoints.
+        await fakeOpenFreeMap(page.context())
+        await mockQuestsServer(page, [])
         if (notch) await simulateNotch(page)
       })
 

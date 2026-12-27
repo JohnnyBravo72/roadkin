@@ -571,3 +571,12 @@ Version 0.9.13 · an admin account with its code; a rider's phone
 1. Admin › Partners › a published partner: Add cover, then photos one by one; after six, Add photo is gone. Remove one.
 2. Turn Sponsored on and save. On the rider's phone the partner has "Sponsored" in its list and on its page, at the same place in the list as before; its page shows the cover and the photos.
 3. Turn it off: the label is gone.
+
+### 66. The Map tab (M12 task 5, RK-076)
+Version 0.9.14 · a phone with the installed app, signed out is fine
+
+1. Open Map: Garages, Fuel and Checkpoints are on, with "© OpenStreetMap contributors" above the tab bar. Show where I am: a cyan dot where you stand.
+2. Turn on Food and zoom out over Latvia: does it still move smoothly? Zoom in on a town.
+3. Tap a dot: a card says what is there. Open a fuel station, then Back: the map is where you left it.
+4. Turn some layers off, close the app and open it again: the same layers are on.
+5. In sunlight, can you tell the layers' dots apart?

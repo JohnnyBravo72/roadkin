@@ -15,7 +15,9 @@ import {
   startInLanguage,
   tabBar,
 } from './helpers'
+import { fakeOpenFreeMap } from './openFreeMapMock'
 import { mockPitstop } from './pitstopMock'
+import { mockQuestsServer } from './questsMock'
 
 /** Every screen a guest can open (signedInScreens.spec.ts covers the signed-in states). */
 const SCREENS = [
@@ -54,6 +56,9 @@ for (const lang of LANGUAGE_CODES) {
       await startInLanguage(page, lang)
       // Pitstop reads its partners, also for a guest (D32): none here, so only OpenStreetMap places.
       await mockPitstop(page)
+      // The Map tab reads its tiles and the quests' checkpoints.
+      await fakeOpenFreeMap(page.context())
+      await mockQuestsServer(page, [])
     })
 
     for (const path of SCREENS) {

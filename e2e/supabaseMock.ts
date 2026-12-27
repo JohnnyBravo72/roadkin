@@ -183,10 +183,12 @@ function defaultAnswer(request: RecordedRequest): Answer {
     case '/rest/v1/partner_categories':
       // Pitstop's categories (D86), as the migration made them.
       return { status: 200, body: categoryRows() }
+    case '/rest/v1/quests':
     case '/rest/v1/saved_routes':
     case '/rest/v1/routes':
       // Home counts the rider's saved routes (M12 task 4); the library is empty, unless the test
-      // mocks routes (routesMock.ts), which sees requests first.
+      // mocks routes (routesMock.ts), which sees requests first. The Map tab reads the quests'
+      // checkpoints (M12 task 5): none, unless the test mocks quests (questsMock.ts).
       return { status: 200, body: [] }
     case '/rest/v1/rpc/my_official_challenges':
       // The Ride tab shows the official challenges the rider joined (M11 task 3): none, unless

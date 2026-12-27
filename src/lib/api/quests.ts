@@ -593,3 +593,52 @@ export async function questDetail(id: string): Promise<KinApiResult<QuestDetail 
     },
   }
 }
+
+// ---------- the Map tab (M12 task 5) ----------
+export interface CheckpointPlace {
+  id: string
+  name: Texts
+  questId: string
+  questTitle: Texts
+  point: [number, number]
+}
+
+/** The checkpoints of published quests that can be ridden today, for the map's layer. */
+export async function questCheckpointPlaces(): Promise<KinApiResult<CheckpointPlace[]>> {
+  const columns: string =
+    'id, title, available_from, available_until, quest_checkpoints(id, name, lat, lng)'
+  const result = await call(() =>
+    supabase().from('quests').select(columns).eq('status', 'published'),
+  )
+  if (!result.ok) return result
+  const rows = (result.value ?? []) as unknown as {
+    id: string
+    title: unknown
+    available_from: string | null
+    available_until: string | null
+    quest_checkpoints: { id: string; name: unknown; lat: number; lng: number }[] | null
+  }[]
+  const now = new Date()
+  const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+    .map((n) => String(n).padStart(2, '0'))
+    .join('-')
+  return {
+    ok: true,
+    value: rows
+      .filter((row) =>
+        availableToday(
+          { availableFrom: row.available_from, availableUntil: row.available_until },
+          today,
+        ),
+      )
+      .flatMap((row) =>
+        (row.quest_checkpoints ?? []).map((checkpoint) => ({
+          id: checkpoint.id,
+          name: texts(checkpoint.name),
+          questId: row.id,
+          questTitle: texts(row.title),
+          point: [checkpoint.lng, checkpoint.lat] as [number, number],
+        })),
+      ),
+  }
+}
