@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent } from 'react'
+import { useRef, useState, type ChangeEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/icons/Icon'
 import { useToast } from '../../components/toast/toastContext'
@@ -21,6 +21,7 @@ export function GpxLine({
   texts,
   save,
   onChanged,
+  children,
 }: {
   id: string
   title: string
@@ -32,6 +33,8 @@ export function GpxLine({
   texts: { empty: string; saved: string; note: string }
   save: (points: [number, number][]) => Promise<KinApiResult<null>>
   onChanged: () => void
+  /** Another way to make the line, after the GPX button (a route: Draw on the map). */
+  children?: ReactNode
 }) {
   const { t, i18n } = useTranslation()
   const toast = useToast()
@@ -93,6 +96,7 @@ export function GpxLine({
           />
         </>
       ) : null}
+      {children}
       <p className="profile-note">{texts.note}</p>
       {error ? (
         <p className="form-msg" role="alert">

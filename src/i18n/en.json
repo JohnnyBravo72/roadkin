@@ -1952,7 +1952,7 @@
       "line": "Line",
       "noLine": "No line yet.",
       "lineSaved": "Line saved.",
-      "lineNote": "A GPX file from any route planner. The length and the town it starts in come from the line. It may change after publishing too.",
+      "lineNote": "A GPX file from any route planner, or points drawn on the map. The length and the town it starts in come from the line. It may change after publishing too; ride-outs already posted keep their meeting points.",
       "historyRoute": "the route",
       "needs": "A route needs its title in English and Latvian and a line before it is published.",
       "published": "Route published.",
@@ -1978,7 +1978,14 @@
       "libraryNote": "Make a route from this quest: the same line and texts, as a draft in the library. Its page will offer this quest's friend challenge.",
       "libraryNeedsLine": "Add the quest's route first. Then it can be a route in the library too.",
       "make": "Make a route from this quest",
-      "made": "A route was made: check it, then publish it."
+      "made": "A route was made: check it, then publish it.",
+      "draw": {
+        "open": "Draw on the map",
+        "title": "Draw the route",
+        "how": "Tap the map along the road, from the start to the end. The points are joined by straight lines, so mark every bend that matters. Drag a point to move it, tap it to remove it.",
+        "save": "Save the line",
+        "replaces": "This route has a line from a GPX file. Saving a drawn one replaces it."
+      }
     },
     "badges": {
       "title": "Badges",

@@ -14,6 +14,7 @@ const AdminBadgeScreen = lazy(() => import('./AdminBadgeScreen'))
 const AdminOfficialChallengesScreen = lazy(() => import('./AdminOfficialChallengesScreen'))
 const AdminOfficialChallengeScreen = lazy(() => import('./AdminOfficialChallengeScreen'))
 const AdminRoutesScreen = lazy(() => import('./AdminRoutesScreen'))
+const AdminRouteDrawScreen = lazy(() => import('./AdminRouteDrawScreen'))
 const AdminRouteScreen = lazy(() => import('./AdminRouteScreen'))
 
 /** The admin area as a part of its own: downloaded only when its address is opened. */
@@ -119,6 +120,14 @@ export function LazyAdminRoutesScreen() {
   return (
     <Suspense fallback={null}>
       <AdminRoutesScreen />
+    </Suspense>
+  )
+}
+
+export function LazyAdminRouteDrawScreen() {
+  return (
+    <Suspense fallback={null}>
+      <AdminRouteDrawScreen />
     </Suspense>
   )
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useParams } from 'react-router'
-import { adminRoutePath, paths } from '../app/paths'
+import { Link, useNavigate, useParams } from 'react-router'
+import { adminRouteDrawPath, adminRoutePath, paths } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
 import { SubScreen } from '../components/screen/SubScreen'
 import { CoverSection } from '../features/admin/CoverSection'
@@ -96,7 +96,12 @@ function RouteEditor({ id }: { id: string | null }) {
             }}
             save={(points) => saveRouteLine(route.id, points)}
             onChanged={reload}
-          />
+          >
+            <Link to={adminRouteDrawPath(route.id)} className="btn btn-ghost">
+              <Icon name="pin" />
+              {t('admin.routes.draw.open')}
+            </Link>
+          </GpxLine>
           <CoverSection
             id={route.id}
             coverPath={route.coverPath}

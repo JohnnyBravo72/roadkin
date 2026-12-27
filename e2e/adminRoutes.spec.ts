@@ -232,3 +232,56 @@ test('the quest editor makes a route from a quest, once; a quest runs on one rou
   // The database refused the second route on purpose: a 409.
   expect(errors.filter((error) => !error.includes('status of 409'))).toEqual([])
 })
+
+test('a route is drawn on the map by marking points, and drawn again later (D89)', async ({
+  page,
+  context,
+}) => {
+  const errors = collectErrors(page)
+  await fakeOpenFreeMap(context)
+  await start(page)
+  const server = await mockAdminServer(page, 'admin', { verified: true, codeHoursAgo: 1 })
+  const id = '00000000-0000-4000-8000-0000000000a7'
+  const route = {
+    id,
+    title: { en: 'Forest road', lv: 'Meža ceļš' },
+    summary: {},
+    kinds: [],
+    surface: 'paved',
+    learner_friendly: false,
+    quest_id: null,
+    status: 'draft',
+    route_km: null,
+    route_line: null,
+    start_town: null,
+    start_near: null,
+    cover_path: null,
+    updated_at: '2026-12-27T10:00:00Z',
+  }
+  server.routes.push(route)
+  await page.goto(`/admin/routes/${id}`)
+  await page.getByRole('link', { name: 'Draw on the map' }).click()
+  await expect(page.getByRole('button', { name: 'Show where I am' })).toBeVisible()
+  const save = page.getByRole('button', { name: 'Save the line' })
+  const map = page.locator('.map-picker__map')
+  await map.click({ position: { x: 80, y: 120 } })
+  // One point is no line yet.
+  await expect(save).toBeDisabled()
+  await map.click({ position: { x: 180, y: 180 } })
+  await map.click({ position: { x: 260, y: 100 } })
+  await save.click()
+  await expect(page.getByText('Line saved.')).toBeVisible()
+  expect(server.routes[0].route_line).toHaveLength(3)
+  await expect(page.locator('.route-map__canvas canvas')).toBeVisible()
+
+  // Opened again, it has its points.
+  await page.getByRole('link', { name: 'Draw on the map' }).click()
+  await expect(page.getByText('3 marks.')).toBeVisible()
+
+  // A line from a GPX file has too many points to move by hand: a new one replaces it.
+  server.routes[0].route_line = Array.from({ length: 200 }, (_, i) => [24 + i / 1000, 57])
+  await page.goto(`/admin/routes/${id}/map`)
+  await expect(page.getByText(/^This route has a line from a GPX file/)).toBeVisible()
+  await expect(page.getByText('0 marks.')).toBeVisible()
+  expect(errors).toEqual([])
+})
