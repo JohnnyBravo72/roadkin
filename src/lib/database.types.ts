@@ -2060,6 +2060,107 @@ export type Database = {
           },
         ]
       }
+      routes: {
+        Row: {
+          cover_path: string | null
+          created_at: string
+          id: string
+          kinds: string[]
+          learner_friendly: boolean
+          line: unknown
+          published_at: string | null
+          quest_id: string | null
+          route_km: number | null
+          start_near: boolean | null
+          start_town: string | null
+          status: string
+          summary: NonNullable<Json>
+          surface: string
+          title: NonNullable<Json>
+          updated_at: string
+          route_line: Json | null
+        }
+        ComputedFields: "route_line"
+        Insert: {
+          cover_path?: string | null
+          created_at?: string
+          id?: string
+          kinds?: string[]
+          learner_friendly?: boolean
+          line?: unknown
+          published_at?: string | null
+          quest_id?: string | null
+          route_km?: number | null
+          start_near?: boolean | null
+          start_town?: string | null
+          status?: string
+          summary?: NonNullable<Json>
+          surface?: string
+          title?: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          cover_path?: string | null
+          created_at?: string
+          id?: string
+          kinds?: string[]
+          learner_friendly?: boolean
+          line?: unknown
+          published_at?: string | null
+          quest_id?: string | null
+          route_km?: number | null
+          start_near?: boolean | null
+          start_town?: string | null
+          status?: string
+          summary?: NonNullable<Json>
+          surface?: string
+          title?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "routes_quest_id_fkey"
+            columns: ["quest_id"]
+            isOneToOne: true
+            referencedRelation: "quests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      saved_routes: {
+        Row: {
+          rider_id: string
+          route_id: string
+          saved_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          rider_id?: string
+          route_id: string
+          saved_at?: string
+        }
+        Update: {
+          rider_id?: string
+          route_id?: string
+          saved_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_routes_rider_id_fkey"
+            columns: ["rider_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "saved_routes_route_id_fkey"
+            columns: ["route_id"]
+            isOneToOne: false
+            referencedRelation: "routes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sos_events: {
         Row: {
           accuracy_m: number | null
@@ -3189,15 +3290,26 @@ export type Database = {
           name: string
         }[]
       }
-      route_line: {
-        Args: {
-          quest: Omit<
-            Database["public"]["Tables"]["quests"]["Row"],
-            Database["public"]["Tables"]["quests"]["ComputedFields"]
-          >
-        }
-        Returns: Json
-      }
+      route_from_quest: { Args: { quest: string }; Returns: string }
+      route_line:
+        | {
+            Args: {
+              quest: Omit<
+                Database["public"]["Tables"]["quests"]["Row"],
+                Database["public"]["Tables"]["quests"]["ComputedFields"]
+              >
+            }
+            Returns: Json
+          }
+        | {
+            Args: {
+              route: Omit<
+                Database["public"]["Tables"]["routes"]["Row"],
+                Database["public"]["Tables"]["routes"]["ComputedFields"]
+              >
+            }
+            Returns: Json
+          }
       save_push_subscription: {
         Args: {
           auth: string

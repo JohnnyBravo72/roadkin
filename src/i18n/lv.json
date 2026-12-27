@@ -1914,6 +1914,71 @@
         "failed": "Neizdevās saglabāt. Pārbaudi savienojumu un mēģini vēlreiz."
       }
     },
+    "routes": {
+      "title": "Maršruti",
+      "intro": "RoadKin izvēlēti maršruti, ko braucēji var braukt, saglabāt un publicēt kā izbraucienu. Nekā par laiku vai ātrumu.",
+      "none": "Maršrutu vēl nav.",
+      "add": "Pievienot maršrutu",
+      "new": "Jauns maršruts",
+      "edit": "Labot maršrutu",
+      "missing": "Šī maršruta vairs nav.",
+      "save": "Saglabāt maršrutu",
+      "saved": "Maršruts saglabāts.",
+      "deleted": "Maršruts izdzēsts.",
+      "fields": {
+        "kinds": "Ceļa veids",
+        "surface": "Segums",
+        "learner": "Piemērots iesācējiem",
+        "quest": "Uzdevums šajā maršrutā"
+      },
+      "kinds": {
+        "coast": "Piekraste",
+        "twisties": "Līkumi",
+        "forest": "Mežs",
+        "castles": "Pilis",
+        "abroad": "Ārzemes"
+      },
+      "kindsNote": "Izvēlies visus, kas der, vai nevienu: braucēji pēc tiem atlasa.",
+      "surfaces": {
+        "paved": "Asfalts",
+        "some_gravel": "Daļēji grants",
+        "gravel": "Grants"
+      },
+      "learnerHint": "Īss, asfaltēts un viegli izbraucams: iesācējiem rādās pirmais.",
+      "noQuest": "Bez uzdevuma",
+      "questNote": "Tā lapā būs šī uzdevuma izaicinājums draugiem.",
+      "questTaken": "Šis uzdevums jau ir citā maršrutā.",
+      "line": "Līnija",
+      "noLine": "Līnijas vēl nav.",
+      "lineSaved": "Līnija saglabāta.",
+      "lineNote": "GPX fails no jebkura maršruta plānotāja. Garums un pilsēta, kur tas sākas, izriet no līnijas. To var mainīt arī pēc publicēšanas.",
+      "historyRoute": "maršruts",
+      "needs": "Pirms publicēšanas maršrutam vajag nosaukumu angliski un latviski un līniju.",
+      "published": "Maršruts publicēts.",
+      "archived": "Maršruts arhivēts.",
+      "steps": {
+        "publish": {
+          "title": "Publicēt",
+          "note": "Braucēji to redz pēc publicēšanas, arī nepierakstījušies. Viss tajā vēl var mainīties.",
+          "button": "Publicēt maršrutu"
+        },
+        "archive": {
+          "title": "Arhivēt",
+          "note": "Braucēji to vairs neredz, arī saglabātajos maršrutos. Vēlāk to var publicēt atkal.",
+          "button": "Arhivēt maršrutu"
+        },
+        "again": {
+          "title": "Publicēt atkal",
+          "note": "Arhivēts: braucēji to neredz. Publicējot atkal, tas atgriežas, arī tiem, kas to saglabāja.",
+          "button": "Publicēt atkal"
+        }
+      },
+      "libraryTitle": "Maršrutu bibliotēka",
+      "libraryNote": "Izveido maršrutu no šī uzdevuma: tā pati līnija un teksti, kā melnraksts bibliotēkā. Tā lapā būs šī uzdevuma izaicinājums draugiem.",
+      "libraryNeedsLine": "Vispirms pievieno uzdevuma maršrutu. Tad no tā var izveidot arī maršrutu bibliotēkā.",
+      "make": "Izveidot maršrutu no uzdevuma",
+      "made": "Maršruts izveidots: pārbaudi un publicē to."
+    },
     "badges": {
       "title": "Nozīmītes",
       "add": "Pievienot nozīmīti",

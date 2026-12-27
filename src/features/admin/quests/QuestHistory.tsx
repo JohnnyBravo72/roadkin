@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { auditFor, type AuditEntry } from '../../../lib/api/staff'
 
 /**
- * What staff changed about a quest and its checkpoints (M9 task 3, part 3d), from the audit log:
- * newest first, who and when. Admins only, as the log is.
+ * What staff changed about a quest and its checkpoints (M9 task 3, part 3d), or a library route
+ * (M12 task 3), from the audit log: newest first, who and when. Admins only, as the log is.
  */
 export function QuestHistory({ ownId, rowIds }: { ownId: string; rowIds: string[] }) {
   const { t, i18n } = useTranslation()
@@ -47,7 +47,9 @@ export function QuestHistory({ ownId, rowIds }: { ownId: string; rowIds: string[
                 {t(
                   entry.table === 'quests'
                     ? 'admin.quests.historyQuest'
-                    : 'admin.quests.historyCheckpoint',
+                    : entry.table === 'routes'
+                      ? 'admin.routes.historyRoute'
+                      : 'admin.quests.historyCheckpoint',
                 )}
               </b>
               <span className="admin-log__meta">
