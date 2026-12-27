@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { groupsTabPath, kinTabPath, paths } from '../app/paths'
@@ -19,6 +20,7 @@ import { Avatar } from '../features/profile/Avatar'
 import { useMyProfile } from '../features/profile/useMyProfile'
 import { useRiding } from '../features/riding/ridingContext'
 import { bikeLabel } from '../lib/api/garage'
+import { mySavedRouteCount } from '../lib/api/routes'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import '../components/screen/Screen.css'
 import '../features/garage/Garage.css'
@@ -28,7 +30,7 @@ import './HomeScreen.css'
  * Home (RK-163, DESIGN.md §4): the rider's photo, greeting and bell (RK-212), the Garage card for the main bike
  * with its service status, then Groups (once they are open to the rider, with the invitations
  * waiting), Friends (with the requests waiting, live), Chat (with groups, its unread messages),
- * Progress and Settings. Saved routes join the list only when they ship.
+ * Saved routes (M12 task 4, with how many), Progress and Settings.
  */
 export function HomeScreen() {
   const { t } = useTranslation()
@@ -93,6 +95,7 @@ function HomeRows({ signedIn }: { signedIn: boolean }) {
         badgeLabel={t('kin.requests.badge', { count: waiting })}
       />
       {signedIn ? <ChatRowLink /> : null}
+      {signedIn ? <SavedRoutesRow /> : null}
       <RowLink to={paths.progress} icon="trophy" label={t('screens.progress.title')} />
       <RowLink to={paths.settings} icon="gear" label={t('settings.title')} />
     </RowList>
@@ -140,6 +143,27 @@ function ChatRowLink() {
       label={t('chat.title')}
       badge={unread}
       badgeLabel={t('chat.homeBadge', { count: unread })}
+    />
+  )
+}
+
+/** Saved routes (M12 task 4, RK-045): how many are still in the library, as the row's value. */
+function SavedRoutesRow() {
+  const { t, i18n } = useTranslation()
+  const [count, setCount] = useState<number | null>(null)
+  useEffect(() => {
+    let current = true
+    void mySavedRouteCount().then((result) => current && result.ok && setCount(result.value))
+    return () => {
+      current = false
+    }
+  }, [])
+  return (
+    <RowLink
+      to={paths.savedRoutes}
+      icon="route"
+      label={t('routes.savedTitle')}
+      value={count ? count.toLocaleString(i18n.language) : undefined}
     />
   )
 }

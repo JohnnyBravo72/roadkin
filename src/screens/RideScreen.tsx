@@ -1,8 +1,8 @@
 import type { ParseKeys } from 'i18next'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router'
-import { rideNewPath, rideOutPath } from '../app/paths'
+import { Link, useNavigate } from 'react-router'
+import { paths, rideNewPath, rideOutPath } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
 import { SoonCard } from '../components/screen/SoonCard'
 import { TabScreen } from '../components/screen/TabScreen'
@@ -17,10 +17,11 @@ import { StartRide } from '../features/riding/StartRide'
 import { splitRideOuts, useMyRideOuts } from '../features/rideOut/useRideOuts'
 import type { RideKind } from '../lib/api/rideOuts'
 import '../features/rideOut/RideOut.css'
+import '../features/routes/Routes.css'
 
 /**
- * Ride tab (the centre button): Plan a ride (M5: short or long; Random from M12), the rider's
- * ride-outs and "Ride again", Ride-outs near you (M5 task 3), Start ride and riding mode (M6 task
+ * Ride tab (the centre button): Plan a ride (M5: short or long; Random from M12), the route library
+ * (M12 task 4), the rider's ride-outs and "Ride again", Ride-outs near you (M5 task 3), Start ride and riding mode (M6 task
  * 4); recording and progress (M8) as "Soon" cards until each ships.
  */
 export function RideScreen() {
@@ -30,6 +31,7 @@ export function RideScreen() {
   return (
     <TabScreen title={t('screens.ride.title')} intro={t('screens.ride.intro')}>
       <PlanRide />
+      <RouteLibraryLink />
       {status === 'signedIn' ? <StartRide /> : null}
       {status === 'signedIn' && user ? <MyRideOuts riderId={user.id} /> : null}
       {status === 'signedIn' ? <OfficialOnRide /> : null}
@@ -81,6 +83,21 @@ function PlanRide() {
         ))}
       </div>
     </section>
+  )
+}
+
+/** The route library (M12 task 4): roads picked by RoadKin, for any day. */
+function RouteLibraryLink() {
+  const { t } = useTranslation()
+  return (
+    <Link to={paths.routes} className="card route-library-link">
+      <Icon name="route" />
+      <span>
+        <b>{t('routes.title')}</b>
+        <small>{t('routes.rideHint')}</small>
+      </span>
+      <Icon name="next" />
+    </Link>
   )
 }
 

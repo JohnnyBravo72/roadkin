@@ -5,6 +5,7 @@ import { StartGate } from '../features/auth/StartGate'
 import { takeContactLinkFromAddress } from '../features/contacts/contactLink'
 import { takeKinLinkFromAddress } from '../features/kin/pendingKin'
 import { takeRideLinkFromAddress } from '../features/rideOut/pendingRide'
+import { takeRouteLinkFromAddress } from '../features/routes/routeFiles'
 import { AboutScreen } from '../screens/AboutScreen'
 import { AccountScreen } from '../screens/AccountScreen'
 
@@ -72,6 +73,9 @@ import { RideScreen } from '../screens/RideScreen'
 import { RideOutEditScreen } from '../screens/RideOutEditScreen'
 import { RideOutFormScreen } from '../screens/RideOutFormScreen'
 import { RideOutScreen } from '../screens/RideOutScreen'
+import { RouteScreen } from '../screens/RouteScreen'
+import { RoutesScreen } from '../screens/RoutesScreen'
+import { SavedRoutesScreen } from '../screens/SavedRoutesScreen'
 import { ScanScreen } from '../screens/ScanScreen'
 import { ServiceItemScreen } from '../screens/ServiceItemScreen'
 import { SettingsScreen } from '../screens/SettingsScreen'
@@ -124,6 +128,9 @@ export const routes: RouteObject[] = [
       { path: paths.pitstopPartner, element: <PitstopPartnerScreen /> },
       { path: paths.pitstopPlace, element: <PitstopPlaceScreen /> },
       { path: paths.pitstopTop, element: <PitstopTopScreen /> },
+      { path: paths.routes, element: <RoutesScreen /> },
+      { path: paths.savedRoutes, element: <SavedRoutesScreen /> },
+      { path: paths.route, element: <RouteScreen /> },
       { path: paths.garage, element: <GarageScreen /> },
       { path: paths.garageNew, element: <BikeFormScreen /> },
       { path: paths.garageBike, element: <BikeScreen /> },
@@ -225,6 +232,8 @@ export function createAppRouter() {
   takeKinLinkFromAddress()
   // A ride-out link (/?ride=<id>) becomes the ride's page, and is kept for after Sign in.
   takeRideLinkFromAddress(import.meta.env.BASE_URL)
+  // A route link (/?route=<id>) becomes the route's page (open signed out too).
+  takeRouteLinkFromAddress(import.meta.env.BASE_URL)
   // Supabase's report of a failed Google return becomes Sign in before anything reads it.
   takeAuthRedirectError()
   // BASE_URL is '/' locally and the repository path on GitHub Pages (set in M0 task 6).

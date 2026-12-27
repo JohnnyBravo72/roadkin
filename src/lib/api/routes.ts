@@ -4,9 +4,10 @@ import { TEXT_LANGUAGES } from './partners'
 import type { Texts } from './quests'
 
 /**
- * The route library in the database (M12 task 3; supabase/migrations/*_routes.sql), for the admin
- * editor. Admins with the code read and write all; the database checks everything again and works
- * out a route's length and start town from its line. Riders' reads and saves come in task 4.
+ * The route library in the database (M12 task 3; supabase/migrations/*_routes.sql): the admin
+ * editor, where admins with the code read and write all, and the database checks everything again
+ * and works out a route's length and start town from its line; and what riders read and save
+ * (M12 task 4).
  */
 export const ROUTE_KINDS = ['coast', 'twisties', 'forest', 'castles', 'abroad'] as const
 export type RouteKind = (typeof ROUTE_KINDS)[number]
@@ -191,6 +192,163 @@ export async function setRouteStatus(
 export async function routeFromQuest(questId: string): Promise<KinApiResult<string>> {
   const result = await call(() => supabase().rpc('route_from_quest', { quest: questId }))
   return result.ok ? { ok: true, value: String(result.value) } : result
+}
+
+// ---------- what riders read and save (M12 task 4) ----------
+export interface RouteCard {
+  id: string
+  title: Texts
+  summary: Texts
+  kinds: RouteKind[]
+  surface: Surface
+  learnerFriendly: boolean
+  routeKm: number | null
+  startTown: string | null
+  startNear: boolean
+  coverPath: string | null
+  /** The line's outline for a card, longitude first (route_sketch: a few dozen points). */
+  sketch: [number, number][] | null
+}
+
+export interface RouteDetail extends RouteCard {
+  status: RouteStatus
+  routeLine: [number, number][] | null
+  /** The quest that runs on it, only while that quest is published (its friend challenge). */
+  quest: { id: string; title: Texts } | null
+}
+
+// route_sketch and route_line are computed columns (*_route_library_app.sql, *_routes.sql).
+const CARD_COLUMNS =
+  'id, title, summary, kinds, surface, learner_friendly, route_km, start_town, start_near, cover_path, route_sketch'
+
+interface CardRow {
+  id: string
+  title: unknown
+  summary: unknown
+  kinds: string[] | null
+  surface: string
+  learner_friendly: boolean
+  route_km: number | null
+  start_town: string | null
+  start_near: boolean | null
+  cover_path: string | null
+  route_sketch: [number, number][] | null
+}
+
+const toCard = (row: CardRow): RouteCard => ({
+  id: row.id,
+  title: texts(row.title),
+  summary: texts(row.summary),
+  kinds: (row.kinds ?? []).filter((kind): kind is RouteKind =>
+    (ROUTE_KINDS as readonly string[]).includes(kind),
+  ),
+  surface: row.surface as Surface,
+  learnerFriendly: row.learner_friendly,
+  routeKm: row.route_km === null ? null : Number(row.route_km),
+  startTown: row.start_town,
+  startNear: row.start_near === true,
+  coverPath: row.cover_path,
+  sketch: row.route_sketch ?? null,
+})
+
+/**
+ * The library: published routes, newest first, for everyone (D32). The status filter is the app's
+ * own too, since the table's rules also let an admin read drafts.
+ */
+export async function publishedRoutes(): Promise<KinApiResult<RouteCard[]>> {
+  const result = await call(() =>
+    supabase()
+      .from('routes')
+      .select(CARD_COLUMNS)
+      .eq('status', 'published')
+      .order('published_at', { ascending: false }),
+  )
+  if (!result.ok) return result
+  return { ok: true, value: ((result.value ?? []) as unknown as CardRow[]).map(toCard) }
+}
+
+/** One route with its line and quest. Riders read only a published one; an admin a draft too. */
+export async function routeDetail(id: string): Promise<KinApiResult<RouteDetail | null>> {
+  const columns: string = `${CARD_COLUMNS}, status, route_line, quests(id, status, title)`
+  const result = await call(() =>
+    supabase().from('routes').select(columns).eq('id', id).maybeSingle(),
+  )
+  if (!result.ok) return result
+  if (!result.value) return { ok: true, value: null }
+  const row = result.value as unknown as CardRow & {
+    status: string
+    route_line: [number, number][] | null
+    quests: { id: string; status: string; title: unknown } | null
+  }
+  return {
+    ok: true,
+    value: {
+      ...toCard(row),
+      status: row.status as RouteStatus,
+      routeLine: row.route_line ?? null,
+      quest:
+        row.quests && row.quests.status === 'published'
+          ? { id: row.quests.id, title: texts(row.quests.title) }
+          : null,
+    },
+  }
+}
+
+/** The rider's saved routes that are still in the library, the latest saved first (RK-045). */
+export async function mySavedRoutes(): Promise<KinApiResult<RouteCard[]>> {
+  const columns: string = `saved_at, routes!inner(${CARD_COLUMNS})`
+  const result = await call(() =>
+    supabase()
+      .from('saved_routes')
+      .select(columns)
+      .eq('routes.status', 'published')
+      .order('saved_at', { ascending: false }),
+  )
+  if (!result.ok) return result
+  const rows = (result.value ?? []) as unknown as { routes: CardRow | null }[]
+  return {
+    ok: true,
+    value: rows.flatMap((row) => (row.routes ? [toCard(row.routes)] : [])),
+  }
+}
+
+/** How many of the rider's saved routes are still in the library, for Home's row. */
+export async function mySavedRouteCount(): Promise<KinApiResult<number>> {
+  try {
+    const { count, error } = await supabase()
+      .from('saved_routes')
+      .select('route_id, routes!inner(id)', { count: 'exact', head: true })
+      .eq('routes.status', 'published')
+    if (error) return failure(error)
+    return { ok: true, value: count ?? 0 }
+  } catch (error) {
+    return failure(error)
+  }
+}
+
+/** Which routes the rider saved (the database shows a rider their own saves only). */
+export async function mySavedRouteIds(): Promise<KinApiResult<Set<string>>> {
+  const result = await call(() => supabase().from('saved_routes').select('route_id'))
+  if (!result.ok) return result
+  const rows = (result.value ?? []) as { route_id: string }[]
+  return { ok: true, value: new Set(rows.map((row) => row.route_id)) }
+}
+
+/** Saves a route for the signed-in rider (RK-044); saving one already saved is fine. */
+export async function saveRouteForMe(routeId: string): Promise<KinApiResult<null>> {
+  try {
+    const { error } = await supabase().from('saved_routes').insert({ route_id: routeId })
+    if (!error || (error as { code?: string }).code === '23505') return { ok: true, value: null }
+    return failure(error)
+  } catch (error) {
+    return failure(error)
+  }
+}
+
+/** Takes a route off the rider's saved routes. */
+export async function forgetSavedRoute(routeId: string): Promise<KinApiResult<null>> {
+  const result = await call(() => supabase().from('saved_routes').delete().eq('route_id', routeId))
+  return result.ok ? { ok: true, value: null } : result
 }
 
 /**

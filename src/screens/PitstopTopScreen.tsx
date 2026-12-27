@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
-import { paths, questPath } from '../app/paths'
+import { paths, questPath, routePath } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
 import { SubScreen } from '../components/screen/SubScreen'
 import { useAuth } from '../features/auth/authContext'
@@ -9,27 +9,48 @@ import { SignInFirst } from '../features/auth/SignInFirst'
 import { Avatar } from '../features/profile/Avatar'
 import { inLanguage } from '../features/quests/questText'
 import type { KinApiResult } from '../lib/api/kin'
-import { topBikers, topQuests, type TopBiker, type TopQuest } from '../lib/api/top'
+import {
+  topBikers,
+  topQuests,
+  topRoutes,
+  type TopBiker,
+  type TopQuest,
+  type TopRoute,
+} from '../lib/api/top'
 import '../features/pitstop/Pitstop.css'
 
 /**
- * Pitstop › Top › Quests or Bikers (M12 task 2, part 2; RK-194, D61): a place, a name and how many
- * completions or quests, never km or time (RK-150). Quests for everyone (D32); Bikers, the rider
- * and their friends who show them their quest progress, signed in only.
+ * Pitstop › Top › Routes, Bikers or Quests (M12 task 2, part 2, and task 4; RK-194, D61): a place,
+ * a name and how many saves, quests or completions, never km or time (RK-150) and never who saved.
+ * Routes and Quests for everyone (D32); Bikers, the rider and their friends who show them their
+ * quest progress, signed in only.
  */
 export function PitstopTopScreen() {
   const { list } = useParams()
   const { t } = useTranslation()
   const { status } = useAuth()
   const bikers = list === 'bikers'
+  const which = list === 'routes' ? 'routes' : bikers ? 'bikers' : 'quests'
   return (
     <SubScreen
-      title={t(bikers ? 'pitstop.top.bikersTitle' : 'pitstop.top.questsTitle')}
+      title={t(`pitstop.top.${which}Title`)}
       eyebrow={t('nav.pitstop')}
-      intro={t(bikers ? 'pitstop.top.bikersIntro' : 'pitstop.top.questsIntro')}
+      intro={t(`pitstop.top.${which}Intro`)}
       fallback={paths.pitstop}
     >
-      {!bikers ? (
+      {which === 'routes' ? (
+        <>
+          <TopList
+            load={topRoutes}
+            render={(row: TopRoute) => <RouteRow row={row} />}
+            empty="routesNone"
+          />
+          <Link className="btn btn-ghost" to={paths.routes}>
+            <Icon name="route" />
+            {t('pitstop.top.allRoutes')}
+          </Link>
+        </>
+      ) : !bikers ? (
         <TopList
           load={topQuests}
           render={(row: TopQuest) => <QuestRow row={row} />}
@@ -55,7 +76,7 @@ function TopList<T extends { place: number }>({
 }: {
   load: () => Promise<KinApiResult<T[]>>
   render: (row: T) => ReactNode
-  empty: 'questsNone' | 'bikersNone'
+  empty: 'routesNone' | 'questsNone' | 'bikersNone'
 }) {
   const { t } = useTranslation()
   const [rows, setRows] = useState<T[] | null>(null)
@@ -111,6 +132,18 @@ function QuestRow({ row }: { row: TopQuest }) {
       <span className="row-link__value num">
         {t('pitstop.top.completions', { count: row.completions })}
       </span>
+      <Icon name="next" className="row-link__chevron" />
+    </Link>
+  )
+}
+
+function RouteRow({ row }: { row: TopRoute }) {
+  const { t, i18n } = useTranslation()
+  return (
+    <Link to={routePath(row.routeId)} className="row-link top-list__row">
+      <Place place={row.place} />
+      <span className="row-link__label">{inLanguage(row.title, i18n.language)}</span>
+      <span className="row-link__value num">{t('pitstop.top.saves', { count: row.saves })}</span>
       <Icon name="next" className="row-link__chevron" />
     </Link>
   )

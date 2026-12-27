@@ -17,13 +17,22 @@ export function FromYouControl({
   phone: LngLat | null
   problem: PositionProblem | null
   locate: () => void
-  note: 'list' | 'page'
+  /** What is measured: each quest's start, each checkpoint, or a library route's start. */
+  note: 'list' | 'page' | 'route'
 }) {
   const { t } = useTranslation()
   if (phone) return <p className="screen-note">{t('quests.near.onPhone')}</p>
   return (
     <div className="quest-near">
-      <p className="screen-note">{t(note === 'list' ? 'quests.near.list' : 'quests.near.page')}</p>
+      <p className="screen-note">
+        {t(
+          note === 'list'
+            ? 'quests.near.list'
+            : note === 'route'
+              ? 'routes.nearStart'
+              : 'quests.near.page',
+        )}
+      </p>
       <button type="button" className="btn btn-ghost" onClick={locate}>
         <Icon name="locate" />
         {t('quests.near.use')}

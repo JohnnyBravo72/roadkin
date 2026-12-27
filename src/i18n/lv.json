@@ -2594,6 +2594,63 @@
       "notComplete": "Izpildi uzdevumu, lai izveidotu tā kartīti."
     }
   },
+  "routes": {
+    "title": "Maršrutu bibliotēka",
+    "routeTitle": "Maršruts",
+    "intro": "RoadKin izvēlēti ceļi. Saglabā kādu vēlākam, brauc to vai publicē kā izbraucienu.",
+    "filter": "Rādīt maršrutus",
+    "all": "Visi",
+    "learner": "Iesācējiem",
+    "kindsLabel": "Ceļa veids",
+    "kinds": {
+      "coast": "Piekraste",
+      "twisties": "Līkumi",
+      "forest": "Mežs",
+      "castles": "Pilis",
+      "abroad": "Ārzemes"
+    },
+    "surfaces": {
+      "paved": "Asfalts",
+      "some_gravel": "Daļēji grants",
+      "gravel": "Grants"
+    },
+    "loading": "Ielādē maršrutus…",
+    "failed": "Maršruti neielādējās. Pārbaudi savienojumu un mēģini vēlreiz.",
+    "missing": "Šī maršruta bibliotēkā vairs nav.",
+    "none": "Bibliotēkā vēl nav maršrutu.",
+    "noneHere": "Šāda veida maršrutu vēl nav.",
+    "startsIn": "Sākums: {{town}}",
+    "startsNear": "Sākums netālu: {{town}}",
+    "saveLabel": "Saglabāt: {{title}}",
+    "save": "Saglabāt",
+    "saved": "Saglabāts",
+    "savedToast": "Saglabāts. Tas gaida sākumlapā, sadaļā Saglabātie maršruti.",
+    "removedToast": "Noņemts no saglabātajiem maršrutiem.",
+    "saveFailed": "Neizdevās. Pārbaudi savienojumu un mēģini vēlreiz.",
+    "previewNote": "Melnraksts: braucēji to vēl neredz.",
+    "mapLabel": "Maršruts kartē",
+    "rideTitle": "Braukt šo maršrutu",
+    "rideIt": "Braukt",
+    "rideItNote": "Atver tavu karšu lietotni ar ceļu līdz maršruta sākumam.",
+    "nearStart": "Redzi, cik tālu no tevis ir sākums. Aprēķina šajā tālrunī: tava atrašanās vieta netiek nosūtīta un netiek glabāta.",
+    "gpx": "Lejupielādēt GPX",
+    "gpxNote": "Maršruts kā fails GPS ierīcei vai citai lietotnei.",
+    "keepTitle": "Saglabā un dalies",
+    "post": "Publicēt kā izbraucienu",
+    "questNote": "Šajā maršrutā ir misija: {{quest}}.",
+    "challenge": "Izaicināt draugus",
+    "openQuest": "Atvērt misiju",
+    "signIn": "Pieraksties, lai saglabātu maršrutus un publicētu tos kā izbraucienus.",
+    "share": "Dalīties",
+    "copy": "Kopēt saiti",
+    "copied": "Saite nokopēta.",
+    "copyFailed": "Saiti neizdevās nokopēt.",
+    "shareText": "{{title}}, maršruts RoadKin: {{link}}",
+    "savedTitle": "Saglabātie maršruti",
+    "savedNone": "Saglabātu maršrutu vēl nav. Saglabā kādu no bibliotēkas, un tas gaidīs šeit.",
+    "openLibrary": "Atvērt maršrutu bibliotēku",
+    "rideHint": "RoadKin izvēlēti ceļi brīvai dienai."
+  },
   "points": {
     "title": "Punkti",
     "loading": "Ielādē tavus punktus…",
@@ -2867,7 +2924,16 @@
       "completions_other": "{{count}} reizes",
       "questCount_zero": "{{count}} misiju",
       "questCount_one": "{{count}} misija",
-      "questCount_other": "{{count}} misijas"
+      "questCount_other": "{{count}} misijas",
+      "routes": "Maršruti",
+      "routesHint": "Visvairāk saglabātie 30 dienās",
+      "routesTitle": "Top maršruti",
+      "routesIntro": "Bibliotēkas maršruti, ko braucēji pēdējās 30 dienās saglabājuši visvairāk.",
+      "routesNone": "Pēdējās 30 dienās vēl neviens maršruts nav saglabāts.",
+      "allRoutes": "Visi maršruti",
+      "saves_zero": "{{count}} saglabāšanu",
+      "saves_one": "{{count}} saglabāšana",
+      "saves_other": "{{count}} saglabāšanas"
     }
   }
 }

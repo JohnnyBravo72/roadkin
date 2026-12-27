@@ -2079,8 +2079,9 @@ export type Database = {
           title: NonNullable<Json>
           updated_at: string
           route_line: Json | null
+          route_sketch: Json | null
         }
-        ComputedFields: "route_line"
+        ComputedFields: "route_line" | "route_sketch"
         Insert: {
           cover_path?: string | null
           created_at?: string
@@ -3310,6 +3311,15 @@ export type Database = {
             }
             Returns: Json
           }
+      route_sketch: {
+        Args: {
+          route: Omit<
+            Database["public"]["Tables"]["routes"]["Row"],
+            Database["public"]["Tables"]["routes"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
       save_push_subscription: {
         Args: {
           auth: string
@@ -3416,6 +3426,15 @@ export type Database = {
           kind: string
           place: number
           quest_id: string
+          title: Json
+        }[]
+      }
+      top_routes: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          place: number
+          route_id: string
+          saves: number
           title: Json
         }[]
       }

@@ -179,6 +179,11 @@ function defaultAnswer(request: RecordedRequest): Answer {
     case '/rest/v1/partners':
       // Pitstop's Services (M12 task 2): no partners, unless the test mocks them (pitstopMock.ts).
       return { status: 200, body: [] }
+    case '/rest/v1/saved_routes':
+    case '/rest/v1/routes':
+      // Home counts the rider's saved routes (M12 task 4); the library is empty, unless the test
+      // mocks routes (routesMock.ts), which sees requests first.
+      return { status: 200, body: [] }
     case '/rest/v1/rpc/my_official_challenges':
       // The Ride tab shows the official challenges the rider joined (M11 task 3): none, unless
       // the test mocks them (officialMock.ts), which sees requests first.

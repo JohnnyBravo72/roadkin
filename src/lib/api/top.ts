@@ -5,13 +5,21 @@ import { TEXT_LANGUAGES, type PartnerTexts } from './partners'
 /**
  * Pitstop's Top lists (M12 task 2, part 2; RK-194, D61; supabase/migrations/*_pitstop_top.sql):
  * Quests by completions in 30 days, for everyone; Bikers among the rider's friends by quests
- * completed this month, signed in only. A place, a name and a count: never km or time (RK-150).
+ * completed this month, signed in only; Routes by saves in 30 days, for everyone (M12 task 4,
+ * *_route_library_app.sql). A place, a name and a count: never km or time (RK-150), never who saved.
  */
 export interface TopQuest {
   place: number
   questId: string
   title: PartnerTexts
   completions: number
+}
+
+export interface TopRoute {
+  place: number
+  routeId: string
+  title: PartnerTexts
+  saves: number
 }
 
 export interface TopBiker {
@@ -75,6 +83,27 @@ export async function topBikers(): Promise<KinApiResult<TopBiker[]>> {
       avatarPath: row.avatar_path,
       quests: row.quests,
       me: row.me,
+    })),
+  }
+}
+
+export async function topRoutes(): Promise<KinApiResult<TopRoute[]>> {
+  const result = await call(() => supabase().rpc('top_routes'))
+  if (!result.ok) return result
+  return {
+    ok: true,
+    value: (
+      (result.value ?? []) as unknown as {
+        place: number
+        route_id: string
+        title: unknown
+        saves: number
+      }[]
+    ).map((row) => ({
+      place: row.place,
+      routeId: row.route_id,
+      title: texts(row.title),
+      saves: row.saves,
     })),
   }
 }
