@@ -50,7 +50,7 @@ const ROUTES: RouteRow[] = [
   routeRow({ id: DRAFT, title: { en: 'Draft', lv: 'Melnraksts' }, status: 'draft' }),
 ]
 
-const titles = (page: Page) => page.locator('.route-card__title')
+const titles = (page: Page) => page.locator('.route-card__body > b')
 
 async function signedIn(page: Page, lang = 'en') {
   await mockSupabaseAuth(page)
@@ -105,8 +105,8 @@ test("a route's page: the facts, Ride it to the start, the GPX file and a link t
   await page.goto(`/routes/${COAST}`)
   await expect(page.getByRole('heading', { name: 'Coast north of Riga' })).toBeVisible()
   await expect(page.getByText('Pine forest and the sea on your left.')).toBeVisible()
-  await expect(page.locator('.quest-card__facts')).toContainText('30.6 km')
-  await expect(page.locator('.quest-card__facts')).toContainText('Starts in Rīga')
+  await expect(page.locator('.fact-chips')).toContainText('30.6 km')
+  await expect(page.locator('.route-start')).toContainText('Starts in Rīga')
   await expect(page.getByRole('list', { name: 'Kind of road' }).getByRole('listitem')).toHaveText([
     'Coast',
     'Forest',

@@ -87,7 +87,7 @@ test('a quest without a route: its numbered marks, and directions to the next on
   await expect(page.locator('.quest-next')).toContainText('Stop 2 of 3')
   const next = page.getByRole('link', { name: 'Directions' })
   await expect(next).toHaveAttribute('href', /57\.260000.*24\.390000|24\.390000.*57\.260000/)
-  await expect(page.locator('.quest-card__facts')).not.toContainText('km')
+  await expect(page.locator('.fact-chips')).not.toContainText('km')
   expect(errors).toEqual([])
 })
 

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useParams } from 'react-router'
 import { paths, questPath } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
+import { Art } from '../components/art/Art'
 import { EmptyState } from '../components/art/EmptyState'
 import { SubScreen } from '../components/screen/SubScreen'
 import { kmBetween } from '../features/quests/distance'
@@ -70,7 +71,8 @@ function QuestCards({ kind }: { kind: 'thematic' | 'partner' }) {
       </p>
     )
   }
-  if (!sorted || sorted.length === 0) return <EmptyState art="flag" text={t('quests.none')} />
+  if (!sorted || sorted.length === 0)
+    return <EmptyState art={kind === 'thematic' ? 'flag' : 'trophy'} text={t('quests.none')} />
   const lang = i18n.language
   return (
     <>
@@ -81,7 +83,9 @@ function QuestCards({ kind }: { kind: 'thematic' | 'partner' }) {
             <Link to={questPath(quest.id)} className="quest-card">
               {quest.coverPath ? (
                 <img className="quest-card__cover" src={questCoverUrl(quest.coverPath)} alt="" />
-              ) : null}
+              ) : (
+                <Art name={kind === 'thematic' ? 'flag' : 'trophy'} />
+              )}
               <span className="quest-card__body">
                 <span className="eyebrow">
                   {quest.partnerName ?? inLanguage(quest.themeName, lang)}

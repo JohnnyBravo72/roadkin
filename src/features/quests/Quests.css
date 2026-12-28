@@ -44,17 +44,21 @@
   overflow: hidden;
   border-radius: var(--r-card);
   border: 1px solid var(--line);
+  background: var(--night-2);
   color: var(--paper);
   text-decoration: none;
 }
 
-.quest-card__cover,
-.quest-cover {
+.quest-card__cover {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;
   background: var(--paper-a08);
+}
+
+.quest-card > .art {
+  height: 150px;
 }
 
 .quest-card__body {
@@ -76,10 +80,6 @@
 .quest-points {
   color: var(--sun);
   font-weight: 700;
-}
-
-.quest-cover {
-  border-radius: var(--r-card);
 }
 
 .quest-checkpoints {

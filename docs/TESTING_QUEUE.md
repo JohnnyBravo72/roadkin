@@ -628,3 +628,10 @@ Version 0.9.20 · your usual phone, best with a quest under way
 2. Pitstop: switch Top between Quests, Routes and Riders, then See all. Services show a cover or the artwork, and a count.
 3. A place to eat with opening hours: is "Open now" right? Directions opens your maps app at the place; Call and Website work.
 4. The same place outside in sunlight: can you read the name and the chips?
+
+### 73. Quest and route pages, new look
+Version 0.9.21 · your usual phone
+
+1. Quest › Thematic, then a quest: the name is at the top of the page, on its cover or under the drawing.
+2. Ride › Route library: Save on a card's picture works without opening the route.
+3. A route: Ride it opens your maps app at the start; Save is beside it; Download GPX is at the end.

@@ -9,53 +9,62 @@
 }
 
 .route-card {
-  display: flex;
-  align-items: flex-start;
-  gap: 4px;
-  padding: 0;
+  position: relative;
+  overflow: hidden;
 }
 
 .route-card__link {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  align-items: center;
-  gap: 14px;
-  min-height: 88px;
-  padding: 12px 4px 12px 14px;
+  display: block;
   color: inherit;
-  text-decoration: none;
+}
+
+.route-card__picture {
+  position: relative;
+  display: grid;
+  height: 150px;
+  place-items: center;
+  background: var(--night-3);
+}
+
+.route-card__picture > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .route-sketch {
-  flex: none;
-  width: 88px;
-  height: 53px;
-  border-radius: 12px;
-  background: var(--night-3);
+  width: 100%;
+  height: 118px;
 }
 
 .route-sketch path {
   fill: none;
   stroke: var(--visor);
-  stroke-width: 2.5;
+  stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* On a photo the outline has a box of its own. */
+.has-cover > .route-sketch {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 84px;
+  height: 56px;
+  border-radius: var(--r-sm);
+  background: var(--night-a70);
 }
 
 .route-card__body {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 3px;
+  gap: 4px;
   min-width: 0;
-}
-
-.route-card__title {
-  font-family: var(--f-display);
-  font-size: var(--fs-body);
-  line-height: 1.25;
-  overflow-wrap: anywhere;
+  padding: 12px 16px 16px;
 }
 
 .route-card__facts,
@@ -64,16 +73,18 @@
   font-size: var(--fs-body-s);
 }
 
+/* On the picture's corner, dark behind it whatever the photo. */
 .route-save {
-  flex: none;
+  position: absolute;
+  top: 10px;
+  right: 10px;
   display: grid;
   place-items: center;
   width: var(--touch-min);
   height: var(--touch-min);
-  margin: 8px 8px 0 0;
   border: 1px solid var(--line);
   border-radius: 50%;
-  background: none;
+  background: var(--night-a70);
   color: var(--paper);
   cursor: pointer;
 }
@@ -99,6 +110,16 @@
   border-radius: 999px;
   color: var(--paper-soft);
   font-size: var(--fs-body-s);
+}
+
+.route-start {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.route-start .screen-note {
+  margin: 0;
 }
 
 .route-actions {

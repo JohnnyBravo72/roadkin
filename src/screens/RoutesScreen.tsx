@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { paths } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
+import { EmptyState } from '../components/art/EmptyState'
 import { SubScreen } from '../components/screen/SubScreen'
 import { useAuth } from '../features/auth/authContext'
 import { RouteCards } from '../features/routes/RouteCards'
@@ -73,7 +74,7 @@ export function RoutesScreen() {
           {t('routes.loading')}
         </p>
       ) : shown.length === 0 ? (
-        <p className="screen-text">{t(routes.length ? 'routes.noneHere' : 'routes.none')}</p>
+        <EmptyState art="route" text={t(routes.length ? 'routes.noneHere' : 'routes.none')} />
       ) : (
         <RouteCards
           routes={shown}
