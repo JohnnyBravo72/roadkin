@@ -6,6 +6,7 @@ import { takeContactLinkFromAddress } from '../features/contacts/contactLink'
 import { takeKinLinkFromAddress } from '../features/kin/pendingKin'
 import { takeRideLinkFromAddress } from '../features/rideOut/pendingRide'
 import { takeRouteLinkFromAddress } from '../features/routes/routeFiles'
+import { SupportScreen } from '../screens/SupportScreen'
 import { AboutScreen } from '../screens/AboutScreen'
 import { AccountScreen } from '../screens/AccountScreen'
 
@@ -193,6 +194,7 @@ export const routes: RouteObject[] = [
       { path: paths.sosMedical, element: <MedicalInfoScreen /> },
       { path: paths.notifications, element: <NotificationsScreen /> },
       { path: paths.language, element: <LanguageScreen /> },
+      { path: paths.support, element: <SupportScreen /> },
       { path: paths.about, element: <AboutScreen /> },
       {
         path: paths.admin,

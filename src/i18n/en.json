@@ -1055,6 +1055,66 @@
         "idIphone": "iPhone: the Health app, your picture, Medical ID. Turn on Show When Locked.",
         "idAndroid": "Android: Settings, Safety and emergency, Medical information. The names differ a little between phones."
       }
+    },
+    "help": {
+      "title": "Help and support",
+      "emergency": "Emergency? Don't look for help here. Hold SOS or call 112.",
+      "faq": "Common questions",
+      "contact": "Contact us",
+      "ask": "Contact support",
+      "problem": "Report a problem",
+      "emailNote": "Opens an email with the app version filled in. Leave out medical details and passwords.",
+      "subjectAsk": "RoadKin: question",
+      "subjectProblem": "RoadKin: problem",
+      "body": "\n\n\nApp version: {{version}}",
+      "map": "Something wrong on the map?",
+      "mapHint": "Roads and places come from OpenStreetMap. Tell its mappers there.",
+      "q": {
+        "friends": {
+          "q": "How do I add a friend?",
+          "a": "Home › Friends. Show your QR or scan theirs, send an invite link, or type their full @handle in Find. Riders who chose Everyone can also be found by name. You are friends once the other rider accepts."
+        },
+        "find": {
+          "q": "Who can find me and see my profile?",
+          "a": "You decide in Settings › Privacy. Until you choose otherwise, other riders find you only by your full @handle, your QR or your link."
+        },
+        "position": {
+          "q": "Can others see where I am?",
+          "a": "No, riders never appear on the map. Other riders get your place only when you send it: with an SOS, or as a pin in a chat, which is deleted after 3 hours. A quest check-in keeps only how far you were from the stop."
+        },
+        "sos": {
+          "q": "Who gets my SOS?",
+          "a": "The friends you picked in Settings › SOS and emergency › Who gets my SOS, except those who said no. The SOS screen says who it goes to before you send. You text your emergency contacts from your own phone. RoadKin never replaces 112."
+        },
+        "checkin": {
+          "q": "Why didn't my check-in work?",
+          "a": "You need to be within 200 m of the stop, with a position accurate to 50 m, and take the photo there with RoadKin's own camera. If it isn't accurate enough, try again outdoors, away from tall buildings, and check that RoadKin may use your location and camera."
+        },
+        "later": {
+          "q": "Can I finish a quest another day?",
+          "a": "Yes. The stops you have checked in at stay done. If the quest has an end date, finish it by then."
+        },
+        "points": {
+          "q": "What earns points?",
+          "a": "Completed quests, challenges and some badges. Never speed, km or time. The rules are in Home › Progress and Awards › How points work."
+        },
+        "push": {
+          "q": "Why don't I get notifications?",
+          "a": "Turn them on in Settings › Notifications. On an iPhone they only work in the installed app: tap Share, then Add to Home Screen, and open RoadKin from there. If they are blocked, allow them in your phone's settings."
+        },
+        "riding": {
+          "q": "Why is it quiet while I ride?",
+          "a": "After Start ride, and during a ride-out you joined, only safety alerts come through. The rest waits and comes as one summary. Nobody can tell that you are riding."
+        },
+        "report": {
+          "q": "How do I report or block a rider?",
+          "a": "Open their page: Block and Report are at the end. A moderator reads the report, and the rider isn't told who sent it."
+        },
+        "delete": {
+          "q": "How do I delete my account?",
+          "a": "Settings › Account and profile › Delete account. It deletes your account and what is in it, and it can't be undone."
+        }
+      }
     }
   },
   "pwa": {

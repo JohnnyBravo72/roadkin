@@ -655,3 +655,9 @@ Version 0.9.24 · your usual phone; an admin account for step 2. Don't send an S
 
 1. Settings › SOS and emergency › Who gets my SOS, and Riders who may alert me: the cards are as wide as the screen's other cards. Nothing about who gets it has changed.
 2. Settings › Admin: Partners, Quests and the others are rows in one card and open as before.
+
+### 77. Help and support
+Version 0.9.25 · your usual phone
+
+1. Settings › Help and support: read the eleven answers in Latvian. Is anything wrong, or does a question you often hear miss?
+2. "Something wrong on the map?" opens OpenStreetMap's page. Don't tap Call 112.

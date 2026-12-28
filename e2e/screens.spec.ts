@@ -39,6 +39,7 @@ const SCREENS = [
   '/settings/privacy/quests',
   '/settings/privacy/find',
   '/settings/language',
+  '/settings/help',
   '/settings/about',
   '/welcome',
   '/sign-in',

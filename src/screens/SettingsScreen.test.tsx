@@ -176,6 +176,7 @@ describe('Settings', () => {
       'SOS and emergency',
       'Notifications',
       'Units and languageEnglish',
+      'Help and support',
       'About',
     ])
   })
