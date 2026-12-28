@@ -12,6 +12,8 @@ interface SubScreenProps {
   className?: string
   /** Where Back goes when the app was opened on this screen. */
   fallback: string
+  /** A cover or artwork behind the first row, with the title on its lower end. */
+  hero?: ReactNode
   children?: ReactNode
 }
 
@@ -21,12 +23,19 @@ export function SubScreen({
   eyebrow,
   intro,
   className,
+  hero,
   fallback,
   children,
 }: SubScreenProps) {
   useDocumentTitle(title)
+  const classes = ['wrap inner', hero && 'has-hero', className]
   return (
-    <div className={className ? `wrap inner ${className}` : 'wrap inner'}>
+    <div className={classes.filter(Boolean).join(' ')}>
+      {hero ? (
+        <div className="sub-hero" aria-hidden="true">
+          {hero}
+        </div>
+      ) : null}
       <div className="first-row backbar">
         <BackButton fallback={fallback} />
       </div>

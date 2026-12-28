@@ -2632,6 +2632,10 @@
         "left": "Stop {{number}}",
         "pick": "Go to stop {{number}} next"
       }
+    },
+    "hub": {
+      "underWay": "Under way",
+      "newest": "New quest"
     }
   },
   "routes": {
@@ -2962,7 +2966,17 @@
       "routesNone": "No route has been saved in the last 30 days yet.",
       "allRoutes": "All routes",
       "saves_one": "{{count}} save",
-      "saves_other": "{{count}} saves"
+      "saves_other": "{{count}} saves",
+      "seeAll": "See all"
+    },
+    "hours": {
+      "everyDay": "Every day",
+      "allDay": "24 hours",
+      "holidays": "Public holidays",
+      "openNow": "Open now",
+      "openUntil": "Open now · until {{time}}",
+      "closedNow": "Closed now",
+      "closedOpens": "Closed now · opens {{time}}"
     }
   },
   "roadReports": {

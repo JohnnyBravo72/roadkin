@@ -51,14 +51,30 @@ const BIKERS = [
 
 const labels = (page: Page) => page.locator('.top-list .row-link__label')
 
-test('a visitor sees Top quests by completions; Riders asks to sign in', async ({ page }) => {
+test('a visitor sees the podium and Top quests by completions; Riders asks to sign in', async ({
+  page,
+}) => {
   const errors = collectErrors(page)
   await startInLanguage(page, 'en')
   await mockPitstop(page)
   await mockTop(page, { quests: QUESTS })
   await page.goto('/pitstop')
-  await expect(page.locator('.top-tile b')).toHaveText(['Routes', 'Riders', 'Quests'])
-  await page.getByRole('link', { name: /^Quests/ }).click()
+  const step = page.locator('.podium__step')
+  await expect(step).toHaveText([
+    /Lighthouses of the gulf\s*5 times\s*1/,
+    /Castles of Vidzeme\s*1 time\s*2/,
+  ])
+  await expect(step.first().getByRole('link')).toHaveAttribute('href', /\/quests\/q-coast$/)
+  // The first stands in the middle, right of the second and higher.
+  const [first, second] = [await step.nth(0).boundingBox(), await step.nth(1).boundingBox()]
+  expect(first!.x).toBeGreaterThan(second!.x)
+  expect(first!.height).toBeGreaterThan(second!.height)
+  await expect(page.locator('.podium')).not.toContainText(/km|min|h\b/)
+  await page.getByRole('button', { name: 'Riders' }).click()
+  await expect(page.locator('.podium')).toHaveCount(0)
+  await expect(page.getByText('Sign in to see how you and your friends')).toBeVisible()
+  await page.getByRole('button', { name: 'Quests' }).click()
+  await page.getByRole('link', { name: 'See all' }).click()
   await expect(page.getByRole('heading', { name: 'Top quests', level: 1 })).toBeVisible()
   await expect(page.locator('.top-list__place')).toHaveText(['1', '2'])
   await expect(labels(page)).toHaveText(['Lighthouses of the gulf', 'Castles of Vidzeme'])
@@ -135,5 +151,15 @@ for (const lang of LANGUAGE_CODES) {
       await expectTouchTargets(page)
       await expectSosOnScreen(page)
     }
+    await page.goto('/pitstop')
+    await page
+      .locator('.podium-card')
+      .getByText(QUESTS[0]!.title.en)
+      .or(page.getByText(QUESTS[0]!.title.lv))
+      .first()
+      .waitFor()
+    await page.locator('.hub-section .chip').nth(2).click()
+    await expect(page.locator('.podium__step')).toHaveCount(3)
+    await expectWordsFit(page)
   })
 }

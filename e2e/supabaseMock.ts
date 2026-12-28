@@ -177,6 +177,14 @@ function defaultAnswer(request: RecordedRequest): Answer {
     case '/rest/v1/rpc/my_unread_notifications':
       // Home's bell, on every signed-in visit: nothing new, unless the test mocks the inbox.
       return { status: 200, body: 0 }
+    case '/rest/v1/quest_runs':
+      // The Quest tab's quests under way: none, unless the test mocks check-ins (checkinsMock.ts).
+      return { status: 200, body: [] }
+    case '/rest/v1/rpc/top_quests':
+    case '/rest/v1/rpc/top_routes':
+    case '/rest/v1/rpc/top_bikers':
+      // Pitstop's Top: empty, unless the test mocks it (mockTop in pitstopMock.ts).
+      return { status: 200, body: [] }
     case '/rest/v1/partners':
       // Pitstop's Services (M12 task 2): no partners, unless the test mocks them (pitstopMock.ts).
       return { status: 200, body: [] }

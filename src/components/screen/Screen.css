@@ -307,3 +307,76 @@
 .medical-blood legend {
   margin-bottom: 8px;
 }
+
+/* ---------- a cover behind the first row (a place's and a partner's page) ---------- */
+.has-hero {
+  position: relative;
+  --hero-h: calc(var(--first-row) + 206px);
+}
+
+.sub-hero {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--hero-h);
+  overflow: hidden;
+}
+
+.sub-hero > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Dark behind Back and SOS, and behind the title at the end, whatever the photo. */
+.sub-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    var(--night-a70),
+    var(--night-a0) 40%,
+    var(--night-a60) 66%,
+    var(--night)
+  );
+}
+
+.has-hero > .first-row,
+.has-hero > .sub-head,
+.has-hero > .screen-stack {
+  position: relative;
+}
+
+/* The title ends where the picture does; a long one grows down over the night. */
+.has-hero > .sub-head {
+  justify-content: flex-end;
+  min-height: calc(var(--hero-h) - var(--first-row) - var(--touch-min) - 6px);
+  margin-top: 0;
+}
+
+.has-hero > .sub-head .eyebrow {
+  color: var(--paper-soft);
+}
+
+.has-hero > .screen-stack {
+  margin-top: 14px;
+}
+
+/* A hub's part: its heading and what is under it. */
+.hub-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.screen-stack > * + .hub-section {
+  margin-top: 12px;
+}
+
+/* The artwork's icon between Back and SOS, clear of a title on two lines. */
+.sub-hero .road-art > .i {
+  top: 28%;
+  left: 40%;
+  width: 44px;
+}

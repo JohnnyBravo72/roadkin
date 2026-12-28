@@ -76,6 +76,8 @@ export async function mockPitstop(
   } = {},
 ): Promise<PitstopServer> {
   const server: PitstopServer = { partnerQueries: [], failPartners: () => {} }
+  // Top is on the same screen: empty, unless the test calls mockTop after this.
+  await mockTop(page, {})
   let failing = false
   server.failPartners = (fail) => {
     failing = fail

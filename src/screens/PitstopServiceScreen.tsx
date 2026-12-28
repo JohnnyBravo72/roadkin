@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { partnerPath, paths, placePath } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
+import { EmptyState } from '../components/art/EmptyState'
 import { SubScreen } from '../components/screen/SubScreen'
 import { shownCategories, type Category } from '../lib/api/categories'
 import { partnerLogoUrl, pitstopPartners, type PitstopPartner } from '../lib/api/partners'
@@ -127,7 +128,7 @@ function ServiceList({ category }: { category: Category }) {
       </p>
     )
   }
-  if (loaded.source === 'none') return <p className="screen-text">{t('pitstop.category.none')}</p>
+  if (loaded.source === 'none') return <EmptyState icon="pin" text={t('pitstop.category.none')} />
   return (
     <>
       <LookFromControl look={look} />

@@ -30,8 +30,7 @@
   margin: 0;
 }
 
-.look-from__actions,
-.place-actions {
+.look-from__actions {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -187,40 +186,7 @@
   list-style: none;
 }
 
-/* Top: outlined tiles, then a ranked list (a place, a name, a count; never km or time). */
-.top-tiles {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-/* Routes (M12 task 4) across the row, above Riders and Quests. */
-.top-tile--wide {
-  grid-column: 1 / -1;
-}
-
-.top-tile {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-height: 96px;
-  padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-card);
-  color: inherit;
-  overflow-wrap: anywhere;
-  text-decoration: none;
-}
-
-.top-tile:active {
-  transform: scale(var(--press-scale));
-}
-
-.top-tile span {
-  color: var(--muted);
-  font-size: var(--fs-body-s);
-}
-
+/* The whole list behind Top: a place, a name, a count; never km or time. */
 .top-list {
   margin: 0;
   padding: 0;
@@ -254,4 +220,213 @@
 .pitstop-sponsored {
   align-self: flex-start;
   color: var(--paper-soft);
+}
+
+/* A place's or partner's facts under its name: how far, open now, Sponsored. */
+.fact-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fact-chips:empty {
+  display: none;
+}
+
+.fact-chip,
+.fact-chips > .pitstop-km,
+.fact-chips > .pitstop-sponsored {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  color: var(--paper-soft);
+  font-size: var(--fs-body-s);
+  font-weight: 600;
+}
+
+.fact-chip.is-open {
+  border-color: var(--moss);
+  color: var(--moss);
+}
+
+/* One main button, with Call and Website beside it: an icon over a small word. */
+.place-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.place-actions > .btn {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
+.place-actions > .place-actions__side {
+  flex: none;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 76px;
+  padding: 4px 8px;
+  font-size: var(--fs-body-xs);
+}
+
+.pitstop-place__address {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.pitstop-place__address > .i {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.pitstop-place__address > span:first-of-type {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.service-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.service-tiles > li {
+  display: grid;
+}
+
+.photo-tile__body .service-tile__count {
+  color: var(--paper-soft);
+  font-size: var(--fs-body-s);
+}
+
+/* Top's first three: the first in the middle and highest. The order read out stays 1, 2, 3. */
+.podium-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 6px;
+}
+
+.podium-card p {
+  margin: 0;
+}
+
+.podium-card__say {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 72px;
+}
+
+.podium-card__say > .i {
+  flex: none;
+  color: var(--sun);
+}
+
+.podium-card__all {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--touch-min);
+  border-top: 1px solid var(--line);
+  color: inherit;
+  font-weight: 600;
+}
+
+.podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.podium__step:nth-child(1) {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.podium__step:nth-child(2) {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.podium__step:nth-child(3) {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.podium__step > * {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: inherit;
+  text-align: center;
+}
+
+.podium__picture {
+  display: grid;
+  overflow: hidden;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  background: var(--night-3);
+}
+
+.podium__name {
+  display: -webkit-box;
+  overflow: hidden;
+  max-width: 100%;
+  font-size: var(--fs-body-s);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow-wrap: anywhere;
+}
+
+.podium__count {
+  color: var(--muted);
+  font-size: var(--fs-body-xs);
+}
+
+.podium__block {
+  display: grid;
+  width: 100%;
+  height: 40px;
+  place-items: center;
+  border-radius: var(--r-md) var(--r-md) 0 0;
+  background: var(--night-3);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.podium__step.is-1 .podium__block {
+  height: 68px;
+  background: var(--sun);
+  color: var(--night);
+}
+
+.podium__step.is-2 .podium__block {
+  height: 52px;
+}
+
+.podium__step.is-1 .podium__picture {
+  border-color: var(--sun);
+  color: var(--sun);
 }

@@ -188,13 +188,64 @@ test("an admin's preview of a draft lists every stop, with nothing to check in a
   await expect(page.getByRole('link', { name: 'Take photo' })).toHaveCount(0)
 })
 
+const CASTLES = coastQuest({
+  id: 'q-castles',
+  title: { en: 'Castles of Vidzeme', lv: 'Vidzemes pilis' },
+  route_km: 146.2,
+  points: 220,
+  quest_themes: { name: { en: 'Castles', lv: 'Pilis' }, icon: 'flag' },
+})
+const COFFEE = coastQuest({
+  id: 'q-coffee',
+  kind: 'partner',
+  title: { en: 'Coffee and curves', lv: 'Kafija un līkumi' },
+  quest_themes: null,
+  partners: { name: 'Viesu nams Ozoli' },
+})
+
+test('the Quest tab shows quests under way, the newest other one, and how many of each kind', async ({
+  page,
+}) => {
+  const errors = collectErrors(page)
+  await start(page, [coastQuest(), CASTLES, COFFEE])
+  await mockCheckinServer(page, { checkpoints: ['cp-1', 'cp-2', 'cp-3'], done: ['cp-1'] })
+  await page.goto('/quest')
+  const way = page.locator('.quest-way')
+  await expect(way).toHaveCount(1)
+  await expect(way).toContainText('Lighthouses of the gulf')
+  await expect(way).toContainText('1 of 3 done')
+  await expect(way).toHaveAttribute('href', /\/quests\/q-coast$/)
+  // Not the one under way.
+  const hero = page.locator('.quest-hero')
+  await expect(hero).toContainText('New quest · Castles')
+  await expect(hero).toContainText('Castles of Vidzeme')
+  await expect(hero).toContainText('146.2 km')
+  await expect(page.locator('.quest-tile')).toHaveText([
+    /Thematic\s*2 quests/,
+    /Partners\s*1 quest/,
+  ])
+  expect(errors).toEqual([])
+})
+
+test('the Quest tab without any quest still opens its lists, which say so kindly', async ({
+  page,
+}) => {
+  await start(page, [])
+  await page.goto('/quest')
+  await expect(page.locator('.quest-hero')).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Under way' })).toHaveCount(0)
+  await page.locator('.quest-tile').first().click()
+  await expect(page.locator('.empty-state')).toHaveText('No quests here yet.')
+})
+
 for (const lang of LANGUAGE_CODES) {
-  test(`the Quest tab, a list and a quest fit a phone (${lang})`, async ({
+  test(`the Quest tab, a list and a quest and a quest fit a phone (${lang})`, async ({
     page,
     context,
   }, testInfo) => {
     await fakeOpenFreeMap(context)
-    await start(page, [coastQuest()], lang)
+    await start(page, [coastQuest(), COFFEE], lang)
+    await mockCheckinServer(page, { checkpoints: ['cp-1', 'cp-2', 'cp-3'], done: ['cp-1'] })
     const fits = async (name: string) => {
       await page.evaluate(() => document.fonts.ready)
       await expectNoHorizontalOverflow(page)
@@ -207,6 +258,8 @@ for (const lang of LANGUAGE_CODES) {
     await expect(
       page.getByRole('heading', { name: text(lang, 'screens.quest.take') }),
     ).toBeVisible()
+    await expect(page.locator('.quest-way')).toHaveCount(1)
+    await expect(page.locator('.quest-hero:not(.is-loading)')).toHaveCount(1)
     await fits('tab')
     await page.goto('/quest/thematic')
     await expect(page.locator('.quest-card')).toHaveCount(1)

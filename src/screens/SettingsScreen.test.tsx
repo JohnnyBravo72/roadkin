@@ -369,16 +369,21 @@ describe('the other tabs', () => {
     ])
   })
 
-  it('/pitstop shows Top (Routes, Riders, Quests), then Services (M12 tasks 2 and 4)', async () => {
+  it('/pitstop shows Top as a podium of quests, routes or riders, then Services (M12 tasks 2 and 4)', async () => {
     renderAt('/pitstop')
     await titled('Pitstop')
     const headings = screen.getAllByRole('heading', { level: 2 })
     expect(headings.map((heading) => heading.textContent)).toEqual(['Top', 'Services'])
     const top = headings[0]!.closest('section')!
-    expect(
-      within(top)
-        .getAllByRole('link')
-        .map((link) => link.getAttribute('href')),
-    ).toEqual(['/pitstop/top/routes', '/pitstop/top/bikers', '/pitstop/top/quests'])
+    const chips = within(top).getAllByRole('button')
+    expect(chips.map((chip) => chip.textContent)).toEqual(['Quests', 'Routes', 'Riders'])
+    for (const [index, list] of ['quests', 'routes', 'bikers'].entries()) {
+      fireEvent.click(chips[index]!)
+      expect(chips[index]).toHaveAttribute('aria-pressed', 'true')
+      expect(within(top).getByRole('link', { name: 'See all' })).toHaveAttribute(
+        'href',
+        `/pitstop/top/${list}`,
+      )
+    }
   })
 })

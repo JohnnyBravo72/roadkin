@@ -2718,6 +2718,10 @@
         "left": "Точка {{number}}",
         "pick": "Поехать к точке {{number}}"
       }
+    },
+    "hub": {
+      "underWay": "Начатые",
+      "newest": "Новый квест"
     }
   },
   "routes": {
@@ -3088,7 +3092,17 @@
       "saves_one": "{{count}} сохранение",
       "saves_few": "{{count}} сохранения",
       "saves_many": "{{count}} сохранений",
-      "saves_other": "{{count}} сохранения"
+      "saves_other": "{{count}} сохранения",
+      "seeAll": "Смотреть все"
+    },
+    "hours": {
+      "everyDay": "Ежедневно",
+      "allDay": "Круглосуточно",
+      "holidays": "В праздники",
+      "openNow": "Сейчас открыто",
+      "openUntil": "Сейчас открыто · до {{time}}",
+      "closedNow": "Сейчас закрыто",
+      "closedOpens": "Сейчас закрыто · откроется в {{time}}"
     }
   },
   "roadReports": {
