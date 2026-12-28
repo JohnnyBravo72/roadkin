@@ -3,6 +3,9 @@
  * each frame is drawn to a canvas in memory, read and overwritten by the next.
  */
 
+/** The back camera, or the front one. */
+export type CameraFacing = 'environment' | 'user'
+
 /** Why the camera can't be used: not allowed, none there, or it didn't start (e.g. in use). */
 export type CameraErrorKey = 'denied' | 'missing' | 'failed'
 
@@ -16,11 +19,12 @@ const ERRORS: Record<string, CameraErrorKey> = {
 }
 
 /**
- * Opens the back camera (or the only one), without sound. The phone asks the rider first. A QR
+ * Opens the back camera (or the front one if asked, or the only one), without sound. The phone asks the rider first. A QR
  * needs little; a check-in photo (M10) asks for more.
  */
 export async function openCamera(
   ideal: { width: number; height: number } = { width: 1280, height: 720 },
+  facing: CameraFacing = 'environment',
 ): Promise<CameraResult> {
   // Missing on old phones and on addresses that aren't https.
   const devices = navigator.mediaDevices as MediaDevices | undefined
@@ -29,7 +33,7 @@ export async function openCamera(
     const stream = await devices.getUserMedia({
       audio: false,
       video: {
-        facingMode: { ideal: 'environment' },
+        facingMode: { ideal: facing },
         width: { ideal: ideal.width },
         height: { ideal: ideal.height },
       },
@@ -39,6 +43,22 @@ export async function openCamera(
     const name = String((error as { name?: unknown } | null)?.name)
     return { ok: false, error: ERRORS[name] ?? 'failed' }
   }
+}
+
+/** Whether the phone has a camera to switch to. Known only once the rider has allowed the camera. */
+export async function hasOtherCamera(): Promise<boolean> {
+  try {
+    const devices = await navigator.mediaDevices.enumerateDevices()
+    return devices.filter((device) => device.kind === 'videoinput').length > 1
+  } catch {
+    return false
+  }
+}
+
+/** Which way the running camera looks: what the phone says, else what was asked for. */
+export function facingOf(stream: MediaStream, asked: CameraFacing): CameraFacing {
+  const says = stream.getVideoTracks()[0]?.getSettings().facingMode
+  return says === 'user' || says === 'environment' ? says : asked
 }
 
 export function closeCamera(stream: MediaStream): void {

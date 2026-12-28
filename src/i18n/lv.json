@@ -2592,7 +2592,8 @@
       "km_one": "{{count}} km no tevis",
       "km_other": "{{count}} km no tevis",
       "denied": "Šī tālruņa iestatījumos RoadKin nav atļauts izmantot atrašanās vietu.",
-      "failed": "Tava atrašanās vieta šobrīd nav pieejama. Pēc brīža mēģini vēlreiz."
+      "failed": "Tava atrašanās vieta šobrīd nav pieejama. Pēc brīža mēģini vēlreiz.",
+      "stop": "Redzi, cik tālu no tevis ir nākamais kontrolpunkts. Aprēķina šajā tālrunī: tava atrašanās vieta netiek nosūtīta un netiek glabāta."
     },
     "pin": "Kontrolpunkts {{number}}",
     "checkin": {
@@ -2630,21 +2631,18 @@
       "signIn": "Piesakies, lai atzīmētos.",
       "points_zero": "+{{count}} punktu",
       "points_one": "+{{count}} punkts",
-      "points_other": "+{{count}} punkti"
+      "points_other": "+{{count}} punkti",
+      "toFront": "Pārslēgt uz priekšējo kameru",
+      "toBack": "Pārslēgt uz aizmugurējo kameru"
     },
     "progress": {
       "signIn": "Piesakies, lai atzīmētos kontrolpunktos.",
-      "start": "Atzīmējies kādā kontrolpunktā, lai sāktu šo uzdevumu. Vari turpināt citu dienu.",
-      "count_zero": "Atzīmēti {{count}} no {{total}}.",
-      "count_one": "Atzīmēts {{count}} no {{total}}.",
-      "count_other": "Atzīmēti {{count}} no {{total}}.",
       "later": "Vari turpināt citu dienu.",
       "complete": "Uzdevums izpildīts",
       "review": "Gaida pārskatīšanu",
       "done": "Atzīmēts",
       "checking": "Tiek pārbaudīts",
-      "checkIn": "Atzīmēties",
-      "rejected": "Šīs atzīmes netika ieskaitītas: {{reason}} Atzīmējies vēlreiz tur, kur rakstīts „Atzīmēties”."
+      "rejected": "Šīs atzīmes netika ieskaitītas: {{reason}} Uzņem tur foto vēlreiz: tas ir tavs nākamais kontrolpunkts."
     },
     "card": {
       "open": "Izveidot uzdevuma kartīti",
@@ -2666,7 +2664,28 @@
       "picked_other": "Izvēlēti {{count}} no {{max}}."
     },
     "marksMap": "Uzdevuma kontrolpunkti",
-    "toNext": "Norādes līdz {{number}}. kontrolpunktam"
+    "stop": {
+      "of": "{{number}}. kontrolpunkts no {{total}}",
+      "total_zero": "{{count}} kontrolpunktu",
+      "total_one": "{{count}} kontrolpunkts",
+      "total_other": "{{count}} kontrolpunkti",
+      "doneOf_zero": "Paveikti {{count}} no {{total}}",
+      "doneOf_one": "Paveikts {{count}} no {{total}}",
+      "doneOf_other": "Paveikti {{count}} no {{total}}",
+      "done": "Paveikts",
+      "directions": "Norādes",
+      "pickAnother": "Jebkurā secībā: pieskaries citai atzīmei kartē, lai vispirms dotos turp.",
+      "start": "Uzņem foto šajā kontrolpunktā, lai sāktu uzdevumu. Vari turpināt citu dienu.",
+      "photoAlt": "Tavs foto kontrolpunktā {{name}}",
+      "loading": "Ielādē tavu progresu…",
+      "failed": "Tavs progress neielādējās. Pārbaudi savienojumu un mēģini vēlreiz.",
+      "pin": {
+        "done": "{{number}}. kontrolpunkts, paveikts",
+        "next": "{{number}}. kontrolpunkts, tavs nākamais",
+        "left": "{{number}}. kontrolpunkts",
+        "pick": "Doties uz {{number}}. kontrolpunktu"
+      }
+    }
   },
   "routes": {
     "title": "Maršrutu bibliotēka",

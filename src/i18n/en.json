@@ -2538,7 +2538,7 @@
     "none": "No quests here yet.",
     "missing": "This quest can't be opened.",
     "previewNote": "A preview: riders see this quest only once it is published.",
-    "inOrder": "Checkpoints in their order.",
+    "inOrder": "Stops in their order.",
     "routeMap": "The quest's route and checkpoints",
     "beginner": "Beginner-friendly",
     "checkpoints_one": "{{count}} checkpoint",
@@ -2554,7 +2554,8 @@
       "km_one": "{{count}} km from you",
       "km_other": "{{count}} km from you",
       "denied": "Location is off for RoadKin in this phone's settings.",
-      "failed": "Your position isn't available right now. Try again in a moment."
+      "failed": "Your position isn't available right now. Try again in a moment.",
+      "stop": "See how far the next stop is from you. Worked out on this phone: your position is never sent or kept."
     },
     "pin": "Checkpoint {{number}}",
     "checkin": {
@@ -2590,20 +2591,18 @@
       "back": "Back to the quest",
       "signIn": "Sign in to check in.",
       "points_one": "+{{count}} point",
-      "points_other": "+{{count}} points"
+      "points_other": "+{{count}} points",
+      "toFront": "Switch to the front camera",
+      "toBack": "Switch to the back camera"
     },
     "progress": {
       "signIn": "Sign in to check in at the checkpoints.",
-      "start": "Check in at a checkpoint to start this quest. You can carry on another day.",
-      "count_one": "{{count}} of {{total}} checked in.",
-      "count_other": "{{count}} of {{total}} checked in.",
       "later": "You can carry on another day.",
       "complete": "Quest complete",
       "review": "Waiting for review",
       "done": "Checked in",
       "checking": "Being checked",
-      "checkIn": "Check in",
-      "rejected": "These check-ins weren't counted: {{reason}} Check in again where it says Check in."
+      "rejected": "These check-ins weren't counted: {{reason}} Take the photo there again: it's your next stop."
     },
     "card": {
       "open": "Make a quest card",
@@ -2624,7 +2623,26 @@
       "picked_other": "{{count}} of {{max}} picked."
     },
     "marksMap": "The quest's checkpoints",
-    "toNext": "Directions to checkpoint {{number}}"
+    "stop": {
+      "of": "Stop {{number}} of {{total}}",
+      "total_one": "{{count}} stop",
+      "total_other": "{{count}} stops",
+      "doneOf_one": "{{count}} of {{total}} done",
+      "doneOf_other": "{{count}} of {{total}} done",
+      "done": "Done",
+      "directions": "Directions",
+      "pickAnother": "Any order: tap another mark on the map to go there instead.",
+      "start": "Take the photo at this stop to start the quest. You can carry on another day.",
+      "photoAlt": "Your photo at {{name}}",
+      "loading": "Loading your progress…",
+      "failed": "Your progress didn't load. Check your connection and try again.",
+      "pin": {
+        "done": "Stop {{number}}, done",
+        "next": "Stop {{number}}, your next stop",
+        "left": "Stop {{number}}",
+        "pick": "Go to stop {{number}} next"
+      }
+    }
   },
   "routes": {
     "title": "Route library",

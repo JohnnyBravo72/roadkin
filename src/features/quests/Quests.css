@@ -154,9 +154,116 @@
   font-weight: 700;
 }
 
-.quest-checkin {
-  justify-self: start;
-  min-height: var(--touch-min);
+/* How far the rider is: "3 of 8 done" with a bar (D90). */
+.quest-line {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quest-line .screen-note {
+  margin: 0;
+}
+
+.quest-line__bar {
+  overflow: hidden;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--night-3);
+}
+
+.quest-line__bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--moss);
+}
+
+/* The next stop, the one card under the map. */
+.quest-next {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 16px 16px;
+  border-color: var(--visor);
+  outline: none;
+  overflow-wrap: anywhere;
+}
+
+.quest-next > :is(h2, p) {
+  margin: 0;
+}
+
+.quest-next__rule {
+  font-size: var(--fs-body-l);
+}
+
+/* The stops checked in, folded. */
+.quest-done summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--btn-h);
+  padding: 0 16px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.quest-done summary::-webkit-details-marker {
+  display: none;
+}
+
+.quest-done summary > .i:first-child {
+  color: var(--moss);
+}
+
+.quest-done__chevron {
+  margin-left: auto;
+  color: var(--muted);
+  transition: transform 0.2s;
+}
+
+.quest-done[open] .quest-done__chevron {
+  transform: rotate(90deg);
+}
+
+.quest-done ol {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 4px 16px 16px;
+  list-style: none;
+}
+
+.quest-done li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.quest-done img,
+.quest-done__photo {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--r-sm);
+  object-fit: cover;
+  background: var(--night-3);
+}
+
+.quest-done__photo {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+
+.quest-done__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 /* Checking in: the app's own camera, the photo rule over its picture, then the shot. */
@@ -180,6 +287,18 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* The front camera, as in a mirror. Only the preview: the photo is drawn from the video itself. */
+.checkin-camera__video.is-front {
+  transform: scaleX(-1);
+}
+
+.checkin-camera__switch {
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  right: 10px;
 }
 
 .checkin-camera__rule {

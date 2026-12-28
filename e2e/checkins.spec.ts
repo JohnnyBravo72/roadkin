@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { mockCheckinServer } from './checkinsMock'
-import { camerasOn, mockCamera, refuseCamera } from './fakeCamera'
+import { cameraRequests, camerasOn, mockCamera, refuseCamera } from './fakeCamera'
 import { INTRO_SEEN_STORAGE_KEY } from './fakeSupabase'
 import {
   collectErrors,
@@ -30,17 +30,25 @@ const CHECKPOINTS = ['cp-1', 'cp-2', 'cp-3']
 // Daugavgrīva, the first checkpoint.
 const THERE = { latitude: 57.06, longitude: 24.03, accuracy: 8 }
 
-async function start(page: Page, { lang = 'en', done = [] as string[] } = {}) {
+async function start(
+  page: Page,
+  { lang = 'en', done = [] as string[], inOrder = false, cameras = 1 } = {},
+) {
   await mockSupabaseAuth(page)
   await mockProfileServer(page, { display_name: 'Anna Ozola' })
-  await mockQuestsServer(page, [coastQuest()])
+  await mockQuestsServer(page, [coastQuest({ in_order: inOrder })])
   const server = await mockCheckinServer(page, { checkpoints: CHECKPOINTS, done })
-  await mockCamera(page)
+  await mockCamera(page, { cameras })
   await page.addInitScript((key) => localStorage.setItem(key, '1'), INTRO_SEEN_STORAGE_KEY)
   await startInLanguage(page, lang)
   await startSignedIn(page)
   return server
 }
+
+const next = (page: Page) => page.locator('.quest-next')
+/** The way to the camera from the quest's page. */
+const takePhoto = (page: Page) => next(page).getByRole('link', { name: 'Take photo' })
+const doneList = (page: Page) => page.locator('.quest-done')
 
 test.beforeEach(async ({ context }) => {
   await fakeOpenFreeMap(context)
@@ -55,9 +63,10 @@ test('a check-in: the camera with the photo rule, one reading on the shot, then 
   await context.setGeolocation(THERE)
   const server = await start(page)
   await page.goto('/quests/q-coast')
-  await expect(page.getByText('Check in at a checkpoint to start this quest.')).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Check in' })).toHaveCount(3)
-  await page.getByRole('link', { name: 'Check in' }).first().click()
+  await expect(page.getByText('Take the photo at this stop to start the quest.')).toBeVisible()
+  await expect(next(page)).toContainText('Stop 1 of 3')
+  await expect(doneList(page)).toHaveCount(0)
+  await takePhoto(page).click()
   await expect(page).toHaveURL(/\/quests\/q-coast\/checkin\/cp-1$/)
 
   await expect(page.getByRole('heading', { name: 'Daugavgrīva' })).toBeVisible()
@@ -69,10 +78,12 @@ test('a check-in: the camera with the photo rule, one reading on the shot, then 
   expect(server.calls).toEqual([])
 
   await page.getByRole('button', { name: 'Take photo' }).click()
+  // The quest's page comes back by itself, at the next stop's card.
   await expect(page.getByText('Checked in at Daugavgrīva')).toBeVisible()
-  await expect(
-    page.getByText('Carry on to the next checkpoint, today or another day.'),
-  ).toBeVisible()
+  await expect(page).toHaveURL(/\/quests\/q-coast$/)
+  await expect(next(page)).toContainText('Stop 2 of 3')
+  await expect(next(page)).toContainText('Saulkrasti')
+  await expect(next(page)).toBeInViewport({ ratio: 0.9 })
   expect(server.calls.map((call) => call.fn)).toEqual(['start_checkin', 'finish_checkin'])
   expect(server.calls[0].body).toEqual({ checkpoint: 'cp-1', lat: 57.06, lng: 24.03, accuracy: 8 })
   const [path, file] = [...server.files.entries()][0]
@@ -86,11 +97,125 @@ test('a check-in: the camera with the photo rule, one reading on the shot, then 
   // The camera is off once the photo is taken.
   expect(await camerasOn(page)).toBe(0)
 
-  await page.getByRole('link', { name: 'Back to the quest' }).click()
-  await expect(page.getByText('1 of 3 checked in.')).toBeVisible()
-  await expect(page.locator('.quest-checkpoint').first()).toContainText('Checked in')
-  await expect(page.getByRole('link', { name: 'Check in' })).toHaveCount(2)
+  // The map: the finished stop is done, the next one stands out.
+  await expect(page.getByText('1 of 3 done')).toBeVisible()
+  await expect(page.locator('.route-pin')).toHaveText(['1', '2', '3'])
+  await expect(page.getByRole('img', { name: 'Stop 1, done' })).toHaveClass(/is-done/)
+  await expect(page.getByRole('img', { name: 'Stop 2, your next stop' })).toHaveClass(/is-next/)
+  // Done is folded, and loads the rider's own photo only when opened; later stops aren't listed.
+  await expect(page.getByText('Salacgrīva')).toHaveCount(0)
+  await expect(page.getByText('Daugavgrīva', { exact: true })).toBeHidden()
+  expect(server.downloads).toEqual([])
+  await doneList(page).locator('summary').click()
+  await expect(doneList(page)).toContainText('1. Daugavgrīva')
+  await expect(page.getByRole('img', { name: 'Your photo at Daugavgrīva' })).toBeVisible()
+  expect(server.downloads).toEqual([path])
   expect(errors).toEqual([])
+})
+
+test('in any order: the nearest stop left is next, and a tap on another mark picks that one', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['geolocation'])
+  // By Salacgrīva, the third stop.
+  await context.setGeolocation({ latitude: 57.74, longitude: 24.36, accuracy: 10 })
+  await start(page, { done: ['cp-1'] })
+  await page.goto('/quests/q-coast')
+  await expect(next(page)).toContainText('Stop 3 of 3')
+  await expect(next(page)).toContainText('1 km from you')
+  await expect(page.getByText('tap another mark on the map to go there instead')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Go to stop 2 next' }).click()
+  await expect(next(page)).toContainText('Stop 2 of 3')
+  await expect(page.getByRole('img', { name: 'Stop 2, your next stop' })).toBeVisible()
+  // The done one can't be picked.
+  await expect(page.getByRole('button', { name: /^Go to stop/ })).toHaveCount(1)
+  await takePhoto(page).click()
+  await expect(page).toHaveURL(/\/checkin\/cp-2$/)
+})
+
+test('in order: the next stop is the first one left, and no mark can be picked', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['geolocation'])
+  await context.setGeolocation({ latitude: 57.75, longitude: 24.36, accuracy: 10 })
+  await start(page, { done: ['cp-1'], inOrder: true })
+  await page.goto('/quests/q-coast')
+  await expect(next(page)).toContainText('Stop 2 of 3')
+  await expect(page.getByRole('img', { name: 'Stop 3', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Go to stop/ })).toHaveCount(0)
+})
+
+test('two cameras: it opens with the back one, the front one is mirrored only on screen, and the choice stays for the quest', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['geolocation'])
+  await context.setGeolocation(THERE)
+  const server = await start(page, { cameras: 2 })
+  const video = page.locator('.checkin-camera__video')
+  // The last one asked for: the dev server mounts the screen twice.
+  const facing = async () =>
+    ((await cameraRequests(page)).at(-1)!.video as { facingMode: { ideal: string } }).facingMode
+      .ideal
+  await page.goto('/quests/q-coast')
+  await takePhoto(page).click()
+  await expect(page.getByRole('button', { name: 'Take photo' })).toBeEnabled()
+  expect(await facing()).toBe('environment')
+  await expect(video).toHaveCSS('transform', 'none')
+
+  await page.getByRole('button', { name: 'Switch to the front camera' }).click()
+  await expect(page.getByRole('button', { name: 'Switch to the back camera' })).toBeEnabled()
+  expect(await facing()).toBe('user')
+  await expect(video).toHaveCSS('transform', 'matrix(-1, 0, 0, 1, 0, 0)')
+  // The back one is off.
+  expect(await camerasOn(page)).toBe(1)
+
+  await page.getByRole('button', { name: 'Take photo' }).click()
+  await expect(next(page)).toContainText('Stop 2 of 3')
+  // The saved photo isn't mirrored: its left is still red.
+  const file = [...server.files.values()][0]
+  const reds = await page.evaluate(
+    async ({ bytes, type }) => {
+      const image = await createImageBitmap(new Blob([new Uint8Array(bytes)], { type }))
+      const canvas = new OffscreenCanvas(image.width, image.height)
+      const context = canvas.getContext('2d')!
+      context.drawImage(image, 0, 0)
+      return [0.25, 0.75].map((x) => {
+        const [r, g] = context.getImageData(image.width * x, image.height / 2, 1, 1).data
+        return r - g > 100
+      })
+    },
+    { bytes: [...file.bytes], type: file.contentType },
+  )
+  expect(reds).toEqual([true, false])
+
+  // The next stop opens with the front one, also after the app was closed.
+  await page.reload()
+  await takePhoto(page).click()
+  await expect(page.getByRole('button', { name: 'Switch to the back camera' })).toBeEnabled()
+  expect(await facing()).toBe('user')
+})
+
+test('with one camera there is no switch', async ({ page }) => {
+  await start(page)
+  await page.goto('/quests/q-coast/checkin/cp-1')
+  await expect(page.getByRole('button', { name: 'Take photo' })).toBeEnabled()
+  await expect(page.getByRole('button', { name: /Switch to/ })).toHaveCount(0)
+})
+
+test('a front camera that fails to start: Try again opens the back one', async ({ page }) => {
+  await start(page, { cameras: 2 })
+  await page.goto('/quests/q-coast/checkin/cp-1')
+  await expect(page.getByRole('button', { name: 'Take photo' })).toBeEnabled()
+  await refuseCamera(page, 'NotReadableError')
+  await page.getByRole('button', { name: 'Switch to the front camera' }).click()
+  await expect(page.getByRole('alert')).toContainText("The camera didn't start.")
+  await refuseCamera(page, null)
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await expect(page.getByRole('button', { name: 'Switch to the front camera' })).toBeEnabled()
 })
 
 test('too far: says how far, uploads nothing, and the camera comes back', async ({
@@ -136,17 +261,17 @@ test('with the camera refused, it says a check-in needs a photo taken there', as
   await page.goto('/quests/q-coast')
   // Refused from now on in this page; the check-in opens without reloading it.
   await refuseCamera(page, 'NotAllowedError')
-  await page.getByRole('link', { name: 'Check in' }).first().click()
+  await takePhoto(page).click()
   await expect(page.getByRole('alert')).toContainText(
     "The camera is off for RoadKin in this phone's settings.",
   )
   expect(server.calls).toEqual([])
 })
 
-test("a review that didn't count the check-ins says why, and they can be done again", async ({
+test("a review that didn't count a check-in says why, and that stop is next again", async ({
   page,
 }) => {
-  const server = await start(page, { done: ['cp-1'] })
+  const server = await start(page, { done: ['cp-1', 'cp-2', 'cp-3'], inOrder: true })
   server.run = {
     id: 'run-1',
     status: 'active',
@@ -154,12 +279,15 @@ test("a review that didn't count the check-ins says why, and they can be done ag
     completed_at: null,
     review_note: 'The photo shows no lighthouse.',
   }
-  server.checkins = []
+  // The database marks the rejected one so; the app asks only for the others.
+  server.checkins = server.checkins.filter((row) => row.checkpoint_id !== 'cp-2')
   await page.goto('/quests/q-coast')
   await expect(page.locator('.form-msg').filter({ hasText: "weren't counted" })).toContainText(
-    "These check-ins weren't counted: The photo shows no lighthouse. Check in again where it says Check in.",
+    "These check-ins weren't counted: The photo shows no lighthouse. Take the photo there again: it's your next stop.",
   )
-  await expect(page.getByRole('link', { name: 'Check in' })).toHaveCount(3)
+  await expect(next(page)).toContainText('Stop 2 of 3')
+  await expect(page.getByText('2 of 3 done')).toBeVisible()
+  await expect(takePhoto(page)).toBeVisible()
 })
 
 test('a quest waiting for review says so on its page, and offers no check-in', async ({ page }) => {
@@ -174,8 +302,9 @@ test('a quest waiting for review says so on its page, and offers no check-in', a
   server.checkins[2].status = 'flagged'
   await page.goto('/quests/q-coast')
   await expect(page.getByText('Waiting for review')).toBeVisible()
+  await expect(next(page)).toHaveCount(0)
+  await doneList(page).locator('summary').click()
   await expect(page.getByText('Being checked')).toHaveCount(1)
-  await expect(page.getByRole('link', { name: 'Check in' })).toHaveCount(0)
 })
 
 test('the last checkpoint completes the quest', async ({ page, context }) => {
@@ -183,8 +312,8 @@ test('the last checkpoint completes the quest', async ({ page, context }) => {
   await context.setGeolocation({ latitude: 57.75, longitude: 24.36, accuracy: 10 })
   await start(page, { done: ['cp-1', 'cp-2'] })
   await page.goto('/quests/q-coast')
-  await expect(page.getByText('2 of 3 checked in.')).toBeVisible()
-  await page.getByRole('link', { name: 'Check in' }).click()
+  await expect(page.getByText('2 of 3 done')).toBeVisible()
+  await takePhoto(page).click()
   await page.getByRole('button', { name: 'Take photo' }).click()
   await expect(page.getByText('That was the last one: the quest is complete.')).toBeVisible()
   // Its points (M10 task 3).
@@ -192,7 +321,7 @@ test('the last checkpoint completes the quest', async ({ page, context }) => {
   await expect(page.getByText('Daily limit reached')).toHaveCount(0)
   await page.getByRole('link', { name: 'Back to the quest' }).click()
   await expect(page.getByText('Quest complete')).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Check in' })).toHaveCount(0)
+  await expect(next(page)).toHaveCount(0)
 })
 
 test("with the day's 1 000 points nearly full, it says the rest isn't counted", async ({
@@ -213,7 +342,7 @@ for (const lang of LANGUAGE_CODES) {
   test(`check-ins fit a phone (${lang})`, async ({ page, context }, testInfo) => {
     await context.grantPermissions(['geolocation'])
     await context.setGeolocation(THERE)
-    const server = await start(page, { lang, done: ['cp-1'] })
+    const server = await start(page, { lang, done: ['cp-1'], cameras: 2 })
     const fits = async (name: string) => {
       await page.evaluate(() => document.fonts.ready)
       await expectNoHorizontalOverflow(page)
@@ -224,15 +353,17 @@ for (const lang of LANGUAGE_CODES) {
     }
 
     await page.goto('/quests/q-coast')
-    await expect(
-      page.getByRole('link', { name: text(lang, 'quests.progress.checkIn') }),
-    ).toHaveCount(2)
+    await expect(next(page)).toBeVisible()
+    await expect(page.locator('.route-pin.is-next')).toBeVisible()
+    await doneList(page).locator('summary').click()
     await fits('progress')
 
-    await page
-      .getByRole('link', { name: text(lang, 'quests.progress.checkIn') })
-      .first()
+    await next(page)
+      .getByRole('link', { name: text(lang, 'quests.checkin.shoot') })
       .click()
+    await expect(
+      page.getByRole('button', { name: text(lang, 'quests.checkin.toFront') }),
+    ).toBeEnabled()
     await expect(
       page.getByRole('button', { name: text(lang, 'quests.checkin.shoot') }),
     ).toBeEnabled()

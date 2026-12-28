@@ -3,7 +3,8 @@ import { encodeQR } from 'qr'
 
 /**
  * A phone camera for the Scan screen: what it "sees" is a canvas, so the app's own reader decodes
- * a real picture of a QR. Call mockCamera before the page loads.
+ * a real picture of a QR. With `cameras: 2` there is a front one too. Call mockCamera before the
+ * page loads.
  */
 
 interface FakeCamera {
@@ -18,12 +19,17 @@ interface FakeCamera {
 
 type CameraWindow = Window & { fakeCamera: FakeCamera }
 
-export async function mockCamera(page: Page) {
-  await page.addInitScript(() => {
+export async function mockCamera(page: Page, { cameras = 1 } = {}) {
+  await page.addInitScript((cameras) => {
     const camera: FakeCamera = { qr: null, refuses: null, asked: [], tracks: [] }
     ;(window as unknown as CameraWindow).fakeCamera = camera
     if (!navigator.mediaDevices) return // about:blank
 
+    navigator.mediaDevices.enumerateDevices = async () =>
+      Array.from(
+        { length: cameras },
+        (_, i) => ({ kind: 'videoinput', deviceId: String(i), label: '', groupId: '' }) as never,
+      )
     navigator.mediaDevices.getUserMedia = async (constraints = {}) => {
       camera.asked.push(constraints)
       if (camera.refuses) throw new DOMException('Refused by the test', camera.refuses)
@@ -31,11 +37,18 @@ export async function mockCamera(page: Page) {
       canvas.width = 1280
       canvas.height = 720
       const context = canvas.getContext('2d')!
+      const wanted = (constraints.video as { facingMode?: { ideal?: string } }).facingMode?.ideal
+      const front = cameras > 1 && wanted === 'user'
       const draw = () => {
         // A grey table, and the QR on it as on a phone screen: off centre and a little turned.
         context.resetTransform()
         context.fillStyle = 'rgb(120 116 110)'
         context.fillRect(0, 0, canvas.width, canvas.height)
+        if (front) {
+          // What is on the left of the picture is red: a mirrored photo would have it on the right.
+          context.fillStyle = 'rgb(220 20 20)'
+          context.fillRect(0, 0, canvas.width / 2, canvas.height)
+        }
         if (!camera.qr) return
         const module = 9
         const side = camera.qr.length * module
@@ -54,10 +67,13 @@ export async function mockCamera(page: Page) {
       draw()
       setInterval(draw, 60)
       const stream = canvas.captureStream(20)
+      for (const track of stream.getVideoTracks()) {
+        track.getSettings = () => ({ facingMode: front ? 'user' : 'environment' })
+      }
       camera.tracks.push(...stream.getTracks())
       return stream
     }
-  })
+  }, cameras)
 }
 
 /** Holds a QR with this text in front of the camera; null takes it away. */

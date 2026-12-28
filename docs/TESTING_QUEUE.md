@@ -409,9 +409,9 @@ Version 0.7.44 · two friend accounts, and a moderator or admin account with its
 Version 0.8.1 · the admin account, and a rider's phone outdoors near a place the admin picks
 
 1. In Admin › Quests, make a test quest with two checkpoints, one where you will be (radius 200 m) and one elsewhere, and publish it.
-2. On the phone, open the quest: it says to check in at a checkpoint to start it, and each checkpoint has Check in.
+2. On the phone, open the quest: under the map it shows the first stop with Take photo (0.9.17; no list of all stops).
 3. Check in at the one elsewhere: allow the camera; the viewfinder shows the photo rule and there is no way to pick a photo from the gallery. Take photo, allow location: it says how many metres away you are and to get within 200 m.
-4. At the near one, Check in and Take photo: "Checked in at …". The camera light goes off. Back to the quest: "1 of 2 checked in" and Checked in on it.
+4. At the near one, Check in and Take photo: "Checked in at …". The camera light goes off. The quest comes back by itself: "1 of 2 done", and the stop is under Done.
 5. Close the app and open the quest the next day: the check-in is still there.
 6. Check (Claude Code): the check-in keeps only the distance and accuracy, the photo is in the rider's own folder, and it has no location or camera details.
 
@@ -437,7 +437,7 @@ Version 0.8.4 · the owner approved its migration on 25 Dec 2026 · a rider's ph
 
 1. As the rider, check in at a test quest's checkpoint, then within a few minutes at one of another test quest more than 1 km away (far enough that no motorcycle covers it in that time): the second quest's page says "Waiting for review".
 2. In Admin as a moderator: Check-ins to review shows the rider, the quest and the check-in with "Travel: … km from the rider's previous check-in, … min before", and no speed. Open the photo: it shows; Admin › Audit log has the opening.
-3. Reject with a reason. The rider's phone gets a push, "Your check-ins at … weren't counted", without the reason; tapping it opens the quest. The inbox entry and the quest page show the reason, and Check in again on that checkpoint; check in there again: the quest completes and pays.
+3. Reject with a reason. The rider's phone gets a push, "Your check-ins at … weren't counted", without the reason; tapping it opens the quest. The inbox entry and the quest page show the reason, and that stop as the next one; take its photo again: the quest completes and pays.
 4. Another flagged quest: Approve, then Approve: it pays its points. The rider gets "Your check-ins at … were approved" as a push and in the inbox; the quest shows complete, and Progress has its points.
 5. Nothing to see on the phone for the photo rule: a rejected check-in's photo goes 30 days after the decision (the database tests check it). After the deploy, Claude Code's dry run of the cleanup function found nothing in use.
 
@@ -541,7 +541,7 @@ Version 0.9.9 · an admin account with its code; a rider's phone near one of the
 1. Admin › Quests › Add quest: "In order" is already on. Save it: the map opens. Tap four places one after another, drag one, tap one and remove it, Undo. Save marks.
 2. The quest lists them as marks that need their name and photo rule. Open each: the radius is 50 m. Fill them in.
 3. Publish without adding a route: it works. An older quest still has its own radius and order.
-4. On the rider's phone the quest's map shows the numbers without a line, and "Directions to checkpoint 1" opens the maps app there. After checking in at 1, it says checkpoint 2. **Note whether 50 m is enough where you stand**: a phone's GPS may be up to 50 m off.
+4. On the rider's phone the quest's map shows the numbers without a line, and Directions on the card of stop 1 opens the maps app there. After checking in at 1, the card is stop 2. **Note whether 50 m is enough where you stand**: a phone's GPS may be up to 50 m off.
 
 ### 62. The quest card with all photos (M12 task 8, D85)
 Version 0.9.10 · a rider's phone with a completed quest
@@ -598,3 +598,12 @@ Version 0.9.16 · a phone with the installed app, signed out is fine
 2. Open a route in the Route library and scroll to its map: the credit is still in full when the map comes into view, then folds.
 3. Pitstop: no credit under Services. Places to eat has one small line at the end of its list, and a place's page has it at the bottom.
 4. Settings › About › Maps and data: each row opens its source's page.
+
+### 69. One next stop, and the front camera (D90, D91)
+Version 0.9.17 · two test quests with three spots near you, one In order and one not; **both phones**, as cameras differ
+
+1. Open the one in order: the first stop's card, "Stop 1 of 3", and every mark on the map. Take photo at the spot: the quest comes back by itself at stop 2, and mark 1 has a tick. Open Done: your photo is there.
+2. Open the other after its first check-in, with location allowed: the nearest stop left is next. Tap another mark: its card is shown instead.
+3. At a check-in, switch to the front camera: the preview is like a mirror. Take a photo with a sign or a number plate of your own behind you: in Done, the text is readable.
+4. At the next stop the front camera opens first. Switch back: the back camera starts, on the iPhone too.
+5. In sunlight, can you tell done, next and later marks apart?
