@@ -1744,7 +1744,9 @@
       "note": "Recording pauses when the phone locks, a call comes in or another app opens, and carries on by itself afterwards. That part shows as not recorded and isn't counted. Set it all up before you ride off. In strong sun the phone can get hot.",
       "charging": "Your phone isn't charging.",
       "bike": "Which bike today?",
-      "go": "Start recording"
+      "go": "Start recording",
+      "odometer": "What does the odometer say?",
+      "odometerWhy": "Your service reminders count from it. You can also skip this."
     },
     "card": {
       "on": "Recording your ride",
@@ -3225,6 +3227,56 @@
       "noPosition": "Your position isn't available right now. Try again in a moment.",
       "suspended": "Your account is suspended, so you can't report. SOS still works.",
       "failed": "That didn't work. Check your connection and try again."
+    }
+  },
+  "goals": {
+    "title": "Riding",
+    "span": "Show",
+    "spans": {
+      "day": "Day",
+      "week": "Week",
+      "month": "Month",
+      "year": "Year"
+    },
+    "now": {
+      "day": "Today",
+      "week": "This week",
+      "month": "This month",
+      "year": "This year"
+    },
+    "before": "Before",
+    "after": "After",
+    "distance": "Distance",
+    "rideDays": "Ride days",
+    "km": "{{km}} km",
+    "kmOf": "{{km}} of {{goal}} km",
+    "daysOf": "{{days}} of {{goal}}",
+    "paused": "Your goals are paused.",
+    "pausedUntil": "Your goals are paused. Last day: {{day}}.",
+    "edit": "Edit goals",
+    "set": "Set your own goals",
+    "calendar": "Year calendar",
+    "daysRidden_one": "{{count}} ride day",
+    "daysRidden_other": "{{count}} ride days",
+    "less": "Fewer km",
+    "more": "More km",
+    "form": {
+      "title": "Your goals",
+      "intro": "Only for you: nobody sees them, and they earn nothing. Leave empty what you don't need.",
+      "weekKm": "Distance a week",
+      "weekDays": "Ride days a week",
+      "noDays": "No goal",
+      "daily": "Daily distance goal",
+      "dailyHint": "Adds a Day view with a ring of its own.",
+      "dayKm": "Distance a day",
+      "pause": "Pause my goals",
+      "pauseHint": "For the off-season. The calendar goes on counting.",
+      "until": "Last day of the pause",
+      "untilNote": "Left empty, it lasts until you turn it off.",
+      "untilWrong": "Pick a day from today to a year ahead.",
+      "kmWrong": "Type whole km, from 1 to {{max}}.",
+      "save": "Save goals",
+      "saved": "Goals saved."
     }
   }
 }

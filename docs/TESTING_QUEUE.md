@@ -707,10 +707,25 @@ Version 0.9.32 · the admin account, on your Android phone, after entry 81's dri
 4. Delete a ride you don't need: two taps, and its km are gone from the Ride tab.
 
 ### 84. Ride privacy: what a friend sees
-Version 0.9.33 · **Not live yet** · the admin account A, with entry 81's drive in Tavi braucieni, and a friend's account B on another phone, at the earliest the day after the drive
+Version 0.9.36 · **Not live yet** · the admin account A, with entry 81's drive in Tavi braucieni, and a friend's account B on another phone, at the earliest the day after the drive
 
 1. On A: Settings › Privātums: "Mani braucieni" says "Tikai es", and "Slēpt brauciena sākumu un beigas pie mājām" is on. On B: A's page has no row "Braucieni".
 2. On A: Mani braucieni › Mani draugi. On B, open A's page again: "Braucieni" lists the drive with its date and km, and the bike only if A's "Mani motocikli" lets friends see it. No time anywhere.
 3. On B: open the ride. The line starts and ends about 500 m of riding from where the drive did. On A, the same ride shows all of it.
 4. On A: back to "Tikai es". On B, the row is gone when A's page is opened again.
 5. Read the texts in Latvian.
+
+### 85. Rings, goals and the year calendar
+Version 0.9.34 · **Waiting** · the admin account, on your Android phone, after entry 81's drive
+
+1. Sākums › Progress un balvas: "Braukšana" on top shows this week's km and ride days, without rings. Tap "Izvēlies savus mērķus", set 200 km and 3 days, save: two rings with the numbers beside them.
+2. Mēnesis and Gads: the same rings against a month's and a year's part of the goal. The left arrow shows an earlier week: only what was ridden, nothing about a goal.
+3. Mainīt mērķus: turn on "Attāluma mērķis dienai": Diena appears. Turn on "Apturēt manus mērķus" with a last day: the rings are empty and say until when. Turn it off again.
+4. Gada kalendārs: the drive's day is coloured. Tap its month: the day, its km and the ride; the ride opens.
+5. Nothing shows a speed or a riding time. Read the texts in Latvian.
+
+### 86. The odometer when a ride starts
+Version 0.9.35 · **Waiting** · the admin account, a bike with a service item by km and no odometer reading in the last 30 days (or none at all)
+
+1. Brauciens › Sākt braucienu, with "Ierakstīt šo braucienu" chosen: under the bikes, "Ko rāda odometrs?". Type the reading and save it: the card goes, and Garāža shows the reading and the km left from it.
+2. Without typing anything, "Sākt ierakstu" works too.

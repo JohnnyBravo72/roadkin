@@ -8,6 +8,7 @@ import { bikeLabel, listMyBikes, type Bike } from '../../lib/api/garage'
 import { useOnline } from '../../pwa/useOnline'
 import { useAuth } from '../auth/authContext'
 import { useRecording } from './recordingContext'
+import { OdometerCheck } from './OdometerCheck'
 import './Recording.css'
 
 const CHOICE_KEY = 'roadkin.startRide'
@@ -17,7 +18,8 @@ type WithBattery = Navigator & { getBattery?: () => Promise<{ charging: boolean 
 
 /**
  * Start ride's sheet (D69): Record this ride or Just ride, the last choice marked, with what pauses
- * a recording always in view; then which bike, for a rider with more than one (D41).
+ * a recording always in view; then which bike, for a rider with more than one (D41), and
+ * its odometer when that needs a reading.
  */
 export function StartChoice({ onJustRide }: { onJustRide: () => void }) {
   const { t } = useTranslation()
@@ -119,6 +121,7 @@ export function StartChoice({ onJustRide }: { onJustRide: () => void }) {
               </div>
             </div>
           ) : null}
+          {bikeId ? <OdometerCheck key={bikeId} bikeId={bikeId} /> : null}
         </>
       ) : null}
       <button type="button" className="btn btn-primary" disabled={!record && !online} onClick={go}>

@@ -62,6 +62,14 @@ export async function myRides(before?: string): Promise<KinApiResult<RecordedRid
     : result
 }
 
+/** These rides, in no order. */
+export async function ridesById(ids: string[]): Promise<KinApiResult<RecordedRide[]>> {
+  const result = await call(() => supabase().from('rides').select(COLUMNS).in('id', ids))
+  return result.ok
+    ? { ok: true, value: ((result.value ?? []) as unknown as Row[]).map(toRide) }
+    : result
+}
+
 /** One ride; null when it isn't the rider's, or is gone. */
 export async function myRide(id: string): Promise<KinApiResult<RecordedRide | null>> {
   const result = await call(() =>

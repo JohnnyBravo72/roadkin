@@ -246,6 +246,23 @@
   font-weight: 700;
 }
 
+.odometer-check {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.odometer-check b,
+.odometer-check small {
+  display: block;
+}
+
+.odometer-check small {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: var(--fs-body-s);
+}
+
 /* ---------- the Ride tab's Progress card, and ride history ---------- */
 .my-km h2 {
   padding: 16px 16px 0;

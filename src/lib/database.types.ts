@@ -3061,6 +3061,16 @@ export type Database = {
           unread: number
         }[]
       }
+      my_goals: {
+        Args: never
+        Returns: {
+          day_km: number
+          paused: boolean
+          paused_until: string
+          week_days: number
+          week_km: number
+        }[]
+      }
       my_group_resets: {
         Args: { group_id: string }
         Returns: {
@@ -3222,6 +3232,14 @@ export type Database = {
         }
       }
       my_push_phones: { Args: Record<PropertyKey, never>; Returns: number }
+      my_ride_days: {
+        Args: { from_on: string; to_on: string }
+        Returns: {
+          distance_m: number
+          rides: string[]
+          rode_on: string
+        }[]
+      }
       my_ride_outs: {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["CompositeTypes"]["ride_out_card"][]
@@ -3681,6 +3699,16 @@ export type Database = {
         }[]
       }
       set_main_bike: { Args: { bike: string }; Returns: boolean }
+      set_my_goals: {
+        Args: {
+          day_km: number
+          paused: boolean
+          paused_until?: string
+          week_days: number
+          week_km: number
+        }
+        Returns: undefined
+      }
       set_record_for_everyone: { Args: { is_on: boolean }; Returns: boolean }
       sos_answers: {
         Args: { sos: string }

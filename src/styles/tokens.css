@@ -23,6 +23,9 @@
   --on-sos: #ffffff;
   --sos-text: #ff6e80; /* red text on dark */
   --visor: #62e4ea; /* live things: GPS, routes, riders, focus ring */
+  --visor-s1: #2f4a4a; /* the year calendar's steps from night-3 to visor */
+  --visor-s2: #3f7c7f;
+  --visor-s3: #50b0b5;
   --sun: #f7c245; /* XP, rewards, weather sun */
   --moss: #86cf84; /* success, verified, check-ins done */
 

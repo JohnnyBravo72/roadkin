@@ -124,12 +124,16 @@ export async function mockRecordServer(page: Page, riding: RidingServer): Promis
   )
   await page.route(/\/rest\/v1\/rides\?/, (route) => {
     const query = new URL(route.request().url()).searchParams
-    const id = query.get('id')?.replace('eq.', '')
+    // eq.<id>, or in.(<id>,<id>)
+    const ids = query
+      .get('id')
+      ?.replace(/^(eq\.|in\.\()|\)$/g, '')
+      .split(',')
     const before = query.getAll('started_at').find((value) => value.startsWith('lt.'))
     const since = query.getAll('started_at').find((value) => value.startsWith('gte.'))
     const found = server.history.filter(
       (ride) =>
-        (!id || ride.id === id) &&
+        (!ids || ids.includes(ride.id)) &&
         (!before || Date.parse(ride.started_at) < Date.parse(before.slice(3))) &&
         (!since || Date.parse(ride.started_at) >= Date.parse(since.slice(4))),
     )
