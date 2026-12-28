@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { bikePath, paths } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
+import { QuietEmpty } from '../components/screen/QuietEmpty'
 import { SubScreen } from '../components/screen/SubScreen'
 import { useToast } from '../components/toast/toastContext'
 import { useAuth } from '../features/auth/authContext'
@@ -61,10 +62,7 @@ function BikeList({ riderId }: { riderId: string }) {
   return (
     <>
       {bikes.length === 0 ? (
-        <div className="card garage-empty">
-          <Icon name="moto" />
-          <p>{t('garage.empty')}</p>
-        </div>
+        <QuietEmpty icon="moto" text={t('garage.empty')} />
       ) : (
         <ul className="bike-list">
           {bikes.map((bike) => (

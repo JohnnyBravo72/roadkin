@@ -67,6 +67,7 @@
 .chat-mute {
   flex: none;
   width: auto;
+  padding: 0 14px;
   min-height: var(--touch-min);
 }
 

@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { paths } from '../app/paths'
 import { BackButton } from '../components/BackButton'
 import { Icon } from '../components/icons/Icon'
+import { QuietEmpty } from '../components/screen/QuietEmpty'
 import { useAuth } from '../features/auth/authContext'
 import { SignInFirst } from '../features/auth/SignInFirst'
 import { ChatRow } from '../features/chat/ChatRow'
@@ -76,13 +77,12 @@ function ChatList() {
   }
   if (state.value.length === 0) {
     return (
-      <div className="kin-stack">
-        <p className="screen-note">{t('chat.empty')}</p>
+      <QuietEmpty icon="chat" text={t('chat.empty')}>
         <Link to={paths.groups} className="btn btn-ghost">
           <Icon name="groups" />
           {t('chat.toGroups')}
         </Link>
-      </div>
+      </QuietEmpty>
     )
   }
   return (

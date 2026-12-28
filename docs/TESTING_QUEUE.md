@@ -642,3 +642,10 @@ Version 0.9.22 · your usual phone, best with a challenge going on
 1. Quest › Challenges: each rider's bar matches the stops next to the name.
 2. Home › Progress: the balance is in the level card. Tap a badge: its sheet still opens.
 3. Home › Groups, then a group: how riders join and your own role stand under the name; members, rides and Leave group work as before.
+
+### 75. Friends, inbox, chat, Garage and forms, tidied
+Version 0.9.23 · your usual phone
+
+1. A chat: Mute at the top is whole, beside SOS, also in Latvian and Russian.
+2. Ride › Plan a ride: every part of the form starts at the same left edge.
+3. Garage › a bike: the odometer and the engine size are two separate parts; save one of them.

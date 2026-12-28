@@ -114,13 +114,15 @@ function DirectMessages({ riderId, on }: { riderId: string; on: boolean }) {
   return (
     <>
       <GroupHeading>{t('settings.privacy.messages')}</GroupHeading>
-      <SwitchRow
-        label={t('settings.privacy.directMessages')}
-        hint={t('settings.privacy.directMessagesHint')}
-        checked={checked}
-        disabled={busy || !online}
-        onChange={(next) => void change(next)}
-      />
+      <div className="card card--flush">
+        <SwitchRow
+          label={t('settings.privacy.directMessages')}
+          hint={t('settings.privacy.directMessagesHint')}
+          checked={checked}
+          disabled={busy || !online}
+          onChange={(next) => void change(next)}
+        />
+      </div>
     </>
   )
 }
