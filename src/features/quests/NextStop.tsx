@@ -56,7 +56,10 @@ export function NextStop({
         <Icon name="camera" /> {inLanguage(stop.photoRule, lang)}
       </p>
       {hint ? <p className="profile-note">{hint}</p> : null}
-      <FromYou phone={phone} place={[stop.lng, stop.lat]} />
+      {/* It changes as the rider moves: not read out each time. */}
+      <span className="quest-next__away" aria-live="off">
+        <FromYou phone={phone} place={[stop.lng, stop.lat]} />
+      </span>
       <a className="btn btn-ghost" href={directionsHere([stop.lng, stop.lat], name)}>
         <Icon name="route" />
         {t('quests.stop.directions')}

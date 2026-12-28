@@ -661,3 +661,11 @@ Version 0.9.25 · your usual phone
 
 1. Settings › Help and support: read the eleven answers in Latvian. Is anything wrong, or does a question you often hear miss?
 2. "Something wrong on the map?" opens OpenStreetMap's page. Don't tap Call 112.
+
+### 78. Checking in with a real phone's GPS
+Version 0.9.26 · the phone the check-in failed on, at a real stop; stand still for each step
+
+1. On the way: under 1 km, the next stop's card says metres ("340 m from you") and they change as you move.
+2. Open the camera a little outside the stop: the line above it says how far, or that GPS is still settling. Take the photo there, then walk to the stop within a minute: it checks in by itself, with the same photo.
+3. At the stop the line turns green, "You're here". The photo you took fills its frame, without bars.
+4. Settings › Admin says nothing about a quest stuck in review.

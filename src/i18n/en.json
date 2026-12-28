@@ -1088,7 +1088,7 @@
         },
         "checkin": {
           "q": "Why didn't my check-in work?",
-          "a": "You need to be within 200 m of the stop, with a position accurate to 50 m, and take the photo there with RoadKin's own camera. If it isn't accurate enough, try again outdoors, away from tall buildings, and check that RoadKin may use your location and camera."
+          "a": "You need to be at the stop: the check-in screen shows how far it is and turns green when you're there. If GPS is still settling, move away from tall buildings and wait a moment. Your photo is kept while the position is checked again. Also check that RoadKin may use your location and camera."
         },
         "later": {
           "q": "Can I finish a quest another day?",
@@ -2360,8 +2360,7 @@
       "reading": "{{distance}} m from the stop, accurate to {{accuracy}} m",
       "travel": "Travel: {{km}} km from the rider's previous check-in, {{minutes}} min before",
       "flags": {
-        "travel": "Travel: unlikely after the rider's previous check-in",
-        "tries": "Many failed tries at this stop before it"
+        "travel": "Travel: unlikely after the rider's previous check-in"
       },
       "approve": "Approve",
       "approveSure": "Approve: it pays its points",
@@ -2372,7 +2371,11 @@
       "reasonHint": "The rider can then check in again at these stops.",
       "approved": "Approved. The quest pays its points.",
       "rejected": "Rejected. The rider sees why.",
-      "notPending": "Already decided by someone else."
+      "notPending": "Already decided by someone else.",
+      "stuck": {
+        "title": "Your quest is stuck in review",
+        "text": "Waiting for review: {{quests}}. Nobody reviews their own quest, and no other moderator can do it now. Add a second moderator, or ask yours to set up the authenticator app."
+      }
     },
     "categories": {
       "title": "Pitstop categories",
@@ -2599,23 +2602,23 @@
       "list": "See how far each quest starts from you. Worked out on this phone: your position is never sent or kept.",
       "page": "See how far each stop is from you. Worked out on this phone: your position is never sent or kept.",
       "onPhone": "Distance from where you are now, worked out on this phone and never sent.",
-      "under1": "Less than 1 km from you",
       "km_one": "{{count}} km from you",
       "km_other": "{{count}} km from you",
       "denied": "Location is off for RoadKin in this phone's settings.",
       "failed": "Your position isn't available right now. Try again in a moment.",
-      "stop": "See how far the next stop is from you. Worked out on this phone: your position is never sent or kept."
+      "stop": "See how far the next stop is from you. Worked out on this phone: your position is never sent or kept.",
+      "metres": "{{metres}} m from you"
     },
     "pin": "Stop {{number}}",
     "checkin": {
       "title": "Check in",
-      "once": "Your position is checked once, with the photo",
-      "onceMore": "RoadKin keeps only how far you were from the stop, never where you were.",
+      "once": "What happens with your position",
+      "onceMore": "GPS is on only while this screen is open. RoadKin keeps how far you were from the stop and how accurate GPS was, never where you were.",
       "camera": "Camera",
       "starting": "Starting the camera…",
       "shoot": "Take photo",
       "shotAlt": "The photo you took",
-      "checking": "Checking where you are…",
+      "checking": "Checking where you are… Your photo is kept. Stay by the stop for up to a minute.",
       "sending": "Sending the photo…",
       "done": "Checked in at {{name}}",
       "next": "Carry on to the next stop, today or another day.",
@@ -2623,14 +2626,15 @@
       "review": "That was the last one. Your check-ins are waiting for review; you'll get a notification when they're checked.",
       "tooFar_one": "You're {{count}} m from the stop. Get within {{radius}} m of it, then try again.",
       "tooFar_other": "You're {{count}} m from the stop. Get within {{radius}} m of it, then try again.",
-      "poorAccuracy": "Your position isn't accurate enough yet: it has to be within 50 m. Try again outdoors, away from tall buildings.",
+      "tooFarKm": "You're {{km}} km from the stop. Get within {{radius}} m of it, then try again.",
+      "poorAccuracy": "GPS isn't accurate enough here yet: it has to be within 100 m. Your photo is kept. Move away from tall buildings and trees, then try again.",
       "outOfOrder": "This quest goes in order: check in at the stops before this one first.",
       "already": "You've already checked in here.",
       "tooManyTries": "That's a lot of tries in the last hour. Take a break and try again later.",
       "closed": "This quest isn't open for check-ins now.",
       "expired": "The 10 minutes for the photo ran out. Check in again.",
       "photoMissing": "The photo didn't arrive. Try again.",
-      "locationDenied": "Location is off for RoadKin in this phone's settings. A check-in needs your position once, when you take the photo.",
+      "locationDenied": "Location is off for RoadKin in this phone's settings. A check-in needs it to see that you're at the stop.",
       "locationFailed": "Your position couldn't be found. Try again, outdoors if you can.",
       "cameraDenied": "The camera is off for RoadKin in this phone's settings. A check-in needs a photo taken here, with the app's own camera.",
       "cameraMissing": "This phone has no camera RoadKin can use.",
@@ -2643,7 +2647,17 @@
       "points_one": "+{{count}} point",
       "points_other": "+{{count}} points",
       "toFront": "Switch to the front camera",
-      "toBack": "Switch to the back camera"
+      "toBack": "Switch to the back camera",
+      "newPhoto": "Take another photo",
+      "gps": {
+        "finding": "Finding your position…",
+        "settling": "GPS is still settling",
+        "accuracy": "±{{accuracy}} m",
+        "here": "You're here",
+        "metres": "{{distance}} m away, GPS ±{{accuracy}} m",
+        "km": "{{distance}} km away, GPS ±{{accuracy}} m",
+        "denied": "Location is off for RoadKin"
+      }
     },
     "progress": {
       "signIn": "Sign in to check in at the stops.",
@@ -2651,7 +2665,7 @@
       "complete": "Quest complete",
       "review": "Waiting for review",
       "done": "Checked in",
-      "checking": "Being checked",
+      "checking": "Counted. A moderator will take a look.",
       "rejected": "These check-ins weren't counted: {{reason}} Take the photo there again: it's your next stop."
     },
     "card": {

@@ -7,8 +7,11 @@ import { Icon } from '../components/icons/Icon'
 import { SubScreen } from '../components/screen/SubScreen'
 import { useToast } from '../components/toast/toastContext'
 import { useAuth } from '../features/auth/authContext'
+import { usePositionWatch } from '../features/map/usePositionWatch'
 import { rememberCamera } from '../features/quests/cameraChoice'
 import { CheckinCamera } from '../features/quests/CheckinCamera'
+import { placeAt } from '../features/quests/checkinPlace'
+import { GpsLine } from '../features/quests/GpsLine'
 import { inLanguage } from '../features/quests/questText'
 import { setCheckedIn } from '../features/quests/stops'
 import type { CameraErrorKey } from '../lib/camera/qrCamera'
@@ -42,13 +45,27 @@ type Problem =
   | 'network'
   | 'failed'
 
-type Shot = { image: BikeImage; url: string }
+type Shot = { image: BikeImage; url: string; takenAt: number }
+
+/** How long the position is checked by itself after a photo. */
+const LOOK_MS = 60_000
+/** Between two questions to the server. */
+const ASK_EVERY_MS = 3_000
+/** A photo is used for as long as its slot on the server would be open, then taken again. */
+const PHOTO_MS = 10 * 60_000
 
 type Step =
   | { step: 'camera' }
-  | { step: 'checking'; shot: Shot }
+  | { step: 'checking'; shot: Shot; until: number }
   | { step: 'sending'; shot: Shot }
-  | { step: 'problem'; shot: Shot | null; problem: Problem; distance?: number }
+  | {
+      step: 'problem'
+      shot: Shot | null
+      problem: Problem
+      distance?: number
+      /** The check-in whose photo didn't get through: sending goes on with it. */
+      checkin?: string
+    }
   | { step: 'done'; shot: Shot; finished: 'complete' | 'review' | null; points: number | null }
 
 const CAMERA_PROBLEMS: Record<CameraErrorKey, Problem> = {
@@ -60,9 +77,11 @@ const CAMERA_PROBLEMS: Record<CameraErrorKey, Problem> = {
 /**
  * Checking in at a quest's checkpoint (M10 task 2, RK-176, RK-145; /quests/<id>/checkin/<id>):
  * the app's own camera with the checkpoint's photo rule, all on one screen without scrolling (the
- * tab bar is off and the picture takes what height is left); on the shot one reading of the phone's
- * position, which the server checks and forgets but for the distance; then the photo goes into
- * its 10-minute slot. Then the quest's page comes back by itself at the next stop (D90); after the
+ * tab bar is off and the picture takes what height is left). GPS runs from when the screen opens
+ * until it closes, with how far the stop is above the camera (D92). After the shot the best recent
+ * reading goes to the server, which checks it and forgets it but for the distance and accuracy; if
+ * the rider isn't there by it yet, the photo is kept and the position is checked again for up to a
+ * minute. Then the photo goes into its 10-minute slot. Then the quest's page comes back by itself at the next stop (D90); after the
  * last one this screen says what it earned. A quest can be carried on another day: what is done stays done.
  */
 export function CheckinScreen() {
@@ -144,7 +163,7 @@ function CheckinFlow({
   /** The quest's points, to say when the day's 1 000 left fewer. */
   questPointsMax: number
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const online = useOnline()
   const toast = useToast()
   const toQuest = useGoBack(questPath(questId))
@@ -165,44 +184,105 @@ function CheckinFlow({
     return () => URL.revokeObjectURL(shotUrl)
   }, [shotUrl])
 
-  function problem(shot: Shot | null, key: Problem, distance?: number) {
-    setState({ step: 'problem', shot, problem: key, distance })
+  const needsGps =
+    state.step === 'camera' ||
+    state.step === 'checking' ||
+    (state.step === 'problem' && state.problem !== 'already' && state.problem !== 'closed')
+  const gps = usePositionWatch(needsGps)
+  const place = placeAt(gps.fix, checkpoint)
+
+  function problem(
+    shot: Shot | null,
+    key: Problem,
+    more: { distance?: number; checkin?: string } = {},
+  ) {
+    setState({ step: 'problem', shot, problem: key, ...more })
   }
+
+  // The check below always works with the latest reading, without starting over.
+  const latest = useRef({ gps, place, problem, send })
+  useEffect(() => {
+    latest.current = { gps, place, problem, send }
+  })
+
+  // After the shot: ask the server as soon as a reading says the rider is there, for a minute.
+  useEffect(() => {
+    if (state.step !== 'checking') return
+    const { shot, until } = state
+    let over = false
+    let asking = false
+    let askAt = 0
+    /** How far the rider last was, by the phone or the server. */
+    let away: number | null = null
+
+    function end(key: Problem, distance?: number) {
+      over = true
+      latest.current.problem(shot, key, { distance })
+    }
+
+    async function look() {
+      const { gps, place } = latest.current
+      if (over) return
+      if (gps.problem === 'denied') return end('locationDenied')
+      if (place.at === 'away') away = place.distance
+      if (Date.now() >= until) {
+        if (asking) return end('network')
+        if (away !== null) return end('tooFar', away)
+        const nothing = place.at === 'settling' && place.accuracy === null
+        return end(nothing ? 'locationFailed' : 'poorAccuracy')
+      }
+      if (asking || Date.now() < askAt || place.at !== 'here' || !gps.fix) return
+      const { lat, lng, accuracy } = gps.fix
+      asking = true
+      const answer = await startCheckin(checkpoint.id, { lat, lng, accuracy })
+      asking = false
+      if (over) return
+      askAt = Date.now() + ASK_EVERY_MS
+      if (!answer.ok) return end(answer.error === 'network' ? 'network' : 'failed')
+      const { value } = answer
+      if (value.result === 'ok') {
+        over = true
+        return void latest.current.send(shot, value.checkin)
+      }
+      if (value.result === 'tooFar') away = value.distance
+      else if (value.result !== 'poorAccuracy') end(value.result)
+    }
+
+    void look()
+    const timer = window.setInterval(() => void look(), 500)
+    return () => {
+      over = true
+      window.clearInterval(timer)
+    }
+  }, [state, checkpoint.id])
 
   function onShot(image: BikeImage) {
-    const shot = { image, url: URL.createObjectURL(image.blob) }
-    setState({ step: 'checking', shot })
-    if (!('geolocation' in navigator)) return problem(shot, 'locationFailed')
-    // One reading, taken now and only now: nothing older, nothing kept on the phone.
-    navigator.geolocation.getCurrentPosition(
-      (position) =>
-        void check(shot, {
-          lat: position.coords.latitude,
-          lng: position.coords.longitude,
-          accuracy: Math.max(1, position.coords.accuracy),
-        }),
-      (error) =>
-        problem(shot, error.code === error.PERMISSION_DENIED ? 'locationDenied' : 'locationFailed'),
-      { enableHighAccuracy: true, maximumAge: 0, timeout: 20_000 },
-    )
+    check({ image, url: URL.createObjectURL(image.blob), takenAt: Date.now() })
   }
 
-  async function check(shot: Shot, at: { lat: number; lng: number; accuracy: number }) {
-    const answer = await startCheckin(checkpoint.id, at)
-    if (!answer.ok) return problem(shot, answer.error === 'network' ? 'network' : 'failed')
-    const value = answer.value
-    if (value.result === 'tooFar') return problem(shot, 'tooFar', value.distance)
-    if (value.result !== 'ok') return problem(shot, value.result)
-    await send(shot, value.checkin)
+  function check(shot: Shot) {
+    setState({ step: 'checking', shot, until: Date.now() + LOOK_MS })
+  }
+
+  /** Goes on with the photo already taken, while it is fresh; else the camera opens again. */
+  function tryAgain(shot: Shot | null, checkin?: string) {
+    if (gps.problem) gps.restart()
+    if (!shot || Date.now() - shot.takenAt > PHOTO_MS) return setState({ step: 'camera' })
+    if (checkin) return void send(shot, checkin)
+    check(shot)
   }
 
   async function send(shot: Shot, checkin: string) {
     setState({ step: 'sending', shot })
     const uploaded = await uploadCheckinPhoto(riderId, checkin, shot.image)
-    if (!uploaded.ok) return problem(shot, uploaded.error === 'network' ? 'network' : 'failed')
+    if (!uploaded.ok) {
+      return problem(shot, uploaded.error === 'network' ? 'network' : 'failed', { checkin })
+    }
     if (uploaded.value === 'late') return problem(shot, 'expired')
     const finished = await finishCheckin(checkin)
-    if (!finished.ok) return problem(shot, finished.error === 'network' ? 'network' : 'failed')
+    if (!finished.ok) {
+      return problem(shot, finished.error === 'network' ? 'network' : 'failed', { checkin })
+    }
     if (finished.value === 'photoMissing') return problem(shot, 'photoMissing')
     if (finished.value === 'expired') return problem(shot, 'expired')
     if (finished.value === 'notFound') return problem(shot, 'failed')
@@ -234,6 +314,7 @@ function CheckinFlow({
   if (state.step === 'camera') {
     return (
       <>
+        <GpsLine place={place} problem={gps.problem} />
         <CheckinCamera
           questId={questId}
           rule={rule}
@@ -252,12 +333,15 @@ function CheckinFlow({
   }
 
   const shot = state.shot ? (
-    <img className="checkin-shot" src={state.shot.url} alt={t('quests.checkin.shotAlt')} />
+    <div className="checkin-shot">
+      <img src={state.shot.url} alt={t('quests.checkin.shotAlt')} />
+    </div>
   ) : null
 
   if (state.step === 'checking' || state.step === 'sending') {
     return (
       <>
+        {state.step === 'checking' ? <GpsLine place={place} problem={gps.problem} /> : null}
         {shot}
         <p className="screen-note" aria-busy="true">
           {t(state.step === 'checking' ? 'quests.checkin.checking' : 'quests.checkin.sending')}
@@ -292,25 +376,46 @@ function CheckinFlow({
     )
   }
 
+  const retries = state.problem !== 'already' && state.problem !== 'closed'
+  const { shot: kept, checkin } = state
   return (
     <>
+      {retries ? <GpsLine place={place} problem={gps.problem} /> : null}
       {shot}
       <p className="form-msg" role="alert">
         <Icon name="alert" />
         {state.problem === 'tooFar'
-          ? t('quests.checkin.tooFar', { count: state.distance ?? 0, radius: checkpoint.radiusM })
+          ? (state.distance ?? 0) < 1000
+            ? t('quests.checkin.tooFar', {
+                count: state.distance ?? 0,
+                radius: checkpoint.radiusM,
+              })
+            : t('quests.checkin.tooFarKm', {
+                km: Math.round((state.distance ?? 0) / 1000).toLocaleString(i18n.language),
+                radius: checkpoint.radiusM,
+              })
           : t(`quests.checkin.${state.problem}`)}
       </p>
-      {state.problem === 'already' || state.problem === 'closed' ? null : (
+      {retries ? (
         <button
           type="button"
           className="btn btn-primary"
           disabled={!online}
-          onClick={() => setState({ step: 'camera' })}
+          onClick={() => tryAgain(kept, checkin)}
         >
           {t('quests.checkin.again')}
         </button>
-      )}
+      ) : null}
+      {retries && kept ? (
+        <button
+          type="button"
+          className="btn btn-ghost"
+          onClick={() => setState({ step: 'camera' })}
+        >
+          <Icon name="camera" />
+          {t('quests.checkin.newPhoto')}
+        </button>
+      ) : null}
       {back}
     </>
   )

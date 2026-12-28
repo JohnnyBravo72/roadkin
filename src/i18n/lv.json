@@ -1097,7 +1097,7 @@
         },
         "checkin": {
           "q": "Kāpēc neizdevās atzīmēties?",
-          "a": "Jābūt ne tālāk kā 200 m no kontrolpunkta, atrašanās vietai jābūt noteiktai ar 50 m precizitāti, un foto turpat jāuzņem ar RoadKin kameru. Ja precizitātes nepietiek, mēģini vēlreiz ārā, tālāk no augstām ēkām, un pārbaudi, vai RoadKin drīkst izmantot atrašanās vietu un kameru."
+          "a": "Jābūt pie kontrolpunkta: atzīmēšanās ekrāns rāda, cik tālu tas ir, un kļūst zaļš, kad esi klāt. Ja GPS vēl precizējas, paej tālāk no augstām ēkām un brīdi pagaidi. Kamēr atrašanās vietu pārbauda vēlreiz, foto ir saglabāts. Pārbaudi arī, vai RoadKin drīkst izmantot atrašanās vietu un kameru."
         },
         "later": {
           "q": "Vai uzdevumu var pabeigt citā dienā?",
@@ -2385,8 +2385,7 @@
       "reading": "{{distance}} m no kontrolpunkta, precizitāte {{accuracy}} m",
       "travel": "Ceļš: {{km}} km no braucēja iepriekšējās atzīmes, {{minutes}} min pirms tam",
       "flags": {
-        "travel": "Ceļš: maz ticams pēc braucēja iepriekšējās atzīmes",
-        "tries": "Pirms tās daudz neizdevušos mēģinājumu šajā kontrolpunktā"
+        "travel": "Ceļš: maz ticams pēc braucēja iepriekšējās atzīmes"
       },
       "approve": "Apstiprināt",
       "approveSure": "Apstiprināt: tas dod savus punktus",
@@ -2397,7 +2396,11 @@
       "reasonHint": "Tad braucējs var šajos kontrolpunktos atzīmēties vēlreiz.",
       "approved": "Apstiprināts. Uzdevums dod savus punktus.",
       "rejected": "Noraidīts. Braucējs redz, kāpēc.",
-      "notPending": "Kāds cits jau ir izlēmis."
+      "notPending": "Kāds cits jau ir izlēmis.",
+      "stuck": {
+        "title": "Tavs uzdevums iestrēdzis pārskatīšanā",
+        "text": "Gaida pārskatīšanu: {{quests}}. Savu uzdevumu neviens nepārskata pats, un cita moderatora, kas to varētu izdarīt, tagad nav. Pievieno otru moderatoru vai palūdz savējam iestatīt autentifikatora lietotni."
+      }
     },
     "categories": {
       "title": "Pitstop kategorijas",
@@ -2636,24 +2639,24 @@
       "list": "Redzi, cik tālu no tevis sākas katrs uzdevums. Aprēķina šajā tālrunī: tava atrašanās vieta netiek nosūtīta un netiek glabāta.",
       "page": "Redzi, cik tālu no tevis ir katrs kontrolpunkts. Aprēķina šajā tālrunī: tava atrašanās vieta netiek nosūtīta un netiek glabāta.",
       "onPhone": "Attālums no vietas, kur tu esi tagad. Aprēķināts šajā tālrunī, netiek nosūtīts.",
-      "under1": "Mazāk nekā 1 km no tevis",
       "km_zero": "{{count}} km no tevis",
       "km_one": "{{count}} km no tevis",
       "km_other": "{{count}} km no tevis",
       "denied": "Šī tālruņa iestatījumos RoadKin nav atļauts izmantot atrašanās vietu.",
       "failed": "Tava atrašanās vieta šobrīd nav pieejama. Pēc brīža mēģini vēlreiz.",
-      "stop": "Redzi, cik tālu no tevis ir nākamais kontrolpunkts. Aprēķina šajā tālrunī: tava atrašanās vieta netiek nosūtīta un netiek glabāta."
+      "stop": "Redzi, cik tālu no tevis ir nākamais kontrolpunkts. Aprēķina šajā tālrunī: tava atrašanās vieta netiek nosūtīta un netiek glabāta.",
+      "metres": "{{metres}} m no tevis"
     },
     "pin": "Kontrolpunkts {{number}}",
     "checkin": {
       "title": "Atzīmēties",
-      "once": "Atrašanās vietu pārbauda vienreiz, kopā ar foto",
-      "onceMore": "RoadKin saglabā tikai to, cik tālu no kontrolpunkta tu biji, nevis kur tu biji.",
+      "once": "Kas notiek ar tavu atrašanās vietu",
+      "onceMore": "GPS ir ieslēgts tikai tad, kad šis ekrāns ir atvērts. RoadKin saglabā, cik tālu no kontrolpunkta tu biji un cik precīzs bija GPS, nevis kur tu biji.",
       "camera": "Kamera",
       "starting": "Ieslēdz kameru…",
       "shoot": "Uzņemt foto",
       "shotAlt": "Uzņemtais foto",
-      "checking": "Pārbauda, kur tu esi…",
+      "checking": "Pārbauda, kur tu esi… Foto ir saglabāts. Paliec pie kontrolpunkta līdz minūtei.",
       "sending": "Sūta foto…",
       "done": "Atzīmēts kontrolpunktā {{name}}",
       "next": "Turpini uz nākamo kontrolpunktu, šodien vai citu dienu.",
@@ -2662,14 +2665,15 @@
       "tooFar_zero": "Līdz kontrolpunktam ir {{count}} m. Pietuvojies tam līdz {{radius}} m un mēģini vēlreiz.",
       "tooFar_one": "Līdz kontrolpunktam ir {{count}} m. Pietuvojies tam līdz {{radius}} m un mēģini vēlreiz.",
       "tooFar_other": "Līdz kontrolpunktam ir {{count}} m. Pietuvojies tam līdz {{radius}} m un mēģini vēlreiz.",
-      "poorAccuracy": "Tava atrašanās vieta vēl nav pietiekami precīza: vajag 50 m robežās. Mēģini vēlreiz ārā, tālāk no augstām ēkām.",
+      "tooFarKm": "Līdz kontrolpunktam ir {{km}} km. Pietuvojies tam līdz {{radius}} m un mēģini vēlreiz.",
+      "poorAccuracy": "GPS šeit vēl nav pietiekami precīzs: vajag 100 m robežās. Foto ir saglabāts. Paej tālāk no augstām ēkām un kokiem un mēģini vēlreiz.",
       "outOfOrder": "Šis uzdevums ir pēc kārtas: vispirms atzīmējies iepriekšējos kontrolpunktos.",
       "already": "Šis kontrolpunkts tev jau ir atzīmēts.",
       "tooManyTries": "Pēdējā stundā bija daudz mēģinājumu. Atpūties un mēģini vēlāk.",
       "closed": "Šis uzdevums tagad nav atvērts atzīmēm.",
       "expired": "Beidzās 10 minūtes foto nosūtīšanai. Atzīmējies vēlreiz.",
       "photoMissing": "Foto nepienāca. Mēģini vēlreiz.",
-      "locationDenied": "Šī tālruņa iestatījumos RoadKin nav atļauts izmantot atrašanās vietu. Atzīmei tā vajadzīga vienreiz, uzņemot foto.",
+      "locationDenied": "Šī tālruņa iestatījumos RoadKin nav atļauts izmantot atrašanās vietu. Atzīmei tā vajadzīga, lai redzētu, ka esi pie kontrolpunkta.",
       "locationFailed": "Tavu atrašanās vietu neizdevās noteikt. Mēģini vēlreiz, ja vari, ārā.",
       "cameraDenied": "Šī tālruņa iestatījumos RoadKin nav atļauts izmantot kameru. Atzīmei vajag foto, kas uzņemts šeit ar lietotnes kameru.",
       "cameraMissing": "Šim tālrunim nav kameras, ko RoadKin var izmantot.",
@@ -2683,7 +2687,17 @@
       "points_one": "+{{count}} punkts",
       "points_other": "+{{count}} punkti",
       "toFront": "Pārslēgt uz priekšējo kameru",
-      "toBack": "Pārslēgt uz aizmugurējo kameru"
+      "toBack": "Pārslēgt uz aizmugurējo kameru",
+      "newPhoto": "Uzņemt citu foto",
+      "gps": {
+        "finding": "Nosaka tavu atrašanās vietu…",
+        "settling": "GPS vēl precizējas",
+        "accuracy": "±{{accuracy}} m",
+        "here": "Tu esi klāt",
+        "metres": "Līdz punktam {{distance}} m, GPS ±{{accuracy}} m",
+        "km": "Līdz punktam {{distance}} km, GPS ±{{accuracy}} m",
+        "denied": "RoadKin nav atļauta atrašanās vieta"
+      }
     },
     "progress": {
       "signIn": "Piesakies, lai atzīmētos kontrolpunktos.",
@@ -2691,7 +2705,7 @@
       "complete": "Uzdevums izpildīts",
       "review": "Gaida pārskatīšanu",
       "done": "Atzīmēts",
-      "checking": "Tiek pārbaudīts",
+      "checking": "Ieskaitīts. Moderators to apskatīs.",
       "rejected": "Šīs atzīmes netika ieskaitītas: {{reason}} Uzņem tur foto vēlreiz: tas ir tavs nākamais kontrolpunkts."
     },
     "card": {

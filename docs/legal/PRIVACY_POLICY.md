@@ -121,7 +121,7 @@ RoadKin uses your phone's position only while the app is open, and only after yo
 |---|---|
 | Showing you on your own map | Stays on your phone |
 | "Ride-outs near you" | Your position, or the area you picked instead, rounded to about 1 km and sent for that one answer. We don't keep it |
-| A quest check-in | Sent to check that you are within 200 m of the stop. We keep only the distance |
+| A quest check-in | Sent, once or a few times, to check that you are at the stop. We keep only the distance and how accurate the reading was |
 | An SOS | Sent to the friends you picked. Deleted when the SOS ends |
 | A pin in a chat | Sent to that chat. Deleted after 3 hours |
 | A road report | Rounded to about 10 m, kept as section 2 says |

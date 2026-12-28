@@ -8,6 +8,7 @@ import { useAuth } from '../features/auth/authContext'
 import { RouteMap } from '../features/map/RouteMap'
 import type { LngLat } from '../features/map/mapStyle'
 import { usePhonePosition, type PositionProblem } from '../features/map/usePhonePosition'
+import { usePositionWatch } from '../features/map/usePositionWatch'
 import { DoneStops } from '../features/quests/DoneStops'
 import { FromYou, FromYouControl } from '../features/quests/FromYou'
 import { NextStop } from '../features/quests/NextStop'
@@ -52,6 +53,9 @@ function QuestPage({ id }: { id: string }) {
     { status: 'loading' } | { status: 'error' } | { status: 'ready'; quest: QuestDetail | null }
   >({ status: 'loading' })
   const { phone, problem, locate } = usePhonePosition()
+  // Once the phone's position is known, how far the next stop is follows the rider (D92). Which
+  // stop is the nearest stays as it was when the page opened, so the card doesn't change on its own.
+  const { fix } = usePositionWatch(phone !== null)
   const { user } = useAuth()
   const lang = i18n.language
   // The rider's own run, once the quest is known to be open for check-ins.
@@ -199,7 +203,7 @@ function QuestPage({ id }: { id: string }) {
                 stop={next}
                 number={stops.indexOf(next) + 1}
                 total={stops.length}
-                phone={phone}
+                phone={fix ? [fix.lng, fix.lat] : phone}
                 mayCheckIn={open}
                 arrive={arrive}
               />

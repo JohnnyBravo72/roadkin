@@ -2564,6 +2564,13 @@ export type Database = {
           started_at: string
         }[]
       }
+      checkin_reviews_stuck: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          quest_title: Json
+          run_id: string
+        }[]
+      }
       confirm_age: { Args: Record<PropertyKey, never>; Returns: undefined }
       confirm_plan: { Args: { ride_id: string }; Returns: boolean }
       contact_notice: {
