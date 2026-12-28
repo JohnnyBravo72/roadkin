@@ -412,8 +412,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 2px 8px;
+  gap: 0 8px;
   min-height: 24px;
+  margin: -4px 0;
   color: var(--paper-soft);
   font-size: var(--fs-body-s);
 }

@@ -91,6 +91,8 @@ export interface ModerationServer {
   photos: Record<string, string>
   /** Quests waiting for a check of their flagged check-ins (M10 task 5), as the queue gives them. */
   checkinReviews: Record<string, unknown>[]
+  /** The moderator's own quests that nobody else can review (D92). */
+  stuck: Record<string, unknown>[]
   /** Each flagged check-in's photo, by check-in, behind the same 60-second links. */
   checkinPhotos: Record<string, string>
   /** The reports whose photo was opened (the reported-photo Edge Function), in order. */
@@ -122,6 +124,7 @@ const FUNCTIONS = [
   'answer_message_removal_review',
   'checkin_review_queue',
   'answer_checkin_review',
+  'checkin_reviews_stuck',
 ]
 
 export async function mockModerationServer(
@@ -140,6 +143,7 @@ export async function mockModerationServer(
     removals: (init.removals ?? []).map((row) => ({ ...row })),
     photos: { ...init.photos },
     checkinReviews: structuredClone(init.checkinReviews ?? []),
+    stuck: init.stuck ?? [],
     checkinPhotos: { ...init.checkinPhotos },
     opened: [],
     files: new Map(init.files ?? []),
@@ -245,6 +249,8 @@ export async function mockModerationServer(
       }
       case 'checkin_review_queue':
         return json(route, server.checkinReviews)
+      case 'checkin_reviews_stuck':
+        return json(route, server.stuck)
       case 'answer_checkin_review': {
         const review = server.checkinReviews.find((r) => r.run_id === body.run)
         if (!review) return json(route, 'not_pending')

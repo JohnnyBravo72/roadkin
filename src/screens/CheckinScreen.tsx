@@ -212,7 +212,8 @@ function CheckinFlow({
     let over = false
     let asking = false
     let askAt = 0
-    let serverSays: number | null = null
+    /** How far the rider last was, by the phone or the server. */
+    let away: number | null = null
 
     function end(key: Problem, distance?: number) {
       over = true
@@ -223,12 +224,12 @@ function CheckinFlow({
       const { gps, place } = latest.current
       if (over) return
       if (gps.problem === 'denied') return end('locationDenied')
+      if (place.at === 'away') away = place.distance
       if (Date.now() >= until) {
         if (asking) return end('network')
-        if (place.at === 'settling') {
-          return end(place.accuracy === null ? 'locationFailed' : 'poorAccuracy')
-        }
-        return end('tooFar', serverSays ?? place.distance)
+        if (away !== null) return end('tooFar', away)
+        const nothing = place.at === 'settling' && place.accuracy === null
+        return end(nothing ? 'locationFailed' : 'poorAccuracy')
       }
       if (asking || Date.now() < askAt || place.at !== 'here' || !gps.fix) return
       const { lat, lng, accuracy } = gps.fix
@@ -243,7 +244,7 @@ function CheckinFlow({
         over = true
         return void latest.current.send(shot, value.checkin)
       }
-      if (value.result === 'tooFar') serverSays = value.distance
+      if (value.result === 'tooFar') away = value.distance
       else if (value.result !== 'poorAccuracy') end(value.result)
     }
 

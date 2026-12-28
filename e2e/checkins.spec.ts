@@ -20,8 +20,8 @@ import { mockSupabaseAuth, RIDER, startSignedIn } from './supabaseMock'
 
 /**
  * Checking in at a quest's checkpoint (M10 task 2, RK-176, RK-145): the app's own camera with the
- * photo rule and no gallery; on the shot one reading of the phone's position for the server, which
- * keeps only the distance; then the photo into its slot. What the server decides is the
+ * photo rule and no gallery; GPS from when the screen opens, the best reading after the shot for
+ * the server, which keeps only the distance and accuracy; then the photo into its slot. What the server decides is the
  * database's rule (supabase/tests/checkins.test.sql).
  */
 test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
@@ -62,7 +62,7 @@ test.beforeEach(async ({ context }) => {
   await fakeOpenFreeMap(context)
 })
 
-test('a check-in: the camera with the photo rule, one reading on the shot, then the photo', async ({
+test('a check-in: the camera with the photo rule, where the rider stands, then the photo', async ({
   page,
   context,
 }) => {
@@ -80,12 +80,13 @@ test('a check-in: the camera with the photo rule, one reading on the shot, then 
   await expect(page.getByRole('heading', { name: 'Daugavgrīva' })).toBeVisible()
   await expect(page.getByText('Your bike with the lighthouse')).toBeVisible()
   // What is kept is behind a tap (28 Dec 2026).
-  await expect(page.getByText('keeps only how far you were from the stop')).toBeHidden()
-  await page.getByText('Your position is checked once, with the photo').click()
-  await expect(page.getByText('keeps only how far you were from the stop')).toBeVisible()
+  await expect(page.getByText('RoadKin keeps how far you were from the stop')).toBeHidden()
+  await page.getByText('What happens with your position').click()
+  await expect(page.getByText('RoadKin keeps how far you were from the stop')).toBeVisible()
   // The app's own camera only: nothing to choose a photo from the gallery with.
   await expect(page.locator('input[type="file"]')).toHaveCount(0)
-  // Nothing is read or sent before the shot.
+  // Where the rider stands, live, on the phone: nothing is sent before the shot.
+  await expect(page.locator('.gps-line')).toHaveText("You're here0 m away, GPS ±8 m")
   expect(server.calls).toEqual([])
 
   await page.getByRole('button', { name: 'Take photo' }).click()
@@ -144,6 +145,19 @@ test('in any order: the nearest stop left is next, and a tap on another mark pic
   await expect(page.getByRole('button', { name: /^Go to stop/ })).toHaveCount(1)
   await takePhoto(page).click()
   await expect(page).toHaveURL(/\/checkin\/cp-2$/)
+})
+
+test('on the way, the distance to the next stop follows the rider, in metres near it', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['geolocation'])
+  await context.setGeolocation({ latitude: 57.08, longitude: 24.03, accuracy: 10 })
+  await start(page)
+  await page.goto('/quests/q-coast')
+  await expect(next(page)).toContainText('2 km from you')
+  await context.setGeolocation({ latitude: 57.06306, longitude: 24.03, accuracy: 10 })
+  await expect(next(page)).toContainText('340 m from you')
 })
 
 test('in order: the next stop is the first one left, and no mark can be picked', async ({
@@ -229,27 +243,153 @@ test('a front camera that fails to start: Try again opens the back one', async (
   await expect(page.getByRole('button', { name: 'Switch to the front camera' })).toBeEnabled()
 })
 
-test('too far: says how far, uploads nothing, and the camera comes back', async ({
+/** How many times the page is following the phone's position right now. */
+const watching = (page: Page) =>
+  page.evaluate(() => (window as unknown as { watching: Set<number> }).watching.size)
+
+async function countWatches(page: Page) {
+  await page.addInitScript(() => {
+    const on = new Set<number>()
+    ;(window as unknown as { watching: Set<number> }).watching = on
+    const { geolocation } = navigator
+    const watch = geolocation.watchPosition.bind(geolocation)
+    const clear = geolocation.clearWatch.bind(geolocation)
+    geolocation.watchPosition = (...args) => {
+      const id = watch(...args)
+      on.add(id)
+      return id
+    }
+    geolocation.clearWatch = (id) => {
+      on.delete(id)
+      clear(id)
+    }
+  })
+}
+
+test('a poor first reading that improves: the photo waits for it, and is taken once', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['geolocation'])
+  // The first reading: 1 km off, and it says so.
+  await context.setGeolocation({ latitude: 57.069, longitude: 24.03, accuracy: 900 })
+  await countWatches(page)
+  const server = await start(page)
+  await page.goto('/quests/q-coast')
+  await takePhoto(page).click()
+  const gps = page.locator('.gps-line')
+  await expect(gps).toHaveText('GPS is still settling±900 m')
+  await page.getByRole('button', { name: 'Take photo' }).click()
+  await expect(page.getByText('Your photo is kept.')).toBeVisible()
+  await expect(page.getByRole('img', { name: 'The photo you took' })).toBeVisible()
+  await page.waitForTimeout(1200)
+  expect(server.calls).toEqual([])
+
+  await context.setGeolocation({ latitude: 57.0603, longitude: 24.03, accuracy: 12 })
+  await expect(page.getByText('Checked in at Daugavgrīva')).toBeVisible()
+  expect(server.calls.map((call) => call.fn)).toEqual(['start_checkin', 'finish_checkin'])
+  expect(server.calls[0].body).toMatchObject({ lat: 57.0603, accuracy: 12 })
+  expect(server.files.size).toBe(1)
+})
+
+test('the best recent reading counts, and GPS stops with the screen', async ({ page, context }) => {
+  await context.grantPermissions(['geolocation'])
+  await context.setGeolocation({ ...THERE, latitude: 57.0603 })
+  await countWatches(page)
+  await start(page)
+  await page.goto('/quests/q-coast/checkin/cp-1')
+  const gps = page.locator('.gps-line')
+  await expect(gps).toHaveText("You're here33 m away, GPS ±8 m")
+  expect(await watching(page)).toBe(1)
+  await context.setGeolocation({ latitude: 57.08, longitude: 24.03, accuracy: 95 })
+  await page.waitForTimeout(500)
+  await expect(gps).toHaveText("You're here33 m away, GPS ±8 m")
+  await page.locator('.backbar button, .backbar a').first().click()
+  await expect(page.locator('.gps-line')).toHaveCount(0)
+  await expect(page.locator('.quest-next')).toBeVisible()
+  // Only the quest page's own, for the distance to the next stop.
+  await expect.poll(() => watching(page)).toBe(1)
+  await page.goto('/quest')
+  expect(await watching(page)).toBe(0)
+})
+
+test('a server that says not yet is asked again by itself, with the same photo', async ({
   page,
   context,
 }) => {
   await context.grantPermissions(['geolocation'])
   await context.setGeolocation(THERE)
   const server = await start(page)
-  server.next = { result: 'too_far', distance_m: 340 }
+  server.next = { result: 'too_far', distance_m: 260 }
   await page.goto('/quests/q-coast/checkin/cp-1')
   await page.getByRole('button', { name: 'Take photo' }).click()
+  await expect(page.getByText('Checked in at Daugavgrīva')).toBeVisible({ timeout: 15_000 })
+  expect(server.calls.map((call) => call.fn)).toEqual([
+    'start_checkin',
+    'start_checkin',
+    'finish_checkin',
+  ])
+  expect(server.files.size).toBe(1)
+})
+
+test('a photo that did not get through is sent again, not taken again', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['geolocation'])
+  await context.setGeolocation(THERE)
+  const server = await start(page)
+  let cut = true
+  await page.route(/\/storage\/v1\/object\/checkin-photos\//, (route) =>
+    cut ? route.abort() : route.fallback(),
+  )
+  await page.goto('/quests/q-coast/checkin/cp-1')
+  await page.getByRole('button', { name: 'Take photo' }).click()
+  await expect(page.getByRole('alert')).toBeVisible()
+  cut = false
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await expect(page.getByText('Checked in at Daugavgrīva')).toBeVisible()
+  expect(server.calls.map((call) => call.fn)).toEqual(['start_checkin', 'finish_checkin'])
+})
+
+test('too far for a minute: says how far, keeps the photo, and Try again uses it', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['geolocation'])
+  // 340 m north of the stop; its radius is 200 m.
+  await context.setGeolocation({ latitude: 57.06306, longitude: 24.03, accuracy: 10 })
+  await page.clock.install()
+  const server = await start(page)
+  await page.goto('/quests/q-coast/checkin/cp-1')
+  await expect(page.locator('.gps-line')).toHaveText('340 m away, GPS ±10 m')
+  await page.getByRole('button', { name: 'Take photo' }).click()
+  await expect(page.getByText('Your photo is kept.')).toBeVisible()
+  await page.waitForTimeout(800)
+  await page.clock.fastForward(61_000)
   await expect(page.getByRole('alert')).toContainText(
     "You're 340 m from the stop. Get within 200 m of it, then try again.",
   )
-  expect(server.files.size).toBe(0)
+  // Not once was the server asked: the phone knows it isn't there.
+  expect(server.calls).toEqual([])
+  // The photo fills its frame: no empty bars.
+  const shot = page.getByRole('img', { name: 'The photo you took' })
+  await expect(shot).toHaveCSS('object-fit', 'cover')
+  const frame = (await page.locator('.checkin-shot').boundingBox())!
+  expect(await shot.boundingBox()).toEqual(frame)
+  await expect(page.getByRole('button', { name: 'Take another photo' })).toBeVisible()
+
+  const asked = (await cameraRequests(page)).length
+  await context.setGeolocation(THERE)
   await page.getByRole('button', { name: 'Try again' }).click()
-  await expect(page.getByRole('button', { name: 'Take photo' })).toBeVisible()
+  await expect(page.getByText('Checked in at Daugavgrīva')).toBeVisible()
+  expect((await cameraRequests(page)).length).toBe(asked)
+  expect(server.files.size).toBe(1)
 })
 
 test('with location off, it says so and sends nothing', async ({ page }) => {
   await page.addInitScript(() => {
-    navigator.geolocation.getCurrentPosition = (_ok, fail) =>
+    navigator.geolocation.watchPosition = (_ok, fail) => {
       fail?.({
         code: 1,
         PERMISSION_DENIED: 1,
@@ -257,6 +397,8 @@ test('with location off, it says so and sends nothing', async ({ page }) => {
         TIMEOUT: 3,
         message: '',
       } as GeolocationPositionError)
+      return 1
+    }
   })
   const server = await start(page)
   await page.goto('/quests/q-coast/checkin/cp-1')
@@ -315,7 +457,13 @@ test('a quest waiting for review says so on its page, and offers no check-in', a
   await expect(page.getByText('Waiting for review')).toBeVisible()
   await expect(next(page)).toHaveCount(0)
   await doneList(page).locator('summary').click()
-  await expect(page.getByText('Being checked')).toHaveCount(1)
+  await expect(page.getByText('Counted. A moderator will take a look.')).toHaveCount(1)
+
+  // Approved: it counts like the others.
+  server.run = { ...server.run, status: 'completed', review: 'approved' }
+  await page.reload()
+  await doneList(page).locator('summary').click()
+  await expect(doneList(page).getByText('Checked in')).toHaveCount(3)
 })
 
 test('the last checkpoint completes the quest', async ({ page, context }) => {
@@ -400,7 +548,7 @@ for (const lang of LANGUAGE_CODES) {
   test(`check-ins fit a phone (${lang})`, async ({ page, context }, testInfo) => {
     await context.grantPermissions(['geolocation'])
     await context.setGeolocation(THERE)
-    const server = await start(page, { lang, done: ['cp-1'], cameras: 2 })
+    await start(page, { lang, done: ['cp-1'], cameras: 2 })
     const fits = async (name: string) => {
       await page.evaluate(() => document.fonts.ready)
       await expectNoHorizontalOverflow(page)
@@ -427,8 +575,13 @@ for (const lang of LANGUAGE_CODES) {
     ).toBeEnabled()
     await fits('camera')
 
-    server.next = { result: 'too_far', distance_m: 1240 }
+    await page.clock.install()
+    await context.setGeolocation({ latitude: 57.75, longitude: 24.36, accuracy: 95 })
+    await page.waitForTimeout(500)
+    await fits('gps')
     await page.getByRole('button', { name: text(lang, 'quests.checkin.shoot') }).click()
+    await fits('checking')
+    await page.clock.fastForward(61_000)
     await expect(page.getByRole('alert')).toBeVisible()
     await fits('too-far')
   })

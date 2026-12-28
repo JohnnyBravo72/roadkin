@@ -321,7 +321,6 @@ test('flagged check-ins: the moderator sees them, opens a photo, approves one qu
       review('run-a', 'Ance', {}),
       review('run-b', 'Bruno', {
         id: '00000000-0000-4000-8000-00000000c0b2',
-        flags: ['tries'],
         has_photo: false,
         previous_km: null,
         previous_minutes: null,
@@ -359,7 +358,7 @@ test('flagged check-ins: the moderator sees them, opens a photo, approves one qu
   })
 
   const bruno = section.getByRole('listitem').filter({ hasText: 'Bruno' }).first()
-  await expect(bruno).toContainText('Many failed tries at this stop before it')
+  await expect(bruno).toContainText("Travel: unlikely after the rider's previous check-in")
   await bruno.getByRole('button', { name: 'Reject…' }).click()
   await expect(bruno.getByRole('button', { name: 'Reject', exact: true })).toBeDisabled()
   await bruno.getByLabel('Why (the rider sees this)').fill('The photo is from the gallery')
@@ -372,6 +371,20 @@ test('flagged check-ins: the moderator sees them, opens a photo, approves one qu
   })
   await expect(section).toHaveCount(0)
   expect(errors).toEqual([])
+})
+
+test('a moderator is told when nobody else can review their own quest', async ({ page }) => {
+  await start(page)
+  await mockAdminServer(page, 'admin', { verified: true })
+  await mockModerationServer(page, {
+    stuck: [{ run_id: 'run-1', quest_title: { en: 'West coast', lv: 'Rietumu krasts' } }],
+  })
+  await enterCode(page)
+  const stuck = page.getByRole('region', { name: 'Your quest is stuck in review' })
+  await expect(stuck).toContainText(
+    'Waiting for review: West coast. Nobody reviews their own quest',
+  )
+  await expectNoHorizontalOverflow(page)
 })
 
 test('a group report names the part; the moderator resets it with a reason, and answers a review', async ({

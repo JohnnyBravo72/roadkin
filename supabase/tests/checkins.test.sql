@@ -124,12 +124,12 @@ select results_eq(
 );
 select is((select result from public.start_checkin(pg_temp.id('c1'), 56.950, 24.100, 101)), 'poor_accuracy',
   'Accurate only to 101 m: not good enough');
--- 0.0021 degrees of latitude are about 234 m; the radius is 200 m.
-select is((select result from public.start_checkin(pg_temp.id('c1'), 56.9521, 24.100, 20)), 'too_far',
-  '234 m away and accurate to 20 m: surely outside the 200 m');
--- 0.0024 degrees are about 267 m.
-select is((select result from public.start_checkin(pg_temp.id('c1'), 56.9524, 24.100, 100)), 'too_far',
-  '267 m away and accurate to 100 m: at most 50 m are allowed for the error');
+-- 0.0008 degrees of latitude are about 89 m; the radius is 50 m.
+select is((select result from public.start_checkin(pg_temp.id('c1'), 56.9508, 24.100, 20)), 'too_far',
+  '89 m away and accurate to 20 m: surely outside the 50 m');
+-- 0.0010 degrees are about 111 m.
+select is((select result from public.start_checkin(pg_temp.id('c1'), 56.9510, 24.100, 100)), 'too_far',
+  '111 m away and accurate to 100 m: at most 50 m are allowed for the error');
 select is_empty($$ select 1 from public.checkins $$, '...and neither kept anything');
 select throws_ok($$ select * from public.start_checkin(pg_temp.id('c1'), 91, 24.1, 10) $$,
   '22023', 'checkin.place', 'No reading off the globe');
@@ -141,11 +141,11 @@ select results_eq(
   'It keeps the distance and accuracy, and 10 minutes for the photo'
 );
 
--- The same reading with a poorer accuracy: the rider may well be within the 200 m.
-select is((select result from public.start_checkin(pg_temp.id('c1'), 56.9521, 24.100, 100)), 'ok',
-  '234 m away and accurate to 100 m: there');
+-- The same reading with a poorer accuracy: the rider may well be within the 50 m.
+select is((select result from public.start_checkin(pg_temp.id('c1'), 56.9508, 24.100, 100)), 'ok',
+  '89 m away and accurate to 100 m: there');
 select results_eq(
-  $$ select distance_m::integer between 230 and 238, accuracy_m::integer from public.checkins
+  $$ select distance_m::integer between 86 and 92, accuracy_m::integer from public.checkins
      where status = 'awaiting_photo' $$,
   $$ values (true, 100) $$,
   '...keeping the distance as it was read, and the accuracy'

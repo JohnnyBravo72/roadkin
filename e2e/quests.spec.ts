@@ -125,7 +125,7 @@ test('distance from you: asked on a tap, worked out on the phone, nearest quest 
   await expect(page.getByText(/worked out on this phone and never sent/)).toBeVisible()
   // Nearest first: the Gauja quest starts under 1 km away, the coast one about 51 km.
   await expect(cards.nth(0)).toContainText('Castles of the Gauja')
-  await expect(cards.nth(0)).toContainText('Less than 1 km from you')
+  await expect(cards.nth(0)).toContainText('750 m from you')
   await expect(cards.nth(1)).toContainText('51 km from you')
 
   // On the quest's page, the next stop says how far it is, and the map numbers its pins.
