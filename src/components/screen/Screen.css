@@ -388,3 +388,61 @@
   min-height: 0;
   margin-top: calc(146px - var(--touch-min) + 14px);
 }
+
+/* A page's facts under its name, as chips: how far, open now, km, stops, points. */
+.fact-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fact-chips:empty {
+  display: none;
+}
+
+.fact-chip,
+.fact-chips > .pitstop-km,
+.fact-chips > .pitstop-sponsored {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  color: var(--paper-soft);
+  font-size: var(--fs-body-s);
+  font-weight: 600;
+}
+
+.fact-chip.is-open {
+  border-color: var(--moss);
+  color: var(--moss);
+}
+
+/* One main button, with one or two more beside it: an icon over a small word. */
+.place-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.place-actions > .btn {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
+.place-actions > .place-actions__side {
+  flex: none;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 76px;
+  padding: 4px 8px;
+  font-size: var(--fs-body-xs);
+}
+
+.fact-chip.is-points {
+  border-color: var(--sun);
+  color: var(--sun);
+}

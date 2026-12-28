@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { paths, questCardPath, questChallengePath } from '../app/paths'
@@ -24,11 +24,21 @@ import '../features/quests/Quests.css'
  * day. An admin opens a draft here too, as its preview (M9 task 3), with every stop listed.
  */
 export function QuestDetailScreen() {
-  const { t } = useTranslation()
   const { questId = '' } = useParams()
+  return <QuestPage key={questId} id={questId} />
+}
+
+/** Before the quest is read, or without one: the tab's own words. */
+function QuestFrame({ loading = false, children }: { loading?: boolean; children: ReactNode }) {
+  const { t } = useTranslation()
   return (
-    <SubScreen title={t('quests.title')} eyebrow={t('screens.quest.title')} fallback={paths.quest}>
-      <QuestPage key={questId} id={questId} />
+    <SubScreen
+      title={t('quests.title')}
+      eyebrow={t('screens.quest.title')}
+      fallback={paths.quest}
+      hero={loading ? { photo: null, art: null } : undefined}
+    >
+      {children}
     </SubScreen>
   )
 }
@@ -78,21 +88,31 @@ function QuestPage({ id }: { id: string }) {
 
   if (state.status === 'loading') {
     return (
-      <p className="screen-note" aria-busy="true">
-        {t('quests.loading')}
-      </p>
+      <QuestFrame loading>
+        <p className="screen-note" aria-busy="true">
+          {t('quests.loading')}
+        </p>
+      </QuestFrame>
     )
   }
   if (state.status === 'error') {
     return (
-      <p className="form-msg" role="alert">
-        <Icon name="alert" />
-        {t('quests.failed')}
-      </p>
+      <QuestFrame>
+        <p className="form-msg" role="alert">
+          <Icon name="alert" />
+          {t('quests.failed')}
+        </p>
+      </QuestFrame>
     )
   }
   const quest = state.quest
-  if (!quest) return <p className="screen-text">{t('quests.missing')}</p>
+  if (!quest) {
+    return (
+      <QuestFrame>
+        <p className="screen-text">{t('quests.missing')}</p>
+      </QuestFrame>
+    )
+  }
   const stops = quest.checkpoints
   const preview = quest.status !== 'published'
   const run = typeof progress === 'object' ? progress : null
@@ -111,34 +131,37 @@ function QuestPage({ id }: { id: string }) {
       : nextStop(stops, { states, inOrder: quest.inOrder, started, picked, phone })
   const mayPick = next !== null && !quest.inOrder && stops.length - done.length > 1
   return (
-    <>
+    <SubScreen
+      title={inLanguage(quest.title, lang)}
+      eyebrow={quest.partnerName ?? inLanguage(quest.themeName, lang)}
+      fallback={paths.quest}
+      hero={{
+        photo: quest.coverPath ? questCoverUrl(quest.coverPath) : null,
+        art: quest.kind === 'partner' ? 'trophy' : 'flag',
+      }}
+    >
       {quest.status !== 'published' ? (
         <p className="form-msg" role="status">
           <Icon name="info" />
           {t('quests.previewNote')}
         </p>
       ) : null}
-      {quest.coverPath ? (
-        <img className="quest-cover" src={questCoverUrl(quest.coverPath)} alt="" />
-      ) : null}
-      <header>
-        <span className="eyebrow">{quest.partnerName ?? inLanguage(quest.themeName, lang)}</span>
-        <h2 className="h-l">{inLanguage(quest.title, lang)}</h2>
-      </header>
+      <div className="fact-chips">
+        {quest.routeKm !== null ? (
+          <span className="fact-chip num">
+            {t('garage.km', { km: quest.routeKm.toLocaleString(lang) })}
+          </span>
+        ) : null}
+        <span className="fact-chip">{t('quests.stop.total', { count: stops.length })}</span>
+        <span className="fact-chip">{t(`admin.quests.difficulties.${quest.difficulty}`)}</span>
+        {quest.beginnerFriendly ? <span className="fact-chip">{t('quests.beginner')}</span> : null}
+        <span className="fact-chip is-points num">
+          {t('quests.points', { count: quest.points })}
+        </span>
+      </div>
       {inLanguage(quest.summary, lang) ? (
         <p className="screen-text">{inLanguage(quest.summary, lang)}</p>
       ) : null}
-      <p className="quest-card__facts">
-        {quest.routeKm !== null ? (
-          <span className="num">{t('garage.km', { km: quest.routeKm.toLocaleString(lang) })}</span>
-        ) : null}
-        <span>{t('quests.stop.total', { count: stops.length })}</span>
-        <span>{t(`admin.quests.difficulties.${quest.difficulty}`)}</span>
-        {quest.beginnerFriendly ? (
-          <span className="status-pill">{t('quests.beginner')}</span>
-        ) : null}
-        <span className="quest-points num">{t('quests.points', { count: quest.points })}</span>
-      </p>
       {quest.inOrder ? <p className="screen-note">{t('quests.inOrder')}</p> : null}
       {quest.routeLine || stops.length > 0 ? (
         <RouteMap
@@ -198,7 +221,7 @@ function QuestPage({ id }: { id: string }) {
           ) : null}
         </>
       )}
-    </>
+    </SubScreen>
   )
 }
 

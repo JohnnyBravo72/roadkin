@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { paths } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
+import { EmptyState } from '../components/art/EmptyState'
 import { SubScreen } from '../components/screen/SubScreen'
 import { useAuth } from '../features/auth/authContext'
 import { SignInFirst } from '../features/auth/SignInFirst'
@@ -68,13 +69,12 @@ function SavedList() {
   }
   if (routes.length === 0) {
     return (
-      <>
-        <p className="screen-text">{t('routes.savedNone')}</p>
+      <EmptyState art="route" text={t('routes.savedNone')}>
         <Link className="btn btn-primary" to={paths.routes}>
           <Icon name="route" />
           {t('routes.openLibrary')}
         </Link>
-      </>
+      </EmptyState>
     )
   }
   return <RouteCards routes={routes} saved={ids} onToggle={(id) => void toggle(id)} />

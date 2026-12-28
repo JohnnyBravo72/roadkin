@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { paths, questChallengePath, questPath } from '../app/paths'
@@ -29,11 +29,21 @@ import '../features/routes/Routes.css'
  * Recording with the route on the map waits for Record (M8 task 3).
  */
 export function RouteScreen() {
-  const { t } = useTranslation()
   const { routeId = '' } = useParams()
+  return <RoutePage key={routeId} id={routeId} />
+}
+
+/** Before the route is read, or without one. */
+function RouteFrame({ loading = false, children }: { loading?: boolean; children: ReactNode }) {
+  const { t } = useTranslation()
   return (
-    <SubScreen title={t('routes.routeTitle')} eyebrow={t('routes.title')} fallback={paths.routes}>
-      <RoutePage key={routeId} id={routeId} />
+    <SubScreen
+      title={t('routes.routeTitle')}
+      eyebrow={t('routes.title')}
+      fallback={paths.routes}
+      hero={loading ? { photo: null, art: null } : undefined}
+    >
+      {children}
     </SubScreen>
   )
 }
@@ -62,21 +72,31 @@ function RoutePage({ id }: { id: string }) {
 
   if (state.status === 'loading') {
     return (
-      <p className="screen-note" aria-busy="true">
-        {t('routes.loading')}
-      </p>
+      <RouteFrame loading>
+        <p className="screen-note" aria-busy="true">
+          {t('routes.loading')}
+        </p>
+      </RouteFrame>
     )
   }
   if (state.status === 'error') {
     return (
-      <p className="form-msg" role="alert">
-        <Icon name="alert" />
-        {t('routes.failed')}
-      </p>
+      <RouteFrame>
+        <p className="form-msg" role="alert">
+          <Icon name="alert" />
+          {t('routes.failed')}
+        </p>
+      </RouteFrame>
     )
   }
   const route = state.route
-  if (!route) return <p className="screen-text">{t('routes.missing')}</p>
+  if (!route) {
+    return (
+      <RouteFrame>
+        <p className="screen-text">{t('routes.missing')}</p>
+      </RouteFrame>
+    )
+  }
   const title = inLanguage(route.title, lang)
   const summary = inLanguage(route.summary, lang)
   const start = startText(route, t)
@@ -85,28 +105,63 @@ function RoutePage({ id }: { id: string }) {
   const published = route.status === 'published'
 
   return (
-    <>
+    <SubScreen
+      title={title}
+      eyebrow={t('routes.title')}
+      fallback={paths.routes}
+      hero={{ photo: route.coverPath ? questCoverUrl(route.coverPath) : null, art: 'route' }}
+    >
       {!published ? (
         <p className="form-msg" role="status">
           <Icon name="info" />
           {t('routes.previewNote')}
         </p>
       ) : null}
-      {route.coverPath ? (
-        <img className="quest-cover" src={questCoverUrl(route.coverPath)} alt="" />
-      ) : null}
-      <header>
-        <h2 className="h-l">{title}</h2>
-      </header>
-      {summary ? <p className="screen-text">{summary}</p> : null}
-      <p className="quest-card__facts">
+      <div className="fact-chips">
         {route.routeKm !== null ? (
-          <span className="num">{t('garage.km', { km: route.routeKm.toLocaleString(lang) })}</span>
+          <span className="fact-chip num">
+            {t('garage.km', { km: route.routeKm.toLocaleString(lang) })}
+          </span>
         ) : null}
-        <span>{t(`routes.surfaces.${route.surface}`)}</span>
-        {start ? <span>{start}</span> : null}
-        {route.learnerFriendly ? <span className="status-pill">{t('routes.learner')}</span> : null}
-      </p>
+        <span className="fact-chip">{t(`routes.surfaces.${route.surface}`)}</span>
+        {route.learnerFriendly ? <span className="fact-chip">{t('routes.learner')}</span> : null}
+      </div>
+      <div className="place-actions">
+        {startPoint ? (
+          <a className="btn btn-primary" href={directionsHere(startPoint, title)}>
+            <Icon name="route" />
+            {t('routes.rideIt')}
+          </a>
+        ) : null}
+        {published && signedIn ? (
+          <button
+            type="button"
+            className={startPoint ? 'btn btn-ghost place-actions__side' : 'btn btn-ghost'}
+            aria-pressed={saved}
+            disabled={ids === null}
+            onClick={() => void toggle(route.id)}
+          >
+            <Icon name={saved ? 'check' : 'plus'} />
+            {t(saved ? 'routes.saved' : 'routes.save')}
+          </button>
+        ) : null}
+      </div>
+      {startPoint ? (
+        <div className="route-start">
+          <p className="screen-note">
+            {start ? `${start}. ` : null}
+            {t('routes.rideItNote')}
+          </p>
+          <FromYou phone={phone} place={startPoint} />
+          <FromYouControl
+            phone={phone}
+            problem={problem}
+            locate={() => void locate()}
+            note="route"
+          />
+        </div>
+      ) : null}
+      {summary ? <p className="screen-text">{summary}</p> : null}
       {route.kinds.length ? (
         <ul className="route-tags" aria-label={t('routes.kindsLabel')}>
           {route.kinds.map((kind) => (
@@ -117,30 +172,6 @@ function RoutePage({ id }: { id: string }) {
       {route.routeLine && route.routeLine.length > 1 ? (
         <RouteMap line={route.routeLine} label={t('routes.mapLabel')} />
       ) : null}
-      <section className="route-actions" aria-labelledby="route-ride">
-        <h2 className="h-m" id="route-ride">
-          {t('routes.rideTitle')}
-        </h2>
-        {startPoint ? (
-          <>
-            <a className="btn btn-primary" href={directionsHere(startPoint, title)}>
-              <Icon name="route" />
-              {t('routes.rideIt')}
-            </a>
-            <p className="screen-note">{t('routes.rideItNote')}</p>
-            <FromYou phone={phone} place={startPoint} />
-            <FromYouControl
-              phone={phone}
-              problem={problem}
-              locate={() => void locate()}
-              note="route"
-            />
-          </>
-        ) : null}
-        {route.routeLine && route.routeLine.length > 1 ? (
-          <DownloadGpx title={title} line={route.routeLine} />
-        ) : null}
-      </section>
       {published ? (
         <section className="route-actions" aria-labelledby="route-keep">
           <h2 className="h-m" id="route-keep">
@@ -148,16 +179,6 @@ function RoutePage({ id }: { id: string }) {
           </h2>
           {signedIn ? (
             <>
-              <button
-                type="button"
-                className="btn btn-ghost"
-                aria-pressed={saved}
-                disabled={ids === null}
-                onClick={() => void toggle(route.id)}
-              >
-                <Icon name={saved ? 'check' : 'plus'} />
-                {t(saved ? 'routes.saved' : 'routes.save')}
-              </button>
               <Link
                 className="btn btn-ghost"
                 to={`${paths.rideNew}?destination=${encodeURIComponent(title)}`}
@@ -187,7 +208,12 @@ function RoutePage({ id }: { id: string }) {
           <ShareRoute routeId={route.id} title={title} />
         </section>
       ) : null}
-    </>
+      {route.routeLine && route.routeLine.length > 1 ? (
+        <section className="route-actions">
+          <DownloadGpx title={title} line={route.routeLine} />
+        </section>
+      ) : null}
+    </SubScreen>
   )
 }
 
