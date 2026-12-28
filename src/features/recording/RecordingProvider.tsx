@@ -1,0 +1,481 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useLocation, useNavigate } from 'react-router'
+import { paths } from '../../app/paths'
+import { discardRide, saveRide, startRide, stillRecording } from '../../lib/api/rides'
+import { dropRide, keepRide, keptPoints, keptRides } from '../../lib/rideStore'
+import { holdUpdatePrompt } from '../../pwa/updateHold'
+import { useAuth } from '../auth/authContext'
+import { chime } from './chime'
+import {
+  RecordingContext,
+  type EndedRide,
+  type Recording,
+  type RecordingState,
+} from './recordingContext'
+import {
+  addFix,
+  emptyLog,
+  finishRide,
+  overByItself,
+  RIDE_RULES,
+  stillRiding,
+  type EndedBy,
+  type RideLog,
+  type RidePoint,
+} from './rideLog'
+
+/** "Still recording" (D64), and how soon after one that got no answer (D93). */
+const SIGNAL_MS = 5 * 60_000
+const SIGNAL_AGAIN_MS = 60_000
+/** Kept on the phone this often: writes cost battery. */
+const KEEP_MS = 5_000
+const TICK_MS = 5_000
+/** Without moving for this long the ride is over (RK-213 makes it 30 or 60). */
+const STOP_AFTER_MS = 30 * 60_000
+const ASK_BEFORE_MS = 2 * 60_000
+
+/** A ride as it is kept on the phone. */
+interface KeptRide {
+  id: string
+  riderId: string
+  bikeId: string | null
+  startedAt: number
+  endedAt: number | null
+  endedBy: EndedBy | null
+  log: RideLog
+  /** recording, stopped (Save or Discard to choose), waiting (to be sent), refused by the server. */
+  phase: 'recording' | 'stopped' | 'waiting' | 'refused'
+}
+
+/** Storage off or full: the ride goes on in memory. */
+const quietly = (work: Promise<unknown>) => void work.catch(() => {})
+
+/**
+ * The recorder (M8 task 3; D69, D93). It lives above the screens, so a ride goes on whichever screen
+ * is open, and on the phone's storage, so it carries on by itself after a locked screen, a call,
+ * another app, a reload or a closed app: nothing to tap. What was missed meanwhile is a gap in the
+ * ride (rideLog.ts). Positions stay on the phone until the rider saves the ride.
+ */
+export function RecordingProvider({ children }: { children: ReactNode }) {
+  const { status, user } = useAuth()
+  const riderId = status === 'signedIn' ? (user?.id ?? null) : null
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
+  /** Whose rides were read from the phone. */
+  const [readFor, setReadFor] = useState<string | null>(null)
+  const [ride, setRide] = useState<KeptRide | null>(null)
+  const [others, setOthers] = useState<KeptRide[]>([])
+  const [ended, setEnded] = useState<EndedRide | null>(null)
+  const [told, setTold] = useState(0)
+  const [gpsBlocked, setGpsBlocked] = useState(false)
+  const [screenOn, setScreenOn] = useState(false)
+  const ready = riderId !== null && readFor === riderId
+
+  // The recorder works on these; the state above is what the screens see of it.
+  const current = useRef<KeptRide | null>(null)
+  const points = useRef<RidePoint[]>([])
+  const unkept = useRef<RidePoint[]>([])
+  const keptAt = useRef(0)
+  /** The page was hidden or closed since the last reading. */
+  const interrupted = useRef(false)
+  const signalAt = useRef(0)
+  const signalling = useRef(false)
+  const sending = useRef(false)
+  /** The points of rides the phone's storage refused, until they are sent. */
+  const onlyInMemory = useRef(new Map<string, readonly RidePoint[]>())
+  const chimed = useRef(false)
+
+  const change = useCallback((next: KeptRide | null) => {
+    current.current = next
+    setRide(next)
+  }, [])
+
+  const keep = useCallback(() => {
+    if (!current.current) return
+    const batch = unkept.current
+    unkept.current = []
+    keptAt.current = Date.now()
+    const { id } = current.current
+    keepRide(current.current, batch).catch(() => {
+      // Not written: with the next ones, so the phone never keeps a ride with a hole in it.
+      if (current.current?.id === id) unkept.current = [...batch, ...unkept.current]
+    })
+  }, [])
+
+  // ---------- finished rides, sent when there is a network ----------
+  const send = useCallback(async (one: KeptRide, itsPoints: readonly RidePoint[]) => {
+    const answer = await saveRide({
+      id: one.id,
+      bikeId: one.bikeId,
+      startedAt: one.startedAt,
+      endedAt: one.endedAt!,
+      endedBy: one.endedBy!,
+      finished: finishRide(one.log, itsPoints, one.startedAt, one.endedAt!),
+    })
+    if (answer.status === 'saved') {
+      setOthers((all) => all.filter((other) => other.id !== one.id))
+      setTold((n) => n + 1)
+      quietly(dropRide(one.id))
+      onlyInMemory.current.delete(one.id)
+    } else if (answer.status === 'refused') {
+      const refused = { ...one, phase: 'refused' as const }
+      setOthers((all) => all.map((other) => (other.id === one.id ? refused : other)))
+      quietly(keepRide(refused, []))
+    }
+    return answer
+  }, [])
+
+  /** The ride is over and saved: on the phone first, so whatever the network does it isn't lost. */
+  const store = useCallback(
+    async (over: KeptRide) => {
+      const itsPoints = points.current
+      const batch = unkept.current
+      points.current = []
+      unkept.current = []
+      change(null)
+      const endedBy = over.endedBy!
+      const { distanceM } = finishRide(over.log, itsPoints, over.startedAt, over.endedAt!)
+      if (distanceM < RIDE_RULES.minRideM) {
+        // Nothing to save. The rider never gets here with Save; a ride that ended by itself does.
+        setEnded({ status: 'tooShort', distanceM, endedBy })
+        quietly(dropRide(over.id))
+        void discardRide(over.id).then(() => setTold((n) => n + 1))
+        return
+      }
+      const waiting: KeptRide = { ...over, phase: 'waiting' }
+      setEnded({ status: 'saving', distanceM, endedBy })
+      await keepRide(waiting, batch).catch(() => onlyInMemory.current.set(waiting.id, itsPoints))
+      setOthers((all) => [...all, waiting])
+      const answer = await send(waiting, itsPoints)
+      setEnded({
+        status: answer.status,
+        distanceM: answer.status === 'saved' ? answer.distanceM : distanceM,
+        endedBy,
+      })
+    },
+    [change, send],
+  )
+
+  const waitingRides = useRef<KeptRide[]>([])
+  useEffect(() => {
+    waitingRides.current = others.filter((other) => other.phase === 'waiting')
+  }, [others])
+  const sendWaiting = useCallback(async () => {
+    if (sending.current || !navigator.onLine) return
+    sending.current = true
+    try {
+      for (const one of waitingRides.current) {
+        const itsPoints = onlyInMemory.current.get(one.id) ?? (await keptPoints<RidePoint>(one.id))
+        if ((await send(one, itsPoints)).status === 'later') break
+      }
+    } catch {
+      // The phone's storage didn't answer: next time.
+    }
+    sending.current = false
+  }, [send])
+
+  // ---------- what the phone kept ----------
+  useEffect(() => {
+    if (!riderId) return
+    const unwritten = onlyInMemory.current
+    let live = true
+    void (async () => {
+      try {
+        const mine = (await keptRides<KeptRide>()).filter((one) => one.riderId === riderId)
+        const open = mine.find((one) => one.phase === 'recording' || one.phase === 'stopped')
+        const itsPoints = open ? await keptPoints<RidePoint>(open.id) : []
+        // Started a new one while this was read.
+        if (!live || current.current) return
+        setOthers(mine.filter((one) => one !== open))
+        if (open) {
+          points.current = itsPoints
+          interrupted.current = true
+          change(open)
+        }
+      } catch {
+        // Nothing kept, or no storage.
+      }
+      if (live) setReadFor(riderId)
+    })()
+    return () => {
+      // Another rider, or signed out: nothing of this one's is left in memory.
+      live = false
+      current.current = null
+      points.current = []
+      unkept.current = []
+      unwritten.clear()
+      setRide(null)
+      setOthers([])
+      setEnded(null)
+      setReadFor(null)
+    }
+  }, [riderId, change])
+
+  useEffect(() => {
+    if (!ready) return
+    void sendWaiting()
+    const again = () => {
+      if (document.visibilityState !== 'hidden') void sendWaiting()
+    }
+    window.addEventListener('online', again)
+    document.addEventListener('visibilitychange', again)
+    return () => {
+      window.removeEventListener('online', again)
+      document.removeEventListener('visibilitychange', again)
+    }
+  }, [ready, sendWaiting])
+
+  // Opened again with a ride open: straight to it, once, from the start screen or the Ride tab.
+  const shown = useRef(false)
+  useEffect(() => {
+    if (!ready || shown.current) return
+    shown.current = true
+    if (current.current && (pathname === paths.home || pathname === paths.ride))
+      void navigate(paths.record)
+  }, [ready, pathname, navigate])
+
+  // ---------- recording ----------
+  const running = ride?.phase === 'recording'
+
+  const checkOver = useCallback(() => {
+    const now = current.current
+    if (!now || now.phase !== 'recording') return false
+    const over = overByItself(now.log, points.current, now.startedAt, Date.now(), STOP_AFTER_MS)
+    // Saved, never lost or discarded silently (D69).
+    if (over) void store({ ...now, ...over, endedAt: Math.max(over.endedAt, now.startedAt + 1) })
+    return over !== null
+  }, [store])
+
+  useEffect(() => {
+    if (!running || !('geolocation' in navigator)) return
+    let watch: number | null = null
+    let lock: WakeLockSentinel | null = null
+    let over = false
+
+    const listen = () => {
+      if (watch !== null) navigator.geolocation.clearWatch(watch)
+      watch = navigator.geolocation.watchPosition(
+        ({ coords }) => {
+          // Away for hours: the ride ended back then, and this reading isn't part of it.
+          if (over || checkOver()) return
+          const now = current.current!
+          setGpsBlocked(false)
+          const { log, point } = addFix(
+            now.log,
+            { t: Date.now(), lat: coords.latitude, lon: coords.longitude, acc: coords.accuracy },
+            now.startedAt,
+            interrupted.current,
+          )
+          if (log === now.log) return
+          interrupted.current = document.visibilityState === 'hidden'
+          if (point) {
+            points.current.push(point)
+            unkept.current.push(point)
+          }
+          change({ ...now, log })
+          if (Date.now() - keptAt.current > KEEP_MS) keep()
+        },
+        (error) => setGpsBlocked(error.code === error.PERMISSION_DENIED),
+        { enableHighAccuracy: true, maximumAge: 0 },
+      )
+    }
+    const keepScreenOn = async () => {
+      if (!('wakeLock' in navigator) || lock) return
+      try {
+        const got = await navigator.wakeLock.request('screen')
+        if (over) return void got.release()
+        lock = got
+        setScreenOn(true)
+        got.addEventListener('release', () => {
+          lock = null
+          setScreenOn(false)
+        })
+      } catch {
+        // Refused (a low battery, say): the screen says so.
+      }
+    }
+    const signal = async () => {
+      const now = current.current
+      if (!now || signalling.current || Date.now() < signalAt.current) return
+      signalling.current = true
+      const answer = await stillRecording(now.id)
+      const known =
+        answer === 'unknown'
+          ? await startRide(now.id, now.bikeId, now.startedAt)
+          : answer === 'heard'
+      signalling.current = false
+      if (answer === 'unknown' && known) setTold((n) => n + 1)
+      // One that got no answer changes nothing: the next just comes sooner (D67, D93).
+      signalAt.current = Date.now() + (known ? SIGNAL_MS : SIGNAL_AGAIN_MS)
+    }
+    const onVisibility = () => {
+      interrupted.current = true
+      if (document.visibilityState === 'hidden') return keep()
+      // Back: carry on, with nothing to tap. Some phones let the old watch sleep on.
+      if (checkOver()) return
+      listen()
+      void keepScreenOn()
+      void signal()
+    }
+
+    if (checkOver()) return
+    listen()
+    void keepScreenOn()
+    const timer = window.setInterval(() => {
+      if (!checkOver()) void signal()
+    }, TICK_MS)
+    document.addEventListener('visibilitychange', onVisibility)
+    window.addEventListener('pagehide', keep)
+    const release = holdUpdatePrompt()
+    return () => {
+      over = true
+      if (watch !== null) navigator.geolocation.clearWatch(watch)
+      void lock?.release().catch(() => {})
+      setScreenOn(false)
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', onVisibility)
+      window.removeEventListener('pagehide', keep)
+      release()
+    }
+  }, [running, change, checkOver, keep])
+
+  // Stopped, with Save or Discard to choose: a Reload may still wait.
+  const stopped = ride?.phase === 'stopped'
+  useEffect(() => (stopped ? holdUpdatePrompt() : undefined), [stopped])
+
+  const askStill = running && (ride?.log.still?.ms ?? 0) >= STOP_AFTER_MS - ASK_BEFORE_MS
+  useEffect(() => {
+    if (askStill && !chimed.current) chime()
+    chimed.current = askStill
+  }, [askStill])
+
+  // ---------- what the rider does ----------
+  const start = useCallback(
+    (bikeId: string | null) => {
+      if (current.current || !riderId) return
+      const startedAt = Date.now()
+      const next: KeptRide = {
+        id: crypto.randomUUID(),
+        riderId,
+        bikeId,
+        startedAt,
+        endedAt: null,
+        endedBy: null,
+        log: emptyLog,
+        phase: 'recording',
+      }
+      points.current = []
+      unkept.current = []
+      interrupted.current = false
+      setGpsBlocked(false)
+      setEnded(null)
+      change(next)
+      keep()
+      // Without a network the first signal says it again.
+      signalAt.current = startedAt + SIGNAL_AGAIN_MS
+      void startRide(next.id, bikeId, startedAt).then((ok) => {
+        if (!ok) return
+        signalAt.current = startedAt + SIGNAL_MS
+        setTold((n) => n + 1)
+      })
+    },
+    [riderId, change, keep],
+  )
+
+  const stop = useCallback(() => {
+    const now = current.current
+    if (!now || now.phase !== 'recording') return
+    change({ ...now, phase: 'stopped', endedAt: Date.now(), endedBy: 'rider' })
+    keep()
+  }, [change, keep])
+
+  const keepRecording = useCallback(() => {
+    const now = current.current
+    if (!now) return
+    if (now.phase === 'stopped') {
+      // From Stop until now nothing was recorded.
+      interrupted.current = true
+      change({
+        ...now,
+        phase: 'recording',
+        endedAt: null,
+        endedBy: null,
+        log: stillRiding(now.log),
+      })
+    } else change({ ...now, log: stillRiding(now.log) })
+    keep()
+  }, [change, keep])
+
+  const save = useCallback(() => {
+    const now = current.current
+    if (now?.phase === 'stopped') void store(now)
+  }, [store])
+
+  const discard = useCallback(async () => {
+    const now = current.current
+    if (!now) return
+    points.current = []
+    unkept.current = []
+    change(null)
+    await dropRide(now.id).catch(() => {})
+    // The server forgets a start it never hears of again; this only makes it sooner.
+    void discardRide(now.id).then(() => setTold((n) => n + 1))
+  }, [change])
+  const seen = useCallback(() => setEnded(null), [])
+
+  const dropRefused = useCallback(async () => {
+    const refused = others.filter((other) => other.phase === 'refused')
+    setOthers((all) => all.filter((other) => other.phase !== 'refused'))
+    for (const one of refused) {
+      await dropRide(one.id).catch(() => {})
+      void discardRide(one.id)
+    }
+  }, [others])
+
+  const value = useMemo<RecordingState>(() => {
+    const recording: Recording | null = ride && {
+      id: ride.id,
+      startedAt: ride.startedAt,
+      endedAt: ride.endedAt,
+      distanceM: ride.log.distanceM,
+      gaps: ride.log.gaps,
+      heardAt: ride.log.last?.t ?? null,
+      askStill,
+      gpsBlocked: gpsBlocked || !('geolocation' in navigator),
+      screenOn,
+    }
+    return {
+      ready,
+      recording,
+      ended,
+      told,
+      waiting: others.filter((other) => other.phase === 'waiting').length,
+      refused: others.filter((other) => other.phase === 'refused').length,
+      start,
+      stop,
+      save,
+      keepRecording,
+      discard,
+      seen,
+      dropRefused,
+    }
+  }, [
+    ready,
+    ride,
+    others,
+    askStill,
+    gpsBlocked,
+    screenOn,
+    start,
+    stop,
+    save,
+    keepRecording,
+    discard,
+    seen,
+    dropRefused,
+    ended,
+    told,
+  ])
+
+  return <RecordingContext value={value}>{children}</RecordingContext>
+}

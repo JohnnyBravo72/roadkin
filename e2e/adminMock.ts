@@ -21,6 +21,7 @@ export interface AdminServer {
   log: Record<string, unknown>[]
   /** Groups and chat open to everyone (D79); it starts on. */
   groupsOpen: boolean
+  recordOpen: boolean
   /** Pins and photos in direct messages and in groups (M9b, D83). */
   extras: { direct: boolean; groups: boolean }
   /** Phones that get the staff member's notifications (my_push_phones). */
@@ -176,6 +177,7 @@ export async function mockAdminServer(
     cleared: 0,
     log: [],
     groupsOpen: true,
+    recordOpen: false,
     extras: { direct: true, groups: false },
     phones: 1,
     partners: [],
@@ -220,7 +222,7 @@ export async function mockAdminServer(
     })
 
   await page.route(
-    /\/(auth\/v1\/(user|factors.*)|rest\/v1\/(rpc\/(my_staff_role|my_push_phones|copy_quest|move_quest_checkpoint|save_quest_spots|move_partner_category|route_from_quest|(set_)?groups_for_everyone|chat_extras_switches|set_chat_extras)|admin_audit_log.*|partners.*|partner_locations.*|partner_categories.*|quest_themes.*|quests.*|quest_checkpoints.*|badges.*|official_challenges.*|routes.*))$/,
+    /\/(auth\/v1\/(user|factors.*)|rest\/v1\/(rpc\/(my_staff_role|my_push_phones|copy_quest|move_quest_checkpoint|save_quest_spots|move_partner_category|route_from_quest|(set_)?(groups|record)_for_everyone|chat_extras_switches|set_chat_extras)|admin_audit_log.*|partners.*|partner_locations.*|partner_categories.*|quest_themes.*|quests.*|quest_checkpoints.*|badges.*|official_challenges.*|routes.*))$/,
     (route) => {
       const request = route.request()
       if (!request.url().startsWith(FAKE_SUPABASE_URL)) return route.fallback()
@@ -675,14 +677,15 @@ export async function mockAdminServer(
         server.extras[place] = is_on
         return json(route, is_on)
       }
-      if (path.endsWith('groups_for_everyone')) {
+      if (path.endsWith('_for_everyone')) {
         if (level !== 'aal2' || role !== 'admin') {
           return json(route, { code: '42501', message: 'admin.forbidden' }, 403)
         }
-        if (path.endsWith('/set_groups_for_everyone')) {
-          server.groupsOpen = (request.postDataJSON() as { is_on: boolean }).is_on
+        const which = path.endsWith('record_for_everyone') ? 'recordOpen' : 'groupsOpen'
+        if (path.includes('/set_')) {
+          server[which] = (request.postDataJSON() as { is_on: boolean }).is_on
         }
-        return json(route, server.groupsOpen)
+        return json(route, server[which])
       }
       if (path.endsWith('/admin_audit_log')) {
         return json(route, level === 'aal2' && role === 'admin' ? server.log : [])

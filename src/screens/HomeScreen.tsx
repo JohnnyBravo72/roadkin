@@ -53,7 +53,7 @@ function RiderHome({ riderId }: { riderId: string }) {
   const name = profile?.displayName?.split(' ')[0]
   // Between the photo, the bell and the SOS pill there is room for about eight letters, and for
   // fewer beside riding mode's larger pill. Then the greeting takes the line below.
-  const below = useRiding().riding !== null || (name?.length ?? 0) > 7
+  const below = useRiding().on || (name?.length ?? 0) > 7
 
   return (
     <div className="wrap inner">

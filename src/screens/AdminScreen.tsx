@@ -10,6 +10,7 @@ import { ChatExtrasSwitch } from '../features/admin/ChatExtrasSwitch'
 import { GroupsSwitch } from '../features/admin/GroupsSwitch'
 import { Moderation } from '../features/admin/Moderation'
 import { PushCheck } from '../features/admin/PushCheck'
+import { RecordSwitch } from '../features/admin/RecordSwitch'
 import { SecondFactorGate } from '../features/admin/SecondFactorGate'
 import { useStaffRole } from '../features/admin/useStaffRole'
 import { useAuth } from '../features/auth/authContext'
@@ -71,6 +72,7 @@ export default function AdminScreen() {
           ) : null}
           {staff.role === 'admin' ? <GroupsSwitch /> : null}
           {staff.role === 'admin' ? <ChatExtrasSwitch /> : null}
+          {staff.role === 'admin' ? <RecordSwitch /> : null}
           {staff.role === 'admin' ? <AuditLog ownId={user.id} /> : null}
         </SecondFactorGate>
       ) : null}

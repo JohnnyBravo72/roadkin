@@ -69,6 +69,7 @@ import { QuestCardScreen } from '../screens/QuestCardScreen'
 import { ChallengeFriendsScreen } from '../screens/ChallengeFriendsScreen'
 import { ChallengesScreen } from '../screens/ChallengesScreen'
 import { QuestDetailScreen } from '../screens/QuestDetailScreen'
+import { RecordScreen } from '../screens/RecordScreen'
 import { CheckinScreen } from '../screens/CheckinScreen'
 import { QuestListScreen } from '../screens/QuestListScreen'
 import { QuestScreen } from '../screens/QuestScreen'
@@ -118,6 +119,12 @@ export const routes: RouteObject[] = [
       { path: paths.quest, element: <QuestScreen /> },
       { path: paths.questList, element: <QuestListScreen /> },
       { path: paths.questDetail, element: <QuestDetailScreen /> },
+      {
+        // Nothing to tap while riding but Stop, at the bottom (D69); the SOS pill stays.
+        path: paths.record,
+        element: <RecordScreen />,
+        handle: { tabBar: false } satisfies RouteHandle,
+      },
       {
         // The camera takes the whole screen; the SOS pill stays.
         path: paths.questCheckin,

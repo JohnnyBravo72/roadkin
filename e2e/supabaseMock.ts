@@ -151,6 +151,10 @@ function defaultAnswer(request: RecordedRequest): Answer {
       // Home asks whether to show Groups: not yet (the tester list), unless the test mocks groups
       // (groupsMock.ts).
       return { status: 200, body: false }
+    case '/rest/v1/rpc/record_open_to_me':
+      // The Ride tab asks whether this rider may record: not yet (D93), unless the test mocks Record
+      // (recordMock.ts).
+      return { status: 200, body: false }
     case '/rest/v1/rpc/group_ride_outs':
       // A group's page lists its rides for members: none, unless the test says.
       return { status: 200, body: [] }

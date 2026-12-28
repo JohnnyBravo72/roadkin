@@ -28,7 +28,7 @@ export function SosButton() {
   const { t } = useTranslation()
   const sheet = useSheet()
   const toast = useToast()
-  const ring = useRiding().riding ? RIDING_RING : RING
+  const ring = useRiding().on ? RIDING_RING : RING
 
   const { holding, ringRef, handlers } = useHoldToActivate({
     onHold: () => sheet.open(<SosSheet />, { label: t('sos.sheetLabel') }),

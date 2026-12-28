@@ -681,3 +681,13 @@ Version 0.9.29 · your usual phone, and an iPhone if you can
 
 1. Settings › Help and support › Rakstīt atbalstam: your mail app opens an empty email to approadkin@gmail.com. Close it without sending.
 2. Ziņot par problēmu: the email has two questions and, at the bottom, the app version and "Telefons: Android, instalētā lietotne". Nothing about you or where you are. Send it: it arrives in the Gmail.
+
+### 81. Record, for admins only
+Version 0.9.30 · the admin account, on your Android phone; for step 2 on, a passenger handles the phone, or you do it only while parked
+
+1. Ride › Start ride: the sheet offers "Ierakstīt šo braucienu" and "Tikai braukt". Read the texts in Latvian. Start recording: the distance and time are large, there is no speed, and Stop is at the bottom.
+2. Drive a few km. Lock the phone for a few minutes on the way, unlock it: it carries on by itself, and "Nav ierakstīts" says from when to when. The km don't jump.
+3. Swipe the app away and open it again: it opens on the recording, which goes on.
+4. Parked: hold Stop for 2 seconds, then Saglabāt braucienu. "Brauciens saglabāts" shows the km. Compare them with the car's trip meter (less the part that wasn't recorded).
+5. Another short ride with mobile data off when you save: it stays on the phone, and goes by itself once data is on.
+6. With an account that isn't an admin: Start ride works as before, without the sheet.

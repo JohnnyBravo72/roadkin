@@ -1,0 +1,247 @@
+/*
+ * The recording screen (M8 task 3, DESIGN.md §4 Recording): as tall as the phone, the numbers large,
+ * Stop at the bottom edge, far from SOS at the top. The middle scrolls if it has to; Stop never moves.
+ */
+.record {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding-bottom: calc(var(--bottom-safe) + 8px);
+}
+
+.record .sub-head {
+  margin-top: 6px;
+}
+
+.record .sub-head .h-l {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-display-m);
+}
+
+:root[data-riding] .record .sub-head {
+  margin-top: 14px;
+}
+
+/* Live: cyan. */
+.record.is-live .sub-head .h-l::before {
+  content: '';
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--visor);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .record.is-live .sub-head .h-l::before {
+    animation: record-dot 2s ease-in-out infinite;
+  }
+}
+
+@keyframes record-dot {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.record .screen-stack {
+  flex: 1;
+  min-height: 0;
+  margin-top: 12px;
+}
+
+.record__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.record__numbers {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+}
+
+.record__numbers dt {
+  color: var(--muted);
+  font-size: var(--fs-body-s);
+}
+
+.record__numbers dd,
+.record__km {
+  margin: 0;
+}
+
+.record__km b {
+  font-family: var(--f-display);
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.record__km span {
+  color: var(--muted);
+  font-size: var(--fs-display-m);
+  font-weight: 600;
+}
+
+.record__time {
+  font-family: var(--f-display);
+  font-size: var(--fs-display-xl);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.record__say {
+  margin: 0;
+  max-width: 36ch;
+  color: var(--paper-soft);
+}
+
+.record__actions {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.record-still {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-color: var(--sun);
+}
+
+.record-gaps {
+  padding: 14px 16px;
+}
+
+.record-gaps h2 {
+  margin: 0;
+  font-size: var(--fs-body);
+  font-weight: 700;
+}
+
+.record-gaps ul {
+  margin: 6px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.record-gaps p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-body-s);
+}
+
+/* Night with a paper outline: never red, nothing like SOS. */
+.record-stop {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  height: 64px;
+  overflow: hidden;
+  border: 2px solid var(--paper);
+  border-radius: var(--r-md);
+  background: var(--night-2);
+  color: var(--paper);
+  font-size: var(--fs-body-l);
+  font-weight: 700;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.record-stop > span {
+  position: relative;
+}
+
+.record-stop__square {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  background: var(--paper);
+}
+
+/* Fills from left to right while held: progress, so also with reduced motion. */
+.record-stop svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.record-stop path {
+  stroke: var(--paper-a25);
+  stroke-width: 10;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
+
+.record-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ---------- Start ride's sheet ---------- */
+.start-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.start-choice__row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 72px;
+  padding: 14px 16px;
+  text-align: left;
+}
+
+.start-choice__row[aria-pressed='true'] {
+  border-color: var(--accent);
+}
+
+.start-choice__row .i {
+  flex: none;
+}
+
+.start-choice__row b,
+.start-choice__row small {
+  display: block;
+}
+
+.start-choice__row small {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: var(--fs-body-s);
+}
+
+.start-choice__note {
+  margin: 0;
+  color: var(--paper-soft);
+  font-size: var(--fs-body-s);
+}
+
+.start-choice__bike {
+  margin: 0 0 8px;
+  font-size: var(--fs-body);
+  font-weight: 700;
+}

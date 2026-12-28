@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/icons/Icon'
+import { useSheet } from '../../components/sheet/sheetContext'
 import { useToast } from '../../components/toast/toastContext'
 import type { Riding } from '../../lib/api/riding'
 import { useOnline } from '../../pwa/useOnline'
 import { useRideIcon } from '../garage/mainBike'
+import { KeptRides, RecordingCard } from '../recording/RecordingCard'
+import { useRecording } from '../recording/recordingContext'
+import { StartChoice } from '../recording/StartChoice'
 import { rideTime } from '../rideOut/rideText'
 import { SosNudge } from '../sos/SosNudge'
 import './Riding.css'
@@ -13,15 +17,18 @@ import { ridingFor } from './ridingTimes'
 
 /**
  * The Ride tab's big button (RK-123, D63): Start ride turns riding mode on; while it is on, a card
- * says until when, with End ride. From M8 Start ride also records.
+ * says until when, with End ride. For riders Record is open to (D93) Start ride asks: Record this
+ * ride or Just ride (D69); while a ride is recorded, its card stands here.
  */
-export function StartRide() {
+export function StartRide({ recordOpen }: { recordOpen: boolean }) {
   const { t } = useTranslation()
   const toast = useToast()
   const online = useOnline()
   const icon = useRideIcon()
   const { riding, start, end } = useRiding()
   const [busy, setBusy] = useState(false)
+  const sheet = useSheet()
+  const { recording } = useRecording()
 
   async function run(change: () => Promise<boolean>, done: 'started' | 'ended') {
     setBusy(true)
@@ -32,7 +39,9 @@ export function StartRide() {
 
   return (
     <section className="riding" aria-label={t('riding.title')}>
-      {riding ? (
+      {recording ? (
+        <RecordingCard />
+      ) : riding ? (
         <RidingCard
           riding={riding}
           disabled={busy || !online}
@@ -43,9 +52,14 @@ export function StartRide() {
           <button
             type="button"
             className="riding-start"
-            disabled={busy || !online}
+            disabled={busy || (!online && !recordOpen)}
             aria-busy={busy}
-            onClick={() => void run(start, 'started')}
+            onClick={() => {
+              if (!recordOpen) return void run(start, 'started')
+              sheet.open(<StartChoice onJustRide={() => void run(start, 'started')} />, {
+                label: t('record.sheet.title'),
+              })
+            }}
           >
             <Icon name={icon} />
             {t('riding.start')}
@@ -53,7 +67,10 @@ export function StartRide() {
           <p className="screen-note riding__note">{t('riding.startNote')}</p>
         </>
       )}
-      {!online ? <p className="screen-note riding__note">{t('riding.offline')}</p> : null}
+      <KeptRides />
+      {!online && !recording ? (
+        <p className="screen-note riding__note">{t('riding.offline')}</p>
+      ) : null}
       {/* A ride started with nobody to get the rider's SOS: one tap to choose (M6 task 6). */}
       {riding ? <SosNudge /> : null}
     </section>

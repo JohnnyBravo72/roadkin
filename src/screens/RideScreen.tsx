@@ -10,6 +10,7 @@ import { OfficialOnRide } from '../features/challenges/OfficialChallenges'
 import { useAuth } from '../features/auth/authContext'
 import { SignInFirst } from '../features/auth/SignInFirst'
 import { useLiveNow } from '../features/live/liveContext'
+import { useRecordOpen } from '../features/recording/useRecordOpen'
 import { NearbyRideOuts } from '../features/rideOut/NearbyRideOuts'
 import { RideOutCard } from '../features/rideOut/RideOutCard'
 import { rideDay } from '../features/rideOut/rideText'
@@ -28,11 +29,12 @@ import '../features/routes/Routes.css'
 export function RideScreen() {
   const { t } = useTranslation()
   const { status, user } = useAuth()
+  const recordOpen = useRecordOpen(user?.id ?? null)
 
   return (
     <TabScreen title={t('screens.ride.title')} intro={t('screens.ride.intro')}>
       <PlanRide />
-      {status === 'signedIn' ? <StartRide /> : null}
+      {status === 'signedIn' ? <StartRide recordOpen={recordOpen} /> : null}
       {/* Under Start ride, the screen's one big action (DESIGN.md, Ride). */}
       <RouteLibraryLink />
       <RandomRoute signedIn={status === 'signedIn'} />
@@ -43,11 +45,14 @@ export function RideScreen() {
       ) : status === 'signedOut' ? (
         <NearSignIn />
       ) : null}
-      <SoonCard
-        icon="locate"
-        title={t('screens.ride.record')}
-        text={t('screens.ride.recordText')}
-      />
+      {/* Until it is open to this rider (D93): Start ride then offers it. */}
+      {recordOpen ? null : (
+        <SoonCard
+          icon="locate"
+          title={t('screens.ride.record')}
+          text={t('screens.ride.recordText')}
+        />
+      )}
       <SoonCard
         icon="flag"
         title={t('screens.ride.progress')}
