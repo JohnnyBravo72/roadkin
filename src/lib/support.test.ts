@@ -9,6 +9,13 @@ describe('supportMail', () => {
     )
   })
 
+  it('keeps Cyrillic and special characters in the subject and the text', () => {
+    const url = new URL(supportMail('RoadKin: проблема', 'Версия: 1 & 2'))
+    expect(url.pathname).toBe(SUPPORT_EMAIL)
+    expect(url.searchParams.get('subject')).toBe('RoadKin: проблема')
+    expect(url.searchParams.get('body')).toBe('Версия: 1 & 2')
+  })
+
   it('puts line breaks the way mail apps expect them', () => {
     expect(supportMail('A', 'one\ntwo')).toMatch(/&body=one%0D%0Atwo$/)
   })
