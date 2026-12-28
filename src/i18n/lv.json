@@ -1137,6 +1137,15 @@
           "a": "Iestatījumi › Konts un profils › Dzēst kontu. Tiek izdzēsts konts un viss, kas tajā ir, un to nevar atsaukt."
         }
       }
+    },
+    "recording": {
+      "title": "Brauciens un ieraksts",
+      "intro": "Šim telefonam, sākot ar nākamo braucienu.",
+      "stop": "Ieraksts apstājas pats",
+      "after": "Pēc {{minutes}} min bez kustības",
+      "stopNote": "Divas minūtes pirms tam RoadKin pajautā, vai vēl brauc. Ieraksts vienmēr beidzas, tāpēc aizmirsts ieraksts neturpinās.",
+      "pause": "Automātiska pauze stāvot",
+      "pauseHint": "Apstāšanās, kas ilgākas par minūti, netiek skaitītas braukšanas laikā."
     }
   },
   "pwa": {
@@ -1733,10 +1742,11 @@
       "refusedText": "Tas joprojām ir šajā telefonā.",
       "tooShort": "Par īsu, lai saglabātu",
       "tooShortText": "Ierakstīts mazāk par 500 m.",
-      "standing": "Ieraksts apstājās pats pēc 30 minūtēm bez kustības. Stāvēšanas laiks netiek skaitīts.",
+      "standing": "Ieraksts apstājās pats pēc {{minutes}} min bez kustības. Stāvēšanas laiks netiek skaitīts.",
       "no_readings": "Ieraksts apstājās pats: 3 stundas nebija GPS.",
       "day": "Ieraksts apstājās pats pēc 24 stundām.",
-      "done": "Gatavs"
+      "done": "Gatavs",
+      "see": "Skatīt braucienu"
     },
     "sheet": {
       "title": "Sākt braucienu",
@@ -1761,6 +1771,32 @@
     "refused_one": "{{count}} braucienu neizdevās saglabāt.",
     "refused_other": "{{count}} braucienus neizdevās saglabāt.",
     "dropRefused": "Dzēst no šī telefona"
+  },
+  "rides": {
+    "title": "Tavi braucieni",
+    "intro": "Tavi ierakstītie braucieni. Tos redzi tikai tu.",
+    "signIn": "Pieraksties, lai redzētu savus braucienus.",
+    "none": "Vēl nav ierakstītu braucienu. To var ierakstīt ar pogu “Sākt braucienu” cilnē Brauciens.",
+    "loading": "Ielādē…",
+    "failed": "Neizdevās. Mēģini vēlreiz.",
+    "retry": "Mēģināt vēlreiz",
+    "more": "Rādīt vairāk",
+    "byItself": "Ieraksts apstājās pats.",
+    "ride": "Brauciens",
+    "gone": "Šī brauciena te vairs nav.",
+    "moving": "Braukšanas laiks",
+    "times": "No un līdz",
+    "bike": "Motocikls",
+    "unrecorded": "Nav ierakstīts",
+    "mapLabel": "Tava brauciena karte",
+    "mapBreaks": "Kur līnija pārtrūkst, nekas nav ierakstīts.",
+    "mapUntil": "Karte tiek glabāta līdz: {{day}}. Pēc tam paliek tikai kopsavilkums.",
+    "mapGone": "Karte tiek glabāta 30 dienas. Kopsavilkums paliek.",
+    "delete": "Dzēst braucienu",
+    "deleted": "Brauciens dzēsts.",
+    "progress": "Tavi kilometri",
+    "month": "Šomēnes",
+    "season": "Šogad"
   },
   "contacts": {
     "title": "Ārkārtas kontaktpersonas",

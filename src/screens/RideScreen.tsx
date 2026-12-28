@@ -10,6 +10,7 @@ import { OfficialOnRide } from '../features/challenges/OfficialChallenges'
 import { useAuth } from '../features/auth/authContext'
 import { SignInFirst } from '../features/auth/SignInFirst'
 import { useLiveNow } from '../features/live/liveContext'
+import { MyKm } from '../features/recording/MyKm'
 import { useRecordOpen } from '../features/recording/useRecordOpen'
 import { NearbyRideOuts } from '../features/rideOut/NearbyRideOuts'
 import { RideOutCard } from '../features/rideOut/RideOutCard'
@@ -53,11 +54,15 @@ export function RideScreen() {
           text={t('screens.ride.recordText')}
         />
       )}
-      <SoonCard
-        icon="flag"
-        title={t('screens.ride.progress')}
-        text={t('screens.ride.progressText')}
-      />
+      {recordOpen ? (
+        <MyKm />
+      ) : (
+        <SoonCard
+          icon="flag"
+          title={t('screens.ride.progress')}
+          text={t('screens.ride.progressText')}
+        />
+      )}
     </TabScreen>
   )
 }

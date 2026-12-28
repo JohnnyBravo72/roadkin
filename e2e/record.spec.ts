@@ -222,7 +222,7 @@ test('30 minutes without moving: asked first, then it ends by itself and is save
   await expect(page.getByText('Still riding?')).toHaveCount(0)
   await stand(31)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ride saved')
-  await expect(page.getByText(/stopped by itself after 30 minutes/)).toBeVisible()
+  await expect(page.getByText(/stopped by itself after 30 min without/)).toBeVisible()
   expect(server.finished).toHaveLength(1)
   expect(server.finished[0].ended_by).toBe('standing')
 })

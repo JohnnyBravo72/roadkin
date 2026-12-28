@@ -69,6 +69,9 @@ import { QuestCardScreen } from '../screens/QuestCardScreen'
 import { ChallengeFriendsScreen } from '../screens/ChallengeFriendsScreen'
 import { ChallengesScreen } from '../screens/ChallengesScreen'
 import { QuestDetailScreen } from '../screens/QuestDetailScreen'
+import { RecordedRideScreen } from '../screens/RecordedRideScreen'
+import { RecordingSettingsScreen } from '../screens/RecordingSettingsScreen'
+import { RideHistoryScreen } from '../screens/RideHistoryScreen'
 import { RecordScreen } from '../screens/RecordScreen'
 import { CheckinScreen } from '../screens/CheckinScreen'
 import { QuestListScreen } from '../screens/QuestListScreen'
@@ -180,6 +183,9 @@ export const routes: RouteObject[] = [
       { path: paths.profile, element: <ProfileScreen /> },
       { path: paths.password, element: <PasswordScreen /> },
       { path: paths.deleteAccount, element: <DeleteAccountScreen /> },
+      { path: paths.recordingSettings, element: <RecordingSettingsScreen /> },
+      { path: paths.rideHistory, element: <RideHistoryScreen /> },
+      { path: paths.recordedRide, element: <RecordedRideScreen /> },
       { path: paths.recordingTest, element: <RecordingTestScreen /> },
       { path: paths.privacy, element: <PrivacyScreen /> },
       {
