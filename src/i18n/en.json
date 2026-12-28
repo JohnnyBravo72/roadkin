@@ -209,7 +209,7 @@
     "saved": "Profile saved.",
     "offline": "Saving needs a connection.",
     "errors": {
-      "handleFormat": "A nickname needs 3–20 characters: small letters, numbers, dots or _. It must start with a letter and can't end with a dot.",
+      "handleFormat": "A nickname needs 3–20 characters: small letters, numbers, dots or _. It must start with a letter, and can't end with a dot or have two dots in a row.",
       "handleReserved": "That nickname is reserved. Choose another one.",
       "handleTooSoon": "You changed your nickname less than 30 days ago. Try again later.",
       "handleTaken": "That nickname is taken. Choose another one.",

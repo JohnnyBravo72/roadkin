@@ -209,7 +209,7 @@
     "saved": "Profils saglabāts.",
     "offline": "Saglabāšanai vajag interneta savienojumu.",
     "errors": {
-      "handleFormat": "Segvārdam vajag 3–20 zīmes: mazos burtus, ciparus, punktus vai _. Tam jāsākas ar burtu un tas nedrīkst beigties ar punktu.",
+      "handleFormat": "Segvārdam vajag 3–20 zīmes: mazos burtus, ciparus, punktus vai _. Tam jāsākas ar burtu, un tas nedrīkst beigties ar punktu vai saturēt divus punktus pēc kārtas.",
       "handleReserved": "Šis segvārds ir rezervēts. Izvēlies citu.",
       "handleTooSoon": "Tu mainīji segvārdu pirms mazāk nekā 30 dienām. Mēģini vēlāk.",
       "handleTaken": "Šis segvārds jau ir aizņemts. Izvēlies citu.",
