@@ -27,6 +27,21 @@ export interface RecordServer {
   signals: number
   finished: FinishCall[]
   discarded: string[]
+  /** What the rides table answers, newest first. */
+  history: RideRow[]
+}
+
+export interface RideRow {
+  id: string
+  started_at: string
+  ended_at: string
+  ended_by: string
+  distance_m: number
+  moving_s: number
+  unrecorded_s: number
+  gaps: [number, number][] | null
+  track_until: string | null
+  bikes: { manufacturer: string; model: string } | null
 }
 
 const CORS = {
@@ -45,9 +60,10 @@ export async function mockRecordServer(page: Page, riding: RidingServer): Promis
     signals: 0,
     finished: [],
     discarded: [],
+    history: [],
   }
   await page.route(
-    /\/rest\/v1\/rpc\/(record_open_to_me|start_ride|still_recording|finish_ride|discard_ride)$/,
+    /\/rest\/v1\/rpc\/(record_open_to_me|ride_track|start_ride|still_recording|finish_ride|discard_ride)$/,
     async (route) => {
       const request = route.request()
       if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS })
@@ -61,6 +77,7 @@ export async function mockRecordServer(page: Page, riding: RidingServer): Promis
       const fn = new URL(request.url()).pathname.replace('/rest/v1/rpc/', '')
       const body = (request.postDataJSON() ?? {}) as FinishCall
       if (fn === 'record_open_to_me') return json(server.open)
+      if (fn === 'ride_track') return json(TRACK)
       if (fn === 'start_ride') {
         server.started.push(body.ride)
         riding.riding = ridingRow({ started_at: new Date().toISOString() })
@@ -72,6 +89,7 @@ export async function mockRecordServer(page: Page, riding: RidingServer): Promis
       }
       if (fn === 'discard_ride') {
         server.discarded.push(body.ride)
+        server.history = server.history.filter((ride) => ride.id !== body.ride)
         riding.riding = null
         return route.fulfill({ status: 204, headers: CORS })
       }
@@ -84,5 +102,36 @@ export async function mockRecordServer(page: Page, riding: RidingServer): Promis
       return json(1234)
     },
   )
+  await page.route(/\/rest\/v1\/rides\?/, (route) => {
+    const query = new URL(route.request().url()).searchParams
+    const id = query.get('id')?.replace('eq.', '')
+    const before = query.getAll('started_at').find((value) => value.startsWith('lt.'))
+    const since = query.getAll('started_at').find((value) => value.startsWith('gte.'))
+    const found = server.history.filter(
+      (ride) =>
+        (!id || ride.id === id) &&
+        (!before || Date.parse(ride.started_at) < Date.parse(before.slice(3))) &&
+        (!since || Date.parse(ride.started_at) >= Date.parse(since.slice(4))),
+    )
+    return route.fulfill({
+      status: 200,
+      headers: CORS,
+      contentType: 'application/json',
+      body: JSON.stringify(found.slice(0, Number(query.get('limit') ?? 1000))),
+    })
+  })
   return server
 }
+
+/** A made-up ride in two pieces. */
+const TRACK = [
+  [
+    [24.1, 56.95],
+    [24.12, 56.96],
+    [24.15, 56.965],
+  ],
+  [
+    [24.2, 56.99],
+    [24.22, 57.01],
+  ],
+]

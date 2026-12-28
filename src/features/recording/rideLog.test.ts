@@ -94,6 +94,21 @@ describe('a recording', () => {
     ])
   })
 
+  it('leaves long stops out of the riding time, unless the rider turned auto-pause off', () => {
+    // 100 s of riding, 5 minutes standing, 100 s of riding, then 100 s that wasn't recorded.
+    const { log, points } = record([
+      ...ride(0, 0, 100),
+      ...Array.from({ length: 30 }, (_, i) => ({ s: 110 + 9 * i, m: 2000 })),
+      ...ride(400, 2000, 100),
+    ])
+    const paused = finishRide(log, points, START, START + 600_000)
+    const whole = finishRide(log, points, START, START + 600_000, false)
+    expect(paused.movingS).toBeGreaterThan(190)
+    expect(paused.movingS).toBeLessThan(205)
+    expect(whole.movingS).toBe(500)
+    expect(whole.distanceM).toBe(paused.distanceM)
+  })
+
   it('sends times in order, inside the ride, and gaps that never overlap', () => {
     const { log, points } = record([
       ...ride(30, 0, 50),

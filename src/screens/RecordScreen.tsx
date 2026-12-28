@@ -1,19 +1,19 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useNavigate } from 'react-router'
-import { paths } from '../app/paths'
+import { paths, recordedRidePath } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
 import { SubScreen } from '../components/screen/SubScreen'
 import { useAuth } from '../features/auth/authContext'
-import { hoursMinutes, howLong, rideKm } from '../features/recording/recordText'
+import { GapsCard } from '../features/recording/GapsCard'
+import { hoursMinutes, rideKm } from '../features/recording/recordText'
 import {
   useRecording,
   type EndedRide,
   type Recording,
 } from '../features/recording/recordingContext'
-import { RIDE_RULES, unrecordedMs } from '../features/recording/rideLog'
+import { RIDE_RULES } from '../features/recording/rideLog'
 import { StopBar } from '../features/recording/StopBar'
-import { rideTime } from '../features/rideOut/rideText'
 import '../features/recording/Recording.css'
 
 /** Without a reading for this long the screen says so. Standing still, some phones send few. */
@@ -73,7 +73,7 @@ function Live({ ride }: { ride: Recording }) {
             {t('record.screenOff')}
           </p>
         ) : null}
-        <Gaps gaps={ride.gaps} show={1} />
+        <GapsCard gaps={ride.gaps} show={1} />
       </div>
       <StopBar onStop={stop} />
     </SubScreen>
@@ -97,7 +97,7 @@ function Stopped({ ride }: { ride: Recording }) {
             {t('record.tooShort')}
           </p>
         ) : null}
-        <Gaps gaps={ride.gaps} />
+        <GapsCard gaps={ride.gaps} />
       </div>
       <div className="record__actions">
         {tooShort ? null : (
@@ -141,7 +141,11 @@ function Ended({ ride }: { ride: EndedRide }) {
         {status === 'later' || status === 'refused' || status === 'tooShort' ? (
           <p className="record__say">{t(`record.end.${status}Text`)}</p>
         ) : null}
-        {endedBy !== 'rider' ? <p className="record__say">{t(`record.end.${endedBy}`)}</p> : null}
+        {endedBy !== 'rider' ? (
+          <p className="record__say">
+            {t(`record.end.${endedBy}`, { minutes: ride.stopAfterMin })}
+          </p>
+        ) : null}
       </div>
       <div className="record__actions">
         <button
@@ -155,6 +159,18 @@ function Ended({ ride }: { ride: EndedRide }) {
         >
           {t('record.end.done')}
         </button>
+        {status === 'saved' ? (
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={() => {
+              void navigate(recordedRidePath(ride.id), { replace: true })
+              seen()
+            }}
+          >
+            {t('record.end.see')}
+          </button>
+        ) : null}
       </div>
     </SubScreen>
   )
@@ -175,25 +191,5 @@ function Numbers({ metres, ms }: { metres: number; ms: number }) {
         <dd className="record__time num">{hoursMinutes(ms)}</dd>
       </div>
     </dl>
-  )
-}
-
-/** What wasn't recorded, said plainly (D93); `show`: only the last ones. */
-function Gaps({ gaps, show }: { gaps: Recording['gaps']; show?: number }) {
-  const { t, i18n } = useTranslation()
-  if (!gaps.length) return null
-  const time = (at: number) => rideTime(new Date(at).toISOString(), i18n.language)
-  return (
-    <section className="card record-gaps">
-      <h2>{t('record.gapsTitle', { time: howLong(unrecordedMs(gaps), t) })}</h2>
-      <ul>
-        {gaps.slice(show ? -show : 0).map(([from, to]) => (
-          <li key={from} className="num">
-            {t('record.gapRow', { from: time(from), to: time(to), time: howLong(to - from, t) })}
-          </li>
-        ))}
-      </ul>
-      <p>{t('record.gapsNote')}</p>
-    </section>
   )
 }

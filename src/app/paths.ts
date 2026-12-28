@@ -34,6 +34,9 @@ export const paths = {
   rideNew: '/ride/new',
   /** The ride being recorded (M8 task 3). */
   record: '/ride/record',
+  /** Your rides, the recorded ones, and one of them (part 2). */
+  rideHistory: '/ride/history',
+  recordedRide: '/ride/history/:rideId',
   /** One ride-out; also where a shared link (/roadkin/?ride=<id>) opens. */
   rideOut: '/ride/:rideId',
   /** The leader edits their ride (M5 task 4). */
@@ -94,6 +97,8 @@ export const paths = {
   help: '/help/:sosId',
   sosMedical: '/settings/sos/medical',
   notifications: '/settings/notifications',
+  /** Settings › Ride and recording (RK-213). */
+  recordingSettings: '/settings/recording',
   language: '/settings/language',
   /** Settings › Help and support (M13 task 4); /help/<id> is a friend's SOS. */
   support: '/settings/help',
@@ -203,6 +208,11 @@ export function routePath(routeId: string): string {
 /** One ride-out's page. */
 export function rideOutPath(rideId: string): string {
   return paths.rideOut.replace(':rideId', encodeURIComponent(rideId))
+}
+
+/** One of the rider's recorded rides. */
+export function recordedRidePath(rideId: string): string {
+  return paths.recordedRide.replace(':rideId', encodeURIComponent(rideId))
 }
 
 /** The leader's edit form for their ride. */

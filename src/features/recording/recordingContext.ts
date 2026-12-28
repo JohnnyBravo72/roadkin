@@ -20,6 +20,9 @@ export interface Recording {
 
 /** What became of the last ride, until the rider has seen it. */
 export interface EndedRide {
+  id: string
+  /** The rider's setting when it started (RK-213). */
+  stopAfterMin: number
   /** `later`: it waits on this phone for a network. */
   status: 'saving' | 'saved' | 'later' | 'refused' | 'tooShort'
   distanceM: number

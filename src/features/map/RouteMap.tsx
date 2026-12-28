@@ -27,12 +27,15 @@ function numberedPin(number: number, state: PinState | undefined): HTMLElement {
  */
 export function RouteMap({
   line,
+  pieces,
   pins = [],
   states,
   onPick,
   label,
 }: {
   line: LngLat[]
+  /** The line in pieces, with nothing drawn between them (a recorded ride's gaps, D93). */
+  pieces?: LngLat[][]
   pins?: LngLat[]
   states?: PinState[]
   onPick?: (index: number) => void
@@ -43,12 +46,16 @@ export function RouteMap({
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const map = useRef<{ lib: MapLibre; map: MapLibreMap } | null>(null)
   // The map is made again only when the route or its pins really change, not on every render.
-  const shape = JSON.stringify({ line, pins })
+  const shape = JSON.stringify({ line, pins, pieces })
 
   useEffect(() => {
     let cancelled = false
     let created: { remove: () => void } | null = null
-    const { line, pins } = JSON.parse(shape) as { line: LngLat[]; pins: LngLat[] }
+    const { line, pins, pieces } = JSON.parse(shape) as {
+      line: LngLat[]
+      pins: LngLat[]
+      pieces?: LngLat[][]
+    }
     Promise.all([loadMapLibre(), loadStyle()])
       .then(([lib, style]) => {
         const bounds = boundsOf([...line, ...pins])
@@ -82,7 +89,7 @@ export function RouteMap({
             data: {
               type: 'Feature',
               properties: {},
-              geometry: { type: 'LineString', coordinates: line },
+              geometry: { type: 'MultiLineString', coordinates: pieces ?? [line] },
             },
           })
           made.addLayer({

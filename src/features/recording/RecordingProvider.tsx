@@ -20,6 +20,7 @@ import {
   type Recording,
   type RecordingState,
 } from './recordingContext'
+import { recordingSettings } from './recordingSettings'
 import {
   addFix,
   emptyLog,
@@ -38,8 +39,6 @@ const SIGNAL_AGAIN_MS = 60_000
 /** Kept on the phone this often: writes cost battery. */
 const KEEP_MS = 5_000
 const TICK_MS = 5_000
-/** Without moving for this long the ride is over (RK-213 makes it 30 or 60). */
-const STOP_AFTER_MS = 30 * 60_000
 const ASK_BEFORE_MS = 2 * 60_000
 /** Signing out waits this long for rides to be sent, then asks. */
 const SEND_PATIENCE_MS = 15_000
@@ -49,6 +48,9 @@ interface KeptRide extends Kept {
   bikeId: string | null
   endedBy: EndedBy | null
   log: RideLog
+  /** The rider's settings when it started (RK-213). Without moving for so long the ride is over. */
+  stopAfterMin: number
+  autoPause: boolean
   /** recording, stopped (Save or Discard to choose), waiting (to be sent), refused by the server. */
   phase: 'recording' | 'stopped' | 'waiting' | 'refused'
 }
@@ -120,7 +122,7 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
       startedAt: one.startedAt,
       endedAt: one.endedAt!,
       endedBy: one.endedBy!,
-      finished: finishRide(one.log, itsPoints, one.startedAt, one.endedAt!),
+      finished: finishRide(one.log, itsPoints, one.startedAt, one.endedAt!, one.autoPause),
     })
     if (answer.status === 'saved') {
       setOthers((all) => all.filter((other) => other.id !== one.id))
@@ -147,23 +149,26 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
       points.current = []
       unkept.current = []
       change(null)
+      const { id, stopAfterMin } = over
       const endedBy = over.endedBy!
       const { distanceM } = finishRide(over.log, itsPoints, over.startedAt, over.endedAt!)
       if (distanceM < RIDE_RULES.minRideM) {
         // Nothing to save. The rider never gets here with Save; a ride that ended by itself does.
-        setEnded({ status: 'tooShort', distanceM, endedBy })
+        setEnded({ id, stopAfterMin, status: 'tooShort', distanceM, endedBy })
         quietly(dropRide(over.id))
         void discardRide(over.id).then(() => setTold((n) => n + 1))
         return
       }
       const waiting: KeptRide = { ...over, phase: 'waiting' }
-      setEnded({ status: 'saving', distanceM, endedBy })
+      setEnded({ id, stopAfterMin, status: 'saving', distanceM, endedBy })
       await keepRide(waiting, batch).catch(() => onlyInMemory.current.set(waiting.id, itsPoints))
       if (rider.current !== waiting.riderId) return
       setOthers((all) => [...all, waiting])
       const answer = await send(waiting, itsPoints)
       if (rider.current !== waiting.riderId) return
       setEnded({
+        id,
+        stopAfterMin,
         status: answer.status,
         distanceM: answer.status === 'saved' ? answer.distanceM : distanceM,
         endedBy,
@@ -249,7 +254,8 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
         if (open) {
           points.current = itsPoints
           interrupted.current = true
-          change(open)
+          // One from before the settings were kept with it (0.9.30) takes today's.
+          change({ ...recordingSettings(), ...open })
         }
       } catch {
         // Nothing kept, or no storage.
@@ -302,7 +308,13 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
   const checkOver = useCallback(() => {
     const now = current.current
     if (!now || now.phase !== 'recording') return false
-    const over = overByItself(now.log, points.current, now.startedAt, Date.now(), STOP_AFTER_MS)
+    const over = overByItself(
+      now.log,
+      points.current,
+      now.startedAt,
+      Date.now(),
+      now.stopAfterMin * 60_000,
+    )
     // Saved, never lost or discarded silently (D69).
     if (over) void store({ ...now, ...over, endedAt: Math.max(over.endedAt, now.startedAt + 1) })
     return over !== null
@@ -405,7 +417,8 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
   const stopped = ride?.phase === 'stopped'
   useEffect(() => (stopped ? holdUpdatePrompt() : undefined), [stopped])
 
-  const askStill = running && (ride?.log.still?.ms ?? 0) >= STOP_AFTER_MS - ASK_BEFORE_MS
+  const askStill =
+    running && (ride?.log.still?.ms ?? 0) >= (ride?.stopAfterMin ?? 0) * 60_000 - ASK_BEFORE_MS
   useEffect(() => {
     if (askStill && !chimed.current) chime()
     chimed.current = askStill
@@ -424,6 +437,7 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
         endedAt: null,
         endedBy: null,
         log: emptyLog,
+        ...recordingSettings(),
         phase: 'recording',
       }
       points.current = []

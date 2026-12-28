@@ -697,3 +697,11 @@ Version 0.9.31 · the admin account, on your Android phone; after entry 81's ste
 
 1. Settings › Account and profile › Izrakstīties, with mobile data and Wi-Fi off: the warning names the ride. Tap "Palikt kontā": you are still signed in, and the Ride tab still says the ride waits.
 2. Data on, Izrakstīties again: no warning, and you are signed out. Sign in again: nothing waits on the phone.
+
+### 83. Your rides, and the recording settings
+Version 0.9.32 · the admin account, on your Android phone, after entry 81's drive
+
+1. Ride tab, at the end: "Tavi kilometri" shows this month and this year. Tavi braucieni lists the drive.
+2. Open it: the map's line follows the roads you drove and breaks where the phone was locked. Nothing shows a speed. Read the texts in Latvian.
+3. Settings › Brauciens un ieraksts: 30 or 60 minutes, and auto-pause. Change one, close the app and open it: it is kept.
+4. Delete a ride you don't need: two taps, and its km are gone from the Ride tab.

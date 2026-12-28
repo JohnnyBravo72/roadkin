@@ -184,6 +184,8 @@ export function finishRide(
   points: readonly RidePoint[],
   startedAt: number,
   endedAt: number,
+  /** Off: stops count as riding time too (RK-213). What wasn't recorded never does. */
+  autoPause = true,
 ): FinishedRide {
   const kept = points.filter((point) => point[3] <= endedAt)
   const segments: [number, number, number][][] = []
@@ -206,7 +208,9 @@ export function finishRide(
     segments,
     gaps: gaps.map(([from, to]) => [from / 1000, to / 1000]),
     distanceM: metres,
-    movingS: Math.round(movingMs / 1000),
+    movingS: Math.round(
+      (autoPause ? movingMs : Math.max(0, endedAt - startedAt - unrecordedMs(gaps))) / 1000,
+    ),
     unrecordedMs: unrecordedMs(gaps),
   }
 }

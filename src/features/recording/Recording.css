@@ -245,3 +245,73 @@
   font-size: var(--fs-body);
   font-weight: 700;
 }
+
+/* ---------- the Ride tab's Progress card, and ride history ---------- */
+.my-km h2 {
+  padding: 16px 16px 0;
+}
+
+.my-km dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 0;
+  padding: 10px 16px 14px;
+}
+
+.my-km dt {
+  color: var(--muted);
+  font-size: var(--fs-body-s);
+}
+
+.my-km dd {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: var(--fs-display-l);
+  font-weight: 700;
+}
+
+.my-km dd span {
+  color: var(--muted);
+  font-size: var(--fs-body);
+}
+
+.ride-row {
+  color: var(--paper);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+.ride-row > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.ride-row b,
+.ride-row small {
+  display: block;
+}
+
+.ride-row b {
+  margin: 2px 0;
+  font-family: var(--f-display);
+  font-size: var(--fs-display-m);
+}
+
+.ride-row small {
+  color: var(--muted);
+  font-size: var(--fs-body-s);
+  overflow-wrap: anywhere;
+}
+
+.ride-row > .i {
+  flex: none;
+  color: var(--muted);
+}
+
+.ride-map__note {
+  margin-top: 8px;
+}

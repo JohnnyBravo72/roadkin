@@ -1127,6 +1127,15 @@
           "a": "Settings › Account and profile › Delete account. It deletes your account and what is in it, and it can't be undone."
         }
       }
+    },
+    "recording": {
+      "title": "Ride and recording",
+      "intro": "For this phone, from your next ride on.",
+      "stop": "Stop recording by itself",
+      "after": "After {{minutes}} min without moving",
+      "stopNote": "Two minutes before, RoadKin asks if you are still riding. A recording always ends, so a forgotten one never runs on.",
+      "pause": "Auto-pause when stopped",
+      "pauseHint": "Stops longer than a minute aren't counted as riding time."
     }
   },
   "pwa": {
@@ -1714,10 +1723,11 @@
       "refusedText": "It's still on this phone.",
       "tooShort": "Too short to save",
       "tooShortText": "Under 500 m was recorded.",
-      "standing": "It stopped by itself after 30 minutes without moving. The time you stood isn't counted.",
+      "standing": "It stopped by itself after {{minutes}} min without moving. The time you stood isn't counted.",
       "no_readings": "It stopped by itself: there was no GPS for 3 hours.",
       "day": "It stopped by itself after 24 hours.",
-      "done": "Done"
+      "done": "Done",
+      "see": "See the ride"
     },
     "sheet": {
       "title": "Start ride",
@@ -1740,6 +1750,32 @@
     "refused_one": "{{count}} ride couldn't be saved.",
     "refused_other": "{{count}} rides couldn't be saved.",
     "dropRefused": "Delete from this phone"
+  },
+  "rides": {
+    "title": "Your rides",
+    "intro": "Rides you recorded. Only you see them.",
+    "signIn": "Sign in to see your rides.",
+    "none": "No recorded rides yet. Start ride on the Ride tab records one.",
+    "loading": "Loading…",
+    "failed": "That didn't work. Try again.",
+    "retry": "Try again",
+    "more": "Show more",
+    "byItself": "It stopped by itself.",
+    "ride": "Ride",
+    "gone": "This ride isn't here any more.",
+    "moving": "Riding time",
+    "times": "From and to",
+    "bike": "Bike",
+    "unrecorded": "Not recorded",
+    "mapLabel": "Map of your ride",
+    "mapBreaks": "Where the line breaks, nothing was recorded.",
+    "mapUntil": "The map is kept until: {{day}}. After that, only the totals.",
+    "mapGone": "The map is kept for 30 days. The totals stay.",
+    "delete": "Delete ride",
+    "deleted": "Ride deleted.",
+    "progress": "Your km",
+    "month": "This month",
+    "season": "This year"
   },
   "contacts": {
     "title": "Emergency contacts",
