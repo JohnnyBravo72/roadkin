@@ -32,7 +32,12 @@ const CORS = {
   'access-control-allow-methods': '*',
 }
 
-export async function mockQuestsServer(page: Page, quests: QuestRow[]) {
+export async function mockQuestsServer(
+  page: Page,
+  quests: QuestRow[],
+  /** Read as an admin, who sees drafts too. */
+  { admin = false } = {},
+) {
   const json = (route: Route, body: unknown) =>
     route.fulfill({
       status: 200,
@@ -49,7 +54,7 @@ export async function mockQuestsServer(page: Page, quests: QuestRow[]) {
     // As the table's rules: riders read published quests only.
     const rows = quests.filter(
       (quest) =>
-        quest.status === 'published' &&
+        (admin || quest.status === 'published') &&
         (!eq('kind') || quest.kind === eq('kind')) &&
         (!eq('id') || quest.id === eq('id')),
     )

@@ -365,7 +365,7 @@ describe('the other tabs', () => {
       'Food',
       'Fuel',
       'Views',
-      'Checkpoints',
+      'Quest stops',
     ])
   })
 

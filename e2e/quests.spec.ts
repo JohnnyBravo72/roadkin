@@ -49,7 +49,7 @@ test('a rider takes a thematic quest: its card, then its page with the route and
   const card = page.getByRole('link', { name: /Lighthouses of the gulf/ })
   await expect(card).toContainText('Coast')
   await expect(card).toContainText('82.4 km')
-  await expect(card).toContainText('3 checkpoints')
+  await expect(card).toContainText('3 stops')
   await expect(card).toContainText('Beginner-friendly')
   await expect(card).toContainText('150 points')
   // A draft is never among them.
@@ -58,12 +58,16 @@ test('a rider takes a thematic quest: its card, then its page with the route and
   await card.click()
   await expect(page.getByRole('heading', { name: 'Lighthouses of the gulf' })).toBeVisible()
   await expect(page.getByText('Three lighthouses along the coast road.')).toBeVisible()
-  const checkpoints = page.locator('.quest-checkpoint')
-  await expect(checkpoints).toHaveCount(3)
-  await expect(checkpoints.nth(0)).toContainText('1')
-  await expect(checkpoints.nth(0)).toContainText('Daugavgrīva')
-  await expect(checkpoints.nth(0)).toContainText('Your bike with the lighthouse')
-  await expect(checkpoints.nth(0)).toContainText('By the river mouth')
+  await expect(page.getByText('3 stops')).toBeVisible()
+  // Under the map only the first stop, before the quest is started (D90).
+  const next = page.locator('.quest-next')
+  await expect(next).toHaveCount(1)
+  await expect(next).toContainText('Stop 1 of 3')
+  await expect(next).toContainText('Daugavgrīva')
+  await expect(next).toContainText('Your bike with the lighthouse')
+  await expect(next).toContainText('By the river mouth')
+  await expect(page.getByText('Saulkrasti')).toHaveCount(0)
+  await expect(page.getByText('Salacgrīva')).toHaveCount(0)
   await expect(page.locator('.route-map__canvas canvas')).toBeVisible()
   // Starting a quest comes with quest runs (M10).
   await expect(page.getByRole('button', { name: /Start quest/ })).toHaveCount(0)
@@ -80,7 +84,8 @@ test('a quest without a route: its numbered marks, and directions to the next on
   await mockCheckinServer(page, { checkpoints: ['cp-1', 'cp-2', 'cp-3'], done: ['cp-1'] })
   await page.goto('/quests/q-coast')
   await expect(page.locator('.route-pin')).toHaveText(['1', '2', '3'])
-  const next = page.getByRole('link', { name: 'Directions to checkpoint 2' })
+  await expect(page.locator('.quest-next')).toContainText('Stop 2 of 3')
+  const next = page.getByRole('link', { name: 'Directions' })
   await expect(next).toHaveAttribute('href', /57\.260000.*24\.390000|24\.390000.*57\.260000/)
   await expect(page.locator('.quest-card__facts')).not.toContainText('km')
   expect(errors).toEqual([])
@@ -123,12 +128,9 @@ test('distance from you: asked on a tap, worked out on the phone, nearest quest 
   await expect(cards.nth(0)).toContainText('Less than 1 km from you')
   await expect(cards.nth(1)).toContainText('51 km from you')
 
-  // On the quest's page, each checkpoint says how far it is, and the map numbers its pins.
+  // On the quest's page, the next stop says how far it is, and the map numbers its pins.
   await cards.nth(1).click()
-  const checkpoints = page.locator('.quest-checkpoint')
-  await expect(checkpoints.nth(0)).toContainText('51 km from you')
-  await expect(checkpoints.nth(1)).toContainText('30 km from you')
-  await expect(checkpoints.nth(2)).toContainText('73 km from you')
+  await expect(page.locator('.quest-next')).toContainText('51 km from you')
   await expect(page.locator('.route-pin')).toHaveText(['1', '2', '3'])
   expect(errors).toEqual([])
 })
@@ -170,6 +172,22 @@ test("a quest that isn't published can't be opened by a rider", async ({ page })
   await expect(page.getByText("This quest can't be opened.")).toBeVisible()
 })
 
+test("an admin's preview of a draft lists every stop, with nothing to check in at", async ({
+  page,
+  context,
+}) => {
+  await fakeOpenFreeMap(context)
+  await start(page, [])
+  await mockQuestsServer(page, [coastQuest({ status: 'draft' })], { admin: true })
+  await page.goto('/quests/q-coast')
+  await expect(page.getByText('A preview: riders see this quest only once')).toBeVisible()
+  const stops = page.locator('.quest-checkpoint')
+  await expect(stops).toHaveCount(3)
+  await expect(stops.nth(2)).toContainText('Salacgrīva')
+  await expect(page.locator('.quest-next')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Take photo' })).toHaveCount(0)
+})
+
 for (const lang of LANGUAGE_CODES) {
   test(`the Quest tab, a list and a quest fit a phone (${lang})`, async ({
     page,
@@ -194,7 +212,7 @@ for (const lang of LANGUAGE_CODES) {
     await expect(page.locator('.quest-card')).toHaveCount(1)
     await fits('list')
     await page.goto('/quests/q-coast')
-    await expect(page.locator('.quest-checkpoint')).toHaveCount(3)
+    await expect(page.locator('.quest-next')).toHaveCount(1)
     await fits('quest')
   })
 }

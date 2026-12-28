@@ -123,9 +123,9 @@ test('a challenge going on shows each member alphabetically, never by time', asy
   const going = card(page, 'Elīna challenges you')
   const members = going.locator('.challenge-members li')
   await expect(members).toHaveText([
-    /^You\s*1 of 3 checkpoints$/,
+    /^You\s*1 of 3 stops$/,
     /^Bruno Kalniņš\s*Done in time$/,
-    /^Elīna\s*2 of 3 checkpoints$/,
+    /^Elīna\s*2 of 3 stops$/,
   ])
   await expect(going.getByRole('link', { name: 'Ride it together' })).toHaveAttribute(
     'href',

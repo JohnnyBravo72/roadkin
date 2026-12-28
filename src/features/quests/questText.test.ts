@@ -1,17 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { boundsOf, inBaltics } from '../map/points'
-import { nextCheckpoint } from './questText'
-
-const three = [{ id: 'a' }, { id: 'b' }, { id: 'c' }]
-
-describe('nextCheckpoint', () => {
-  it('is the first without a check-in; one whose photo is still due is not checked in', () => {
-    expect(nextCheckpoint(three, undefined)?.id).toBe('a')
-    expect(nextCheckpoint(three, { a: 'done', b: 'checking' })?.id).toBe('c')
-    expect(nextCheckpoint(three, { a: 'done', b: 'awaitingPhoto' })?.id).toBe('b')
-    expect(nextCheckpoint(three, { a: 'done', b: 'done', c: 'done' })).toBeNull()
-  })
-})
 
 describe('marks on the map', () => {
   it('fit in their box, also a single one', () => {

@@ -18,3 +18,39 @@
   font-weight: 700;
   box-shadow: var(--card-highlight);
 }
+
+/* A quest's stops for the rider (D90): done in moss with a tick, the next one large and filled. */
+.route-mark {
+  cursor: pointer;
+}
+
+.route-pin.is-done {
+  position: relative;
+  border-color: var(--moss);
+  color: var(--moss);
+}
+
+.route-pin.is-done::after {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--moss);
+  color: var(--night);
+  font-size: 11px;
+  line-height: 1;
+  content: '✓' / '';
+}
+
+.route-pin.is-next {
+  width: 40px;
+  height: 40px;
+  border-color: var(--night);
+  background: var(--visor);
+  color: var(--night);
+  font-size: var(--fs-body-l);
+}

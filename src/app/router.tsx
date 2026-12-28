@@ -117,7 +117,12 @@ export const routes: RouteObject[] = [
       { path: paths.quest, element: <QuestScreen /> },
       { path: paths.questList, element: <QuestListScreen /> },
       { path: paths.questDetail, element: <QuestDetailScreen /> },
-      { path: paths.questCheckin, element: <CheckinScreen /> },
+      {
+        // The camera takes the whole screen; the SOS pill stays.
+        path: paths.questCheckin,
+        element: <CheckinScreen />,
+        handle: { tabBar: false } satisfies RouteHandle,
+      },
       { path: paths.questCard, element: <QuestCardScreen /> },
       { path: paths.questChallenges, element: <ChallengesScreen /> },
       { path: paths.questChallenge, element: <ChallengeFriendsScreen /> },

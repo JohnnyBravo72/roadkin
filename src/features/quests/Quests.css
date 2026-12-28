@@ -154,14 +154,181 @@
   font-weight: 700;
 }
 
-.quest-checkin {
-  justify-self: start;
-  min-height: var(--touch-min);
+/* How far the rider is: "3 of 8 done" with a bar (D90). */
+.quest-line {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quest-line .screen-note {
+  margin: 0;
+}
+
+.quest-line__bar {
+  overflow: hidden;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--night-3);
+}
+
+.quest-line__bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--moss);
+}
+
+/* The next stop, the one card under the map. */
+.quest-next {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 16px 16px;
+  border-color: var(--visor);
+  outline: none;
+  overflow-wrap: anywhere;
+}
+
+.quest-next > :is(h2, p) {
+  margin: 0;
+}
+
+.quest-next__rule {
+  font-size: var(--fs-body-l);
+}
+
+/* The stops checked in, folded. */
+.quest-done summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--btn-h);
+  padding: 0 16px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.quest-done summary::-webkit-details-marker {
+  display: none;
+}
+
+.quest-done summary > .i:first-child {
+  color: var(--moss);
+}
+
+.quest-done__chevron {
+  margin-left: auto;
+  color: var(--muted);
+  transition: transform 0.2s;
+}
+
+.quest-done[open] .quest-done__chevron {
+  transform: rotate(90deg);
+}
+
+.quest-done ol {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 4px 16px 16px;
+  list-style: none;
+}
+
+.quest-done li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.quest-done img,
+.quest-done__photo {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--r-sm);
+  object-fit: cover;
+  background: var(--night-3);
+}
+
+.quest-done__photo {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+
+.quest-done__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 /* Checking in: the app's own camera, the photo rule over its picture, then the shot. */
+/*
+ * The check-in screen is exactly as tall as the phone's: the picture takes what the name above and
+ * Take photo below leave, so neither needs scrolling (from 360 × 640). The tab bar is off here.
+ */
+.checkin {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding-bottom: calc(var(--bottom-safe) + 8px);
+}
+
+.checkin .sub-head {
+  gap: 4px;
+  margin-top: 0;
+}
+
+.checkin .sub-head .h-l {
+  font-size: var(--fs-display-m);
+}
+
+/* Clear of riding mode's larger SOS pill, which reaches below the first row. */
+:root[data-riding] .checkin .sub-head {
+  margin-top: 10px;
+}
+
+.checkin .screen-stack {
+  flex: 1;
+  margin-top: 10px;
+}
+
+.checkin-once {
+  margin-top: -4px;
+  color: var(--muted);
+  font-size: var(--fs-body-xs);
+}
+
+.checkin-once summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--touch-min);
+  cursor: pointer;
+  list-style: none;
+}
+
+.checkin-once summary::-webkit-details-marker {
+  display: none;
+}
+
+.checkin-once summary .i {
+  flex: none;
+}
+
+.checkin-once p {
+  margin: 0 0 8px;
+  text-align: center;
+}
+
 .checkin-camera {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 12px;
 }
@@ -171,20 +338,47 @@
   overflow: hidden;
   border-radius: var(--r-card);
   background: var(--night-3);
-  aspect-ratio: 3 / 4;
-  max-height: 60vh;
+  flex: 1;
+  min-height: 180px;
 }
 
 .checkin-camera__video {
+  /* Out of the flow: the picture fills the height left, and never asks for more. */
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
+/* The front camera, as in a mirror. Only the preview: the photo is drawn from the video itself. */
+.checkin-camera__video.is-front {
+  transform: scaleX(-1);
+}
+
+.checkin-camera__switch {
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  right: 10px;
+}
+
+.checkin-camera__starting {
+  position: absolute;
+  inset: 40% 12px auto;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-body-s);
+  text-align: center;
+}
+
+/* A long rule scrolls in its own strip, never over the switch. */
 .checkin-camera__rule {
   position: absolute;
   inset: auto 0 0 0;
+  max-height: 50%;
+  overflow-y: auto;
   display: flex;
   align-items: flex-start;
   gap: 6px;

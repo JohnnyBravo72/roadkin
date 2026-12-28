@@ -1,24 +1,27 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
-import { paths, questCardPath, questChallengePath, questCheckinPath } from '../app/paths'
+import { paths, questCardPath, questChallengePath } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
 import { SubScreen } from '../components/screen/SubScreen'
 import { useAuth } from '../features/auth/authContext'
 import { RouteMap } from '../features/map/RouteMap'
-import { usePhonePosition } from '../features/map/usePhonePosition'
+import type { LngLat } from '../features/map/mapStyle'
+import { usePhonePosition, type PositionProblem } from '../features/map/usePhonePosition'
+import { DoneStops } from '../features/quests/DoneStops'
 import { FromYou, FromYouControl } from '../features/quests/FromYou'
-import { inLanguage, nextCheckpoint } from '../features/quests/questText'
-import { directionsHere } from '../features/rideOut/directions'
+import { NextStop } from '../features/quests/NextStop'
+import { inLanguage } from '../features/quests/questText'
+import { isDone, nextStop, takeCheckedIn } from '../features/quests/stops'
 import { myQuestProgress, type QuestProgress } from '../lib/api/checkins'
 import { questCoverUrl, questDetail, type QuestDetail } from '../lib/api/quests'
 import '../features/quests/Quests.css'
 
 /**
- * A quest's page (M9 task 4; /quests/<id>): its cover and story, the facts, the route with its
- * checkpoints, and each checkpoint's photo rule and hint. An admin opens a draft here too, as its
- * preview (M9 task 3). From M10 task 2 the rider's progress: each checkpoint checked in or Check in,
- * and whether the quest is complete. The first check-in starts it; it can wait for another day.
+ * A quest's page (M9 task 4; /quests/<id>): its cover and story, the facts, and the map with every
+ * numbered stop. Under it only the next stop (D90), with Take photo; the stops checked in fold into
+ * Done, and later ones aren't listed. The first check-in starts the quest; it can wait for another
+ * day. An admin opens a draft here too, as its preview (M9 task 3), with every stop listed.
  */
 export function QuestDetailScreen() {
   const { t } = useTranslation()
@@ -30,6 +33,9 @@ export function QuestDetailScreen() {
   )
 }
 
+/** Null before the rider starts. */
+type Progress = QuestProgress | null | 'loading' | 'failed'
+
 function QuestPage({ id }: { id: string }) {
   const { t, i18n } = useTranslation()
   const [state, setState] = useState<
@@ -39,19 +45,25 @@ function QuestPage({ id }: { id: string }) {
   const { user } = useAuth()
   const lang = i18n.language
   // The rider's own run, once the quest is known to be open for check-ins.
-  const [progress, setProgress] = useState<QuestProgress | null | 'loading'>('loading')
+  const [progress, setProgress] = useState<Progress>('loading')
+  const [attempt, setAttempt] = useState(0)
+  // In a quest in any order: the stop picked on the map.
+  const [picked, setPicked] = useState<string | null>(null)
+  const [arrive, setArrive] = useState(false)
   const open = state.status === 'ready' && state.quest?.status === 'published' && user !== null
 
   useEffect(() => {
     if (!open) return
     let current = true
     void myQuestProgress(id).then((result) => {
-      if (current) setProgress(result.ok ? result.value : null)
+      if (!current) return
+      setProgress(result.ok ? result.value : 'failed')
+      setArrive(takeCheckedIn(id))
     })
     return () => {
       current = false
     }
-  }, [id, open])
+  }, [id, open, attempt])
 
   useEffect(() => {
     let current = true
@@ -81,8 +93,23 @@ function QuestPage({ id }: { id: string }) {
   }
   const quest = state.quest
   if (!quest) return <p className="screen-text">{t('quests.missing')}</p>
-  const checked = progress === 'loading' ? undefined : progress?.checkpoints
-  const next = nextCheckpoint(quest.checkpoints, checked)
+  const stops = quest.checkpoints
+  const preview = quest.status !== 'published'
+  const run = typeof progress === 'object' ? progress : null
+  const states = run?.checkpoints
+  const done = stops.flatMap((stop, index) => {
+    const state = states?.[stop.id]
+    return state && isDone(states, stop.id) ? [{ stop, number: index + 1, state }] : []
+  })
+  const started = done.length > 0 || run?.review === 'rejected'
+  // Known once the rider's progress is; a visitor sees the first stop.
+  const known = user === null || typeof progress === 'object'
+  const over = run?.status === 'completed' || run?.review === 'pending'
+  const next =
+    preview || !known || over
+      ? null
+      : nextStop(stops, { states, inOrder: quest.inOrder, started, picked, phone })
+  const mayPick = next !== null && !quest.inOrder && stops.length - done.length > 1
   return (
     <>
       {quest.status !== 'published' ? (
@@ -105,7 +132,7 @@ function QuestPage({ id }: { id: string }) {
         {quest.routeKm !== null ? (
           <span className="num">{t('garage.km', { km: quest.routeKm.toLocaleString(lang) })}</span>
         ) : null}
-        <span>{t('quests.checkpoints', { count: quest.checkpoints.length })}</span>
+        <span>{t('quests.stop.total', { count: stops.length })}</span>
         <span>{t(`admin.quests.difficulties.${quest.difficulty}`)}</span>
         {quest.beginnerFriendly ? (
           <span className="status-pill">{t('quests.beginner')}</span>
@@ -113,68 +140,106 @@ function QuestPage({ id }: { id: string }) {
         <span className="quest-points num">{t('quests.points', { count: quest.points })}</span>
       </p>
       {quest.inOrder ? <p className="screen-note">{t('quests.inOrder')}</p> : null}
-      {quest.routeLine || quest.checkpoints.length > 0 ? (
+      {quest.routeLine || stops.length > 0 ? (
         <RouteMap
           line={quest.routeLine ?? []}
-          pins={quest.checkpoints.map((c) => [c.lng, c.lat])}
+          pins={stops.map((stop) => [stop.lng, stop.lat])}
+          states={
+            preview
+              ? undefined
+              : stops.map((stop) =>
+                  isDone(states, stop.id) ? 'done' : stop.id === next?.id ? 'next' : 'left',
+                )
+          }
+          onPick={mayPick ? (index) => setPicked(stops[index].id) : undefined}
           label={t(quest.routeLine ? 'quests.routeMap' : 'quests.marksMap')}
         />
       ) : null}
-      {/* Without a route, the way is to the next numbered mark. */}
-      {!quest.routeLine && next ? (
-        <a
-          className="btn btn-ghost"
-          href={directionsHere([next.lng, next.lat], inLanguage(next.name, lang))}
-        >
-          <Icon name="route" />
-          {t('quests.toNext', { number: quest.checkpoints.indexOf(next) + 1 })}
-        </a>
-      ) : null}
-      <section aria-labelledby="quest-checkpoints">
-        <h2 className="h-m" id="quest-checkpoints">
-          {t('admin.quests.checkpoints')}
-        </h2>
-        {quest.status === 'published' ? (
+      {preview ? (
+        <AllStops quest={quest} phone={phone} problem={problem} locate={() => void locate()} />
+      ) : (
+        <>
           <QuestProgressLine
             questId={quest.id}
             signedIn={user !== null}
             progress={progress}
-            total={quest.checkpoints.length}
+            done={done.length}
+            total={stops.length}
+            retry={() => {
+              setProgress('loading')
+              setAttempt((n) => n + 1)
+            }}
           />
-        ) : null}
-        {user && quest.status === 'published' ? (
-          <Link className="btn btn-ghost" to={questChallengePath(quest.id)}>
-            <Icon name="users" />
-            {t('challenges.create.open')}
-          </Link>
-        ) : null}
-        <FromYouControl phone={phone} problem={problem} locate={() => void locate()} note="page" />
-        <ol className="quest-checkpoints">
-          {quest.checkpoints.map((checkpoint, index) => (
-            <li key={checkpoint.id} className="card quest-checkpoint">
-              <span className="quest-checkpoint__number num" aria-hidden="true">
-                {index + 1}
-              </span>
-              <b>{inLanguage(checkpoint.name, lang)}</b>
-              <span>
-                <Icon name="camera" /> {inLanguage(checkpoint.photoRule, lang)}
-              </span>
-              {inLanguage(checkpoint.hint, lang) ? (
-                <small className="profile-note">{inLanguage(checkpoint.hint, lang)}</small>
-              ) : null}
-              <FromYou phone={phone} place={[checkpoint.lng, checkpoint.lat]} />
-              {open && progress !== 'loading' ? (
-                <CheckpointAction
-                  questId={quest.id}
-                  checkpointId={checkpoint.id}
-                  progress={progress}
-                />
-              ) : null}
-            </li>
-          ))}
-        </ol>
-      </section>
+          {next ? (
+            <>
+              <NextStop
+                stop={next}
+                number={stops.indexOf(next) + 1}
+                total={stops.length}
+                phone={phone}
+                mayCheckIn={open}
+                arrive={arrive}
+              />
+              {mayPick ? <p className="screen-note">{t('quests.stop.pickAnother')}</p> : null}
+              <FromYouControl
+                phone={phone}
+                problem={problem}
+                locate={() => void locate()}
+                note="stop"
+              />
+            </>
+          ) : null}
+          {run && done.length > 0 ? <DoneStops stops={done} runId={run.runId} /> : null}
+          {user ? (
+            <Link className="btn btn-ghost" to={questChallengePath(quest.id)}>
+              <Icon name="users" />
+              {t('challenges.create.open')}
+            </Link>
+          ) : null}
+        </>
+      )}
     </>
+  )
+}
+
+/** Every stop with its photo rule and hint: an admin's preview only. */
+function AllStops({
+  quest,
+  phone,
+  problem,
+  locate,
+}: {
+  quest: QuestDetail
+  phone: LngLat | null
+  problem: PositionProblem | null
+  locate: () => void
+}) {
+  const { t, i18n } = useTranslation()
+  const lang = i18n.language
+  return (
+    <section aria-labelledby="quest-checkpoints">
+      <h2 className="h-m" id="quest-checkpoints">
+        {t('admin.quests.checkpoints')}
+      </h2>
+      <FromYouControl phone={phone} problem={problem} locate={locate} note="page" />
+      <ol className="quest-checkpoints">
+        {quest.checkpoints.map((checkpoint, index) => (
+          <li key={checkpoint.id} className="card quest-checkpoint">
+            <span className="quest-checkpoint__number num" aria-hidden="true">
+              {index + 1}
+            </span>
+            <b>{inLanguage(checkpoint.name, lang)}</b>
+            <span>
+              <Icon name="camera" /> {inLanguage(checkpoint.photoRule, lang)}
+            </span>
+            {inLanguage(checkpoint.hint, lang) ? (
+              <small className="profile-note">{inLanguage(checkpoint.hint, lang)}</small>
+            ) : null}
+            <FromYou phone={phone} place={[checkpoint.lng, checkpoint.lat]} />
+          </li>
+        ))}
+      </ol>
+    </section>
   )
 }
 
@@ -183,18 +248,40 @@ function QuestProgressLine({
   questId,
   signedIn,
   progress,
+  done,
   total,
+  retry,
 }: {
   questId: string
   signedIn: boolean
-  progress: QuestProgress | null | 'loading'
+  progress: Progress
+  done: number
   total: number
+  retry: () => void
 }) {
   const { t } = useTranslation()
   if (!signedIn) return <p className="screen-note">{t('quests.progress.signIn')}</p>
-  if (progress === 'loading') return null
-  if (!progress) return <p className="screen-note">{t('quests.progress.start')}</p>
-  if (progress.status === 'completed') {
+  if (progress === 'loading') {
+    return (
+      <p className="screen-note" aria-busy="true">
+        {t('quests.stop.loading')}
+      </p>
+    )
+  }
+  if (progress === 'failed') {
+    return (
+      <>
+        <p className="form-msg" role="alert">
+          <Icon name="alert" />
+          {t('quests.stop.failed')}
+        </p>
+        <button type="button" className="btn btn-ghost" onClick={retry}>
+          {t('quests.checkin.again')}
+        </button>
+      </>
+    )
+  }
+  if (progress?.status === 'completed') {
     return (
       <>
         <p className="quest-progress is-done">
@@ -208,56 +295,28 @@ function QuestProgressLine({
       </>
     )
   }
-  if (progress.review === 'pending') {
+  if (progress?.review === 'pending') {
     return <p className="quest-progress is-checking">{t('quests.progress.review')}</p>
   }
-  // A review didn't count the flagged check-ins: why, and they can be done again (M10 task 5).
+  // A review didn't count the flagged check-ins: why; those stops are next again (M10 task 5).
   const rejected =
-    progress.review === 'rejected' && progress.reviewNote ? (
+    progress?.review === 'rejected' && progress.reviewNote ? (
       <p className="form-msg" role="status">
         <Icon name="info" />
         {t('quests.progress.rejected', { reason: progress.reviewNote })}
       </p>
     ) : null
-  const count = Object.values(progress.checkpoints).filter((s) => s !== 'awaitingPhoto').length
+  if (done === 0 && !rejected) return <p className="screen-note">{t('quests.stop.start')}</p>
   return (
     <>
       {rejected}
-      <p className="quest-progress">
-        {t('quests.progress.count', { count, total })} {t('quests.progress.later')}
-      </p>
+      <div className="quest-line">
+        <p className="quest-progress">{t('quests.stop.doneOf', { count: done, total })}</p>
+        <div className="quest-line__bar" aria-hidden="true">
+          <span style={{ width: `${(done / total) * 100}%` }} />
+        </div>
+        <p className="screen-note">{t('quests.progress.later')}</p>
+      </div>
     </>
-  )
-}
-
-/** A checkpoint checked in, being checked, or Check in. */
-function CheckpointAction({
-  questId,
-  checkpointId,
-  progress,
-}: {
-  questId: string
-  checkpointId: string
-  progress: QuestProgress | null
-}) {
-  const { t } = useTranslation()
-  const state = progress?.checkpoints[checkpointId]
-  if (state === 'done' || state === 'checking') {
-    return (
-      <span className={state === 'done' ? 'quest-state is-done' : 'quest-state is-checking'}>
-        <Icon name="check" />
-        {t(state === 'done' ? 'quests.progress.done' : 'quests.progress.checking')}
-      </span>
-    )
-  }
-  if (progress && (progress.status === 'completed' || progress.review === 'pending')) return null
-  return (
-    <Link
-      className="btn btn-primary btn-sm quest-checkin"
-      to={questCheckinPath(questId, checkpointId)}
-    >
-      <Icon name="camera" />
-      {t('quests.progress.checkIn')}
-    </Link>
   )
 }

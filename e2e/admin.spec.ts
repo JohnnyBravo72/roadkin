@@ -603,32 +603,32 @@ test('a quest gets a checkpoint on the map, then is published, and can be archiv
     },
   ]
   await page.goto(`/admin/quests/${id}`)
-  await expect(page.getByText('No checkpoints yet.')).toBeVisible()
+  await expect(page.getByText('No stops yet.')).toBeVisible()
   // Its history, from the audit log (part 3d).
   await expect(page.getByRole('heading', { name: 'History' })).toBeVisible()
   await expect(page.getByText('Added · the quest')).toBeVisible()
   await page.getByRole('button', { name: 'Publish quest' }).click()
   await page.getByRole('button', { name: 'Tap again to confirm' }).click()
-  await expect(page.getByRole('alert')).toHaveText('Add at least one checkpoint first.')
+  await expect(page.getByRole('alert')).toHaveText('Add at least one stop first.')
   expect(server.quests[0].status).toBe('draft')
 
-  await page.getByRole('link', { name: 'Add checkpoint' }).click()
+  await page.getByRole('link', { name: 'Add stop' }).click()
   await page.getByLabel('Name in English').fill('Daugavgrīva')
-  await page.getByRole('button', { name: 'Save checkpoint' }).click()
+  await page.getByRole('button', { name: 'Save stop' }).click()
   await expect(page.getByRole('alert')).toHaveText(
     'Give the name in English and Latvian, up to 80 characters.',
   )
   await page.getByLabel('Name in Latvian').fill('Daugavgrīva')
   await page.getByLabel('Photo to take, in English').fill('Your bike with the lighthouse')
   await page.getByLabel('Photo to take, in Latvian').fill('Tavs motocikls ar bāku')
-  await page.getByRole('button', { name: 'Save checkpoint' }).click()
-  await expect(page.getByRole('alert')).toHaveText('Pick the checkpoint on the map.')
+  await page.getByRole('button', { name: 'Save stop' }).click()
+  await expect(page.getByRole('alert')).toHaveText('Pick the stop on the map.')
   await page.getByRole('button', { name: 'Pick on the map' }).click()
   await page.getByRole('button', { name: 'Pin the middle of the map' }).click()
   await page.getByRole('button', { name: 'Use this point' }).click()
   await page.getByRole('button', { name: '100 m' }).click()
-  await page.getByRole('button', { name: 'Save checkpoint' }).click()
-  await expect(page.getByText('Checkpoint saved.')).toBeVisible()
+  await page.getByRole('button', { name: 'Save stop' }).click()
+  await expect(page.getByText('Stop saved.')).toBeVisible()
   expect(server.checkpoints).toMatchObject([
     {
       quest_id: id,
@@ -645,7 +645,7 @@ test('a quest gets a checkpoint on the map, then is published, and can be archiv
   await page.getByRole('button', { name: 'Tap again to confirm' }).click()
   await expect(page.getByText('Quest published.')).toBeVisible()
   expect(server.quests[0].status).toBe('published')
-  await expect(page.getByRole('link', { name: 'Add checkpoint' })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Add stop' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Archive quest' }).click()
   await page.getByRole('button', { name: 'Tap again to confirm' }).click()
   await expect(page.getByText('Quest archived.')).toBeVisible()
