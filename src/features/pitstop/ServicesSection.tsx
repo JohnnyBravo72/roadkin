@@ -7,7 +7,6 @@ import type { IconName } from '../../components/icons/iconNames'
 import { shownCategories } from '../../lib/api/categories'
 import { pitstopPartners } from '../../lib/api/partners'
 import { placeCounts } from '../../lib/api/places'
-import { OsmCredit } from './OsmCredit'
 import { inLanguage } from '../quests/questText'
 import { serviceRows, type ServiceRow } from './services'
 
@@ -77,9 +76,6 @@ export function ServicesSection() {
               />
             ))}
           </RowList>
-          {rows.some((row) => row.source === 'osm') ? (
-            <OsmCredit note={t('pitstop.services.osmNote')} />
-          ) : null}
         </>
       )}
     </section>

@@ -113,9 +113,7 @@ test("a route's page: the facts, Ride it to the start, the GPX file and a link t
   ])
   await expect(page.locator('.route-map__canvas canvas')).toBeVisible()
   await expect(
-    page
-      .locator('.maplibregl-ctrl-attrib')
-      .getByRole('link', { name: '© OpenStreetMap contributors' }),
+    page.locator('.map-credit').getByRole('link', { name: '© OpenStreetMap contributors' }),
   ).toBeVisible()
 
   // Ride it: the phone's maps app, with directions to the start and nothing else.

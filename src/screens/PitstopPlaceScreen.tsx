@@ -20,7 +20,7 @@ const isKind = (value: string | undefined): value is PlaceKind =>
 /**
  * An OpenStreetMap place's page (M12 task 2, D58): its name, how far, opening hours as
  * OpenStreetMap writes them, Call, Directions and Website, a note that the details may be out of
- * date, and "© OpenStreetMap contributors". Readable signed out (D32).
+ * date, and "© OpenStreetMap contributors" at the bottom. Readable signed out (D32).
  */
 export function PitstopPlaceScreen() {
   const { kind, placeId = '' } = useParams()
@@ -64,7 +64,6 @@ export function PitstopPlaceScreen() {
       ) : (
         <>
           <div className="card pitstop-about">
-            <p className="eyebrow pitstop-source">{t('pitstop.category.fromOsm')}</p>
             {look.from ? (
               <p className="pitstop-place__address">
                 <Km km={kmBetween(look.from, place.point)} />

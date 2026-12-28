@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { MapCreditControl } from './mapCreditControl'
 import { loadMapLibre, loadStyle } from './loadMapLibre'
-import { mapCredit, withCredit, type LngLat } from './mapStyle'
+import { type LngLat } from './mapStyle'
 import { boundsOf } from './points'
 import './RouteMap.css'
 
@@ -44,7 +45,7 @@ export function RouteMap({
         if (cancelled || !container.current || !bounds) return
         const map = new lib.Map({
           container: container.current,
-          style: withCredit(style, mapCredit(t('map.credit.osm'))),
+          style,
           bounds,
           fitBoundsOptions: { padding: 32, maxZoom: 14 },
           attributionControl: false,
@@ -55,7 +56,10 @@ export function RouteMap({
         })
         created = map
         map.touchZoomRotate.disableRotation()
-        map.addControl(new lib.AttributionControl({ compact: false }), 'bottom-left')
+        map.addControl(
+          new MapCreditControl({ osm: t('map.credit.osm'), show: t('map.credit.show') }),
+          'bottom-left',
+        )
         const drawLine = () => {
           // Cyan, the design's colour for routes (tokens.css --visor), never written here.
           const color = getComputedStyle(container.current!).getPropertyValue('--visor').trim()

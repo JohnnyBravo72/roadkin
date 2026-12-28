@@ -280,6 +280,8 @@ export async function expectTouchTargets(page: Page) {
         getComputedStyle(el).clipPath !== 'inset(50%)',
     )
     for (const el of controls) {
+      // Gone meanwhile: a map's credit folds by itself after 5 s.
+      if (!el.checkVisibility()) continue
       el.scrollIntoView({ block: 'center', inline: 'center' })
       // Let the screen react to the scroll first (the night strip behind SOS appears or goes
       // a frame later), so the check sees what a finger would find.

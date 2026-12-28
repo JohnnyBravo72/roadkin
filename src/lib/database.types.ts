@@ -2114,6 +2114,88 @@ export type Database = {
           },
         ]
       }
+      road_report_votes: {
+        Row: {
+          report_id: string
+          rider_id: string
+          still_there: boolean
+          voted_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          report_id: string
+          rider_id: string
+          still_there: boolean
+          voted_at?: string
+        }
+        Update: {
+          report_id?: string
+          rider_id?: string
+          still_there?: boolean
+          voted_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "road_report_votes_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "road_reports"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "road_report_votes_rider_id_fkey"
+            columns: ["rider_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      road_reports: {
+        Row: {
+          confirmed_at: string
+          created_at: string
+          expires_at: string
+          id: string
+          kind: string
+          location: unknown
+          reporter_id: string | null
+          status: string
+          subtype: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          confirmed_at?: string
+          created_at?: string
+          expires_at: string
+          id?: string
+          kind: string
+          location: unknown
+          reporter_id?: string | null
+          status?: string
+          subtype?: string | null
+        }
+        Update: {
+          confirmed_at?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          kind?: string
+          location?: unknown
+          reporter_id?: string | null
+          status?: string
+          subtype?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "road_reports_reporter_id_fkey"
+            columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       routes: {
         Row: {
           cover_path: string | null
@@ -3543,11 +3625,11 @@ export type Database = {
         }
         Returns: undefined
       }
-      withdraw_kin_request: { Args: { rider: string }; Returns: boolean }
       vote_road_report: {
         Args: { report: string; still_there: boolean }
         Returns: string
       }
+      withdraw_kin_request: { Args: { rider: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

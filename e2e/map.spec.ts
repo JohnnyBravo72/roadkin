@@ -73,9 +73,7 @@ test('a tap finds the partner, fuel and checkpoint there; each opens its page, a
   await page.goto('/map')
   await expect(page.getByRole('heading', { name: 'Map', level: 1 })).toBeVisible()
   await expect(
-    page
-      .locator('.maplibregl-ctrl-attrib')
-      .getByRole('link', { name: '© OpenStreetMap contributors' }),
+    page.locator('.map-credit').getByRole('link', { name: '© OpenStreetMap contributors' }),
   ).toBeVisible()
   await expect(async () => {
     await tapMiddle(page)

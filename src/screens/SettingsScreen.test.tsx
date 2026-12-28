@@ -194,7 +194,15 @@ describe('Settings', () => {
     renderAt('/settings/about')
     await titled('About')
     expect(screen.getByText('Version').parentElement).toHaveTextContent(__APP_VERSION__)
-    expect(screen.getByText(/© OpenStreetMap contributors/)).toBeVisible()
+    const credits = [
+      [/© OpenStreetMap contributors/, 'https://www.openstreetmap.org/copyright'],
+      [/OpenFreeMap/, 'https://openfreemap.org/'],
+      [/© OpenMapTiles/, 'https://www.openmaptiles.org/'],
+      [/GeoNames/, 'https://www.geonames.org/'],
+    ] as const
+    for (const [name, href] of credits) {
+      expect(screen.getByRole('link', { name })).toHaveAttribute('href', href)
+    }
     expect(screen.getByText(/SIL Open Font License/)).toBeVisible()
   })
 })

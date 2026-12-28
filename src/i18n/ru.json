@@ -1009,9 +1009,20 @@
     "about": {
       "title": "О приложении",
       "version": "Версия",
+      "mapsAndData": "Карты и данные",
+      "statistics": "Центральное статистическое управление Латвии",
+      "credits": {
+        "osm": "Данные карты и места, по лицензии Open Database License (ODbL)",
+        "openFreeMap": "Тайлы карты",
+        "openMapTiles": "Структура и оформление данных карты; дизайн по лицензии CC BY 4.0",
+        "liberty": "Стиль карты, по лицензии BSD 3-Clause License; дизайн по лицензии CC BY 4.0",
+        "mapLibre": "Отрисовывает карты; © участники MapLibre и Mapbox, по лицензии BSD 3-Clause License",
+        "naturalEarth": "Тени рельефа, общественное достояние",
+        "geoNames": "Города и их расположение, по лицензии CC BY 4.0",
+        "statistics": "Города Латвии и численность их населения",
+        "wikidata": "Численность населения городов Литвы и Эстонии, по лицензии CC0"
+      },
       "licences": "Лицензии",
-      "maps": "Картографические данные © участники OpenStreetMap, по лицензии Open Database License. Тайлы карты от OpenFreeMap, © OpenMapTiles. Карты отрисовывает MapLibre GL JS, © участники MapLibre и Mapbox, по лицензии BSD 3-Clause License.",
-      "towns": "Города из GeoNames, по лицензии Creative Commons Attribution 4.0 License; численность населения — Центральное статистическое управление Латвии и Wikidata.",
       "fonts": "Шрифты: Unbounded и Onest, по лицензии SIL Open Font License.",
       "photos": "Фото во вступлении с Unsplash (maks_d, Adrian Dascal, DM David, Nick van der Vegt), по лицензии Unsplash License.",
       "software": "Сделано с помощью React, React Router, i18next, Supabase, qr и Workbox, по лицензии MIT License."
@@ -1227,7 +1238,8 @@
   "map": {
     "label": "Карта",
     "credit": {
-      "osm": "© участники OpenStreetMap"
+      "osm": "© участники OpenStreetMap",
+      "show": "Показать источники карты"
     },
     "loading": "Загружаем карту…",
     "error": "Не удалось загрузить карту. Проверь подключение и попробуй ещё раз.",
@@ -2988,8 +3000,7 @@
       "title": "Услуги",
       "loading": "Загружаем услуги…",
       "failed": "Не удалось загрузить услуги. Проверь подключение и попробуй ещё раз.",
-      "retry": "Попробовать ещё раз",
-      "osmNote": "Где партнёров пока нет, места взяты из OpenStreetMap."
+      "retry": "Попробовать ещё раз"
     },
     "category": {
       "loading": "Загрузка…",

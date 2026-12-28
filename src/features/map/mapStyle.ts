@@ -53,7 +53,7 @@ function link(href: string, text: string): string {
 /**
  * The credit every map shows: OpenFreeMap, the OpenMapTiles schema its tiles follow, and
  * "© OpenStreetMap contributors" linking to OpenStreetMap's copyright page, as the ODbL
- * requires. `osm` is that last text in the rider's language.
+ * requires (OpenFreeMap's own credit says "Data from OpenStreetMap"). `osm` is that last text in the rider's language.
  */
 export function mapCredit(osm: string): string {
   return [
@@ -61,25 +61,4 @@ export function mapCredit(osm: string): string {
     link(LINKS.openMapTiles, '© OpenMapTiles'),
     link(LINKS.osmCopyright, osm),
   ].join(' ')
-}
-
-/** What withCredit needs of a style: its sources. MapLibre's full type fits. */
-interface StyleWithSources {
-  sources: Record<string, { type: string }>
-}
-
-/**
- * The style with our credit on its vector tiles. OpenFreeMap's own credit says "Data from
- * OpenStreetMap"; a source's attribution in the style wins over the one its tiles declare,
- * so every map built from this style shows the wording above. The shaded relief (Natural
- * Earth, public domain) needs none.
- */
-export function withCredit<S extends StyleWithSources>(style: S, credit: string): S {
-  const sources = Object.fromEntries(
-    Object.entries(style.sources).map(([id, source]) => [
-      id,
-      source.type === 'vector' ? { ...source, attribution: credit } : source,
-    ]),
-  )
-  return { ...style, sources }
 }

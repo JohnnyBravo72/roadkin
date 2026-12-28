@@ -14,7 +14,7 @@ import { coastQuest } from './questsMock'
 
 /**
  * Pitstop's Services (M12 task 2, RK-192…RK-194, D58): partners first; without any, OpenStreetMap
- * places, nearest first, with "© OpenStreetMap contributors" wherever they appear; a partner's
+ * places, nearest first, with "© OpenStreetMap contributors" under the list and the page; a partner's
  * page; Bike evacuation's numbers first. Signed out, as Pitstop is readable without an account
  * (D32).
  */
@@ -68,7 +68,7 @@ async function start(page: Page, places: PlaceFiles = PLACES, lang = 'en') {
 const credit = (page: Page) => page.getByRole('link', { name: '© OpenStreetMap contributors' })
 const rowLabels = (page: Page) => page.locator('.row-link__label')
 
-test('Services lists partners and, without any, OpenStreetMap places, with the credit', async ({
+test('Services lists partners and, without any, OpenStreetMap places, without a credit of its own', async ({
   page,
 }) => {
   const errors = collectErrors(page)
@@ -83,10 +83,8 @@ test('Services lists partners and, without any, OpenStreetMap places, with the c
   await expect(page.locator('.row-link__value')).toHaveText(['3', '1', '1', '1'])
   // No row for a category with neither (Moto schools has only a draft, Rent and Service nothing).
   await expect(page.getByText('Moto schools')).toHaveCount(0)
-  await expect(
-    page.getByText('Where there are no partners yet, the places come from OpenStreetMap.'),
-  ).toBeVisible()
-  await expect(credit(page)).toHaveAttribute('href', COPYRIGHT)
+  // The credit is at the end of each list instead (the project owner, 28 Dec 2026).
+  await expect(credit(page)).toHaveCount(0)
   // The app asks for published partners itself: an admin's session reads drafts too.
   expect(server.partnerQueries[0]).toContain('status=eq.published')
   expect(errors).toEqual([])
@@ -101,9 +99,12 @@ test('a category without partners lists OpenStreetMap places by name, then neare
   await page.goto('/pitstop')
   await page.getByRole('link', { name: /^Places to eat/ }).click()
   await expect(page.getByRole('heading', { name: 'Places to eat', level: 1 })).toBeVisible()
-  await expect(page.getByText('From OpenStreetMap', { exact: true })).toBeVisible()
   await expect(rowLabels(page)).toHaveText(['Bistro Centrs', 'Ceļmalas krogs', 'Kafejnīca Jūrmalā'])
   await expect(credit(page)).toHaveAttribute('href', COPYRIGHT)
+  // One line, under the list.
+  await expect(page.locator('.pitstop-places + .osm-credit')).toHaveText(
+    '© OpenStreetMap contributors',
+  )
 
   await context.grantPermissions(['geolocation'])
   await context.setGeolocation(RIGA)
@@ -177,14 +178,16 @@ test('a long OpenStreetMap list asks where to look from before listing the 50 ne
   await expect(
     page.getByText('Choose where to look from to see the 50 nearest places.'),
   ).toBeVisible()
+  // Nothing from OpenStreetMap listed yet, so no credit yet.
   await expect(rowLabels(page)).toHaveCount(0)
-  await expect(credit(page)).toBeVisible()
+  await expect(credit(page)).toHaveCount(0)
 
   await context.grantPermissions(['geolocation'])
   await context.setGeolocation(RIGA)
   await page.getByRole('button', { name: 'Use my location' }).click()
   await expect(rowLabels(page)).toHaveCount(50)
   await expect(rowLabels(page).first()).toHaveText('Vieta 100')
+  await expect(credit(page)).toBeVisible()
 })
 
 test("an OpenStreetMap place's page: its hours as written, Call, Directions, Website, and the credit", async ({
@@ -196,7 +199,6 @@ test("an OpenStreetMap place's page: its hours as written, Call, Directions, Web
   await page.getByRole('link', { name: /Motocentrs/ }).click()
   await expect(page.getByRole('heading', { name: 'Motocentrs', level: 1 })).toBeVisible()
   await expect(page.locator('.sub-head .eyebrow')).toHaveText('Shops')
-  await expect(page.getByText('From OpenStreetMap', { exact: true })).toBeVisible()
   await expect(page.getByText('Mo-Fr 10:00-19:00; Sa 10:00-15:00')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Call' })).toHaveAttribute('href', 'tel:+37120000005')
   await expect(page.getByRole('link', { name: 'Directions' })).toHaveAttribute(
@@ -211,6 +213,8 @@ test("an OpenStreetMap place's page: its hours as written, Call, Directions, Web
     page.getByText('Details from OpenStreetMap can be out of date.', { exact: false }),
   ).toBeVisible()
   await expect(credit(page)).toHaveAttribute('href', COPYRIGHT)
+  // The last thing on the page.
+  await expect(page.locator('.place-actions + .osm-credit:last-child')).toBeVisible()
   expect(errors).toEqual([])
 })
 

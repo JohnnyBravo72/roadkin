@@ -50,10 +50,9 @@ test('downloads the map only when it opens, credits OpenStreetMap and drops a pi
   expect(addresses.some((a) => /maplibre/.test(a))).toBe(true)
   expect(addresses).toContain('https://tiles.openfreemap.org/styles/liberty')
 
-  // The credit: shown in full (never an (i) button), with our wording, not OpenFreeMap's.
-  const credit = picker(page).locator('.maplibregl-ctrl-attrib')
+  // The credit: in full when the map opens, with our wording, not OpenFreeMap's.
+  const credit = picker(page).locator('.map-credit')
   await expect(credit).toBeVisible()
-  await expect(credit).not.toHaveClass(/maplibregl-compact/)
   await expect(credit.getByRole('link', { name: 'OpenFreeMap' })).toHaveAttribute(
     'href',
     'https://openfreemap.org',
@@ -74,6 +73,16 @@ test('downloads the map only when it opens, credits OpenStreetMap and drops a pi
   await expect(picker(page).getByText('Pin placed.')).toBeVisible()
   await expect(picker(page).locator('.map-pin')).toBeVisible()
   await expect(useButton(page)).toBeEnabled()
+  // Touching the map folded the credit into (i), which shows it again; the next touch folds it.
+  const showCredit = credit.getByRole('button', { name: 'Show the map credit' })
+  const osm = credit.getByRole('link', { name: '© OpenStreetMap contributors' })
+  await expect(osm).toBeHidden()
+  await showCredit.click()
+  await expect(osm).toBeVisible()
+  await expect(showCredit).toBeHidden()
+  await tapMap(page, 0.3, 0.4)
+  await expect(osm).toBeHidden()
+  await expect(showCredit).toBeVisible()
   // No position is known (location not allowed), so there is no hint.
   await expect(hint(page)).toHaveCount(0)
 
@@ -84,6 +93,19 @@ test('downloads the map only when it opens, credits OpenStreetMap and drops a pi
   await picker(page).scrollIntoViewIfNeeded()
   await expectTouchTargets(page)
   expect(errors).toEqual([])
+})
+
+test('the credit folds into (i) by itself after 5 seconds', async ({ page, context }) => {
+  await fakeOpenFreeMap(context)
+  await page.goto('/style-check')
+  await openMap(page)
+  await mapBox(page)
+  const credit = picker(page).locator('.map-credit')
+  await expect(credit.getByRole('link')).toHaveCount(3)
+  const showCredit = credit.getByRole('button', { name: 'Show the map credit' })
+  await expect(showCredit).toBeVisible({ timeout: 10_000 })
+  await expect(credit.getByRole('link')).toHaveCount(0)
+  await expectTouchTargets(page)
 })
 
 test('a pin near the phone asks to meet at a public place; dragging it away removes the hint', async ({
