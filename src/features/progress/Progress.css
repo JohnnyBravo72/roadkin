@@ -1,0 +1,214 @@
+/* Rings and the year calendar on Progress and Awards (M8 task 6; DESIGN.md: 12 px rings with round
+   ends on a night-3 track, the numbers beside them; a square per day in four steps of cyan). */
+.ridden {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rings-card,
+.year {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.span-steps {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: center;
+}
+
+.span-steps b {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.span-steps b::first-letter {
+  text-transform: uppercase;
+}
+
+.span-steps .iconbtn:disabled {
+  opacity: 0.35;
+}
+
+.rings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.rings__art {
+  flex: none;
+  width: 120px;
+  height: 120px;
+}
+
+.rings__art circle {
+  fill: none;
+  stroke-width: 12;
+}
+
+.rings__track {
+  stroke: var(--night-3);
+}
+
+.rings__fill {
+  stroke-linecap: round;
+  animation: ring-in 0.6s ease-out;
+}
+
+.rings__fill--km {
+  stroke: var(--visor);
+}
+
+.rings__fill--days {
+  stroke: var(--moss);
+}
+
+@keyframes ring-in {
+  from {
+    stroke-dasharray: 0 200;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rings__fill {
+    animation: none;
+  }
+}
+
+.rings__numbers {
+  display: flex;
+  flex: 1 1 150px;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+}
+
+.rings__numbers dt {
+  color: var(--muted);
+  font-size: var(--fs-body-s);
+}
+
+.rings__numbers dd {
+  margin: 0;
+  font-size: var(--fs-display-m);
+  font-weight: 700;
+}
+
+.rings__numbers .is-km dd {
+  color: var(--visor);
+}
+
+.rings__numbers .is-days dd {
+  color: var(--moss);
+}
+
+/* ---------- the year ---------- */
+.year__months {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 12px;
+}
+
+.year__month {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: var(--touch-min);
+  padding: 0;
+  text-align: left;
+}
+
+.year__month:disabled {
+  opacity: 1;
+}
+
+.year__month b {
+  color: var(--muted);
+  font-size: var(--fs-body-xs);
+}
+
+.year__month:enabled b {
+  color: var(--paper);
+}
+
+.year__days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  width: 100%;
+}
+
+.year__days i,
+.year__key i {
+  aspect-ratio: 1;
+  border-radius: 3px;
+  background: var(--night-3);
+}
+
+.year i[data-km='1'] {
+  background: var(--visor-s1);
+}
+
+.year i[data-km='2'] {
+  background: var(--visor-s2);
+}
+
+.year i[data-km='3'] {
+  background: var(--visor-s3);
+}
+
+.year i[data-km='4'] {
+  background: var(--visor);
+}
+
+.year__key {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: var(--fs-body-xs);
+}
+
+.year__key i {
+  width: 12px;
+}
+
+/* ---------- a month's sheet ---------- */
+.month-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.month-sheet ul {
+  margin: 0;
+  list-style: none;
+}
+
+.month-sheet h2 {
+  padding-right: 52px; /* the sheet's close button */
+}
+
+.month-sheet h2::first-letter {
+  text-transform: uppercase;
+}
+
+.month-sheet h3 {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+  font-size: var(--fs-body);
+}
+
+/* ---------- Edit goals: 1 to 7, each wide enough for a finger ---------- */
+.chips--days .chip {
+  justify-content: center;
+  min-width: var(--touch-min);
+}

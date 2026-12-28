@@ -3277,5 +3277,56 @@
       "suspended": "Tavs konts ir apturēts, tāpēc ziņot nevar. SOS joprojām darbojas.",
       "failed": "Neizdevās. Pārbaudi savienojumu un mēģini vēlreiz."
     }
+  },
+  "goals": {
+    "title": "Braukšana",
+    "span": "Rādīt",
+    "spans": {
+      "day": "Diena",
+      "week": "Nedēļa",
+      "month": "Mēnesis",
+      "year": "Gads"
+    },
+    "now": {
+      "day": "Šodien",
+      "week": "Šonedēļ",
+      "month": "Šomēnes",
+      "year": "Šogad"
+    },
+    "before": "Iepriekšējais",
+    "after": "Nākamais",
+    "distance": "Attālums",
+    "rideDays": "Braukšanas dienas",
+    "km": "{{km}} km",
+    "kmOf": "{{km}} no {{goal}} km",
+    "daysOf": "{{days}} no {{goal}}",
+    "paused": "Tavi mērķi ir apturēti.",
+    "pausedUntil": "Tavi mērķi ir apturēti. Pēdējā diena: {{day}}.",
+    "edit": "Mainīt mērķus",
+    "set": "Izvēlies savus mērķus",
+    "calendar": "Gada kalendārs",
+    "daysRidden_zero": "{{count}} braukšanas dienu",
+    "daysRidden_one": "{{count}} braukšanas diena",
+    "daysRidden_other": "{{count}} braukšanas dienas",
+    "less": "Mazāk km",
+    "more": "Vairāk km",
+    "form": {
+      "title": "Tavi mērķi",
+      "intro": "Tikai tev: neviens tos neredz, un par tiem neko nepiešķir. Atstāj tukšu to, ko nevajag.",
+      "weekKm": "Attālums nedēļā",
+      "weekDays": "Braukšanas dienas nedēļā",
+      "noDays": "Bez mērķa",
+      "daily": "Attāluma mērķis dienai",
+      "dailyHint": "Pievieno dienas skatu ar savu apli.",
+      "dayKm": "Attālums dienā",
+      "pause": "Apturēt manus mērķus",
+      "pauseHint": "Laikam, kad sezona beigusies. Kalendārs turpina skaitīt.",
+      "until": "Pēdējā pauzes diena",
+      "untilNote": "Atstāj tukšu, un pauze ilgs, līdz to izslēgsi.",
+      "untilWrong": "Izvēlies dienu no šodienas līdz gadam uz priekšu.",
+      "kmWrong": "Ieraksti veselus kilometrus, no 1 līdz {{max}}.",
+      "save": "Saglabāt mērķus",
+      "saved": "Mērķi saglabāti."
+    }
   }
 }

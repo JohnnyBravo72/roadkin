@@ -73,6 +73,8 @@ export const paths = {
   /** Behind Home's bell (RK-212). */
   inbox: '/inbox',
   progress: '/progress',
+  /** Edit goals: the rings' (M8 task 6). */
+  goals: '/progress/goals',
   /** How points work (M10 task 3, D27). */
   pointsRules: '/progress/points',
   settings: '/settings',
