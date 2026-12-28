@@ -714,3 +714,9 @@ Version 0.9.34 · **Waiting** · the admin account, on your Android phone, after
 3. Mainīt mērķus: turn on "Attāluma mērķis dienai": Diena appears. Turn on "Apturēt manus mērķus" with a last day: the rings are empty and say until when. Turn it off again.
 4. Gada kalendārs: the drive's day is coloured. Tap its month: the day, its km and the ride; the ride opens.
 5. Nothing shows a speed or a riding time. Read the texts in Latvian.
+
+### 86. The odometer when a ride starts
+Version 0.9.35 · **Waiting** · the admin account, a bike with a service item by km and no odometer reading in the last 30 days (or none at all)
+
+1. Brauciens › Sākt braucienu, with "Ierakstīt šo braucienu" chosen: under the bikes, "Ko rāda odometrs?". Type the reading and save it: the card goes, and Garāža shows the reading and the km left from it.
+2. Without typing anything, "Sākt ierakstu" works too.

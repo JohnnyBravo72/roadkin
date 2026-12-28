@@ -1757,7 +1757,9 @@
       "note": "Ieraksts apstājas, kad telefons nobloķējas, kāds zvana vai atver citu lietotni, un pēc tam turpinās pats. Šī daļa redzama kā neierakstīta un netiek skaitīta. Sagatavo visu pirms izbraukšanas. Spēcīgā saulē telefons var sakarst.",
       "charging": "Telefons netiek uzlādēts.",
       "bike": "Ar kuru motociklu šodien?",
-      "go": "Sākt ierakstu"
+      "go": "Sākt ierakstu",
+      "odometer": "Ko rāda odometrs?",
+      "odometerWhy": "No tā tiek skaitīti apkopes atgādinājumi. Šo vari arī izlaist."
     },
     "card": {
       "on": "Tavs brauciens tiek ierakstīts",

@@ -1,6 +1,7 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 import { INTRO_SEEN_STORAGE_KEY } from './fakeSupabase'
 import { collectErrors, sosButton, startInLanguage } from './helpers'
+import { bike, mockGarageServer, serviceItem } from './garageMock'
 import { mockKinServer } from './kinMock'
 import { mockProfileServer } from './profileMock'
 import { mockRecordServer } from './recordMock'
@@ -474,4 +475,37 @@ test('rides nobody came back for are deleted after 30 days, also with nobody sig
   await page.goto('/sign-in')
   await expect.poll(() => kept(page)).toBe(0)
   expect(server.finished).toEqual([])
+})
+
+test('the odometer is asked for the bike that needs a reading, and never holds the ride up', async ({
+  page,
+}) => {
+  await start(page)
+  const old = bike('Africa Twin', { manufacturer: 'Honda', is_main: true })
+  const fresh = bike('MT-07', { manufacturer: 'Yamaha' })
+  const garage = await mockGarageServer(page, {
+    bikes: [old, fresh],
+    readings: [
+      { bike_id: old.id, km: 15600, read_at: '2026-10-01T10:00:00Z' },
+      { bike_id: fresh.id, km: 900, read_at: new Date().toISOString() },
+    ],
+    items: [
+      serviceItem(old.id, 'oil', { last_done_km: 10000, interval_km: 6000 }),
+      serviceItem(fresh.id, 'oil', { last_done_km: 100, interval_km: 6000 }),
+    ],
+  })
+  await page.goto('/ride')
+  await page.getByRole('button', { name: 'Start ride' }).click()
+  const reading = page.getByRole('textbox', { name: 'What does the odometer say?' })
+  await expect(reading).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Start recording' })).toBeEnabled()
+  await page.getByRole('button', { name: 'Yamaha MT-07' }).click()
+  await expect(reading).toHaveCount(0)
+  await page.getByRole('button', { name: 'Honda Africa Twin' }).click()
+  await reading.fill('16 250')
+  await page.getByRole('button', { name: 'Save reading' }).click()
+  await expect(reading).toHaveCount(0)
+  expect(garage.readings.at(-1)).toMatchObject({ bike_id: old.id, km: 16250 })
+  await page.getByRole('button', { name: 'Start recording' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Recording')
 })

@@ -1738,7 +1738,9 @@
       "note": "Recording pauses when the phone locks, a call comes in or another app opens, and carries on by itself afterwards. That part shows as not recorded and isn't counted. Set it all up before you ride off. In strong sun the phone can get hot.",
       "charging": "Your phone isn't charging.",
       "bike": "Which bike today?",
-      "go": "Start recording"
+      "go": "Start recording",
+      "odometer": "What does the odometer say?",
+      "odometerWhy": "Your service reminders count from it. You can also skip this."
     },
     "card": {
       "on": "Recording your ride",
