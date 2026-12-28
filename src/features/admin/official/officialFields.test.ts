@@ -3,7 +3,6 @@ import type { OfficialFields } from '../../../lib/api/officialChallenges'
 import { officialError } from './officialFields'
 
 const fields = (extra: Partial<OfficialFields> = {}): OfficialFields => ({
-  slug: 'castle-month',
   title: { en: 'Castle month', lv: 'Piļu mēnesis' },
   summary: { en: 'Two castle quests.', lv: 'Divi piļu uzdevumi.' },
   goal: 'quests',
@@ -24,8 +23,7 @@ describe('an official challenge before saving', () => {
     expect(officialError(fields({ goal: 'km', goalValue: 500, points: 0 }))).toBeNull()
   })
 
-  it('needs a short name, a title and a summary in English and Latvian', () => {
-    expect(officialError(fields({ slug: 'Castle Month' }))).toBe('slug')
+  it('needs a title and a summary in English and Latvian', () => {
     expect(officialError(fields({ title: { en: 'Castle month' } }))).toBe('title')
     expect(officialError(fields({ summary: { lv: 'Divi.' } }))).toBe('summary')
   })

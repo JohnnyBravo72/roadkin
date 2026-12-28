@@ -3,6 +3,7 @@ import type { BadgeTone } from './badges'
 import { call, failure, type KinApiResult } from './kin'
 import { TEXT_LANGUAGES } from './partners'
 import type { Texts } from './quests'
+import { insertWithSlug } from './slug'
 
 /**
  * Official and monthly challenges (M11 task 3; supabase/migrations/*_official_challenges.sql).
@@ -16,7 +17,6 @@ export const OFFICIAL_STATUSES = ['draft', 'published', 'retired'] as const
 export type OfficialStatus = (typeof OFFICIAL_STATUSES)[number]
 
 export interface OfficialFields {
-  slug: string
   title: Texts
   summary: Texts
   goal: OfficialGoal
@@ -33,6 +33,8 @@ export interface OfficialFields {
 
 export interface OfficialChallenge extends OfficialFields {
   id: string
+  /** Its short address name (slug.ts); never shown. */
+  slug: string
 }
 
 function texts(value: unknown): Texts {
@@ -81,7 +83,6 @@ const fromRow = (row: Row): OfficialChallenge => ({
 })
 
 const toRow = (fields: OfficialFields) => ({
-  slug: fields.slug,
   title: fields.title,
   summary: fields.summary,
   goal: fields.goal,
@@ -114,21 +115,28 @@ export async function adminOfficialChallenge(
   return { ok: true, value: result.value ? fromRow(result.value as Row) : null }
 }
 
-/** Adds (id null) or saves one: 'taken' for a short name in use, 'locked' for a kept change. */
+/**
+ * Adds one (id null), its short name made from its English title, or saves it: 'locked' for a
+ * change the database keeps.
+ */
 export async function saveOfficialChallenge(
   id: string | null,
   fields: OfficialFields,
-): Promise<KinApiResult<'saved' | 'taken' | 'locked'>> {
+): Promise<KinApiResult<'saved' | 'locked'>> {
   const row = toRow(fields)
-  const run = id
-    ? () => supabase().from('official_challenges').update(row).eq('id', id)
-    : () => supabase().from('official_challenges').insert(row)
+  const table = () => supabase().from('official_challenges')
   try {
-    const { error } = await run()
+    const { error } = id
+      ? await table().update(row).eq('id', id)
+      : await insertWithSlug(
+          fields.title.en ?? '',
+          'challenge',
+          () => table().select('slug'),
+          (slug) => table().insert({ slug, ...row }),
+        )
     if (!error) return { ok: true, value: 'saved' }
-    const { code, message } = error as { code?: string; message?: string }
-    if (code === '23505') return { ok: true, value: 'taken' }
-    if (message === 'challenge.locked') return { ok: true, value: 'locked' }
+    if ((error as { message?: string }).message === 'challenge.locked')
+      return { ok: true, value: 'locked' }
     return failure(error)
   } catch (error) {
     return failure(error)

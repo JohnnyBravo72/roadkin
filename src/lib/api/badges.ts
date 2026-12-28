@@ -2,6 +2,7 @@ import { supabase } from '../supabase'
 import { call, failure, type KinApiResult } from './kin'
 import { TEXT_LANGUAGES } from './partners'
 import type { Texts } from './quests'
+import { insertWithSlug } from './slug'
 
 /**
  * Badges (M11 task 1; supabase/migrations/*_badges.sql, docs/ARCHITECTURE.md §4). Admins with the
@@ -66,7 +67,6 @@ export const BADGE_STATUSES = ['draft', 'published', 'retired'] as const
 export type BadgeStatus = (typeof BADGE_STATUSES)[number]
 
 export interface BadgeFields {
-  slug: string
   category: BadgeCategory
   name: Texts
   how: Texts
@@ -86,6 +86,8 @@ export interface BadgeFields {
 
 export interface Badge extends BadgeFields {
   id: string
+  /** Its short address name (slug.ts); never shown. */
+  slug: string
 }
 
 function texts(value: unknown): Texts {
@@ -140,7 +142,6 @@ const toBadge = (row: BadgeRow): Badge => ({
 })
 
 const toRow = (fields: BadgeFields) => ({
-  slug: fields.slug,
   category: fields.category,
   name: fields.name,
   how: fields.how,
@@ -175,23 +176,27 @@ export async function adminBadge(id: string): Promise<KinApiResult<Badge | null>
 }
 
 /**
- * Adds a badge (id null) or saves one. A slug in use answers 'taken'; a change the database keeps
- * from a published badge (what earns it, what it pays), 'locked'.
+ * Adds a badge (id null), its short name made from its English name, or saves one. A change the
+ * database keeps from a published badge (what earns it, what it pays) answers 'locked'.
  */
 export async function saveBadge(
   id: string | null,
   fields: BadgeFields,
-): Promise<KinApiResult<'saved' | 'taken' | 'locked'>> {
+): Promise<KinApiResult<'saved' | 'locked'>> {
   const row = toRow(fields)
-  const run = id
-    ? () => supabase().from('badges').update(row).eq('id', id)
-    : () => supabase().from('badges').insert(row)
+  const table = () => supabase().from('badges')
   try {
-    const { error } = await run()
+    const { error } = id
+      ? await table().update(row).eq('id', id)
+      : await insertWithSlug(
+          fields.name.en ?? '',
+          'badge',
+          () => table().select('slug'),
+          (slug) => table().insert({ slug, ...row }),
+        )
     if (!error) return { ok: true, value: 'saved' }
-    const { code, message } = error as { code?: string; message?: string }
-    if (code === '23505') return { ok: true, value: 'taken' }
-    if (message === 'badge.locked') return { ok: true, value: 'locked' }
+    if ((error as { message?: string }).message === 'badge.locked')
+      return { ok: true, value: 'locked' }
     return failure(error)
   } catch (error) {
     return failure(error)

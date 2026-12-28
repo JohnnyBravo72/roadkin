@@ -2,6 +2,7 @@ import { supabase } from '../supabase'
 import { call, failure, type KinApiResult } from './kin'
 import { partnerTexts, type PartnerTexts } from './partners'
 import type { PlaceKind } from './places'
+import { slugFrom } from './slug'
 
 /**
  * Pitstop's categories (D86; supabase/migrations/*_partner_categories.sql): riders read the ones
@@ -87,29 +88,15 @@ export async function shownCategories(): Promise<KinApiResult<Category[]>> {
   return { ok: true, value: ((result.value ?? []) as Row[]).map(toCategory) }
 }
 
-/** "Tyres & more" → "tyres-more"; a number after it when that address is taken. */
-export function categorySlug(name: string, taken: string[]): string {
-  const base =
-    name
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .slice(0, 36)
-      .replace(/^-+|-+$/g, '') || 'category'
-  let slug = base
-  for (let n = 2; taken.includes(slug); n += 1) slug = `${base}-${n}`
-  return slug
-}
-
 /** Adds a category at the end, with an address made from its English name; answers the address. */
 export async function addCategory(
   fields: CategoryFields,
   others: Category[],
 ): Promise<KinApiResult<string>> {
-  const slug = categorySlug(
+  const slug = slugFrom(
     fields.name.en ?? '',
     others.map((other) => other.slug),
+    'category',
   )
   const position = Math.max(0, ...others.map((other) => other.position)) + 1
   const result = await call(() =>

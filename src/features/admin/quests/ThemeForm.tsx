@@ -14,22 +14,22 @@ import {
 import { useOnline } from '../../../pwa/useOnline'
 import { THEME_NAME_MAX, themeError, tidyTexts, type ThemeFieldError } from './questFields'
 
-const EMPTY: QuestThemeFields = { slug: '', name: {}, icon: 'wave', position: 0, status: 'draft' }
+const EMPTY: QuestThemeFields = { name: {}, icon: 'wave', position: 0, status: 'draft' }
 
-/** A quest theme (M9 task 3): a short address name, its name in three languages, an icon. */
+/** A quest theme (M9 task 3): its name in three languages and an icon. */
 export function ThemeForm({ theme, onSaved }: { theme: QuestTheme | null; onSaved: () => void }) {
   const { t, i18n } = useTranslation()
   const toast = useToast()
   const online = useOnline()
   const ids = useId()
   const [fields, setFields] = useState<QuestThemeFields>(theme ?? EMPTY)
-  const [error, setError] = useState<ThemeFieldError | 'taken' | 'failed' | null>(null)
+  const [error, setError] = useState<ThemeFieldError | 'failed' | null>(null)
   const [busy, setBusy] = useState(false)
   const languageName = new Intl.DisplayNames([i18n.language], { type: 'language' })
 
   async function save(event: FormEvent) {
     event.preventDefault()
-    const tidy = { ...fields, slug: fields.slug.trim(), name: tidyTexts(fields.name) }
+    const tidy = { ...fields, name: tidyTexts(fields.name) }
     const wrong = themeError(tidy)
     if (wrong) return setError(wrong)
     setBusy(true)
@@ -37,28 +37,12 @@ export function ThemeForm({ theme, onSaved }: { theme: QuestTheme | null; onSave
     const result = await saveQuestTheme(theme?.id ?? null, tidy)
     setBusy(false)
     if (!result.ok) return setError('failed')
-    if (result.value === 'taken') return setError('taken')
     toast(t('admin.quests.themeSaved'))
     onSaved()
   }
 
   return (
     <form className="profile-form" noValidate onSubmit={(event) => void save(event)}>
-      <div className="profile-field">
-        <label className="profile-label" htmlFor={`${ids}-slug`}>
-          {t('admin.quests.fields.slug')}
-        </label>
-        <div className="field">
-          <input
-            id={`${ids}-slug`}
-            autoComplete="off"
-            maxLength={40}
-            value={fields.slug}
-            onChange={(event) => setFields({ ...fields, slug: event.target.value })}
-          />
-        </div>
-        <p className="profile-note">{t('admin.quests.slugNote')}</p>
-      </div>
       {TEXT_LANGUAGES.map((lang) => (
         <div className="profile-field" key={lang}>
           <label className="profile-label" htmlFor={`${ids}-name-${lang}`}>

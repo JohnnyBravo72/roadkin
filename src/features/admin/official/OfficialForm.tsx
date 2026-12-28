@@ -24,7 +24,6 @@ import {
 } from './officialFields'
 
 const EMPTY: OfficialFields = {
-  slug: '',
   title: {},
   summary: {},
   goal: 'quests',
@@ -38,7 +37,7 @@ const EMPTY: OfficialFields = {
   status: 'draft',
 }
 
-type FormError = OfficialFieldError | 'taken' | 'locked' | 'failed'
+type FormError = OfficialFieldError | 'locked' | 'failed'
 
 /**
  * An official challenge (M11 task 3): its words, its goal and days, its points and badge, and a
@@ -87,7 +86,6 @@ export function OfficialForm({
     event.preventDefault()
     const tidy = {
       ...fields,
-      slug: fields.slug.trim(),
       title: tidyTexts(fields.title),
       summary: tidyTexts(fields.summary),
     }
@@ -147,21 +145,6 @@ export function OfficialForm({
     <form className="profile-form" noValidate onSubmit={(event) => void save(event)}>
       <p className="profile-note">{t('admin.official.ethos')}</p>
       {fixed ? <p className="profile-note">{t('admin.official.lockedNote')}</p> : null}
-      <div className="profile-field">
-        <label className="profile-label" htmlFor={`${ids}-slug`}>
-          {t('admin.official.fields.slug')}
-        </label>
-        <div className="field">
-          <input
-            id={`${ids}-slug`}
-            autoComplete="off"
-            maxLength={40}
-            disabled={fixed}
-            value={fields.slug}
-            onChange={(event) => set({ slug: event.target.value })}
-          />
-        </div>
-      </div>
       {textFields('title', OFFICIAL_TITLE_MAX)}
       {textFields('summary', OFFICIAL_SUMMARY_MAX)}
       <div className="profile-field">

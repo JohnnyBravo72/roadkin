@@ -2,16 +2,7 @@ import { BADGE_PAID_RULES, type BadgeFields, type BadgeRule } from '../../../lib
 
 /** What is wrong before saving, as the database would say (supabase/migrations/*_badges.sql). */
 export type BadgeFieldError =
-  | 'slug'
-  | 'name'
-  | 'how'
-  | 'threshold'
-  | 'quest'
-  | 'theme'
-  | 'points'
-  | 'pointsRule'
-  | 'dates'
-  | 'week'
+  'name' | 'how' | 'threshold' | 'quest' | 'theme' | 'points' | 'pointsRule' | 'dates' | 'week'
 
 export const BADGE_NAME_MAX = 40
 export const BADGE_HOW_MAX = 200
@@ -32,7 +23,6 @@ export function mayPay(rule: BadgeRule): boolean {
 }
 
 export function badgeError(fields: BadgeFields): BadgeFieldError | null {
-  if (fields.slug.length > 40 || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(fields.slug)) return 'slug'
   if (!fields.name.en || !fields.name.lv || tooLong(fields.name, BADGE_NAME_MAX)) return 'name'
   if (!fields.how.en || !fields.how.lv || tooLong(fields.how, BADGE_HOW_MAX)) return 'how'
   if (fields.rule === 'quest') {
