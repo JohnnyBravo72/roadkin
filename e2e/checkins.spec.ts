@@ -301,7 +301,7 @@ test('the best recent reading counts, and GPS stops with the screen', async ({ p
   const gps = page.locator('.gps-line')
   await expect(gps).toHaveText("You're here33 m away, GPS ±8 m")
   expect(await watching(page)).toBe(1)
-  await context.setGeolocation({ latitude: 57.08, longitude: 24.03, accuracy: 95 })
+  await context.setGeolocation({ latitude: 57.061, longitude: 24.03, accuracy: 95 })
   await page.waitForTimeout(500)
   await expect(gps).toHaveText("You're here33 m away, GPS ±8 m")
   await page.locator('.backbar button, .backbar a').first().click()
@@ -575,7 +575,13 @@ for (const lang of LANGUAGE_CODES) {
     ).toBeEnabled()
     await fits('camera')
 
+    await context.setGeolocation({ latitude: 57.26, longitude: 24.39, accuracy: 12 })
+    await expect(page.locator('.gps-line')).toHaveClass(/is-here/)
+    await fits('here')
+
+    // Later, far from it.
     await page.clock.install()
+    await page.clock.fastForward(11_000)
     await context.setGeolocation({ latitude: 57.75, longitude: 24.36, accuracy: 95 })
     await page.waitForTimeout(500)
     await fits('gps')

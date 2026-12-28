@@ -163,7 +163,7 @@ function CheckinFlow({
   /** The quest's points, to say when the day's 1 000 left fewer. */
   questPointsMax: number
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const online = useOnline()
   const toast = useToast()
   const toQuest = useGoBack(questPath(questId))
@@ -385,7 +385,15 @@ function CheckinFlow({
       <p className="form-msg" role="alert">
         <Icon name="alert" />
         {state.problem === 'tooFar'
-          ? t('quests.checkin.tooFar', { count: state.distance ?? 0, radius: checkpoint.radiusM })
+          ? (state.distance ?? 0) < 1000
+            ? t('quests.checkin.tooFar', {
+                count: state.distance ?? 0,
+                radius: checkpoint.radiusM,
+              })
+            : t('quests.checkin.tooFarKm', {
+                km: Math.round((state.distance ?? 0) / 1000).toLocaleString(i18n.language),
+                radius: checkpoint.radiusM,
+              })
           : t(`quests.checkin.${state.problem}`)}
       </p>
       {retries ? (

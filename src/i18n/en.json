@@ -2626,6 +2626,7 @@
       "review": "That was the last one. Your check-ins are waiting for review; you'll get a notification when they're checked.",
       "tooFar_one": "You're {{count}} m from the stop. Get within {{radius}} m of it, then try again.",
       "tooFar_other": "You're {{count}} m from the stop. Get within {{radius}} m of it, then try again.",
+      "tooFarKm": "You're {{km}} km from the stop. Get within {{radius}} m of it, then try again.",
       "poorAccuracy": "GPS isn't accurate enough here yet: it has to be within 100 m. Your photo is kept. Move away from tall buildings and trees, then try again.",
       "outOfOrder": "This quest goes in order: check in at the stops before this one first.",
       "already": "You've already checked in here.",

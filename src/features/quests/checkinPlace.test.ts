@@ -35,4 +35,10 @@ describe('the best recent reading', () => {
     expect(bestRecent([at(0, 8), at(4000, 8)])).toMatchObject({ at: 4000 })
     expect(bestRecent([at(0, 8), at(11_000, 60)])).toMatchObject({ at: 11_000 })
   })
+
+  it('leaves out where the rider was before they moved', () => {
+    const before = { ...north(200, 8), at: 0 }
+    expect(bestRecent([before, { ...north(100, 12), at: 4000 }])).toMatchObject({ at: 4000 })
+    expect(bestRecent([before, { ...north(100, 95), at: 4000 }])).toMatchObject({ at: 0 })
+  })
 })

@@ -2665,6 +2665,7 @@
       "tooFar_zero": "Līdz kontrolpunktam ir {{count}} m. Pietuvojies tam līdz {{radius}} m un mēģini vēlreiz.",
       "tooFar_one": "Līdz kontrolpunktam ir {{count}} m. Pietuvojies tam līdz {{radius}} m un mēģini vēlreiz.",
       "tooFar_other": "Līdz kontrolpunktam ir {{count}} m. Pietuvojies tam līdz {{radius}} m un mēģini vēlreiz.",
+      "tooFarKm": "Līdz kontrolpunktam ir {{km}} km. Pietuvojies tam līdz {{radius}} m un mēģini vēlreiz.",
       "poorAccuracy": "GPS šeit vēl nav pietiekami precīzs: vajag 100 m robežās. Foto ir saglabāts. Paej tālāk no augstām ēkām un kokiem un mēģini vēlreiz.",
       "outOfOrder": "Šis uzdevums ir pēc kārtas: vispirms atzīmējies iepriekšējos kontrolpunktos.",
       "already": "Šis kontrolpunkts tev jau ir atzīmēts.",

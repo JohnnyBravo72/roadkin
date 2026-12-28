@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { kmBetween } from '../quests/distance'
 import type { PositionProblem } from './usePhonePosition'
 
 /** One reading of the phone's position; `accuracy` in metres, `at` when it came (Date.now()). */
@@ -14,12 +15,21 @@ const RECENT_MS = 10_000
 /** With no reading for this long the last one no longer counts, and the phone is asked afresh. */
 export const QUIET_MS = 60_000
 
-/** The most accurate of the last seconds' readings: one poor reading doesn't undo a good one. */
+/**
+ * The most accurate of the last seconds' readings: one poor reading doesn't undo a good one. An
+ * older one counts only while it agrees with the newest, their circles touching; otherwise the
+ * rider has moved on since.
+ */
 export function bestRecent(readings: Reading[]): Reading | null {
   const newest = readings.at(-1)
   if (!newest) return null
   return readings
-    .filter((reading) => newest.at - reading.at <= RECENT_MS)
+    .filter(
+      (one) =>
+        newest.at - one.at <= RECENT_MS &&
+        kmBetween([one.lng, one.lat], [newest.lng, newest.lat]) * 1000 <=
+          one.accuracy + newest.accuracy,
+    )
     .reduce((best, reading) => (reading.accuracy <= best.accuracy ? reading : best))
 }
 
