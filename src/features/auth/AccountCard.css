@@ -16,3 +16,14 @@
   font-size: var(--fs-body-xs);
   color: var(--muted);
 }
+
+/* Signing out with rides not sent yet. */
+.account-unsent {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.account-unsent p {
+  margin: 0;
+}

@@ -169,7 +169,15 @@
       "everywhereNote": "Citās ierīcēs izrakstīšanās notiks stundas laikā.",
       "signedOut": "Tu esi izrakstījies.",
       "signedOutEverywhere": "Izrakstījies visās ierīcēs.",
-      "deleteAccount": "Dzēst kontu"
+      "deleteAccount": "Dzēst kontu",
+      "unsent": {
+        "title": "Izrakstīties?",
+        "text_zero": "{{count}} braucienu vēl nav nosūtīti. Ja tagad izrakstīsies, tie tiks dzēsti.",
+        "text_one": "{{count}} brauciens vēl nav nosūtīts. Ja tagad izrakstīsies, tas tiks dzēsts.",
+        "text_other": "{{count}} braucieni vēl nav nosūtīti. Ja tagad izrakstīsies, tie tiks dzēsti.",
+        "stay": "Palikt kontā",
+        "delete": "Izrakstīties un dzēst"
+      }
     },
     "guestAgeTitle": "Vai tev ir 16 vai vairāk gadu?",
     "guestAgeText": "RoadKin ir braucējiem, kuriem ir 16 vai vairāk gadu, arī viesiem.",
@@ -1720,7 +1728,7 @@
       "saving": "Saglabā braucienu…",
       "saved": "Brauciens saglabāts",
       "later": "Brauciens glabājas šajā telefonā",
-      "laterText": "Tas tiks nosūtīts pats, tiklīdz būs savienojums. Līdz tam neizraksties.",
+      "laterText": "Tas tiks nosūtīts pats, tiklīdz būs savienojums.",
       "refused": "Braucienu neizdevās saglabāt",
       "refusedText": "Tas joprojām ir šajā telefonā.",
       "tooShort": "Par īsu, lai saglabātu",

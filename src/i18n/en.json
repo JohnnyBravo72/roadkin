@@ -169,7 +169,14 @@
       "everywhereNote": "Other devices are signed out within an hour.",
       "signedOut": "Signed out.",
       "signedOutEverywhere": "Signed out on all devices.",
-      "deleteAccount": "Delete account"
+      "deleteAccount": "Delete account",
+      "unsent": {
+        "title": "Sign out?",
+        "text_one": "{{count}} ride hasn't been sent yet. If you sign out now, it will be deleted.",
+        "text_other": "{{count}} rides haven't been sent yet. If you sign out now, they will be deleted.",
+        "stay": "Stay signed in",
+        "delete": "Sign out and delete"
+      }
     },
     "guestAgeTitle": "Are you 16 or older?",
     "guestAgeText": "RoadKin is for riders who are 16 or older, also as a guest.",
@@ -1702,7 +1709,7 @@
       "saving": "Saving your ride…",
       "saved": "Ride saved",
       "later": "Ride kept on this phone",
-      "laterText": "It's sent by itself once there is a connection. Don't sign out before that.",
+      "laterText": "It's sent by itself once there is a connection.",
       "refused": "The ride couldn't be saved",
       "refusedText": "It's still on this phone.",
       "tooShort": "Too short to save",

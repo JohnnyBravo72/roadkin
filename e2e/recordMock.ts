@@ -12,6 +12,8 @@ export interface FinishCall {
   gaps: [number, number][]
   moving_s: number
   ended_by: string
+  /** Whose session sent it. */
+  by: string
 }
 
 export interface RecordServer {
@@ -75,7 +77,9 @@ export async function mockRecordServer(page: Page, riding: RidingServer): Promis
       }
       if (!server.reachable) return route.abort()
       if (server.refuses) return json({ code: '22023', message: 'ride.track' }, 400)
-      server.finished.push(body)
+      const token = request.headers().authorization.split('.')[1]
+      const by = (JSON.parse(Buffer.from(token, 'base64url').toString()) as { sub: string }).sub
+      server.finished.push({ ...body, by })
       riding.riding = null
       return json(1234)
     },

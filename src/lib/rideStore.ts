@@ -4,9 +4,21 @@
  * over every few seconds, and its points in batches, only ever added to. So a phone that dies loses
  * a few seconds.
  *
- * It holds where the rider was: gone once the ride is sent or discarded, and on sign-out.
+ * It holds where the rider was: gone once the ride is sent or discarded, and when the rider signs out
+ * knowing it (AccountCard). Signed out without choosing to, the rides stay for that rider only, at
+ * most KEPT_FOR_MS after their end.
  */
 const NAME = 'roadkin.rides'
+/** The server takes a ride a little longer than this (*_rides_sent_later.sql). */
+export const KEPT_FOR_MS = 30 * 24 * 3_600_000
+
+/** What every kept ride has; the rest is the recorder's. */
+export interface Kept {
+  id: string
+  riderId: string
+  startedAt: number
+  endedAt: number | null
+}
 
 let opening: Promise<IDBDatabase> | null = null
 
@@ -46,7 +58,7 @@ async function run<T>(
 }
 
 /** Keeps the ride as it stands, with the points that came since the last time. */
-export async function keepRide<R extends { id: string }>(ride: R, newPoints: readonly unknown[]) {
+export async function keepRide<R extends Kept>(ride: R, newPoints: readonly unknown[]) {
   await run('readwrite', (rides, points) => {
     rides.put(ride)
     if (newPoints.length) points.add({ ride: ride.id, batch: newPoints })
@@ -74,15 +86,18 @@ export async function dropRide(rideId: string): Promise<void> {
   })
 }
 
-/** Signing out, or deleting the account: nothing about where the rider was stays on the phone. */
-export async function forgetKeptRides(): Promise<void> {
+async function dropWhere(gone: (ride: Kept) => boolean): Promise<void> {
   if (typeof indexedDB === 'undefined') return
   try {
-    await run('readwrite', (rides, points) => {
-      rides.clear()
-      points.clear()
-    })
+    for (const ride of await keptRides<Kept>()) if (gone(ride)) await dropRide(ride.id)
   } catch {
-    // Nothing was kept.
+    // No storage, so nothing was kept.
   }
 }
+
+/** The rider chose to sign out, or deleted the account. Another rider's rides aren't touched. */
+export const forgetRidesOf = (riderId: string) => dropWhere((ride) => ride.riderId === riderId)
+
+/** Whoever they belong to and whoever is signed in: too old to send. */
+export const forgetOldRides = (now: number) =>
+  dropWhere((ride) => (ride.endedAt ?? ride.startedAt) < now - KEPT_FOR_MS)
