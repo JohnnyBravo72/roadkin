@@ -20,7 +20,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin-top: 8px;
+  margin-top: 16px;
 }
 
 .sub-head__intro {
@@ -32,6 +32,32 @@
 /* Clear of riding mode's larger SOS pill, which reaches below the first row. */
 :root[data-riding] .screen-intro {
   margin-top: 14px;
+}
+
+/* Nothing here yet, on a calm screen (friends, inbox, chat, Garage). */
+.quiet-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 28px 20px 20px;
+  text-align: center;
+}
+
+.quiet-empty__icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--night-3);
+  color: var(--paper-soft);
+}
+
+.quiet-empty p {
+  margin: 0;
+  max-width: 32ch;
+  color: var(--paper-soft);
 }
 
 /* ---------- "Soon" cards: dashed and muted, never tappable ---------- */

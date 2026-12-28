@@ -555,7 +555,7 @@ export function RideOutForm({
       ) : null}
 
       <section className="ride-form__preview" aria-labelledby={`${ids}-preview`}>
-        <h2 className="profile-label" id={`${ids}-preview`}>
+        <h2 className="h-m" id={`${ids}-preview`}>
           {t('rideOut.form.preview')}
         </h2>
         <RideOutCard ride={preview} preview now={now} />

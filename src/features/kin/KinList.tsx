@@ -1,5 +1,9 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { QuietEmpty } from '../../components/screen/QuietEmpty'
+import { Link } from 'react-router'
+import { kinTabPath } from '../../app/paths'
+import { Icon } from '../../components/icons/Icon'
 import { useToast } from '../../components/toast/toastContext'
 import { removeKin, type Kin, type KinErrorKey } from '../../lib/api/kin'
 import { useOnline } from '../../pwa/useOnline'
@@ -37,7 +41,12 @@ export function KinList({ state, reload }: KinListProps) {
           </button>
         </div>
       ) : state.kin.length === 0 ? (
-        <p className="kin-note">{t('kin.list.empty')}</p>
+        <QuietEmpty icon="users" text={t('kin.list.empty')}>
+          <Link className="btn btn-ghost" to={kinTabPath('find')}>
+            <Icon name="search" />
+            {t('kin.find.title')}
+          </Link>
+        </QuietEmpty>
       ) : (
         <ul className="kin-list__items">
           {state.kin.map((kin) => (

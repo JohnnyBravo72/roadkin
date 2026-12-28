@@ -86,10 +86,16 @@ a.inbox-row:focus-visible {
 
 .inbox-row:has(.report-button) {
   flex-wrap: wrap;
+  gap: 0 14px;
+}
+
+/* The text keeps the whole line; the report link stands under it. */
+.inbox-row:has(.report-button) .inbox-row__text {
+  flex-basis: calc(100% - 60px);
 }
 
 .inbox-row .report-button {
-  margin-left: 38px;
+  margin-left: 35px;
 }
 
 .inbox-row__dot {

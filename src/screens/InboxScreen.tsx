@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { paths } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
+import { QuietEmpty } from '../components/screen/QuietEmpty'
 import { SubScreen } from '../components/screen/SubScreen'
 import { useAuth } from '../features/auth/authContext'
 import { SignInFirst } from '../features/auth/SignInFirst'
@@ -67,7 +68,9 @@ function Inbox() {
       </>
     )
   }
-  if (state.entries.length === 0) return <p className="screen-note">{t('inbox.empty')}</p>
+  if (state.entries.length === 0) {
+    return <QuietEmpty icon="bell" text={t('inbox.empty')} />
+  }
 
   return (
     <>
