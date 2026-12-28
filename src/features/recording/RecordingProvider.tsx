@@ -2,7 +2,15 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { useLocation, useNavigate } from 'react-router'
 import { paths } from '../../app/paths'
 import { discardRide, saveRide, startRide, stillRecording } from '../../lib/api/rides'
-import { dropRide, keepRide, keptPoints, keptRides } from '../../lib/rideStore'
+import {
+  dropRide,
+  forgetOldRides,
+  forgetRidesOf,
+  keepRide,
+  keptPoints,
+  keptRides,
+  type Kept,
+} from '../../lib/rideStore'
 import { holdUpdatePrompt } from '../../pwa/updateHold'
 import { useAuth } from '../auth/authContext'
 import { chime } from './chime'
@@ -33,14 +41,12 @@ const TICK_MS = 5_000
 /** Without moving for this long the ride is over (RK-213 makes it 30 or 60). */
 const STOP_AFTER_MS = 30 * 60_000
 const ASK_BEFORE_MS = 2 * 60_000
+/** Signing out waits this long for rides to be sent, then asks. */
+const SEND_PATIENCE_MS = 15_000
 
 /** A ride as it is kept on the phone. */
-interface KeptRide {
-  id: string
-  riderId: string
+interface KeptRide extends Kept {
   bikeId: string | null
-  startedAt: number
-  endedAt: number | null
   endedBy: EndedBy | null
   log: RideLog
   /** recording, stopped (Save or Discard to choose), waiting (to be sent), refused by the server. */
@@ -80,7 +86,11 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
   const interrupted = useRef(false)
   const signalAt = useRef(0)
   const signalling = useRef(false)
-  const sending = useRef(false)
+  const sending = useRef<Promise<void> | null>(null)
+  /** Whose rides these are: nobody else ever sends or sees them. */
+  const rider = useRef<string | null>(null)
+  /** This rider is leaving by choice: nothing more is written for them. */
+  const leaving = useRef<string | null>(null)
   /** The points of rides the phone's storage refused, until they are sent. */
   const onlyInMemory = useRef(new Map<string, readonly RidePoint[]>())
   const chimed = useRef(false)
@@ -91,7 +101,7 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const keep = useCallback(() => {
-    if (!current.current) return
+    if (!current.current || leaving.current === current.current.riderId) return
     const batch = unkept.current
     unkept.current = []
     keptAt.current = Date.now()
@@ -115,9 +125,13 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
     if (answer.status === 'saved') {
       setOthers((all) => all.filter((other) => other.id !== one.id))
       setTold((n) => n + 1)
-      quietly(dropRide(one.id))
       onlyInMemory.current.delete(one.id)
-    } else if (answer.status === 'refused') {
+      await dropRide(one.id).catch(() => {})
+    } else if (
+      answer.status === 'refused' &&
+      rider.current === one.riderId &&
+      leaving.current !== one.riderId
+    ) {
       const refused = { ...one, phase: 'refused' as const }
       setOthers((all) => all.map((other) => (other.id === one.id ? refused : other)))
       quietly(keepRide(refused, []))
@@ -145,8 +159,10 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
       const waiting: KeptRide = { ...over, phase: 'waiting' }
       setEnded({ status: 'saving', distanceM, endedBy })
       await keepRide(waiting, batch).catch(() => onlyInMemory.current.set(waiting.id, itsPoints))
+      if (rider.current !== waiting.riderId) return
       setOthers((all) => [...all, waiting])
       const answer = await send(waiting, itsPoints)
+      if (rider.current !== waiting.riderId) return
       setEnded({
         status: answer.status,
         distanceM: answer.status === 'saved' ? answer.distanceM : distanceM,
@@ -160,24 +176,67 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     waitingRides.current = others.filter((other) => other.phase === 'waiting')
   }, [others])
-  const sendWaiting = useCallback(async () => {
-    if (sending.current || !navigator.onLine) return
-    sending.current = true
-    try {
-      for (const one of waitingRides.current) {
-        const itsPoints = onlyInMemory.current.get(one.id) ?? (await keptPoints<RidePoint>(one.id))
-        if ((await send(one, itsPoints)).status === 'later') break
+  const sendWaiting = useCallback(() => {
+    if (sending.current) return sending.current
+    if (!navigator.onLine) return Promise.resolve()
+    const work = async () => {
+      try {
+        for (const one of waitingRides.current) {
+          const itsPoints =
+            onlyInMemory.current.get(one.id) ?? (await keptPoints<RidePoint>(one.id))
+          // Signed out meanwhile, or another rider in: it isn't theirs to send.
+          if (one.riderId !== rider.current) return
+          if ((await send(one, itsPoints)).status === 'later') return
+        }
+      } catch {
+        // The phone's storage didn't answer: next time.
       }
-    } catch {
-      // The phone's storage didn't answer: next time.
     }
-    sending.current = false
+    sending.current = work().finally(() => (sending.current = null))
+    return sending.current
   }, [send])
+
+  const sendUnsent = useCallback(async () => {
+    const mine = rider.current
+    if (!mine) return 0
+    await Promise.race([
+      sendWaiting(),
+      new Promise((resolve) => setTimeout(resolve, SEND_PATIENCE_MS)),
+    ])
+    const left = new Set(onlyInMemory.current.keys())
+    // Still recording, or stopped with Save to choose: not sent either.
+    if (current.current) left.add(current.current.id)
+    const kept = await keptRides<KeptRide>().catch(() => [])
+    for (const one of kept) if (one.riderId === mine) left.add(one.id)
+    return left.size
+  }, [sendWaiting])
+
+  const leave = useCallback<RecordingState['leave']>(async (work, happened) => {
+    const mine = rider.current
+    leaving.current = mine
+    const result = await work()
+    if (happened(result)) {
+      if (mine) await forgetRidesOf(mine)
+    } else leaving.current = null
+    return result
+  }, [])
+
+  // Rides nobody came back for (D94), also with nobody signed in.
+  useEffect(() => {
+    const forget = () => {
+      if (document.visibilityState !== 'hidden') void forgetOldRides(Date.now())
+    }
+    forget()
+    document.addEventListener('visibilitychange', forget)
+    return () => document.removeEventListener('visibilitychange', forget)
+  }, [])
 
   // ---------- what the phone kept ----------
   useEffect(() => {
     if (!riderId) return
     const unwritten = onlyInMemory.current
+    rider.current = riderId
+    leaving.current = null
     let live = true
     void (async () => {
       try {
@@ -198,8 +257,11 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
       if (live) setReadFor(riderId)
     })()
     return () => {
-      // Another rider, or signed out: nothing of this one's is left in memory.
+      // Another rider, or signed out: nothing of this one's is left in memory. Signed out without
+      // choosing to, the ride so far is kept for when they are back.
       live = false
+      if (leaving.current !== riderId) keep()
+      rider.current = null
       current.current = null
       points.current = []
       unkept.current = []
@@ -209,7 +271,7 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
       setEnded(null)
       setReadFor(null)
     }
-  }, [riderId, change])
+  }, [riderId, change, keep])
 
   useEffect(() => {
     if (!ready) return
@@ -226,13 +288,13 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
   }, [ready, sendWaiting])
 
   // Opened again with a ride open: straight to it, once, from the start screen or the Ride tab.
-  const shown = useRef(false)
+  const shownTo = useRef<string | null>(null)
   useEffect(() => {
-    if (!ready || shown.current) return
-    shown.current = true
+    if (!ready || shownTo.current === riderId) return
+    shownTo.current = riderId
     if (current.current && (pathname === paths.home || pathname === paths.ride))
       void navigate(paths.record)
-  }, [ready, pathname, navigate])
+  }, [ready, riderId, pathname, navigate])
 
   // ---------- recording ----------
   const running = ride?.phase === 'recording'
@@ -458,6 +520,8 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
       discard,
       seen,
       dropRefused,
+      sendUnsent,
+      leave,
     }
   }, [
     ready,
@@ -473,6 +537,8 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
     discard,
     seen,
     dropRefused,
+    sendUnsent,
+    leave,
     ended,
     told,
   ])

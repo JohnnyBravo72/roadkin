@@ -6,7 +6,14 @@ import { mockProfileServer } from './profileMock'
 import { mockRecordServer } from './recordMock'
 import { mockRideOutServer } from './rideOutMock'
 import { mockRidingServer } from './ridingMock'
-import { mockSupabaseAuth, startSignedIn } from './supabaseMock'
+import {
+  authError,
+  expireSession,
+  mockSupabaseAuth,
+  RIDER,
+  SESSION_STORAGE_KEY,
+  startSignedIn,
+} from './supabaseMock'
 
 /**
  * Record (M8 task 3; D69, D93), with a made-up ride, an emulated GPS and clock: it carries on by
@@ -52,7 +59,7 @@ const setHidden = (page: Page, hidden: boolean) =>
   }, hidden)
 
 async function start(page: Page, language = 'en') {
-  await mockSupabaseAuth(page)
+  const auth = await mockSupabaseAuth(page)
   await mockProfileServer(page, { display_name: 'Mārtiņš Ozols' })
   await mockKinServer(page, {})
   await mockRideOutServer(page, { rides: [] })
@@ -62,7 +69,7 @@ async function start(page: Page, language = 'en') {
   await page.clock.install({ time: new Date('2026-12-28T10:00:00Z') })
   await startInLanguage(page, language)
   await startSignedIn(page)
-  return server
+  return Object.assign(server, { auth })
 }
 
 async function startRecording(page: Page) {
@@ -295,4 +302,176 @@ test('while Record is closed Start ride is as before; Just ride records nothing'
   await page.getByRole('dialog').getByRole('button', { name: 'Start ride' }).click()
   await expect(page.getByText(/^Riding · only safety alerts/)).toBeVisible()
   expect(server.started).toEqual([])
+})
+
+// ---------- signing out with rides not sent yet (D94) ----------
+
+/** Rides in this phone's storage, whoever they belong to. */
+const kept = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<number>((resolve, reject) => {
+        const request = indexedDB.open('roadkin.rides', 1)
+        request.onerror = () => reject(new Error('indexedDB'))
+        request.onsuccess = () => {
+          const count = request.result.transaction('rides').objectStore('rides').count()
+          count.onsuccess = () => {
+            request.result.close()
+            resolve(count.result)
+          }
+        }
+      }),
+  )
+
+/** A saved ride that couldn't be sent. */
+async function leaveOneUnsent(page: Page, context: BrowserContext, server: { reachable: boolean }) {
+  await startRecording(page)
+  await ride(page, context, 0, 20, 30)
+  server.reachable = false
+  await stop(page)
+  await page.getByRole('button', { name: 'Save ride' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ride kept on this phone')
+}
+
+/** Signed out without choosing to: the server no longer accepts this session. */
+async function endSession(page: Page, auth: Awaited<ReturnType<typeof mockSupabaseAuth>>) {
+  auth.answer('token:refresh_token', authError(400, 'refresh_token_not_found'))
+  await expireSession(page)
+  await page.clock.runFor(35_000)
+  await expect
+    .poll(() => page.evaluate((key) => localStorage.getItem(key), SESSION_STORAGE_KEY))
+    .toBeNull()
+}
+
+test('Sign out sends the rides first, and says nothing if that works', async ({
+  page,
+  context,
+}) => {
+  const server = await start(page)
+  await leaveOneUnsent(page, context, server)
+  await page.goto('/settings/account')
+  await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible()
+  await expect.poll(() => kept(page)).toBe(1)
+  server.reachable = true
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click()
+  await expect(page).toHaveURL(/sign-in/)
+  expect(server.finished).toHaveLength(1)
+  expect(await kept(page)).toBe(0)
+})
+
+test("Sign out with a ride that can't be sent: a warning, stay or delete", async ({
+  page,
+  context,
+}) => {
+  const server = await start(page)
+  await leaveOneUnsent(page, context, server)
+  await page.goto('/settings/account')
+  const signOut = page.getByRole('button', { name: 'Sign out', exact: true })
+  await signOut.click()
+  await expect(
+    page.getByText("1 ride hasn't been sent yet. If you sign out now, it will be deleted."),
+  ).toBeVisible()
+  const sheet = page.getByRole('dialog')
+  await expect(sheet.locator('.btn').first()).toHaveText('Stay signed in')
+  await expect(sheet.locator('.btn-primary')).toHaveText('Stay signed in')
+  await sheet.getByRole('button', { name: 'Stay signed in' }).click()
+  await expect(page.locator('.sheet.is-open')).toHaveCount(0)
+  await expect(signOut).toBeVisible()
+  expect(await kept(page)).toBe(1)
+
+  await signOut.click()
+  await page.getByRole('button', { name: 'Sign out and delete' }).click()
+  await expect(page).toHaveURL(/sign-in/)
+  await expect.poll(() => kept(page)).toBe(0)
+  expect(server.finished).toEqual([])
+})
+
+test('the session ends by itself: the ride waits for its rider, unseen and unsent by another', async ({
+  page,
+  context,
+}) => {
+  const server = await start(page)
+  await leaveOneUnsent(page, context, server)
+  server.reachable = true
+  await endSession(page, server.auth)
+  expect(await kept(page)).toBe(1)
+
+  // Another rider signs in on this phone.
+  const other = '00000000-0000-4000-8000-0000000000b2'
+  await page.evaluate(
+    ([key, id]) => {
+      const part = (value: unknown) => btoa(JSON.stringify(value)).replace(/=+$/, '')
+      const exp = Math.floor(Date.now() / 1000) + 3600
+      const claims = { sub: id, role: 'authenticated', aud: 'authenticated', exp }
+      localStorage.setItem(
+        key,
+        JSON.stringify({
+          access_token: `${part({ alg: 'HS256', typ: 'JWT' })}.${part(claims)}.made-up`,
+          token_type: 'bearer',
+          expires_in: 3600,
+          expires_at: exp,
+          refresh_token: 'other',
+          user: {
+            id,
+            email: 'other@road.lv',
+            app_metadata: {},
+            // As the app's, or it would save it and the mock would answer with RIDER's account.
+            user_metadata: { language: 'en' },
+            aud: 'authenticated',
+          },
+        }),
+      )
+    },
+    [SESSION_STORAGE_KEY, other] as const,
+  )
+  await page.goto('/ride')
+  await expect(page.getByRole('button', { name: 'Start ride' })).toBeVisible()
+  await page.waitForLoadState('networkidle')
+  await expect(page.getByText(/waiting on this phone/)).toHaveCount(0)
+  // Not even their own Sign out touches it, and it asks nothing about a ride that isn't theirs.
+  await page.goto('/settings/account')
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click()
+  await expect(page).toHaveURL(/sign-in/)
+  expect(await kept(page)).toBe(1)
+  expect(server.finished).toEqual([])
+
+  // The rider is back (startSignedIn puts their session back on a new load).
+  await page.goto('/ride')
+  await expect.poll(() => server.finished.length).toBe(1)
+  expect(server.finished[0].by).toBe(RIDER.id)
+  await expect.poll(() => kept(page)).toBe(0)
+})
+
+test('a session that ends while recording: the ride so far is kept and goes on when they are back', async ({
+  page,
+  context,
+}) => {
+  const server = await start(page)
+  await startRecording(page)
+  await ride(page, context, 0, 20, 30)
+  await endSession(page, server.auth)
+  await expect(page.locator('.record')).toHaveCount(0)
+  expect(await kept(page)).toBe(1)
+  await page.goto('/ride')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Recording')
+  await expect(km(page)).toHaveText('0.6')
+})
+
+test('rides nobody came back for are deleted after 30 days, also with nobody signed in', async ({
+  page,
+  context,
+}) => {
+  const server = await start(page)
+  await leaveOneUnsent(page, context, server)
+  await endSession(page, server.auth)
+  // Nobody signs in again: the start screens for someone signed out.
+  await page.addInitScript((key) => localStorage.setItem(key, ''), SESSION_STORAGE_KEY)
+  await page.clock.setSystemTime(new Date('2027-01-26T10:00:00Z'))
+  await page.goto('/sign-in')
+  await page.waitForLoadState('networkidle')
+  expect(await kept(page)).toBe(1)
+  await page.clock.setSystemTime(new Date('2027-01-28T10:00:00Z'))
+  await page.goto('/sign-in')
+  await expect.poll(() => kept(page)).toBe(0)
+  expect(server.finished).toEqual([])
 })

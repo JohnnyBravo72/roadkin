@@ -9,7 +9,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(57);
+select plan(61);
 
 create function pg_temp.act_as(suffix text, level text default 'aal1') returns void language sql as $$
   select set_config('request.jwt.claims',
@@ -46,6 +46,15 @@ create function pg_temp.finish(n integer, segments jsonb, gaps jsonb default '[]
 returns integer language sql as $$
   select public.finish_ride(pg_temp.ride(n), null, now() - interval '1 hour',
     now() - interval '1 hour' + make_interval(mins => minutes), segments, gaps, moving, how)
+$$;
+-- 600 m and more, recorded so many days ago.
+create function pg_temp.late(n integer, days integer) returns integer language sql as $$
+  select public.finish_ride(pg_temp.ride(n), null, now() - make_interval(days => days, hours => 1),
+    now() - make_interval(days => days),
+    (select jsonb_build_array(jsonb_agg(jsonb_build_array(24 + i * 0.001, 56.95,
+       extract(epoch from now() - make_interval(days => days, hours => 1)) + i * 4) order by i))
+     from generate_series(0, 20) i),
+    '[]', 60, 'rider')
 $$;
 
 insert into auth.users (id, email, raw_user_meta_data) values
@@ -213,6 +222,13 @@ select throws_ok($$ select pg_temp.finish(4, jsonb_build_array(pg_temp.piece(0, 
   '22023', 'ride.times', 'An unknown way to end');
 select is((select count(*)::int from public.rides), 3, 'Nothing refused was saved');
 
+-- ---------- sent late (D94) ----------
+select lives_ok($$ select pg_temp.late(7, 30) $$, 'A ride kept on the phone for 30 days is still taken');
+select ok((select track_until <= now() from public.rides where id = pg_temp.ride(7)),
+  '...and its track goes 30 days after the ride, not after it arrived');
+select throws_ok($$ select pg_temp.late(8, 33) $$, '22023', 'ride.times', 'After that it is too late');
+select public.discard_ride(pg_temp.ride(7));
+
 -- ---------- closed again ----------
 reset role;
 update private.app_switches set is_on = false where key = 'record_for_everyone';
@@ -251,13 +267,15 @@ select results_eq(
 reset role;
 update public.rides set track_until = now() - interval '1 minute' where id = pg_temp.ride(1);
 insert into public.rides (id, rider_id, started_at)
-values (pg_temp.ride(6), pg_temp.rider('6602'), now() - interval '17 days');
+values (pg_temp.ride(6), pg_temp.rider('6602'), now() - interval '33 days'),
+  (pg_temp.ride(9), pg_temp.rider('6602'), now() - interval '29 days');
 select private.clean_rides();
 select results_eq(
   $$ select track is null, gaps is null, distance_m, unrecorded_s from public.rides where id = pg_temp.ride(1) $$,
   $$ values (true, true, 2400, 300) $$, 'The track goes, the totals stay');
 select ok((select track is not null from public.rides where id = pg_temp.ride(2)), '...and a newer one is kept');
 select is_empty($$ select 1 from public.rides where id = pg_temp.ride(6) $$, 'A recording never sent is forgotten');
+select isnt_empty($$ select 1 from public.rides where id = pg_temp.ride(9) $$, '...once it is too late to send it');
 
 select * from finish();
 rollback;

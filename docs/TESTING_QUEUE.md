@@ -691,3 +691,9 @@ Version 0.9.30 · the admin account, on your Android phone; for step 2 on, a pas
 4. Parked: hold Stop for 2 seconds, then Saglabāt braucienu. "Brauciens saglabāts" shows the km. Compare them with the car's trip meter (less the part that wasn't recorded).
 5. Another short ride with mobile data off when you save: it stays on the phone, and goes by itself once data is on.
 6. With an account that isn't an admin: Start ride works as before, without the sheet.
+
+### 82. Signing out with a ride that isn't sent
+Version 0.9.31 · the admin account, on your Android phone; after entry 81's step 5, before mobile data is back on
+
+1. Settings › Account and profile › Izrakstīties, with mobile data and Wi-Fi off: the warning names the ride. Tap "Palikt kontā": you are still signed in, and the Ride tab still says the ride waits.
+2. Data on, Izrakstīties again: no warning, and you are signed out. Sign in again: nothing waits on the phone.

@@ -45,6 +45,10 @@ export interface RecordingState {
   /** The rider has seen `ended`. */
   seen: () => void
   dropRefused: () => Promise<void>
+  /** Sends what it can now; how many of the rider's rides are then still only on this phone. */
+  sendUnsent: () => Promise<number>
+  /** Signs out by choice or deletes the account (`work`); if it happened, the rides go too. */
+  leave: <T>(work: () => Promise<T>, happened: (result: T) => boolean) => Promise<T>
 }
 
 const nothing = () => {}
@@ -63,6 +67,8 @@ export const RecordingContext = createContext<RecordingState>({
   discard: () => Promise.resolve(),
   seen: nothing,
   dropRefused: () => Promise.resolve(),
+  sendUnsent: () => Promise.resolve(0),
+  leave: (work) => work(),
 })
 
 /** The rider's own recording (RecordingProvider). */

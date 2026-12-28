@@ -3,9 +3,11 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { paths } from '../../app/paths'
 import { Icon } from '../../components/icons/Icon'
+import { useSheet } from '../../components/sheet/sheetContext'
 import { useToast } from '../../components/toast/toastContext'
 import { signOut, type SignOutScope } from '../../lib/api/auth'
 import { useOnline } from '../../pwa/useOnline'
+import { useRecording } from '../recording/recordingContext'
 import { useAuth } from './authContext'
 import { FormMessage } from './fields'
 import type { FormErrorKey } from './validation'
@@ -22,6 +24,8 @@ export function AccountCard() {
   const toast = useToast()
   const online = useOnline()
   const { status } = useAuth()
+  const sheet = useSheet()
+  const { sendUnsent, leave } = useRecording()
   const [busy, setBusy] = useState<SignOutScope | null>(null)
   const [error, setError] = useState<FormErrorKey | null>(null)
 
@@ -40,10 +44,26 @@ export function AccountCard() {
     )
   }
 
+  /** Rides not sent yet are sent first; what can't be is deleted only if the rider says so. */
+  async function ask(scope: SignOutScope) {
+    setBusy(scope)
+    setError(null)
+    const unsent = await sendUnsent()
+    if (!unsent) return out(scope)
+    setBusy(null)
+    sheet.open(<UnsentRides count={unsent} onDelete={() => void out(scope)} />, {
+      label: t('auth.account.unsent.title'),
+    })
+  }
+
   async function out(scope: SignOutScope) {
     setBusy(scope)
     setError(null)
-    const result = await signOut(scope)
+    // As below: only "all devices" can fail.
+    const result = await leave(
+      () => signOut(scope),
+      (answer) => answer.ok || scope === 'local',
+    )
     setBusy(null)
     // This device is signed out even when the server couldn't be told; all devices needs it.
     if (!result.ok && scope === 'global') {
@@ -62,7 +82,7 @@ export function AccountCard() {
         className="btn btn-ghost"
         disabled={busy !== null}
         aria-busy={busy === 'local'}
-        onClick={() => void out('local')}
+        onClick={() => void ask('local')}
       >
         <Icon name="logout" />
         {t('auth.account.signOut')}
@@ -72,12 +92,36 @@ export function AccountCard() {
         className="btn btn-ghost"
         disabled={!online || busy !== null}
         aria-busy={busy === 'global'}
-        onClick={() => void out('global')}
+        onClick={() => void ask('global')}
       >
         {t('auth.account.signOutEverywhere')}
       </button>
       <p className="account__note">{t('auth.account.everywhereNote')}</p>
       <FormMessage error={error} />
+    </div>
+  )
+}
+
+function UnsentRides({ count, onDelete }: { count: number; onDelete: () => void }) {
+  const { t } = useTranslation()
+  const sheet = useSheet()
+  return (
+    <div className="wrap account-unsent">
+      <h2 className="h-m">{t('auth.account.unsent.title')}</h2>
+      <p>{t('auth.account.unsent.text', { count })}</p>
+      <button type="button" className="btn btn-primary" onClick={sheet.close}>
+        {t('auth.account.unsent.stay')}
+      </button>
+      <button
+        type="button"
+        className="btn btn-ghost"
+        onClick={() => {
+          sheet.close()
+          onDelete()
+        }}
+      >
+        {t('auth.account.unsent.delete')}
+      </button>
     </div>
   )
 }

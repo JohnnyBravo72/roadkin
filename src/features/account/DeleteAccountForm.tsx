@@ -6,6 +6,7 @@ import { paths } from '../../app/paths'
 import { useGoBack } from '../../app/useGoBack'
 import { Icon } from '../../components/icons/Icon'
 import { useToast } from '../../components/toast/toastContext'
+import { useRecording } from '../recording/recordingContext'
 import { deleteMyAccount, type DeleteAccountErrorKey } from '../../lib/api/account'
 import { useOnline } from '../../pwa/useOnline'
 import { setGuest } from '../auth/guest'
@@ -20,6 +21,7 @@ export function DeleteAccountForm() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const toast = useToast()
+  const { leave } = useRecording()
   const online = useOnline()
   const goBack = useGoBack(paths.account)
   const inputId = useId()
@@ -36,7 +38,8 @@ export function DeleteAccountForm() {
     if (!confirmed || !online || busy) return
     setBusy(true)
     setError(null)
-    const result = await deleteMyAccount()
+    // Rides not sent yet go with the account, but not when only the session has ended.
+    const result = await leave(deleteMyAccount, (answer) => answer.ok)
     if (result.ok || result.error === 'sessionEnded') {
       // Either way this device is signed out now: Sign in, as after signing out.
       setGuest(false)

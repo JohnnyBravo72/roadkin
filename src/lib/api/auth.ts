@@ -6,7 +6,6 @@ import {
 } from '@supabase/supabase-js'
 import i18n from '../../i18n'
 import { DEFAULT_LANGUAGE } from '../../i18n/languages'
-import { forgetKeptRides } from '../rideStore'
 import { sessionStorageKey, supabase } from '../supabase'
 
 /**
@@ -278,10 +277,7 @@ export async function signOut(scope: SignOutScope): Promise<AuthResult> {
       // Signing out matters more, and needs the same network.
     }
   }
-  const result = await run(() => supabase().auth.signOut({ scope }))
-  // Recorded rides not sent yet hold where the rider was: they don't stay on the phone.
-  if (result.ok) await forgetKeptRides()
-  return result
+  return run(() => supabase().auth.signOut({ scope }))
 }
 
 /**
