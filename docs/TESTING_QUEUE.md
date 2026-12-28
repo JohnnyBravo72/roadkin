@@ -649,3 +649,9 @@ Version 0.9.23 · your usual phone
 1. A chat: Mute at the top is whole, beside SOS, also in Latvian and Russian.
 2. Ride › Plan a ride: every part of the form starts at the same left edge.
 3. Garage › a bike: the odometer and the engine size are two separate parts; save one of them.
+
+### 76. SOS settings and admin, tidied
+Version 0.9.24 · your usual phone; an admin account for step 2. Don't send an SOS for this.
+
+1. Settings › SOS and emergency › Who gets my SOS, and Riders who may alert me: the cards are as wide as the screen's other cards. Nothing about who gets it has changed.
+2. Settings › Admin: Partners, Quests and the others are rows in one card and open as before.

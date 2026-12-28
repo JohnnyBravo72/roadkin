@@ -88,10 +88,7 @@ function BadgeLists() {
   ].filter((group) => group.list.length > 0)
 
   return (
-    <section className="admin-section" aria-labelledby="admin-badge-list">
-      <h2 className="h-m" id="admin-badge-list">
-        {t('admin.badges.title')}
-      </h2>
+    <div className="admin-section">
       <p className="screen-note">{t('admin.badges.ethos')}</p>
       {badges.length === 0 ? <p className="screen-note">{t('admin.badges.none')}</p> : null}
       {groups.map((group) => (
@@ -103,6 +100,6 @@ function BadgeLists() {
       <Link to={adminBadgePath('new')} className="btn btn-primary">
         {t('admin.badges.add')}
       </Link>
-    </section>
+    </div>
   )
 }

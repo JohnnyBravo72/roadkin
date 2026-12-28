@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next'
-import { Link, Navigate } from 'react-router'
+import { Navigate } from 'react-router'
 import type { NavDirectionState } from '../app/navDirection'
 import { paths } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
+import { RowLink, RowList } from '../components/screen/RowLink'
 import { SubScreen } from '../components/screen/SubScreen'
 import { AuditLog } from '../features/admin/AuditLog'
 import { ChatExtrasSwitch } from '../features/admin/ChatExtrasSwitch'
@@ -58,24 +59,14 @@ export default function AdminScreen() {
               <h2 className="h-m" id="admin-content">
                 {t('admin.content.title')}
               </h2>
-              <Link to={paths.adminPartners} className="btn btn-ghost">
-                {t('admin.partners.title')}
-              </Link>
-              <Link to={paths.adminCategories} className="btn btn-ghost">
-                {t('admin.categories.title')}
-              </Link>
-              <Link to={paths.adminQuests} className="btn btn-ghost">
-                {t('admin.quests.title')}
-              </Link>
-              <Link to={paths.adminRoutes} className="btn btn-ghost">
-                {t('admin.routes.title')}
-              </Link>
-              <Link to={paths.adminBadges} className="btn btn-ghost">
-                {t('admin.badges.title')}
-              </Link>
-              <Link to={paths.adminOfficial} className="btn btn-ghost">
-                {t('admin.official.title')}
-              </Link>
+              <RowList>
+                <RowLink to={paths.adminPartners} label={t('admin.partners.title')} />
+                <RowLink to={paths.adminCategories} label={t('admin.categories.title')} />
+                <RowLink to={paths.adminQuests} label={t('admin.quests.title')} />
+                <RowLink to={paths.adminRoutes} label={t('admin.routes.title')} />
+                <RowLink to={paths.adminBadges} label={t('admin.badges.title')} />
+                <RowLink to={paths.adminOfficial} label={t('admin.official.title')} />
+              </RowList>
             </section>
           ) : null}
           {staff.role === 'admin' ? <GroupsSwitch /> : null}

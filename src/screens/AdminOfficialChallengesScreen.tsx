@@ -60,10 +60,7 @@ function OfficialList() {
     )
   }
   return (
-    <section className="admin-section" aria-labelledby="admin-official-list">
-      <h2 className="h-m" id="admin-official-list">
-        {t('admin.official.title')}
-      </h2>
+    <div className="admin-section">
       <p className="screen-note">{t('admin.official.ethos')}</p>
       {list.length === 0 ? <p className="screen-note">{t('admin.official.none')}</p> : null}
       {list.length ? (
@@ -87,6 +84,6 @@ function OfficialList() {
       <Link to={adminOfficialChallengePath('new')} className="btn btn-primary">
         {t('admin.official.add')}
       </Link>
-    </section>
+    </div>
   )
 }

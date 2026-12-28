@@ -84,7 +84,7 @@ function SosFriends() {
       {picked.length === 0 ? (
         <p className="screen-text">{t('sosFriends.nonePicked')}</p>
       ) : (
-        <ul className="kin-list">
+        <ul className="kin-list__items">
           {picked.map((pick) => {
             const friend = friends.get(pick.friendId) as Kin
             return (
@@ -114,7 +114,7 @@ function SosFriends() {
           {full ? (
             <p className="screen-note">{t('sosFriends.full', { count: MAX_PICKS })}</p>
           ) : null}
-          <ul className="kin-list">
+          <ul className="kin-list__items">
             {others.map((friend) => (
               <RiderRow key={friend.id} rider={friend}>
                 <AddButton friend={friend} disabled={full} onDone={reload} />

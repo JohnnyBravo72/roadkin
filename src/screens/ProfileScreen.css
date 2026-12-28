@@ -11,6 +11,18 @@
   gap: 26px;
 }
 
+/* A group of fields: no frame of the browser's own. */
+fieldset.profile-field {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+fieldset.profile-field > .profile-field {
+  margin-top: 14px;
+}
+
 /* A field's or group's name, above it. */
 .profile-label {
   display: block;

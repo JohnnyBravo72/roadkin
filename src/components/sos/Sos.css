@@ -284,6 +284,19 @@
   display: flex;
   align-items: flex-start;
   gap: 14px;
+  margin-top: 16px;
+}
+
+.help__who > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.help h2 {
+  margin: 0;
 }
 
 .help__bike {
@@ -301,9 +314,16 @@
 
 .help__report {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.help__report .link-btn {
+  display: flex;
   align-items: center;
-  gap: 12px;
+  color: var(--muted);
+  text-decoration: none;
 }
 
 /* "Choose who gets your SOS" on Home and the Ride tab. */

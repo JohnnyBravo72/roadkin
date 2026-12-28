@@ -929,6 +929,7 @@ Newest first. The tables above hold the decisions themselves.
 
 | Date | Decided |
 |---|---|
+| 28 Dec 2026 | **Visual refresh, last part: SOS settings, a friend's help request, admin**: spacing and hierarchy only. No SOS wording, order or rule changed, and the SOS sheet is untouched. As built, pending review: Admin › Content is a list of rows instead of six buttons. Version 0.9.24 |
 | 28 Dec 2026 | **Visual refresh, fourth part: friends, inbox, chat, Garage, privacy and the forms**: spacing and hierarchy only, no drawings. As built, pending review: an empty list there is a card with an icon, a line and, where there is one, the next step (friends got "Find a rider"). Version 0.9.23 |
 | 28 Dec 2026 | **Visual refresh, third part: challenges, Progress and Awards, groups** (approved style, no separate approval needed). As built, pending review: members of a challenge get a bar each for their stops, in the same order as before and never ranked; the points balance moved into the level card. Version 0.9.22 |
 | 28 Dec 2026 | **Visual refresh, second part: quest and route lists and pages** (approved style, no separate approval needed). As built, pending review: on a route's page Save moved up beside Ride it, and the GPX file moved to the end. Version 0.9.21 |
