@@ -95,7 +95,7 @@ test('Home counts the invitations; accepting says who will see what', async ({ p
 
   await button(page, 'Accept').click()
   await expect(sheet(page)).toContainText(
-    "Members will see your name, photo and @handle, even if your profile is private, and you'll see theirs.",
+    "Members will see your name, photo and nickname, even if your profile is private, and you'll see theirs.",
   )
   await sheet(page).getByRole('button', { name: 'Join', exact: true }).click()
   await expect(toastRegion(page)).toContainText("You're in the group")

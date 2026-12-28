@@ -78,7 +78,7 @@ afterEach(() => {
 })
 
 describe('Home › Friends › My QR', () => {
-  it("shows the rider's QR and @handle, and copies their link", async () => {
+  it("shows the rider's QR and nickname, and copies their link", async () => {
     const writeText = vi.fn(async () => {})
     withNavigator({ clipboard: { writeText } })
     renderAt('/friends/qr')

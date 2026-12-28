@@ -48,11 +48,11 @@ function renderAt(path = '/settings') {
   return router
 }
 
-const card = () => screen.findByRole('dialog', { name: /@handle|find you by name/ })
+const card = () => screen.findByRole('dialog', { name: /nickname|find you by name/ })
 const nav = () => screen.getByRole('navigation', { name: 'Main', hidden: true })
-const handleField = () => screen.getByRole('textbox', { name: '@handle' })
+const handleField = () => screen.getByRole('textbox', { name: 'Nickname' })
 const yes = () => screen.getByRole('button', { name: 'Yes, find me by name' })
-const onlyHandle = () => screen.getByRole('button', { name: 'Only by my @handle or QR' })
+const onlyHandle = () => screen.getByRole('button', { name: 'Only by my nickname or QR' })
 /** The card itself (the shared bottom sheet is a dialog too, closed and inert). */
 const askOnce = () => document.querySelector('.ask-once')
 const toastText = () => document.querySelector('.toast-region')?.textContent
@@ -74,7 +74,9 @@ describe('Ask once (D13)', () => {
   it('covers the screen and the tab bar after sign-in; the SOS pill stays', async () => {
     renderAt()
     const dialog = await card()
-    expect(within(dialog).getByRole('heading', { level: 2 })).toHaveTextContent('Pick your @handle')
+    expect(within(dialog).getByRole('heading', { level: 2 })).toHaveTextContent(
+      'Pick your nickname',
+    )
     expect(dialog).toHaveTextContent('Step 1 of 2')
     expect(handleField()).toHaveValue('rider_k7qm4x')
     expect(nav()).toHaveClass('is-hidden')
@@ -82,7 +84,7 @@ describe('Ask once (D13)', () => {
     expect(screen.getByRole('button', { name: 'SOS, get help' })).toBeVisible()
   })
 
-  it('keeps the generated @handle when the rider just continues', async () => {
+  it('keeps the generated nickname when the rider just continues', async () => {
     renderAt()
     await card()
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
@@ -93,13 +95,13 @@ describe('Ask once (D13)', () => {
     expect(askOnce()).toHaveTextContent('Step 2 of 2')
   })
 
-  it('saves a picked @handle, and says why one is refused', async () => {
+  it('saves a picked nickname, and says why one is refused', async () => {
     profileApi.setHandle.mockResolvedValueOnce({ ok: false, error: 'handleTaken' })
     renderAt()
     await card()
     fireEvent.change(handleField(), { target: { value: '@Martins.O' } })
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('That @handle is taken.')
+    expect(await screen.findByRole('alert')).toHaveTextContent('That nickname is taken.')
     expect(profileApi.setHandle).toHaveBeenLastCalledWith('martins.o')
     expect(handleField()).toHaveFocus()
 
@@ -114,7 +116,7 @@ describe('Ask once (D13)', () => {
     await card()
     fireEvent.change(handleField(), { target: { value: '1x' } })
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Use 3–20 letters')
+    expect(await screen.findByRole('alert')).toHaveTextContent('A nickname needs 3–20 characters')
     expect(profileApi.setHandle).not.toHaveBeenCalled()
   })
 
@@ -136,7 +138,7 @@ describe('Ask once (D13)', () => {
 
   it.each([
     ['Yes, find me by name', true],
-    ['Only by my @handle or QR', false],
+    ['Only by my nickname or QR', false],
   ])('"%s" saves the answer and hands the app back', async (name, findMe) => {
     renderAt()
     await card()
@@ -149,7 +151,7 @@ describe('Ask once (D13)', () => {
     expect(document.querySelector('main')).not.toHaveAttribute('inert')
   })
 
-  it('closing means "only by my @handle or QR", and keeps the generated handle', async () => {
+  it('closing means "only by my nickname or QR", and keeps the generated handle', async () => {
     renderAt()
     await card()
     fireEvent.click(within(askOnce() as HTMLElement).getByRole('button', { name: 'Close' }))

@@ -80,7 +80,7 @@ beforeEach(() => {
 })
 
 describe('a rider', () => {
-  it('shows who they are and sends a request, passing on the @handle they were found by', async () => {
+  it('shows who they are and sends a request, passing on the nickname they were found by', async () => {
     renderAt('/friends/b1?via=bruno.k')
     expect(await screen.findByRole('heading', { level: 1, name: 'Bruno' })).toBeVisible()
     expect(screen.getByText('@bruno.k')).toBeVisible()

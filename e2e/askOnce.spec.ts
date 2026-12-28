@@ -96,25 +96,38 @@ for (const lang of LANGUAGE_CODES) {
   }
 }
 
-test('closing the card keeps "only by my @handle or QR"', async ({ page }) => {
+test('closing the card keeps "only by my nickname or QR"', async ({ page }) => {
   const server = await start(page, 'en')
   await page.goto('/')
-  await expect(heading(page)).toHaveText('Pick your @handle')
+  await expect(heading(page)).toHaveText('Pick your nickname')
   await card(page).getByRole('button', { name: 'Close' }).click()
   await expect(card(page)).toHaveCount(0)
   await expect.poll(() => server.findMeAnswers).toEqual([false])
   expect(server.row.findable_by).toBe('link')
 })
 
-test('a picked @handle is saved before the question', async ({ page }) => {
+test('typed capitals become small letters at once, where the cursor is', async ({ page }) => {
+  await start(page, 'lv')
+  await page.goto('/')
+  const field = card(page).getByRole('textbox', { name: 'Segvārds' })
+  await field.fill('')
+  await field.pressSequentially('Jais.B')
+  await expect(field).toHaveValue('jais.b')
+  for (let i = 0; i < 4; i++) await field.press('ArrowLeft')
+  await field.pressSequentially('NN')
+  await expect(field).toHaveValue('jannis.b')
+  await page.screenshot({ path: 'test-results/nickname-lv.png' })
+})
+
+test('a picked nickname is saved before the question', async ({ page }) => {
   const server = await start(page, 'en')
   await page.goto('/')
-  await card(page).getByRole('textbox', { name: '@handle' }).fill('@Martins.O')
+  await card(page).getByRole('textbox', { name: 'Nickname' }).fill('@Martins.O')
   await card(page).getByRole('button', { name: 'Continue' }).click()
   await expect(heading(page)).toHaveText('Can riders find you by name?')
   expect(server.row.handle).toBe('martins.o')
 
-  await card(page).getByRole('button', { name: 'Only by my @handle or QR' }).click()
+  await card(page).getByRole('button', { name: 'Only by my nickname or QR' }).click()
   await expect(card(page)).toHaveCount(0)
   expect(server.findMeAnswers).toEqual([false])
   expect(server.row.findable_by).toBe('link')
@@ -123,7 +136,7 @@ test('a picked @handle is saved before the question', async ({ page }) => {
 test('SOS still opens over the card', async ({ page }) => {
   await start(page, 'en')
   await page.goto('/')
-  await expect(heading(page)).toHaveText('Pick your @handle')
+  await expect(heading(page)).toHaveText('Pick your nickname')
   // A tap shows the hint, a second tap asks to confirm (sos.spec.ts covers the 2-second hold).
   await sosButton(page).click()
   await sosButton(page).click()
@@ -137,5 +150,5 @@ test('SOS still opens over the card', async ({ page }) => {
   // Escape closes the SOS sheet, not the card under it.
   await page.keyboard.press('Escape')
   await expect(page.locator('.sheet')).not.toHaveClass(/is-open/)
-  await expect(heading(page)).toHaveText('Pick your @handle')
+  await expect(heading(page)).toHaveText('Pick your nickname')
 })

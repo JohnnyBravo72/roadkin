@@ -14,7 +14,12 @@ import {
 } from '../../lib/api/profile'
 import { useOnline } from '../../pwa/useOnline'
 import { ProfileMessage } from '../profile/ProfileMessage'
-import { HANDLE_MAX_LENGTH, handleValue, isHandleFormat } from '../profile/profileFields'
+import {
+  HANDLE_MAX_LENGTH,
+  handleValue,
+  isHandleFormat,
+  typedHandle,
+} from '../profile/profileFields'
 // The heading and the @handle field look as on the other screens and in Edit profile.
 import '../../components/screen/Screen.css'
 import '../../screens/ProfileScreen.css'
@@ -246,12 +251,13 @@ export function AskOnce({ profile, onDone }: AskOnceProps) {
                   aria-describedby={`${ids}-handle-note`}
                   aria-invalid={handleError || undefined}
                   value={handle}
-                  onChange={(event) => setHandleText(event.target.value)}
+                  onChange={(event) => setHandleText(typedHandle(event.target))}
                 />
               </div>
-              <p className="profile-note" id={`${ids}-handle-note`}>
-                {t('profile.handleFirstNote')}
-              </p>
+              <div className="profile-note" id={`${ids}-handle-note`}>
+                <p>{t('profile.handleHint')}</p>
+                <p>{t('profile.handleFirstNote')}</p>
+              </div>
             </div>
             <ProfileMessage error={error} />
             <button type="submit" className="btn btn-primary" disabled={busy || !online}>

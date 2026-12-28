@@ -94,7 +94,7 @@ afterEach(() => {
 })
 
 describe('Account and profile', () => {
-  it("shows the rider's photo, name, @handle and who sees the profile; Edit profile opens the editor", async () => {
+  it("shows the rider's photo, name, nickname and who sees the profile; Edit profile opens the editor", async () => {
     const router = renderAt('/settings/account')
     expect(await screen.findByRole('heading', { level: 2, name: 'Mārtiņš' })).toBeVisible()
     expect(screen.getByText('@rider_k7qm4x')).toBeVisible()
@@ -162,8 +162,10 @@ describe('Edit profile', () => {
   it('starts from the saved profile', async () => {
     await openEditor()
     expect(field('Name')).toHaveValue('Mārtiņš')
-    expect(field('@handle')).toHaveValue('rider_k7qm4x')
-    expect(field('@handle')).toHaveAccessibleDescription(/^Pick your own/)
+    expect(field('Nickname')).toHaveValue('rider_k7qm4x')
+    expect(field('Nickname')).toHaveAccessibleDescription(
+      /^Small letters \(a–z\).* you can change it once every 30 days\.$/,
+    )
     // Privacy settings live in Settings › Privacy; the location setting is hidden (D39).
     expect(screen.queryByRole('radio')).toBeNull()
     // Bikes live in the Garage (M4); the fuel range is gone (RK-026).
@@ -189,9 +191,9 @@ describe('Edit profile', () => {
     expect(router.state.location.pathname).toBe('/settings/account')
   })
 
-  it('a new @handle is picked first, then the rest is saved', async () => {
+  it('a new nickname is picked first, then the rest is saved', async () => {
     await openEditor()
-    type('@handle', ' @Martins.O ')
+    type('Nickname', ' @Martins.O ')
     save()
     await titled('Account and profile')
     expect(profileApi.setHandle).toHaveBeenCalledWith('martins.o')
@@ -202,37 +204,37 @@ describe('Edit profile', () => {
     )
   })
 
-  it('an @handle in the wrong form is explained and nothing is saved', async () => {
+  it('a nickname in the wrong form is explained and nothing is saved', async () => {
     await openEditor()
-    type('@handle', '1rider')
+    type('Nickname', '1rider')
     save()
-    expect(await screen.findByRole('alert')).toHaveTextContent(/^Use 3–20 letters a–z/)
-    expect(field('@handle')).toHaveFocus()
-    expect(field('@handle')).toHaveAttribute('aria-invalid', 'true')
+    expect(await screen.findByRole('alert')).toHaveTextContent(/^A nickname needs 3–20 characters/)
+    expect(field('Nickname')).toHaveFocus()
+    expect(field('Nickname')).toHaveAttribute('aria-invalid', 'true')
     expect(profileApi.setHandle).not.toHaveBeenCalled()
     expect(profileApi.saveMyProfile).not.toHaveBeenCalled()
   })
 
-  it('an @handle the database refuses is explained and nothing else is saved', async () => {
+  it('a nickname the database refuses is explained and nothing else is saved', async () => {
     profileApi.setHandle.mockResolvedValue({ ok: false, error: 'handleTaken' })
     await openEditor()
-    type('@handle', 'roadie')
+    type('Nickname', 'roadie')
     save()
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'That @handle is taken. Choose another one.',
+      'That nickname is taken. Choose another one.',
     )
-    expect(field('@handle')).toHaveFocus()
+    expect(field('Nickname')).toHaveFocus()
     expect(profileApi.saveMyProfile).not.toHaveBeenCalled()
   })
 
-  it('an @handle picked less than 30 days ago is shown with the day it can change', async () => {
+  it('a nickname picked less than 30 days ago is shown with the day it can change', async () => {
     profileApi.getMyProfile.mockResolvedValue({
       ok: true,
       value: { ...PROFILE, handle: 'martins.o', handleChangedAt: new Date().toISOString() },
     })
     await openEditor()
-    expect(field('@handle')).toHaveAttribute('readonly')
-    expect(field('@handle')).toHaveAccessibleDescription(
+    expect(field('Nickname')).toHaveAttribute('readonly')
+    expect(field('Nickname')).toHaveAccessibleDescription(
       /^You can change it again on \d{1,2} \w+\.$/,
     )
   })

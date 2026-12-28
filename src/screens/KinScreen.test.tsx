@@ -267,13 +267,13 @@ describe('requests', () => {
 describe('finding a rider', () => {
   async function search(text: string) {
     await titled('Friends')
-    fireEvent.change(screen.getByRole('searchbox', { name: 'Name or @handle' }), {
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Name or nickname' }), {
       target: { value: text },
     })
     fireEvent.click(button('Search'))
   }
 
-  it('finds riders; a full @handle is passed on to their screen', async () => {
+  it('finds riders; a full nickname is passed on to their screen', async () => {
     requestsApi.searchRiders.mockResolvedValue(
       ok([card('b1', 'Bruno', 'bruno.k'), card('b2', 'Bruno Ozols', 'bruno.o')]),
     )
@@ -294,7 +294,7 @@ describe('finding a rider', () => {
   it('says when nobody is found', async () => {
     renderAt('/friends?tab=find')
     await search('zzz')
-    expect(await screen.findByText('No rider found. Try their full @handle.')).toBeVisible()
+    expect(await screen.findByText('No rider found. Try their full nickname.')).toBeVisible()
   })
 
   it("doesn't ask for one letter", async () => {

@@ -196,9 +196,10 @@
     "removePhoto": "Noņemt foto",
     "photoNote": "Pirms foto atstāj tavu tālruni, mēs to apgriežam par kvadrātu 512 × 512 un izņemam atrašanās vietas un kameras datus.",
     "name": "Vārds",
-    "handle": "@lietotājvārds",
-    "handleFirstNote": "Izvēlies savu: 3–20 burti a–z, cipari, _ vai ., sākumā burts. Pēc tam to var mainīt reizi 30 dienās.",
-    "handleNote": "3–20 burti a–z, cipari, _ vai ., sākumā burts. To var mainīt reizi 30 dienās.",
+    "handle": "Segvārds",
+    "handleHint": "Mazie burti (a–z), cipari, punkti un _, bez atstarpēm. 3–20 zīmes, jāsākas ar burtu. Piemēram, @janis.b. Pēc tā tevi atrod draugi.",
+    "handleFirstNote": "Kad to izvēlēsies, varēsi mainīt reizi 30 dienās.",
+    "handleNote": "To var mainīt reizi 30 dienās.",
     "handleLocked": "Nākamā maiņa iespējama: {{date}}.",
     "profilePrivate": "Es un mani draugi",
     "profilePrivateHint": "Braucēji tavā draugu sarakstā redz tavu vārdu un foto.",
@@ -208,10 +209,10 @@
     "saved": "Profils saglabāts.",
     "offline": "Saglabāšanai vajag interneta savienojumu.",
     "errors": {
-      "handleFormat": "Izmanto 3–20 burtus a–z, ciparus, _ vai ., sākumā burtu (bez .. un bez punkta beigās).",
-      "handleReserved": "Šis @lietotājvārds ir rezervēts. Izvēlies citu.",
-      "handleTooSoon": "Tu mainīji @lietotājvārdu pirms mazāk nekā 30 dienām. Mēģini vēlāk.",
-      "handleTaken": "Šis @lietotājvārds jau ir aizņemts. Izvēlies citu.",
+      "handleFormat": "Segvārdam vajag 3–20 zīmes: mazos burtus, ciparus, punktus vai _. Tam jāsākas ar burtu un tas nedrīkst beigties ar punktu.",
+      "handleReserved": "Šis segvārds ir rezervēts. Izvēlies citu.",
+      "handleTooSoon": "Tu mainīji segvārdu pirms mazāk nekā 30 dienām. Mēģini vēlāk.",
+      "handleTaken": "Šis segvārds jau ir aizņemts. Izvēlies citu.",
       "photoType": "Izvēlies JPEG, PNG, WebP vai HEIC foto.",
       "photoTooLarge": "Šis foto ir lielāks par 20 MB. Izvēlies mazāku.",
       "photoUnreadable": "Šo foto neizdevās atvērt. Izvēlies citu vai vispirms saglabā to kā JPEG.",
@@ -226,7 +227,7 @@
     "title": "Dzēst kontu",
     "eyebrow": "Konts un profils",
     "intro": "Tiks izdzēsts tavs RoadKin konts un viss, kas tajā ir:",
-    "itemProfile": "tavs profils: vārds, @lietotājvārds un iestatījumi",
+    "itemProfile": "tavs profils: vārds, segvārds un iestatījumi",
     "itemPhoto": "tavs profila foto",
     "itemBikes": "tavi motocikli ar to foto, apkopes darbiem un odometra rādījumiem",
     "itemSignIn": "tava pieteikšanās: e-pasts un parole vai saite ar Google (pats Google konts paliek)",
@@ -258,13 +259,13 @@
       "label": "Laipni lūgts RoadKin",
       "close": "Aizvērt",
       "step": "{{step}}. solis no {{total}}",
-      "handleTitle": "Izvēlies savu @lietotājvārdu",
-      "handleText": "Pēc tā tevi atrod draugi, un tas redzams zem tava vārda. Paturi mūsu izveidoto vai izvēlies savu.",
+      "handleTitle": "Izvēlies savu segvārdu",
+      "handleText": "Tas redzams zem tava vārda. Paturi mūsu izveidoto vai izvēlies savu.",
       "continue": "Turpināt",
       "findTitle": "Vai braucēji var tevi atrast pēc vārda?",
-      "findText": "Ja jā, jebkurš braucējs var meklēt tavu vārdu vai @lietotājvārdu un sūtīt tev drauga pieprasījumu. Ja nē, viņiem vajag tavu pilno @lietotājvārdu, saiti vai QR kodu.",
+      "findText": "Ja jā, jebkurš braucējs var meklēt tavu vārdu vai segvārdu un sūtīt tev drauga pieprasījumu. Ja nē, viņiem vajag tavu pilno segvārdu, saiti vai QR kodu.",
       "findYes": "Jā, atrodiet mani pēc vārda",
-      "findNo": "Tikai pēc mana @lietotājvārda vai QR",
+      "findNo": "Tikai pēc mana segvārda vai QR",
       "later": "To vari jebkurā laikā mainīt sadaļā Iestatījumi › Privātums.",
       "saved": "Saglabāts. To vari mainīt sadaļā Iestatījumi › Privātums.",
       "ageTitle": "Vai tev ir 16 vai vairāk gadu?",
@@ -308,14 +309,14 @@
     },
     "find": {
       "title": "Atrast braucēju",
-      "label": "Vārds vai @lietotājvārds",
+      "label": "Vārds vai segvārds",
       "placeholder": "Piemēram, @janis.b",
       "submit": "Meklēt",
       "searching": "Meklē…",
-      "note": "Braucējus, kuri izvēlējušies “Visi”, var atrast pēc vārda. Citus tikai pēc pilna @lietotājvārda.",
+      "note": "Braucējus, kuri izvēlējušies “Visi”, var atrast pēc vārda. Citus tikai pēc pilna segvārda.",
       "tooShort": "Ieraksti vismaz 2 burtus.",
       "tooManySearches": "Pārāk daudz meklējumu. Pagaidi brīdi un mēģini vēlreiz.",
-      "none": "Neviens braucējs netika atrasts. Pamēģini pilnu @lietotājvārdu.",
+      "none": "Neviens braucējs netika atrasts. Pamēģini pilnu segvārdu.",
       "results": "Atrastie braucēji",
       "riddenWith": "Braucēji no taviem braucieniem"
     },
@@ -382,7 +383,7 @@
       "notRider": "Tas nav RoadKin braucēja QR.",
       "own": "Tas ir tavs QR.",
       "again": "Skenēt vēlreiz",
-      "find": "Meklēt pēc @lietotājvārda",
+      "find": "Meklēt pēc segvārda",
       "allowAndroid": "Android: pārlūkā Chrome atver Iestatījumi › Vietņu iestatījumi › Kamera un atļauj {{site}}.",
       "allowIphone": "iPhone: atver Settings › Apps › Safari › Camera un izvēlies Allow. Pēc tam atver RoadKin vēlreiz.",
       "problem": {
@@ -453,7 +454,7 @@
   },
   "groups": {
     "title": "Grupas",
-    "intro": "Brauc ar tiem pašiem braucējiem. Dalībnieki redz cits cita vārdu, foto un @lietotājvārdu.",
+    "intro": "Brauc ar tiem pašiem braucējiem. Dalībnieki redz cits cita vārdu, foto un segvārdu.",
     "signInFirst": "Pieslēdzies, lai redzētu savas grupas.",
     "notYet": "Grupas vispirms ir pieejamas dažiem testa braucējiem. Visiem tās būs ar beta versiju.",
     "create": "Izveidot grupu",
@@ -569,7 +570,7 @@
     "join": {
       "title": "Pievienoties: {{group}}",
       "titleAsk": "Lūgt pievienoties: {{group}}",
-      "privacy": "Dalībnieki redzēs tavu vārdu, foto un @lietotājvārdu, pat ja tavs profils ir privāts, un tu redzēsi to pašu par viņiem.",
+      "privacy": "Dalībnieki redzēs tavu vārdu, foto un segvārdu, pat ja tavs profils ir privāts, un tu redzēsi to pašu par viņiem.",
       "askNote": "Izlemj īpašnieks vai administrators.",
       "join": "Pievienoties",
       "ask": "Nosūtīt pieprasījumu",
@@ -959,11 +960,11 @@
       "findBy": {
         "everyone": {
           "label": "Visi",
-          "hint": "Braucēji var tevi atrast pēc vārda vai @lietotājvārda"
+          "hint": "Braucēji var tevi atrast pēc vārda vai segvārda"
         },
         "link": {
-          "label": "Tikai pēc mana @lietotājvārda vai QR",
-          "hint": "Braucēji, kas ieraksta tavu pilno @lietotājvārdu, atver tavu saiti vai brauc kopā ar tevi"
+          "label": "Tikai pēc mana segvārda vai QR",
+          "hint": "Braucēji, kas ieraksta tavu pilno segvārdu, atver tavu saiti vai brauc kopā ar tevi"
         },
         "nobody": {
           "label": "Neviens",
@@ -1081,11 +1082,11 @@
       "q": {
         "friends": {
           "q": "Kā pievienot draugu?",
-          "a": "Sākums › Draugi. Parādi savu QR vai noskenē drauga QR, nosūti uzaicinājuma saiti vai sadaļā Meklēt ieraksti pilnu @lietotājvārdu. Braucējus, kuri izvēlējušies “Visi”, var atrast arī pēc vārda. Jūs esat draugi, kad otrs braucējs piekrīt."
+          "a": "Sākums › Draugi. Parādi savu QR vai noskenē drauga QR, nosūti uzaicinājuma saiti vai sadaļā Meklēt ieraksti pilnu segvārdu. Braucējus, kuri izvēlējušies “Visi”, var atrast arī pēc vārda. Jūs esat draugi, kad otrs braucējs piekrīt."
         },
         "find": {
           "q": "Kas mani var atrast un redzēt manu profilu?",
-          "a": "To nosaki tu: Iestatījumi › Privātums. Kamēr neizvēlies citādi, citi braucēji tevi atrod tikai pēc pilna @lietotājvārda, tava QR vai tavas saites."
+          "a": "To nosaki tu: Iestatījumi › Privātums. Kamēr neizvēlies citādi, citi braucēji tevi atrod tikai pēc pilna segvārda, tava QR vai tavas saites."
         },
         "position": {
           "q": "Vai citi redz, kur es esmu?",
@@ -2472,7 +2473,7 @@
     "until": "Līdz {{date}}",
     "forGood": "Bez beigu datuma",
     "why": "Iemesls",
-    "rules": "Līdz tam tu nevari publicēt izbraucienus vai tiem pievienoties, sūtīt draudzības pieprasījumus vai ielūgumus, kā arī mainīt vārdu, foto vai @lietotājvārdu. Tu joprojām vari lasīt, iziet, noraidīt, bloķēt un ziņot, un SOS vienmēr darbojas.",
+    "rules": "Līdz tam tu nevari publicēt izbraucienus vai tiem pievienoties, sūtīt draudzības pieprasījumus vai ielūgumus, kā arī mainīt vārdu, foto vai segvārdu. Tu joprojām vari lasīt, iziet, noraidīt, bloķēt un ziņot, un SOS vienmēr darbojas.",
     "ask": "Lūgt pārskatīt",
     "askIntro": "Lēmumu izskatīs vēlreiz. To var lūgt vienu reizi.",
     "askNote": "Kāpēc lēmums būtu jāmaina? (nav obligāti)",

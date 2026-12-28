@@ -116,7 +116,7 @@ Version 0.7.2 · **Waiting** · a phone with your own account, and the app witho
 Version 0.7.3 · **Waiting** · your admin account from entry 8 on the computer and the Android phone, and a test account B that may be suspended for a day. The function `notify` was redeployed on 18 Dec 2026, so the new kinds also come as a push.
 
 1. On B, ask your account to be friends; accept on yours. On your account, open B's screen and Report B (any reason, a note). Your phone gets "New reports to review" and the bell counts. Tap it: Admin opens and asks for the code.
-2. Reports shows B's report: the reason, B's name and @handle, your note, "1 open report". It doesn't say who reported. A report about yourself never shows here (that one would wait for another moderator).
+2. Reports shows B's report: the reason, B's name and nickname, your note, "1 open report". It doesn't say who reported. A report about yourself never shows here (that one would wait for another moderator).
 3. Tap Suspend…, pick 1 day, write a reason, Suspend. B's phone gets "Your account is suspended". B's Home shows a card with the reason, until when, and Ask for a review.
 4. On B: change the name, post a ride-out, or ask someone to be friends. Each is refused with "Your account is suspended, so you can't do this now". Hold SOS: the sheet opens as always (don't call 112). Blocking and reporting still work.
 5. On B: Ask for a review, write a line, Send. The card says it was asked, and the button is gone. Your phone gets "A request to review a suspension".
@@ -129,7 +129,7 @@ Version 0.7.4 · **Waiting** · two accounts: A (yours, which is also the modera
 
 1. **Before anything else**, in the SQL Editor, put both accounts on the tester list (no names or emails go into the repo): `insert into private.testers (rider_id) select id from auth.users where email in ('{A's email}', '{B's email}');`. Reload the app on both: Home's first row is now **Groups**. An account that isn't on the list doesn't have the row.
 2. On B: Groups › Create a group, name "Testa grupa", region Rīga, **Anyone can join**, Create group. The group's page opens: "This group is yours", and B is its only member. (Without 7 days and a photo, the form says a listed group needs both; Invite only would work.)
-3. On A: Groups › Find, tap Rīga: "Testa grupa, 1 member". Tap Join: the sheet says members will see your name, photo and @handle, even with a private profile. Join. "You're in the group"; the page lists B as Owner and A as You.
+3. On A: Groups › Find, tap Rīga: "Testa grupa, 1 member". Tap Join: the sheet says members will see your name, photo and nickname, even with a private profile. Join. "You're in the group"; the page lists B as Owner and A as You.
 4. On A, tap B in Members: B's screen opens, even if B's profile is private. On B, open the group: A is in Members.
 5. On B, create a second group with **Ask to join**. On A, find it and Ask to join, Send request: the page says "Request sent. The owner or an admin decides." Then Withdraw request, Withdraw request: the page says when A may ask again (30 days after asking).
 6. On A, in Testa grupa: Report this group, any reason, Send report. Only "Thanks" comes back. B is told nothing.
@@ -239,10 +239,10 @@ Version 0.7.17 · **Waiting** · an Android phone and an iPhone, signed out (or 
 3. Turn on Reduce motion (iPhone: Settings › Accessibility › Motion; Android: Remove animations) and open Sign in again: only the still picture.
 4. Install the app on a phone that never opened it, turn on flight mode and open it: Sign in shows without the clip, on the dark background.
 
-### 24. Report a rider found by @handle
-Version 0.7.19 · **Passed, 23 Dec 2026**: B reported C by @handle and got "Thanks" (22 Dec). That first push didn't arrive because the phone's push registration had ended on the phone; with notifications turned on again, C reported B the same way and the push came within a second (23 Dec). The test reports were then deleted · two test accounts that aren't friends, B and C; C private, findable by @handle (the default)
+### 24. Report a rider found by nickname
+Version 0.7.19 · **Passed, 23 Dec 2026**: B reported C by nickname and got "Thanks" (22 Dec). That first push didn't arrive because the phone's push registration had ended on the phone; with notifications turned on again, C reported B the same way and the push came within a second (23 Dec). The test reports were then deleted · two test accounts that aren't friends, B and C; C private, findable by nickname (the default)
 
-1. On B: Friends › Find, type C's full @handle and open C's card. Report C, any reason, note "Test", Send: only "Thanks" comes back, not "This can't be reported any more".
+1. On B: Friends › Find, type C's full nickname and open C's card. Report C, any reason, note "Test", Send: only "Thanks" comes back, not "This can't be reported any more".
 2. Your phone (the moderator's) gets "New reports to review", unless another one came within the hour.
 
 ### 25. Staff type the code again after 12 hours (D80)
@@ -669,3 +669,9 @@ Version 0.9.26 · the phone the check-in failed on, at a real stop; stand still 
 2. Open the camera a little outside the stop: the line above it says how far, or that GPS is still settling. Take the photo there, then walk to the stop within a minute: it checks in by itself, with the same photo.
 3. At the stop the line turns green, "You're here". The photo you took fills its frame, without bars.
 4. Settings › Admin says nothing about a quest stuck in review.
+
+### 79. "Nickname" instead of "@handle"
+Version 0.9.27 · your usual phone, in Latvian
+
+1. Settings › Account and profile › Edit profile: the field is called "Segvārds", with a hint and an example under it, and the 30-day rule on its own line. If you may change it now, type capitals: they turn into small letters. Go back without saving.
+2. Friends › Find: "Vārds vai segvārds". Typing a friend's full nickname finds them as before.

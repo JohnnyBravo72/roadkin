@@ -196,9 +196,10 @@
     "removePhoto": "Remove photo",
     "photoNote": "Before it leaves your phone, we make it a 512 × 512 square and remove its location and camera details.",
     "name": "Name",
-    "handle": "@handle",
-    "handleFirstNote": "Pick your own: 3–20 letters a–z, numbers, _ or ., starting with a letter. After that you can change it once every 30 days.",
-    "handleNote": "3–20 letters a–z, numbers, _ or ., starting with a letter. You can change it once every 30 days.",
+    "handle": "Nickname",
+    "handleHint": "Small letters (a–z), numbers, dots and _, no spaces. 3–20 characters, starting with a letter. For example, @janis.b. Friends find you by it.",
+    "handleFirstNote": "After you pick one, you can change it once every 30 days.",
+    "handleNote": "You can change it once every 30 days.",
     "handleLocked": "You can change it again on {{date}}.",
     "profilePrivate": "Me and my friends",
     "profilePrivateHint": "Riders you've added as friends see your name and photo.",
@@ -208,10 +209,10 @@
     "saved": "Profile saved.",
     "offline": "Saving needs a connection.",
     "errors": {
-      "handleFormat": "Use 3–20 letters a–z, numbers, _ or ., starting with a letter (no .. and no dot at the end).",
-      "handleReserved": "That @handle is reserved. Choose another one.",
-      "handleTooSoon": "You changed your @handle less than 30 days ago. Try again later.",
-      "handleTaken": "That @handle is taken. Choose another one.",
+      "handleFormat": "A nickname needs 3–20 characters: small letters, numbers, dots or _. It must start with a letter and can't end with a dot.",
+      "handleReserved": "That nickname is reserved. Choose another one.",
+      "handleTooSoon": "You changed your nickname less than 30 days ago. Try again later.",
+      "handleTaken": "That nickname is taken. Choose another one.",
       "photoType": "Choose a JPEG, PNG, WebP or HEIC photo.",
       "photoTooLarge": "That photo is over 20 MB. Choose a smaller one.",
       "photoUnreadable": "We couldn't open that photo. Choose another one, or save it as JPEG first.",
@@ -226,7 +227,7 @@
     "title": "Delete account",
     "eyebrow": "Account and profile",
     "intro": "This deletes your RoadKin account and everything in it:",
-    "itemProfile": "your profile: name, @handle and settings",
+    "itemProfile": "your profile: name, nickname and settings",
     "itemPhoto": "your profile photo",
     "itemBikes": "your bikes with their photos, service items and odometer readings",
     "itemSignIn": "your sign-in: email and password, or the link to Google (your Google account itself stays)",
@@ -258,13 +259,13 @@
       "label": "Welcome to RoadKin",
       "close": "Close",
       "step": "Step {{step}} of {{total}}",
-      "handleTitle": "Pick your @handle",
-      "handleText": "Friends find you by it, and it shows under your name. Keep the one we made, or pick your own.",
+      "handleTitle": "Pick your nickname",
+      "handleText": "It shows under your name. Keep the one we made, or pick your own.",
       "continue": "Continue",
       "findTitle": "Can riders find you by name?",
-      "findText": "If yes, any rider can search for your name or @handle and send you a friend request. If not, they need your full @handle, your link or your QR code.",
+      "findText": "If yes, any rider can search for your name or nickname and send you a friend request. If not, they need your full nickname, your link or your QR code.",
       "findYes": "Yes, find me by name",
-      "findNo": "Only by my @handle or QR",
+      "findNo": "Only by my nickname or QR",
       "later": "You can change this any time in Settings › Privacy.",
       "saved": "Saved. You can change it in Settings › Privacy.",
       "ageTitle": "Are you 16 or older?",
@@ -307,14 +308,14 @@
     },
     "find": {
       "title": "Find a rider",
-      "label": "Name or @handle",
+      "label": "Name or nickname",
       "placeholder": "For example @janis.b",
       "submit": "Search",
       "searching": "Searching…",
-      "note": "Riders who chose Everyone can be found by name. Anyone else only by their full @handle.",
+      "note": "Riders who chose Everyone can be found by name. Anyone else only by their full nickname.",
       "tooShort": "Type at least 2 letters.",
       "tooManySearches": "That's a lot of searches. Wait a while, then try again.",
-      "none": "No rider found. Try their full @handle.",
+      "none": "No rider found. Try their full nickname.",
       "results": "Riders found",
       "riddenWith": "Riders you've ridden with"
     },
@@ -381,7 +382,7 @@
       "notRider": "That isn't a RoadKin rider's QR.",
       "own": "That's your own QR.",
       "again": "Scan again",
-      "find": "Find by @handle",
+      "find": "Find by nickname",
       "allowAndroid": "Android: in Chrome, open Settings › Site settings › Camera and allow {{site}}.",
       "allowIphone": "iPhone: open Settings › Apps › Safari › Camera and choose Allow. Then open RoadKin again.",
       "problem": {
@@ -452,7 +453,7 @@
   },
   "groups": {
     "title": "Groups",
-    "intro": "Ride with the same riders. Members see each other's name, photo and @handle.",
+    "intro": "Ride with the same riders. Members see each other's name, photo and nickname.",
     "signInFirst": "Sign in to see your groups.",
     "notYet": "Groups are open to a few test riders first. Everyone gets them with the beta.",
     "create": "Create a group",
@@ -566,7 +567,7 @@
     "join": {
       "title": "Join {{group}}",
       "titleAsk": "Ask to join {{group}}",
-      "privacy": "Members will see your name, photo and @handle, even if your profile is private, and you'll see theirs.",
+      "privacy": "Members will see your name, photo and nickname, even if your profile is private, and you'll see theirs.",
       "askNote": "The owner or an admin decides.",
       "join": "Join",
       "ask": "Send request",
@@ -950,11 +951,11 @@
       "findBy": {
         "everyone": {
           "label": "Everyone",
-          "hint": "Riders can find you by your name or @handle"
+          "hint": "Riders can find you by your name or nickname"
         },
         "link": {
-          "label": "Only by my @handle or QR",
-          "hint": "Riders who type your full @handle, open your link or ride with you"
+          "label": "Only by my nickname or QR",
+          "hint": "Riders who type your full nickname, open your link or ride with you"
         },
         "nobody": {
           "label": "Nobody",
@@ -1072,11 +1073,11 @@
       "q": {
         "friends": {
           "q": "How do I add a friend?",
-          "a": "Home › Friends. Show your QR or scan theirs, send an invite link, or type their full @handle in Find. Riders who chose Everyone can also be found by name. You are friends once the other rider accepts."
+          "a": "Home › Friends. Show your QR or scan theirs, send an invite link, or type their full nickname in Find. Riders who chose Everyone can also be found by name. You are friends once the other rider accepts."
         },
         "find": {
           "q": "Who can find me and see my profile?",
-          "a": "You decide in Settings › Privacy. Until you choose otherwise, other riders find you only by your full @handle, your QR or your link."
+          "a": "You decide in Settings › Privacy. Until you choose otherwise, other riders find you only by your full nickname, your QR or your link."
         },
         "position": {
           "q": "Can others see where I am?",
@@ -2447,7 +2448,7 @@
     "until": "Until {{date}}",
     "forGood": "With no end date",
     "why": "Why",
-    "rules": "Until then you can't post or join ride-outs, send friend requests or invites, or change your name, photo or @handle. You can still read, leave, decline, block and report, and SOS always works.",
+    "rules": "Until then you can't post or join ride-outs, send friend requests or invites, or change your name, photo or nickname. You can still read, leave, decline, block and report, and SOS always works.",
     "ask": "Ask for a review",
     "askIntro": "A moderator looks at the decision again. You can ask once.",
     "askNote": "Why should it change? (optional)",

@@ -31,6 +31,17 @@ export function handleValue(raw: string): string {
   return raw.trim().toLowerCase().replace(/^@+/, '')
 }
 
+/** What is typed, in small letters at once, with the cursor left where it was. */
+export function typedHandle(input: HTMLInputElement): string {
+  const small = input.value.toLowerCase()
+  if (small !== input.value) {
+    const { selectionStart, selectionEnd } = input
+    input.value = small
+    input.setSelectionRange(selectionStart, selectionEnd)
+  }
+  return small
+}
+
 /**
  * Whether set_handle() takes this handle's form: a–z first, then a–z, 0–9, _ or ., not ending
  * in a dot, no two dots in a row, 3 to 20 characters. (Reserved and taken ones it still refuses.)
