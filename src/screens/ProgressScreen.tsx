@@ -18,6 +18,7 @@ export function ProgressScreen() {
       title={t('screens.progress.title')}
       intro={t('screens.progress.intro')}
       fallback={paths.home}
+      hero={{ photo: null, art: 'medal' }}
     >
       {user ? (
         <>

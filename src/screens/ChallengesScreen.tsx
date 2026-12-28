@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import { paths } from '../app/paths'
+import { EmptyState } from '../components/art/EmptyState'
 import { Icon } from '../components/icons/Icon'
 import { SubScreen } from '../components/screen/SubScreen'
 import { useAuth } from '../features/auth/authContext'
@@ -24,6 +26,7 @@ export function ChallengesScreen() {
       eyebrow={t('screens.quest.title')}
       intro={t('challenges.intro')}
       fallback={paths.quest}
+      hero={{ photo: null, art: 'duel' }}
     >
       {status === 'signedIn' ? (
         <>
@@ -76,7 +79,15 @@ function ChallengeLists() {
       </p>
     )
   }
-  if (list.length === 0) return <p className="screen-note">{t('challenges.empty')}</p>
+  if (list.length === 0) {
+    return (
+      <EmptyState art="flag" text={t('challenges.empty')}>
+        <Link className="btn btn-ghost" to={paths.quest}>
+          {t('screens.quest.take')}
+        </Link>
+      </EmptyState>
+    )
+  }
 
   const going = (c: Challenge) => c.open && Date.parse(c.endsAt) > now
   const groups = [
@@ -90,7 +101,7 @@ function ChallengeLists() {
         .filter((group) => group.list.length > 0)
         .map((group) => (
           <section key={group.key} className="challenge-group" aria-labelledby={`ch-${group.key}`}>
-            <h2 className="eyebrow" id={`ch-${group.key}`}>
+            <h2 className="h-m" id={`ch-${group.key}`}>
               {t(`challenges.groups.${group.key}`)}
             </h2>
             {group.list.map((challenge) => (

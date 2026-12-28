@@ -14,6 +14,7 @@ import { useOnline } from '../../pwa/useOnline'
 import { useLiveNow } from '../live/liveContext'
 import { inLanguage } from '../quests/questText'
 import { ReportButton } from '../report/ReportSheet'
+import '../quests/Quests.css'
 
 type Note = 'gone' | 'failed' | 'suspended' | null
 
@@ -84,6 +85,13 @@ export function ChallengeCard({
           {challenge.members.map((member) => (
             <li key={member.riderId} className={member.me ? 'is-me' : undefined}>
               <b>{member.me ? t('challenges.you') : (member.displayName ?? t('kin.aRider'))}</b>
+              <span className="quest-line__bar" aria-hidden="true">
+                <span
+                  style={{
+                    width: `${member.completed ? 100 : Math.min(100, (member.done / Math.max(1, challenge.checkpoints)) * 100)}%`,
+                  }}
+                />
+              </span>
               <span className="num">
                 {member.completed ? (
                   <>

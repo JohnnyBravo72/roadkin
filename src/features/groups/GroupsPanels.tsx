@@ -1,5 +1,6 @@
 import { useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { EmptyState } from '../../components/art/EmptyState'
 import { Icon } from '../../components/icons/Icon'
 import { useToast } from '../../components/toast/toastContext'
 import {
@@ -57,13 +58,12 @@ export function MyGroupsPanel({
   const groups = state.value.filter((group) => group.myStatus !== 'invited')
   if (groups.length === 0) {
     return (
-      <div className="kin-stack">
-        <p className="screen-note">{t('groups.mine.empty')}</p>
+      <EmptyState art="sign" text={t('groups.mine.empty')}>
         <button type="button" className="btn btn-ghost" onClick={onFind}>
           <Icon name="search" />
           {t('groups.mine.find')}
         </button>
-      </div>
+      </EmptyState>
     )
   }
   return (
@@ -81,7 +81,7 @@ export function InvitesPanel({ state, reload }: { state: Loaded<MyGroup[]>; relo
   if (state.status === 'loading') return <GroupsLoading />
   if (state.status === 'error') return <GroupsFailed error={state.error} onRetry={reload} />
   const invites = state.value.filter((group) => group.myStatus === 'invited')
-  if (invites.length === 0) return <p className="screen-note">{t('groups.invites.empty')}</p>
+  if (invites.length === 0) return <EmptyState art="sign" text={t('groups.invites.empty')} />
   return (
     <ul className="kin-list__items">
       {invites.map((group) => (
@@ -207,7 +207,7 @@ export function FindGroupsPanel({ onChanged }: { onChanged: () => void }) {
       ) : state.status === 'error' ? (
         <GroupsFailed error={state.error} onRetry={reload} />
       ) : state.value.length === 0 ? (
-        <p className="screen-note">{t('groups.find.empty')}</p>
+        <EmptyState art="sign" text={t('groups.find.empty')} />
       ) : (
         <ul className="kin-list__items">
           {state.value.map((group) => {

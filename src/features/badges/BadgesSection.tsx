@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { groupsTabPath, kinTabPath, paths } from '../../app/paths'
+import { EmptyState } from '../../components/art/EmptyState'
 import { Icon } from '../../components/icons/Icon'
 import type { IconName } from '../../components/icons/iconNames'
 import { useSheet } from '../../components/sheet/sheetContext'
@@ -114,7 +115,7 @@ export function BadgesSection() {
         {t('badges.title')}
       </h2>
       {badges.length === 0 ? (
-        <p className="screen-note">{t('badges.none')}</p>
+        <EmptyState art="trophy" text={t('badges.none')} />
       ) : (
         <p className="screen-note">{t('badges.earned', { count: earned, total: badges.length })}</p>
       )}

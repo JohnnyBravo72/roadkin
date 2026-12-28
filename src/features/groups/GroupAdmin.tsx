@@ -164,7 +164,7 @@ export function GroupInvited({
   if (invited.length === 0) return null
   return (
     <section className="group-section" aria-labelledby="group-invited">
-      <h2 className="eyebrow" id="group-invited">
+      <h2 className="h-m" id="group-invited">
         {t('groups.admin.invited')}
       </h2>
       <ul className="kin-list__items">
