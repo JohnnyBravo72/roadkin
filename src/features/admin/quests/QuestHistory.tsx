@@ -39,7 +39,7 @@ export function QuestHistory({ ownId, rowIds }: { ownId: string; rowIds: string[
       </h2>
       {entries?.length === 0 ? <p className="screen-note">{t('admin.log.empty')}</p> : null}
       {entries?.length ? (
-        <ul className="card row-list admin-log">
+        <ul className="card card--flush row-list admin-log">
           {entries.map((entry) => (
             <li key={entry.id} className="admin-log__row">
               <b>

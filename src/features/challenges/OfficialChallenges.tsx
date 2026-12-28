@@ -177,7 +177,7 @@ export function OfficialOnRide() {
       <h2 className="h-m" id="ride-official">
         {t('official.ride.title')}
       </h2>
-      <ul className="card row-list official-ride">
+      <ul className="card card--flush row-list official-ride">
         {mine.map((challenge) => (
           <li key={challenge.id}>
             <span>{inLanguage(challenge.title, i18n.language)}</span>

@@ -1148,3 +1148,88 @@ for (const lang of LANGUAGE_CODES) {
     await fits('route')
   })
 }
+
+for (const lang of LANGUAGE_CODES) {
+  test(`the admin lists and their forms fit a phone (${lang})`, async ({ page, context }) => {
+    test.slow()
+    await fakeOpenFreeMap(context)
+    await start(page, lang)
+    const server = await mockAdminServer(page, 'admin', { verified: true, codeHoursAgo: 1 })
+    const long = { en: 'Castles and manors of Vidzeme', lv: 'Vidzemes pilis un muižas' }
+    const id = '00000000-0000-4000-8000-0000000000e1'
+    server.themes.push({
+      id,
+      slug: 'castles',
+      name: long,
+      icon: 'wave',
+      position: 0,
+      status: 'published',
+    })
+    server.quests.push({ ...DRAFT_QUEST, id, theme_id: id, title: long })
+    server.checkpoints.push({
+      id,
+      quest_id: id,
+      position: 1,
+      name: long,
+      hint: null,
+      photo_rule: { en: 'Your bike with the tower', lv: 'Tavs motocikls ar torni' },
+      location: 'SRID=4326;POINT(24.2 57.0)',
+      radius_m: 200,
+    })
+    server.badges.push({
+      id,
+      slug: 'castles',
+      category: 'quests',
+      name: long,
+      how: long,
+      icon: 'flag',
+      tone: 'sun',
+      rule: 'quests',
+      threshold: 1,
+      quest_id: null,
+      theme_id: null,
+      points: 50,
+      starts_on: null,
+      ends_on: null,
+      position: 0,
+      status: 'published',
+    })
+    server.official.push({
+      id,
+      slug: 'castles',
+      title: long,
+      summary: long,
+      goal: 'quests',
+      goal_value: 2,
+      theme_id: null,
+      partner_id: null,
+      badge_id: null,
+      points: 150,
+      starts_on: '2027-05-01',
+      ends_on: '2027-05-31',
+      status: 'published',
+    })
+    for (const path of [
+      '/admin/quests',
+      `/admin/quests/${id}`,
+      `/admin/quests/themes/${id}`,
+      '/admin/badges',
+      `/admin/badges/${id}`,
+      '/admin/challenges',
+      `/admin/challenges/${id}`,
+    ]) {
+      await page.goto(path)
+      await expect(
+        page
+          .getByText(lang === 'lv' ? long.lv : long.en)
+          .or(page.locator(`input[value="${long.en}"]`))
+          .first(),
+      ).toBeVisible()
+      await page.evaluate(() => document.fonts.ready)
+      await expectNoHorizontalOverflow(page)
+      await expectWordsFit(page)
+      await expectTouchTargets(page)
+      await expectSosOnScreen(page)
+    }
+  })
+}

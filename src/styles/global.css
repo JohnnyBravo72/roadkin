@@ -296,12 +296,31 @@ h1[tabindex='-1']:focus {
   transform: scale(var(--press-scale));
 }
 
-/* ---------- cards ---------- */
+/*
+ * ---------- cards ----------
+ * A card keeps its content off its edges by itself. A card whose content reaches the edges on
+ * purpose says so with card--flush: a list whose rows have their own padding, a photo card, one
+ * switch. e2e/helpers.ts (expectCardsFit) fails when text touches a card's edge.
+ */
 .card {
+  padding: 16px;
   background: var(--night-2);
   border: 1px solid var(--line);
   border-radius: var(--r-card);
   box-shadow: var(--card-highlight);
+}
+
+.card--flush {
+  padding: 0;
+}
+
+/* A card or a row in it is the link itself; only a link inside a sentence is underlined. */
+:where(a.card, .card a) {
+  text-decoration: none;
+}
+
+:where(.card p a) {
+  text-decoration: underline;
 }
 
 /* ---------- forms (prototype .form, .field, .or) ---------- */

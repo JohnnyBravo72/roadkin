@@ -71,7 +71,7 @@ function Inbox() {
 
   return (
     <>
-      <ul className="card row-list inbox-list">
+      <ul className="card card--flush row-list inbox-list">
         {state.entries.map((entry) => (
           <li key={entry.id}>
             <InboxRow entry={entry} />

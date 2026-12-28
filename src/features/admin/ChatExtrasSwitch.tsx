@@ -58,7 +58,7 @@ export function ChatExtrasSwitch() {
         </p>
       ) : null}
       {on !== null ? (
-        <div className="card">
+        <div className="card card--flush">
           <SwitchRow
             label={t('admin.extras.direct')}
             hint={t(on ? 'admin.extras.directOn' : 'admin.extras.directOff')}

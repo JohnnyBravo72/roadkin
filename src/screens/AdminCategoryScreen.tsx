@@ -179,7 +179,7 @@ function CategoryForm({ category, all }: { category: Category | null; all: Categ
           ))}
         </div>
       </div>
-      <div className="card">
+      <div className="card card--flush">
         <SwitchRow
           label={t('admin.categories.hidden')}
           hint={t(kept ? 'admin.categories.hiddenKept' : 'admin.categories.hiddenHint')}

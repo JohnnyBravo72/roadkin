@@ -121,7 +121,7 @@ function PickFriends({ questId }: { questId: string }) {
         <legend className="profile-label">
           {t('challenges.create.friends', { count: CHALLENGE_MAX_FRIENDS })}
         </legend>
-        <ul className="card row-list challenge-friends">
+        <ul className="card card--flush row-list challenge-friends">
           {friends.map((friend) => {
             const on = picked.includes(friend.id)
             return (

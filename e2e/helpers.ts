@@ -150,6 +150,7 @@ export async function expectNoHorizontalOverflow(page: Page) {
  * Only text counts, so decorations drawn outside on purpose (the SOS ring) don't.
  */
 export async function expectWordsFit(page: Page) {
+  await expectCardsFit(page)
   const problems = await page.evaluate(() => {
     const out: string[] = []
     const elements = [
@@ -194,6 +195,115 @@ export async function expectWordsFit(page: Page) {
     }
     return out
   })
+  expect(problems).toEqual([])
+}
+
+/** The phone widths every screen is checked at (project owner, 28 Dec 2026). */
+const CARD_WIDTHS = [360, 390, 412]
+
+/**
+ * Cards (28 Dec 2026), at 360, 390 and 412 px: no text or button touches a card's edge or runs
+ * over it, links in cards aren't underlined unless they are inside a sentence, nothing scrolls
+ * sideways, and at the end of the screen the last content is above the tab bar. Part of
+ * expectWordsFit, so every screen's own test runs it in each language.
+ */
+export async function expectCardsFit(page: Page) {
+  const size = page.viewportSize()
+  if (!size) throw new Error('No viewport size')
+  const problems: string[] = []
+  for (const width of CARD_WIDTHS) {
+    await page.setViewportSize({ width, height: size.height })
+    const found = await page.evaluate(async () => {
+      const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+      await nextFrame()
+      await nextFrame()
+      const out: string[] = []
+      const words = (el: Element | null) =>
+        (el?.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 50)
+      const shown = (el: Element) => !el.closest('[inert]') && el.checkVisibility()
+
+      for (const card of document.querySelectorAll<HTMLElement>('.card')) {
+        if (!shown(card)) continue
+        const css = getComputedStyle(card)
+        const box = card.getBoundingClientRect()
+        const inner = {
+          left: box.left + parseFloat(css.borderLeftWidth),
+          right: box.right - parseFloat(css.borderRightWidth),
+          top: box.top + parseFloat(css.borderTopWidth),
+          bottom: box.bottom - parseFloat(css.borderBottomWidth),
+        }
+        const parts: { rect: DOMRect; name: string; icon?: boolean }[] = []
+        const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT)
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          const parent = node.parentElement
+          if (!node.textContent?.trim() || !parent || !shown(parent)) continue
+          if (parent.closest('.sr-only, svg') || scrolls(parent, card)) continue
+          const range = document.createRange()
+          range.selectNodeContents(node)
+          for (const rect of range.getClientRects()) parts.push({ rect, name: words(parent) })
+        }
+        for (const el of card.querySelectorAll('.btn, .chip, .field, .iconbtn')) {
+          if (!shown(el) || scrolls(el, card)) continue
+          parts.push({
+            rect: el.getBoundingClientRect(),
+            name: `[${el.className}] ${words(el)}`,
+            // A round button may sit in a card's corner; its own edge is the room around it.
+            icon: el.matches('.iconbtn'),
+          })
+        }
+        for (const { rect, name, icon } of parts) {
+          if (rect.width === 0 || rect.height === 0) continue
+          const side = Math.min(rect.left - inner.left, inner.right - rect.right)
+          const end = Math.min(rect.top - inner.top, inner.bottom - rect.bottom)
+          if (side < (icon ? 3.5 : 7.5) || end < 3.5)
+            out.push(
+              `"${name}" is ${Math.round(side)} px from the side and ${Math.round(end)} px from the top or bottom of .${card.className.replace(/\s+/g, '.')}`,
+            )
+        }
+        for (const link of [card, ...card.querySelectorAll('a')]) {
+          if (!link.matches('a') || !shown(link) || link.closest('p')) continue
+          if (getComputedStyle(link).textDecorationLine.includes('underline'))
+            out.push(`the link "${words(link)}" in a card is underlined`)
+        }
+      }
+
+      /** Inside a strip that scrolls by itself (a map, a row of chips): cut at its edge on purpose. */
+      function scrolls(el: Element, card: Element) {
+        for (let at: Element | null = el; at && at !== card; at = at.parentElement) {
+          if (/auto|scroll/.test(getComputedStyle(at).overflowX) || at.matches('.maplibregl-map'))
+            return true
+        }
+        return false
+      }
+
+      const screen = document.querySelector<HTMLElement>('.screen')
+      const doc = document.documentElement
+      if (doc.scrollWidth > doc.clientWidth) out.push('the page scrolls sideways')
+      if (!screen) return out
+      if (screen.scrollWidth > screen.clientWidth) out.push('the screen scrolls sideways')
+
+      const bar = document.querySelector<HTMLElement>('.tabbar:not(.is-hidden)')
+      const content = screen.querySelector('.inner')
+      if (bar && content && shown(content)) {
+        const before = screen.scrollTop
+        screen.scrollTop = screen.scrollHeight
+        await nextFrame()
+        const top = bar.getBoundingClientRect().top
+        let last = { bottom: 0, name: '' }
+        for (const el of content.querySelectorAll('*')) {
+          if (!shown(el) || el.closest('.sr-only')) continue
+          const { bottom, width, height } = el.getBoundingClientRect()
+          if (width > 1 && height > 1 && bottom > last.bottom)
+            last = { bottom, name: `${el.className} ${words(el)}` }
+        }
+        if (last.bottom > top) out.push(`"${last.name}" ends under the tab bar`)
+        screen.scrollTop = before
+      }
+      return out
+    })
+    problems.push(...found.map((problem) => `${width} px: ${problem}`))
+  }
+  await page.setViewportSize(size)
   expect(problems).toEqual([])
 }
 

@@ -67,7 +67,7 @@ function OfficialList() {
       <p className="screen-note">{t('admin.official.ethos')}</p>
       {list.length === 0 ? <p className="screen-note">{t('admin.official.none')}</p> : null}
       {list.length ? (
-        <ul className="card row-list">
+        <ul className="card card--flush row-list">
           {list.map((challenge) => (
             <li key={challenge.id}>
               <Link to={adminOfficialChallengePath(challenge.id)} className="admin-partner">

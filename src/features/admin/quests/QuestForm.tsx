@@ -239,7 +239,7 @@ export function QuestForm({
         (difficulty) => set({ difficulty }),
         (d) => t(`admin.quests.difficulties.${d}`),
       )}
-      <div className="card">
+      <div className="card card--flush">
         <SwitchRow
           label={t('admin.quests.fields.beginner')}
           hint={t('admin.quests.beginnerHint')}

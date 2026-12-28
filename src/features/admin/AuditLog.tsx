@@ -58,7 +58,7 @@ export function AuditLog({ ownId }: { ownId: string }) {
       <p className="screen-note">{t('admin.log.intro')}</p>
       {entries?.length === 0 ? <p className="screen-text">{t('admin.log.empty')}</p> : null}
       {entries?.length ? (
-        <ul className="card row-list admin-log">
+        <ul className="card card--flush row-list admin-log">
           {entries.map((entry) => (
             <li key={entry.id} className="admin-log__row">
               <b>

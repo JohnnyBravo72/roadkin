@@ -97,7 +97,7 @@ function BadgeLists() {
       {groups.map((group) => (
         <div key={group.key} className="admin-section">
           <h3 className="eyebrow">{group.title}</h3>
-          <ul className="card row-list">{group.list.map(row)}</ul>
+          <ul className="card card--flush row-list">{group.list.map(row)}</ul>
         </div>
       ))}
       <Link to={adminBadgePath('new')} className="btn btn-primary">

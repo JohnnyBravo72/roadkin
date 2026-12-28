@@ -65,7 +65,7 @@ function PartnerList() {
       ) : null}
       {partners?.length === 0 ? <p className="screen-note">{t('admin.partners.empty')}</p> : null}
       {partners?.length ? (
-        <ul className="card row-list">
+        <ul className="card card--flush row-list">
           {partners.map((partner) => (
             <li key={partner.id}>
               <Link to={adminPartnerPath(partner.id)} className="admin-partner">

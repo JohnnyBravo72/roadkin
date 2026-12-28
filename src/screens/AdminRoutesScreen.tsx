@@ -61,7 +61,7 @@ function RouteList() {
       <p className="screen-note">{t('admin.routes.intro')}</p>
       {routes.length === 0 ? <p className="screen-note">{t('admin.routes.none')}</p> : null}
       {routes.length ? (
-        <ul className="card row-list">
+        <ul className="card card--flush row-list">
           {routes.map((route) => (
             <li key={route.id}>
               <Link to={adminRoutePath(route.id)} className="admin-partner">

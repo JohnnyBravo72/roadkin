@@ -265,11 +265,6 @@
   text-decoration: none;
 }
 
-.credit-list b {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 .credit-list small {
   color: var(--muted);
   font-size: var(--fs-body-xs);

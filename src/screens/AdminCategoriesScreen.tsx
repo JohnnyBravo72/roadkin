@@ -70,7 +70,7 @@ function CategoryList() {
         </p>
       ) : null}
       {categories?.length ? (
-        <ol className="card row-list">
+        <ol className="card card--flush row-list">
           {categories.map((category, index) => {
             const name = inLanguage(category.name, i18n.language)
             return (

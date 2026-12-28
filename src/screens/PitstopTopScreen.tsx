@@ -111,7 +111,7 @@ function TopList<T extends { place: number }>({
   }
   if (rows.length === 0) return <p className="screen-text">{t(`pitstop.top.${empty}`)}</p>
   return (
-    <ol className="card row-list top-list">
+    <ol className="card card--flush row-list top-list">
       {rows.map((row, index) => (
         <li key={index}>{render(row)}</li>
       ))}

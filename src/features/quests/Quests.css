@@ -1,5 +1,6 @@
 /* The Quest tab (M9 task 4): Take quest's two tiles, quest cards and a quest's page. */
 .quest-tiles {
+  margin-top: 12px;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
