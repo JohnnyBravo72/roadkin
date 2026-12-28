@@ -16,7 +16,6 @@ const quest: QuestFields = {
   availableUntil: null,
 }
 const theme: QuestThemeFields = {
-  slug: 'coast',
   name: { en: 'Coast', lv: 'Piekraste' },
   icon: 'wave',
   position: 0,
@@ -46,7 +45,6 @@ describe('a quest before saving (M9 task 3)', () => {
   })
 
   it.each([
-    ['slug', { slug: 'Coast road' }],
     ['name', { name: { en: 'Coast' } }],
     ['icon', { icon: '' }],
   ])('says what is wrong with a theme: %s', (error, change) => {

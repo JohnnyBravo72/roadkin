@@ -2,7 +2,7 @@ import type { QuestFields, QuestThemeFields, Texts } from '../../../lib/api/ques
 
 /** What is wrong before saving, as the database would say (quests.sql). */
 export type QuestFieldError = 'title' | 'summary' | 'theme' | 'partner' | 'points' | 'dates'
-export type ThemeFieldError = 'slug' | 'name' | 'icon'
+export type ThemeFieldError = 'name' | 'icon'
 
 export const TITLE_MAX = 80
 export const SUMMARY_MAX = 600
@@ -37,7 +37,6 @@ export function questError(fields: QuestFields): QuestFieldError | null {
 }
 
 export function themeError(fields: QuestThemeFields): ThemeFieldError | null {
-  if (fields.slug.length > 40 || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(fields.slug)) return 'slug'
   if (!fields.name.en || !fields.name.lv || tooLong(fields.name, THEME_NAME_MAX)) return 'name'
   if (!fields.icon) return 'icon'
   return null

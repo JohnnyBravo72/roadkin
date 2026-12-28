@@ -1,6 +1,7 @@
 import { supabase } from '../supabase'
 import { call, failure, type KinApiResult } from './kin'
 import { TEXT_LANGUAGES, type PartnerTexts } from './partners'
+import { insertWithSlug } from './slug'
 
 /**
  * Quests in the database (M9 task 2; supabase/migrations/*_quests.sql), for the admin editor
@@ -29,7 +30,6 @@ export const THEME_STATUSES = ['draft', 'published', 'hidden'] as const
 export type ThemeStatus = (typeof THEME_STATUSES)[number]
 
 export interface QuestThemeFields {
-  slug: string
   name: Texts
   icon: string
   position: number
@@ -38,6 +38,8 @@ export interface QuestThemeFields {
 
 export interface QuestTheme extends QuestThemeFields {
   id: string
+  /** Its short address name (slug.ts); never shown. */
+  slug: string
 }
 
 export const QUEST_KINDS = ['thematic', 'partner'] as const
@@ -120,20 +122,28 @@ export async function adminQuestTheme(id: string): Promise<KinApiResult<QuestThe
   return { ok: true, value: result.value ? toTheme(result.value as ThemeRow) : null }
 }
 
-/** Adds a theme (id null) or saves one. A slug in use answers 'taken'. */
+/** Adds a theme (id null), its short name made from its English name, or saves one. */
 export async function saveQuestTheme(
   id: string | null,
   fields: QuestThemeFields,
-): Promise<KinApiResult<'saved' | 'taken'>> {
-  const row = { ...fields }
-  const run = id
-    ? () => supabase().from('quest_themes').update(row).eq('id', id)
-    : () => supabase().from('quest_themes').insert(row)
+): Promise<KinApiResult<null>> {
+  const row = {
+    name: fields.name,
+    icon: fields.icon,
+    position: fields.position,
+    status: fields.status,
+  }
+  const table = () => supabase().from('quest_themes')
   try {
-    const { error } = await run()
-    if (!error) return { ok: true, value: 'saved' }
-    if ((error as { code?: string }).code === '23505') return { ok: true, value: 'taken' }
-    return failure(error)
+    const { error } = id
+      ? await table().update(row).eq('id', id)
+      : await insertWithSlug(
+          fields.name.en ?? '',
+          'theme',
+          () => table().select('slug'),
+          (slug) => table().insert({ slug, ...row }),
+        )
+    return error ? failure(error) : { ok: true, value: null }
   } catch (error) {
     return failure(error)
   }

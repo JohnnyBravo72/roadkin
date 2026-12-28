@@ -1843,7 +1843,6 @@
       "delete": "Dzēst melnrakstu",
       "save": "Saglabāt uzdevumu",
       "saveTheme": "Saglabāt tēmu",
-      "slugNote": "Mazie burti, cipari un defises, piemēram, piekraste-pilis. Kad braucēji tēmu redz, tas vairs nemainās.",
       "pickPartner": "Izvēlies partneri",
       "beginnerHint": "Īss, asfaltēts un viegli atrodams: iesācējiem rādās pirmais.",
       "inOrderHint": "Kontrolpunkti jāiziet pēc kārtas. Izslēgts: jebkurā secībā.",
@@ -1914,7 +1913,6 @@
         "hard": "Grūts"
       },
       "fields": {
-        "slug": "Īsais nosaukums",
         "themeName": "Nosaukums ({{language}})",
         "icon": "Ikona",
         "kind": "Veids",
@@ -1941,10 +1939,8 @@
         "partner": "Izvēlies partneri.",
         "points": "Punkti ir no 50 līdz 500.",
         "dates": "\"Pieejams līdz\" jābūt pēc \"Pieejams no\".",
-        "slug": "Lieto mazos burtus, ciparus un defises, līdz 40.",
         "name": "Norādi nosaukumu angliski un latviski, līdz 60 rakstzīmēm.",
         "icon": "Izvēlies ikonu.",
-        "taken": "Citai tēmai jau ir šāds īsais nosaukums.",
         "gpxUnreadable": "Šo failu nevar nolasīt kā GPX.",
         "gpxEmpty": "Šajā failā nav maršruta.",
         "gpxOutside": "Šis maršruts iziet ārpus Baltijas.",
@@ -2052,7 +2048,6 @@
       "delete": "Dzēst melnrakstu",
       "ethos": "Nozīmītes nekad nedod par ātrumu, kilometriem vienā dienā, braukšanu naktī, ikdienas sērijām vai atbildi uz SOS: tādu noteikumu nav.",
       "lockedNote": "Publicēta: tas, par ko to saņem, un tas, ko tā dod, paliek nemainīgs, jo braucējiem tā jau var būt. Tās vārdus, medaļu un secību var mainīt, un to var izņemt no aprites.",
-      "slugNote": "Mazi burti, cipari un defises, piemēram, pirmais-uzdevums. Pēc publicēšanas tas nemainās.",
       "limited": "Ierobežotais izdevums",
       "limitedNote": "Atstāj abus tukšus nozīmītei, kas pieejama vienmēr. Ierobežotais izdevums ieskaita tikai to, kas izdarīts starp šīm dienām (Rīgas laikā), kuras ir vismaz 7 dienas viena no otras, un pēc pēdējās dienas to vairs nepiešķir.",
       "kmNote": "Ieskaita ierakstītos braucienus, kas nāks ar ierakstīšanu. Līdz tam to neviens nesaņem.",
@@ -2063,7 +2058,6 @@
       "pointsShort_one": "{{count}} punkts",
       "pointsShort_other": "{{count}} punkti",
       "fields": {
-        "slug": "Īsais nosaukums",
         "category": "Kategorija",
         "name": "Nosaukums ({{language}})",
         "how": "Kā to nopelnīt ({{language}})",
@@ -2113,7 +2107,6 @@
         "retired": "Izņemta no aprites"
       },
       "errors": {
-        "slug": "Izmanto mazos burtus, ciparus un defises, līdz 40.",
         "name": "Norādi nosaukumu angliski un latviski, līdz 40 rakstzīmēm.",
         "how": "Norādi, kā to nopelnīt, angliski un latviski, līdz 200 rakstzīmēm.",
         "threshold": "Skaits ir no 1 līdz 100 000.",
@@ -2123,7 +2116,6 @@
         "pointsRule": "Punktus dod tikai nozīmītes par uzdevumiem, atzīmēm vai km.",
         "dates": "Norādi abas ierobežotā izdevuma dienas vai nevienu.",
         "week": "Ierobežotā izdevuma pēdējā diena ir vismaz 7 dienas pēc pirmās.",
-        "taken": "Citai nozīmītei ir šis īsais nosaukums.",
         "locked": "Pēc publicēšanas nevar mainīt, par ko to saņem un ko tā dod, un to nevar dzēst.",
         "failed": "Neizdevās saglabāt. Pārbaudi savienojumu un mēģini vēlreiz."
       }
@@ -2147,7 +2139,6 @@
       "noHost": "Bez rīkotāja",
       "hostNote": "Norādīts izaicinājumā, kamēr partneris ir publicēts. Balvu vēl nav.",
       "fields": {
-        "slug": "Īsais nosaukums",
         "title": "Nosaukums ({{language}})",
         "summary": "Apraksts ({{language}})",
         "goal": "Mērķis",
@@ -2161,14 +2152,12 @@
         "km": "Ierakstītie km"
       },
       "errors": {
-        "slug": "Izmanto mazos burtus, ciparus un defises, līdz 40.",
         "title": "Norādi nosaukumu angliski un latviski, līdz 60 rakstzīmēm.",
         "summary": "Norādi aprakstu angliski un latviski, līdz 300 rakstzīmēm.",
         "goalValue": "Mērķis ir no 1 līdz 100 000.",
         "theme": "Izvēlies tēmu.",
         "points": "Punkti ir 0 vai no 25 līdz 500.",
         "days": "Izvēlies abas dienas, vismaz 7 viena no otras.",
-        "taken": "Citam izaicinājumam ir šis īsais nosaukums.",
         "locked": "Pēc publicēšanas nevar mainīt tā mērķi, dienas, punktus un nozīmīti, un to nevar dzēst.",
         "failed": "Neizdevās saglabāt. Pārbaudi savienojumu un mēģini vēlreiz."
       }

@@ -3,7 +3,6 @@ import type { BadgeFields } from '../../../lib/api/badges'
 import { badgeError, daysBetween, lockedOnceLive, mayPay } from './badgeFields'
 
 const fields = (extra: Partial<BadgeFields> = {}): BadgeFields => ({
-  slug: 'first-quest',
   category: 'quests',
   name: { en: 'First quest', lv: 'Pirmais uzdevums' },
   how: { en: 'Complete a quest.', lv: 'Pabeidz uzdevumu.' },
@@ -28,8 +27,7 @@ describe('a badge before saving', () => {
     expect(badgeError(fields({ rule: 'km', threshold: 1000, points: 250 }))).toBeNull()
   })
 
-  it('needs a short address name, and its name and how to earn it in English and Latvian', () => {
-    expect(badgeError(fields({ slug: 'First Quest' }))).toBe('slug')
+  it('needs its name and how to earn it in English and Latvian', () => {
     expect(badgeError(fields({ name: { en: 'First quest' } }))).toBe('name')
     expect(badgeError(fields({ how: { lv: 'Pabeidz.' } }))).toBe('how')
     expect(badgeError(fields({ name: { en: 'x'.repeat(41), lv: 'y' } }))).toBe('name')

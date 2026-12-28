@@ -422,12 +422,8 @@ test('an admin adds a theme, then a draft quest in it, and deletes the draft (M9
   await page.getByRole('link', { name: 'Quests' }).click()
   await expect(page.getByText(/^No themes yet/)).toBeVisible()
   await page.getByRole('link', { name: 'Add theme' }).click()
-  await page.getByLabel('Short name').fill('Coast road')
-  await page.getByRole('button', { name: 'Save theme' }).click()
-  await expect(page.getByRole('alert')).toHaveText(
-    'Use small letters, numbers and hyphens, up to 40.',
-  )
-  await page.getByLabel('Short name').fill('coast')
+  // No address name to type: it is made from the English name, capitals and all.
+  await expect(page.getByLabel('Short name')).toHaveCount(0)
   await page.getByLabel('Name in English').fill('Coast')
   await page.getByLabel('Name in Latvian').fill('Piekraste')
   await page.getByRole('button', { name: 'Published' }).click()
@@ -436,6 +432,18 @@ test('an admin adds a theme, then a draft quest in it, and deletes the draft (M9
   expect(server.themes).toMatchObject([
     { slug: 'coast', name: { en: 'Coast', lv: 'Piekraste' }, icon: 'wave', status: 'published' },
   ])
+  // A second one of that name gets a number; the first keeps its address when it is renamed.
+  await page.getByRole('link', { name: 'Add theme' }).click()
+  await page.getByLabel('Name in English').fill('COAST')
+  await page.getByLabel('Name in Latvian').fill('Jūra')
+  await page.getByRole('button', { name: 'Save theme' }).click()
+  await expect(page.getByRole('link', { name: /COAST/ })).toBeVisible()
+  expect(server.themes[1]).toMatchObject({ slug: 'coast-2', name: { en: 'COAST' } })
+  await page.getByRole('link', { name: /COAST/ }).click()
+  await page.getByLabel('Name in English').fill('Seaside')
+  await page.getByRole('button', { name: 'Save theme' }).click()
+  await expect(page.getByRole('link', { name: /Seaside/ })).toBeVisible()
+  expect(server.themes[1]).toMatchObject({ slug: 'coast-2', name: { en: 'Seaside' } })
 
   await page.getByRole('link', { name: 'Add quest' }).click()
   await page.getByLabel('Points').fill('40')
@@ -906,12 +914,7 @@ test('an admin adds badges; a published one keeps what earns it (M11 task 1)', a
   await expect(page.getByText(/^Badges never reward speed/)).toBeVisible()
 
   await page.getByRole('link', { name: 'Add a badge' }).click()
-  await page.getByLabel('Short name').fill('First Quest')
-  await page.getByRole('button', { name: 'Save badge' }).click()
-  await expect(page.getByRole('alert')).toHaveText(
-    'Use small letters, numbers and hyphens, up to 40.',
-  )
-  await page.getByLabel('Short name').fill('first-quest')
+  await expect(page.getByLabel('Short name')).toHaveCount(0)
   await page.getByLabel('Name in English').fill('First quest')
   await page.getByLabel('Name in Latvian').fill('Pirmais uzdevums')
   await page.getByLabel('How to earn it, in English').fill('Complete any quest.')
@@ -945,11 +948,15 @@ test('an admin adds badges; a published one keeps what earns it (M11 task 1)', a
   await page.getByLabel('Name in English').fill('First of many')
   await page.getByRole('button', { name: 'Save badge' }).click()
   await expect(page.getByText('Badge saved.')).toBeVisible()
-  expect(server.badges[0]).toMatchObject({ name: { en: 'First of many' }, points: 50 })
+  // Renamed, its address name stays.
+  expect(server.badges[0]).toMatchObject({
+    slug: 'first-quest',
+    name: { en: 'First of many' },
+    points: 50,
+  })
 
   // A limited edition for bikes: no points, and open for at least a week.
   await page.getByRole('link', { name: 'Add a badge' }).click()
-  await page.getByLabel('Short name').fill('midsummer')
   await page.getByRole('button', { name: 'Season' }).click()
   await page.getByLabel('Name in English').fill('Midsummer')
   await page.getByLabel('Name in Latvian').fill('Jāņi')
@@ -966,7 +973,7 @@ test('an admin adds badges; a published one keeps what earns it (M11 task 1)', a
   )
   await page.getByLabel('Last day').fill('2027-06-27')
   await page.getByRole('button', { name: 'Save badge' }).click()
-  await expect(page.getByText('Badge saved.')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Limited edition' })).toBeVisible()
   expect(server.badges[1]).toMatchObject({
     slug: 'midsummer',
     rule: 'bikes',
@@ -975,7 +982,6 @@ test('an admin adds badges; a published one keeps what earns it (M11 task 1)', a
     ends_on: '2027-06-27',
     status: 'draft',
   })
-  await expect(page.getByRole('heading', { name: 'Limited edition' })).toBeVisible()
 
   await page.getByRole('link', { name: /Midsummer/ }).click()
   await page.getByRole('button', { name: 'Delete draft' }).click()
@@ -995,7 +1001,7 @@ test('an admin adds an official challenge; once published its goal stays (M11 ta
   await page.getByRole('link', { name: 'Challenges' }).click()
   await expect(page.getByText('No official challenges yet.')).toBeVisible()
   await page.getByRole('link', { name: 'Add a challenge' }).click()
-  await page.getByLabel('Short name').fill('castle-month')
+  await expect(page.getByLabel('Short name')).toHaveCount(0)
   await page.getByLabel('Title in English').fill('Castle month')
   await page.getByLabel('Title in Latvian').fill('Piļu mēnesis')
   await page.getByLabel('Summary in English').fill('Two castle quests in May.')

@@ -614,3 +614,9 @@ Version 0.9.18 · your usual phone
 1. Quest, Pitstop › Instructors, a partner's page and a place's page: no text touches a card's edge.
 2. Pitstop › Top and the partner names: nothing underlined.
 3. Scroll three or four long screens to the end: the last line is above the tab bar.
+
+### 71. No "Short name" for admins
+Version 0.9.19 · an admin account
+
+1. Admin › Quests › Add theme: only the names, the icon and the status are asked for. Save one with a capital first letter.
+2. The same for Badges › Add a badge and Challenges › Add a challenge. Delete the drafts afterwards.

@@ -28,7 +28,6 @@ import {
 } from './badgeFields'
 
 const EMPTY: BadgeFields = {
-  slug: '',
   category: 'quests',
   name: {},
   how: {},
@@ -45,7 +44,7 @@ const EMPTY: BadgeFields = {
   status: 'draft',
 }
 
-type FormError = BadgeFieldError | 'taken' | 'locked' | 'failed'
+type FormError = BadgeFieldError | 'locked' | 'failed'
 
 /**
  * A badge (M11 task 1): its words in three languages, its medal, what earns it and what it pays,
@@ -92,7 +91,6 @@ export function BadgeForm({
     event.preventDefault()
     const tidy = {
       ...fields,
-      slug: fields.slug.trim(),
       name: tidyTexts(fields.name),
       how: tidyTexts(fields.how),
     }
@@ -184,22 +182,6 @@ export function BadgeForm({
     <form className="profile-form" noValidate onSubmit={(event) => void save(event)}>
       <p className="profile-note">{t('admin.badges.ethos')}</p>
       {fixed ? <p className="profile-note">{t('admin.badges.lockedNote')}</p> : null}
-      <div className="profile-field">
-        <label className="profile-label" htmlFor={`${ids}-slug`}>
-          {t('admin.badges.fields.slug')}
-        </label>
-        <div className="field">
-          <input
-            id={`${ids}-slug`}
-            autoComplete="off"
-            maxLength={40}
-            disabled={fixed}
-            value={fields.slug}
-            onChange={(event) => set({ slug: event.target.value })}
-          />
-        </div>
-        <p className="profile-note">{t('admin.badges.slugNote')}</p>
-      </div>
       {chips(
         'category',
         BADGE_CATEGORIES,
