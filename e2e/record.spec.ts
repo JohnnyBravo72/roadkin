@@ -234,6 +234,13 @@ test('Stop: a 2-second hold far from SOS; too short a ride is kept going or disc
     [{ width: 360, height: 640 }, 280],
   ] as const) {
     await page.setViewportSize(size)
+    // The new size reaches the layout a frame or more later (CI measured the old one).
+    await expect
+      .poll(async () => {
+        const at = (await stopBar(page).boundingBox())!
+        return at.y + at.height <= size.height && at.y > size.height - 120
+      })
+      .toBe(true)
     const sos = (await sosButton(page).boundingBox())!
     const bar = (await stopBar(page).boundingBox())!
     expect(bar.y - (sos.y + sos.height)).toBeGreaterThanOrEqual(least)
