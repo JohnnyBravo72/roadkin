@@ -2,7 +2,13 @@
 .badges {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.badges p,
+.badges-group h3 {
+  margin: 0;
 }
 
 .badges-group {
@@ -14,10 +20,14 @@
 .badges-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.badges-grid > li {
+  display: grid;
 }
 
 .badge-tile {
@@ -27,10 +37,10 @@
   gap: 6px;
   width: 100%;
   min-height: 44px;
-  padding: 8px 2px;
-  border: 0;
+  padding: 14px 8px 12px;
+  border: 1px solid var(--line);
   border-radius: var(--r-card);
-  background: none;
+  background: var(--night-2);
   color: inherit;
   font: inherit;
   text-align: center;

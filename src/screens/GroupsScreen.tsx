@@ -2,8 +2,8 @@ import { useRef, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router'
 import { paths, type GroupsTab } from '../app/paths'
-import { BackButton } from '../components/BackButton'
 import { Icon } from '../components/icons/Icon'
+import { SubScreen } from '../components/screen/SubScreen'
 import { useAuth } from '../features/auth/authContext'
 import { SignInFirst } from '../features/auth/SignInFirst'
 import {
@@ -13,7 +13,6 @@ import {
   MyGroupsPanel,
 } from '../features/groups/GroupsPanels'
 import { useGroupsOpen, useMyGroups } from '../features/groups/useGroups'
-import { useDocumentTitle } from '../lib/useDocumentTitle'
 import './KinScreen.css'
 import '../features/groups/Groups.css'
 
@@ -31,19 +30,16 @@ function tabFrom(value: string | null): GroupsTab {
  */
 export function GroupsScreen() {
   const { t } = useTranslation()
-  useDocumentTitle(t('groups.title'))
   const { status } = useAuth()
   const open = useGroupsOpen(status === 'signedIn')
 
   return (
-    <div className="wrap inner">
-      <div className="first-row backbar">
-        <BackButton fallback={paths.home} />
-      </div>
-      <header className="kin-head">
-        <h1 className="h-l">{t('groups.title')}</h1>
-        <p className="kin-head__intro">{t('groups.intro')}</p>
-      </header>
+    <SubScreen
+      title={t('groups.title')}
+      intro={t('groups.intro')}
+      fallback={paths.home}
+      hero={{ photo: null, art: 'riders' }}
+    >
       {status === 'signedOut' ? (
         <SignInFirst text={t('groups.signInFirst')} />
       ) : status !== 'signedIn' || open === null ? (
@@ -55,7 +51,7 @@ export function GroupsScreen() {
       ) : (
         <p className="screen-note">{t('groups.notYet')}</p>
       )}
-    </div>
+    </SubScreen>
   )
 }
 

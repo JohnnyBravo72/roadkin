@@ -19,7 +19,7 @@ export function GroupRides({ groupId, canPlan }: { groupId: string; canPlan: boo
   const rides = useGroupRides(groupId)
   return (
     <section className="group-section" aria-labelledby="group-rides">
-      <h2 className="eyebrow" id="group-rides">
+      <h2 className="h-m" id="group-rides">
         {t('groups.page.rides')}
       </h2>
       {canPlan ? (

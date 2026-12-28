@@ -91,6 +91,10 @@ export function PointsSection() {
       <div className="card points-level">
         <span className="eyebrow">{t('points.level', { number: level.number })}</span>
         <b className="points-level__name">{t(`points.levels.${level.number}`)}</b>
+        <p className="points-balance">
+          <b className="num">{points.balance.toLocaleString(lang)}</b>
+          <span>{t('points.balance')}</span>
+        </p>
         <div
           className="points-level__bar"
           role="progressbar"
@@ -110,16 +114,12 @@ export function PointsSection() {
               })}
         </span>
       </div>
-      <p className="points-balance">
-        <span className="eyebrow">{t('points.balance')}</span>
-        <b className="num">{points.balance.toLocaleString(lang)}</b>
-      </p>
       <p className="screen-note">{t('points.season', { count: points.season })}</p>
       <h3 className="eyebrow points-subtitle">{t('points.history')}</h3>
       {history.length === 0 ? (
         <p className="screen-note">{t('points.empty')}</p>
       ) : (
-        <ul className="points-history">
+        <ul className="card card--flush points-history">
           {history.map((entry) => (
             <li key={entry.id} className="points-history__row">
               <span className="points-history__what">

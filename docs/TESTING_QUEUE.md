@@ -635,3 +635,10 @@ Version 0.9.21 · your usual phone
 1. Quest › Thematic, then a quest: the name is at the top of the page, on its cover or under the drawing.
 2. Ride › Route library: Save on a card's picture works without opening the route.
 3. A route: Ride it opens your maps app at the start; Save is beside it; Download GPX is at the end.
+
+### 74. Challenges, Progress and Awards, and groups, new look
+Version 0.9.22 · your usual phone, best with a challenge going on
+
+1. Quest › Challenges: each rider's bar matches the stops next to the name.
+2. Home › Progress: the balance is in the level card. Tap a badge: its sheet still opens.
+3. Home › Groups, then a group: how riders join and your own role stand under the name; members, rides and Leave group work as before.

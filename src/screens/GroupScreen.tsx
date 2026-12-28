@@ -37,6 +37,7 @@ import { ReportButton } from '../features/report/ReportSheet'
 import { answerGroupInvite, reportGroup, type GroupMember, type GroupPage } from '../lib/api/groups'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { useOnline } from '../pwa/useOnline'
+import '../components/screen/Screen.css'
 import './KinScreen.css'
 import '../features/groups/Groups.css'
 
@@ -109,14 +110,15 @@ function GroupBody({
         <GroupBadge name={group.name} photoPath={group.photoPath} large />
         <span className="group-head__text">
           <h1 className="h-l">{group.name}</h1>
-          <span className="group-head__facts">
-            {groupFacts(group, t)} · {t(`groups.modes.${group.joinMode}`)}
-          </span>
-          {group.myRole === 'owner' || group.myRole === 'admin' ? (
-            <span className="group-head__facts">{t(`groups.page.youAre.${group.myRole}`)}</span>
-          ) : null}
+          <span className="group-head__facts">{groupFacts(group, t)}</span>
         </span>
       </header>
+      <div className="fact-chips">
+        <span className="fact-chip">{t(`groups.modes.${group.joinMode}`)}</span>
+        {group.myRole === 'owner' || group.myRole === 'admin' ? (
+          <span className="fact-chip">{t(`groups.page.youAre.${group.myRole}`)}</span>
+        ) : null}
+      </div>
       {group.description ? <p className="group-about">{group.description}</p> : null}
       {group.closed ? (
         <p className="form-msg" role="status">
@@ -271,7 +273,7 @@ function Members({
   const { t } = useTranslation()
   return (
     <section className="group-section" aria-labelledby="group-members">
-      <h2 className="eyebrow" id="group-members">
+      <h2 className="h-m" id="group-members">
         {t('groups.page.members')}
       </h2>
       {state.status === 'loading' ? (
