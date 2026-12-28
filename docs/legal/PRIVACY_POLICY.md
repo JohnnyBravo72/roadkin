@@ -13,7 +13,7 @@ RoadKin is an app for motorcycle riders. This policy says what we keep about you
 
 ## 1. Who we are
 
-[Name of the person or company], [registration number], [address], Latvia, decides how your data is used in RoadKin (the "controller"). Write to us at [support email address].
+[Name of the person or company], [registration number], [address], Latvia, decides how your data is used in RoadKin (the "controller"). Write to us at approadkin@gmail.com.
 
 RoadKin is for people who are 16 or older. We ask you to confirm your age, and keep the date you did.
 
@@ -107,6 +107,8 @@ The person you report isn't told who reported them.
 
 ### Emails to support
 
+If you write to us, we get your email address and what you write. "Report a problem" in the app also fills in the app version and the type of phone. You see the whole email before you send it.
+
 [Your email and our answer: 12 months after the last message.]
 
 ### Technical logs
@@ -160,7 +162,8 @@ A rider you block doesn't find or see you.
 | Who | What for | Where |
 |---|---|---|
 | Supabase | Database, sign-in, photos and server functions | Data stored in Frankfurt, Germany |
-| [Email provider] | Emails with sign-in codes [and SOS emails] | [country] |
+| Google (Gmail) | Emails with sign-in codes, and the emails you write to us | [country] |
+| [Email provider, once RoadKin has its own domain] | Emails with sign-in codes [and SOS emails] | [country] |
 
 **Others who receive something when you use the app:**
 
@@ -217,7 +220,7 @@ You can ask us to:
 - limit how we use it;
 - stop using it where we rely on our legitimate interests.
 
-Write to [support email address]. We answer within one month and it costs nothing. We may ask you to write from the email address of your account, so that nobody else gets your data.
+Write to approadkin@gmail.com. We answer within one month and it costs nothing. We may ask you to write from the email address of your account, so that nobody else gets your data.
 
 If you think we handle your data wrongly, you can complain to the Latvian Data State Inspectorate (Datu valsts inspekcija, [dvi.gov.lv](https://www.dvi.gov.lv)) or to the authority in the EU country where you live. We'd be glad if you told us first.
 

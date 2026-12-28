@@ -3,6 +3,7 @@ import { paths } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
 import { GroupHeading } from '../components/screen/RowLink'
 import { SubScreen } from '../components/screen/SubScreen'
+import { isInstalledApp, phoneType } from '../lib/device'
 import { SUPPORT_EMAIL, supportMail } from '../lib/support'
 import '../components/sos/Sos.css'
 import './SupportScreen.css'
@@ -27,12 +28,16 @@ const FIX_THE_MAP_URL = 'https://www.openstreetmap.org/fixthemap'
 
 /**
  * Settings › Help and support (M13 task 4; RK-131, RK-132, RK-214): Call 112 first, then common
- * questions, and an email to the team once there is an address. Open to everyone, signed in or not.
+ * questions, and an email to the team. Open to everyone, signed in or not.
  */
 export function SupportScreen() {
   const { t } = useTranslation()
   const version = __APP_BUILD__ ? `${__APP_VERSION__} · ${__APP_BUILD__}` : __APP_VERSION__
-  const body = t('settings.help.body', { version })
+  const phone = t(isInstalledApp() ? 'settings.help.installed' : 'settings.help.inBrowser', {
+    phone: phoneType() ?? t('settings.help.otherDevice'),
+  })
+  // Only these two are filled in: never who the rider is or where they are.
+  const problem = t('settings.help.problemBody', { version, phone })
 
   return (
     <SubScreen
@@ -59,26 +64,16 @@ export function SupportScreen() {
           </details>
         ))}
       </div>
-      {SUPPORT_EMAIL ? <GroupHeading>{t('settings.help.contact')}</GroupHeading> : null}
+      <GroupHeading>{t('settings.help.contact')}</GroupHeading>
       <div className="card card--flush row-list">
-        {SUPPORT_EMAIL ? (
-          <>
-            <a
-              className="support-row"
-              href={supportMail(SUPPORT_EMAIL, t('settings.help.subjectAsk'), body)}
-            >
-              <b>{t('settings.help.ask')}</b>
-              <small>{t('settings.help.emailNote')}</small>
-            </a>
-            <a
-              className="support-row"
-              href={supportMail(SUPPORT_EMAIL, t('settings.help.subjectProblem'), body)}
-            >
-              <b>{t('settings.help.problem')}</b>
-              <small>{t('settings.help.emailNote')}</small>
-            </a>
-          </>
-        ) : null}
+        <a className="support-row" href={supportMail(t('settings.help.subjectAsk'))}>
+          <b>{t('settings.help.ask')}</b>
+          <small>{t('settings.help.askNote', { email: SUPPORT_EMAIL })}</small>
+        </a>
+        <a className="support-row" href={supportMail(t('settings.help.subjectProblem'), problem)}>
+          <b>{t('settings.help.problem')}</b>
+          <small>{t('settings.help.problemNote', { email: SUPPORT_EMAIL })}</small>
+        </a>
         <a className="support-row" href={FIX_THE_MAP_URL} target="_blank" rel="noopener noreferrer">
           <b>{t('settings.help.map')}</b>
           <small>{t('settings.help.mapHint')}</small>

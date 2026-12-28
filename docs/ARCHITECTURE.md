@@ -227,7 +227,7 @@ R3 (RK-243): `photo_hash bigint null` (64-bit perceptual hash) on `checkins`, fi
 - Deleted after 30 days by the nightly job `delete-old-notifications` (03:47 UTC).
 
 #### Support (R2; email in R1)
-In R1 Contact support and Report a problem open an email (`mailto:`), so nothing is stored in the database.
+In R1 Contact support and Report a problem open an email (`mailto:`), so nothing is stored in the database. The address is in one place, `SUPPORT_EMAIL` in `src/lib/support.ts`; a unit test keeps the legal drafts the same. Report a problem fills in the app version and the type of phone (iPhone, iPad or Android; installed or in the browser), never who the rider is or where they are.
 **support_requests** (R2; RK-132, RK-214): `rider_id → profiles` (cascade: the rider's words go with the account), `kind ('question','problem')`, `message text` (1–2 000), `reply_email text` (the account's email when sent), `app_version`, `language`, `status ('open','answered','closed')`, `created_at`, `handled_by` (set null), `handled_at`. Sent through `contact_support(kind, message)` (5 a day); admins and moderators with MFA read and handle them; replies go by email from the support address; deleted 12 months after it is closed. Not a way to ask for help: the form says to press SOS or call 112.
 
 #### Reports and moderation (M7)

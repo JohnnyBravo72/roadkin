@@ -935,6 +935,7 @@ Newest first. The tables above hold the decisions themselves.
 
 | Date | Decided |
 |---|---|
+| 28 Dec 2026 | **The support address: approadkin@gmail.com** (project owner), the Gmail that sends the sign-in codes, until RoadKin has its own domain. Contact support and Report a problem now show in Settings › Help and support; the address is in one place in the code and in both legal drafts. Report a problem fills in the app version and the type of phone, nothing about the rider; the rider sees the email before sending it. Version 0.9.29 |
 | 28 Dec 2026 | **D93 decided** (project owner): the drive with interruptions is done and counts as drive 2; Record is built now, behind an admin switch until drive 1 and the iPhone drive have passed (by 15 January 2027); a gap is shown as not recorded and never counted. Merging and deploying go on. The nickname error also names two dots in a row (small-fixes batch F9, 0.9.28) |
 | 28 Dec 2026 | **The recording drive is on 28 December after all** (project owner): after 0.9.27 nothing is merged or deployed until the owner sends the report of the drive |
 | 28 Dec 2026 | **The recording drive moves to 30 December** (project owner): #130 to #141 and the nickname change are merged on 28 December; on 30 December nothing is merged until the owner says the drive is done |

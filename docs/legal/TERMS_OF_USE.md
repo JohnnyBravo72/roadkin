@@ -47,7 +47,7 @@ Add only what you have the right to share.
 
 ## 6. Reporting, and what we may do
 
-You can report a rider, a ride-out, a group, a help request, a challenge or a message in the app. Anyone, also without an account, can report illegal content to [support email address]. Say what it is, where it is and why you think it is illegal. We tell you what we decided.
+You can report a rider, a ride-out, a group, a help request, a challenge or a message in the app. Anyone, also without an account, can report illegal content to approadkin@gmail.com. Say what it is, where it is and why you think it is illegal. We tell you what we decided.
 
 **People decide, not computers.** Our moderators read each report. They read chat messages only when someone reports them. Depending on how serious it is and whether it happened before, they may:
 
@@ -101,8 +101,8 @@ If we change something that matters to you, we tell you in the app at least 30 d
 
 Latvian law applies. If you live in another EU country, you also keep the protection its consumer law gives you, and can go to court there.
 
-Please write to us first: [support email address]. Consumers in Latvia can also turn to the Consumer Rights Protection Centre (Patērētāju tiesību aizsardzības centrs, [ptac.gov.lv](https://www.ptac.gov.lv)).
+Please write to us first: approadkin@gmail.com. Consumers in Latvia can also turn to the Consumer Rights Protection Centre (Patērētāju tiesību aizsardzības centrs, [ptac.gov.lv](https://www.ptac.gov.lv)).
 
 ## 14. Contact
 
-[Name], [address], [support email address]. You can write in Latvian, English or Russian. Authorities can use the same address.
+[Name], [address], approadkin@gmail.com. You can write in Latvian, English or Russian. Authorities can use the same address.

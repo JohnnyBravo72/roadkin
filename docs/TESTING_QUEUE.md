@@ -675,3 +675,9 @@ Version 0.9.27 · your usual phone, in Latvian
 
 1. Settings › Account and profile › Edit profile: the field is called "Segvārds", with a hint and an example under it, and the 30-day rule on its own line. If you may change it now, type capitals: they turn into small letters. Go back without saving.
 2. Friends › Find: "Vārds vai segvārds". Typing a friend's full nickname finds them as before.
+
+### 80. Contact support and Report a problem
+Version 0.9.29 · your usual phone, and an iPhone if you can
+
+1. Settings › Help and support › Rakstīt atbalstam: your mail app opens an empty email to approadkin@gmail.com. Close it without sending.
+2. Ziņot par problēmu: the email has two questions and, at the bottom, the app version and "Telefons: Android, instalētā lietotne". Nothing about you or where you are. Send it: it arrives in the Gmail.

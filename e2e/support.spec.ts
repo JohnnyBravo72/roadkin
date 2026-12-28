@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { SUPPORT_EMAIL } from '../src/lib/support'
 import {
   collectErrors,
   expectCardsFit,
@@ -12,7 +13,7 @@ import {
 
 /**
  * Settings › Help and support (M13 task 4; RK-131, RK-132, RK-214): Call 112 first, the common
- * questions, and no email rows while there is no support address (src/lib/support.ts).
+ * questions, and the two emails to the team, which say nothing about the rider.
  */
 test.use({ reducedMotion: 'reduce' })
 
@@ -35,7 +36,21 @@ test('a guest reaches Help from Settings: Call 112 first, and a question opens i
     'href',
     /^https:\/\/www\.openstreetmap\.org\//,
   )
-  await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0)
+
+  // Contact support: an empty email. Report a problem: the version and the phone, nothing else.
+  const mail = async (name: RegExp) => {
+    const href = (await page.getByRole('link', { name }).getAttribute('href'))!
+    expect(href.startsWith(`mailto:${SUPPORT_EMAIL}?`)).toBe(true)
+    return new URL(href).searchParams
+  }
+  const ask = await mail(/^Contact support/)
+  expect(ask.get('subject')).toBe('RoadKin: question')
+  expect(ask.get('body')).toBeNull()
+  const problem = await mail(/^Report a problem/)
+  expect([...problem.keys()]).toEqual(['subject', 'body'])
+  expect(problem.get('body')).toMatch(
+    /^What happened\?\s+What did you expect\?\s+---\r\nApp version: \d+\.\d+\.\d+[^\r\n]*\r\nPhone: [\w ]+, in the browser$/,
+  )
   expect(errors).toEqual([])
 })
 
