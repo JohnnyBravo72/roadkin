@@ -930,6 +930,7 @@ Newest first. The tables above hold the decisions themselves.
 
 | Date | Decided |
 |---|---|
+| 28 Dec 2026 | **The recording drive is on 28 December after all** (project owner): after 0.9.27 nothing is merged or deployed until the owner sends the report of the drive |
 | 28 Dec 2026 | **The recording drive moves to 30 December** (project owner): #130 to #141 and the nickname change are merged on 28 December; on 30 December nothing is merged until the owner says the drive is done |
 | 28 Dec 2026 | **"@handle" is "nickname" on screen** (project owner; small-fixes batch F9): LV "segvārds", RU "ник"; the @ stays only on actual nicknames. A hint with the real rules and an example where it is picked, and capitals become small letters as they are typed. Text only: the code, the database and riders' nicknames stay. Pushes and emails never named it. Version 0.9.27 |
 | 28 Dec 2026 | **D92 decided** (project owner): check-ins with a real phone's GPS, with the OK for its migration, which also clears the old tries and the "tries" flags. As built, pending review: Try again keeps the photo for up to 10 minutes, as long as its slot on the server; the quest page follows the position while it is open, so the metres stay true; the nearest stop in a quest in any order doesn't change by itself on the way. Version 0.9.26 |
