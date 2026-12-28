@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import i18n from '../../i18n'
-import { NEAR_PHONE_M, STYLE_URL, isNearPhone, mapCredit, withCredit } from './mapStyle'
+import { NEAR_PHONE_M, STYLE_URL, isNearPhone, mapCredit } from './mapStyle'
 
 describe('the credit on every map', () => {
   it('names OpenFreeMap and OpenMapTiles and links "© OpenStreetMap contributors" to its copyright page', () => {
@@ -22,31 +22,6 @@ describe('the credit on every map', () => {
 
   it('keeps a translation from turning into markup', () => {
     expect(mapCredit('<b>x</b> & "y"')).toContain('&lt;b&gt;x&lt;/b&gt; &amp; &quot;y&quot;')
-  })
-
-  it("replaces OpenFreeMap's own wording on the vector tiles, and leaves the relief alone", () => {
-    const style = {
-      version: 8,
-      sources: {
-        openmaptiles: {
-          type: 'vector',
-          url: 'https://tiles.openfreemap.org/planet',
-          attribution: 'Data from OpenStreetMap',
-        },
-        ne2_shaded: { type: 'raster', tiles: ['https://example.test/{z}/{x}/{y}.png'] },
-      },
-      layers: [],
-    }
-    const credited = withCredit(style, 'CREDIT')
-    expect(credited.sources.openmaptiles).toEqual({
-      type: 'vector',
-      url: 'https://tiles.openfreemap.org/planet',
-      attribution: 'CREDIT',
-    })
-    expect(credited.sources.ne2_shaded).toBe(style.sources.ne2_shaded)
-    expect(credited.layers).toBe(style.layers)
-    // The style it was given is unchanged.
-    expect(style.sources.openmaptiles.attribution).toBe('Data from OpenStreetMap')
   })
 
   it("uses OpenFreeMap's Liberty style: no key, no account", () => {

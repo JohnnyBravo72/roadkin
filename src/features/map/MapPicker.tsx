@@ -1,16 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/icons/Icon'
+import { MapCreditControl } from './mapCreditControl'
 import { loadMapLibre, loadStyle, type MapLibre } from './loadMapLibre'
 import type { GeoJSONSource, Map as MapLibreMap, Marker } from './maplibre'
-import {
-  LATVIA_VIEW,
-  POINT_ZOOM,
-  isNearPhone,
-  mapCredit,
-  withCredit,
-  type LngLat,
-} from './mapStyle'
+import { LATVIA_VIEW, POINT_ZOOM, isNearPhone, type LngLat } from './mapStyle'
 import { usePhonePosition } from './usePhonePosition'
 import { useSheet } from '../../components/sheet/sheetContext'
 import type { PickPointOptions } from './useMapPicker'
@@ -80,10 +74,10 @@ export function MapPicker({ title, initial = null, onConfirm, fill = false }: Ma
         const at = start.current
         created = new lib.Map({
           container: container.current,
-          style: withCredit(style, mapCredit(t('map.credit.osm'))),
+          style,
           center: at ?? LATVIA_VIEW.center,
           zoom: at ? POINT_ZOOM : LATVIA_VIEW.zoom,
-          // Our own credit control below, never collapsed into a button.
+          // Our own credit below (MapCreditControl).
           attributionControl: false,
           // North stays up: a picker has no use for turning or tilting the map.
           dragRotate: false,
@@ -92,7 +86,10 @@ export function MapPicker({ title, initial = null, onConfirm, fill = false }: Ma
           locale: { 'Map.Title': t('map.label'), 'Marker.Title': t('map.picker.pin') },
         })
         created.touchZoomRotate.disableRotation()
-        created.addControl(new lib.AttributionControl({ compact: false }), 'bottom-left')
+        created.addControl(
+          new MapCreditControl({ osm: t('map.credit.osm'), show: t('map.credit.show') }),
+          'bottom-left',
+        )
         created.on('load', () => {
           loaded = true
           if (!cancelled) setStatus('ready')

@@ -991,9 +991,20 @@
     "about": {
       "title": "About",
       "version": "Version",
+      "mapsAndData": "Maps and data",
+      "statistics": "Central Statistical Bureau of Latvia",
+      "credits": {
+        "osm": "Map data and places, under the Open Database License (ODbL)",
+        "openFreeMap": "Map tiles",
+        "openMapTiles": "How the map data is arranged and drawn; design under CC BY 4.0",
+        "liberty": "The map style, under the BSD 3-Clause License; design under CC BY 4.0",
+        "mapLibre": "Draws the maps; © MapLibre contributors and Mapbox, under the BSD 3-Clause License",
+        "naturalEarth": "The shaded relief, public domain",
+        "geoNames": "Towns and where they are, under CC BY 4.0",
+        "statistics": "Towns in Latvia and their population",
+        "wikidata": "Population of towns in Lithuania and Estonia, under CC0"
+      },
       "licences": "Licences",
-      "maps": "Map data © OpenStreetMap contributors, under the Open Database License. Map tiles from OpenFreeMap, © OpenMapTiles. Maps drawn with MapLibre GL JS, © MapLibre contributors and Mapbox, under the BSD 3-Clause License.",
-      "towns": "Towns from GeoNames, under the Creative Commons Attribution 4.0 License, with population figures from the Central Statistical Bureau of Latvia and Wikidata.",
       "fonts": "Fonts: Unbounded and Onest, under the SIL Open Font License.",
       "photos": "Intro photos from Unsplash (maks_d, Adrian Dascal, DM David, Nick van der Vegt), under the Unsplash License.",
       "software": "Made with React, React Router, i18next, Supabase, qr and Workbox, under the MIT License."
@@ -1209,7 +1220,8 @@
   "map": {
     "label": "Map",
     "credit": {
-      "osm": "© OpenStreetMap contributors"
+      "osm": "© OpenStreetMap contributors",
+      "show": "Show the map credit"
     },
     "loading": "Loading the map…",
     "error": "The map couldn't load. Check your connection and try again.",
@@ -2874,8 +2886,7 @@
       "title": "Services",
       "loading": "Loading services…",
       "failed": "Services couldn't load. Check your connection and try again.",
-      "retry": "Try again",
-      "osmNote": "Where there are no partners yet, the places come from OpenStreetMap."
+      "retry": "Try again"
     },
     "category": {
       "loading": "Loading…",

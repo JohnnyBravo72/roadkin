@@ -247,6 +247,34 @@
   color: var(--muted);
 }
 
+/* Settings › About: each map and data source, the whole row its link. */
+.credit-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.credit-list a {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--btn-h);
+  padding: 8px 16px;
+  color: inherit;
+  font-size: var(--fs-body-s);
+  text-decoration: none;
+}
+
+.credit-list b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.credit-list small {
+  color: var(--muted);
+  font-size: var(--fs-body-xs);
+}
+
 /* A setting that is on or off: what it does on the left, the switch on the right. */
 .switch-row {
   display: flex;

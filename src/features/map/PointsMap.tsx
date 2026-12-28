@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/icons/Icon'
+import { MapCreditControl } from './mapCreditControl'
 import { loadMapLibre, loadStyle, type MapLibre } from './loadMapLibre'
 import type { GeoJSONSource, Map as MapLibreMap, Marker } from './maplibre'
-import { LATVIA_VIEW, mapCredit, withCredit, type LngLat } from './mapStyle'
+import { LATVIA_VIEW, type LngLat } from './mapStyle'
 import { boundsOf, type MapPoint } from './points'
 import { usePhonePosition } from './usePhonePosition'
 import './MapPicker.css'
@@ -67,7 +68,7 @@ export function PointsMap({
         const bounds = boundsOf(start.current.map((point) => point.at))
         created = new lib.Map({
           container: container.current,
-          style: withCredit(style, mapCredit(t('map.credit.osm'))),
+          style,
           ...(bounds
             ? { bounds, fitBoundsOptions: { padding: 48, maxZoom: 14 } }
             : { center: LATVIA_VIEW.center, zoom: LATVIA_VIEW.zoom }),
@@ -78,7 +79,10 @@ export function PointsMap({
           locale: { 'Map.Title': t('map.label') },
         })
         created.touchZoomRotate.disableRotation()
-        created.addControl(new lib.AttributionControl({ compact: false }), 'bottom-left')
+        created.addControl(
+          new MapCreditControl({ osm: t('map.credit.osm'), show: t('map.credit.show') }),
+          'bottom-left',
+        )
         created.on('load', () => {
           loaded = true
           if (!cancelled) setStatus('ready')

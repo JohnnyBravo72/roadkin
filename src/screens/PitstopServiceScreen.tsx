@@ -201,12 +201,7 @@ function PartnerList({
 function PlaceList({ places, from }: { places: OsmPlace[]; from: [number, number] | null }) {
   const { t, i18n } = useTranslation()
   if (needsPoint(places, from)) {
-    return (
-      <>
-        <p className="screen-text">{t('pitstop.category.pickFirst', { count: LIST_LIMIT })}</p>
-        <OsmCredit note={t('pitstop.category.fromOsm')} />
-      </>
-    )
+    return <p className="screen-text">{t('pitstop.category.pickFirst', { count: LIST_LIMIT })}</p>
   }
   const near = nearestFirst(
     places,
@@ -218,7 +213,6 @@ function PlaceList({ places, from }: { places: OsmPlace[]; from: [number, number
   )
   return (
     <>
-      <p className="eyebrow pitstop-source">{t('pitstop.category.fromOsm')}</p>
       <ul className="card row-list pitstop-places">
         {near.map(({ item: place, km }) => (
           <li key={place.id}>

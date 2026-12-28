@@ -1000,9 +1000,20 @@
     "about": {
       "title": "Par lietotni",
       "version": "Versija",
+      "mapsAndData": "Kartes un dati",
+      "statistics": "Centrālā statistikas pārvalde",
+      "credits": {
+        "osm": "Kartes dati un vietas, saskaņā ar Open Database License (ODbL)",
+        "openFreeMap": "Kartes flīzes",
+        "openMapTiles": "Kartes datu uzbūve un zīmējums; dizains saskaņā ar CC BY 4.0",
+        "liberty": "Kartes stils, saskaņā ar BSD 3-Clause License; dizains saskaņā ar CC BY 4.0",
+        "mapLibre": "Zīmē kartes; © MapLibre līdzstrādnieki un Mapbox, saskaņā ar BSD 3-Clause License",
+        "naturalEarth": "Reljefa ēnojums, publiskais īpašums",
+        "geoNames": "Pilsētas un to atrašanās vieta, saskaņā ar CC BY 4.0",
+        "statistics": "Latvijas pilsētas un to iedzīvotāju skaits",
+        "wikidata": "Lietuvas un Igaunijas pilsētu iedzīvotāju skaits, saskaņā ar CC0"
+      },
       "licences": "Licences",
-      "maps": "Kartes dati © OpenStreetMap līdzstrādnieki, saskaņā ar Open Database License. Kartes flīzes no OpenFreeMap, © OpenMapTiles. Kartes zīmē MapLibre GL JS, © MapLibre līdzstrādnieki un Mapbox, saskaņā ar BSD 3-Clause License.",
-      "towns": "Pilsētas no GeoNames, saskaņā ar Creative Commons Attribution 4.0 License; iedzīvotāju skaits no Centrālās statistikas pārvaldes un Wikidata.",
       "fonts": "Fonti: Unbounded un Onest, saskaņā ar SIL Open Font License.",
       "photos": "Ievada foto no Unsplash (maks_d, Adrian Dascal, DM David, Nick van der Vegt), saskaņā ar Unsplash License.",
       "software": "Veidots ar React, React Router, i18next, Supabase, qr un Workbox, saskaņā ar MIT License."
@@ -1218,7 +1229,8 @@
   "map": {
     "label": "Karte",
     "credit": {
-      "osm": "© OpenStreetMap līdzstrādnieki"
+      "osm": "© OpenStreetMap līdzstrādnieki",
+      "show": "Rādīt kartes avotus"
     },
     "loading": "Ielādē karti…",
     "error": "Karti neizdevās ielādēt. Pārbaudi savienojumu un mēģini vēlreiz.",
@@ -2931,8 +2943,7 @@
       "title": "Pakalpojumi",
       "loading": "Ielādē pakalpojumus…",
       "failed": "Pakalpojumus neizdevās ielādēt. Pārbaudi savienojumu un mēģini vēlreiz.",
-      "retry": "Mēģināt vēlreiz",
-      "osmNote": "Kur partneru vēl nav, vietas ir no OpenStreetMap."
+      "retry": "Mēģināt vēlreiz"
     },
     "category": {
       "loading": "Ielādē…",

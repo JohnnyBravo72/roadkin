@@ -4,8 +4,9 @@ import './Pitstop.css'
 
 /**
  * "© OpenStreetMap contributors", linking to its copyright page, as the ODbL asks: wherever
- * Pitstop shows OpenStreetMap places (a category's list, a place's page, and Services when a
- * row's count includes them; the project owner, 25 Dec 2026). The same words as on the maps.
+ * Pitstop shows OpenStreetMap places: one small line at the end of a category's list and at the
+ * bottom of a place's page, not on Services (the project owner, 28 Dec 2026), and in the SOS
+ * sheet's breakdown help. The same words as on the maps.
  */
 export function OsmCredit({ note }: { note?: string }) {
   const { t } = useTranslation()

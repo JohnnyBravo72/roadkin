@@ -16,7 +16,7 @@ RoadKin is a motorcycle riders' app with five tabs (Home · Quest · Ride · Map
 ## Stack (decided)
 - Front end: React + TypeScript + Vite, installable PWA (`vite-plugin-pwa`), React Router, i18next.
 - Back end: Supabase (Postgres + PostGIS, Auth with TOTP MFA for staff, Storage, Realtime, Edge Functions, pg_cron). No custom server.
-- Maps: MapLibre GL JS with OpenFreeMap tiles (no key). Places come from our own OpenStreetMap extract of Latvia, never from public Overpass servers. "© OpenStreetMap contributors" on every map and every list of its places.
+- Maps: MapLibre GL JS with OpenFreeMap tiles (no key). Places come from our own OpenStreetMap extract of Latvia, never from public Overpass servers. "© OpenStreetMap contributors" on every map (in full when it opens, then folded into (i)) and at the end of every list of its places.
 - Tests: Vitest (unit), Playwright (end-to-end, phone viewport), pgTAP (database).
 - Hosting: GitHub Pages via GitHub Actions (static build). Supabase hosts data.
 - Later: Capacitor wrap for App Store / Google Play (background GPS, push, crash detection).

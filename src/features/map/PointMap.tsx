@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { MapCreditControl } from './mapCreditControl'
 import { loadMapLibre, loadStyle } from './loadMapLibre'
-import { mapCredit, withCredit, type LngLat } from './mapStyle'
+import { type LngLat } from './mapStyle'
 import './MapPicker.css'
 import './RouteMap.css'
 
@@ -32,7 +33,7 @@ export function PointMap({ point, label }: { point: LngLat; label: string }) {
         if (cancelled || !container.current) return
         const map = new lib.Map({
           container: container.current,
-          style: withCredit(style, mapCredit(t('map.credit.osm'))),
+          style,
           center: [lng, lat],
           zoom: 15,
           interactive: false,
@@ -40,7 +41,10 @@ export function PointMap({ point, label }: { point: LngLat; label: string }) {
           locale: { 'Map.Title': label },
         })
         created = map
-        map.addControl(new lib.AttributionControl({ compact: false }), 'bottom-left')
+        map.addControl(
+          new MapCreditControl({ osm: t('map.credit.osm'), show: t('map.credit.show') }),
+          'bottom-left',
+        )
         new lib.Marker({ element: pinElement(), anchor: 'bottom' }).setLngLat([lng, lat]).addTo(map)
         map.on('load', () => {
           if (!cancelled) setStatus('ready')

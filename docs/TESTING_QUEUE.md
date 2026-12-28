@@ -490,7 +490,7 @@ Version 0.9.1 · a phone with the installed app (best an Android phone, for its 
 ### 55. Pitstop's Services (M12 task 2, part 1, RK-192–194, D58)
 Version 0.9.3 · a phone with the installed app, signed out first; an admin account for step 6
 
-1. Signed out, open Pitstop: Services lists Places to eat, Places to stay, Shops and Service with their counts, "Where there are no partners yet, the places come from OpenStreetMap." and "© OpenStreetMap contributors", which opens OpenStreetMap's copyright page.
+1. Signed out, open Pitstop: Services lists Places to eat, Places to stay, Shops and Service with their counts, and no OpenStreetMap credit (it is at the end of each list since 0.9.16).
 2. Places to eat: it asks where to look from. Use my location (allow it): the 50 nearest, each with its distance, "From OpenStreetMap" above them and the credit at the end.
 3. Open one: its name, distance, opening hours if it has them, Call / Directions / Website as it has them, the out-of-date note and the credit. Directions opens the phone's maps app at the place.
 4. Back, Choose on the map: pick Sigulda; the list now starts near Sigulda.
@@ -590,3 +590,11 @@ Version 0.9.15 · two phones signed in as different riders (A and B), outdoors; 
 4. On A, tap the pin › Gone: it goes, and on B within a minute.
 5. + Accident: "Someone hurt? Call 112 first." stands above the report button. Close it: nothing was reported.
 6. As a moderator with the code typed, Take off the map (staff) removes B's report.
+
+### 68. The map credit folds into (i) (small fixes, F9)
+Version 0.9.16 · a phone with the installed app, signed out is fine
+
+1. Open Map and don't touch it: the credit is in the bottom left corner, readable, and after about 5 seconds only a small (i) is left. Tap (i): it is back; move the map: it folds.
+2. Open a route in the Route library and scroll to its map: the credit is still in full when the map comes into view, then folds.
+3. Pitstop: no credit under Services. Places to eat has one small line at the end of its list, and a place's page has it at the bottom.
+4. Settings › About › Maps and data: each row opens its source's page.

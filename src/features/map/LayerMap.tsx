@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/icons/Icon'
 import { ago } from './ago'
+import { MapCreditControl } from './mapCreditControl'
 import { loadMapLibre, loadStyle, type MapLibre } from './loadMapLibre'
 import { tapped, type MapItem } from './mapLayers'
 import type { GeoJSONSource, Map as MapLibreMap } from './maplibre'
-import { LATVIA_VIEW, mapCredit, withCredit, type LngLat } from './mapStyle'
+import { LATVIA_VIEW, type LngLat } from './mapStyle'
 import { usePhonePosition } from './usePhonePosition'
 
 const ITEMS = 'map-items'
@@ -64,7 +65,7 @@ export function LayerMap({
         if (cancelled || !container.current) return
         const map_ = new lib.Map({
           container: container.current,
-          style: withCredit(style, mapCredit(t('map.credit.osm'))),
+          style,
           ...(lastView ?? LATVIA_VIEW),
           attributionControl: false,
           dragRotate: false,
@@ -74,7 +75,10 @@ export function LayerMap({
         })
         created = map_
         map_.touchZoomRotate.disableRotation()
-        map_.addControl(new lib.AttributionControl({ compact: false }), 'bottom-left')
+        map_.addControl(
+          new MapCreditControl({ osm: t('map.credit.osm'), show: t('map.credit.show') }),
+          'bottom-left',
+        )
         map_.on('load', () => {
           if (cancelled) return
           loaded = true
