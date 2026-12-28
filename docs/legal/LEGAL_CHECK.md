@@ -5,7 +5,7 @@ For the lawyer (February 2027), with the drafts [PRIVACY_POLICY.md](PRIVACY_POLI
 ## The owner fills in first
 
 1. Who runs RoadKin: a private person or a company, with the name, number and address that riders will see.
-2. The support email address.
+2. The support email address: approadkin@gmail.com for now (28 Dec 2026), the same Gmail account that sends the sign-in codes. It changes once RoadKin has its own domain. **For the lawyer**: may an ordinary Gmail account be used for this, and which agreement with Google does it need?
 3. The email provider that replaces the project's Gmail account.
 4. How long our own copies of the database are kept (`npm run dump:live`). Suggested: 30 days, then deleted. The policy must then name them beside the provider's backups.
 5. How long support emails are kept. Suggested: 12 months.

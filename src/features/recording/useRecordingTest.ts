@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { isInstalledApp, phoneType } from '../../lib/device'
 import { holdUpdatePrompt } from '../../pwa/updateHold'
 import {
   clearSession,
@@ -12,18 +13,7 @@ import {
 
 /** "iPhone · installed app": what the report needs to tell the phones apart, nothing more. */
 export function describeDevice(): string {
-  const ua = navigator.userAgent
-  const kind = /iPhone/.test(ua)
-    ? 'iPhone'
-    : /iPad/.test(ua)
-      ? 'iPad'
-      : /Android/.test(ua)
-        ? 'Android'
-        : 'Other'
-  const installed =
-    window.matchMedia?.('(display-mode: standalone)').matches ||
-    (navigator as Navigator & { standalone?: boolean }).standalone === true
-  return `${kind} · ${installed ? 'installed app' : 'browser tab'}`
+  return `${phoneType() ?? 'Other'} · ${isInstalledApp() ? 'installed app' : 'browser tab'}`
 }
 
 function appVersion(): string {
