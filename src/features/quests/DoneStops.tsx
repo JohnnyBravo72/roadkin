@@ -43,7 +43,7 @@ export function DoneStops({ stops, runId }: { stops: DoneStop[]; runId: string }
 
   return (
     <details
-      className="card quest-done"
+      className="card card--flush quest-done"
       onToggle={(event) => {
         if (event.currentTarget.open) setOpened(true)
       }}

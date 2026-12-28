@@ -29,7 +29,7 @@ export function PartnerPlaces({ partnerId }: { partnerId: string }) {
       {failed ? <p className="profile-note">{t('admin.failed')}</p> : null}
       {places?.length === 0 ? <p className="profile-note">{t('admin.places.none')}</p> : null}
       {places?.length ? (
-        <ul className="card row-list">
+        <ul className="card card--flush row-list">
           {places.map((place) => (
             <li key={place.id}>
               <Link to={adminPartnerPlacePath(partnerId, place.id)} className="admin-partner">

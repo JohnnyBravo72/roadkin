@@ -64,7 +64,7 @@ function QuestLists() {
         </h2>
         {themes.length === 0 ? <p className="screen-note">{t('admin.quests.noThemes')}</p> : null}
         {themes.length ? (
-          <ul className="card row-list">
+          <ul className="card card--flush row-list">
             {themes.map((theme) => (
               <li key={theme.id}>
                 <Link to={adminQuestThemePath(theme.id)} className="admin-partner">
@@ -87,7 +87,7 @@ function QuestLists() {
         </h2>
         {quests.length === 0 ? <p className="screen-note">{t('admin.quests.none')}</p> : null}
         {quests.length ? (
-          <ul className="card row-list">
+          <ul className="card card--flush row-list">
             {quests.map((quest) => (
               <li key={quest.id}>
                 <Link to={adminQuestPath(quest.id)} className="admin-partner">

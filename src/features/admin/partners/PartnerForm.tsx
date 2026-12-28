@@ -227,7 +227,7 @@ export function PartnerForm({
         </div>
         <p className="profile-note">{t('admin.partners.statusNote')}</p>
       </div>
-      <div className="card">
+      <div className="card card--flush">
         <SwitchRow
           label={t('admin.partners.fields.sponsored')}
           hint={t('admin.partners.sponsoredHint')}

@@ -164,7 +164,7 @@ export function MapScreen() {
           </p>
         ) : null}
         {found.length ? (
-          <section className="card map-found" aria-labelledby="map-found">
+          <section className="card card--flush map-found" aria-labelledby="map-found">
             <div className="map-found__head">
               <h2 className="eyebrow" id="map-found">
                 {t('screens.map.found')}

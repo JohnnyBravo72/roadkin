@@ -172,7 +172,7 @@ function SavedRoutesRow() {
 function AddBikeCard() {
   const { t } = useTranslation()
   return (
-    <Link to={paths.garage} className="card home-garage home-garage--add">
+    <Link to={paths.garage} className="card card--flush home-garage home-garage--add">
       <BikeThumb bike={{ type: null, photos: [] }} />
       <span className="home-garage__add-text">
         <b>{t('screens.home.garage.addTitle')}</b>
@@ -189,7 +189,7 @@ function GarageCard({ riderId }: { riderId: string }) {
 
   if (state.status === 'loading') {
     return (
-      <div className="card home-garage home-garage--add" aria-busy="true">
+      <div className="card card--flush home-garage home-garage--add" aria-busy="true">
         <BikeThumb bike={{ type: null, photos: [] }} />
         <span className="home-garage__add-text">
           <small>{t('garage.loading')}</small>
@@ -200,7 +200,7 @@ function GarageCard({ riderId }: { riderId: string }) {
   // Didn't load: Home stays calm, the Garage itself says what went wrong.
   if (state.status === 'error') {
     return (
-      <Link to={paths.garage} className="card home-garage home-garage--add">
+      <Link to={paths.garage} className="card card--flush home-garage home-garage--add">
         <BikeThumb bike={{ type: null, photos: [] }} />
         <span className="home-garage__add-text">
           <b>{t('garage.title')}</b>
@@ -222,7 +222,7 @@ function MainBikeCard({ garage }: { garage: HomeGarage }) {
   const due = next?.status.due ?? null
 
   return (
-    <Link to={paths.garage} className="card home-garage">
+    <Link to={paths.garage} className="card card--flush home-garage">
       <HomeBikePhoto bike={bike} />
       <span className="home-garage__body">
         <span className="eyebrow">{t('garage.title')}</span>

@@ -6,7 +6,7 @@ import './Screen.css'
 
 /** Full-width rows in one card (the sketch's lists on Home and in Settings). */
 export function RowList({ children }: { children: ReactNode }) {
-  return <div className="card row-list">{children}</div>
+  return <div className="card card--flush row-list">{children}</div>
 }
 
 interface RowLinkProps {

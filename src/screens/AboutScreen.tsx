@@ -52,7 +52,7 @@ export function AboutScreen() {
         </InfoRow>
       </RowList>
       <GroupHeading>{t('settings.about.mapsAndData')}</GroupHeading>
-      <ul className="card row-list credit-list">
+      <ul className="card card--flush row-list credit-list">
         {CREDITS.map(([key, name, href]) => (
           <li key={key}>
             <a href={href} target="_blank" rel="noopener noreferrer">

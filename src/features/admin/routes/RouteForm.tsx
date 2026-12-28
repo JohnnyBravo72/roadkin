@@ -181,7 +181,7 @@ export function RouteForm({
           ))}
         </div>
       </div>
-      <div className="card">
+      <div className="card card--flush">
         <SwitchRow
           label={t('admin.routes.fields.learner')}
           hint={t('admin.routes.learnerHint')}

@@ -213,7 +213,7 @@ function PlaceList({ places, from }: { places: OsmPlace[]; from: [number, number
   )
   return (
     <>
-      <ul className="card row-list pitstop-places">
+      <ul className="card card--flush row-list pitstop-places">
         {near.map(({ item: place, km }) => (
           <li key={place.id}>
             <Link to={placePath(place.kind, place.id)} className="row-link">

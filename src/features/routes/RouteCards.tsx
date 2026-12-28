@@ -63,7 +63,7 @@ export function RouteCards({
         const title = inLanguage(route.title, lang)
         const start = startText(route, t)
         return (
-          <li key={route.id} className="card route-card">
+          <li key={route.id} className="card card--flush route-card">
             <Link to={routePath(route.id)} className="route-card__link">
               <RouteSketch line={route.sketch} />
               <span className="route-card__body">

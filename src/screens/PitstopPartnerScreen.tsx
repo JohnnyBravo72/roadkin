@@ -151,7 +151,7 @@ export function PitstopPartnerScreen() {
               <h2 className="eyebrow" id="pitstop-quests">
                 {t('pitstop.partner.quests')}
               </h2>
-              <ul className="card row-list">
+              <ul className="card card--flush row-list">
                 {quests.map((quest) => (
                   <li key={quest.id}>
                     <Link to={questPath(quest.id)} className="row-link">

@@ -121,7 +121,7 @@ function Choices({ riderId }: { riderId: string }) {
       {phone !== null && phone !== 'unavailable' ? (
         <>
           <GroupHeading>{t('settings.notifications.phone')}</GroupHeading>
-          <div className="card">
+          <div className="card card--flush">
             <SwitchRow
               label={t('settings.notifications.onPhone')}
               hint={why ?? t('settings.notifications.onPhoneHint')}
@@ -135,7 +135,7 @@ function Choices({ riderId }: { riderId: string }) {
       {choices ? (
         <>
           <GroupHeading>{t('settings.notifications.social')}</GroupHeading>
-          <div className="card row-list">
+          <div className="card card--flush row-list">
             <SwitchRow
               label={t('settings.notifications.friends')}
               hint={t('settings.notifications.friendsHint')}
@@ -161,7 +161,7 @@ function Choices({ riderId }: { riderId: string }) {
             ) : null}
           </div>
           <GroupHeading>{t('settings.notifications.garageHeading')}</GroupHeading>
-          <div className="card">
+          <div className="card card--flush">
             <SwitchRow
               label={t('settings.notifications.garage')}
               hint={t('settings.notifications.garageHint')}
@@ -171,7 +171,7 @@ function Choices({ riderId }: { riderId: string }) {
             />
           </div>
           <GroupHeading>{t('settings.notifications.whileRiding')}</GroupHeading>
-          <div className="card">
+          <div className="card card--flush">
             <SwitchRow
               label={t('settings.notifications.onlySafety')}
               hint={t('settings.notifications.onlySafetyHint')}

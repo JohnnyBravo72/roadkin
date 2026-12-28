@@ -607,3 +607,10 @@ Version 0.9.17 · two test quests with three spots near you, one In order and on
 3. At a check-in, the picture, Take photo and the camera switch are all on screen without scrolling, on both phones. Switch to the front camera: the preview is like a mirror. Take a photo with a sign or a number plate of your own behind you: in Done, the text is readable.
 4. At the next stop the front camera opens first. Switch back: the back camera starts, on the iPhone too.
 5. In sunlight, can you tell done, next and later marks apart?
+
+### 70. Cards keep their text off the edges
+Version 0.9.18 · your usual phone
+
+1. Quest, Pitstop › Instructors, a partner's page and a place's page: no text touches a card's edge.
+2. Pitstop › Top and the partner names: nothing underlined.
+3. Scroll three or four long screens to the end: the last line is above the tab bar.

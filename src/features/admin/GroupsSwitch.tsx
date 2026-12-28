@@ -49,7 +49,7 @@ export function GroupsSwitch() {
         </p>
       ) : null}
       {on !== null ? (
-        <div className="card">
+        <div className="card card--flush">
           <SwitchRow
             label={t('admin.groups.label')}
             hint={t(on ? 'admin.groups.on' : 'admin.groups.off')}

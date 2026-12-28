@@ -53,7 +53,7 @@ export function QuestCheckpoints({
       {checkpoints.length === 0 ? (
         <p className="screen-note">{t('admin.quests.noCheckpoints')}</p>
       ) : (
-        <ol className="card row-list">
+        <ol className="card card--flush row-list">
           {checkpoints.map((checkpoint, index) => {
             const name =
               checkpoint.name[lang] ??
