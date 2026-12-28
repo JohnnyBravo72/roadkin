@@ -1064,6 +1064,66 @@
         "idIphone": "iPhone: lietotne Veselība, tavs attēls, medicīniskais ID. Ieslēdz rādīšanu bloķētā ekrānā.",
         "idAndroid": "Android: Iestatījumi, Drošība un ārkārtas situācijas, Medicīniskā informācija. Dažādos telefonos nosaukumi nedaudz atšķiras."
       }
+    },
+    "help": {
+      "title": "Palīdzība un atbalsts",
+      "emergency": "Ārkārtas gadījums? Nemeklē palīdzību šeit. Turi nospiestu SOS vai zvani 112.",
+      "faq": "Biežāk uzdotie jautājumi",
+      "contact": "Sazinies ar mums",
+      "ask": "Rakstīt atbalstam",
+      "problem": "Ziņot par problēmu",
+      "emailNote": "Atver e-pastu, kurā jau ierakstīta lietotnes versija. Neraksti medicīnisku informāciju un paroles.",
+      "subjectAsk": "RoadKin: jautājums",
+      "subjectProblem": "RoadKin: problēma",
+      "body": "\n\n\nLietotnes versija: {{version}}",
+      "map": "Kartē kaut kas nav pareizi?",
+      "mapHint": "Ceļi un vietas nāk no OpenStreetMap. Pastāsti tur tās veidotājiem.",
+      "q": {
+        "friends": {
+          "q": "Kā pievienot draugu?",
+          "a": "Sākums › Draugi. Parādi savu QR vai noskenē drauga QR, nosūti uzaicinājuma saiti vai sadaļā Meklēt ieraksti pilnu @lietotājvārdu. Braucējus, kuri izvēlējušies “Visi”, var atrast arī pēc vārda. Jūs esat draugi, kad otrs braucējs piekrīt."
+        },
+        "find": {
+          "q": "Kas mani var atrast un redzēt manu profilu?",
+          "a": "To nosaki tu: Iestatījumi › Privātums. Kamēr neizvēlies citādi, citi braucēji tevi atrod tikai pēc pilna @lietotājvārda, tava QR vai tavas saites."
+        },
+        "position": {
+          "q": "Vai citi redz, kur es esmu?",
+          "a": "Nē, braucēji kartē nekad neparādās. Citi braucēji tavu atrašanās vietu saņem tikai tad, kad to nosūti tu: ar SOS vai kā atzīmi sarunā, ko izdzēš pēc 3 stundām. Atzīmējoties uzdevumā, saglabā tikai to, cik tālu no kontrolpunkta tu biji."
+        },
+        "sos": {
+          "q": "Kas saņem manu SOS?",
+          "a": "Draugi, kurus izvēlies sadaļā Iestatījumi › SOS un ārkārtas gadījumi › Kas saņem manu SOS, izņemot tos, kuri atteicās. SOS ekrāns pirms nosūtīšanas pasaka, kas to saņems. Ārkārtas kontaktpersonām īsziņu sūti no sava telefona. RoadKin nekad neaizstāj 112."
+        },
+        "checkin": {
+          "q": "Kāpēc neizdevās atzīmēties?",
+          "a": "Jābūt ne tālāk kā 200 m no kontrolpunkta, atrašanās vietai jābūt noteiktai ar 50 m precizitāti, un foto turpat jāuzņem ar RoadKin kameru. Ja precizitātes nepietiek, mēģini vēlreiz ārā, tālāk no augstām ēkām, un pārbaudi, vai RoadKin drīkst izmantot atrašanās vietu un kameru."
+        },
+        "later": {
+          "q": "Vai uzdevumu var pabeigt citā dienā?",
+          "a": "Jā. Atzīmētie kontrolpunkti paliek atzīmēti. Ja uzdevumam ir beigu datums, pabeidz to līdz tam."
+        },
+        "points": {
+          "q": "Par ko dod punktus?",
+          "a": "Par izpildītiem uzdevumiem, izaicinājumiem un dažām nozīmītēm. Nekad par ātrumu, kilometriem vai laiku. Noteikumi: Sākums › Progress un balvas › Kā darbojas punkti."
+        },
+        "push": {
+          "q": "Kāpēc nepienāk paziņojumi?",
+          "a": "Ieslēdz tos sadaļā Iestatījumi › Paziņojumi. iPhone telefonā tie darbojas tikai instalētā lietotnē: pieskaries Kopīgot, tad Pievienot sākuma ekrānam, un atver RoadKin no turienes. Ja tie ir bloķēti, atļauj tos telefona iestatījumos."
+        },
+        "riding": {
+          "q": "Kāpēc brauciena laikā ir klusums?",
+          "a": "Kad nospiests Sākt braucienu un izbraucienos, kuros piedalies, pienāk tikai drošības brīdinājumi. Pārējais pagaida un pienāk vienā kopsavilkumā. Neviens nevar redzēt, ka tu brauc."
+        },
+        "report": {
+          "q": "Kā ziņot par braucēju vai viņu bloķēt?",
+          "a": "Atver braucēja lapu: bloķēšana un ziņošana ir tās beigās. Ziņojumu izlasa moderators, un braucējam nesaka, kas to nosūtīja."
+        },
+        "delete": {
+          "q": "Kā dzēst kontu?",
+          "a": "Iestatījumi › Konts un profils › Dzēst kontu. Tiek izdzēsts konts un viss, kas tajā ir, un to nevar atsaukt."
+        }
+      }
     }
   },
   "pwa": {

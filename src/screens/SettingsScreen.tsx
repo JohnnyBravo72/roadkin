@@ -7,7 +7,7 @@ import { useAuth } from '../features/auth/authContext'
 
 /**
  * Settings (from Home), as in the team's Settings sketch: only the sections that work so far
- * (D39). Ride and recording, Help and support join when their milestones ship.
+ * (D39). Ride and recording joins when its milestone ships.
  */
 export function SettingsScreen() {
   const { t } = useTranslation()
@@ -27,6 +27,7 @@ export function SettingsScreen() {
           label={t('settings.language.title')}
           value={t('language.name')}
         />
+        <RowLink to={paths.support} icon="quiz" label={t('settings.help.title')} />
         <RowLink to={paths.about} icon="info" label={t('settings.about.title')} />
       </RowList>
       {staff.status === 'ready' && staff.role ? (

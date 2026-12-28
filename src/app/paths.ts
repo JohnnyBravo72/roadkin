@@ -93,6 +93,8 @@ export const paths = {
   sosMedical: '/settings/sos/medical',
   notifications: '/settings/notifications',
   language: '/settings/language',
+  /** Settings › Help and support (M13 task 4); /help/<id> is a friend's SOS. */
+  support: '/settings/help',
   about: '/settings/about',
   // The December recording test (M8 task 1): five taps on the version in About.
   recordingTest: '/settings/about/recording-test',
