@@ -4,6 +4,7 @@ import {
   FINDABLE_BY,
   PROFILE_VISIBILITIES,
   QUEST_PROGRESS_VISIBILITIES,
+  RIDES_VISIBILITIES,
   type PrivacySettings,
 } from '../../lib/api/profile'
 import type { Choice } from '../profile/ChoiceGroup'
@@ -31,6 +32,19 @@ export function usePrivacyChoices(): PrivacyChoices {
         label: t(value === 'public' ? 'profile.profilePublic' : 'profile.profilePrivate'),
         hint: t(value === 'public' ? 'profile.profilePublicHint' : 'profile.profilePrivateHint'),
       })),
+    },
+    ridesVisibility: {
+      title: t('settings.privacy.rides'),
+      choices: RIDES_VISIBILITIES.map((value) => ({
+        value,
+        label: t(`settings.privacy.audience.${value}.label`),
+        hint: t(
+          value === 'nobody'
+            ? 'settings.privacy.ridesNobodyHint'
+            : 'settings.privacy.audience.kin.hint',
+        ),
+      })),
+      note: t('settings.privacy.ridesNote'),
     },
     bikesVisibility: {
       title: t('settings.privacy.bikes'),

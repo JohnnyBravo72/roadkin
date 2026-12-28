@@ -23,6 +23,9 @@ export interface ProfileRow {
   quest_progress_visibility: string
   findable_by: string
   bikes_visibility: string
+  /** My rides, and Hide ride start and end near home (M8 task 5). */
+  rides_visibility: string
+  hide_ride_ends: boolean
   find_me_asked_at: string | null
   age_confirmed_at: string | null
   /** Settings › Privacy › Direct messages (M7 task 13). */
@@ -118,6 +121,8 @@ export async function mockProfileServer(
       quest_progress_visibility: 'kin',
       findable_by: 'link',
       bikes_visibility: 'nobody',
+      rides_visibility: 'nobody',
+      hide_ride_ends: true,
       find_me_asked_at: '2026-12-02T09:00:00Z',
       age_confirmed_at: '2026-12-02T09:00:00Z',
       direct_messages: true,

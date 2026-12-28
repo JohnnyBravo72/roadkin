@@ -77,6 +77,7 @@ import { CheckinScreen } from '../screens/CheckinScreen'
 import { QuestListScreen } from '../screens/QuestListScreen'
 import { QuestScreen } from '../screens/QuestScreen'
 import { RiderLinkScreen } from '../screens/RiderLinkScreen'
+import { FriendRideScreen, FriendRidesScreen } from '../screens/FriendRidesScreen'
 import { RiderScreen } from '../screens/RiderScreen'
 import { RideScreen } from '../screens/RideScreen'
 import { RideOutEditScreen } from '../screens/RideOutEditScreen'
@@ -167,6 +168,8 @@ export const routes: RouteObject[] = [
       { path: paths.kinScan, element: <ScanScreen /> },
       { path: paths.kinLink, element: <RiderLinkScreen /> },
       { path: paths.kinRider, element: <RiderScreen /> },
+      { path: paths.friendRides, element: <FriendRidesScreen /> },
+      { path: paths.friendRide, element: <FriendRideScreen /> },
       { path: paths.friendChat, element: <ChatRedirect /> },
       { path: paths.chat, element: <ChatListScreen /> },
       {
@@ -197,6 +200,7 @@ export const routes: RouteObject[] = [
         element: <PrivacyChoiceScreen setting="questProgressVisibility" />,
       },
       { path: paths.privacyFind, element: <PrivacyChoiceScreen setting="findableBy" /> },
+      { path: paths.privacyRides, element: <PrivacyChoiceScreen setting="ridesVisibility" /> },
       { path: paths.privacyBikes, element: <PrivacyChoiceScreen setting="bikesVisibility" /> },
       { path: paths.privacyBlocked, element: <BlockedRidersScreen /> },
       { path: paths.sos, element: <SosSettingsScreen /> },

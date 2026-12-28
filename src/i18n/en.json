@@ -930,15 +930,21 @@
       "title": "Privacy",
       "whoCanSee": "Who can see",
       "profile": "My profile",
+      "rides": "My rides",
       "bikes": "My bikes",
       "quests": "My quests and badges",
       "find": "Who can find me",
+      "home": "Home protection",
+      "hideRideEnds": "Hide ride start and end near home",
+      "hideRideEndsHint": "Others see your routes without their first and last 500 m.",
       "messages": "Messages",
       "directMessages": "Direct messages",
       "directMessagesHint": "Only your friends can write to you. Off: nobody can.",
       "directMessagesFailed": "That didn't save. Try again.",
       "signInFirst": "Sign in to choose who sees what.",
       "questsNote": "This decides who sees your quests and badges, and whether your friends see you in Pitstop › Top › Riders. A friend challenge you accept always shows your progress in it to its riders.",
+      "ridesNobodyHint": "Nobody else sees your rides",
+      "ridesNote": "Friends see the date, km and route of all the rides you recorded, and the bike if My bikes lets them. Never the times. A ride shows from the next day; its route for 30 days.",
       "findNote": "An invite you send always works, whatever you choose here.",
       "bikesNote": "This also decides who sees the bike you ride on a ride-out you post or join.",
       "audience": {
@@ -1753,7 +1759,7 @@
   },
   "rides": {
     "title": "Your rides",
-    "intro": "Rides you recorded. Only you see them.",
+    "intro": "Rides you recorded. Settings › Privacy › My rides says who else sees them.",
     "signIn": "Sign in to see your rides.",
     "none": "No recorded rides yet. Start ride on the Ride tab records one.",
     "loading": "Loading…",
@@ -1775,7 +1781,16 @@
     "deleted": "Ride deleted.",
     "progress": "Your km",
     "month": "This month",
-    "season": "This year"
+    "season": "This year",
+    "friend": {
+      "title": "Rides",
+      "none": "There are no rides to show.",
+      "gone": "This ride can't be opened.",
+      "mapLabel": "Map of the ride",
+      "mapNote": "The start and end of the route may be hidden.",
+      "noMap": "There's no map for this ride.",
+      "day": "Date"
+    }
   },
   "contacts": {
     "title": "Emergency contacts",

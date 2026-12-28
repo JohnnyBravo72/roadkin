@@ -52,6 +52,8 @@ const PROFILE = {
   questProgressVisibility: 'everyone',
   findableBy: 'nobody',
   bikesVisibility: 'kin',
+  ridesVisibility: 'nobody',
+  hideRideEnds: true,
   findMeAskedAt: '2026-12-02T09:00:00Z',
   ageConfirmedAt: '2026-12-02T09:00:00Z',
   directMessages: true,

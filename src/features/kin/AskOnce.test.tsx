@@ -33,6 +33,8 @@ const NEW_RIDER: MyProfile = {
   handle: 'rider_k7qm4x',
   handleChangedAt: null,
   bikesVisibility: 'nobody',
+  ridesVisibility: 'nobody',
+  hideRideEnds: true,
   avatarPath: null,
   profileVisibility: 'private',
   questProgressVisibility: 'kin',

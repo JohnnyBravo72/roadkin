@@ -1,0 +1,183 @@
+-- Ride privacy (M8 task 5, RK-207, RK-208; D38, D50, D95; supabase/migrations/*_ride_privacy.sql): a
+-- friend gets the shortened route and never a time, a stranger nothing. Runs in CI on every push
+-- (npm run test:db locally, which needs Docker). One transaction, rolled back, so now() stands still.
+--
+-- Riders (80xx, which no other test file uses): R Roberts rides; F Fricis is his friend; S Sanita is
+-- a stranger; A Aiga is an admin. The tracks are made up: due east along one parallel, 0.001° of
+-- longitude (about 61 m) a step.
+begin;
+
+create extension if not exists pgtap with schema extensions;
+
+select plan(29);
+
+create function pg_temp.act_as(suffix text, level text default 'aal1') returns void language sql as $$
+  select set_config('request.jwt.claims',
+    json_build_object('sub', '00000000-0000-4000-8000-00000000' || suffix,
+                      'role', 'authenticated', 'aal', level,
+                      'amr', json_build_array(json_build_object(
+                        'method', case when level = 'aal2' then 'totp' else 'password' end,
+                        'timestamp', floor(extract(epoch from now()))::bigint)))::text, true);
+$$;
+create function pg_temp.rider(suffix text) returns uuid language sql immutable as $$
+  select ('00000000-0000-4000-8000-00000000' || suffix)::uuid
+$$;
+create function pg_temp.ride(n integer) returns uuid language sql immutable as $$
+  select ('00000000-0000-4000-9000-0000000080' || lpad(n::text, 2, '0'))::uuid
+$$;
+create function pg_temp.point(step numeric) returns extensions.geometry language sql immutable as $$
+  select extensions.st_setsrid(extensions.st_makepoint(24 + step * 0.001, 56.95), 4326)
+$$;
+-- A recorded piece from step a to step b. Every other point is a little to the north, far enough for
+-- the simplifying to keep it.
+create function pg_temp.piece(a integer, b integer) returns extensions.geometry language sql immutable as $$
+  select extensions.st_makeline(
+    extensions.st_translate(pg_temp.point(n), 0, (n % 2) * 0.0002) order by n)
+  from generate_series(a, b) n
+$$;
+create function pg_temp.saved(n integer, days integer, track extensions.geometry, bike uuid default null)
+returns void language sql as $$
+  insert into public.rides (id, rider_id, bike_id, status, started_at, ended_at, ended_by,
+    distance_m, moving_s, unrecorded_s, track, gaps, track_until)
+  select pg_temp.ride(n), pg_temp.rider('8001'), bike, 'done',
+    now() - make_interval(days => days, mins => 5), now() - make_interval(days => days), 'rider',
+    round(extensions.st_length(track::extensions.geography)), 240, 0,
+    extensions.st_multi(track)::extensions.geography, '[]',
+    now() - make_interval(days => days) + interval '30 days'
+$$;
+-- How far, in metres, the route a friend gets stays from this point.
+create function pg_temp.nearest(n integer, step integer) returns double precision language sql as $$
+  select extensions.st_distance(
+    extensions.st_setsrid(extensions.st_geomfromgeojson(
+      jsonb_build_object('type', 'MultiLineString', 'coordinates', f.track)::text), 4326)::extensions.geography,
+    pg_temp.point(step)::extensions.geography)
+  from public.rider_ride(pg_temp.ride(n)) f
+$$;
+
+insert into auth.users (id, email, raw_user_meta_data) values
+  (pg_temp.rider('8001'), 'pr@example.test', '{"full_name": "Roberts"}'),
+  (pg_temp.rider('8002'), 'pf@example.test', '{"full_name": "Fricis"}'),
+  (pg_temp.rider('8003'), 'ps@example.test', '{"full_name": "Sanita"}'),
+  (pg_temp.rider('8004'), 'pa@example.test', '{"full_name": "Aiga"}');
+insert into private.staff (user_id, role) values (pg_temp.rider('8004'), 'admin');
+insert into public.kin_links (requester_id, addressee_id, status, accepted_at)
+values (pg_temp.rider('8001'), pg_temp.rider('8002'), 'accepted', now());
+insert into public.bikes (id, owner_id, model) values
+  ('00000000-0000-4000-a000-000000008001', pg_temp.rider('8001'), 'Test bike');
+
+-- 1: 60 steps in one piece. 2: two pieces with a gap, the first one shorter than 500 m. 3: under
+-- 1.5 km. 4: its map is past its 30 days. 5: ended just now. 6: being recorded.
+select pg_temp.saved(1, 3, pg_temp.piece(0, 60), '00000000-0000-4000-a000-000000008001');
+select pg_temp.saved(2, 4, extensions.st_collect(pg_temp.piece(0, 4), pg_temp.piece(100, 140)));
+select pg_temp.saved(3, 5, pg_temp.piece(0, 15));
+select pg_temp.saved(4, 31, pg_temp.piece(0, 60));
+select pg_temp.saved(5, 0, pg_temp.piece(0, 60));
+insert into public.rides (id, rider_id, started_at)
+values (pg_temp.ride(6), pg_temp.rider('8001'), now() - interval '2 days');
+
+-- ---------- structure ----------
+select ok(
+  not has_column_privilege('authenticated', 'public.profiles', 'rides_visibility', 'select')
+  and not has_column_privilege('authenticated', 'public.profiles', 'hide_ride_ends', 'select')
+  and has_column_privilege('authenticated', 'public.profiles', 'rides_visibility', 'update')
+  and has_column_privilege('authenticated', 'public.profiles', 'hide_ride_ends', 'update'),
+  'Both settings are private, and the rider changes them');
+select results_eq(
+  $$ select rides_visibility, hide_ride_ends from public.profiles where id = pg_temp.rider('8001') $$,
+  $$ values ('nobody'::text, true) $$, 'At first: only me, and the ends hidden');
+select ok(
+  not has_function_privilege('anon', 'public.rider_rides(uuid, integer)', 'execute')
+  and not has_function_privilege('anon', 'public.rider_ride(uuid)', 'execute'),
+  'A visitor can call neither');
+select ok(
+  not has_function_privilege('authenticated', 'private.shared_track(extensions.geography, boolean)', 'execute')
+  and not has_function_privilege('authenticated', 'private.can_see_rides(uuid)', 'execute'),
+  '...and a rider none of what they are made of');
+select is(
+  pg_get_function_result('public.rider_rides(uuid, integer)'::regprocedure)
+    || ' ' || pg_get_function_result('public.rider_ride(uuid)'::regprocedure),
+  'TABLE(ride_id uuid, rode_on date, distance_m integer, bike text) '
+    || 'TABLE(rider_id uuid, rode_on date, distance_m integer, bike text, track jsonb)',
+  'A day, km, bike and route: no time of any kind (D50)');
+
+-- ---------- only me ----------
+set local role authenticated;
+select pg_temp.act_as('8002');
+select is_empty($$ select * from public.rider_rides(pg_temp.rider('8001')) $$, 'Only me: a friend gets no rides');
+select is_empty($$ select * from public.rider_ride(pg_temp.ride(1)) $$, '...nor one by its id');
+select throws_ok(
+  $$ update public.profiles set rides_visibility = 'everyone' where id = pg_temp.rider('8002') $$,
+  '23514', null, 'There is no "everyone"');
+
+-- ---------- friends ----------
+select pg_temp.act_as('8001');
+update public.profiles set rides_visibility = 'kin' where id = pg_temp.rider('8001');
+select pg_temp.act_as('8002');
+select results_eq(
+  $$ select ride_id from public.rider_rides(pg_temp.rider('8001')) $$,
+  $$ values (pg_temp.ride(1)), (pg_temp.ride(2)), (pg_temp.ride(3)), (pg_temp.ride(4)) $$,
+  'Friends: the finished rides, newest first, not the one of today nor the one being recorded');
+select is_empty($$ select * from public.rider_ride(pg_temp.ride(5)) $$, 'Today''s ride doesn''t open by its id either');
+select is_empty($$ select * from public.rider_ride(pg_temp.ride(6)) $$, '...nor the one being recorded');
+select is((select count(*)::int from public.rider_rides(pg_temp.rider('8001'), 3)), 1, 'The next page goes on');
+select is((select count(*)::int from public.rides), 0, 'The table itself stays closed to a friend');
+select is(public.ride_track(pg_temp.ride(1)), null, '...and so does the whole track');
+
+-- ---------- the bike follows My bikes ----------
+select is((select bike from public.rider_ride(pg_temp.ride(1))), null, 'My bikes says only me: no bike');
+select pg_temp.act_as('8001');
+update public.profiles set bikes_visibility = 'kin' where id = pg_temp.rider('8001');
+select pg_temp.act_as('8002');
+select is((select bike from public.rider_rides(pg_temp.rider('8001')) limit 1), 'Test bike',
+  'Friends may see the bikes: the ride has its bike');
+select is((select bike from public.rider_ride(pg_temp.ride(2))), null,
+  '...and one without a bike doesn''t borrow the main bike');
+
+-- ---------- the first and last 500 m ----------
+select ok(pg_temp.nearest(1, 0) between 450 and 700, 'The route starts about 500 m on');
+select ok(pg_temp.nearest(1, 60) between 450 and 700, '...and ends as far before the end');
+select ok(pg_temp.nearest(1, 30) < 30, '...and is there in between');
+select ok(
+  (select jsonb_array_length(track) from public.rider_ride(pg_temp.ride(2))) = 1
+  and pg_temp.nearest(2, 0) > 5000,
+  'A first piece under 500 m goes as a whole, and the rest is taken from the next one');
+select ok(
+  exists (select 1 from public.rider_ride(pg_temp.ride(3)) where track is null and distance_m > 0),
+  'Under 1.5 km: the km, no route');
+select ok(
+  exists (select 1 from public.rider_ride(pg_temp.ride(4)) where track is null and distance_m > 0),
+  'After 30 days: the same, even before the night''s job');
+
+select pg_temp.act_as('8001');
+update public.profiles set hide_ride_ends = false where id = pg_temp.rider('8001');
+select pg_temp.act_as('8002');
+select ok(pg_temp.nearest(1, 0) < 5 and pg_temp.nearest(1, 60) < 5, 'Turned off, the whole route shows');
+select is((select jsonb_array_length(track) from public.rider_ride(pg_temp.ride(2))), 2,
+  '...in its pieces, with nothing across the gap');
+
+-- ---------- nobody else ----------
+select pg_temp.act_as('8003');
+select is_empty(
+  $$ select 1 from public.rider_rides(pg_temp.rider('8001'))
+     union all select 1 from public.rider_ride(pg_temp.ride(1)) $$, 'A stranger gets nothing');
+select pg_temp.act_as('8004', 'aal2');
+select is_empty(
+  $$ select 1 from public.rider_rides(pg_temp.rider('8001'))
+     union all select 1 from public.rider_ride(pg_temp.ride(1)) $$, 'Nor does an admin');
+reset role;
+insert into public.rider_blocks (blocker_id, blocked_id) values (pg_temp.rider('8002'), pg_temp.rider('8001'));
+set local role authenticated;
+select pg_temp.act_as('8002');
+select is_empty(
+  $$ select 1 from public.rider_rides(pg_temp.rider('8001'))
+     union all select 1 from public.rider_ride(pg_temp.ride(1)) $$, 'Nor anyone across a block');
+reset role;
+delete from public.rider_blocks where blocker_id = pg_temp.rider('8002');
+delete from public.kin_links where requester_id = pg_temp.rider('8001');
+set local role authenticated;
+select is_empty(
+  $$ select 1 from public.rider_rides(pg_temp.rider('8001'))
+     union all select 1 from public.rider_ride(pg_temp.ride(1)) $$, 'Nor a former friend');
+
+select * from finish();
+rollback;

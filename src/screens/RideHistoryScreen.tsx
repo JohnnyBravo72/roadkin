@@ -12,7 +12,7 @@ import { bikeLabel } from '../lib/api/garage'
 import { myRides, RIDES_A_PAGE, type RecordedRide } from '../lib/api/rideHistory'
 import '../features/recording/Recording.css'
 
-/** Ride › Your rides (RK-109, RK-110): the rider's recorded rides, newest first. Only they see it. */
+/** Ride › Your rides (RK-109, RK-110): the rider's recorded rides, newest first. */
 export function RideHistoryScreen() {
   const { t } = useTranslation()
   const { status } = useAuth()
