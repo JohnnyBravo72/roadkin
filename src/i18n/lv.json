@@ -1691,6 +1691,69 @@
     "offline": "Lai sāktu vai beigtu braukšanas režīmu, vajadzīgs savienojums.",
     "joined": "No {{from}} līdz {{until}} būsi braukšanas režīmā: pienāks tikai drošības brīdinājumi."
   },
+  "record": {
+    "recording": "Notiek ieraksts",
+    "stopped": "Brauciens apturēts",
+    "distance": "Attālums",
+    "time": "Laiks",
+    "minutes": "{{minutes}} min",
+    "hours": "{{hours}} h {{minutes}} min",
+    "seconds": "{{seconds}} s",
+    "waitingGps": "Gaida GPS…",
+    "gpsBlocked": "RoadKin nedrīkst izmantot tavu atrašanās vietu, tāpēc nekas netiek ierakstīts. Atļauj to telefona iestatījumos.",
+    "screenOff": "Telefons var izslēgt ekrānu. Tad ieraksts apstājas, līdz ekrāns atkal ir ieslēgts.",
+    "gapsTitle": "Nav ierakstīts: {{time}}",
+    "gapsNote": "Telefons bija bloķēts vai RoadKin nebija priekšplānā. Šie kilometri netiek skaitīti.",
+    "gapRow": "{{from}}–{{to}} · {{time}}",
+    "stillTitle": "Vai vēl brauc?",
+    "stillText": "Ieraksts apstāsies pēc 2 minūtēm.",
+    "keep": "Turpināt ierakstu",
+    "stop": "Turi, lai apturētu ierakstu",
+    "stopHint": "Turi 2 sekundes.",
+    "stopConfirm": "Apturēt ierakstu?",
+    "stopNow": "Apturēt ierakstu",
+    "save": "Saglabāt braucienu",
+    "discard": "Dzēst",
+    "discardSure": "Pieskaries vēlreiz, lai dzēstu braucienu",
+    "tooShort": "Ierakstīts mazāk par 500 m: par īsu, lai saglabātu. Turpini ierakstu vai dzēs to.",
+    "end": {
+      "saving": "Saglabā braucienu…",
+      "saved": "Brauciens saglabāts",
+      "later": "Brauciens glabājas šajā telefonā",
+      "laterText": "Tas tiks nosūtīts pats, tiklīdz būs savienojums. Līdz tam neizraksties.",
+      "refused": "Braucienu neizdevās saglabāt",
+      "refusedText": "Tas joprojām ir šajā telefonā.",
+      "tooShort": "Par īsu, lai saglabātu",
+      "tooShortText": "Ierakstīts mazāk par 500 m.",
+      "standing": "Ieraksts apstājās pats pēc 30 minūtēm bez kustības. Stāvēšanas laiks netiek skaitīts.",
+      "no_readings": "Ieraksts apstājās pats: 3 stundas nebija GPS.",
+      "day": "Ieraksts apstājās pats pēc 24 stundām.",
+      "done": "Gatavs"
+    },
+    "sheet": {
+      "title": "Sākt braucienu",
+      "record": "Ierakstīt šo braucienu",
+      "recordText": "Telefons turētājā un pieslēgts USB. Ekrāns paliek ieslēgts.",
+      "just": "Tikai braukt",
+      "justText": "Telefons kabatā. Nekas netiek ierakstīts.",
+      "note": "Ieraksts apstājas, kad telefons nobloķējas, kāds zvana vai atver citu lietotni, un pēc tam turpinās pats. Šī daļa redzama kā neierakstīta un netiek skaitīta. Sagatavo visu pirms izbraukšanas. Spēcīgā saulē telefons var sakarst.",
+      "charging": "Telefons netiek uzlādēts.",
+      "bike": "Ar kuru motociklu šodien?",
+      "go": "Sākt ierakstu"
+    },
+    "card": {
+      "on": "Tavs brauciens tiek ierakstīts",
+      "stopped": "Brauciens gaida: saglabā vai dzēs to",
+      "open": "Atvērt"
+    },
+    "waiting_zero": "{{count}} braucienu šajā telefonā gaida nosūtīšanu.",
+    "waiting_one": "{{count}} brauciens šajā telefonā gaida nosūtīšanu.",
+    "waiting_other": "{{count}} braucieni šajā telefonā gaida nosūtīšanu.",
+    "refused_zero": "{{count}} braucienu neizdevās saglabāt.",
+    "refused_one": "{{count}} braucienu neizdevās saglabāt.",
+    "refused_other": "{{count}} braucienus neizdevās saglabāt.",
+    "dropRefused": "Dzēst no šī telefona"
+  },
   "contacts": {
     "title": "Ārkārtas kontaktpersonas",
     "intro": "Līdz pieciem cilvēkiem, kuri var palīdzēt, ja kas notiek. Tās redzi tikai tu, un tās izmanto tikai SOS.",
@@ -2424,6 +2487,12 @@
       "osm": "Kamēr tajā nav partneru, to aizpilda vietas no OpenStreetMap.",
       "hasPartners": "Kategoriju ar partneriem nevar dzēst, arī ja tie ir melnraksti. Vispirms pārcel partnerus vai paslēp kategoriju.",
       "coverAfterSave": "Vispirms saglabā kategoriju, tad pievieno vāka attēlu."
+    },
+    "record": {
+      "title": "Braucienu ierakstīšana",
+      "label": "Ierakstīšana atvērta visiem",
+      "on": "Ieslēgts: braucienus var ierakstīt ikviens pierakstījies braucējs.",
+      "off": "Izslēgts: braucienus var ierakstīt tikai administratori. Iesāktu ierakstu joprojām var saglabāt."
     }
   },
   "report": {

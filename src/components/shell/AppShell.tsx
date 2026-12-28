@@ -14,6 +14,7 @@ import { useAskOnce } from '../../features/kin/useAskOnce'
 import { RiderLiveProvider } from '../../features/live/RiderLiveProvider'
 import { PushWatcher } from '../../features/push/PushWatcher'
 import { PendingRideRedirect } from '../../features/rideOut/PendingRideRedirect'
+import { RecordingProvider } from '../../features/recording/RecordingProvider'
 import { RideNewsWatcher } from '../../features/rideOut/RideNewsWatcher'
 import { RidingProvider } from '../../features/riding/RidingProvider'
 import { SheetProvider } from '../sheet/SheetProvider'
@@ -85,21 +86,23 @@ export function AppShell() {
       <OfflineNotice offline={!online} />
       <AuthProvider>
         <RiderLiveProvider>
-          <RidingProvider>
-            <ToastProvider>
-              <SheetProvider>
-                <ShellBody
-                  chrome={chrome}
-                  tabs={tabs}
-                  scrolled={scrolled}
-                  screenKey={pathname}
-                  screenRef={screenRef}
-                  onScrolled={onScrolled}
-                  onReselect={scrollToTop}
-                />
-              </SheetProvider>
-            </ToastProvider>
-          </RidingProvider>
+          <RecordingProvider>
+            <RidingProvider>
+              <ToastProvider>
+                <SheetProvider>
+                  <ShellBody
+                    chrome={chrome}
+                    tabs={tabs}
+                    scrolled={scrolled}
+                    screenKey={pathname}
+                    screenRef={screenRef}
+                    onScrolled={onScrolled}
+                    onReselect={scrollToTop}
+                  />
+                </SheetProvider>
+              </ToastProvider>
+            </RidingProvider>
+          </RecordingProvider>
         </RiderLiveProvider>
       </AuthProvider>
     </div>

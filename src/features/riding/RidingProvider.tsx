@@ -3,6 +3,7 @@ import { endRiding, myRiding, saveTimeZone, startRiding, type Riding } from '../
 import { holdUpdatePrompt } from '../../pwa/updateHold'
 import { useAuth } from '../auth/authContext'
 import { useRidingVersion } from '../live/liveContext'
+import { useRecording } from '../recording/recordingContext'
 import { keepRiding, keptRiding } from './keptRiding'
 import { RidingContext } from './ridingContext'
 
@@ -21,6 +22,7 @@ export function RidingProvider({ children }: { children: ReactNode }) {
   const { status, user } = useAuth()
   const riderId = status === 'signedIn' ? (user?.id ?? null) : null
   const live = useRidingVersion()
+  const { recording, told } = useRecording()
   const [known, setKnown] = useState<{ riderId: string; riding: Riding | null } | null>(null)
   const [attempt, setAttempt] = useState(0)
   const [now, setNow] = useState(() => Date.now())
@@ -39,7 +41,7 @@ export function RidingProvider({ children }: { children: ReactNode }) {
     return () => {
       current = false
     }
-  }, [riderId, live, attempt])
+  }, [riderId, live, attempt, told])
 
   // What the phone knew last, until the server answers: without a network that can take long.
   const kept = useMemo(() => (riderId ? keptRiding(riderId, now) : null), [riderId, now])
@@ -55,7 +57,8 @@ export function RidingProvider({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(timer)
   }, [until])
 
-  const on = riding !== null
+  // A recording may have started without a network: the server's riding mode comes later.
+  const on = riding !== null || (recording !== null && recording.endedAt === null)
   useEffect(() => {
     if (!on) return
     document.documentElement.dataset.riding = ''
@@ -83,8 +86,8 @@ export function RidingProvider({ children }: { children: ReactNode }) {
     return done
   }, [])
   const value = useMemo(
-    () => ({ riding, start: () => change(startRiding), end: () => change(endRiding) }),
-    [riding, change],
+    () => ({ riding, on, start: () => change(startRiding), end: () => change(endRiding) }),
+    [riding, on, change],
   )
   return <RidingContext value={value}>{children}</RidingContext>
 }

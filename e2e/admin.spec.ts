@@ -145,6 +145,13 @@ test('an admin closes groups and chat to the tester list and opens them again', 
   await open.click()
   await expect(open).toBeChecked()
   expect(server.groupsOpen).toBe(true)
+
+  // Record opens the same way (D93); off to begin with.
+  const record = page.getByRole('switch', { name: 'Record open to everyone' })
+  await expect(record).not.toBeChecked()
+  await record.click()
+  await expect(record).toBeChecked()
+  expect(server.recordOpen).toBe(true)
   expect(errors).toEqual([])
 })
 

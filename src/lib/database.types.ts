@@ -2059,6 +2059,76 @@ export type Database = {
           },
         ]
       }
+      rides: {
+        Row: {
+          bike_id: string | null
+          created_at: string
+          distance_m: number | null
+          ended_at: string | null
+          ended_by: string | null
+          flags: string[]
+          gaps: Json | null
+          id: string
+          moving_s: number | null
+          rider_id: string
+          started_at: string
+          status: string
+          track: unknown
+          track_until: string | null
+          unrecorded_s: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          bike_id?: string | null
+          created_at?: string
+          distance_m?: number | null
+          ended_at?: string | null
+          ended_by?: string | null
+          flags?: string[]
+          gaps?: Json | null
+          id: string
+          moving_s?: number | null
+          rider_id: string
+          started_at: string
+          status?: string
+          track?: unknown
+          track_until?: string | null
+          unrecorded_s?: number | null
+        }
+        Update: {
+          bike_id?: string | null
+          created_at?: string
+          distance_m?: number | null
+          ended_at?: string | null
+          ended_by?: string | null
+          flags?: string[]
+          gaps?: Json | null
+          id?: string
+          moving_s?: number | null
+          rider_id?: string
+          started_at?: string
+          status?: string
+          track?: unknown
+          track_until?: string | null
+          unrecorded_s?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rides_bike_id_fkey"
+            columns: ["bike_id"]
+            isOneToOne: false
+            referencedRelation: "bikes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rides_rider_id_fkey"
+            columns: ["rider_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       riding_sessions: {
         Row: {
           ended_at: string | null
@@ -2066,6 +2136,7 @@ export type Database = {
           held_messages: number
           held_other: number
           id: string
+          recording_seen_at: string | null
           ride_out_id: string | null
           rider_id: string
           source: string
@@ -2079,6 +2150,7 @@ export type Database = {
           held_messages?: number
           held_other?: number
           id?: string
+          recording_seen_at?: string | null
           ride_out_id?: string | null
           rider_id: string
           source: string
@@ -2091,6 +2163,7 @@ export type Database = {
           held_messages?: number
           held_other?: number
           id?: string
+          recording_seen_at?: string | null
           ride_out_id?: string | null
           rider_id?: string
           source?: string
@@ -2629,6 +2702,7 @@ export type Database = {
         Args: { reason: string; report: string }
         Returns: string
       }
+      discard_ride: { Args: { ride: string }; Returns: undefined }
       edit_group: {
         Args: { description: string; group_id: string; name: string }
         Returns: string
@@ -2651,6 +2725,19 @@ export type Database = {
         }[]
       }
       finish_checkin: { Args: { checkin: string }; Returns: string }
+      finish_ride: {
+        Args: {
+          bike: string
+          ended_at: string
+          ended_by: string
+          gaps: Json
+          moving_s: number
+          ride: string
+          segments: Json
+          started_at: string
+        }
+        Returns: number
+      }
       group_member_list: {
         Args: { group_id: string }
         Returns: {
@@ -3323,6 +3410,11 @@ export type Database = {
           p256dh: string
         }[]
       }
+      record_for_everyone: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      record_open_to_me: { Args: Record<PropertyKey, never>; Returns: boolean }
       remove_emergency_contact: { Args: { contact: string }; Returns: boolean }
       remove_from_group: {
         Args: { ban?: boolean; group_id: string; rider: string }
@@ -3422,6 +3514,7 @@ export type Database = {
           status: string
         }[]
       }
+      ride_track: { Args: { ride: string }; Returns: Json }
       rider_by_link: {
         Args: { link_token: string }
         Returns: Database["public"]["CompositeTypes"]["rider_card"][]
@@ -3561,6 +3654,7 @@ export type Database = {
         }[]
       }
       set_main_bike: { Args: { bike: string }; Returns: boolean }
+      set_record_for_everyone: { Args: { is_on: boolean }; Returns: boolean }
       sos_answers: {
         Args: { sos: string }
         Returns: {
@@ -3582,7 +3676,12 @@ export type Database = {
       }
       start_photo: { Args: { conversation: string }; Returns: string }
       start_quest: { Args: { quest: string }; Returns: string }
+      start_ride: {
+        Args: { bike: string; ride: string; started_at: string }
+        Returns: undefined
+      }
       start_riding: { Args: Record<PropertyKey, never>; Returns: undefined }
+      still_recording: { Args: { ride: string }; Returns: boolean }
       take_back_opt_out: { Args: { contact_token: string }; Returns: boolean }
       top_bikers: {
         Args: Record<PropertyKey, never>

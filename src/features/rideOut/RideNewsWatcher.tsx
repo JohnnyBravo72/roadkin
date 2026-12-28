@@ -19,7 +19,7 @@ export function RideNewsWatcher() {
   const riderId = status === 'signedIn' ? (user?.id ?? null) : null
   const live = useRideVersion()
   const toast = useToast()
-  const riding = useRiding().riding !== null
+  const riding = useRiding().on
 
   useEffect(() => {
     // In riding mode nothing but a safety alert interrupts (D63). What changed meanwhile is said

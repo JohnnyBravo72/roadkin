@@ -32,6 +32,8 @@ export const paths = {
   route: '/routes/:routeId',
   // From Ride
   rideNew: '/ride/new',
+  /** The ride being recorded (M8 task 3). */
+  record: '/ride/record',
   /** One ride-out; also where a shared link (/roadkin/?ride=<id>) opens. */
   rideOut: '/ride/:rideId',
   /** The leader edits their ride (M5 task 4). */

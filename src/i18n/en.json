@@ -1673,6 +1673,67 @@
     "offline": "Starting or ending riding mode needs a connection.",
     "joined": "From {{from}} you'll be in riding mode until {{until}}: only safety alerts come through."
   },
+  "record": {
+    "recording": "Recording",
+    "stopped": "Ride stopped",
+    "distance": "Distance",
+    "time": "Time",
+    "minutes": "{{minutes}} min",
+    "hours": "{{hours}} h {{minutes}} min",
+    "seconds": "{{seconds}} s",
+    "waitingGps": "Waiting for GPS…",
+    "gpsBlocked": "RoadKin may not use your location, so nothing is recorded. Allow it in the phone settings.",
+    "screenOff": "Your phone may switch its screen off. Recording pauses until it's on again.",
+    "gapsTitle": "Not recorded: {{time}}",
+    "gapsNote": "The phone was locked, or RoadKin wasn't in front. Those km aren't counted.",
+    "gapRow": "{{from}}–{{to}} · {{time}}",
+    "stillTitle": "Still riding?",
+    "stillText": "Recording stops in 2 minutes.",
+    "keep": "Keep recording",
+    "stop": "Hold to stop recording",
+    "stopHint": "Hold it for 2 seconds.",
+    "stopConfirm": "Stop recording?",
+    "stopNow": "Stop recording",
+    "save": "Save ride",
+    "discard": "Discard",
+    "discardSure": "Tap again to delete this ride",
+    "tooShort": "Under 500 m was recorded: too short to save. Keep recording or discard it.",
+    "end": {
+      "saving": "Saving your ride…",
+      "saved": "Ride saved",
+      "later": "Ride kept on this phone",
+      "laterText": "It's sent by itself once there is a connection. Don't sign out before that.",
+      "refused": "The ride couldn't be saved",
+      "refusedText": "It's still on this phone.",
+      "tooShort": "Too short to save",
+      "tooShortText": "Under 500 m was recorded.",
+      "standing": "It stopped by itself after 30 minutes without moving. The time you stood isn't counted.",
+      "no_readings": "It stopped by itself: there was no GPS for 3 hours.",
+      "day": "It stopped by itself after 24 hours.",
+      "done": "Done"
+    },
+    "sheet": {
+      "title": "Start ride",
+      "record": "Record this ride",
+      "recordText": "Phone on a mount and on USB power. The screen stays on.",
+      "just": "Just ride",
+      "justText": "Phone in your pocket. Nothing is recorded.",
+      "note": "Recording pauses when the phone locks, a call comes in or another app opens, and carries on by itself afterwards. That part shows as not recorded and isn't counted. Set it all up before you ride off. In strong sun the phone can get hot.",
+      "charging": "Your phone isn't charging.",
+      "bike": "Which bike today?",
+      "go": "Start recording"
+    },
+    "card": {
+      "on": "Recording your ride",
+      "stopped": "Your ride is waiting: save or discard it",
+      "open": "Open"
+    },
+    "waiting_one": "{{count}} ride is waiting on this phone to be sent.",
+    "waiting_other": "{{count}} rides are waiting on this phone to be sent.",
+    "refused_one": "{{count}} ride couldn't be saved.",
+    "refused_other": "{{count}} rides couldn't be saved.",
+    "dropRefused": "Delete from this phone"
+  },
   "contacts": {
     "title": "Emergency contacts",
     "intro": "Up to five people who can help when something goes wrong. Only you see them, and they are used only for SOS.",
@@ -2399,6 +2460,12 @@
       "osm": "While it has no partners, places from OpenStreetMap fill it.",
       "hasPartners": "A category with partners can't be deleted, drafts included. Move its partners first, or hide it.",
       "coverAfterSave": "Save the category first, then add its cover."
+    },
+    "record": {
+      "title": "Record",
+      "label": "Record open to everyone",
+      "on": "On: every signed-in rider can record rides.",
+      "off": "Off: only admins can record rides. A ride already being recorded can still be saved."
     }
   },
   "report": {

@@ -161,6 +161,18 @@ export async function setGroupsForEveryone(on: boolean): Promise<KinApiResult<bo
   return result.ok ? { ok: true, value: result.value === true } : result
 }
 
+/** Whether every rider can record rides (D93); off, only admins. Admins only, with the code. */
+export async function recordForEveryone(): Promise<KinApiResult<boolean>> {
+  const result = await call(() => supabase().rpc('record_for_everyone'))
+  return result.ok ? { ok: true, value: result.value === true } : result
+}
+
+/** Turns it on or off; answers whether it is on now. */
+export async function setRecordForEveryone(on: boolean): Promise<KinApiResult<boolean>> {
+  const result = await call(() => supabase().rpc('set_record_for_everyone', { is_on: on }))
+  return result.ok ? { ok: true, value: result.value === true } : result
+}
+
 /** Where location pins and photos can be switched on and off (M9b, D83). */
 export type ChatExtrasPlace = 'direct' | 'groups'
 

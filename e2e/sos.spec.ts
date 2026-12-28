@@ -177,6 +177,9 @@ for (const lang of LANGUAGE_CODES) {
       test('level with every first row, top right, in the same place; nothing runs under it', async ({
         page,
       }) => {
+        // Ten page loads in one test: 2–3 s each while other tests run, so 30 s was too short
+        // (28 Dec 2026: time ran out on the tenth screen, every check before it had passed).
+        test.slow()
         const errors = collectErrors(page)
         let first: Box | null = null
 
