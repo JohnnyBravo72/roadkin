@@ -67,6 +67,9 @@ async function start(page: Page, places: PlaceFiles = PLACES, lang = 'en') {
 
 const credit = (page: Page) => page.getByRole('link', { name: '© OpenStreetMap contributors' })
 const rowLabels = (page: Page) => page.locator('.row-link__label')
+const tiles = (page: Page) => page.locator('.service-tile b')
+/** A usual Tuesday at noon in Riga, so "Open now" is the same on any day the tests run. */
+const TUESDAY = new Date('2027-01-12T10:00:00Z')
 
 test('Services lists partners and, without any, OpenStreetMap places, without a credit of its own', async ({
   page,
@@ -74,14 +77,18 @@ test('Services lists partners and, without any, OpenStreetMap places, without a 
   const errors = collectErrors(page)
   const server = await start(page)
   await page.goto('/pitstop')
-  await expect(rowLabels(page)).toHaveText([
+  await expect(tiles(page)).toHaveText([
     'Places to eat',
     'Places to stay',
     'Shops',
     'Bike evacuation',
   ])
-  await expect(page.locator('.row-link__value')).toHaveText(['3', '1', '1', '1'])
-  // No row for a category with neither (Moto schools has only a draft, Rent and Service nothing).
+  await expect(page.locator('.service-tile__count')).toHaveText(['3', '1', '1', '1'])
+  // No cover: each has its own drawing.
+  for (const [index, art] of ['cafe', 'bed', 'shop', 'tow'].entries()) {
+    await expect(page.locator('.service-tile .art').nth(index)).toHaveAttribute('data-art', art)
+  }
+  // No tile for a category with neither (Moto schools has only a draft, Rent and Service nothing).
   await expect(page.getByText('Moto schools')).toHaveCount(0)
   // The credit is at the end of each list instead (the project owner, 28 Dec 2026).
   await expect(credit(page)).toHaveCount(0)
@@ -149,10 +156,11 @@ test("the admin's categories: their order, names and covers; a hidden one is gon
     }),
   )
   await page.goto('/pitstop')
-  await expect(rowLabels(page)).toHaveText(['Bike evacuation', 'Places to eat', 'Shops', 'Tyres'])
+  await expect(tiles(page)).toHaveText(['Bike evacuation', 'Places to eat', 'Shops', 'Tyres'])
+  await expect(page.locator('.service-tile img')).toHaveAttribute('src', /categories\/tyres\//)
   await page.getByRole('link', { name: /^Tyres/ }).click()
   await expect(page.getByRole('heading', { name: 'Tyres', level: 1 })).toBeVisible()
-  await expect(page.locator('.pitstop-cover')).toHaveAttribute('src', /categories\/tyres\//)
+  await expect(page.locator('.sub-hero img')).toHaveAttribute('src', /categories\/tyres\//)
   await expect(page.getByRole('link', { name: /Riepu serviss/ })).toBeVisible()
 
   await page.goto('/pitstop/services/stay')
@@ -190,16 +198,30 @@ test('a long OpenStreetMap list asks where to look from before listing the 50 ne
   await expect(credit(page)).toBeVisible()
 })
 
-test("an OpenStreetMap place's page: its hours as written, Call, Directions, Website, and the credit", async ({
+test("an OpenStreetMap place's page: open now, Directions with Call and Website beside it, its hours and the credit", async ({
   page,
 }) => {
   const errors = collectErrors(page)
+  await page.clock.setFixedTime(TUESDAY)
   await start(page)
   await page.goto('/pitstop/services/shop')
   await page.getByRole('link', { name: /Motocentrs/ }).click()
   await expect(page.getByRole('heading', { name: 'Motocentrs', level: 1 })).toBeVisible()
   await expect(page.locator('.sub-head .eyebrow')).toHaveText('Shops')
-  await expect(page.getByText('Mo-Fr 10:00-19:00; Sa 10:00-15:00')).toBeVisible()
+  await expect(page.locator('.fact-chip')).toHaveText('Open now · until 19:00')
+  await expect(page.locator('.partner-hours tr')).toHaveText([
+    /Mon–Fri\s*10:00–19:00/,
+    /Sat\s*10:00–15:00/,
+    /Sun\s*Closed/,
+  ])
+  // One main button, first and widest, the others beside it on the same line.
+  const boxes = await Promise.all(
+    ['Directions', 'Call', 'Website'].map((name) => page.getByRole('link', { name }).boundingBox()),
+  )
+  expect(new Set(boxes.map((box) => Math.round(box!.y))).size).toBe(1)
+  expect(boxes[0]!.x).toBeLessThan(boxes[1]!.x)
+  expect(boxes[0]!.width).toBeGreaterThan(boxes[1]!.width * 1.5)
+  await expect(page.locator('.btn-primary')).toHaveText('Directions')
   await expect(page.getByRole('link', { name: 'Call' })).toHaveAttribute('href', 'tel:+37120000005')
   await expect(page.getByRole('link', { name: 'Directions' })).toHaveAttribute(
     'href',
@@ -214,8 +236,80 @@ test("an OpenStreetMap place's page: its hours as written, Call, Directions, Web
   ).toBeVisible()
   await expect(credit(page)).toHaveAttribute('href', COPYRIGHT)
   // The last thing on the page.
-  await expect(page.locator('.place-actions + .osm-credit:last-child')).toBeVisible()
+  await expect(page.locator('.pitstop-about + .osm-credit:last-child')).toBeVisible()
   expect(errors).toEqual([])
+})
+
+test("without a cover, a category an admin added has the neutral drawing, on its tile and its partner's page", async ({
+  page,
+}) => {
+  await startInLanguage(page, 'en')
+  const rows = [
+    ...categoryRows(),
+    {
+      slug: 'tyres',
+      name: { en: 'Tyres', lv: 'Riepas' },
+      icon: 'moto',
+      cover_path: null,
+      position: 9,
+      hidden: false,
+      osm_kind: null,
+    },
+  ]
+  const tyres = partner({ id: 'p-tyres', category: 'tyres', name: 'Riepu serviss' })
+  await mockPitstop(page, [tyres], { categories: rows })
+  await page.goto('/pitstop')
+  const tile = page.locator('.service-tile').filter({ hasText: 'Tyres' })
+  await expect(tile.locator('.art')).toHaveAttribute('data-art', 'sign')
+  await page.goto('/pitstop/partners/p-tyres')
+  await expect(page.locator('.sub-hero .art')).toHaveAttribute('data-art', 'sign')
+  await expectWordsFit(page)
+})
+
+test('hours OpenStreetMap writes in an unusual way are shown as written, with no guess', async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(TUESDAY)
+  await start(page, { eat: [{ ...EAT[1]!, opening_hours: 'May-Sep: 10:00+; "call first"' }] })
+  await page.goto('/pitstop/places/eat/n2')
+  await expect(page.getByText('May-Sep: 10:00+; "call first"')).toBeVisible()
+  await expect(page.locator('.fact-chip')).toHaveCount(0)
+  await expect(page.locator('.partner-hours')).toHaveCount(0)
+})
+
+test('a partner with several places: each has its own hours, Open now and Directions', async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(TUESDAY)
+  await startInLanguage(page, 'en')
+  const two = partner({ id: 'p-two', category: 'stay', name: 'Divas mājas' })
+  const [first] = two.partner_locations
+  two.partner_locations = [
+    {
+      ...first!,
+      id: 'l-a',
+      address: 'Alejas iela 1, Rīga',
+      opening_hours: { tue: [['09:00', '18:00']] },
+    },
+    {
+      ...first!,
+      id: 'l-b',
+      address: 'Bērzu iela 2, Rīga',
+      opening_hours: { tue: [['14:00', '18:00']] },
+    },
+  ]
+  await mockPitstop(page, [two], { places: PLACES })
+  await page.goto('/pitstop/partners/p-two')
+  const places = page.locator('.pitstop-place')
+  await expect(places).toHaveCount(2)
+  await expect(places.nth(0).locator('.fact-chip')).toHaveText('Open now · until 18:00')
+  await expect(places.nth(1).locator('.fact-chip')).toHaveText('Closed now · opens 14:00')
+  await expect(places.getByRole('link', { name: 'Directions' })).toHaveCount(2)
+  // The page's own buttons: no Directions, as there are two places to go to.
+  await expect(page.locator('.screen-stack > .place-actions').getByRole('link')).toHaveText([
+    'Call',
+    'Website',
+  ])
 })
 
 test("a partner's page: about, Call, Website, its place's hours and Directions, its quests; drafts never show", async ({
@@ -241,10 +335,9 @@ test("a partner's page: about, Call, Website, its place's hours and Directions, 
     'https://ozoli.example',
   )
   const hours = page.locator('.partner-hours tr')
-  await expect(hours).toHaveCount(7)
   await expect(hours.nth(0)).toHaveText(/Mon\s*09:00–18:00/)
-  await expect(hours.nth(1)).toHaveText(/Tue\s*Closed/)
-  await expect(hours.nth(5)).toHaveText(/Sat\s*10:00–14:00/)
+  await expect(hours.nth(1)).toHaveText(/Tue–Fri\s*Closed/)
+  await expect(hours.nth(2)).toHaveText(/Sat\s*10:00–14:00/)
   await expect(page.getByRole('link', { name: 'Directions' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Lighthouses of the gulf' })).toHaveAttribute(
     'href',
@@ -288,7 +381,8 @@ test('a sponsored partner says so in the list and on its page, which has its cov
   await expect(partners.nth(1).getByText('Sponsored', { exact: true })).toBeVisible()
   await partners.nth(1).getByRole('link').click()
   await expect(page.getByText('Sponsored', { exact: true })).toBeVisible()
-  await expect(page.locator('.pitstop-cover')).toBeVisible()
+  await expect(page.locator('.sub-hero img')).toHaveAttribute('src', /partners\//)
+  await expect(page.locator('.sub-hero .art')).toHaveCount(0)
   await expect(page.locator('.partner-photos img')).toHaveCount(6)
   await expect(page.getByRole('img', { name: 'Photo 6 of Zvejnieku sēta' })).toBeAttached()
   await expectNoHorizontalOverflow(page)
@@ -310,7 +404,7 @@ test('Services that fail to load say so, and Try again works', async ({ page }) 
   await expect(page.getByRole('alert')).toHaveText(/Services couldn't load/)
   server.failPartners(false)
   await page.getByRole('button', { name: 'Try again' }).click()
-  await expect(rowLabels(page)).toHaveCount(4)
+  await expect(tiles(page)).toHaveCount(4)
 })
 
 for (const lang of LANGUAGE_CODES) {

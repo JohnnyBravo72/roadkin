@@ -28,6 +28,25 @@ export interface QuestProgress {
 
 const BUCKET = 'checkin-photos'
 
+/** The rider's quests under way, the last started first, each with how many stops are done. */
+export async function myActiveQuests(): Promise<KinApiResult<{ questId: string; done: number }[]>> {
+  const result = await call<{ quest_id: string; checkins: { status: string }[] }[]>(() =>
+    supabase()
+      .from('quest_runs')
+      .select('quest_id, checkins(status)')
+      .eq('status', 'active')
+      .order('started_at', { ascending: false }),
+  )
+  if (!result.ok) return result
+  return {
+    ok: true,
+    value: (result.value ?? []).map((run) => ({
+      questId: run.quest_id,
+      done: run.checkins.filter(({ status }) => status === 'done' || status === 'flagged').length,
+    })),
+  }
+}
+
 /** The rider's own run of a quest, or null before they start it. */
 export async function myQuestProgress(
   questId: string,

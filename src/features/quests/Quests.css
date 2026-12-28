@@ -1,34 +1,34 @@
 /* The Quest tab (M9 task 4): Take quest's two tiles, quest cards and a quest's page. */
 .quest-tiles {
-  margin-top: 12px;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
 
 .quest-tile {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-height: 96px;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-card);
-  color: var(--paper);
-  text-decoration: none;
-  font-weight: 700;
+  min-height: 168px;
 }
 
+.quest-tile small {
+  color: var(--paper-soft);
+  font-size: var(--fs-body-s);
+}
+
+/* Coming soon: a quiet row, nothing that looks like a button. */
 .quest-soon {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
   min-height: 48px;
+  margin: 0;
   padding: 0 16px;
-  border: 1px solid var(--accent);
-  border-radius: var(--r-md);
-  color: var(--paper-soft);
+  color: var(--muted);
+}
+
+.quest-soon .status-pill {
+  border-color: var(--line);
+  color: inherit;
 }
 
 .quest-cards {
@@ -490,4 +490,68 @@
   border-radius: 50%;
   background: var(--night);
   color: var(--moss);
+}
+
+/* The newest quest: its cover fills the card, its name on a dark fade; a drawing stands above it. */
+.quest-hero {
+  grid-template-rows: minmax(150px, 1fr) auto;
+}
+
+.quest-hero.is-loading {
+  min-height: 260px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--night-2);
+}
+
+.quest-hero__body {
+  gap: 6px;
+  padding: 14px 16px 16px;
+}
+
+.quest-hero .eyebrow,
+.quest-hero .quest-card__facts {
+  color: var(--paper-soft);
+}
+
+/* A quest under way: a small picture, its name and how far. */
+.quest-way {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: inherit;
+}
+
+.quest-way__picture {
+  flex: none;
+  overflow: hidden;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--r-md);
+}
+
+.quest-way__picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.quest-way__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.quest-way small {
+  color: var(--muted);
+  font-size: var(--fs-body-s);
+}
+
+.quest-challenges-link > .i:last-child {
+  margin-left: auto;
+  color: var(--muted);
 }

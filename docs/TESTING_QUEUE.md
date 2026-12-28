@@ -620,3 +620,11 @@ Version 0.9.19 · an admin account
 
 1. Admin › Quests › Add theme: only the names, the icon and the status are asked for. Save one with a capital first letter.
 2. The same for Badges › Add a badge and Challenges › Add a challenge. Delete the drafts afterwards.
+
+### 72. Quest, Pitstop and place pages, new look
+Version 0.9.20 · your usual phone, best with a quest under way
+
+1. Quest: the quest under way shows how many stops are done; the large card is a newer quest you haven't started. Both open the right quest.
+2. Pitstop: switch Top between Quests, Routes and Riders, then See all. Services show a cover or the artwork, and a count.
+3. A place to eat with opening hours: is "Open now" right? Directions opens your maps app at the place; Call and Website work.
+4. The same place outside in sunlight: can you read the name and the chips?

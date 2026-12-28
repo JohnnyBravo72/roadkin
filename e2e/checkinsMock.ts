@@ -31,6 +31,8 @@ export interface CheckinServer {
   calls: { fn: string; body: Record<string, unknown> }[]
   /** What start_checkin answers next instead of ok, e.g. { result: 'too_far', distance_m: 340 }. */
   next: { result: string; distance_m?: number } | null
+  /** The run's quest. */
+  questId: string
   /** The quest's checkpoints: the run completes when all of them are done. */
   checkpoints: string[]
   /** What the completed quest paid (M10 task 3): its points, fewer when the day's 1 000 was full. */
@@ -80,6 +82,7 @@ export async function mockCheckinServer(
     downloads: [],
     calls: [],
     next: null,
+    questId: 'q-coast',
     checkpoints: init.checkpoints,
     paid: 150,
   }
@@ -101,7 +104,18 @@ export async function mockCheckinServer(
       const { pathname } = new URL(request.url())
       const one = (request.headers()['accept'] ?? '').includes('vnd.pgrst.object')
 
-      if (pathname === '/rest/v1/quest_runs') return json(route, one ? server.run : [server.run])
+      if (pathname === '/rest/v1/quest_runs') {
+        const { searchParams } = new URL(request.url())
+        // One quest's run, or the Quest tab's quests under way.
+        if (searchParams.get('status') !== 'eq.active') {
+          return json(route, one ? server.run : [server.run])
+        }
+        const active = server.run?.status === 'active'
+        return json(
+          route,
+          active ? [{ ...server.run, quest_id: server.questId, checkins: server.checkins }] : [],
+        )
+      }
       if (pathname === '/rest/v1/checkins') return json(route, server.checkins)
       if (pathname === '/rest/v1/points_ledger') {
         return json(route, server.run?.status === 'completed' ? { amount: server.paid } : null)

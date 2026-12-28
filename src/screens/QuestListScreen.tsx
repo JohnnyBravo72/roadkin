@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useParams } from 'react-router'
 import { paths, questPath } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
+import { EmptyState } from '../components/art/EmptyState'
 import { SubScreen } from '../components/screen/SubScreen'
 import { kmBetween } from '../features/quests/distance'
 import { FromYou, FromYouControl } from '../features/quests/FromYou'
@@ -69,7 +70,7 @@ function QuestCards({ kind }: { kind: 'thematic' | 'partner' }) {
       </p>
     )
   }
-  if (!sorted || sorted.length === 0) return <p className="screen-text">{t('quests.none')}</p>
+  if (!sorted || sorted.length === 0) return <EmptyState art="flag" text={t('quests.none')} />
   const lang = i18n.language
   return (
     <>

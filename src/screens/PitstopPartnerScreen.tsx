@@ -8,7 +8,10 @@ import { partnerLogoUrl, pitstopPartner, type PitstopPartner } from '../lib/api/
 import { partnerQuests, type QuestCard } from '../lib/api/quests'
 import { Km } from '../features/pitstop/LookFrom'
 import { useLookFrom } from '../features/pitstop/useLookFrom'
-import { PartnerHours } from '../features/pitstop/OpeningHours'
+import { categoryArt } from '../components/art/drawings'
+import { openState } from '../features/pitstop/hours'
+import { HoursTable, OpenChip } from '../features/pitstop/OpeningHours'
+import { useLiveNow } from '../features/live/liveContext'
 import { Sponsored } from '../features/pitstop/Sponsored'
 import { PlaceActions } from '../features/pitstop/PlaceActions'
 import { nearestFirst } from '../features/pitstop/services'
@@ -23,9 +26,10 @@ function languageNames(codes: string[], language: string): string {
 }
 
 /**
- * A partner's page in Pitstop (M12 task 2, RK-193): logo, name, category, description, languages,
- * Call and Website, each place with its address, opening hours and Directions (nearest first when
- * the rider shared where to look from), and its quests. Readable signed out (D32).
+ * A partner's page in Pitstop (M12 task 2, RK-193): its cover behind the name, how far and whether
+ * it is open, one main button with Call and Website beside it, then the logo, description and
+ * languages, each place with its address and hours (nearest first when the rider shared where to
+ * look from), photos and quests. Readable signed out (D32).
  */
 export function PitstopPartnerScreen() {
   const { partnerId = '' } = useParams()
@@ -49,9 +53,23 @@ export function PitstopPartnerScreen() {
   }, [partnerId])
 
   const language = i18n.language
+  const now = new Date(useLiveNow())
+  const places = nearestFirst(
+    partner?.places ?? [],
+    (place) => [place.lng, place.lat],
+    (place) => place.address,
+    look.from,
+    partner?.places.length,
+    language,
+  )
+  const nearest = places[0]
+  // With one place, the page is that place's: its distance, Open now and Directions lead.
+  const only = places.length === 1 ? nearest?.item : undefined
   const title = partner ? partner.name : t('pitstop.partner.title')
   // None while its category is hidden: the page still opens, under Pitstop.
-  const category = useCategories()?.find((one) => one.slug === partner?.category)
+  const categories = useCategories()
+  const category = categories?.find((one) => one.slug === partner?.category)
+  const cover = partner?.coverPath ?? category?.coverPath
   const fallback = category ? pitstopServicePath(category.slug) : paths.pitstop
 
   return (
@@ -59,6 +77,11 @@ export function PitstopPartnerScreen() {
       title={title}
       eyebrow={category ? inLanguage(category.name, language) : t('nav.pitstop')}
       fallback={fallback}
+      hero={{
+        photo: cover ? partnerLogoUrl(cover) : null,
+        // Its category's drawing, once it is known there is no cover.
+        art: partner === undefined || !categories ? null : categoryArt(partner?.category ?? ''),
+      }}
     >
       {failed ? (
         <p className="form-msg" role="alert">
@@ -73,11 +96,19 @@ export function PitstopPartnerScreen() {
         <p className="screen-text">{t('pitstop.partner.notFound')}</p>
       ) : (
         <>
-          {partner.coverPath ? (
-            <img className="pitstop-cover" src={partnerLogoUrl(partner.coverPath)} alt="" />
-          ) : null}
-          <div className="card pitstop-about">
+          <div className="fact-chips">
+            <Km km={nearest?.km ?? null} />
+            <OpenChip state={only?.openingHours ? openState(only.openingHours, now) : null} />
             <Sponsored partner={partner} />
+          </div>
+          <PlaceActions
+            name={(only && inLanguage(only.name, language)) || partner.name}
+            phone={partner.phone}
+            website={partner.website}
+            point={only ? [only.lng, only.lat] : null}
+            callFirst={partner.category === 'tow'}
+          />
+          <div className="card pitstop-about">
             {partner.logoPath ? (
               <img className="pitstop-about__logo" src={partnerLogoUrl(partner.logoPath)} alt="" />
             ) : null}
@@ -92,21 +123,7 @@ export function PitstopPartnerScreen() {
               </p>
             ) : null}
           </div>
-          <PlaceActions
-            name={partner.name}
-            phone={partner.phone}
-            website={partner.website}
-            point={null}
-            callFirst={partner.category === 'tow'}
-          />
-          {nearestFirst(
-            partner.places,
-            (place) => [place.lng, place.lat],
-            (place) => place.address,
-            look.from,
-            partner.places.length,
-            language,
-          ).map(({ item: place, km }) => {
+          {places.map(({ item: place, km }) => {
             const name = inLanguage(place.name, language)
             return (
               <section
@@ -116,15 +133,23 @@ export function PitstopPartnerScreen() {
               >
                 {name ? <b>{name}</b> : null}
                 <p className="pitstop-place__address">
-                  {place.address} <Km km={km} />
+                  <Icon name="pin" />
+                  <span>{place.address}</span>
+                  {only ? null : <Km km={km} />}
                 </p>
-                {place.openingHours ? <PartnerHours hours={place.openingHours} /> : null}
-                <PlaceActions
-                  name={name || partner.name}
-                  phone={null}
-                  website={null}
-                  point={[place.lng, place.lat]}
-                />
+                {only || !place.openingHours ? null : (
+                  <OpenChip state={openState(place.openingHours, now)} />
+                )}
+                {place.openingHours ? <HoursTable days={place.openingHours} /> : null}
+                {only ? null : (
+                  <PlaceActions
+                    name={name || partner.name}
+                    phone={null}
+                    website={null}
+                    point={[place.lng, place.lat]}
+                    quiet
+                  />
+                )}
               </section>
             )
           })}

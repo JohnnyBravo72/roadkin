@@ -1,18 +1,19 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import { pitstopServicePath } from '../../app/paths'
 import { Icon } from '../../components/icons/Icon'
-import { GroupHeading, RowLink, RowList } from '../../components/screen/RowLink'
-import type { IconName } from '../../components/icons/iconNames'
 import { shownCategories } from '../../lib/api/categories'
-import { pitstopPartners } from '../../lib/api/partners'
+import { partnerLogoUrl, pitstopPartners } from '../../lib/api/partners'
 import { placeCounts } from '../../lib/api/places'
 import { inLanguage } from '../quests/questText'
+import { Art } from '../../components/art/Art'
+import { categoryArt } from '../../components/art/drawings'
 import { serviceRows, type ServiceRow } from './services'
 
 /**
- * Pitstop's Services (M12 task 2, RK-192): a row for each category with partners or, without
- * any, OpenStreetMap places, with how many; a category with neither isn't listed (D58). Readable
+ * Pitstop's Services (M12 task 2, RK-192): a tile, with its cover or artwork, for each category
+ * with partners or, without any, OpenStreetMap places, and how many; a category with neither isn't listed (D58). Readable
  * signed out (D32).
  */
 export function ServicesSection() {
@@ -43,12 +44,12 @@ export function ServicesSection() {
     setAttempt((n) => n + 1)
   }, [])
 
-  const count = new Intl.NumberFormat(i18n.language)
+  const number = new Intl.NumberFormat(i18n.language)
   return (
-    <section aria-labelledby="pitstop-services">
-      <GroupHeading>
-        <span id="pitstop-services">{t('pitstop.services.title')}</span>
-      </GroupHeading>
+    <section className="hub-section" aria-labelledby="pitstop-services">
+      <h2 className="h-m" id="pitstop-services">
+        {t('pitstop.services.title')}
+      </h2>
       {failed ? (
         <div className="pitstop-failed">
           <p className="form-msg" role="alert">
@@ -64,19 +65,23 @@ export function ServicesSection() {
           {t('pitstop.services.loading')}
         </p>
       ) : (
-        <>
-          <RowList>
-            {rows.map((row) => (
-              <RowLink
-                key={row.category.slug}
-                to={pitstopServicePath(row.category.slug)}
-                icon={row.category.icon as IconName}
-                label={inLanguage(row.category.name, i18n.language)}
-                value={count.format(row.count)}
-              />
-            ))}
-          </RowList>
-        </>
+        <ul className="service-tiles">
+          {rows.map(({ category, count }) => (
+            <li key={category.slug}>
+              <Link to={pitstopServicePath(category.slug)} className="photo-tile service-tile">
+                {category.coverPath ? (
+                  <img src={partnerLogoUrl(category.coverPath)} alt="" />
+                ) : (
+                  <Art name={categoryArt(category.slug)} />
+                )}
+                <span className="photo-tile__body">
+                  <b>{inLanguage(category.name, i18n.language)}</b>
+                  <span className="service-tile__count num">{number.format(count)}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       )}
     </section>
   )

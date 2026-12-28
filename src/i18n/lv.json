@@ -2675,6 +2675,10 @@
         "left": "{{number}}. kontrolpunkts",
         "pick": "Doties uz {{number}}. kontrolpunktu"
       }
+    },
+    "hub": {
+      "underWay": "Iesāktās",
+      "newest": "Jauna misija"
     }
   },
   "routes": {
@@ -3025,7 +3029,17 @@
       "allRoutes": "Visi maršruti",
       "saves_zero": "{{count}} saglabāšanu",
       "saves_one": "{{count}} saglabāšana",
-      "saves_other": "{{count}} saglabāšanas"
+      "saves_other": "{{count}} saglabāšanas",
+      "seeAll": "Skatīt visu"
+    },
+    "hours": {
+      "everyDay": "Katru dienu",
+      "allDay": "Visu diennakti",
+      "holidays": "Svētku dienās",
+      "openNow": "Tagad atvērts",
+      "openUntil": "Tagad atvērts · līdz {{time}}",
+      "closedNow": "Tagad slēgts",
+      "closedOpens": "Tagad slēgts · atver {{time}}"
     }
   },
   "roadReports": {

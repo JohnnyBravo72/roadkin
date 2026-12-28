@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { paths, questPath, routePath } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
+import { EmptyState } from '../components/art/EmptyState'
 import { SubScreen } from '../components/screen/SubScreen'
 import { useAuth } from '../features/auth/authContext'
 import { SignInFirst } from '../features/auth/SignInFirst'
@@ -109,7 +110,9 @@ function TopList<T extends { place: number }>({
       </p>
     )
   }
-  if (rows.length === 0) return <p className="screen-text">{t(`pitstop.top.${empty}`)}</p>
+  if (rows.length === 0) {
+    return <EmptyState art="trophy" text={t(`pitstop.top.${empty}`)} />
+  }
   return (
     <ol className="card card--flush row-list top-list">
       {rows.map((row, index) => (

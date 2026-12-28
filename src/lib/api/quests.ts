@@ -467,6 +467,8 @@ export interface QuestCard {
   checkpointCount: number
   /** The first checkpoint's place, longitude first, for the distance from the rider. */
   start: [number, number] | null
+  /** When it was first published; empty for a draft. */
+  publishedAt: string
   availableFrom: string | null
   availableUntil: string | null
 }
@@ -479,7 +481,7 @@ export interface QuestDetail extends QuestCard {
 }
 
 const CARD_COLUMNS =
-  'id, kind, title, summary, difficulty, beginner_friendly, points, route_km, cover_path, available_from, available_until, quest_themes(name, icon), partners(name)'
+  'id, kind, title, summary, difficulty, beginner_friendly, points, route_km, cover_path, published_at, available_from, available_until, quest_themes(name, icon), partners(name)'
 
 interface CardRow {
   id: string
@@ -491,6 +493,7 @@ interface CardRow {
   points: number
   route_km: number | null
   cover_path: string | null
+  published_at?: string | null
   available_from: string | null
   available_until: string | null
   quest_themes: { name: unknown; icon: string } | null
@@ -522,6 +525,7 @@ const toCard = (row: CardRow): QuestCard => ({
   partnerName: row.partners?.name ?? null,
   checkpointCount: row.quest_checkpoints?.length ?? 0,
   start: firstPlace(row.quest_checkpoints ?? []),
+  publishedAt: row.published_at ?? '',
   availableFrom: row.available_from,
   availableUntil: row.available_until,
 })

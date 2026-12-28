@@ -227,7 +227,9 @@ test('Pitstop › Top › Routes: the routes saved most in 30 days, never who sa
     ],
   })
   await page.goto('/pitstop')
-  await page.getByRole('link', { name: /^Routes/ }).click()
+  await page.getByRole('button', { name: 'Routes' }).click()
+  await expect(page.locator('.podium__step')).toHaveCount(2)
+  await page.getByRole('link', { name: 'See all' }).click()
   await expect(page.getByRole('heading', { name: 'Top routes', level: 1 })).toBeVisible()
   await expect(page.locator('.top-list .row-link__label')).toHaveText([
     'Coast north of Riga',

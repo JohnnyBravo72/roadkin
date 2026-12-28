@@ -11,9 +11,10 @@ const beside = (href: string) =>
     : {}
 
 /**
- * Call, Website and Directions as 54 px buttons (DESIGN.md, Pitstop), each only when there is
- * something to open. Directions hands the place's point to the phone's maps app only on a tap.
- * `callFirst`: Bike evacuation's number comes before everything else, as the main button.
+ * One main button and the rest beside it (visual refresh, 28 Dec 2026): Directions, with Call and
+ * Website as smaller ones; without a place to go to, the first there is takes the main place. Each
+ * only when there is something to open. Directions hands the place's point to the phone's maps app
+ * only on a tap. `callFirst`: Bike evacuation's number is the main button, written out.
  */
 export function PlaceActions({
   name,
@@ -21,37 +22,61 @@ export function PlaceActions({
   website,
   point,
   callFirst = false,
+  quiet = false,
 }: {
   name: string
   phone: string | null
   website: string | null
   point: LngLat | null
   callFirst?: boolean
+  /** Not the page's main button (one of a partner's several places). */
+  quiet?: boolean
 }) {
   const { t } = useTranslation()
   const tel = phone ? telHref(phone) : null
   const directions = point ? directionsHere(point, name) : null
-  if (!tel && !website && !directions) return null
+  const call = tel && {
+    key: 'call',
+    href: tel,
+    icon: 'phone' as const,
+    text: t('pitstop.place.call'),
+  }
+  const all = [
+    callFirst && call ? { ...call, text: t('pitstop.place.callNumber', { phone }) } : null,
+    directions && {
+      key: 'directions',
+      href: directions,
+      icon: 'route' as const,
+      text: t('pitstop.place.directions'),
+    },
+    callFirst ? null : call,
+    website && {
+      key: 'website',
+      href: website,
+      icon: 'globe' as const,
+      text: t('pitstop.place.website'),
+    },
+  ].filter((action) => !!action)
+  if (all.length === 0) return null
   return (
     <div className="place-actions">
-      {tel ? (
-        <a href={tel} className={callFirst ? 'btn btn-primary' : 'btn btn-ghost'}>
-          <Icon name="phone" />
-          {callFirst ? t('pitstop.place.callNumber', { phone }) : t('pitstop.place.call')}
+      {all.map(({ key, href, icon, text }, index) => (
+        <a
+          key={key}
+          href={href}
+          className={
+            index > 0
+              ? 'btn btn-ghost place-actions__side'
+              : quiet
+                ? 'btn btn-ghost'
+                : 'btn btn-primary'
+          }
+          {...beside(href)}
+        >
+          <Icon name={icon} />
+          {text}
         </a>
-      ) : null}
-      {directions ? (
-        <a href={directions} className="btn btn-ghost" {...beside(directions)}>
-          <Icon name="route" />
-          {t('pitstop.place.directions')}
-        </a>
-      ) : null}
-      {website ? (
-        <a href={website} className="btn btn-ghost" {...beside(website)}>
-          <Icon name="globe" />
-          {t('pitstop.place.website')}
-        </a>
-      ) : null}
+      ))}
     </div>
   )
 }

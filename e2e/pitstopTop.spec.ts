@@ -51,14 +51,30 @@ const BIKERS = [
 
 const labels = (page: Page) => page.locator('.top-list .row-link__label')
 
-test('a visitor sees Top quests by completions; Riders asks to sign in', async ({ page }) => {
+test('a visitor sees the podium and Top quests by completions; Riders asks to sign in', async ({
+  page,
+}) => {
   const errors = collectErrors(page)
   await startInLanguage(page, 'en')
   await mockPitstop(page)
   await mockTop(page, { quests: QUESTS })
   await page.goto('/pitstop')
-  await expect(page.locator('.top-tile b')).toHaveText(['Routes', 'Riders', 'Quests'])
-  await page.getByRole('link', { name: /^Quests/ }).click()
+  const step = page.locator('.podium__step')
+  await expect(step).toHaveText([
+    /Lighthouses of the gulf\s*5 times\s*1/,
+    /Castles of Vidzeme\s*1 time\s*2/,
+  ])
+  await expect(step.first().getByRole('link')).toHaveAttribute('href', /\/quests\/q-coast$/)
+  // Two: side by side, the first one higher.
+  const [first, second] = [await step.nth(0).boundingBox(), await step.nth(1).boundingBox()]
+  expect(first!.x).toBeLessThan(second!.x)
+  expect(first!.height).toBeGreaterThan(second!.height)
+  await expect(page.locator('.podium')).not.toContainText(/km|min|h\b/)
+  await page.getByRole('button', { name: 'Riders' }).click()
+  await expect(page.locator('.podium')).toHaveCount(0)
+  await expect(page.getByText('Sign in to see how you and your friends')).toBeVisible()
+  await page.getByRole('button', { name: 'Quests' }).click()
+  await page.getByRole('link', { name: 'See all' }).click()
   await expect(page.getByRole('heading', { name: 'Top quests', level: 1 })).toBeVisible()
   await expect(page.locator('.top-list__place')).toHaveText(['1', '2'])
   await expect(labels(page)).toHaveText(['Lighthouses of the gulf', 'Castles of Vidzeme'])
@@ -109,6 +125,45 @@ test('a rider sees themselves and friends by quests this month, ties sharing a p
   expect(errors).toEqual([])
 })
 
+const LONG = {
+  en: 'The Constantinople–Daugavgrīva long way round, twice, with the ferry',
+  lv: 'Lielais Ziemeļaustrumlatvijas līkloču apceļojums ar prāmi',
+  ru: 'Большое северо-восточное путешествие по достопримечательностям',
+}
+for (const lang of LANGUAGE_CODES) {
+  test(`the podium holds 0, 1, 2 and long-named entries (${lang})`, async ({ page }) => {
+    await signedIn(page, lang)
+    await mockPitstop(page)
+    const entry = (place: number, title: Record<string, string>) => ({
+      ...QUESTS[0]!,
+      place,
+      quest_id: `q-${place}`,
+      title,
+    })
+    const short = { en: 'Coast road', lv: 'Jūras ceļš', ru: 'Дорога у моря' }
+    for (const [quests, layout] of [
+      [[], null],
+      [[entry(1, short)], /is-rows/],
+      [[entry(1, short), entry(2, short)], /is-2/],
+      [[entry(1, short), entry(2, short), entry(3, short)], /is-3/],
+      [[entry(1, LONG), entry(2, short), entry(3, LONG)], /is-rows/],
+    ] as const) {
+      await mockTop(page, { quests: [...quests] })
+      await page.goto('/pitstop')
+      await expect(page.locator('.podium__step')).toHaveCount(quests.length)
+      if (layout) await expect(page.locator('.podium')).toHaveClass(layout)
+      else {
+        await expect(page.locator('.podium-none .art')).toBeVisible()
+        await expect(page.locator('.podium-card__all')).toHaveCount(0)
+      }
+      await expect(page.locator('[aria-busy="true"]')).toHaveCount(0)
+      await page.evaluate(() => document.fonts.ready)
+      await expectWordsFit(page)
+      await expectTouchTargets(page)
+    }
+  })
+}
+
 test('empty Top lists say so', async ({ page }) => {
   await signedIn(page)
   await mockTop(page, {})
@@ -135,5 +190,15 @@ for (const lang of LANGUAGE_CODES) {
       await expectTouchTargets(page)
       await expectSosOnScreen(page)
     }
+    await page.goto('/pitstop')
+    await page
+      .locator('.podium-card')
+      .getByText(QUESTS[0]!.title.en)
+      .or(page.getByText(QUESTS[0]!.title.lv))
+      .first()
+      .waitFor()
+    await page.locator('.hub-section .chip').nth(2).click()
+    await expect(page.locator('.podium__step')).toHaveCount(3)
+    await expectWordsFit(page)
   })
 }

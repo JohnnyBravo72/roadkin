@@ -7,6 +7,11 @@ import { SubScreen } from '../components/screen/SubScreen'
 import { PLACE_KINDS, placesOf, type OsmPlace, type PlaceKind } from '../lib/api/places'
 import { Km } from '../features/pitstop/LookFrom'
 import { useLookFrom } from '../features/pitstop/useLookFrom'
+import { categoryArt } from '../components/art/drawings'
+import { partnerLogoUrl } from '../lib/api/partners'
+import { openState, osmWeek } from '../features/pitstop/hours'
+import { HoursTable, OpenChip } from '../features/pitstop/OpeningHours'
+import { useLiveNow } from '../features/live/liveContext'
 import { OsmCredit } from '../features/pitstop/OsmCredit'
 import { PlaceActions } from '../features/pitstop/PlaceActions'
 import { useCategories } from '../features/pitstop/useCategories'
@@ -18,8 +23,9 @@ const isKind = (value: string | undefined): value is PlaceKind =>
   (PLACE_KINDS as readonly string[]).includes(value ?? '')
 
 /**
- * An OpenStreetMap place's page (M12 task 2, D58): its name, how far, opening hours as
- * OpenStreetMap writes them, Call, Directions and Website, a note that the details may be out of
+ * An OpenStreetMap place's page (M12 task 2, D58): its category's cover or artwork behind
+ * the name, how far and whether it is open, Directions with Call and Website beside it, its hours
+ * in plain words (as OpenStreetMap writes them when they are unusual), a note that the details may be out of
  * date, and "© OpenStreetMap contributors" at the bottom. Readable signed out (D32).
  */
 export function PitstopPlaceScreen() {
@@ -42,13 +48,20 @@ export function PitstopPlaceScreen() {
     }
   }, [kind, placeId])
 
-  const category = useCategories()?.find((one) => one.osmKind === kind)
+  const categories = useCategories()
+  const category = categories?.find((one) => one.osmKind === kind)
   const name = place?.name ?? t('pitstop.place.title')
+  const now = new Date(useLiveNow())
+  const week = place?.openingHours ? osmWeek(place.openingHours) : null
   return (
     <SubScreen
       title={name}
       eyebrow={category ? inLanguage(category.name, i18n.language) : t('nav.pitstop')}
       fallback={category ? pitstopServicePath(category.slug) : paths.pitstop}
+      hero={{
+        photo: category?.coverPath ? partnerLogoUrl(category.coverPath) : null,
+        art: categories ? categoryArt(category?.slug ?? '') : null,
+      }}
     >
       {!isKind(kind) || place === null ? (
         <p className="screen-text">{t('pitstop.place.notFound')}</p>
@@ -63,19 +76,9 @@ export function PitstopPlaceScreen() {
         </p>
       ) : (
         <>
-          <div className="card pitstop-about">
-            {look.from ? (
-              <p className="pitstop-place__address">
-                <Km km={kmBetween(look.from, place.point)} />
-              </p>
-            ) : null}
-            {place.openingHours ? (
-              <div className="pitstop-osm-hours">
-                <span className="eyebrow">{t('pitstop.partner.hours')}</span>
-                <p className="num">{place.openingHours}</p>
-              </div>
-            ) : null}
-            <p className="screen-note">{t('pitstop.place.outOfDate')}</p>
+          <div className="fact-chips">
+            {look.from ? <Km km={kmBetween(look.from, place.point)} /> : null}
+            <OpenChip state={week ? openState(week.days, now) : null} />
           </div>
           <PlaceActions
             name={name}
@@ -83,6 +86,17 @@ export function PitstopPlaceScreen() {
             website={place.website}
             point={place.point}
           />
+          <div className="card pitstop-about">
+            {week ? (
+              <HoursTable days={week.days} holidays={week.holidays} />
+            ) : place.openingHours ? (
+              <div className="pitstop-osm-hours">
+                <span className="eyebrow">{t('pitstop.partner.hours')}</span>
+                <p className="num">{place.openingHours}</p>
+              </div>
+            ) : null}
+            <p className="screen-note">{t('pitstop.place.outOfDate')}</p>
+          </div>
           <OsmCredit />
         </>
       )}

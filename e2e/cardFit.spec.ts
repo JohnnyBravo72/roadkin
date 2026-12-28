@@ -30,6 +30,11 @@ for (const [what, css, says] of [
     'is underlined',
   ],
   [
+    'words on a drawing',
+    '.quest-tile .photo-tile__body { margin-top: -40px }',
+    'stands on a drawing',
+  ],
+  [
     'content under the tab bar',
     '.quest-challenges-link { min-height: 900px } .inner { padding-bottom: 0 !important }',
     'ends under the tab bar',
