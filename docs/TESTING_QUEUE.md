@@ -705,3 +705,12 @@ Version 0.9.32 · the admin account, on your Android phone, after entry 81's dri
 2. Open it: the map's line follows the roads you drove and breaks where the phone was locked. Nothing shows a speed. Read the texts in Latvian.
 3. Settings › Brauciens un ieraksts: 30 or 60 minutes, and auto-pause. Change one, close the app and open it: it is kept.
 4. Delete a ride you don't need: two taps, and its km are gone from the Ride tab.
+
+### 85. Rings, goals and the year calendar
+Version 0.9.34 · **Waiting** · the admin account, on your Android phone, after entry 81's drive
+
+1. Sākums › Progress un balvas: "Braukšana" on top shows this week's km and ride days, without rings. Tap "Izvēlies savus mērķus", set 200 km and 3 days, save: two rings with the numbers beside them.
+2. Mēnesis and Gads: the same rings against a month's and a year's part of the goal. The left arrow shows an earlier week: only what was ridden, nothing about a goal.
+3. Mainīt mērķus: turn on "Attāluma mērķis dienai": Diena appears. Turn on "Apturēt manus mērķus" with a last day: the rings are empty and say until when. Turn it off again.
+4. Gada kalendārs: the drive's day is coloured. Tap its month: the day, its km and the ride; the ride opens.
+5. Nothing shows a speed or a riding time. Read the texts in Latvian.
