@@ -100,7 +100,7 @@ function SosRiders() {
       {state.riders.length === 0 ? (
         <p className="screen-text">{t('sosRiders.none')}</p>
       ) : (
-        <ul className="kin-list">
+        <ul className="kin-list__items">
           {state.riders.map((rider) => (
             <RiderRow
               key={rider.riderId}

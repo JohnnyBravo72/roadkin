@@ -54,10 +54,7 @@ function RouteList() {
     )
   }
   return (
-    <section className="admin-section" aria-labelledby="admin-route-list">
-      <h2 className="h-m" id="admin-route-list">
-        {t('admin.routes.title')}
-      </h2>
+    <div className="admin-section">
       <p className="screen-note">{t('admin.routes.intro')}</p>
       {routes.length === 0 ? <p className="screen-note">{t('admin.routes.none')}</p> : null}
       {routes.length ? (
@@ -80,6 +77,6 @@ function RouteList() {
       <Link to={adminRoutePath('new')} className="btn btn-primary">
         {t('admin.routes.add')}
       </Link>
-    </section>
+    </div>
   )
 }

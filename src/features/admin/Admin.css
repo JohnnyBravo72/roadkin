@@ -32,6 +32,15 @@
   margin: 0;
 }
 
+/* Air between the parts of a page, not above the first. */
+* + .admin-section {
+  margin-top: 16px;
+}
+
+.admin-section > .admin-section {
+  margin-top: 4px;
+}
+
 .admin-log {
   padding: 0;
   list-style: none;
@@ -274,6 +283,18 @@
   color: inherit;
   text-decoration: none;
   overflow-wrap: anywhere;
+}
+
+.admin-partner b {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-partner b .i {
+  --icon: 20px;
+  flex: none;
+  color: var(--muted);
 }
 
 .admin-partner small {
