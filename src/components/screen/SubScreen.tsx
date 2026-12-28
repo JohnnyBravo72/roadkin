@@ -8,16 +8,25 @@ interface SubScreenProps {
   /** The screen it opens from, above the title (e.g. Settings). */
   eyebrow?: string
   intro?: string
+  /** For a screen with a layout of its own (the check-in camera fills the height). */
+  className?: string
   /** Where Back goes when the app was opened on this screen. */
   fallback: string
   children?: ReactNode
 }
 
 /** A screen opened from a tab or from Settings: Back in the first row, then its title. */
-export function SubScreen({ title, eyebrow, intro, fallback, children }: SubScreenProps) {
+export function SubScreen({
+  title,
+  eyebrow,
+  intro,
+  className,
+  fallback,
+  children,
+}: SubScreenProps) {
   useDocumentTitle(title)
   return (
-    <div className="wrap inner">
+    <div className={className ? `wrap inner ${className}` : 'wrap inner'}>
       <div className="first-row backbar">
         <BackButton fallback={fallback} />
       </div>

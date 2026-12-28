@@ -59,27 +59,15 @@ const CAMERA_PROBLEMS: Record<CameraErrorKey, Problem> = {
 
 /**
  * Checking in at a quest's checkpoint (M10 task 2, RK-176, RK-145; /quests/<id>/checkin/<id>):
- * the app's own camera with the checkpoint's photo rule; on the shot one reading of the phone's
+ * the app's own camera with the checkpoint's photo rule, all on one screen without scrolling (the
+ * tab bar is off and the picture takes what height is left); on the shot one reading of the phone's
  * position, which the server checks and forgets but for the distance; then the photo goes into
  * its 10-minute slot. Then the quest's page comes back by itself at the next stop (D90); after the
  * last one this screen says what it earned. A quest can be carried on another day: what is done stays done.
  */
 export function CheckinScreen() {
-  const { t } = useTranslation()
-  const { questId = '', checkpointId = '' } = useParams()
-  return (
-    <SubScreen
-      title={t('quests.checkin.title')}
-      eyebrow={t('screens.quest.title')}
-      fallback={questId ? questPath(questId) : paths.quest}
-    >
-      <Checkin key={checkpointId} questId={questId} checkpointId={checkpointId} />
-    </SubScreen>
-  )
-}
-
-function Checkin({ questId, checkpointId }: { questId: string; checkpointId: string }) {
   const { t, i18n } = useTranslation()
+  const { questId = '', checkpointId = '' } = useParams()
   const { user } = useAuth()
   const [quest, setQuest] = useState<QuestDetail | null | 'loading' | 'error'>('loading')
 
@@ -93,40 +81,50 @@ function Checkin({ questId, checkpointId }: { questId: string; checkpointId: str
     }
   }, [questId])
 
+  const loaded = typeof quest === 'object' ? quest : null
+  const checkpoint = loaded?.checkpoints.find((c) => c.id === checkpointId)
+  const name = checkpoint ? inLanguage(checkpoint.name, i18n.language) : ''
+
+  let content
   if (quest === 'loading') {
-    return (
+    content = (
       <p className="screen-note" aria-busy="true">
         {t('quests.loading')}
       </p>
     )
-  }
-  if (quest === 'error') {
-    return (
+  } else if (quest === 'error') {
+    content = (
       <p className="form-msg" role="alert">
         <Icon name="alert" />
         {t('quests.failed')}
       </p>
     )
-  }
-  const checkpoint = quest?.checkpoints.find((c) => c.id === checkpointId)
-  if (!quest || !checkpoint) return <p className="screen-text">{t('quests.missing')}</p>
-  if (!user) return <p className="screen-text">{t('quests.checkin.signIn')}</p>
-  const name = inLanguage(checkpoint.name, i18n.language)
-  return (
-    <>
-      <header>
-        <span className="eyebrow">{inLanguage(quest.title, i18n.language)}</span>
-        <h2 className="h-l">{name}</h2>
-      </header>
+  } else if (!loaded || !checkpoint) {
+    content = <p className="screen-text">{t('quests.missing')}</p>
+  } else if (!user) {
+    content = <p className="screen-text">{t('quests.checkin.signIn')}</p>
+  } else {
+    content = (
       <CheckinFlow
-        questId={quest.id}
+        key={checkpoint.id}
+        questId={loaded.id}
         checkpoint={checkpoint}
         riderId={user.id}
         name={name}
         rule={inLanguage(checkpoint.photoRule, i18n.language)}
-        questPointsMax={quest.points}
+        questPointsMax={loaded.points}
       />
-    </>
+    )
+  }
+  return (
+    <SubScreen
+      className="checkin"
+      title={name || t('quests.checkin.title')}
+      eyebrow={name ? t('quests.checkin.title') : t('screens.quest.title')}
+      fallback={questId ? questPath(questId) : paths.quest}
+    >
+      {content}
+    </SubScreen>
   )
 }
 
@@ -236,14 +234,19 @@ function CheckinFlow({
   if (state.step === 'camera') {
     return (
       <>
-        <p className="screen-text">{t('quests.checkin.intro', { name })}</p>
         <CheckinCamera
           questId={questId}
           rule={rule}
           onShot={onShot}
           onProblem={(key) => problem(null, CAMERA_PROBLEMS[key])}
         />
-        {back}
+        <details className="checkin-once">
+          <summary>
+            <Icon name="info" />
+            {t('quests.checkin.once')}
+          </summary>
+          <p>{t('quests.checkin.onceMore')}</p>
+        </details>
       </>
     )
   }

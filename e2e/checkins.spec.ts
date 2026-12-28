@@ -32,11 +32,19 @@ const THERE = { latitude: 57.06, longitude: 24.03, accuracy: 8 }
 
 async function start(
   page: Page,
-  { lang = 'en', done = [] as string[], inOrder = false, cameras = 1 } = {},
+  { lang = 'en', done = [] as string[], inOrder = false, cameras = 1, long = false } = {},
 ) {
   await mockSupabaseAuth(page)
   await mockProfileServer(page, { display_name: 'Anna Ozola' })
-  await mockQuestsServer(page, [coastQuest({ in_order: inOrder })])
+  const quest = coastQuest({ in_order: inOrder })
+  if (long) {
+    const all = (words: string) => ({ en: words, lv: words, ru: words })
+    quest.quest_checkpoints[0].name = all('Daugavgrīvas bākas skatu laukums pie Buļļupes ietekas')
+    quest.quest_checkpoints[0].photo_rule = all(
+      'Tavs motocikls ar bāku fonā, no jūras puses, lai redzams viss tornis un numura zīme nav salasāma',
+    )
+  }
+  await mockQuestsServer(page, [quest])
   const server = await mockCheckinServer(page, { checkpoints: CHECKPOINTS, done })
   await mockCamera(page, { cameras })
   await page.addInitScript((key) => localStorage.setItem(key, '1'), INTRO_SEEN_STORAGE_KEY)
@@ -71,7 +79,10 @@ test('a check-in: the camera with the photo rule, one reading on the shot, then 
 
   await expect(page.getByRole('heading', { name: 'Daugavgrīva' })).toBeVisible()
   await expect(page.getByText('Your bike with the lighthouse')).toBeVisible()
-  await expect(page.getByText('keeps only how far you were from the checkpoint')).toBeVisible()
+  // What is kept is behind a tap (28 Dec 2026).
+  await expect(page.getByText('keeps only how far you were from the stop')).toBeHidden()
+  await page.getByText('Your position is checked once, with the photo').click()
+  await expect(page.getByText('keeps only how far you were from the stop')).toBeVisible()
   // The app's own camera only: nothing to choose a photo from the gallery with.
   await expect(page.locator('input[type="file"]')).toHaveCount(0)
   // Nothing is read or sent before the shot.
@@ -229,7 +240,7 @@ test('too far: says how far, uploads nothing, and the camera comes back', async 
   await page.goto('/quests/q-coast/checkin/cp-1')
   await page.getByRole('button', { name: 'Take photo' }).click()
   await expect(page.getByRole('alert')).toContainText(
-    "You're 340 m from the checkpoint. Get within 200 m of it, then try again.",
+    "You're 340 m from the stop. Get within 200 m of it, then try again.",
   )
   expect(server.files.size).toBe(0)
   await page.getByRole('button', { name: 'Try again' }).click()
@@ -337,6 +348,53 @@ test("with the day's 1 000 points nearly full, it says the rest isn't counted", 
   await expect(page.getByText('+40 points')).toBeVisible()
   await expect(page.getByText("Daily limit reached: the rest isn't counted.")).toBeVisible()
 })
+
+/*
+ * The owner's finding on 0.9.17: Take photo was under the tab bar. The picture, the switch and
+ * Take photo are on screen without scrolling, above the phone's own buttons (48 px here).
+ */
+for (const [width, height] of [
+  [360, 640],
+  [390, 844],
+  [412, 732],
+]) {
+  for (const lang of LANGUAGE_CODES) {
+    test(`the camera needs no scrolling at ${width} × ${height} (${lang})`, async ({
+      page,
+    }, testInfo) => {
+      await page.setViewportSize({ width, height })
+      const cdp = await page.context().newCDPSession(page)
+      await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 32, bottom: 48 } })
+      // The smallest phone also gets a long name and photo rule.
+      await start(page, { lang, cameras: 2, long: width === 360 })
+      await page.goto('/quests/q-coast/checkin/cp-1')
+      const shoot = page.getByRole('button', { name: text(lang, 'quests.checkin.shoot') })
+      await expect(shoot).toBeEnabled()
+      await page.evaluate(() => document.fonts.ready)
+      await expect(page.locator('.tabbar')).not.toBeInViewport()
+      const view = page.locator('.checkin-camera__view')
+      const change = page.getByRole('button', { name: text(lang, 'quests.checkin.toFront') })
+      for (const part of [view, change, shoot]) {
+        const box = (await part.boundingBox())!
+        expect(box.y).toBeGreaterThan(32)
+        expect(box.y + box.height).toBeLessThanOrEqual(height - 48)
+        // Nothing lies over it: its middle is itself.
+        expect(
+          await part.evaluate((el) => {
+            const { x, y, width, height } = el.getBoundingClientRect()
+            return el.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+          }),
+        ).toBe(true)
+      }
+      expect((await view.boundingBox())!.height).toBeGreaterThan(240)
+      expect(
+        await page.locator('.screen').evaluate((el) => el.scrollHeight - el.clientHeight),
+      ).toBeLessThanOrEqual(0)
+      await expectSosOnScreen(page)
+      await page.screenshot({ path: testInfo.outputPath(`camera-${width}-${lang}.png`) })
+    })
+  }
+}
 
 for (const lang of LANGUAGE_CODES) {
   test(`check-ins fit a phone (${lang})`, async ({ page, context }, testInfo) => {

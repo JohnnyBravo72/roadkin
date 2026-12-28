@@ -604,6 +604,6 @@ Version 0.9.17 · two test quests with three spots near you, one In order and on
 
 1. Open the one in order: the first stop's card, "Stop 1 of 3", and every mark on the map. Take photo at the spot: the quest comes back by itself at stop 2, and mark 1 has a tick. Open Done: your photo is there.
 2. Open the other after its first check-in, with location allowed: the nearest stop left is next. Tap another mark: its card is shown instead.
-3. At a check-in, switch to the front camera: the preview is like a mirror. Take a photo with a sign or a number plate of your own behind you: in Done, the text is readable.
+3. At a check-in, the picture, Take photo and the camera switch are all on screen without scrolling, on both phones. Switch to the front camera: the preview is like a mirror. Take a photo with a sign or a number plate of your own behind you: in Done, the text is readable.
 4. At the next stop the front camera opens first. Switch back: the back camera starts, on the iPhone too.
 5. In sunlight, can you tell done, next and later marks apart?

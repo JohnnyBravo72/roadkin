@@ -2598,7 +2598,8 @@
     "pin": "Kontrolpunkts {{number}}",
     "checkin": {
       "title": "Atzīmēties",
-      "intro": "Uzņem foto šeit, kontrolpunktā {{name}}. Tad RoadKin vienreiz pārbauda tavu atrašanās vietu un saglabā tikai to, cik tālu no kontrolpunkta tu biji.",
+      "once": "Atrašanās vietu pārbauda vienreiz, kopā ar foto",
+      "onceMore": "RoadKin saglabā tikai to, cik tālu no kontrolpunkta tu biji, nevis kur tu biji.",
       "camera": "Kamera",
       "starting": "Ieslēdz kameru…",
       "shoot": "Uzņemt foto",

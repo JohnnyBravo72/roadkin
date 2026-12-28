@@ -49,7 +49,7 @@ test('a rider takes a thematic quest: its card, then its page with the route and
   const card = page.getByRole('link', { name: /Lighthouses of the gulf/ })
   await expect(card).toContainText('Coast')
   await expect(card).toContainText('82.4 km')
-  await expect(card).toContainText('3 checkpoints')
+  await expect(card).toContainText('3 stops')
   await expect(card).toContainText('Beginner-friendly')
   await expect(card).toContainText('150 points')
   // A draft is never among them.

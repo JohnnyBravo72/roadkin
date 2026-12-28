@@ -335,7 +335,7 @@ test('flagged check-ins: the moderator sees them, opens a photo, approves one qu
   const section = page.getByRole('region', { name: 'Check-ins to review' })
   const ance = section.getByRole('listitem').filter({ hasText: 'Ance' }).first()
   await expect(ance).toContainText('West coast · 200 points')
-  await expect(ance).toContainText('12 m from the checkpoint, accurate to 8 m')
+  await expect(ance).toContainText('12 m from the stop, accurate to 8 m')
   await expect(ance).toContainText(
     "Travel: 192.3 km from the rider's previous check-in, 4 min before",
   )
@@ -359,7 +359,7 @@ test('flagged check-ins: the moderator sees them, opens a photo, approves one qu
   })
 
   const bruno = section.getByRole('listitem').filter({ hasText: 'Bruno' }).first()
-  await expect(bruno).toContainText('Many failed tries at this checkpoint before it')
+  await expect(bruno).toContainText('Many failed tries at this stop before it')
   await bruno.getByRole('button', { name: 'Reject…' }).click()
   await expect(bruno.getByRole('button', { name: 'Reject', exact: true })).toBeDisabled()
   await bruno.getByLabel('Why (the rider sees this)').fill('The photo is from the gallery')

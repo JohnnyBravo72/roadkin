@@ -89,7 +89,7 @@ test('a tap finds the partner, fuel and checkpoint there; each opens its page, a
     'Food',
     'Fuel',
     'Views',
-    'Checkpoints',
+    'Quest stops',
   ])
   expect(server.partnerQueries[0]).toContain('status=eq.published')
 
@@ -120,7 +120,7 @@ test('layers are turned on and off, read only when shown, and remembered', async
   await expect(layer(page, 'Fuel')).toHaveAttribute('aria-pressed', 'true')
   await expect(layer(page, 'Food')).toHaveAttribute('aria-pressed', 'false')
   await expect.poll(() => files.sort()).toEqual(['fuel', 'service'])
-  for (const name of ['Garages', 'Fuel', 'Checkpoints', 'Food', 'Views']) {
+  for (const name of ['Garages', 'Fuel', 'Quest stops', 'Food', 'Views']) {
     await layer(page, name).click()
   }
   await expect(async () => {

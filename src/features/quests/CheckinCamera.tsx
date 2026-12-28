@@ -131,14 +131,14 @@ export function CheckinCamera({
         ) : null}
         <p className="checkin-camera__rule">
           <Icon name="camera" />
-          {rule}
+          <span>{rule}</span>
         </p>
+        {live ? null : (
+          <p className="checkin-camera__starting" aria-busy="true">
+            {t('quests.checkin.starting')}
+          </p>
+        )}
       </div>
-      {live ? null : (
-        <p className="screen-note" aria-busy="true">
-          {t('quests.checkin.starting')}
-        </p>
-      )}
       <button
         type="button"
         className="btn btn-primary"
