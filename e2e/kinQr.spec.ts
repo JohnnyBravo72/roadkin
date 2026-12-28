@@ -89,7 +89,7 @@ async function openScan(page: Page) {
   await expect(heading(page, 'Scan a QR')).toBeVisible()
 }
 
-test('My QR: the QR and @handle, Copy link, and a reset that asks first', async ({
+test('My QR: the QR and nickname, Copy link, and a reset that asks first', async ({
   page,
   context,
 }) => {
@@ -204,7 +204,7 @@ test("Scan: a reset QR and the rider's own say so, and Scan again goes on", asyn
   await expectTouchTargets(page)
 })
 
-test('Scan: a blocked camera says how to allow it, and offers the @handle search', async ({
+test('Scan: a blocked camera says how to allow it, and offers the nickname search', async ({
   page,
 }) => {
   await startSignedIn(page)
@@ -228,8 +228,8 @@ test('Scan: a blocked camera says how to allow it, and offers the @handle search
   await refuseCamera(page, 'NotAllowedError')
   await button(page, 'Back').click()
   await page.getByRole('link', { name: 'Scan', exact: true }).click()
-  await page.getByRole('link', { name: 'Find by @handle' }).click()
-  await expect(page.getByRole('searchbox', { name: 'Name or @handle' })).toBeVisible()
+  await page.getByRole('link', { name: 'Find by nickname' }).click()
+  await expect(page.getByRole('searchbox', { name: 'Name or nickname' })).toBeVisible()
 })
 
 test('Scan: leaving turns the camera off; SOS over it is never interrupted by a QR', async ({

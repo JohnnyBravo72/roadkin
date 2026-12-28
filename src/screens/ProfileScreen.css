@@ -38,6 +38,15 @@ fieldset.profile-field > .profile-field {
   color: var(--muted);
 }
 
+/* A note of two lines, such as the nickname's hint and how often it can change. */
+.profile-note p {
+  margin: 0;
+}
+
+.profile-note p + p {
+  margin-top: 4px;
+}
+
 /* "@" before the handle. */
 .field__prefix {
   color: var(--muted);

@@ -553,7 +553,7 @@ test('a suspended rider sees why on Home, asks once for a review, and is told wh
         }),
   )
   await page.goto('/friends?tab=find')
-  await page.getByRole('searchbox', { name: 'Name or @handle' }).fill('@laura.v')
+  await page.getByRole('searchbox', { name: 'Name or nickname' }).fill('@laura.v')
   await button(page, 'Search').click()
   await page.getByRole('link', { name: /Laura Vītola/ }).click()
   await expect(page).toHaveURL(`/friends/${LAURA.id}?via=laura.v`)

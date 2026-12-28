@@ -11,6 +11,7 @@ import {
   HANDLE_MAX_LENGTH,
   handleValue,
   isHandleFormat,
+  typedHandle,
   NAME_MAX_LENGTH,
   nextHandleChange,
   textValue,
@@ -147,16 +148,21 @@ export function ProfileForm({ profile, onSaved }: ProfileFormProps) {
             aria-describedby={`${ids}-handle-note`}
             aria-invalid={handleError || undefined}
             value={handle}
-            onChange={(event) => setHandleText(event.target.value)}
+            onChange={(event) => setHandleText(typedHandle(event.target))}
           />
         </div>
-        <p className="profile-note" id={`${ids}-handle-note`}>
-          {handleLockedUntil
-            ? t('profile.handleLocked', { date: longDate(handleLockedUntil.toISOString()) })
-            : profile.handleChangedAt
-              ? t('profile.handleNote')
-              : t('profile.handleFirstNote')}
-        </p>
+        <div className="profile-note" id={`${ids}-handle-note`}>
+          {handleLockedUntil ? (
+            <p>{t('profile.handleLocked', { date: longDate(handleLockedUntil.toISOString()) })}</p>
+          ) : (
+            <>
+              <p>{t('profile.handleHint')}</p>
+              <p>
+                {profile.handleChangedAt ? t('profile.handleNote') : t('profile.handleFirstNote')}
+              </p>
+            </>
+          )}
+        </div>
       </div>
 
       <div className="profile-form__save">

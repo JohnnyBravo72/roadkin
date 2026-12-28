@@ -175,13 +175,13 @@ test("a guest's invite waits for sign-in; unanswered, it waits in Requests with 
   expect(errors).toEqual([])
 })
 
-test('Find: a full @handle finds a rider, a part of a name only riders who chose Everyone; Add friend, then Withdraw', async ({
+test('Find: a full nickname finds a rider, a part of a name only riders who chose Everyone; Add friend, then Withdraw', async ({
   page,
 }) => {
   const errors = collectErrors(page)
   await startSignedIn(page)
   await page.goto('/friends?tab=find')
-  const search = page.getByRole('searchbox', { name: 'Name or @handle' })
+  const search = page.getByRole('searchbox', { name: 'Name or nickname' })
   // Nobody to suggest: the section isn't there.
   await expect(search).toBeVisible()
   await expect(heading(page, 2, "Riders you've ridden with")).toHaveCount(0)
@@ -189,7 +189,7 @@ test('Find: a full @handle finds a rider, a part of a name only riders who chose
   // Laura can only be found by her full @handle.
   await search.fill('Laur')
   await button(page, 'Search').click()
-  await expect(page.getByText('No rider found. Try their full @handle.')).toBeVisible()
+  await expect(page.getByText('No rider found. Try their full nickname.')).toBeVisible()
   await search.fill('@Laura.V ')
   await button(page, 'Search').click()
   const found = page.getByRole('list', { name: 'Riders found' })
@@ -241,7 +241,7 @@ test('Find: when the searches of the hour are used up, it says so', async ({ pag
   await startSignedIn(page)
   await page.goto('/friends?tab=find')
   kin.searchesLeft = 0
-  await page.getByRole('searchbox', { name: 'Name or @handle' }).fill('@bruno.k')
+  await page.getByRole('searchbox', { name: 'Name or nickname' }).fill('@bruno.k')
   await button(page, 'Search').click()
   await expect(page.getByRole('alert')).toHaveText(
     "That's a lot of searches. Wait a while, then try again.",

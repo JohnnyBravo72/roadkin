@@ -216,7 +216,7 @@ describe('Privacy', () => {
       'My profileMe and my friends',
     )
     expect(link(/My quests and badges/)).toHaveTextContent('My quests and badgesMy friends')
-    expect(link(/Who can find me/)).toHaveTextContent('Who can find meOnly by my @handle or QR')
+    expect(link(/Who can find me/)).toHaveTextContent('Who can find meOnly by my nickname or QR')
     // Not until live location exists (D39).
     expect(screen.queryByText(/location/i)).toBeNull()
 

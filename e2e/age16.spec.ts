@@ -59,7 +59,7 @@ test('a new rider answers it first, then picks a handle', async ({ page }) => {
   await page.goto('/')
   await expect(card(page)).toContainText('Step 1 of 3')
   await card(page).getByRole('button', { name: "Yes, I'm 16 or older" }).click()
-  await expect(heading(page)).toHaveText('Pick your @handle')
+  await expect(heading(page)).toHaveText('Pick your nickname')
   await expect(card(page)).toContainText('Step 2 of 3')
   await expect(card(page).getByRole('button', { name: 'Close' })).toBeVisible()
 })

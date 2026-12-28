@@ -166,7 +166,7 @@ describe('Home › Friends › Scan', () => {
     expect(button('Scan again')).toBeVisible()
   })
 
-  it('says how to allow a blocked camera, and offers the @handle search instead', async () => {
+  it('says how to allow a blocked camera, and offers the nickname search instead', async () => {
     camera.openCamera.mockResolvedValueOnce({ ok: false, error: 'denied' })
     openScan()
     expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -176,7 +176,7 @@ describe('Home › Friends › Scan', () => {
       `allow ${window.location.hostname}.`,
     )
     expect(screen.getByText(/^iPhone: /)).toBeVisible()
-    expect(screen.getByRole('link', { name: 'Find by @handle' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Find by nickname' })).toHaveAttribute(
       'href',
       '/friends?tab=find',
     )

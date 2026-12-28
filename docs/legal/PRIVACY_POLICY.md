@@ -26,7 +26,7 @@ Unless the table says otherwise, everything goes when you delete your account.
 | What | Why | How long |
 |---|---|---|
 | Email address and password (stored only as a hash), or your link to Google | To sign you in | Until you delete your account |
-| Name, @handle, profile photo, language | To show you to other riders as your settings allow, and the app in your language | Until you change or delete them |
+| Name, nickname (like @janis.b), profile photo, language | To show you to other riders as your settings allow, and the app in your language | Until you change or delete them |
 | Your privacy and notification choices | To follow them | Until you delete your account |
 | When you confirmed that you are 16 or older | To keep the app for riders 16 or older | Until you delete your account |
 
@@ -40,7 +40,7 @@ If you sign up by email but never confirm it, the unfinished account is deleted 
 |---|---|
 | Friend requests | 30 days |
 | Invite links | 7 days |
-| That you looked for riders by name or @handle, to limit searches | 1 day |
+| That you looked for riders by name or nickname, to limit searches | 1 day |
 | Who your friends are | Until one of you ends it |
 | Riders you blocked | Until you unblock them, or either account is deleted |
 
@@ -141,7 +141,7 @@ Photos are made smaller on your phone before they are sent, which also removes t
 
 ## 5. Who sees what
 
-**Other riders** see what you choose in Settings › Privacy: who sees your profile, your bikes, your quests and badges, and who can find you. Until you choose otherwise, other riders find you only by your full @handle, your QR or your link. A few things don't depend on these choices:
+**Other riders** see what you choose in Settings › Privacy: who sees your profile, your bikes, your quests and badges, and who can find you. Until you choose otherwise, other riders find you only by your full nickname, your QR or your link. A few things don't depend on these choices:
 
 - friends always see your name and photo;
 - riders who can see a ride-out see its leader's name and photo, and riders who joined it see each other's;

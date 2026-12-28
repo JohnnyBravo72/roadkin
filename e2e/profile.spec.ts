@@ -261,19 +261,19 @@ test.describe('profile (390×844)', () => {
     expect(server.files.size).toBe(1)
   })
 
-  test('the @handle: a taken one is explained and nothing is saved; a free one shows on the card, then waits 30 days', async ({
+  test('the nickname: a taken one is explained and nothing is saved; a free one shows on the card, then waits 30 days', async ({
     page,
   }) => {
     server = await mockProfileServer(page, { display_name: 'Mārtiņš' })
     await signInToAccount(page)
     await expect(page.getByText('@rider_k7qm4x')).toBeVisible()
     await openEditor(page)
-    const handle = page.getByLabel('@handle', { exact: true })
+    const handle = page.getByLabel('Nickname', { exact: true })
     await expect(handle).toHaveValue('rider_k7qm4x')
 
     await handle.fill(TAKEN_HANDLE)
     await button(page, 'Save').click()
-    await expect(page.getByRole('alert')).toHaveText('That @handle is taken. Choose another one.')
+    await expect(page.getByRole('alert')).toHaveText('That nickname is taken. Choose another one.')
     await expect(handle).toBeFocused()
     expect(server.saves).toEqual([])
 
@@ -298,7 +298,7 @@ test.describe('profile (390×844)', () => {
     await expect(heading(page, 1, 'Privacy')).toBeVisible()
 
     await page.getByRole('link', { name: /Who can find me/ }).click()
-    await expect(page.getByRole('radio', { name: /^Only by my @handle or QR/ })).toBeChecked()
+    await expect(page.getByRole('radio', { name: /^Only by my nickname or QR/ })).toBeChecked()
     await page.getByRole('radio', { name: /^Nobody/ }).check()
     await expect(toastRegion(page)).toHaveText('Saved.')
     expect(server.saves).toEqual([{ findable_by: 'nobody' }])
