@@ -14,16 +14,21 @@
   font-size: var(--fs-body-s);
 }
 
+/* Coming soon: a quiet row, nothing that looks like a button. */
 .quest-soon {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
   min-height: 48px;
+  margin: 0;
   padding: 0 16px;
-  border: 1px solid var(--accent);
-  border-radius: var(--r-md);
-  color: var(--paper-soft);
+  color: var(--muted);
+}
+
+.quest-soon .status-pill {
+  border-color: var(--line);
+  color: inherit;
 }
 
 .quest-cards {
@@ -487,44 +492,21 @@
   color: var(--moss);
 }
 
-/* The newest quest: its cover fills the card, its name on a dark fade. */
+/* The newest quest: its cover fills the card, its name on a dark fade; a drawing stands above it. */
 .quest-hero {
-  position: relative;
-  display: grid;
-  overflow: hidden;
+  grid-template-rows: minmax(150px, 1fr) auto;
+}
+
+.quest-hero.is-loading {
   min-height: 260px;
   border: 1px solid var(--line);
   border-radius: var(--r-card);
-  background: var(--night-3);
-  color: var(--paper);
-  text-decoration: none;
-}
-
-.quest-hero > img,
-.quest-hero > .road-art {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.quest-hero:not(.is-loading)::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, var(--night-a0) 25%, var(--night-a92) 75%);
+  background: var(--night-2);
 }
 
 .quest-hero__body {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-self: end;
   gap: 6px;
-  min-width: 0;
-  padding: 96px 16px 16px;
+  padding: 14px 16px 16px;
 }
 
 .quest-hero .eyebrow,
@@ -553,11 +535,6 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-.quest-way__picture .road-art > .i {
-  left: 50%;
-  width: 30px;
 }
 
 .quest-way__body {

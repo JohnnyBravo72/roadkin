@@ -267,6 +267,29 @@ export async function expectCardsFit(page: Page) {
         }
       }
 
+      // Artwork has a box of its own: no words on top of a drawing.
+      const drawings = [...document.querySelectorAll('.inner .art')].filter(shown)
+      const inner = document.querySelector('.inner')
+      if (drawings.length && inner) {
+        const boxes = drawings.map((art) => art.getBoundingClientRect())
+        const walker = document.createTreeWalker(inner, NodeFilter.SHOW_TEXT)
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          const parent = node.parentElement
+          if (!node.textContent?.trim() || !parent || !shown(parent)) continue
+          if (parent.closest('.sr-only, svg, .backbar')) continue
+          const range = document.createRange()
+          range.selectNodeContents(node)
+          for (const rect of range.getClientRects()) {
+            const over = boxes.some(
+              (box) =>
+                Math.min(rect.right, box.right) - Math.max(rect.left, box.left) > 1 &&
+                Math.min(rect.bottom, box.bottom) - Math.max(rect.top, box.top) > 1,
+            )
+            if (over) out.push(`"${words(parent)}" stands on a drawing`)
+          }
+        }
+      }
+
       /** Inside a strip that scrolls by itself (a map, a row of chips): cut at its edge on purpose. */
       function scrolls(el: Element, card: Element) {
         for (let at: Element | null = el; at && at !== card; at = at.parentElement) {

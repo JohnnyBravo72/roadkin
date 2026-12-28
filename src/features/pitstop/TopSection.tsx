@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { questPath, routePath, topPath } from '../../app/paths'
+import { Art } from '../../components/art/Art'
 import { Icon } from '../../components/icons/Icon'
 import type { KinApiResult } from '../../lib/api/kin'
 import { topBikers, topQuests, topRoutes } from '../../lib/api/top'
@@ -12,6 +13,12 @@ import './Pitstop.css'
 
 type List = 'quests' | 'routes' | 'bikers'
 const LISTS: List[] = ['quests', 'routes', 'bikers']
+
+/** Whether a name would break inside a word or run over three lines on a step, at 360 px. */
+function tooLong(name: string, entries: number): boolean {
+  const [word, all] = entries === 2 ? [16, 40] : [11, 26]
+  return name.length > all || name.split(/\s+/).some((part) => part.length > word)
+}
 
 interface Step {
   key: string
@@ -52,10 +59,6 @@ export function TopSection() {
       <div className="card podium-card">
         <p className="screen-note">{t(`pitstop.top.${list}Hint`)}</p>
         <Podium key={list} list={list} />
-        <Link to={topPath(list)} className="podium-card__all">
-          {t('pitstop.top.seeAll')}
-          <Icon name="next" />
-        </Link>
       </div>
     </section>
   )
@@ -128,47 +131,75 @@ function Podium({ list }: { list: List }) {
     }
   }, [list, ready, t, i18n.language])
 
-  if (signedOut) return <p className="podium-card__say">{t('pitstop.top.signIn')}</p>
+  const all = (
+    <Link to={topPath(list)} className="podium-card__all">
+      {t('pitstop.top.seeAll')}
+      <Icon name="next" />
+    </Link>
+  )
+  if (signedOut) {
+    return (
+      <>
+        <p className="podium-card__say">{t('pitstop.top.signIn')}</p>
+        {all}
+      </>
+    )
+  }
   if (steps === 'failed') {
     return (
-      <p className="form-msg podium-card__say" role="alert">
-        <Icon name="alert" />
-        {t('pitstop.category.failed')}
-      </p>
+      <>
+        {' '}
+        <p className="form-msg podium-card__say" role="alert">
+          <Icon name="alert" />
+          {t('pitstop.category.failed')}
+        </p>
+        {all}
+      </>
     )
   }
   if (!steps) {
     return (
-      <p className="screen-note podium-card__say" aria-busy="true">
-        {t('pitstop.category.loading')}
-      </p>
+      <>
+        {' '}
+        <p className="screen-note podium-card__say" aria-busy="true">
+          {t('pitstop.category.loading')}
+        </p>
+        {all}
+      </>
     )
   }
   if (steps.length === 0) {
     return (
-      <p className="podium-card__say">
-        <Icon name="trophy" />
-        <span>{t(`pitstop.top.${list}None`)}</span>
-      </p>
+      <div className="podium-none">
+        <Art name="trophy" />
+        <p>{t(`pitstop.top.${list}None`)}</p>
+      </div>
     )
   }
+  // One entry has nobody to stand beside, and a long name needs the width: rows instead of steps.
+  const rows = steps.length === 1 || steps.some((step) => tooLong(step.name, steps.length))
   return (
-    <ol className="podium">
-      {steps.map((step) => {
-        const content = (
-          <>
-            <span className="podium__picture">{step.picture}</span>
-            <b className="podium__name">{step.name}</b>
-            <span className="podium__count num">{step.count}</span>
-            <span className="podium__block">{step.place}</span>
-          </>
-        )
-        return (
-          <li key={step.key} className={`podium__step is-${Math.min(step.place, 3)}`}>
-            {step.to ? <Link to={step.to}>{content}</Link> : <div>{content}</div>}
-          </li>
-        )
-      })}
-    </ol>
+    <>
+      <ol className={rows ? 'podium is-rows' : `podium is-${steps.length}`}>
+        {steps.map((step) => {
+          const content = (
+            <>
+              <span className="podium__picture">{step.picture}</span>
+              <span className="podium__text">
+                <b className="podium__name">{step.name}</b>
+                <span className="podium__count num">{step.count}</span>
+              </span>
+              <span className="podium__block">{step.place}</span>
+            </>
+          )
+          return (
+            <li key={step.key} className={`podium__step place-${Math.min(step.place, 3)}`}>
+              {step.to ? <Link to={step.to}>{content}</Link> : <div>{content}</div>}
+            </li>
+          )
+        })}
+      </ol>
+      {all}
+    </>
   )
 }

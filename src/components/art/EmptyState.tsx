@@ -1,20 +1,20 @@
 import type { ReactNode } from 'react'
-import type { IconName } from '../icons/iconNames'
-import { RoadArt } from './RoadArt'
+import { Art } from './Art'
+import type { ArtName } from './drawings'
 
 /** Nothing here yet, said kindly: artwork, the text and an optional way on. */
 export function EmptyState({
-  icon,
+  art,
   text,
   children,
 }: {
-  icon: IconName
+  art: ArtName
   text: string
   children?: ReactNode
 }) {
   return (
     <div className="card card--flush empty-state">
-      <RoadArt icon={icon} />
+      <Art name={art} />
       <div className="empty-state__body">
         <p>{text}</p>
         {children}

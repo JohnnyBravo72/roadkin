@@ -4,10 +4,11 @@ import { Link } from 'react-router'
 import { pitstopServicePath } from '../../app/paths'
 import { Icon } from '../../components/icons/Icon'
 import { shownCategories } from '../../lib/api/categories'
-import { pitstopPartners } from '../../lib/api/partners'
+import { partnerLogoUrl, pitstopPartners } from '../../lib/api/partners'
 import { placeCounts } from '../../lib/api/places'
 import { inLanguage } from '../quests/questText'
-import { Cover } from './Cover'
+import { Art } from '../../components/art/Art'
+import { categoryArt } from '../../components/art/drawings'
 import { serviceRows, type ServiceRow } from './services'
 
 /**
@@ -68,7 +69,11 @@ export function ServicesSection() {
           {rows.map(({ category, count }) => (
             <li key={category.slug}>
               <Link to={pitstopServicePath(category.slug)} className="photo-tile service-tile">
-                <Cover path={category.coverPath} icon={category.icon} />
+                {category.coverPath ? (
+                  <img src={partnerLogoUrl(category.coverPath)} alt="" />
+                ) : (
+                  <Art name={categoryArt(category.slug)} />
+                )}
                 <span className="photo-tile__body">
                   <b>{inLanguage(category.name, i18n.language)}</b>
                   <span className="service-tile__count num">{number.format(count)}</span>

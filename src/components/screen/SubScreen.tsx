@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import { useDocumentTitle } from '../../lib/useDocumentTitle'
+import { Art } from '../art/Art'
+import type { ArtName } from '../art/drawings'
 import { BackButton } from '../BackButton'
 import './Screen.css'
 
@@ -12,8 +14,11 @@ interface SubScreenProps {
   className?: string
   /** Where Back goes when the app was opened on this screen. */
   fallback: string
-  /** A cover or artwork behind the first row, with the title on its lower end. */
-  hero?: ReactNode
+  /**
+   * A picture behind the first row. On a photo the title stands on its dark lower end; without one,
+   * the drawing has the picture to itself and the title comes below it. Neither yet: still loading.
+   */
+  hero?: { photo: string | null; art: ArtName | null }
   children?: ReactNode
 }
 
@@ -28,12 +33,14 @@ export function SubScreen({
   children,
 }: SubScreenProps) {
   useDocumentTitle(title)
-  const classes = ['wrap inner', hero && 'has-hero', className]
+  const drawn = hero && !hero.photo && hero.art
+  const classes = ['wrap inner', hero && 'has-hero', drawn && 'has-art', className]
   return (
     <div className={classes.filter(Boolean).join(' ')}>
       {hero ? (
         <div className="sub-hero" aria-hidden="true">
-          {hero}
+          {hero.photo ? <img src={hero.photo} alt="" /> : null}
+          {drawn ? <Art name={drawn} /> : null}
         </div>
       ) : null}
       <div className="first-row backbar">

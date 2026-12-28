@@ -65,9 +65,9 @@ test('a visitor sees the podium and Top quests by completions; Riders asks to si
     /Castles of Vidzeme\s*1 time\s*2/,
   ])
   await expect(step.first().getByRole('link')).toHaveAttribute('href', /\/quests\/q-coast$/)
-  // The first stands in the middle, right of the second and higher.
+  // Two: side by side, the first one higher.
   const [first, second] = [await step.nth(0).boundingBox(), await step.nth(1).boundingBox()]
-  expect(first!.x).toBeGreaterThan(second!.x)
+  expect(first!.x).toBeLessThan(second!.x)
   expect(first!.height).toBeGreaterThan(second!.height)
   await expect(page.locator('.podium')).not.toContainText(/km|min|h\b/)
   await page.getByRole('button', { name: 'Riders' }).click()
@@ -124,6 +124,45 @@ test('a rider sees themselves and friends by quests this month, ties sharing a p
   await expect(page.locator('.top-list')).not.toContainText(/km|min|h\b/)
   expect(errors).toEqual([])
 })
+
+const LONG = {
+  en: 'The Constantinople–Daugavgrīva long way round, twice, with the ferry',
+  lv: 'Lielais Ziemeļaustrumlatvijas līkloču apceļojums ar prāmi',
+  ru: 'Большое северо-восточное путешествие по достопримечательностям',
+}
+for (const lang of LANGUAGE_CODES) {
+  test(`the podium holds 0, 1, 2 and long-named entries (${lang})`, async ({ page }) => {
+    await signedIn(page, lang)
+    await mockPitstop(page)
+    const entry = (place: number, title: Record<string, string>) => ({
+      ...QUESTS[0]!,
+      place,
+      quest_id: `q-${place}`,
+      title,
+    })
+    const short = { en: 'Coast road', lv: 'Jūras ceļš', ru: 'Дорога у моря' }
+    for (const [quests, layout] of [
+      [[], null],
+      [[entry(1, short)], /is-rows/],
+      [[entry(1, short), entry(2, short)], /is-2/],
+      [[entry(1, short), entry(2, short), entry(3, short)], /is-3/],
+      [[entry(1, LONG), entry(2, short), entry(3, LONG)], /is-rows/],
+    ] as const) {
+      await mockTop(page, { quests: [...quests] })
+      await page.goto('/pitstop')
+      await expect(page.locator('.podium__step')).toHaveCount(quests.length)
+      if (layout) await expect(page.locator('.podium')).toHaveClass(layout)
+      else {
+        await expect(page.locator('.podium-none .art')).toBeVisible()
+        await expect(page.locator('.podium-card__all')).toHaveCount(0)
+      }
+      await expect(page.locator('[aria-busy="true"]')).toHaveCount(0)
+      await page.evaluate(() => document.fonts.ready)
+      await expectWordsFit(page)
+      await expectTouchTargets(page)
+    }
+  })
+}
 
 test('empty Top lists say so', async ({ page }) => {
   await signedIn(page)

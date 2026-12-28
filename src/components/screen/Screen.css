@@ -374,9 +374,17 @@
   margin-top: 12px;
 }
 
-/* The artwork's icon between Back and SOS, clear of a title on two lines. */
-.sub-hero .road-art > .i {
-  top: 28%;
-  left: 40%;
-  width: 44px;
+/* A drawing has its own part: no fade over it, and the title starts under its ground line. */
+.has-art {
+  --hero-h: calc(var(--first-row) + 146px);
+}
+
+.has-art > .sub-hero::after {
+  content: none;
+}
+
+.has-art > .sub-head {
+  justify-content: flex-start;
+  min-height: 0;
+  margin-top: calc(146px - var(--touch-min) + 14px);
 }

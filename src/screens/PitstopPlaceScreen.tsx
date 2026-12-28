@@ -7,7 +7,8 @@ import { SubScreen } from '../components/screen/SubScreen'
 import { PLACE_KINDS, placesOf, type OsmPlace, type PlaceKind } from '../lib/api/places'
 import { Km } from '../features/pitstop/LookFrom'
 import { useLookFrom } from '../features/pitstop/useLookFrom'
-import { Cover } from '../features/pitstop/Cover'
+import { categoryArt } from '../components/art/drawings'
+import { partnerLogoUrl } from '../lib/api/partners'
 import { openState, osmWeek } from '../features/pitstop/hours'
 import { HoursTable, OpenChip } from '../features/pitstop/OpeningHours'
 import { useLiveNow } from '../features/live/liveContext'
@@ -47,7 +48,8 @@ export function PitstopPlaceScreen() {
     }
   }, [kind, placeId])
 
-  const category = useCategories()?.find((one) => one.osmKind === kind)
+  const categories = useCategories()
+  const category = categories?.find((one) => one.osmKind === kind)
   const name = place?.name ?? t('pitstop.place.title')
   const now = new Date(useLiveNow())
   const week = place?.openingHours ? osmWeek(place.openingHours) : null
@@ -56,7 +58,10 @@ export function PitstopPlaceScreen() {
       title={name}
       eyebrow={category ? inLanguage(category.name, i18n.language) : t('nav.pitstop')}
       fallback={category ? pitstopServicePath(category.slug) : paths.pitstop}
-      hero={<Cover path={category?.coverPath} icon={category?.icon} />}
+      hero={{
+        photo: category?.coverPath ? partnerLogoUrl(category.coverPath) : null,
+        art: categories ? categoryArt(category?.slug ?? '') : null,
+      }}
     >
       {!isKind(kind) || place === null ? (
         <p className="screen-text">{t('pitstop.place.notFound')}</p>

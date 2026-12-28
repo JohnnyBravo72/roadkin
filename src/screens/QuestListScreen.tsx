@@ -70,7 +70,7 @@ function QuestCards({ kind }: { kind: 'thematic' | 'partner' }) {
       </p>
     )
   }
-  if (!sorted || sorted.length === 0) return <EmptyState icon="flag" text={t('quests.none')} />
+  if (!sorted || sorted.length === 0) return <EmptyState art="flag" text={t('quests.none')} />
   const lang = i18n.language
   return (
     <>

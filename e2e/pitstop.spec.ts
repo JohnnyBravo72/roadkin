@@ -84,8 +84,10 @@ test('Services lists partners and, without any, OpenStreetMap places, without a 
     'Bike evacuation',
   ])
   await expect(page.locator('.service-tile__count')).toHaveText(['3', '1', '1', '1'])
-  // No cover: each has the artwork.
-  await expect(page.locator('.service-tile .road-art')).toHaveCount(4)
+  // No cover: each has its own drawing.
+  for (const [index, art] of ['cafe', 'bed', 'shop', 'tow'].entries()) {
+    await expect(page.locator('.service-tile .art').nth(index)).toHaveAttribute('data-art', art)
+  }
   // No tile for a category with neither (Moto schools has only a draft, Rent and Service nothing).
   await expect(page.getByText('Moto schools')).toHaveCount(0)
   // The credit is at the end of each list instead (the project owner, 28 Dec 2026).
@@ -158,7 +160,7 @@ test("the admin's categories: their order, names and covers; a hidden one is gon
   await expect(page.locator('.service-tile img')).toHaveAttribute('src', /categories\/tyres\//)
   await page.getByRole('link', { name: /^Tyres/ }).click()
   await expect(page.getByRole('heading', { name: 'Tyres', level: 1 })).toBeVisible()
-  await expect(page.locator('.pitstop-cover')).toHaveAttribute('src', /categories\/tyres\//)
+  await expect(page.locator('.sub-hero img')).toHaveAttribute('src', /categories\/tyres\//)
   await expect(page.getByRole('link', { name: /Riepu serviss/ })).toBeVisible()
 
   await page.goto('/pitstop/services/stay')
@@ -236,6 +238,32 @@ test("an OpenStreetMap place's page: open now, Directions with Call and Website 
   // The last thing on the page.
   await expect(page.locator('.pitstop-about + .osm-credit:last-child')).toBeVisible()
   expect(errors).toEqual([])
+})
+
+test("without a cover, a category an admin added has the neutral drawing, on its tile and its partner's page", async ({
+  page,
+}) => {
+  await startInLanguage(page, 'en')
+  const rows = [
+    ...categoryRows(),
+    {
+      slug: 'tyres',
+      name: { en: 'Tyres', lv: 'Riepas' },
+      icon: 'moto',
+      cover_path: null,
+      position: 9,
+      hidden: false,
+      osm_kind: null,
+    },
+  ]
+  const tyres = partner({ id: 'p-tyres', category: 'tyres', name: 'Riepu serviss' })
+  await mockPitstop(page, [tyres], { categories: rows })
+  await page.goto('/pitstop')
+  const tile = page.locator('.service-tile').filter({ hasText: 'Tyres' })
+  await expect(tile.locator('.art')).toHaveAttribute('data-art', 'sign')
+  await page.goto('/pitstop/partners/p-tyres')
+  await expect(page.locator('.sub-hero .art')).toHaveAttribute('data-art', 'sign')
+  await expectWordsFit(page)
 })
 
 test('hours OpenStreetMap writes in an unusual way are shown as written, with no guess', async ({
@@ -354,6 +382,7 @@ test('a sponsored partner says so in the list and on its page, which has its cov
   await partners.nth(1).getByRole('link').click()
   await expect(page.getByText('Sponsored', { exact: true })).toBeVisible()
   await expect(page.locator('.sub-hero img')).toHaveAttribute('src', /partners\//)
+  await expect(page.locator('.sub-hero .art')).toHaveCount(0)
   await expect(page.locator('.partner-photos img')).toHaveCount(6)
   await expect(page.getByRole('img', { name: 'Photo 6 of Zvejnieku sēta' })).toBeAttached()
   await expectNoHorizontalOverflow(page)

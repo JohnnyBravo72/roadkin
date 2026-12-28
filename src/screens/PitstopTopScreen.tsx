@@ -111,7 +111,7 @@ function TopList<T extends { place: number }>({
     )
   }
   if (rows.length === 0) {
-    return <EmptyState icon="trophy" text={t(`pitstop.top.${empty}`)} />
+    return <EmptyState art="trophy" text={t(`pitstop.top.${empty}`)} />
   }
   return (
     <ol className="card card--flush row-list top-list">

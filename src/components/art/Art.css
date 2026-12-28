@@ -1,0 +1,157 @@
+/* Artwork where there is no photo: fills its box (a header, a tile, a thumbnail). */
+.art {
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  background: var(--night-3);
+  color: var(--visor);
+}
+
+.art.is-moss {
+  color: var(--moss);
+}
+
+.art.is-sun {
+  color: var(--sun);
+}
+
+.art.is-paper {
+  color: var(--paper-soft);
+}
+
+.art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.art path,
+.art circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.art__hills path {
+  stroke-width: 1.2;
+  opacity: 0.25;
+}
+
+.art .art__ground {
+  stroke-width: 1.6;
+  opacity: 0.45;
+}
+
+/* The night inside the shapes, so the hills don't show through. */
+.art__drawing path,
+.art__drawing circle {
+  fill: var(--night-3);
+}
+
+.art__drawing .is-open {
+  fill: none;
+}
+
+.art__drawing .is-full {
+  fill: currentColor;
+  stroke-width: 1;
+}
+
+/* A cone's stripe. */
+.art__drawing .is-band {
+  stroke: var(--night-3);
+  stroke-width: 3;
+  stroke-linecap: butt;
+}
+
+.art__drawing .is-road {
+  fill: none;
+  stroke: var(--night);
+  stroke-width: 13;
+}
+
+.art__drawing .is-dashed {
+  stroke-width: 1.8;
+  stroke-dasharray: 6 6;
+}
+
+/* Nothing to show yet: the artwork, a friendly line and, where it helps, what to do. */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.empty-state .art {
+  height: 150px;
+}
+
+.empty-state__body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+
+.empty-state p {
+  margin: 0;
+  color: var(--paper-soft);
+}
+
+/*
+ * A picture card. Artwork has the upper part to itself and the name stands below it on the card; a
+ * photo fills the card, with a dark fade under the name.
+ */
+.photo-tile {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(84px, 1fr) auto;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--night-2);
+  color: var(--paper);
+  text-decoration: none;
+}
+
+.photo-tile:active {
+  transform: scale(var(--press-scale));
+}
+
+.photo-tile > .art {
+  height: 100%;
+}
+
+/* Out of the rows' sizing: the box around it decides, never the drawing. */
+.photo-tile > .art svg {
+  height: 0;
+  min-height: 100%;
+}
+
+.photo-tile > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-tile__body {
+  position: relative;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 14px 12px;
+  overflow-wrap: break-word;
+}
+
+.photo-tile > img ~ .photo-tile__body {
+  margin-top: -44px;
+  padding-top: 54px;
+  background: linear-gradient(180deg, var(--night-a0), var(--night-a92) 48px);
+}

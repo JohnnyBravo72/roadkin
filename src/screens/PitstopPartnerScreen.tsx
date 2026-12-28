@@ -8,7 +8,7 @@ import { partnerLogoUrl, pitstopPartner, type PitstopPartner } from '../lib/api/
 import { partnerQuests, type QuestCard } from '../lib/api/quests'
 import { Km } from '../features/pitstop/LookFrom'
 import { useLookFrom } from '../features/pitstop/useLookFrom'
-import { Cover } from '../features/pitstop/Cover'
+import { categoryArt } from '../components/art/drawings'
 import { openState } from '../features/pitstop/hours'
 import { HoursTable, OpenChip } from '../features/pitstop/OpeningHours'
 import { useLiveNow } from '../features/live/liveContext'
@@ -67,7 +67,9 @@ export function PitstopPartnerScreen() {
   const only = places.length === 1 ? nearest?.item : undefined
   const title = partner ? partner.name : t('pitstop.partner.title')
   // None while its category is hidden: the page still opens, under Pitstop.
-  const category = useCategories()?.find((one) => one.slug === partner?.category)
+  const categories = useCategories()
+  const category = categories?.find((one) => one.slug === partner?.category)
+  const cover = partner?.coverPath ?? category?.coverPath
   const fallback = category ? pitstopServicePath(category.slug) : paths.pitstop
 
   return (
@@ -75,13 +77,11 @@ export function PitstopPartnerScreen() {
       title={title}
       eyebrow={category ? inLanguage(category.name, language) : t('nav.pitstop')}
       fallback={fallback}
-      hero={
-        <Cover
-          path={partner?.coverPath ?? category?.coverPath}
-          icon={category?.icon}
-          key={partner?.id}
-        />
-      }
+      hero={{
+        photo: cover ? partnerLogoUrl(cover) : null,
+        // Its category's drawing, once it is known there is no cover.
+        art: partner === undefined || !categories ? null : categoryArt(partner?.category ?? ''),
+      }}
     >
       {failed ? (
         <p className="form-msg" role="alert">

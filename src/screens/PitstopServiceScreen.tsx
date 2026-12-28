@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { partnerPath, paths, placePath } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
+import { categoryArt } from '../components/art/drawings'
 import { EmptyState } from '../components/art/EmptyState'
 import { SubScreen } from '../components/screen/SubScreen'
 import { shownCategories, type Category } from '../lib/api/categories'
@@ -15,7 +16,6 @@ import { Sponsored } from '../features/pitstop/Sponsored'
 import { PlaceActions } from '../features/pitstop/PlaceActions'
 import { LIST_LIMIT, nearestFirst, nearestPlace, needsPoint } from '../features/pitstop/services'
 import { inLanguage } from '../features/quests/questText'
-import { questCoverUrl } from '../lib/api/quests'
 import '../features/pitstop/Pitstop.css'
 
 type Loaded =
@@ -53,10 +53,15 @@ export function PitstopServiceScreen() {
       title={category ? inLanguage(category.name, i18n.language) : t('pitstop.services.title')}
       eyebrow={t('nav.pitstop')}
       fallback={paths.pitstop}
+      hero={
+        category === null || failed
+          ? undefined
+          : {
+              photo: category?.coverPath ? partnerLogoUrl(category.coverPath) : null,
+              art: category ? categoryArt(category.slug) : null,
+            }
+      }
     >
-      {category?.coverPath ? (
-        <img className="pitstop-cover" src={questCoverUrl(category.coverPath)} alt="" />
-      ) : null}
       {category ? (
         <ServiceList key={category.slug} category={category} />
       ) : failed ? (
@@ -128,7 +133,7 @@ function ServiceList({ category }: { category: Category }) {
       </p>
     )
   }
-  if (loaded.source === 'none') return <EmptyState icon="pin" text={t('pitstop.category.none')} />
+  if (loaded.source === 'none') return <EmptyState art="sign" text={t('pitstop.category.none')} />
   return (
     <>
       <LookFromControl look={look} />

@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { questListPath, questPath } from '../../app/paths'
-import { RoadArt } from '../../components/art/RoadArt'
-import type { IconName } from '../../components/icons/iconNames'
+import { Art } from '../../components/art/Art'
+import type { ArtName } from '../../components/art/drawings'
 import { myActiveQuests } from '../../lib/api/checkins'
 import {
   availableToday,
@@ -20,12 +20,8 @@ interface Hub {
   partner: QuestCard[]
 }
 
-function QuestPicture({ quest, icon }: { quest: QuestCard | undefined; icon: IconName }) {
-  return quest?.coverPath ? (
-    <img src={questCoverUrl(quest.coverPath)} alt="" />
-  ) : (
-    <RoadArt icon={icon} />
-  )
+function QuestPicture({ quest, art }: { quest: QuestCard | undefined; art: ArtName }) {
+  return quest?.coverPath ? <img src={questCoverUrl(quest.coverPath)} alt="" /> : <Art name={art} />
 }
 
 /**
@@ -115,7 +111,7 @@ export function QuestHub() {
                 to={questListPath(kind === 'thematic' ? 'thematic' : 'partners')}
                 className="photo-tile quest-tile"
               >
-                <QuestPicture quest={picture} icon={kind === 'thematic' ? 'flag' : 'trophy'} />
+                <QuestPicture quest={picture} art={kind === 'thematic' ? 'flag' : 'trophy'} />
                 <span className="photo-tile__body">
                   <b>
                     {t(kind === 'thematic' ? 'screens.quest.thematic' : 'screens.quest.partners')}
@@ -141,9 +137,9 @@ function NewestQuest({ quest }: { quest: QuestCard }) {
   const language = i18n.language
   const from = quest.partnerName ?? inLanguage(quest.themeName, language)
   return (
-    <Link to={questPath(quest.id)} className="quest-hero">
-      <QuestPicture quest={quest} icon="flag" />
-      <span className="quest-hero__body">
+    <Link to={questPath(quest.id)} className="photo-tile quest-hero">
+      <QuestPicture quest={quest} art="flag" />
+      <span className="photo-tile__body quest-hero__body">
         <span className="eyebrow">
           {[t('quests.hub.newest'), from].filter(Boolean).join(' · ')}
         </span>
@@ -169,7 +165,7 @@ function UnderWay({ quest, done }: { quest: QuestCard; done: number }) {
   return (
     <Link to={questPath(quest.id)} className="card quest-way">
       <span className="quest-way__picture">
-        <QuestPicture quest={quest} icon="flag" />
+        <QuestPicture quest={quest} art="flag" />
       </span>
       <span className="quest-way__body">
         <b>{inLanguage(quest.title, i18n.language)}</b>
