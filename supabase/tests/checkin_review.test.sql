@@ -5,12 +5,12 @@
 -- needs Docker). One transaction, rolled back.
 --
 -- Riders (68xx, which no other test file uses): A checks in at Rīga, then Liepāja at once (travel);
--- C fails 5 tries first (tries); M is a moderator; A is one too, for the "own case" check.
+-- C is flagged for travel by hand; M is a moderator; A is one too, for the "own case" check.
 begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(33);
+select plan(36);
 
 create function pg_temp.act_as(suffix text, level text default 'aal1') returns void language sql as $$
   select set_config('request.jwt.claims',
@@ -68,15 +68,21 @@ insert into public.quest_checkpoints (id, quest_id, position, name, photo_rule, 
 update public.quests set status = 'published' where id in (pg_temp.id('a1'), pg_temp.id('a2'));
 insert into public.push_subscriptions (rider_id, endpoint, p256dh, auth)
 values (pg_temp.rider('6803'), 'https://push.example.test/c-phone', repeat('a', 87), repeat('b', 22));
-insert into private.checkin_tries (rider_id, checkpoint_id, ok)
-select pg_temp.rider('6803'), pg_temp.id('c2'), false from generate_series(1, 5);
 
 set local role authenticated;
 select pg_temp.act_as('6801');
 select pg_temp.check_in('k1', pg_temp.id('c1'), 56.950, 24.100) = 'done' as riga;
 select pg_temp.check_in('k2', pg_temp.id('c2'), 56.510, 21.010) = 'done' as liepaja;
 select pg_temp.act_as('6803');
-select pg_temp.check_in('k3', pg_temp.id('c2'), 56.510, 21.010) = 'done' as tries;
+select set_config('t.k3', (select checkin::text from public.start_checkin(pg_temp.id('c2'), 56.510, 21.010, 10)), true);
+insert into storage.objects (bucket_id, name)
+values ('checkin-photos', '00000000-0000-4000-8000-000000006803/' || current_setting('t.k3') || '.webp');
+select pg_temp.act_as(null);
+reset role;
+update public.checkins set flags = array['travel'] where id = pg_temp.v('k3');
+set local role authenticated;
+select pg_temp.act_as('6803');
+select public.finish_checkin(pg_temp.v('k3')) = 'done' as flagged;
 select pg_temp.act_as(null);
 reset role;
 select set_config('t.ra', (select id::text from public.quest_runs where rider_id = pg_temp.rider('6801') and quest_id = pg_temp.id('a2')), true);
@@ -131,6 +137,22 @@ select is_empty($$ select 1 from public.checkins $$, '...and still reads no chec
 select pg_temp.act_as('6801', 'aal2');
 select is_empty($$ select 1 from public.checkin_review_queue() where display_name = 'Anna' $$,
   'A, a moderator too, never sees their own');
+
+-- ---------- nobody else to review it ----------
+select results_eq($$ select run_id, quest_title ->> 'en' from public.checkin_reviews_stuck() $$,
+  $$ values (pg_temp.v('ra'), 'Liepāja'::text) $$,
+  'While M has no authenticator app, nobody can review A''s own quest, and A is told');
+select pg_temp.act_as('6804', 'aal2');
+select is_empty($$ select 1 from public.checkin_reviews_stuck() $$,
+  'M hears nothing of it: M can review it now');
+select pg_temp.act_as(null);
+reset role;
+insert into auth.mfa_factors (id, user_id, friendly_name, factor_type, status, created_at, updated_at)
+values (pg_temp.id('f1'), pg_temp.rider('6804'), 'phone', 'totp', 'verified', now(), now());
+set local role authenticated;
+select pg_temp.act_as('6801', 'aal2');
+select is_empty($$ select 1 from public.checkin_reviews_stuck() $$,
+  'Once M has one, A''s quest just waits for M');
 
 -- ---------- a photo ----------
 select pg_temp.act_as('6804', 'aal2');
@@ -205,12 +227,6 @@ select ok(
   ),
   '...and never the reason'
 );
-set local role authenticated;
-select pg_temp.act_as('6803');
--- An hour later: the failed tries no longer count.
-select pg_temp.act_as(null);
-reset role;
-delete from private.checkin_tries where rider_id = pg_temp.rider('6803');
 set local role authenticated;
 select pg_temp.act_as('6803');
 select is(pg_temp.check_in('k4', pg_temp.id('c2'), 56.510, 21.010), 'done', 'C checks in there again');

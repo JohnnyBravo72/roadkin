@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/icons/Icon'
 import type { LngLat } from '../map/mapStyle'
 import type { PositionProblem } from '../map/usePhonePosition'
-import { kmBetween, roundedKm } from './distance'
+import { kmBetween, nearMetres } from './distance'
 
 /**
  * Distance from you on the Quest tab (M9 task 4): asks for the phone's position only on a tap
@@ -48,14 +48,17 @@ export function FromYouControl({
   )
 }
 
-/** "12 km from you", or "Less than 1 km from you". */
+/** "12 km from you", or "340 m from you". */
 export function FromYou({ phone, place }: { phone: LngLat | null; place: LngLat | null }) {
   const { t } = useTranslation()
   if (!phone || !place) return null
-  const km = roundedKm(kmBetween(phone, place))
+  const km = kmBetween(phone, place)
+  const metres = nearMetres(km)
   return (
     <span className="quest-from-you num">
-      {km === 0 ? t('quests.near.under1') : t('quests.near.km', { count: km })}
+      {metres === null
+        ? t('quests.near.km', { count: Math.round(km) })
+        : t('quests.near.metres', { metres })}
     </span>
   )
 }

@@ -5,6 +5,7 @@ import { useToast } from '../../components/toast/toastContext'
 import {
   answerCheckinReview,
   checkinReviewQueue,
+  stuckReviews,
   type QuestReview,
 } from '../../lib/api/checkinReview'
 import { useOnline } from '../../pwa/useOnline'
@@ -67,6 +68,41 @@ export function CheckinReviews() {
           />
         ))}
       </ul>
+    </section>
+  )
+}
+
+/** The staff member's own quests that nobody else can review: said, never left silently (D92). */
+export function StuckReviews() {
+  const { t, i18n } = useTranslation()
+  const [stuck, setStuck] = useState<{ runId: string; questTitle: Record<string, string> }[]>([])
+
+  useEffect(() => {
+    let current = true
+    void stuckReviews().then((result) => {
+      if (current && result.ok) setStuck(result.value)
+    })
+    return () => {
+      current = false
+    }
+  }, [])
+
+  if (stuck.length === 0) return null
+  return (
+    <section className="admin-section" aria-labelledby="admin-stuck">
+      <h2 className="h-m" id="admin-stuck">
+        {t('admin.checkins.stuck.title')}
+      </h2>
+      <div className="form-msg" role="status">
+        <Icon name="alert" />
+        <span>
+          {t('admin.checkins.stuck.text', {
+            quests: new Intl.ListFormat(i18n.language).format(
+              stuck.map(({ questTitle }) => inLanguage(questTitle, i18n.language)),
+            ),
+          })}
+        </span>
+      </div>
     </section>
   )
 }
@@ -139,7 +175,7 @@ function ReviewCard({ review, onChanged }: { review: QuestReview; onChanged: () 
                       km: checkin.previousKm.toLocaleString(lang),
                       minutes: checkin.previousMinutes ?? 0,
                     })
-                  : t(`admin.checkins.flags.${flag}`)}
+                  : t('admin.checkins.flags.travel')}
               </p>
             ))}
             {checkin.hasPhoto ? <ReportedPhoto checkinId={checkin.id} /> : null}

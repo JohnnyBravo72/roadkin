@@ -7,7 +7,7 @@ import { call, type KinApiResult } from './kin'
  * their own; their photos open through openCheckinPhoto (moderation.ts), audited, 60 seconds.
  */
 
-export type CheckinFlag = 'travel' | 'tries'
+export type CheckinFlag = 'travel'
 
 export interface ReviewCheckin {
   id: string
@@ -34,7 +34,7 @@ export interface QuestReview {
   checkins: ReviewCheckin[]
 }
 
-const FLAGS: readonly CheckinFlag[] = ['travel', 'tries']
+const FLAGS: readonly CheckinFlag[] = ['travel']
 
 function texts(value: unknown): Record<string, string> {
   return value && typeof value === 'object' ? (value as Record<string, string>) : {}
@@ -78,6 +78,24 @@ export async function checkinReviewQueue(): Promise<KinApiResult<QuestReview[]>>
       riderHandle: row.handle,
       startedAt: row.started_at,
       checkins: Array.isArray(row.checkins) ? row.checkins.flatMap(checkinOf) : [],
+    })),
+  }
+}
+
+/**
+ * The staff member's own quests that wait while no other staff member can review them (D92): one
+ * who isn't suspended and has an authenticator app set up.
+ */
+export async function stuckReviews(): Promise<
+  KinApiResult<{ runId: string; questTitle: Record<string, string> }[]>
+> {
+  const result = await call(() => supabase().rpc('checkin_reviews_stuck'))
+  if (!result.ok) return result
+  return {
+    ok: true,
+    value: (result.value ?? []).map((row) => ({
+      runId: row.run_id,
+      questTitle: texts(row.quest_title),
     })),
   }
 }

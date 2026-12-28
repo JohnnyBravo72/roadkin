@@ -18,7 +18,7 @@ import {
 } from '../../lib/api/moderation'
 import { GroupBadge } from '../groups/GroupRow'
 import { DeleteMessageSheet } from './DeleteMessageSheet'
-import { CheckinReviews } from './CheckinReviews'
+import { CheckinReviews, StuckReviews } from './CheckinReviews'
 import { ReportedPhoto } from './ReportedPhoto'
 import { ResetGroupSheet } from './ResetGroupSheet'
 import { useOnline } from '../../pwa/useOnline'
@@ -45,6 +45,7 @@ export function Moderation() {
 
   return (
     <>
+      {state.status === 'ready' ? <StuckReviews /> : null}
       <section className="admin-section" aria-labelledby="admin-queue">
         <h2 className="h-m" id="admin-queue">
           {t('admin.queue.title')}

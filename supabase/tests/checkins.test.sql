@@ -1,5 +1,6 @@
--- Quest check-ins (M10 task 1; supabase/migrations/*_checkins.sql): the server decides with one
--- reading (open quest, own run, order, accuracy 50 m, the checkpoint's radius, 20 tries an hour),
+-- Quest check-ins (M10 task 1; supabase/migrations/*_checkins.sql, *_checkin_gps.sql): the server
+-- decides with one reading (open quest, own run, order, accuracy 100 m, the checkpoint's radius with
+-- up to 50 m for the reading's error, 300 far tries an hour),
 -- keeps only the distance and accuracy, and gives 10 minutes for a photo from the rider's own
 -- folder; finish_checkin needs it. Runs in CI on every push (npm run test:db locally, which needs
 -- Docker). One transaction, rolled back.
@@ -11,7 +12,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(42);
+select plan(49);
 
 create function pg_temp.act_as(suffix text) returns void language sql as $$
   select set_config('request.jwt.claims',
@@ -121,8 +122,14 @@ select results_eq(
   $$ values ('too_far'::text, true) $$,
   'About 500 m away: too far, with how far'
 );
-select is((select result from public.start_checkin(pg_temp.id('c1'), 56.950, 24.100, 80)), 'poor_accuracy',
-  'Accurate only to 80 m: not good enough');
+select is((select result from public.start_checkin(pg_temp.id('c1'), 56.950, 24.100, 101)), 'poor_accuracy',
+  'Accurate only to 101 m: not good enough');
+-- 0.0021 degrees of latitude are about 234 m; the radius is 200 m.
+select is((select result from public.start_checkin(pg_temp.id('c1'), 56.9521, 24.100, 20)), 'too_far',
+  '234 m away and accurate to 20 m: surely outside the 200 m');
+-- 0.0024 degrees are about 267 m.
+select is((select result from public.start_checkin(pg_temp.id('c1'), 56.9524, 24.100, 100)), 'too_far',
+  '267 m away and accurate to 100 m: at most 50 m are allowed for the error');
 select is_empty($$ select 1 from public.checkins $$, '...and neither kept anything');
 select throws_ok($$ select * from public.start_checkin(pg_temp.id('c1'), 91, 24.1, 10) $$,
   '22023', 'checkin.place', 'No reading off the globe');
@@ -133,6 +140,17 @@ select results_eq(
   $$ values (0, 10, 'awaiting_photo'::text, true) $$,
   'It keeps the distance and accuracy, and 10 minutes for the photo'
 );
+
+-- The same reading with a poorer accuracy: the rider may well be within the 200 m.
+select is((select result from public.start_checkin(pg_temp.id('c1'), 56.9521, 24.100, 100)), 'ok',
+  '234 m away and accurate to 100 m: there');
+select results_eq(
+  $$ select distance_m::integer between 230 and 238, accuracy_m::integer from public.checkins
+     where status = 'awaiting_photo' $$,
+  $$ values (true, 100) $$,
+  '...keeping the distance as it was read, and the accuracy'
+);
+select is(pg_temp.check_in('k1', pg_temp.id('c1'), 56.9500, 24.1000), 'ok', 'Read again, it is the live one');
 
 -- ---------- the photo ----------
 select lives_ok($$ select pg_temp.upload('k1') $$, 'A uploads the photo into their own folder');
@@ -211,20 +229,26 @@ select results_eq(
 -- ---------- tries ----------
 select pg_temp.act_as(null);
 reset role;
+select is(
+  (select count(*)::integer from private.checkin_tries where rider_id = pg_temp.rider('6601')), 3,
+  'Only A''s three far tries were counted: no poor reading, no check-in');
 insert into private.checkin_tries (rider_id, checkpoint_id, ok)
-select pg_temp.rider('6602'), pg_temp.id('c1'), false from generate_series(1, 20);
+select pg_temp.rider('6602'), pg_temp.id('c1'), false from generate_series(1, 300);
 insert into private.checkin_tries (rider_id, checkpoint_id, ok)
-select pg_temp.rider('6603'), pg_temp.id('c1'), false from generate_series(1, 5);
+select pg_temp.rider('6603'), pg_temp.id('c1'), false from generate_series(1, 299);
 set local role authenticated;
 select pg_temp.act_as('6602');
 select is((select result from public.start_checkin(pg_temp.id('c1'), 56.950, 24.100, 10)), 'too_many_tries',
-  '20 tries in an hour: no more for now');
+  '300 far tries in an hour: no more for now');
 select pg_temp.act_as('6603');
 -- Separate statements: one statement doesn't see what its own function calls wrote.
 select is((select result from public.start_checkin(pg_temp.id('c1'), 56.950, 24.100, 10)), 'ok',
-  'After 5 failed tries at a checkpoint, C still checks in...');
-select is((select flags from public.checkins where rider_id = pg_temp.rider('6603')), array['tries'],
-  '...flagged for the tries');
+  'After 299 far tries at a checkpoint, C still checks in...');
+select is((select flags from public.checkins where rider_id = pg_temp.rider('6603')), '{}'::text[],
+  '...and tries alone flag nothing');
+select throws_ok(
+  $$ select * from public.checkin_reviews_stuck() $$, '42501', 'moderation.forbidden',
+  'A rider can''t ask about reviews');
 
 -- ---------- leaving, and the account ----------
 select set_config('t.r2', public.start_quest(pg_temp.id('a2'))::text, true);

@@ -79,7 +79,9 @@ export async function myQuestProgress(
   const checkpoints: Record<string, CheckpointState> = {}
   const now = Date.now()
   for (const one of checkins.value ?? []) {
-    if (one.status === 'done') checkpoints[one.checkpoint_id] = 'done'
+    // Flagged ones that a review approved count like any other.
+    if (one.status === 'done' || (one.status === 'flagged' && row.review === 'approved'))
+      checkpoints[one.checkpoint_id] = 'done'
     else if (one.status === 'flagged') checkpoints[one.checkpoint_id] = 'checking'
     else if (new Date(one.photo_due_by).getTime() > now)
       checkpoints[one.checkpoint_id] = 'awaitingPhoto'
@@ -111,7 +113,7 @@ const ANSWERS: Record<string, Exclude<CheckinAnswer['result'], 'ok' | 'tooFar'>>
   closed: 'closed',
 }
 
-/** Checks in with one reading of the phone's position, taken at the shot. */
+/** Checks in with one reading of the phone's position. */
 export async function startCheckin(
   checkpoint: string,
   at: { lat: number; lng: number; accuracy: number },
