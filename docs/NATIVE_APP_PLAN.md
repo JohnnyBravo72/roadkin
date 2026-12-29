@@ -48,7 +48,18 @@ Samsung, Android 17, 51 minutes. **Battery saver was on.** 0 readings in the 44 
 
 **Built now, for the test only** (0.9.45, project owner, 29 Dec 2026): the report has battery saver and the phone's rule for location at the start and at every change, and says "No readings with the screen off" when there were none. The emulator test records under Android's own rule and under a strict one.
 
-**To build after the repeat** (project owner, 29 Dec 2026):
+### Two drives with 0.9.45 (29 Dec 2026): battery saver was the cause
+Same phone, unlocked only at the start and the end.
+- **Battery saver on**: the phone reports rule 1, GPS stops with the screen off. 0 readings in 6 min 40 s.
+- **Battery saver off**: 545 readings in 11 min 8 s, about one a second. One gap of 2 min 4 s, its ends about 20 m apart.
+
+**What the gap was isn't known.** Not our recorder: it asks for every reading, however short the distance. Not Android's own pause for a phone that lies still either: in its source that needs deep sleep, and leaves out requests of the highest accuracy, which ours is. That leaves weak signal, or something of Samsung's. No reading was inaccurate (over 50 m), which speaks a little against weak signal.
+
+**Built** (0.9.47): the warning below, and an explanation under each gap in the report. The recorder notes every 10 s whether GPS is on, satellites in view and used, the strongest signal, how old Android's own last GPS position is, and deep sleep; no position in it. The report then names the likely cause: weak GPS, a GPS the phone paused, positions Android kept to itself, or a recorder that was asleep.
+
+**N3 isn't passed yet**, but good enough to go on with N2 (project owner). One more drive of 30 minutes or longer, with a long stop, decides it. The app's battery limits stay as they are; "Unrestricted" is tested only if that drive has gaps while moving. A locked phone is not a gap by itself in the app: only missing readings are.
+
+**The warning** (project owner, 29 Dec 2026; built):
 1. **Warn by the phone's rule, not by battery saver alone.** Battery saver on and a rule that stops or holds back GPS with the screen off (1, 2 or 4): warn. A rule that leaves a recorder like ours alone (0 or 3): don't. Also warn where the rule can't be read (Android 8; agreed the same day).
 2. **Before a recording starts**: the sentence, a main button to the phone's battery saver settings, and a second one that starts anyway. The rule is read again when the rider comes back.
 
@@ -59,7 +70,7 @@ Samsung, Android 17, 51 minutes. **Battery saver was on.** 0 readings in the 44 
 | RU (to be read by a Russian speaker) | Включён режим энергосбережения. С выключенным экраном эта поездка не запишется. | Выключить | Всё равно начать |
 
 3. **If it comes on during a ride** (also by itself at a low battery): the recording's notification says so, without sound, and changes back when it is off.
-4. **The app's own battery limits**: the same two, only if the repeat shows they matter.
+4. **The app's own battery limits**: the same two, only if a drive shows they matter.
 
 ## Tasks: 8, plus 2 in reserve
 

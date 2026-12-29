@@ -1,10 +1,13 @@
 package lv.roadkin.app;
 
 import android.Manifest;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.location.LocationManager;
 import android.os.Build;
+import android.os.PowerManager;
+import android.provider.Settings;
 import androidx.core.content.ContextCompat;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
@@ -87,6 +90,26 @@ public class PhoneRecorderPlugin extends Plugin {
         } catch (RuntimeException refused) {
             call.reject(refused.getClass().getSimpleName(), "refused");
         }
+    }
+
+    /** Whether battery saver would stop a recording once the screen is off, on this phone. */
+    @PluginMethod
+    public void saver(PluginCall call) {
+        PowerManager power = (PowerManager) getContext().getSystemService(Context.POWER_SERVICE);
+        JSObject answer = new JSObject();
+        answer.put("stops", RecorderService.stopsWithScreenOff(power));
+        call.resolve(answer);
+    }
+
+    /** The phone's battery saver page; its settings where the phone has no such page. */
+    @PluginMethod
+    public void openSaver(PluginCall call) {
+        try {
+            getActivity().startActivity(new Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS));
+        } catch (ActivityNotFoundException | SecurityException none) {
+            getActivity().startActivity(new Intent(Settings.ACTION_SETTINGS));
+        }
+        call.resolve();
     }
 
     @PluginMethod

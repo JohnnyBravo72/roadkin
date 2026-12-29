@@ -793,3 +793,12 @@ Version 0.9.46 · **Waiting** · either phone, outdoors in daylight if you can
 
 1. Sign out, or open RoadKin in a private window, and watch Sign in for one round of the clip (6 seconds): every text can be read the whole time, also "or" and "New rider?".
 2. The clip still looks like a ride and not just a dark screen. If it is too dark for your taste, say so.
+
+### 95. The drive that decides N3
+Version 0.9.47 (test app) · **Waiting** · your Android phone, 30 minutes or longer
+
+1. Turn battery saver on and tap Start recording: RoadKin says that this ride won't be recorded with the screen off. "Turn it off" opens the phone's settings. Turn it off there and go back: the warning is gone.
+2. Tap Start recording, lock the phone and put it away, not charging. Leave the app's battery settings as they are.
+3. Drive for 30 minutes or longer, with one stop of 10 minutes or more on the way. Note when you stopped and drove on.
+4. Parked again: unlock, stop, enter the odometer's km, copy the report and send it with the times of the stop.
+5. If you like, at home: start a recording and turn battery saver on. The notification says that the ride isn't recorded with the screen off, without a sound, and changes back when you turn it off.

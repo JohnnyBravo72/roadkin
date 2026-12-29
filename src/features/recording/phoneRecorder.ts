@@ -1,4 +1,4 @@
-import type { TestEvent, TestEventKind } from './session'
+import type { GpsCheck, TestEvent, TestEventKind } from './session'
 import type { Fix } from './track'
 
 /**
@@ -26,6 +26,10 @@ export interface PhoneRecorder {
   stop: () => Promise<unknown>
   read: (from: number) => Promise<RecorderLines>
   clear: () => Promise<unknown>
+  /** Battery saver is on, and this phone then stops GPS once the screen is off. */
+  saverStops: () => Promise<boolean>
+  /** Opens the phone's own battery saver page. */
+  openSaver: () => Promise<unknown>
 }
 
 /** The recorder of the Android app, or null in a browser. */
@@ -39,6 +43,8 @@ export function phoneRecorder(): PhoneRecorder | null {
     stop: () => call('stop'),
     read: (from) => call('read', { from }) as Promise<RecorderLines>,
     clear: () => call('clear'),
+    saverStops: async () => ((await call('saver')) as { stops: boolean }).stops,
+    openSaver: () => call('openSaver'),
   }
 }
 
@@ -56,12 +62,21 @@ const EVENTS: Record<string, TestEventKind> = {
   batterySaver: 'batterySaver',
   locationRule: 'locationRule',
   batteryLimits: 'batteryLimits',
+  deepSleep: 'deepSleep',
 }
 
-/** Reads the recorder's lines ("P,time,lat,lon,accuracy" and "E,time,kind[,detail]"). */
-export function parseLines(text: string): { fixes: Fix[]; events: TestEvent[] } {
+/**
+ * Reads the recorder's lines: "P,time,lat,lon,accuracy", "E,time,kind[,detail]" and "G,time,…",
+ * how the GPS was doing (RecorderService.java, gps()).
+ */
+export function parseLines(text: string): {
+  fixes: Fix[]
+  events: TestEvent[]
+  gps: GpsCheck[]
+} {
   const fixes: Fix[] = []
   const events: TestEvent[] = []
+  const gps: GpsCheck[] = []
   for (const line of text.split('\n')) {
     const [type, time, a = '', b, c] = line.split(',')
     const t = Number(time)
@@ -69,9 +84,16 @@ export function parseLines(text: string): { fixes: Fix[]; events: TestEvent[] } 
     if (type === 'P') {
       const fix = { t, lat: Number(a), lon: Number(b), acc: Number(c) }
       if (Object.values(fix).every(Number.isFinite)) fixes.push(fix)
+    } else if (type === 'G') {
+      const [on, inView, used, strongest, statusAgeS, androidAgeS, , readingAgeS] = line
+        .split(',')
+        .slice(2)
+        .map(Number)
+      const check = { inView, used, strongest, statusAgeS, androidAgeS, readingAgeS }
+      if (Object.values(check).every(Number.isFinite)) gps.push({ t, on: on === 1, ...check })
     } else if (type === 'E' && EVENTS[a]) {
       events.push(b === undefined ? { t, kind: EVENTS[a] } : { t, kind: EVENTS[a], detail: b })
     }
   }
-  return { fixes, events }
+  return { fixes, events, gps }
 }

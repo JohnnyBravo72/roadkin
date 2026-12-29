@@ -1757,7 +1757,12 @@
     "waiting_other": "{{count}} rides are waiting on this phone to be sent.",
     "refused_one": "{{count}} ride couldn't be saved.",
     "refused_other": "{{count}} rides couldn't be saved.",
-    "dropRefused": "Delete from this phone"
+    "dropRefused": "Delete from this phone",
+    "saver": {
+      "text": "Battery saver is on. With the screen off, this ride won't be recorded.",
+      "turnOff": "Turn it off",
+      "start": "Start anyway"
+    }
   },
   "rides": {
     "title": "Your rides",

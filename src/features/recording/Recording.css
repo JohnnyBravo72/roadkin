@@ -332,3 +332,13 @@
 .ride-map__note {
   margin-top: 8px;
 }
+
+/* Before a recording in the Android app: battery saver would stop it with the screen off. */
+.saver-warning {
+  display: grid;
+  gap: 12px;
+}
+
+.saver-warning p {
+  margin: 0;
+}

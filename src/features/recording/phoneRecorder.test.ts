@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { parseLines, phoneRecorder } from './phoneRecorder'
 import { buildPhoneReport, phoneGaps, screenOffSpans } from './phoneReport'
-import type { TestSession } from './session'
+import type { GpsCheck, TestSession } from './session'
 
 const T = Date.UTC(2026, 11, 30, 10)
 const MIN = 60_000
@@ -63,6 +63,8 @@ describe('parseLines', () => {
       `E,${T + 2000},screenOff`,
       `E,${T + 2000},somethingNew`,
       `P,${T + 3000},broken`,
+      `G,${T + 10_000},1,14,3,22,1,9,0,8`,
+      `G,${T + 20_000},1,14`,
       '',
     ].join('\n')
     expect(parseLines(text)).toEqual({
@@ -70,6 +72,18 @@ describe('parseLines', () => {
       events: [
         { t: T, kind: 'recorderStarted', detail: 'samsung Android 16' },
         { t: T + 2000, kind: 'screenOff' },
+      ],
+      gps: [
+        {
+          t: T + 10_000,
+          on: true,
+          inView: 14,
+          used: 3,
+          strongest: 22,
+          statusAgeS: 1,
+          androidAgeS: 9,
+          readingAgeS: 8,
+        },
       ],
     })
   })
@@ -149,5 +163,69 @@ describe('the locked-phone report', () => {
     expect(screenOffSpans([{ t: T, kind: 'screenOff' }], T + MIN)).toEqual([
       { from: T, to: T + MIN },
     ])
+  })
+})
+
+describe('why there was a gap', () => {
+  /** A gap from 5 to 7 minutes, and what the recorder noted every 10 s all along. */
+  function gapped(during: (since: number) => Partial<GpsCheck> | null, moved = true) {
+    const gps: GpsCheck[] = []
+    for (let s = 10; s < 20 * 60; s += 10) {
+      const since = s - 5 * 60
+      const inGap = since > 0 && since < 120
+      const note = inGap ? during(since) : {}
+      if (note)
+        gps.push({
+          t: T + s * 1000,
+          on: true,
+          inView: 20,
+          used: 12,
+          strongest: 38,
+          statusAgeS: 0,
+          androidAgeS: inGap ? since : 0,
+          readingAgeS: inGap ? since : 0,
+          ...note,
+        })
+    }
+    const after = ride(7, 20)
+    const fixes = moved ? [...ride(0, 5), ...after] : [...ride(0, 5), ...after.map(still)]
+    return buildPhoneReport(session({ fixes, gps }), null)
+  }
+  /** The ride goes on from where the gap began: 120 s at 15 m less. */
+  const still = (fix: { t: number; lat: number; lon: number; acc: number }) => ({
+    ...fix,
+    lat: fix.lat - (120 * 15) / 111_195,
+  })
+
+  it('weak GPS: it was on, with too few satellites', () => {
+    const text = gapped(() => ({ inView: 9, used: 2, strongest: 21 }))
+    expect(text).toContain('1800 m between its ends (moved); accuracy 5 m before, 5 m after')
+    expect(text).toContain('Satellites: 9 in view, 2 used, strongest 21 dB')
+    expect(text).toContain('Likely cause: weak GPS: too few satellites')
+  })
+
+  it('a paused GPS: the phone said it was off, or told nothing any more', () => {
+    expect(gapped(() => ({ on: false }), false)).toContain(
+      'Likely cause: the phone paused its GPS while it stood still',
+    )
+    const silent = gapped((since) => ({ statusAgeS: since }))
+    expect(silent).toMatch(/Likely cause: the phone paused its GPS$/m)
+    expect(silent).toContain('Satellites: the phone told nothing')
+  })
+
+  it('positions Android had, but kept', () => {
+    expect(gapped(() => ({ androidAgeS: 0 }))).toContain(
+      "Likely cause: Android had positions, but didn't pass them on to RoadKin",
+    )
+  })
+
+  it('a recorder that was asleep itself', () => {
+    expect(gapped(() => null)).toContain('Likely cause: the phone put RoadKin to sleep')
+  })
+
+  it("doesn't guess: enough satellites, or a recording without the notes", () => {
+    expect(gapped(() => ({}))).toContain('Likely cause: not clear')
+    const old = session({ fixes: [...ride(0, 5), ...ride(7, 20)] })
+    expect(buildPhoneReport(old, null)).toContain('Likely cause: not known')
   })
 })

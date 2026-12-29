@@ -4,6 +4,7 @@ import {
   clearSession,
   loadSession,
   saveSession,
+  type GpsCheck,
   type TestEvent,
   type TestEventKind,
   type TestSession,
@@ -19,9 +20,10 @@ const STARTING_MS = 5000
 interface Lines {
   fixes: Fix[]
   events: TestEvent[]
+  gps: GpsCheck[]
   next: number
 }
-const NO_LINES: Lines = { fixes: [], events: [], next: 0 }
+const NO_LINES: Lines = { fixes: [], events: [], gps: [], next: 0 }
 
 /**
  * The recording test in the Android app (N3): the app's own recorder writes every reading, also with
@@ -67,10 +69,11 @@ export function usePhoneRecordingTest(): RecordingTest {
         const answer = await recorder.read(all.next)
         running = answer.running
         if (answer.next === all.next) break
-        const { fixes, events } = parseLines(answer.text)
+        const { fixes, events, gps } = parseLines(answer.text)
         all = {
           fixes: [...all.fixes, ...fixes],
           events: [...all.events, ...events],
+          gps: [...all.gps, ...gps],
           next: answer.next,
         }
       }
@@ -204,6 +207,7 @@ export function usePhoneRecordingTest(): RecordingTest {
       run && {
         ...run,
         fixes: lines.fixes,
+        gps: lines.gps,
         events: [...run.events, ...lines.events].sort((a, b) => a.t - b.t),
       },
     [run, lines],

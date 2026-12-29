@@ -1778,7 +1778,12 @@
     "refused_zero": "{{count}} braucienu neizdevās saglabāt.",
     "refused_one": "{{count}} braucienu neizdevās saglabāt.",
     "refused_other": "{{count}} braucienus neizdevās saglabāt.",
-    "dropRefused": "Dzēst no šī telefona"
+    "dropRefused": "Dzēst no šī telefona",
+    "saver": {
+      "text": "Ieslēgts enerģijas taupīšanas režīms. Ar izslēgtu ekrānu šis brauciens netiks ierakstīts.",
+      "turnOff": "Izslēgt",
+      "start": "Sākt tik un tā"
+    }
   },
   "rides": {
     "title": "Tavi braucieni",
