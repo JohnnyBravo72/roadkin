@@ -20,7 +20,7 @@ import { mockSupabaseAuth, startSignedIn } from './supabaseMock'
  * first, a badge's sheet with how to earn it, and the "New badge" moment, once. What earns a badge
  * is the database's rule (supabase/tests/badges.test.sql).
  */
-test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
+test.use({ storageState: { cookies: [], origins: [] } })
 
 /** A Riga day this many days from today, as yyyy-mm-dd. */
 const day = (offset: number) =>

@@ -22,7 +22,7 @@ import { mockSupabaseAuth, startSignedIn } from './supabaseMock'
  * Directions to the meeting point. At 390×844 in English; every language: signedInScreens.spec.ts.
  * A fake Supabase and a fake OpenFreeMap answer.
  */
-test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
+test.use({ storageState: { cookies: [], origins: [] } })
 
 const HOUR = 3_600_000
 const h1 = (page: Page) => page.getByRole('heading', { level: 1 })

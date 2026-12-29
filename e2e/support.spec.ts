@@ -15,8 +15,6 @@ import {
  * Settings › Help and support (M13 task 4; RK-131, RK-132, RK-214): Call 112 first, the common
  * questions, and the two emails to the team, which say nothing about the rider.
  */
-test.use({ reducedMotion: 'reduce' })
-
 test('a guest reaches Help from Settings: Call 112 first, and a question opens its answer', async ({
   page,
 }) => {

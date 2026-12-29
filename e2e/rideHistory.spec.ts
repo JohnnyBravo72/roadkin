@@ -21,7 +21,7 @@ import { mockSupabaseAuth, startSignedIn } from './supabaseMock'
  * Ride history, a recorded ride's page and Settings › Ride and recording (M8 task 3, part 2; RK-109,
  * RK-110, RK-174, RK-213), and who else sees the rides (task 5; RK-207, RK-208). The recording itself: record.spec.ts.
  */
-test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
+test.use({ storageState: { cookies: [], origins: [] } })
 
 const at = (iso: string) => Date.parse(iso) / 1000
 const row = (id: number, extra: Partial<RideRow> = {}): RideRow => ({

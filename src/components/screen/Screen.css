@@ -415,10 +415,18 @@
   margin-top: calc(146px - var(--touch-min) + 14px);
 }
 
-/* Pitstop's drawings: whole, on the page itself, between the first row and the name. */
-.has-own-art .sub-hero > * {
-  position: absolute;
-  inset: calc(var(--first-row) + var(--touch-min) + 4px) 0 auto;
+/*
+ * Pitstop's drawings: across the whole screen from its very top, half as high as wide, behind Back
+ * and SOS and never behind the title. The per cent here is of the text's width.
+ */
+.has-own-art .sub-hero {
+  height: auto;
+}
+
+.has-own-art > .sub-head {
+  margin-top: calc(
+    (100% + var(--gut-l) + var(--gut-r)) / 2 - var(--first-row) - var(--touch-min) + 14px
+  );
 }
 
 /* A page's facts under its name, as chips: how far, open now, km, stops, points. */

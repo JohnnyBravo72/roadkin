@@ -32,7 +32,7 @@ import { mockSupabaseAuth, RIDER, startSignedIn } from './supabaseMock'
  * (part 3): why, for its writer, and a review. Who reads what, the limits and blocks are the
  * database's rules (supabase/tests/group_chat.test.sql, message_removals.test.sql).
  */
-test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
+test.use({ storageState: { cookies: [], origins: [] } })
 
 const sheet = (page: Page) => page.getByRole('dialog')
 const OSKARS = '00000000-0000-4000-8000-0000000000c1'

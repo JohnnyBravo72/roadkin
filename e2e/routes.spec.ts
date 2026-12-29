@@ -23,8 +23,6 @@ import { mockSupabaseAuth, startSignedIn } from './supabaseMock'
  * with its filters and a route's page for everyone (D32); Save, Saved routes, Post as a ride-out
  * and Challenge friends for a signed-in rider; Top › Routes. Nothing about time or speed (RK-150).
  */
-test.use({ reducedMotion: 'reduce' })
-
 const COAST = '00000000-0000-4000-8000-0000000000a1'
 const CASTLES = '00000000-0000-4000-8000-0000000000a2'
 const DRAFT = '00000000-0000-4000-8000-0000000000a3'

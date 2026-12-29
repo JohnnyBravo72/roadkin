@@ -22,7 +22,7 @@ import { currentToken, expireSession, mockSupabaseAuth, RIDER, startSignedIn } f
  * opened. A fake Supabase answers and a fake Realtime sends the empty signal. Who is told is the
  * database's rule: supabase/tests/ride_outs_live.test.sql.
  */
-test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
+test.use({ storageState: { cookies: [], origins: [] } })
 
 const h1 = (page: Page) => page.getByRole('heading', { level: 1 })
 const toast = (page: Page) => toastRegion(page).locator('.toast.is-on')

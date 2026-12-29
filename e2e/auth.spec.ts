@@ -382,8 +382,6 @@ test.describe('signing out (390×844)', () => {
 })
 
 test.describe('Sign in steps at 390×844', () => {
-  test.use({ reducedMotion: 'reduce' })
-
   for (const lang of ['en', 'lv']) {
     test(`every step fits, with 44 px touch targets, no SOS pill and "Call 112" (${lang})`, async ({
       page,

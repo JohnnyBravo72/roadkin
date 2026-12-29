@@ -3,32 +3,40 @@
  * the copies the app ships: npm run pitstop-art
  *
  * The originals have a solid dark background. It is taken out: each pixel becomes the drawing's ink
- * over a transparent one, so no box shows on a card or in a page's header. Then every drawing is
- * trimmed and scaled until all cover about the same area on one 660 × 284 sheet, standing on its
- * lower edge: up to 220 px wide that is still a full pixel for each of a 3x phone's.
+ * over a transparent one, so no box shows on a card or in a page's header. Each drawing gets one 2:1
+ * picture as wide as a tile, and the page's header shows the same one across the screen. The originals
+ * have about 570 px for that: they are doubled here and their edges drawn sharp again, which looks
+ * better on a 3x phone than what the browser makes of them.
  */
 import { mkdir, stat } from 'node:fs/promises'
 import sharp from 'sharp'
 
 const FROM = 'docs/inputs/pitstop-art'
 const TO = 'src/assets/pitstop'
-const SHEET = { width: 660, height: 284 }
-/** The area every trimmed drawing is scaled to, in square pixels of the sheet. */
-const AREA = 168_000
+const SHEET = { width: 1120, height: 560 }
 
-const DRAWINGS: Record<string, string> = {
-  eat: 'Places to eat',
-  stay: 'Places to stay',
-  instructor: 'Instructors',
-  shop: 'Shops',
-  service: 'Service',
-  school: 'Moto schools',
-  rent: 'Rent',
-  tow: 'Bike evacuation',
+/**
+ * The part of the original each one shows, twice as wide as high. The café, the shop and the gear are
+ * cut off in the original: that side lies exactly on the picture's edge. A whole subject keeps room
+ * around it, also where the frame reaches past the original (left or top below 0).
+ * `fades`: cut off at the bottom too, where the name follows, so it goes out softly there.
+ */
+const DRAWINGS: Record<
+  string,
+  { name: string; left: number; top: number; width: number; fades?: true }
+> = {
+  eat: { name: 'Places to eat', left: 128, top: 16, width: 524 },
+  stay: { name: 'Places to stay', left: 78, top: -2, width: 556 },
+  instructor: { name: 'Instructors', left: 32, top: -8, width: 640 },
+  shop: { name: 'Shops', left: 84, top: 13, width: 552 },
+  service: { name: 'Service', left: 54, top: -14, width: 576, fades: true },
+  school: { name: 'Moto schools', left: 76, top: -8, width: 580 },
+  rent: { name: 'Rent', left: 94, top: -4, width: 580 },
+  tow: { name: 'Bike evacuation', left: 58, top: -14, width: 598 },
 }
 
 await mkdir(TO, { recursive: true })
-for (const [slug, name] of Object.entries(DRAWINGS)) {
+for (const [slug, { name, left, top, width, fades }] of Object.entries(DRAWINGS)) {
   const { data, info } = await sharp(`${FROM}/${name}.png`)
     .removeAlpha()
     .raw()
@@ -47,7 +55,6 @@ for (const [slug, name] of Object.entries(DRAWINGS)) {
   )
 
   const out = Buffer.alloc(pixels * 4)
-  const box = { left: info.width, top: info.height, right: 0, bottom: 0 }
   for (let i = 0; i < pixels; i++) {
     let alpha = Math.min(1, Math.max(0, above(i)) / full)
     // The background's own noise.
@@ -57,34 +64,31 @@ for (const [slug, name] of Object.entries(DRAWINGS)) {
       out[i * 4 + c] = Math.round(Math.min(255, Math.max(0, own)))
     }
     out[i * 4 + 3] = Math.round(alpha * 255)
-    if (alpha < 0.35) continue
-    const [x, y] = [i % info.width, Math.floor(i / info.width)]
-    box.left = Math.min(box.left, x)
-    box.right = Math.max(box.right, x + 1)
-    box.top = Math.min(box.top, y)
-    box.bottom = Math.max(box.bottom, y + 1)
   }
-  const [w, h] = [box.right - box.left, box.bottom - box.top]
-  const scale = Math.min(Math.sqrt(AREA / (w * h)), SHEET.width / w, SHEET.height / h)
-  const size = { width: Math.round(w * scale), height: Math.round(h * scale) }
-  const drawing = await sharp(out, { raw: { width: info.width, height: info.height, channels: 4 } })
-    .extract({ left: box.left, top: box.top, width: w, height: h })
-    .resize({ ...size, kernel: 'lanczos3' })
-    .png()
-    .toBuffer()
+  // The frame, transparent where it reaches past the original.
+  const height = Math.round(width / 2)
+  const frame = Buffer.alloc(width * height * 4)
+  for (let y = Math.max(0, -top); y < height && y + top < info.height; y++) {
+    const from = ((y + top) * info.width + left) * 4
+    out.copy(frame, y * width * 4, from, from + width * 4)
+  }
+  const { data: big } = await sharp(frame, { raw: { width, height, channels: 4 } })
+    .resize({ ...SHEET, fit: 'fill', kernel: 'mitchell' })
+    .raw()
+    .toBuffer({ resolveWithObject: true })
+  // Enlarging makes an edge as soft as it is wide: a steeper step makes it an edge again.
+  for (let i = 3; i < big.length; i += 4) {
+    const up = 1 - Math.floor(i / 4 / SHEET.width) / SHEET.height
+    const edge = Math.min(1, Math.max(0, (big[i]! / 255 - 0.5) * 2 + 0.5))
+    const alpha = fades ? edge * Math.min(1, up / 0.16) : edge
+    big[i] = Math.round(alpha * 255)
+    // Nothing under a transparent pixel: the file gets smaller.
+    if (alpha === 0) big.fill(0, i - 3, i)
+  }
   const file = `${TO}/${slug}.webp`
-  await sharp({ create: { ...SHEET, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
-    .composite([
-      {
-        input: drawing,
-        left: Math.floor((SHEET.width - size.width) / 2),
-        top: SHEET.height - size.height,
-      },
-    ])
-    .webp({ quality: 70, alphaQuality: 70, effort: 6 })
+  await sharp(big, { raw: { ...SHEET, channels: 4 } })
+    .webp({ quality: 45, alphaQuality: 45, effort: 6 })
     .toFile(file)
   const { size: bytes } = await stat(file)
-  console.log(
-    `${slug}: ${size.width} × ${size.height} px, scaled ${scale.toFixed(2)}, ${(bytes / 1024).toFixed(1)} KB`,
-  )
+  console.log(`${slug}: ${SHEET.width} × ${SHEET.height} px, ${(bytes / 1024).toFixed(1)} KB`)
 }

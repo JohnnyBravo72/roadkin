@@ -22,7 +22,7 @@ import { mockSupabaseAuth, startSignedIn } from './supabaseMock'
  * Rings, goals, the off-season pause and the year calendar (M8 task 6; RK-227, RK-228, RK-245; D47).
  * The rules behind them: supabase/tests/ride_goals.test.sql and rings.test.ts.
  */
-test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
+test.use({ storageState: { cookies: [], origins: [] } })
 
 const ride = (id: number, day: string, km: number): RideRow => ({
   id: `00000000-0000-4000-9000-${String(id).padStart(12, '0')}`,

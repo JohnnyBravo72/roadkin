@@ -18,8 +18,6 @@ import { mockSupabaseAuth, startSignedIn } from './supabaseMock'
  * Riders among the rider's friends this month when signed in. A place, a name and a count: never
  * km or time (RK-150).
  */
-test.use({ reducedMotion: 'reduce' })
-
 const QUESTS = [
   {
     place: 1,

@@ -19,7 +19,7 @@ import { mockSupabaseAuth, startSignedIn } from './supabaseMock'
  * Emergency contacts (M6 task 2, RK-089, RK-203, D76): added by the rider, told from the rider's own
  * phone, free to say no without an account, and there in an SOS without internet.
  */
-test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
+test.use({ storageState: { cookies: [], origins: [] } })
 
 const ANDROID =
   'Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Mobile Safari/537.36'

@@ -18,8 +18,6 @@ import { coastQuest } from './questsMock'
  * page; Bike evacuation's numbers first. Signed out, as Pitstop is readable without an account
  * (D32).
  */
-test.use({ reducedMotion: 'reduce' })
-
 const RIGA = { latitude: 56.9496, longitude: 24.1052 }
 const COPYRIGHT = 'https://www.openstreetmap.org/copyright'
 
@@ -452,7 +450,7 @@ async function startFull(page: Page, lang: string, extra: boolean) {
 
 for (const lang of LANGUAGE_CODES) {
   for (const width of [360, 412]) {
-    test(`the drawings at ${width} px: whole, clear of the text, no hole at the end (${lang})`, async ({
+    test(`the drawings at ${width} px: edge to edge, clear of the text, no hole at the end (${lang})`, async ({
       page,
     }, testInfo) => {
       // Two Pitstops and four pages, with a screenshot of each.
@@ -483,6 +481,10 @@ for (const lang of LANGUAGE_CODES) {
               if (picture.naturalWidth < picture.getBoundingClientRect().width * 3)
                 out.push(`${name}: too small a file to be sharp`)
             }
+            // Up to the tile's top and sides (inside its 1 px line): nothing cut off in mid-air.
+            const art = picture.getBoundingClientRect()
+            if (art.top - box.top > 1.5 || art.left - box.left > 1.5 || box.right - art.right > 1.5)
+              out.push(`${name}: the drawing stops short of the tile's edge`)
             // The arrow stands in the count's row: both under the name, neither on the other.
             const parts = [
               picture,
@@ -515,6 +517,11 @@ for (const lang of LANGUAGE_CODES) {
           return out
         })
         expect(faults).toEqual([])
+        // The empty Top: the route beside its line, so Services starts high on the screen.
+        const line = (await page.locator('.podium-none p').boundingBox())!
+        const route = (await page.locator('.finish-route').boundingBox())!
+        expect(route.x).toBeGreaterThanOrEqual(line.x + line.width)
+        expect((await page.locator('#pitstop-services').boundingBox())!.y).toBeLessThan(390)
         await expectNoHorizontalOverflow(page)
         await expectWordsFit(page)
         await page.locator('.screen').evaluate((el) => (el.style.overflow = 'visible'))
@@ -525,8 +532,8 @@ for (const lang of LANGUAGE_CODES) {
         await page.setViewportSize({ width, height: 860 })
       }
 
-      // The same drawing over a category's name, a place's and a partner's: whole, and never behind
-      // the name, Back or SOS.
+      // The same drawing over a category's name, a place's and a partner's: across the screen from
+      // its top, behind Back and SOS but never behind the name.
       for (const [path, art, shot] of [
         ['/pitstop/services/eat', 'eat', 'category'],
         ['/pitstop/places/shop/w5', 'shop', 'place'],
@@ -540,14 +547,10 @@ for (const lang of LANGUAGE_CODES) {
         await expect(page.locator('[aria-busy="true"]')).toHaveCount(0)
         await page.evaluate(() => document.fonts.ready)
         const box = (await drawing.boundingBox())!
-        const [row, head] = [
-          (await page.locator('.first-row').boundingBox())!,
-          (await page.locator('.sub-head').boundingBox())!,
-        ]
-        expect(box.y).toBeGreaterThanOrEqual(row.y + 44)
+        const head = (await page.locator('.sub-head').boundingBox())!
+        expect(box).toMatchObject({ x: 0, y: 0, width, height: width / 2 })
         expect(box.y + box.height).toBeLessThanOrEqual(head.y)
-        expect(box.x).toBeGreaterThanOrEqual(0)
-        expect(box.x + box.width).toBeLessThanOrEqual(width)
+        expect(head.y - box.height).toBeLessThan(20)
         await page.screenshot({ path: testInfo.outputPath(`${shot}-${lang}-${width}.png`) })
       }
     })

@@ -23,7 +23,7 @@ import { mockSupabaseAuth, RIDER, startSignedIn } from './supabaseMock'
  * 3 hours are up, then only that a location was shared. Who reads a pin's place, and for how long,
  * are the database's rules (supabase/tests/chat_pins.test.sql).
  */
-test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
+test.use({ storageState: { cookies: [], origins: [] } })
 
 const sheet = (page: Page) => page.getByRole('dialog')
 const bubble = (page: Page, body: string) =>

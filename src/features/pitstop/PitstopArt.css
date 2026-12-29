@@ -1,12 +1,7 @@
-/*
- * Pitstop's drawings: 660 px wide for a 3x phone, so never shown wider than 220 px. Whole at any
- * size: only their width is set.
- */
+/* Pitstop's drawings: 2:1, across a whole tile or a whole screen. */
 .pitstop-art {
   display: block;
   width: 100%;
-  max-width: 220px;
-  margin-inline: auto;
 }
 
 .pitstop-art img,
@@ -14,6 +9,7 @@
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 2;
 }
 
 .pitstop-art svg {
@@ -39,8 +35,6 @@
 .finish-route {
   display: block;
   width: 100%;
-  max-width: 280px;
-  margin-inline: auto;
   fill: var(--paper);
 }
 

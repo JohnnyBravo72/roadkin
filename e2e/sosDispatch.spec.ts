@@ -22,7 +22,7 @@ import { mockSupabaseAuth, startSignedIn } from './supabaseMock'
  * stands, a friend's help screen, and the nudge to pick friends. Who gets it, the place only while
  * it is active and never across a block are the database's rules (supabase/tests/sos.test.sql).
  */
-test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
+test.use({ storageState: { cookies: [], origins: [] } })
 
 /** The example in the Plus Code documentation. */
 const PLACE = { latitude: 47.36559, longitude: 8.524997, accuracy: 12 }

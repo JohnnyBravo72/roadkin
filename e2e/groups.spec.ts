@@ -23,7 +23,7 @@ import { mockSupabaseAuth, RIDER, startSignedIn } from './supabaseMock'
  * leaving, the change still waiting, and Report group. Who sees whom, and that a declined or
  * banned rider is never told, is the database's rule (supabase/tests/groups*.test.sql).
  */
-test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
+test.use({ storageState: { cookies: [], origins: [] } })
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const sheet = (page: Page) => page.getByRole('dialog')

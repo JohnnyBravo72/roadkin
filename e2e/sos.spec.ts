@@ -163,7 +163,6 @@ for (const lang of LANGUAGE_CODES) {
 
     test.describe(`SOS pill in the first row (390×844, ${variant})`, () => {
       // Final positions only: no slide or fade while measuring.
-      test.use({ reducedMotion: 'reduce' })
       test.beforeEach(async ({ page }) => {
         await startInLanguage(page, lang)
         // Pitstop reads its partners, also for a guest (D32).
@@ -253,8 +252,6 @@ for (const lang of LANGUAGE_CODES) {
 }
 
 test.describe('no SOS pill before the rider is in the app (390×844)', () => {
-  test.use({ reducedMotion: 'reduce' })
-
   for (const path of ['/welcome', '/sign-in']) {
     test(`${path}: no pill; the language switch takes the right end of the first row`, async ({
       page,
@@ -272,8 +269,6 @@ test.describe('no SOS pill before the rider is in the app (390×844)', () => {
 })
 
 test.describe('SOS pill while scrolling (390×844)', () => {
-  test.use({ reducedMotion: 'reduce' })
-
   test('stays put; a night strip shows behind it while the screen is scrolled', async ({
     page,
   }) => {

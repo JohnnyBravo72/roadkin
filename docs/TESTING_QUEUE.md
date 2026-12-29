@@ -751,7 +751,7 @@ Version 0.9.39 · **Waiting** · nothing to do by hand: it shows only when somet
 ### 90. Pitstop's new drawings
 Version 0.9.40 · **Waiting** · your Android phone
 
-1. Pitstops: every tile has its drawing, whole and sharp, with the name, the count and an arrow below it. No darker box around any drawing.
-2. Open a category, a place and a partner without a cover: the same drawing above the name.
+1. Pitstops: every tile's drawing reaches the tile's edges and is sharp, with the name, the count and an arrow below it. No darker box around any drawing.
+2. Open a category, a place and a partner without a cover: the same drawing across the top, behind Back and SOS, and the name clear below it.
 3. Turn on flight mode, close the app and open it again: the drawings are still there.
 4. Admin › Pitstop categories: upload a cover for one category; its tile and page show the cover. Remove it: the drawing is back.

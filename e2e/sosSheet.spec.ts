@@ -9,7 +9,7 @@ import { mockSupabaseAuth, startSignedIn } from './supabaseMock'
  * The SOS sheet (M6 task 5, RK-003, RK-200, RK-088, RK-211, D35, D51): Call 112 first in every
  * state, the position only on this phone, and medical information that never leaves it.
  */
-test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
+test.use({ storageState: { cookies: [], origins: [] } })
 
 /** The example in the Plus Code documentation. */
 const PLACE = { latitude: 47.36559, longitude: 8.524997, accuracy: 12 }

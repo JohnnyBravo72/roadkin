@@ -20,7 +20,7 @@ import { mockSupabaseAuth, startSignedIn } from './supabaseMock'
  * The Quest tab (M9 task 4, RK-139, RK-144): Take quest's two kinds, quest cards, and a quest's
  * page with its route and numbered checkpoints. Start quest comes with runs (M10).
  */
-test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
+test.use({ storageState: { cookies: [], origins: [] } })
 
 async function start(page: Page, quests: QuestRow[], lang = 'en') {
   await mockSupabaseAuth(page)

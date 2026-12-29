@@ -12,14 +12,15 @@ import './PitstopArt.css'
 const FILES: Record<string, string> = { eat, stay, school, instructor, shop, rent, service, tow }
 
 /**
- * A Pitstop category's drawing, always whole, on nothing but what is behind it. One an admin adds
+ * A Pitstop category's drawing, twice as wide as high and as wide as what
+ * holds it, on nothing but what is behind it: what it cuts off lies on that edge. One an admin adds
  * later gets the signpost, in the same style. Decoration: screen readers skip it.
  */
 export function PitstopArt({ slug }: { slug: string }) {
   const file = Object.hasOwn(FILES, slug) ? FILES[slug] : undefined
   return (
     <span className="pitstop-art" data-art={file ? slug : 'signpost'} aria-hidden="true">
-      {file ? <img src={file} alt="" width={660} height={284} /> : <Signpost />}
+      {file ? <img src={file} alt="" width={1120} height={560} /> : <Signpost />}
     </span>
   )
 }
@@ -41,7 +42,7 @@ function shade(x: number, y: number, columns: number, rows: number) {
 
 function Signpost() {
   return (
-    <svg viewBox="0 0 660 284" focusable="false">
+    <svg viewBox="40 -8 580 290" focusable="false">
       <path d="M312 14 Q330 2 348 14 V284 H312 Z" />
       <path d="M176 36 H452 L506 80 L452 124 H176 Z" />
       <path d="M484 146 H208 L154 190 L208 234 H484 Z" />

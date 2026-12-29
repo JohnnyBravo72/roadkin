@@ -15,8 +15,6 @@ import {
  * test checks it through expectWordsFit; here: that the check does fail on a bad card, and the
  * one screen without a layout test.
  */
-test.use({ reducedMotion: 'reduce' })
-
 for (const [what, css, says] of [
   ['text touching the edge', '.quest-challenges-link { padding: 0 !important }', 'from the side'],
   [

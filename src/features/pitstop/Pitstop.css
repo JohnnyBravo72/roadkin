@@ -264,17 +264,11 @@
   transform: scale(var(--press-scale));
 }
 
-.service-tile .pitstop-art {
-  padding: 14px 10px 0;
-  /* The drawing itself is at most 220 px wide. */
-  max-width: 240px;
-}
-
-/* A category's own cover (Admin) in the drawing's place. */
+/* A category's own cover (Admin) in the drawing's place, and as large. */
 .service-tile__cover {
   display: block;
   width: 100%;
-  height: 92px;
+  aspect-ratio: 2;
   object-fit: cover;
 }
 
@@ -326,12 +320,24 @@
   min-height: 72px;
 }
 
-/* Nobody yet: the way to the finish above the line, and no "See all" of an empty list. */
+/*
+ * Nobody yet: the way to the finish beside the line, or above it where a word needs the width; and
+ * no "See all" of an empty list.
+ */
 .podium-none {
   display: flex;
-  flex-direction: column;
-  gap: 14px;
+  flex-wrap: wrap-reverse;
+  align-items: center;
+  gap: 10px 14px;
   padding-bottom: 10px;
+}
+
+.podium-none p {
+  flex: 1 1 140px;
+}
+
+.podium-none .finish-route {
+  flex: 0 1 128px;
 }
 
 .podium-card__all {

@@ -17,7 +17,7 @@ import { mockSupabaseAuth, RIDER, startSignedIn } from './supabaseMock'
  * Riding mode in the app (M6 task 4, RK-123, RK-248, D63): Start ride and End ride, the larger SOS
  * pill in the same place, and nothing but a safety alert interrupting.
  */
-test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
+test.use({ storageState: { cookies: [], origins: [] } })
 
 const TALSI = rideRow('Talsi', {
   leader_id: LAURA.id,
