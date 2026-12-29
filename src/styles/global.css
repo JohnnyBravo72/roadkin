@@ -154,10 +154,14 @@ h1[tabindex='-1']:focus {
   justify-content: center;
   gap: 10px;
   width: 100%;
-  height: var(--btn-h);
+  /* A long label (Russian, a narrow phone) takes a second line, never the button's edge. */
+  min-height: var(--btn-h);
+  padding: 6px 14px;
   border-radius: var(--r-md);
   font-weight: 700;
   font-size: var(--fs-body-l);
+  line-height: 1.25;
+  text-align: center;
   letter-spacing: 0.01em;
   transition:
     transform 0.15s,
@@ -204,7 +208,7 @@ h1[tabindex='-1']:focus {
 }
 
 .btn-sm {
-  height: var(--btn-h-sm);
+  min-height: var(--btn-h-sm);
   border-radius: var(--r-sm);
   font-size: 14px;
 }

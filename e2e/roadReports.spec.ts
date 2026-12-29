@@ -22,7 +22,7 @@ import { mockSupabaseAuth, startSignedIn } from './supabaseMock'
  * first, + Observation, others' reports with their age, Still there and Gone. Nobody sees who
  * reported, and there is no police or radar kind (D30).
  */
-test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
+test.use({ storageState: { cookies: [], origins: [] } })
 
 const HERE = { latitude: 57.0, longitude: 24.5, accuracy: 12 }
 

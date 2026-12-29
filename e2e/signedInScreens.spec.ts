@@ -40,7 +40,7 @@ import { mockSupabaseAuth, RIDER, startSignedIn } from './supabaseMock'
  * that fit, also before the web fonts load. Russian runs about a quarter longer than English.
  * A fake Supabase answers: nothing reaches the real project.
  */
-test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
+test.use({ storageState: { cookies: [], origins: [] } })
 
 const h1 = (page: Page) => page.getByRole('heading', { level: 1 })
 

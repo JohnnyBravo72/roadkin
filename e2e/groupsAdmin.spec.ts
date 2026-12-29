@@ -28,7 +28,7 @@ import { mockSupabaseAuth, RIDER, startSignedIn } from './supabaseMock'
  * done about a member, and who can get in. Who may do what, and who is told, is the database's
  * rule (supabase/tests/groups*.test.sql).
  */
-test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
+test.use({ storageState: { cookies: [], origins: [] } })
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const sheet = (page: Page) => page.getByRole('dialog')

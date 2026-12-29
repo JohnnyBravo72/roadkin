@@ -15,7 +15,7 @@ import { mockSupabaseAuth, startSignedIn } from './supabaseMock'
  * takes the space left. "Show where I am" moves the map, never the pin: a meeting point is a
  * pin the leader puts down, never "my location" (CLAUDE.md, D46).
  */
-test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
+test.use({ storageState: { cookies: [], origins: [] } })
 
 // Riga: a made-up phone position.
 const PHONE = { latitude: 56.9515, longitude: 24.1133 }

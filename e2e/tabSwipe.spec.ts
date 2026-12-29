@@ -147,8 +147,6 @@ test.describe('the slide', () => {
 })
 
 test.describe('with reduced motion', () => {
-  test.use({ reducedMotion: 'reduce' })
-
   test('a swipe switches tabs without the slide', async ({ page }) => {
     await start(page)
     await page.goto('/quest')

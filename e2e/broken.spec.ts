@@ -17,7 +17,7 @@ import { mockSupabaseAuth, startSignedIn } from './supabaseMock'
  * When something breaks (M13 task 4): one screen leaves SOS and the tab bar standing; the whole app
  * still shows Call 112 and Reload.
  */
-test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
+test.use({ storageState: { cookies: [], origins: [] } })
 
 const h1 = (page: Page) => page.getByRole('heading', { level: 1 })
 

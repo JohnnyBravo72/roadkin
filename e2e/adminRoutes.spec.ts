@@ -13,7 +13,7 @@ import { mockSupabaseAuth, startSignedIn } from './supabaseMock'
  * Admin › Routes (M12 task 3, RK-051, RK-130): the route library's editor, and the quest editor
  * making routes too. What admins may do is the database's rule: supabase/tests/routes.test.sql.
  */
-test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
+test.use({ storageState: { cookies: [], origins: [] } })
 
 async function start(page: Page) {
   await mockSupabaseAuth(page)

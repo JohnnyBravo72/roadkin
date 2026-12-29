@@ -24,7 +24,7 @@ import { mockSupabaseAuth, RIDER, startSignedIn } from './supabaseMock'
  * the server, which keeps only the distance and accuracy; then the photo into its slot. What the server decides is the
  * database's rule (supabase/tests/checkins.test.sql).
  */
-test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
+test.use({ storageState: { cookies: [], origins: [] } })
 
 const CHECKPOINTS = ['cp-1', 'cp-2', 'cp-3']
 // Daugavgrīva, the first checkpoint.

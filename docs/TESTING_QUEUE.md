@@ -748,6 +748,14 @@ Version 0.9.39 · **Waiting** · nothing to do by hand: it shows only when somet
 1. Read the Latvian and Russian texts: "Šis ekrāns neatvērās", "Te radās kļūda. Pārējais RoadKin darbojas.", "RoadKin pārstāja darboties", "Pārlādē lietotni. Ja kāds var būt cietis, zvani 112 tūlīt."
 2. If you ever see one of these screens, note what you tapped just before.
 
+### 90. Pitstop's new drawings
+Version 0.9.40 · **Waiting** · your Android phone
+
+1. Pitstops: every tile's drawing reaches the tile's edges and is sharp, with the name, the count and an arrow below it. No darker box around any drawing.
+2. Open a category, a place and a partner without a cover: the same drawing across the top, behind Back and SOS, and the name clear below it.
+3. Turn on flight mode, close the app and open it again: the drawings are still there.
+4. Admin › Pitstop categories: upload a cover for one category; its tile and page show the cover. Remove it: the drawing is back.
+
 ### 91. Android app: does it record with the phone locked?
 Version 0.9.41-test · **Waiting** · an Android phone, the file `roadkin-test.apk`, one drive or ride of at least 15 minutes. **The most important test now: the rest of the app waits for it**
 

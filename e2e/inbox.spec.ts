@@ -10,7 +10,7 @@ import { mockSupabaseAuth, RIDER, startSignedIn } from './supabaseMock'
  * The inbox behind Home's bell (M6 task 3, RK-212): the count, live; opening an entry reads it;
  * Mark all read; an entry with nothing left to open isn't a link.
  */
-test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
+test.use({ storageState: { cookies: [], origins: [] } })
 
 async function start(page: Page, rows: InboxRow[], name = 'Mārtiņš Ozols') {
   const auth = await mockSupabaseAuth(page)

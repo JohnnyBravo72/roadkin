@@ -23,7 +23,7 @@ import { mockSupabaseAuth, startSignedIn } from './supabaseMock'
  * checkpoints and points and the wordmark; no map, no coordinates; Share or Download. Nothing is
  * uploaded: the card never leaves the phone but through Share or Download.
  */
-test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
+test.use({ storageState: { cookies: [], origins: [] } })
 
 async function start(page: Page, { lang = 'en', complete = true, count = 3 } = {}) {
   const ids = Array.from({ length: count }, (_, i) => `cp-${i + 1}`)

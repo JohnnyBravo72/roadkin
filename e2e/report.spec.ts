@@ -12,7 +12,7 @@ import { mockSupabaseAuth, startSignedIn } from './supabaseMock'
  * Report (M7 task 3, RK-106, RK-223, D74): a rider, a ride-out, and a ride the rider was taken off,
  * which they can't open any more. The reporter only hears that it went.
  */
-test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
+test.use({ storageState: { cookies: [], origins: [] } })
 
 async function start(page: Page) {
   await mockSupabaseAuth(page)

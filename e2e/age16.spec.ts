@@ -19,7 +19,7 @@ import { mockSupabaseAuth, startSignedIn } from './supabaseMock'
  * 16 or older (M7 task 3, RK-239, D77): asked once of every rider before anything else, and of a
  * guest before they look around. It can't be closed; the SOS pill stays above it.
  */
-test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
+test.use({ storageState: { cookies: [], origins: [] } })
 
 const card = (page: Page) => page.locator('.ask-once[role="dialog"]')
 const heading = (page: Page) => card(page).getByRole('heading', { level: 2 })

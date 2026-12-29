@@ -1,6 +1,6 @@
 # RoadKin as an Android and iPhone app: the plan
 
-Written 29 Dec 2026 at the project owner's request. **A plan only: nothing here is built or decided.** Prices and store rules were read on that day from the pages listed at the end; check them again before paying.
+Written 29 Dec 2026 at the project owner's request. **Decided the same day: N1 to N3 (Android), only what the locked-phone test needs first, as an APK file; no accounts and no iPhone work until N3 passes.** The rest is a plan. Prices and store rules were read on that day from the pages listed at the end; check them again before paying.
 
 ## Recommendation
 **Yes, wrap RoadKin with Capacitor, Android first, for testers only, and keep the April beta on the web app.** The beta doesn't wait for it. Task N1–N3 (Android) answer the main question, whether a ride records with the phone locked in a pocket, before the larger iPhone part starts.

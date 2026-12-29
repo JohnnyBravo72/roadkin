@@ -306,8 +306,8 @@
 .btn.service-row__done {
   flex: none;
   width: auto;
-  height: var(--touch-min);
-  padding: 0 14px;
+  min-height: var(--touch-min);
+  padding: 4px 14px;
   border-radius: var(--r-sm);
   font-size: var(--fs-body-s);
 }

@@ -19,7 +19,7 @@ import { mockSupabaseAuth, startSignedIn } from './supabaseMock'
  * generated one) and answers "Can riders find you by name?", once per account. The card covers
  * the screen and the tab bar; the SOS pill stays above it. A fake Supabase answers.
  */
-test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
+test.use({ storageState: { cookies: [], origins: [] } })
 
 /** The card (the shared bottom sheet is a dialog with a heading too). */
 const card = (page: Page) => page.locator('.ask-once[role="dialog"]')

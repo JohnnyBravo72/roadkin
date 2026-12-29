@@ -23,7 +23,7 @@ import { mockSupabaseAuth, RIDER, startSignedIn } from './supabaseMock'
  * The admin area (M7 task 2, RK-190, D24): not there for riders, and behind a code from an
  * authenticator app for staff. What staff may do is the database's rule.
  */
-test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
+test.use({ storageState: { cookies: [], origins: [] } })
 
 async function start(page: Page, lang = 'en') {
   await mockSupabaseAuth(page)

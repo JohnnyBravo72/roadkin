@@ -31,7 +31,7 @@ import { mockSupabaseAuth, RIDER, startSignedIn } from './supabaseMock'
  * request's body: never in an address, never kept on the phone (a picked area is, rounded).
  * Every language: signedInScreens.spec.ts. A fake Supabase and a fake OpenFreeMap answer.
  */
-test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
+test.use({ storageState: { cookies: [], origins: [] } })
 
 const DAY = 86_400_000
 const h1 = (page: Page) => page.getByRole('heading', { level: 1 })

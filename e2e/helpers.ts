@@ -203,8 +203,8 @@ export async function expectWordsFit(page: Page) {
 const CARD_WIDTHS = [360, 390, 412]
 
 /**
- * Cards (28 Dec 2026), at 360, 390 and 412 px: no text or button touches a card's edge or runs
- * over it, links in cards aren't underlined unless they are inside a sentence, nothing scrolls
+ * Cards and buttons (28 and 29 Dec 2026), at 360, 390 and 412 px: no text or button touches a
+ * card's edge or runs over it, a button's words keep clear of the button's own edges, links in cards aren't underlined unless they are inside a sentence, nothing scrolls
  * sideways, and at the end of the screen the last content is above the tab bar. Part of
  * expectWordsFit, so every screen's own test runs it in each language.
  */
@@ -268,8 +268,35 @@ export async function expectCardsFit(page: Page) {
         }
       }
 
+      // A button's words and icon keep clear of its own edges, whatever the language (Russian).
+      for (const button of document.querySelectorAll('.btn, .chip')) {
+        if (!shown(button)) continue
+        const box = button.getBoundingClientRect()
+        const range = document.createRange()
+        const rects = [...button.querySelectorAll('.i')].map((icon) => icon.getBoundingClientRect())
+        const walker = document.createTreeWalker(button, NodeFilter.SHOW_TEXT)
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          const parent = node.parentElement
+          if (!node.textContent?.trim() || !parent || parent.closest('.sr-only, .visually-hidden'))
+            continue
+          range.selectNodeContents(node)
+          rects.push(...range.getClientRects())
+        }
+        for (const rect of rects) {
+          if (rect.width === 0 || rect.height === 0) continue
+          const side = Math.min(rect.left - box.left, box.right - rect.right)
+          const end = Math.min(rect.top - box.top, box.bottom - rect.bottom)
+          if (side < 6 || end < 2)
+            out.push(
+              `the button "${words(button)}" has its content ${Math.round(side)} px from its side and ${Math.round(end)} px from its top or bottom`,
+            )
+        }
+      }
+
       // Artwork has a box of its own: no words on top of a drawing.
-      const drawings = [...document.querySelectorAll('.inner .art')].filter(shown)
+      const drawings = [...document.querySelectorAll('.inner .art, .inner .pitstop-art')].filter(
+        shown,
+      )
       const inner = document.querySelector('.inner')
       if (drawings.length && inner) {
         const boxes = drawings.map((art) => art.getBoundingClientRect())
@@ -379,23 +406,6 @@ export async function expectNothingBehindTabBar(page: Page) {
   expect(hidden).toEqual([])
 }
 
-/** Waits until nothing slides or fades any more: a new screen takes 380 ms (endless loops aside). */
-export async function expectSettled(page: Page) {
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () =>
-          document
-            .getAnimations()
-            .filter(
-              (a) =>
-                a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity,
-            ).length,
-      ),
-    )
-    .toBe(0)
-}
-
 /**
  * No accessibility fault axe-core can find: contrast, names, roles, heading order. In English only:
  * the languages share their markup and colours. expectTouchTargets calls it, so every screen whose
@@ -406,8 +416,6 @@ export async function expectAccessible(page: Page) {
   if ((await page.evaluate(() => document.documentElement.lang)) !== 'en') return
   // About a second a screen: a test that walks many screens gets that time on top of its own limit.
   test.info().setTimeout(test.info().timeout + 3_000)
-  // Text halfway through a fade has too little contrast, and only then.
-  await expectSettled(page)
   const { violations } = await new AxeBuilder({ page }).analyze()
   const faults: string[] = []
   for (const { id, help, nodes } of violations) {
