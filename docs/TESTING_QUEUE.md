@@ -707,11 +707,11 @@ Version 0.9.32 · the admin account, on your Android phone, after entry 81's dri
 4. Delete a ride you don't need: two taps, and its km are gone from the Ride tab.
 
 ### 84. Ride privacy: what a friend sees
-Version 0.9.36 · **Not live yet** · the admin account A, with entry 81's drive in Tavi braucieni, and a friend's account B on another phone, at the earliest the day after the drive
+Version 0.9.36 · **Waiting** · the admin account A, with entry 81's drive in Tavi braucieni, and a friend's account B on another phone, at the earliest the day after the drive
 
 1. On A: Settings › Privātums: "Mani braucieni" says "Tikai es", and "Slēpt brauciena sākumu un beigas pie mājām" is on. On B: A's page has no row "Braucieni".
 2. On A: Mani braucieni › Mani draugi. On B, open A's page again: "Braucieni" lists the drive with its date and km, and the bike only if A's "Mani motocikli" lets friends see it. No time anywhere.
-3. On B: open the ride. The line starts and ends about 500 m of riding from where the drive did. On A, the same ride shows all of it.
+3. On B: open the ride. No part of the line is within 500 m of where the drive started or ended, also where the drive passed there on the way; a drive that stayed that close has no map at all. On A, the same ride shows all of it.
 4. On A: back to "Tikai es". On B, the row is gone when A's page is opened again.
 5. Read the texts in Latvian.
 

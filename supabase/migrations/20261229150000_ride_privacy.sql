@@ -2,9 +2,9 @@
 --
 -- Friends see a rider's recorded rides only when the rider chooses so (Privacy › My rides, "Only me"
 -- by default): the date, km, the bike (as My bikes allows) and, while it is kept, the route. Never a
--- time: with the km it gives the average speed (D50). The route comes without its first and last
--- 500 m unless the rider turns that off, and a ride shows from the day after it ended, so it never
--- tells where the rider is now. Nobody else reads them, staff included.
+-- time: with the km it gives the average speed (D50). The route comes without anything within
+-- 500 m of its start or end unless the rider turns that off, and a ride shows from the day after it
+-- ended, so it never tells where the rider is now. Nobody else reads them, staff included.
 
 -- ---------- Privacy › My rides, and Hide ride start and end near home ----------
 alter table public.profiles
@@ -16,8 +16,8 @@ comment on column public.profiles.rides_visibility is
   'Privacy › My rides (RK-208, D38): nobody (only the rider) or kin (friends). Private: the owner '
   'reads it through my_profile() and updates it directly.';
 comment on column public.profiles.hide_ride_ends is
-  'Privacy › Hide ride start and end near home (RK-207): others get routes without their first and '
-  'last 500 m. Private, as above.';
+  'Privacy › Hide ride start and end near home (RK-207): others get routes without anything within '
+  '500 m of their start or end. Private, as above.';
 
 grant update (rides_visibility, hide_ride_ends) on table public.profiles to authenticated;
 
@@ -60,10 +60,15 @@ as $$
 $$;
 
 -- ---------- the route others get ----------
--- The recorded pieces as [[[lng, lat], …], …], or null when there is nothing to show. With hide, only
--- the points at least 500 recorded metres from both ends (a little more is hidden, never less), and
--- nothing of a ride under 1.5 km. The line is simplified (about 5 m): the points were recorded at
--- regular times, so how far apart they are would give the speed (RK-150).
+-- The recorded pieces as [[[lng, lat], …], …], or null when there is nothing to show. With hide:
+--   - nothing within 500 m in a straight line of the start or the end, wherever it comes in the ride
+--     (one that passes home halfway, a loop around the neighbourhood);
+--   - nothing of the first and last 500 recorded metres (after a gap these can lie further away);
+--   - nothing at all of a ride under 1.5 km.
+-- What is hidden splits the line: joining its two sides would draw a line past home. A step between
+-- two points outside the circle that cuts through it is left out too. The line is simplified (about
+-- 5 m): the points were recorded at regular times, so how far apart they are would give the speed
+-- (RK-150). The circle is 510 m, so simplifying never brings the line inside 500.
 create function private.shared_track(track extensions.geography, hide boolean)
 returns jsonb
 language sql
@@ -71,37 +76,54 @@ stable
 set search_path = ''
 as $$
   with points as (
-    select d.path[1] as piece, d.path[2] as place, d.geom
+    select d.path[1] as piece, d.path[2] as place, d.geom,
+      lag(d.geom) over (partition by d.path[1] order by d.path[2]) as before
     from extensions.st_dumppoints(shared_track.track::extensions.geometry) d
   ),
-  steps as (
+  along as (
     select p.*,
-      coalesce(extensions.st_distance(
-        (lag(p.geom) over (partition by p.piece order by p.place))::extensions.geography,
-        p.geom::extensions.geography
-      ), 0) as metres
+      sum(coalesce(extensions.st_distance(p.before::extensions.geography, p.geom::extensions.geography), 0))
+        over (order by p.piece, p.place) as at
     from points p
   ),
-  along as (
-    select s.*, sum(s.metres) over (order by s.piece, s.place) as at
-    from steps s
-  ),
   whole as (
-    select max(a.at) as metres from along a
+    select max(a.at) as metres,
+      extensions.st_collect(
+        (array_agg(a.geom order by a.piece, a.place))[1],
+        (array_agg(a.geom order by a.piece desc, a.place desc))[1]
+      )::extensions.geography as ends
+    from along a
   ),
-  lines as (
-    select a.piece,
-      extensions.st_simplify(extensions.st_makeline(a.geom order by a.place), 0.00005, true) as geom
+  judged as (
+    select a.piece, a.place, a.geom, a.before,
+      -- Anything but a clear "off" hides.
+      shared_track.hide is false or (
+        w.metres >= 1500 and a.at >= 500 and a.at <= w.metres - 500
+        and not extensions.st_dwithin(a.geom::extensions.geography, w.ends, 510)
+      ) as shown,
+      shared_track.hide is false or not extensions.st_dwithin(
+        extensions.st_makeline(a.before, a.geom)::extensions.geography, w.ends, 510
+      ) as step_shown
     from along a
     cross join whole w
-    -- Anything but a clear "off" hides.
-    where shared_track.hide is false
-       or (w.metres >= 1500 and a.at >= 500 and a.at <= w.metres - 500)
-    group by a.piece
+  ),
+  parts as (
+    select j.*,
+      -- A new part at every piece's first point and after everything hidden.
+      sum(case when j.shown and j.step_shown and j.before is not null then 0 else 1 end)
+        over (order by j.piece, j.place) as part
+    from judged j
+  ),
+  lines as (
+    select p.part,
+      extensions.st_simplify(extensions.st_makeline(p.geom order by p.piece, p.place), 0.00005, true) as geom
+    from parts p
+    where p.shown
+    group by p.part
     having count(*) > 1
   )
   select extensions.st_asgeojson(
-    extensions.st_multi(extensions.st_collect(l.geom order by l.piece)), 5
+    extensions.st_multi(extensions.st_collect(l.geom order by l.part)), 5
   )::jsonb -> 'coordinates'
   from lines l
 $$;

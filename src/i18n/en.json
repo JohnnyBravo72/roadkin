@@ -936,7 +936,7 @@
       "find": "Who can find me",
       "home": "Home protection",
       "hideRideEnds": "Hide ride start and end near home",
-      "hideRideEndsHint": "Others see your routes without their first and last 500 m.",
+      "hideRideEndsHint": "Others don't see any part of your routes within 500 m of where a ride starts or ends.",
       "messages": "Messages",
       "directMessages": "Direct messages",
       "directMessagesHint": "Only your friends can write to you. Off: nobody can.",

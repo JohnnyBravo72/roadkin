@@ -89,7 +89,7 @@ What you reported, when, and where, rounded to about 10 metres. Other riders see
 
 ### [When recording opens: recorded rides]
 
-[Your recorded track is kept for 30 days, then only the totals. Friends see your rides only if you choose so, and never the first and last 500 metres of the track unless you turn that off.]
+[Your recorded track is kept for 30 days, then only the totals. Friends see your rides only if you choose so, and never any part of the track within 500 metres of where the ride started or ended unless you turn that off.]
 
 ### Notifications and riding mode
 

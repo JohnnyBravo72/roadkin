@@ -946,7 +946,7 @@
       "find": "Kas mani var atrast",
       "home": "Mājas aizsardzība",
       "hideRideEnds": "Slēpt brauciena sākumu un beigas pie mājām",
-      "hideRideEndsHint": "Citi tavus maršrutus redz bez pirmajiem un pēdējiem 500 m.",
+      "hideRideEndsHint": "Citi neredz nevienu tavu maršrutu daļu, kas ir tuvāk par 500 m no brauciena sākuma vai beigām.",
       "messages": "Ziņas",
       "directMessages": "Tiešās ziņas",
       "directMessagesHint": "Rakstīt tev var tikai draugi. Izslēgts: neviens.",

@@ -9,7 +9,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(29);
+select plan(37);
 
 create function pg_temp.act_as(suffix text, level text default 'aal1') returns void language sql as $$
   select set_config('request.jwt.claims',
@@ -133,14 +133,39 @@ select is((select bike from public.rider_rides(pg_temp.rider('8001')) limit 1), 
 select is((select bike from public.rider_ride(pg_temp.ride(2))), null,
   '...and one without a bike doesn''t borrow the main bike');
 
--- ---------- the first and last 500 m ----------
-select ok(pg_temp.nearest(1, 0) between 450 and 700, 'The route starts about 500 m on');
-select ok(pg_temp.nearest(1, 60) between 450 and 700, '...and ends as far before the end');
+-- ---------- 500 m around the start and the end ----------
+reset role;
+-- 7: home, 30 steps east, home again halfway, 30 steps west, home. 8: three times around the
+-- neighbourhood, never over 480 m from the start. 9: comes back past home with one long step whose
+-- two points are both over 500 m away.
+select pg_temp.saved(7, 6, (select extensions.st_makeline(pg_temp.point(x) order by n) from (
+  select n, case when n <= 30 then n when n <= 90 then 60 - n else n - 120 end as x
+  from generate_series(0, 120) n) p));
+select pg_temp.saved(8, 7, (select extensions.st_makeline(extensions.st_project(
+    pg_temp.point(0)::extensions.geography, 240, radians(n * 10))::extensions.geometry order by n)
+  from generate_series(0, 108) n));
+select pg_temp.saved(9, 8, (select extensions.st_makeline(
+    extensions.st_translate(pg_temp.point(x), 0, north) order by n)
+  from (values (1, 0, 0), (2, 10, 0), (3, 20, 0), (4, 20, 0.003), (5, 7, 0.003), (6, -7, 0.003),
+    (7, -20, 0.003), (8, -30, 0.003)) p(n, x, north)));
+set local role authenticated;
+select ok(pg_temp.nearest(1, 0) between 500 and 700, 'The route starts about 500 m on');
+select ok(pg_temp.nearest(1, 60) between 500 and 700, '...and ends as far before the end');
 select ok(pg_temp.nearest(1, 30) < 30, '...and is there in between');
 select ok(
   (select jsonb_array_length(track) from public.rider_ride(pg_temp.ride(2))) = 1
   and pg_temp.nearest(2, 0) > 5000,
   'A first piece under 500 m goes as a whole, and the rest is taken from the next one');
+select ok(pg_temp.nearest(7, 0) between 500 and 700,
+  'A ride that passes home halfway: nothing within 500 m of home, there either');
+select is((select jsonb_array_length(track) from public.rider_ride(pg_temp.ride(7))), 2,
+  '...and the two halves aren''t joined past it');
+select ok(pg_temp.nearest(7, 25) < 10 and pg_temp.nearest(7, -25) < 10, '...while both show further away');
+select ok(
+  exists (select 1 from public.rider_ride(pg_temp.ride(8)) where track is null and distance_m > 4000),
+  'A loop around the neighbourhood, however long: the km, no route');
+select ok(pg_temp.nearest(9, 0) >= 500, 'A long step that cuts past home isn''t drawn');
+select ok(pg_temp.nearest(9, 15) < 400, '...the rest is');
 select ok(
   exists (select 1 from public.rider_ride(pg_temp.ride(3)) where track is null and distance_m > 0),
   'Under 1.5 km: the km, no route');
@@ -154,6 +179,8 @@ select pg_temp.act_as('8002');
 select ok(pg_temp.nearest(1, 0) < 5 and pg_temp.nearest(1, 60) < 5, 'Turned off, the whole route shows');
 select is((select jsonb_array_length(track) from public.rider_ride(pg_temp.ride(2))), 2,
   '...in its pieces, with nothing across the gap');
+select ok(pg_temp.nearest(7, 0) < 5, '...the way past home too');
+select ok((select track is not null from public.rider_ride(pg_temp.ride(8))), '...and the loop');
 
 -- ---------- nobody else ----------
 select pg_temp.act_as('8003');

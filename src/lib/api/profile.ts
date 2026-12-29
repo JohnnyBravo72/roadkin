@@ -42,7 +42,7 @@ export interface MyProfile {
   findableBy: FindableBy
   bikesVisibility: BikesVisibility
   ridesVisibility: RidesVisibility
-  /** Others get the rider's routes without their first and last 500 m (RK-207). */
+  /** Others get the rider's routes without anything within 500 m of a start or end (RK-207). */
   hideRideEnds: boolean
   /** When "Can riders find you by name?" was answered (D13); null: the app asks once. */
   findMeAskedAt: string | null
