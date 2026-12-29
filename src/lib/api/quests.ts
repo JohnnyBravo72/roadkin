@@ -1,5 +1,6 @@
 import { supabase } from '../supabase'
 import { call, failure, type KinApiResult } from './kin'
+import { removePictures, uploadPicture, type NewPicture } from './pictures'
 import { TEXT_LANGUAGES, type PartnerTexts } from './partners'
 import { insertWithSlug } from './slug'
 
@@ -423,31 +424,21 @@ export async function moveCheckpoint(id: string, up: boolean): Promise<KinApiRes
  */
 export async function setQuestCover(
   questId: string,
-  image: { blob: Blob; extension: string } | null,
+  image: NewPicture | null,
   oldPath: string | null,
 ): Promise<KinApiResult<string | null>> {
-  const storage = () => supabase().storage.from('partner-media')
-  const path = image ? `quests/${questId}/${Date.now()}.${image.extension}` : null
-  if (image && path) {
-    const uploaded = await call(() =>
-      storage().upload(path, image.blob, { contentType: image.blob.type, upsert: false }),
-    )
-    if (!uploaded.ok) return uploaded
-  }
+  const uploaded = image ? await uploadPicture(`quests/${questId}`, image) : null
+  if (uploaded && !uploaded.ok) return uploaded
+  const path = uploaded?.value ?? null
   const saved = await call(() =>
     supabase().from('quests').update({ cover_path: path }).eq('id', questId),
   )
   if (!saved.ok) {
-    if (path) await call(() => storage().remove([path]))
+    await removePictures(path)
     return saved
   }
-  if (oldPath) await call(() => storage().remove([oldPath]))
+  await removePictures(oldPath)
   return { ok: true, value: path }
-}
-
-/** A cover's public address. */
-export function questCoverUrl(path: string): string {
-  return supabase().storage.from('partner-media').getPublicUrl(path).data.publicUrl
 }
 
 // ---------- the Quest tab (M9 task 4): what riders read ----------

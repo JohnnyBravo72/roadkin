@@ -42,29 +42,10 @@ export function ChallengesScreen() {
 
 function ChallengeLists() {
   const { t } = useTranslation()
-  const [list, setList] = useState<Challenge[] | null>(null)
-  const [failed, setFailed] = useState(false)
+  const { value: list, error, retry } = useKept('challenges', 'visit', myChallenges)
   const now = useLiveNow()
 
-  const load = useCallback(async () => {
-    const result = await myChallenges()
-    if (result.ok) setList(result.value)
-    else setFailed(true)
-  }, [])
-
-  useEffect(() => {
-    let current = true
-    void myChallenges().then((result) => {
-      if (!current) return
-      if (result.ok) setList(result.value)
-      else setFailed(true)
-    })
-    return () => {
-      current = false
-    }
-  }, [])
-
-  if (failed) {
+  if (error) {
     return (
       <p className="form-msg" role="alert">
         <Icon name="alert" />
@@ -108,7 +89,7 @@ function ChallengeLists() {
               <ChallengeCard
                 key={challenge.id}
                 challenge={challenge}
-                onChanged={() => void load()}
+                onChanged={retry}
               />
             ))}
           </section>

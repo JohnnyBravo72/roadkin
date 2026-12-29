@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
 import { rideDays, type RideDay } from '../../lib/api/goals'
+import { peekKept, putKept } from '../../lib/kept/kept'
+
+const keyOf = (year: number) => `ride-days:${year}`
 
 export type Days = { status: 'loading' | 'failed' } | { status: 'ready'; days: RideDay[] }
 
@@ -16,8 +19,10 @@ export function useRideDays(years: readonly number[]): { state: Days; retry: () 
     for (const year of missing.split(',').map(Number)) {
       void rideDays(year).then((result) => {
         if (!current) return
-        if (result.ok) setLoaded((last) => ({ ...last, [year]: result.value }))
-        else setFailed(true)
+        if (result.ok) {
+          putKept(keyOf(year), 'visit', result.value)
+          setLoaded((last) => ({ ...last, [year]: result.value }))
+        } else setFailed(true)
       })
     }
     return () => {
@@ -25,9 +30,11 @@ export function useRideDays(years: readonly number[]): { state: Days; retry: () 
     }
   }, [missing, attempt])
 
+  // Loaded before in this visit: shown meanwhile.
+  const last = years.map((year) => loaded[year] ?? peekKept<RideDay[]>(keyOf(year)))
   return {
-    state: !missing
-      ? { status: 'ready', days: years.flatMap((year) => loaded[year]) }
+    state: last.every((days) => days !== undefined)
+      ? { status: 'ready', days: last.flat() as RideDay[] }
       : { status: failed ? 'failed' : 'loading' },
     retry: () => {
       setFailed(false)

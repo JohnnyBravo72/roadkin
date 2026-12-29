@@ -1,21 +1,21 @@
 import { useRef, useState, type ChangeEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../../components/icons/Icon'
+import { Cover } from '../../../components/cover/Cover'
 import { useToast } from '../../../components/toast/toastContext'
 import {
   addPartnerPhoto,
   PARTNER_PHOTOS,
-  partnerLogoUrl,
   removePartnerPhoto,
 } from '../../../lib/api/partners'
 import { PHOTO_ACCEPT, type PhotoErrorKey } from '../../../lib/image/avatarImage'
-import { makeBikePhoto } from '../../../lib/image/bikeImage'
+import { makeCover } from '../../../lib/image/coverImage'
 import { useOnline } from '../../../pwa/useOnline'
 import { ProfileMessage } from '../../profile/ProfileMessage'
 
 /**
- * A partner's photos (D87): up to six, re-encoded on the phone as bike photos are (at most
- * 1 600 px, no metadata), each saved at once. Removing one deletes its file.
+ * A partner's photos (D87): up to six, compressed on the phone as covers are (makeCover, no
+ * metadata), each saved at once. Removing one deletes its file.
  */
 export function PartnerPhotos({
   partnerId,
@@ -41,7 +41,7 @@ export function PartnerPhotos({
     if (!file) return
     setError(null)
     setBusy(true)
-    const made = await makeBikePhoto(file)
+    const made = await makeCover(file)
     const result = made.ok ? await addPartnerPhoto(partnerId, made.image, paths) : null
     setBusy(false)
     if (!made.ok) return setError(made.error)
@@ -72,8 +72,9 @@ export function PartnerPhotos({
         <ul className="partner-photos">
           {paths.map((path, index) => (
             <li key={path}>
-              <img
-                src={partnerLogoUrl(path)}
+              <Cover
+                path={path}
+                size="small"
                 alt={t('pitstop.partner.photo', { number: index + 1, name })}
               />
               <button

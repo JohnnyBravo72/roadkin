@@ -1,14 +1,14 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { questPath, routePath, topPath } from '../../app/paths'
 import { Icon } from '../../components/icons/Icon'
-import type { KinApiResult } from '../../lib/api/kin'
-import { topBikers, topQuests, topRoutes } from '../../lib/api/top'
 import { useAuth } from '../auth/authContext'
 import { Avatar } from '../profile/Avatar'
 import { inLanguage } from '../quests/questText'
 import { FinishRoute } from './PitstopArt'
+import { useTopBikers, useTopQuests, useTopRoutes } from './useTop'
+import '../../components/cover/Cover.css'
 import './Pitstop.css'
 
 type List = 'quests' | 'routes' | 'bikers'
@@ -38,6 +38,9 @@ interface Step {
 export function TopSection() {
   const { t } = useTranslation()
   const [list, setList] = useState<List>('quests')
+  const card = useRef<HTMLDivElement>(null)
+  // As high as the list before, until the next one is there: nothing below jumps up and back.
+  const [height, setHeight] = useState<number>()
   return (
     <section className="hub-section" aria-labelledby="pitstop-top">
       <h2 className="h-m" id="pitstop-top">
@@ -50,13 +53,20 @@ export function TopSection() {
             type="button"
             className="chip hit"
             aria-pressed={list === one}
-            onClick={() => setList(one)}
+            onClick={() => {
+              setHeight(card.current?.offsetHeight)
+              setList(one)
+            }}
           >
             {t(`pitstop.top.${one}`)}
           </button>
         ))}
       </div>
-      <div className="card podium-card">
+      <div
+        ref={card}
+        className="card podium-card"
+        style={{ '--podium-height': height && `${height}px` } as CSSProperties}
+      >
         <p className="screen-note">{t(`pitstop.top.${list}Hint`)}</p>
         <Podium key={list} list={list} />
       </div>
@@ -67,69 +77,40 @@ export function TopSection() {
 function Podium({ list }: { list: List }) {
   const { t, i18n } = useTranslation()
   const { status } = useAuth()
-  const [steps, setSteps] = useState<Step[] | 'failed' | null>(null)
+  const language = i18n.language
   const signedOut = list === 'bikers' && status === 'signedOut'
-  const ready = list !== 'bikers' || status === 'signedIn'
-
-  useEffect(() => {
-    if (!ready) return
-    let current = true
-    const language = i18n.language
-    const load = async (): Promise<KinApiResult<Step[]>> => {
-      if (list === 'quests') {
-        const result = await topQuests()
-        return result.ok
-          ? {
-              ok: true,
-              value: result.value.map((row) => ({
-                key: row.questId,
-                place: row.place,
-                name: inLanguage(row.title, language),
-                count: t('pitstop.top.completions', { count: row.completions }),
-                picture: <Icon name="flag" />,
-                to: questPath(row.questId),
-              })),
-            }
-          : result
-      }
-      if (list === 'routes') {
-        const result = await topRoutes()
-        return result.ok
-          ? {
-              ok: true,
-              value: result.value.map((row) => ({
-                key: row.routeId,
-                place: row.place,
-                name: inLanguage(row.title, language),
-                count: t('pitstop.top.saves', { count: row.saves }),
-                picture: <Icon name="route" />,
-                to: routePath(row.routeId),
-              })),
-            }
-          : result
-      }
-      const result = await topBikers()
-      return result.ok
-        ? {
-            ok: true,
-            value: result.value.map((row) => ({
-              key: row.riderId,
-              place: row.place,
-              name: row.me ? t('pitstop.top.you') : (row.displayName ?? t('kin.aRider')),
-              count: t('pitstop.top.questCount', { count: row.quests }),
-              picture: <Avatar path={row.avatarPath} />,
-              to: null,
-            })),
-          }
-        : result
-    }
-    void load().then((result) => {
-      if (current) setSteps(result.ok ? result.value.slice(0, 3) : 'failed')
-    })
-    return () => {
-      current = false
-    }
-  }, [list, ready, t, i18n.language])
+  const quests = useTopQuests(list === 'quests')
+  const routes = useTopRoutes(list === 'routes')
+  const bikers = useTopBikers(list === 'bikers' && status === 'signedIn')
+  const failed = quests.error !== null || routes.error !== null || bikers.error !== null
+  const steps: Step[] | undefined = (
+    list === 'quests'
+      ? quests.value?.map((row) => ({
+          key: row.questId,
+          place: row.place,
+          name: inLanguage(row.title, language),
+          count: t('pitstop.top.completions', { count: row.completions }),
+          picture: <Icon name="flag" />,
+          to: questPath(row.questId),
+        }))
+      : list === 'routes'
+        ? routes.value?.map((row) => ({
+            key: row.routeId,
+            place: row.place,
+            name: inLanguage(row.title, language),
+            count: t('pitstop.top.saves', { count: row.saves }),
+            picture: <Icon name="route" />,
+            to: routePath(row.routeId),
+          }))
+        : bikers.value?.map((row) => ({
+            key: row.riderId,
+            place: row.place,
+            name: row.me ? t('pitstop.top.you') : (row.displayName ?? t('kin.aRider')),
+            count: t('pitstop.top.questCount', { count: row.quests }),
+            picture: <Avatar path={row.avatarPath} />,
+            to: null,
+          }))
+  )?.slice(0, 3)
 
   const all = (
     <Link to={topPath(list)} className="podium-card__all">
@@ -145,7 +126,7 @@ function Podium({ list }: { list: List }) {
       </>
     )
   }
-  if (steps === 'failed') {
+  if (failed) {
     return (
       <>
         {' '}
@@ -159,13 +140,11 @@ function Podium({ list }: { list: List }) {
   }
   if (!steps) {
     return (
-      <>
-        {' '}
-        <p className="screen-note podium-card__say" aria-busy="true">
-          {t('pitstop.category.loading')}
-        </p>
-        {all}
-      </>
+      <div className="podium-wait" aria-busy="true">
+        <span className="sr-only">{t('pitstop.category.loading')}</span>
+        <span className="placeholder-line" />
+        <span className="placeholder-line" />
+      </div>
     )
   }
   if (steps.length === 0) {

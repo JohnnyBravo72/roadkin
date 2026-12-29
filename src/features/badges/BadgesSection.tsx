@@ -13,8 +13,11 @@ import {
   type BadgeRule,
   type MyBadge,
 } from '../../lib/api/badges'
+import { peekKept, putKept } from '../../lib/kept/kept'
 import { limitedState } from './badgeState'
 import './Badges.css'
+
+const KEY = 'badges'
 
 type Lang = 'en' | 'lv' | 'ru'
 
@@ -41,7 +44,7 @@ const HOW_PATHS: Record<BadgeRule, string> = {
  */
 export function BadgesSection() {
   const { t, i18n } = useTranslation()
-  const [badges, setBadges] = useState<MyBadge[] | null>(null)
+  const [badges, setBadges] = useState<MyBadge[] | null>(() => peekKept<MyBadge[]>(KEY) ?? null)
   const [failed, setFailed] = useState(false)
   const sheet = useSheet()
   const shown = useRef(false)
@@ -51,7 +54,8 @@ export function BadgesSection() {
     let current = true
     void myBadges().then((result) => {
       if (!current) return
-      if (!result.ok) return setFailed(true)
+      if (!result.ok) return setFailed(peekKept(KEY) === undefined)
+      putKept(KEY, 'visit', result.value)
       setBadges(result.value)
       const fresh = result.value.filter((badge) => badge.earnedAt && !badge.seenAt)
       if (fresh.length === 0 || shown.current) return

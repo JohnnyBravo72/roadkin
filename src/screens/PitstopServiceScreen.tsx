@@ -1,13 +1,14 @@
-import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { partnerPath, paths, placePath } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
 import { EmptyState } from '../components/art/EmptyState'
 import { SubScreen } from '../components/screen/SubScreen'
-import { shownCategories, type Category } from '../lib/api/categories'
-import { partnerLogoUrl, pitstopPartners, type PitstopPartner } from '../lib/api/partners'
-import { placesOf, type OsmPlace } from '../lib/api/places'
+import { Cover } from '../components/cover/Cover'
+import type { Category } from '../lib/api/categories'
+import type { PitstopPartner } from '../lib/api/partners'
+import { placesOf, type OsmPlace, type PlaceKind } from '../lib/api/places'
+import { useKept } from '../lib/kept/useKept'
 import { Km, LookFromControl } from '../features/pitstop/LookFrom'
 import { useLookFrom } from '../features/pitstop/useLookFrom'
 import { PitstopArt } from '../features/pitstop/PitstopArt'
@@ -15,6 +16,8 @@ import { OsmCredit } from '../features/pitstop/OsmCredit'
 import { Sponsored } from '../features/pitstop/Sponsored'
 import { PlaceActions } from '../features/pitstop/PlaceActions'
 import { LIST_LIMIT, nearestFirst, nearestPlace, needsPoint } from '../features/pitstop/services'
+import { useShownCategories } from '../features/pitstop/useCategories'
+import { usePartners } from '../features/pitstop/usePartners'
 import { inLanguage } from '../features/quests/questText'
 import '../features/pitstop/Pitstop.css'
 
@@ -31,22 +34,10 @@ type Loaded =
 export function PitstopServiceScreen() {
   const { category: slug } = useParams()
   const { t, i18n } = useTranslation()
+  const categories = useShownCategories()
   // Undefined while loading; null for an address with no category shown.
-  const [category, setCategory] = useState<Category | null | undefined>()
-  const [failed, setFailed] = useState(false)
-  const [attempt, setAttempt] = useState(0)
-
-  useEffect(() => {
-    let current = true
-    void shownCategories().then((result) => {
-      if (!current) return
-      setFailed(!result.ok)
-      if (result.ok) setCategory(result.value.find((one) => one.slug === slug) ?? null)
-    })
-    return () => {
-      current = false
-    }
-  }, [slug, attempt])
+  const category = categories.value && (categories.value.find((one) => one.slug === slug) ?? null)
+  const failed = categories.error !== null
 
   return (
     <SubScreen
@@ -57,7 +48,7 @@ export function PitstopServiceScreen() {
         category === null || failed
           ? undefined
           : {
-              photo: category?.coverPath ? partnerLogoUrl(category.coverPath) : null,
+              photo: category?.coverPath ?? null,
               art: category ? <PitstopArt slug={category.slug} /> : null,
             }
       }
@@ -65,7 +56,7 @@ export function PitstopServiceScreen() {
       {category ? (
         <ServiceList key={category.slug} category={category} />
       ) : failed ? (
-        <LoadFailed retry={() => setAttempt((n) => n + 1)} />
+        <LoadFailed retry={categories.retry} />
       ) : category === null ? (
         <p className="screen-text">{t('pitstop.category.none')}</p>
       ) : (
@@ -95,35 +86,25 @@ function LoadFailed({ retry }: { retry: () => void }) {
 function ServiceList({ category }: { category: Category }) {
   const { t } = useTranslation()
   const look = useLookFrom()
-  const [loaded, setLoaded] = useState<Loaded | null>(null)
-  const [failed, setFailed] = useState(false)
-  const [attempt, setAttempt] = useState(0)
-
-  useEffect(() => {
-    let current = true
-    void (async () => {
-      const partners = await pitstopPartners()
-      if (!current) return
-      if (!partners.ok) return setFailed(true)
-      const own = partners.value.filter((partner) => partner.category === category.slug)
-      const kind = category.osmKind
-      if (own.length > 0 || !kind) {
-        return setLoaded(own.length ? { source: 'partners', partners: own } : { source: 'none' })
-      }
-      const places = await placesOf(kind)
-      if (!current) return
-      if (!places.ok) return setFailed(true)
-      setLoaded(places.value.length ? { source: 'osm', places: places.value } : { source: 'none' })
-    })()
-    return () => {
-      current = false
-    }
-  }, [category, attempt])
-
-  const retry = useCallback(() => {
-    setFailed(false)
-    setAttempt((n) => n + 1)
-  }, [])
+  const partners = usePartners()
+  const own = partners.value?.filter((partner) => partner.category === category.slug)
+  const kind = own && own.length === 0 ? category.osmKind : null
+  // The files come with the app and are read once a visit; too long a list to keep beside them.
+  const places = useKept(kind && `places:${kind}`, 'visit', () => placesOf(kind as PlaceKind))
+  const failed = partners.error !== null || places.error !== null
+  const loaded: Loaded | null = !own
+    ? null
+    : own.length > 0
+      ? { source: 'partners', partners: own }
+      : !kind || places.value?.length === 0
+        ? { source: 'none' }
+        : places.value
+          ? { source: 'osm', places: places.value }
+          : null
+  const retry = () => {
+    partners.retry()
+    places.retry()
+  }
 
   if (failed) return <LoadFailed retry={retry} />
   if (!loaded) {
@@ -174,13 +155,7 @@ function PartnerList({
         return (
           <li key={partner.id} className="card pitstop-partner">
             <Link to={partnerPath(partner.id)} className="pitstop-partner__link">
-              {partner.logoPath ? (
-                <img
-                  className="pitstop-partner__logo"
-                  src={partnerLogoUrl(partner.logoPath)}
-                  alt=""
-                />
-              ) : null}
+              <Cover path={partner.logoPath} size="logo" className="pitstop-partner__logo" />
               <span className="pitstop-partner__body">
                 <b>{partner.name}</b>
                 <Sponsored partner={partner} />

@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { groupsTabPath, kinTabPath, paths } from '../app/paths'
@@ -21,6 +20,7 @@ import { useMyProfile } from '../features/profile/useMyProfile'
 import { useRiding } from '../features/riding/ridingContext'
 import { bikeLabel } from '../lib/api/garage'
 import { mySavedRouteCount } from '../lib/api/routes'
+import { useKept } from '../lib/kept/useKept'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import '../components/screen/Screen.css'
 import '../features/garage/Garage.css'
@@ -150,14 +150,7 @@ function ChatRowLink() {
 /** Saved routes (M12 task 4, RK-045): how many are still in the library, as the row's value. */
 function SavedRoutesRow() {
   const { t, i18n } = useTranslation()
-  const [count, setCount] = useState<number | null>(null)
-  useEffect(() => {
-    let current = true
-    void mySavedRouteCount().then((result) => current && result.ok && setCount(result.value))
-    return () => {
-      current = false
-    }
-  }, [])
+  const { value: count } = useKept('saved-routes:count', 'visit', mySavedRouteCount)
   return (
     <RowLink
       to={paths.savedRoutes}

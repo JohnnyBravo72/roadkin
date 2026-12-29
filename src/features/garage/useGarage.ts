@@ -13,6 +13,7 @@ import {
   type BikeService,
   type ServiceItem,
 } from '../../lib/api/service'
+import { useLastReady } from '../../lib/kept/useKept'
 import { keepHomeGarage, readHomeGarage, type KeptHomeGarage } from './homeGarageCache'
 import { rememberMainBike } from './mainBike'
 
@@ -52,11 +53,12 @@ function useLoad<T>(key: string, load: () => Promise<GarageResult<T>>) {
 
 /** The signed-in rider's bikes, the main bike first. */
 export function useMyBikes(riderId: string) {
-  return useLoad<Bike[]>(`bikes:${riderId}`, async () => {
+  const { state, reload } = useLoad<Bike[]>(`bikes:${riderId}`, async () => {
     const result = await listMyBikes(riderId)
     if (result.ok) rememberMainBike(riderId, result.value.find((bike) => bike.isMain) ?? null)
     return result
   })
+  return { state: useLastReady<Loaded<Bike[]>>(`bikes:${riderId}`, state), reload }
 }
 
 /** One of the signed-in rider's bikes. */

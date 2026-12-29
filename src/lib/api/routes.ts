@@ -1,5 +1,6 @@
 import { supabase } from '../supabase'
 import { call, failure, type KinApiResult } from './kin'
+import { removePictures, uploadPicture, type NewPicture } from './pictures'
 import { TEXT_LANGUAGES } from './partners'
 import type { Texts } from './quests'
 
@@ -357,24 +358,19 @@ export async function forgetSavedRoute(routeId: string): Promise<KinApiResult<nu
  */
 export async function setRouteCover(
   routeId: string,
-  image: { blob: Blob; extension: string } | null,
+  image: NewPicture | null,
   oldPath: string | null,
 ): Promise<KinApiResult<string | null>> {
-  const storage = () => supabase().storage.from('partner-media')
-  const path = image ? `routes/${routeId}/${Date.now()}.${image.extension}` : null
-  if (image && path) {
-    const uploaded = await call(() =>
-      storage().upload(path, image.blob, { contentType: image.blob.type, upsert: false }),
-    )
-    if (!uploaded.ok) return uploaded
-  }
+  const uploaded = image ? await uploadPicture(`routes/${routeId}`, image) : null
+  if (uploaded && !uploaded.ok) return uploaded
+  const path = uploaded?.value ?? null
   const saved = await call(() =>
     supabase().from('routes').update({ cover_path: path }).eq('id', routeId),
   )
   if (!saved.ok) {
-    if (path) await call(() => storage().remove([path]))
+    await removePictures(path)
     return saved
   }
-  if (oldPath) await call(() => storage().remove([oldPath]))
+  await removePictures(oldPath)
   return { ok: true, value: path }
 }

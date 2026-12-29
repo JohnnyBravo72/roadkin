@@ -14,7 +14,7 @@ export function QuestScreen() {
   const { t } = useTranslation()
   return (
     <TabScreen title={t('screens.quest.title')} intro={t('screens.quest.intro')}>
-      <QuestHub />
+      <QuestHub>
       <Link to={paths.questChallenges} className="card quest-challenges-link">
         <Icon name="users" />
         <span>
@@ -27,6 +27,7 @@ export function QuestScreen() {
         <span>{t('screens.quest.createOwn')}</span>
         <span className="status-pill">{t('screens.quest.comingSoon')}</span>
       </p>
+      </QuestHub>
     </TabScreen>
   )
 }

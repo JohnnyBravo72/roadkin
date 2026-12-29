@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useLastReady } from '../../lib/kept/useKept'
 import { getMyProfile, type MyProfile, type ProfileErrorKey } from '../../lib/api/profile'
 
 export type MyProfileState =
@@ -33,5 +34,6 @@ export function useMyProfile(riderId: string): { state: MyProfileState; retry: (
   }, [request])
 
   const retry = useCallback(() => setAttempt((n) => n + 1), [])
-  return { state: answer?.request === request ? answer.state : LOADING, retry }
+  const state = answer?.request === request ? answer.state : LOADING
+  return { state: useLastReady(`profile:${riderId}`, state), retry }
 }

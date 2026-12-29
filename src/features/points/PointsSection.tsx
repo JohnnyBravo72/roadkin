@@ -13,6 +13,7 @@ import {
 import { useLongDate } from '../kin/useLongDate'
 import { inLanguage } from '../quests/questText'
 import { levelOf } from './levels'
+import { useLastReady } from '../../lib/kept/useKept'
 import './Points.css'
 
 type State =
@@ -28,7 +29,8 @@ type State =
 export function PointsSection() {
   const { t, i18n } = useTranslation()
   const when = useLongDate()
-  const [state, setState] = useState<State>({ status: 'loading' })
+  const [asked, setState] = useState<State>({ status: 'loading' })
+  const state = useLastReady('points', asked)
   const [loadingMore, setLoadingMore] = useState(false)
 
   useEffect(() => {

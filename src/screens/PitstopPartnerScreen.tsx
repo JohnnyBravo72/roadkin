@@ -1,11 +1,9 @@
-import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { paths, questPath, pitstopServicePath } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
 import { SubScreen } from '../components/screen/SubScreen'
-import { partnerLogoUrl, pitstopPartner, type PitstopPartner } from '../lib/api/partners'
-import { partnerQuests, type QuestCard } from '../lib/api/quests'
+import { Cover } from '../components/cover/Cover'
 import { Km } from '../features/pitstop/LookFrom'
 import { useLookFrom } from '../features/pitstop/useLookFrom'
 import { openState } from '../features/pitstop/hours'
@@ -16,6 +14,7 @@ import { PitstopArt } from '../features/pitstop/PitstopArt'
 import { PlaceActions } from '../features/pitstop/PlaceActions'
 import { nearestFirst } from '../features/pitstop/services'
 import { useCategories } from '../features/pitstop/useCategories'
+import { usePartner, usePartnerQuests } from '../features/pitstop/usePartners'
 import { inLanguage } from '../features/quests/questText'
 import '../features/pitstop/Pitstop.css'
 
@@ -35,22 +34,8 @@ export function PitstopPartnerScreen() {
   const { partnerId = '' } = useParams()
   const { t, i18n } = useTranslation()
   const look = useLookFrom()
-  const [partner, setPartner] = useState<PitstopPartner | null | undefined>(undefined)
-  const [quests, setQuests] = useState<QuestCard[]>([])
-  const [failed, setFailed] = useState(false)
-
-  useEffect(() => {
-    let current = true
-    void Promise.all([pitstopPartner(partnerId), partnerQuests(partnerId)]).then(([one, own]) => {
-      if (!current) return
-      setFailed(!one.ok)
-      if (one.ok) setPartner(one.value)
-      if (own.ok) setQuests(own.value)
-    })
-    return () => {
-      current = false
-    }
-  }, [partnerId])
+  const { partner, failed } = usePartner(partnerId)
+  const quests = usePartnerQuests(partnerId) ?? []
 
   const language = i18n.language
   const now = new Date(useLiveNow())
@@ -78,7 +63,7 @@ export function PitstopPartnerScreen() {
       eyebrow={category ? inLanguage(category.name, language) : t('nav.pitstop')}
       fallback={fallback}
       hero={{
-        photo: cover ? partnerLogoUrl(cover) : null,
+        photo: cover ?? null,
         // Its category's drawing, once it is known there is no cover.
         art:
           partner === undefined || !categories ? null : (
@@ -112,9 +97,7 @@ export function PitstopPartnerScreen() {
             callFirst={partner.category === 'tow'}
           />
           <div className="card pitstop-about">
-            {partner.logoPath ? (
-              <img className="pitstop-about__logo" src={partnerLogoUrl(partner.logoPath)} alt="" />
-            ) : null}
+            <Cover path={partner.logoPath} size="logo" className="pitstop-about__logo" />
             {inLanguage(partner.description, language) ? (
               <p className="pitstop-about__text">{inLanguage(partner.description, language)}</p>
             ) : null}
@@ -164,10 +147,10 @@ export function PitstopPartnerScreen() {
               <ul className="partner-photos">
                 {partner.photoPaths.map((path, index) => (
                   <li key={path}>
-                    <img
-                      src={partnerLogoUrl(path)}
+                    <Cover
+                      path={path}
+                      size="small"
                       alt={t('pitstop.partner.photo', { number: index + 1, name: partner.name })}
-                      loading="lazy"
                     />
                   </li>
                 ))}

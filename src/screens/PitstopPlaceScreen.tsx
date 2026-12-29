@@ -7,7 +7,6 @@ import { SubScreen } from '../components/screen/SubScreen'
 import { PLACE_KINDS, placesOf, type OsmPlace, type PlaceKind } from '../lib/api/places'
 import { Km } from '../features/pitstop/LookFrom'
 import { useLookFrom } from '../features/pitstop/useLookFrom'
-import { partnerLogoUrl } from '../lib/api/partners'
 import { openState, osmWeek } from '../features/pitstop/hours'
 import { HoursTable, OpenChip } from '../features/pitstop/OpeningHours'
 import { useLiveNow } from '../features/live/liveContext'
@@ -59,7 +58,7 @@ export function PitstopPlaceScreen() {
       eyebrow={category ? inLanguage(category.name, i18n.language) : t('nav.pitstop')}
       fallback={category ? pitstopServicePath(category.slug) : paths.pitstop}
       hero={{
-        photo: category?.coverPath ? partnerLogoUrl(category.coverPath) : null,
+        photo: category?.coverPath ?? null,
         art: categories ? <PitstopArt slug={category?.slug ?? ''} /> : null,
       }}
     >

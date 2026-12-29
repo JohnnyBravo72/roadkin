@@ -1,0 +1,66 @@
+/* A cover that has just been downloaded fades in on its dark box; one from the phone is just there. */
+.cover.is-fresh {
+  opacity: 0;
+}
+
+.cover.is-fresh.is-in {
+  opacity: 1;
+  transition: opacity 0.15s ease-out;
+}
+
+/* A place kept for something on its way, in its final size (the first time only). */
+.placeholder {
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--night-2);
+}
+
+.placeholder-line {
+  display: block;
+  width: 60%;
+  height: 0.9em;
+  border-radius: var(--r-sm);
+  background: var(--night-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover.is-fresh.is-in {
+    transition: none;
+  }
+}
+
+.card-placeholders {
+  display: grid;
+  gap: 12px;
+}
+
+.card-placeholder {
+  overflow: hidden;
+}
+
+.card-placeholder__picture {
+  display: block;
+  height: 150px;
+  background: var(--night-3);
+}
+
+/* As a quest's cover in the list. */
+.card-placeholder__picture.is-wide {
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+.card-placeholder__body {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+}
+
+.page-placeholder {
+  display: grid;
+  gap: 12px;
+}
+
+.page-placeholder__box {
+  height: 260px;
+}
