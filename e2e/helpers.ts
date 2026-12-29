@@ -152,7 +152,17 @@ export async function expectNoHorizontalOverflow(page: Page) {
  */
 export async function expectWordsFit(page: Page) {
   await expectCardsFit(page)
-  const problems = await page.evaluate(() => {
+  const size = page.viewportSize()!
+  const problems = await tooWideWords(page)
+  await resizeTo(page, LARGE_TEXT_WIDTH, size.height)
+  const large = await tooWideWords(page)
+  await resizeTo(page, size.width, size.height)
+  expect([...problems, ...large.map((problem) => `large text: ${problem}`)]).toEqual([])
+}
+
+async function tooWideWords(page: Page) {
+  return page.evaluate(async () => {
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
     const out: string[] = []
     const elements = [
       ...document.querySelectorAll<HTMLElement>('h1, h2, h3, button, a.btn, .tab__label'),
@@ -196,14 +206,31 @@ export async function expectWordsFit(page: Page) {
     }
     return out
   })
-  expect(problems).toEqual([])
 }
 
-/** The phone widths every screen is checked at (project owner, 28 Dec 2026). */
-const CARD_WIDTHS = [360, 390, 412]
+/**
+ * A 390 px phone with everything 1.3 times larger: a phone's large-text setting enlarges the page,
+ * so the app gets a narrower screen (M13 task 4).
+ */
+const LARGE_TEXT_WIDTH = 300
+
+/** The phone widths every screen is checked at (project owner, 28 Dec 2026), and large text. */
+const CARD_WIDTHS = [LARGE_TEXT_WIDTH, 360, 390, 412]
 
 /**
- * Cards and buttons (28 and 29 Dec 2026), at 360, 390 and 412 px: no text or button touches a
+ * The new width, once the page is laid out in it. On a busy computer it can arrive some frames after
+ * setViewportSize: a check that had already scrolled to the end then stood 46 px above it.
+ */
+async function resizeTo(page: Page, width: number, height: number) {
+  await page.setViewportSize({ width, height })
+  await page.waitForFunction(
+    (wanted) => innerWidth === wanted && document.documentElement.clientWidth === wanted,
+    width,
+  )
+}
+
+/**
+ * Cards and buttons (28 and 29 Dec 2026), at 360, 390 and 412 px and with large text: no text or button touches a
  * card's edge or runs over it, a button's words keep clear of the button's own edges, links in cards aren't underlined unless they are inside a sentence, nothing scrolls
  * sideways, and at the end of the screen the last content is above the tab bar. Part of
  * expectWordsFit, so every screen's own test runs it in each language.
@@ -213,7 +240,7 @@ export async function expectCardsFit(page: Page) {
   if (!size) throw new Error('No viewport size')
   const problems: string[] = []
   for (const width of CARD_WIDTHS) {
-    await page.setViewportSize({ width, height: size.height })
+    await resizeTo(page, width, size.height)
     const found = await page.evaluate(async () => {
       const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve))
       await nextFrame()
@@ -354,7 +381,7 @@ export async function expectCardsFit(page: Page) {
     })
     problems.push(...found.map((problem) => `${width} px: ${problem}`))
   }
-  await page.setViewportSize(size)
+  await resizeTo(page, size.width, size.height)
   expect(problems).toEqual([])
 }
 

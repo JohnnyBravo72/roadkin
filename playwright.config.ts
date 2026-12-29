@@ -23,6 +23,8 @@ const phone = {
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
+  // The layout tests go through many screens, each at five widths (helpers.ts, expectWordsFit).
+  timeout: 60_000,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? 'github' : 'list',

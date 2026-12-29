@@ -33,3 +33,15 @@
   order: 1;
   flex: 1 0 100%;
 }
+
+/* Large text: the same, whatever the name. */
+@media (max-width: 340px) {
+  .first-row.home-hello {
+    flex-wrap: wrap;
+  }
+
+  .home-hello .home-hello__text {
+    order: 1;
+    flex: 1 0 100%;
+  }
+}

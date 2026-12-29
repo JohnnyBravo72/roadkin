@@ -482,6 +482,21 @@
   font-size: var(--fs-body-xs);
 }
 
+/* Large text: Directions takes the first line, the others share the next. */
+@media (max-width: 340px) {
+  .place-actions {
+    flex-wrap: wrap;
+  }
+
+  .place-actions > .btn:first-child {
+    flex-basis: 100%;
+  }
+
+  .place-actions > .place-actions__side {
+    flex: 1;
+  }
+}
+
 .fact-chip.is-points {
   border-color: var(--sun);
   color: var(--sun);
