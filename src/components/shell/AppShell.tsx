@@ -3,6 +3,8 @@ import { Outlet, useLocation, useMatches } from 'react-router'
 import { getNavDirection } from '../../app/navDirection'
 import type { RouteHandle } from '../../app/routeHandle'
 import { prefersReducedMotion } from '../../lib/motion'
+import { inNativeApp } from '../../lib/nativeApp'
+import { AppUpdateNotice } from '../../pwa/AppUpdateNotice'
 import { OfflineNotice } from '../../pwa/OfflineNotice'
 import { PwaUpdatePrompt } from '../../pwa/PwaUpdatePrompt'
 import { useOnline } from '../../pwa/useOnline'
@@ -158,7 +160,7 @@ function ShellBody({
       <div className="tabfade" aria-hidden="true" />
       <TabBar hidden={!tabs || covered} onReselect={onReselect} />
       {askOnce.profile && <AskOnce profile={askOnce.profile} onDone={askOnce.done} />}
-      <PwaUpdatePrompt />
+      {inNativeApp() ? <AppUpdateNotice /> : <PwaUpdatePrompt />}
     </>
   )
 }

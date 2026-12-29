@@ -112,7 +112,7 @@ function Choices({ riderId }: { riderId: string }) {
   }
 
   const why =
-    phone === 'denied' || phone === 'install' || phone === 'unsupported'
+    phone === 'app' || phone === 'denied' || phone === 'install' || phone === 'unsupported'
       ? t(`settings.notifications.${phone}`)
       : null
 

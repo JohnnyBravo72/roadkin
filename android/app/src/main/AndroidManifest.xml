@@ -21,6 +21,25 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- Google's way back after signing in: the app's own id as a scheme (AppPlugin). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="${applicationId}" />
+            </intent-filter>
+
+            <!-- RoadKin's links. They open here by themselves once the web address names this app
+                 (assetlinks.json); until then the rider can allow it in the phone's settings. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="johnnybravo72.github.io" />
+                <data android:pathPrefix="/roadkin" />
+            </intent-filter>
+
         </activity>
 
         <!-- Records with the phone locked. Only this app can start it. -->
@@ -28,6 +47,17 @@
             android:name=".RecorderService"
             android:exported="false"
             android:foregroundServiceType="location" />
+
+        <!-- Hands a shared picture or GPX file to the app the rider picks, nothing else. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/shared_files" />
+        </provider>
     </application>
 
     <uses-permission android:name="android.permission.INTERNET" />
@@ -41,4 +71,10 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-feature android:name="android.hardware.location.gps" />
+
+    <!-- Check-in photos and scanning a friend's QR, asked for when the rider opens the camera. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
 </manifest>

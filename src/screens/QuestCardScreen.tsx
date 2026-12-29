@@ -15,6 +15,7 @@ import { inLanguage } from '../features/quests/questText'
 import { downloadCheckinPhoto, myQuestProgress, myRunPhotos } from '../lib/api/checkins'
 import { questPoints } from '../lib/api/points'
 import { questDetail } from '../lib/api/quests'
+import { saveFile } from '../lib/nativeApp'
 import '../features/quests/Quests.css'
 
 /** A check-in photo on the page: to draw, and to show small when the rider picks. */
@@ -208,13 +209,7 @@ function QuestCard({ questId }: { questId: string }) {
     setBusy(true)
     const file = await picture()
     setBusy(false)
-    if (!file) return
-    const url = URL.createObjectURL(file)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = file.name
-    link.click()
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+    if (file) await saveFile(file).catch(() => {})
   }
 
   if (state.status === 'loading') {

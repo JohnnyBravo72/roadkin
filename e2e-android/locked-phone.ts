@@ -7,43 +7,23 @@
  * node e2e-android/locked-phone.ts <the APK>
  */
 import { _android } from '@playwright/test'
-import { execFileSync } from 'node:child_process'
-import { mkdirSync } from 'node:fs'
 import { setTimeout as sleep } from 'node:timers/promises'
+import { adb, check, openLink, OUT, PKG, shell, until } from './phone.ts'
 
-const PKG = 'lv.roadkin.app.test'
 const LOCKED_S = 180
 const METRES_PER_S = 15
-const OUT = 'android-test-results'
 
-const adb = (...args: string[]) => execFileSync('adb', args, { encoding: 'utf8' })
-const shell = (command: string) => adb('shell', command)
 let metres = 0
 /** A made-up road: straight north from the sea off Kurzeme. */
 const ride = () => adb('emu', 'geo', 'fix', '20.5', String(56.5 + metres / 111_195))
 
-function check(ok: boolean, what: string) {
-  console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`)
-  if (!ok) process.exitCode = 1
-}
-
-/** Waits until the phone itself says so: what adb asks for can take it a moment, or be refused. */
-async function until(command: string, answer: RegExp, what: string) {
-  for (let i = 0; i < 40; i++) {
-    if (answer.test(shell(command))) return
-    await sleep(250)
-  }
-  throw new Error(`The phone never got there: ${what}`)
-}
-
-mkdirSync(OUT, { recursive: true })
 adb('install', '-r', process.argv[2])
 for (const p of ['ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'POST_NOTIFICATIONS'])
   shell(`pm grant ${PKG} android.permission.${p}`)
 shell('settings put secure location_mode 3')
 adb('logcat', '-c')
 ride()
-shell(`am start -W -n ${PKG}/lv.roadkin.app.MainActivity`)
+openLink(`${PKG}://settings/about/recording-test`)
 
 const [device] = await _android.devices()
 device.setDefaultTimeout(60_000)

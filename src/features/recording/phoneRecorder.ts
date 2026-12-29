@@ -1,17 +1,12 @@
+import { nativeBridge } from '../../lib/nativeApp'
 import type { GpsCheck, TestEvent, TestEventKind } from './session'
 import type { Fix } from './track'
 
 /**
  * The Android app's own recorder (docs/NATIVE_APP_PLAN.md, N3): it records in the background, also
- * with the phone locked, into a file on the phone. This is the page's side of it. The app puts
- * `Capacitor` on the window; on the web there is none, and nothing of it is in the bundle.
+ * with the phone locked, into a file on the phone. This is the page's side of it.
  * The other side: android/app/src/main/java/lv/roadkin/app/PhoneRecorderPlugin.java.
  */
-interface NativeBridge {
-  isNativePlatform: () => boolean
-  nativePromise: (plugin: string, method: string, options?: object) => Promise<unknown>
-}
-
 export interface RecorderLines {
   running: boolean
   /** Whole lines, from the place asked for. */
@@ -34,8 +29,8 @@ export interface PhoneRecorder {
 
 /** The recorder of the Android app, or null in a browser. */
 export function phoneRecorder(): PhoneRecorder | null {
-  const bridge = (window as { Capacitor?: NativeBridge }).Capacitor
-  if (!bridge?.isNativePlatform()) return null
+  const bridge = nativeBridge()
+  if (!bridge) return null
   const call = (method: string, options?: object) =>
     bridge.nativePromise('PhoneRecorder', method, options)
   return {

@@ -1,12 +1,15 @@
+import { inNativeApp } from '../../lib/nativeApp'
+
 /**
  * Push on this phone, as the browser sees it (RK-206). The database side is src/lib/api/push.ts.
  */
 
 /**
  * 'unavailable': this build has no push key, so the app offers nothing. 'install': an iPhone, where
- * push needs the app on the home screen. 'denied': blocked in the phone's settings.
+ * push needs the app on the home screen. 'denied': blocked in the phone's settings. 'app': the
+ * Android app, which has no notifications until N6 (docs/NATIVE_APP_PLAN.md).
  */
-export type PhonePush = 'unavailable' | 'unsupported' | 'install' | 'denied' | 'off' | 'on'
+export type PhonePush = 'unavailable' | 'app' | 'unsupported' | 'install' | 'denied' | 'off' | 'on'
 
 const pushKey = () => import.meta.env.VITE_VAPID_PUBLIC_KEY ?? ''
 
@@ -36,6 +39,7 @@ export async function currentSubscription(): Promise<PushSubscription | null> {
 }
 
 export async function phonePush(): Promise<PhonePush> {
+  if (inNativeApp()) return 'app'
   if (!pushKey()) return 'unavailable'
   const supported = 'PushManager' in window && 'Notification' in window
   if (!supported) return isAppleMobile() && !isInstalled() ? 'install' : 'unsupported'

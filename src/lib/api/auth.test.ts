@@ -338,6 +338,18 @@ describe('auth API', () => {
     })
   })
 
+  it('from the Android app, sends Google back to the app itself', async () => {
+    const nativePromise = vi.fn(async () => ({ scheme: 'lv.roadkin.app' }))
+    vi.stubGlobal('Capacitor', { isNativePlatform: () => true, nativePromise })
+    auth.signInWithOAuth.mockResolvedValue(ok)
+    await api.signInWithGoogle()
+    vi.unstubAllGlobals()
+    expect(auth.signInWithOAuth).toHaveBeenLastCalledWith({
+      provider: 'google',
+      options: { redirectTo: 'lv.roadkin.app://sign-in' },
+    })
+  })
+
   it('signs out this device or all devices', async () => {
     auth.signOut.mockResolvedValue({ error: null })
     await api.signOut('local')

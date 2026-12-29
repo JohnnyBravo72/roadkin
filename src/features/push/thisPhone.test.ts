@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   endPushOnThisPhone,
+  phonePush,
   pushChosenFor,
   rememberPushFor,
   renewPushOnThisPhone,
@@ -80,4 +81,10 @@ describe('a phone that lost its registration (RK-206)', () => {
     expect(await renewPushOnThisPhone('u1')).toBeNull()
     expect(pushManager.subscribe).not.toHaveBeenCalled()
   })
+})
+
+it('the Android app has no notifications yet, whatever its page could do', async () => {
+  phone()
+  vi.stubGlobal('Capacitor', { isNativePlatform: () => true, nativePromise: vi.fn() })
+  expect(await phonePush()).toBe('app')
 })
