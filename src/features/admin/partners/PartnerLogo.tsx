@@ -1,7 +1,8 @@
 import { useId, useRef, useState, type ChangeEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useToast } from '../../../components/toast/toastContext'
-import { partnerLogoUrl, setPartnerLogo } from '../../../lib/api/partners'
+import { Cover } from '../../../components/cover/Cover'
+import { setPartnerLogo } from '../../../lib/api/partners'
 import { makeAvatar, PHOTO_ACCEPT, type PhotoErrorKey } from '../../../lib/image/avatarImage'
 import { useOnline } from '../../../pwa/useOnline'
 import { ProfileMessage } from '../../profile/ProfileMessage'
@@ -56,12 +57,11 @@ export function PartnerLogo({
         {t('admin.partners.fields.logo')}
       </span>
       {path ? (
-        <img
+        <Cover
+          path={path}
+          size="logo"
           className="admin-logo"
-          src={partnerLogoUrl(path)}
           alt={t('admin.partners.logoAlt', { name })}
-          width={96}
-          height={96}
         />
       ) : (
         <p className="profile-note">{t('admin.partners.noLogo')}</p>

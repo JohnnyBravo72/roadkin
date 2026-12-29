@@ -2,8 +2,8 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { routePath } from '../../app/paths'
 import { Art } from '../../components/art/Art'
+import { Cover } from '../../components/cover/Cover'
 import { Icon } from '../../components/icons/Icon'
-import { questCoverUrl } from '../../lib/api/quests'
 import type { RouteCard } from '../../lib/api/routes'
 import { inLanguage } from '../quests/questText'
 import { sketchPath, startText } from './routeText'
@@ -22,7 +22,7 @@ function RoutePicture({ route }: { route: RouteCard }) {
   ) : null
   return (
     <span className={route.coverPath ? 'route-card__picture has-cover' : 'route-card__picture'}>
-      {route.coverPath ? <img src={questCoverUrl(route.coverPath)} alt="" /> : null}
+      <Cover path={route.coverPath} size="large" />
       {sketch ?? (route.coverPath ? null : <Art name="route" />)}
     </span>
   )

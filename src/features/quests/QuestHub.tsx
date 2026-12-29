@@ -1,73 +1,69 @@
-import { useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { questListPath, questPath } from '../../app/paths'
 import { Art } from '../../components/art/Art'
+import { Cover } from '../../components/cover/Cover'
+import type { CoverSize } from '../../lib/kept/covers'
+import { peekKept } from '../../lib/kept/kept'
+import { useKept } from '../../lib/kept/useKept'
 import type { ArtName } from '../../components/art/drawings'
 import { myActiveQuests } from '../../lib/api/checkins'
-import {
-  availableToday,
-  publishedQuests,
-  questCoverUrl,
-  type QuestCard,
-} from '../../lib/api/quests'
+import { availableToday, type QuestCard } from '../../lib/api/quests'
+import { useOnline } from '../../pwa/useOnline'
 import { useAuth } from '../auth/authContext'
+import { isGuest } from '../auth/guest'
 import { inLanguage, todayHere } from './questText'
+import { usePublishedQuests } from './usePublishedQuests'
 import './Quests.css'
 
-interface Hub {
-  thematic: QuestCard[]
-  partner: QuestCard[]
-}
+const UNDER_WAY = 'quests:under-way'
+type ActiveQuests = { questId: string; done: number }[]
 
-function QuestPicture({ quest, art }: { quest: QuestCard | undefined; art: ArtName }) {
-  return quest?.coverPath ? <img src={questCoverUrl(quest.coverPath)} alt="" /> : <Art name={art} />
+/** Undefined while the quests aren't known: then a calm dark box, never a drawing. */
+function QuestPicture({
+  path,
+  art,
+  size,
+}: {
+  path: string | null | undefined
+  art: ArtName
+  size: CoverSize
+}) {
+  return <Cover path={path} size={size} none={<Art name={art} />} />
 }
 
 /**
  * The Quest tab's quests (visual refresh, 28 Dec 2026): those the rider has under way with how far
  * they are, the newest one with its cover, then Thematic and Partners as picture cards. When the
- * quests can't be read, the two cards still open their lists, which say so.
+ * quests can't be read, the two cards still open their lists, which say so. What the phone knows
+ * shows at once and is asked again quietly; only the very first time are there placeholders, for
+ * the whole tab (`children`, what comes under the quests, too), so nothing real ever moves.
  */
-export function QuestHub() {
+export function QuestHub({ children }: { children?: ReactNode }) {
   const { t } = useTranslation()
   const { status } = useAuth()
-  const [hub, setHub] = useState<Hub | 'failed' | null>(null)
-  const [runs, setRuns] = useState<{ questId: string; done: number }[] | null>(null)
-
-  useEffect(() => {
-    let current = true
-    void Promise.all([publishedQuests('thematic'), publishedQuests('partner')]).then(
-      ([thematic, partner]) => {
-        if (!current) return
-        if (!thematic.ok || !partner.ok) return setHub('failed')
-        const open = (quests: QuestCard[]) =>
-          quests.filter((quest) => availableToday(quest, todayHere()))
-        setHub({ thematic: open(thematic.value), partner: open(partner.value) })
-      },
-    )
-    return () => {
-      current = false
-    }
-  }, [])
-
+  const thematic = usePublishedQuests('thematic')
+  const partner = usePublishedQuests('partner')
   const signedIn = status === 'signedIn'
-  useEffect(() => {
-    if (!signedIn) return
-    let current = true
-    void myActiveQuests().then((result) => {
-      if (current) setRuns(result.ok ? result.value : [])
-    })
-    return () => {
-      current = false
-    }
-  }, [signedIn])
+  const online = useOnline()
+  const active = useKept(signedIn ? UNDER_WAY : null, 'mine', myActiveQuests)
+  // While the session is being read: what this phone's rider had under way (gone at sign-out).
+  const under =
+    status === 'loading' ? peekKept<ActiveQuests>(UNDER_WAY) : signedIn ? active.value : []
 
-  const waiting = hub === null || status === 'loading' || (signedIn && runs === null)
-  const quests = hub && hub !== 'failed' ? hub : { thematic: [], partner: [] }
+  const failed = thematic.error !== null || partner.error !== null
+  const known = thematic.value !== undefined && partner.value !== undefined
+  // Without a network there is nothing to wait for: the two kinds still open their lists.
+  const waiting =
+    online && ((!known && !failed) || (under === undefined && active.error === null && !isGuest()))
+  if (waiting) return <HubPlaceholder />
+
+  const open = (quests: QuestCard[] | undefined) =>
+    known ? (quests ?? []).filter((quest) => availableToday(quest, todayHere())) : []
+  const quests = { thematic: open(thematic.value), partner: open(partner.value) }
   const all = [...quests.thematic, ...quests.partner]
-  const mine = signedIn ? (runs ?? []) : []
-  const underWay = mine.flatMap(({ questId, done }) => {
+  const underWay = (under ?? []).flatMap(({ questId, done }) => {
     const quest = all.find(({ id }) => id === questId)
     return quest ? [{ quest, done }] : []
   })
@@ -78,25 +74,17 @@ export function QuestHub() {
 
   return (
     <>
-      {waiting ? (
-        <div className="quest-hero is-loading" aria-busy="true">
-          <span className="sr-only">{t('quests.loading')}</span>
-        </div>
-      ) : (
-        <>
-          {underWay.length > 0 ? (
-            <section className="hub-section" aria-labelledby="quests-under-way">
-              <h2 className="h-m" id="quests-under-way">
-                {t('quests.hub.underWay')}
-              </h2>
-              {underWay.map(({ quest, done }) => (
-                <UnderWay key={quest.id} quest={quest} done={done} />
-              ))}
-            </section>
-          ) : null}
-          {newest ? <NewestQuest quest={newest} /> : null}
-        </>
-      )}
+      {underWay.length > 0 ? (
+        <section className="hub-section" aria-labelledby="quests-under-way">
+          <h2 className="h-m" id="quests-under-way">
+            {t('quests.hub.underWay')}
+          </h2>
+          {underWay.map(({ quest, done }) => (
+            <UnderWay key={quest.id} quest={quest} done={done} />
+          ))}
+        </section>
+      ) : null}
+      {newest ? <NewestQuest quest={newest} /> : null}
       <section className="hub-section" aria-labelledby="take-quest">
         <h2 className="h-m" id="take-quest">
           {t('screens.quest.take')}
@@ -111,7 +99,11 @@ export function QuestHub() {
                 to={questListPath(kind === 'thematic' ? 'thematic' : 'partners')}
                 className="photo-tile quest-tile"
               >
-                <QuestPicture quest={picture} art={kind === 'thematic' ? 'flag' : 'trophy'} />
+                <QuestPicture
+                  path={known ? (picture?.coverPath ?? null) : undefined}
+                  size="small"
+                  art={kind === 'thematic' ? 'flag' : 'trophy'}
+                />
                 <span className="photo-tile__body">
                   <b>
                     {t(kind === 'thematic' ? 'screens.quest.thematic' : 'screens.quest.partners')}
@@ -127,7 +119,26 @@ export function QuestHub() {
           })}
         </div>
       </section>
+      {children}
     </>
+  )
+}
+
+/** The first time on this phone: the tab's boxes in their sizes, dark and still. */
+function HubPlaceholder() {
+  const { t } = useTranslation()
+  return (
+    <div className="hub-wait" aria-busy="true">
+      <span className="visually-hidden">{t('quests.loading')}</span>
+      <div className="placeholder quest-hero is-loading" />
+      <div className="hub-section">
+        <h2 className="h-m">{t('screens.quest.take')}</h2>
+        <div className="quest-tiles">
+          <div className="placeholder quest-tile" />
+          <div className="placeholder quest-tile" />
+        </div>
+      </div>
+    </div>
   )
 }
 
@@ -138,7 +149,7 @@ function NewestQuest({ quest }: { quest: QuestCard }) {
   const from = quest.partnerName ?? inLanguage(quest.themeName, language)
   return (
     <Link to={questPath(quest.id)} className="photo-tile quest-hero">
-      <QuestPicture quest={quest} art="flag" />
+      <QuestPicture path={quest.coverPath} size="large" art="flag" />
       <span className="photo-tile__body quest-hero__body">
         <span className="eyebrow">
           {[t('quests.hub.newest'), from].filter(Boolean).join(' · ')}
@@ -165,7 +176,7 @@ function UnderWay({ quest, done }: { quest: QuestCard; done: number }) {
   return (
     <Link to={questPath(quest.id)} className="card quest-way">
       <span className="quest-way__picture">
-        <QuestPicture quest={quest} art="flag" />
+        <QuestPicture path={quest.coverPath} size="small" art="flag" />
       </span>
       <span className="quest-way__body">
         <b>{inLanguage(quest.title, i18n.language)}</b>

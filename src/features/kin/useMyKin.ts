@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { listMyKin, type Kin, type KinErrorKey } from '../../lib/api/kin'
+import { useLastReady } from '../../lib/kept/useKept'
 import { nextAnswer, type Answered } from '../live/answered'
 import { useKinVersion } from '../live/liveContext'
 
@@ -30,5 +31,8 @@ export function useMyKin(): { state: MyKinState; reload: () => void } {
   }, [attempt, live])
 
   const reload = useCallback(() => setAttempt((n) => n + 1), [])
-  return { state: answer?.state ?? { status: 'loading' }, reload }
+  return {
+    state: useLastReady<MyKinState>('friends', answer?.state ?? { status: 'loading' }),
+    reload,
+  }
 }

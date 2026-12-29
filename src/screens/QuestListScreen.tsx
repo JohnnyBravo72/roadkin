@@ -1,16 +1,19 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useParams } from 'react-router'
 import { paths, questPath } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
 import { Art } from '../components/art/Art'
+import { CardPlaceholders } from '../components/cover/CardPlaceholders'
+import { Cover } from '../components/cover/Cover'
 import { EmptyState } from '../components/art/EmptyState'
 import { SubScreen } from '../components/screen/SubScreen'
 import { kmBetween } from '../features/quests/distance'
 import { FromYou, FromYouControl } from '../features/quests/FromYou'
 import { inLanguage, todayHere } from '../features/quests/questText'
 import { usePhonePosition } from '../features/map/usePhonePosition'
-import { availableToday, publishedQuests, questCoverUrl, type QuestCard } from '../lib/api/quests'
+import { usePublishedQuests } from '../features/quests/usePublishedQuests'
+import { availableToday, type QuestCard } from '../lib/api/quests'
 import '../features/quests/Quests.css'
 
 /**
@@ -35,8 +38,11 @@ export function QuestListScreen() {
 
 function QuestCards({ kind }: { kind: 'thematic' | 'partner' }) {
   const { t, i18n } = useTranslation()
-  const [quests, setQuests] = useState<QuestCard[] | null>(null)
-  const [failed, setFailed] = useState(false)
+  const { value, error } = usePublishedQuests(kind)
+  const quests = useMemo(
+    () => value?.filter((quest) => availableToday(quest, todayHere())),
+    [value],
+  )
   const { phone, problem, locate } = usePhonePosition()
   const sorted = useMemo(() => {
     if (!quests || !phone) return quests
@@ -44,19 +50,7 @@ function QuestCards({ kind }: { kind: 'thematic' | 'partner' }) {
     return [...quests].sort((a, b) => far(a) - far(b))
   }, [quests, phone])
 
-  useEffect(() => {
-    let current = true
-    void publishedQuests(kind).then((result) => {
-      if (!current) return
-      setFailed(!result.ok)
-      if (result.ok) setQuests(result.value.filter((quest) => availableToday(quest, todayHere())))
-    })
-    return () => {
-      current = false
-    }
-  }, [kind])
-
-  if (failed) {
+  if (error) {
     return (
       <p className="form-msg" role="alert">
         <Icon name="alert" />
@@ -66,9 +60,10 @@ function QuestCards({ kind }: { kind: 'thematic' | 'partner' }) {
   }
   if (!quests) {
     return (
-      <p className="screen-note" aria-busy="true">
-        {t('quests.loading')}
-      </p>
+      <>
+        <FromYouControl phone={phone} problem={problem} locate={() => void locate()} note="list" />
+        <CardPlaceholders text={t('quests.loading')} />
+      </>
     )
   }
   if (!sorted || sorted.length === 0)
@@ -81,11 +76,12 @@ function QuestCards({ kind }: { kind: 'thematic' | 'partner' }) {
         {sorted.map((quest) => (
           <li key={quest.id}>
             <Link to={questPath(quest.id)} className="quest-card">
-              {quest.coverPath ? (
-                <img className="quest-card__cover" src={questCoverUrl(quest.coverPath)} alt="" />
-              ) : (
-                <Art name={kind === 'thematic' ? 'flag' : 'trophy'} />
-              )}
+              <Cover
+                path={quest.coverPath}
+                size="large"
+                className="quest-card__cover"
+                none={<Art name={kind === 'thematic' ? 'flag' : 'trophy'} />}
+              />
               <span className="quest-card__body">
                 <span className="eyebrow">
                   {quest.partnerName ?? inLanguage(quest.themeName, lang)}

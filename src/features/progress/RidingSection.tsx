@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { paths } from '../../app/paths'
@@ -9,6 +9,7 @@ import { dayKey, FIRST_YEAR, goalFor, part, ridden, spanOf, SPANS, type Span } f
 import { Failed, Steps } from './Steps'
 import { useRideDays } from './useRideDays'
 import { YearCalendar } from './YearCalendar'
+import { useKept } from '../../lib/kept/useKept'
 import './Progress.css'
 
 /**
@@ -18,25 +19,15 @@ import './Progress.css'
  */
 export function RidingSection() {
   const { t } = useTranslation()
-  const [goals, setGoals] = useState<Goals | 'failed' | null>(null)
-  const [attempt, setAttempt] = useState(0)
-  useEffect(() => {
-    let current = true
-    void myGoals().then((result) => {
-      if (current) setGoals(result.ok ? result.value : 'failed')
-    })
-    return () => {
-      current = false
-    }
-  }, [attempt])
+  const { value: goals, error, retry } = useKept('goals', 'visit', myGoals)
 
   return (
     <section className="ridden" aria-labelledby="riding-title">
       <h2 className="h-m" id="riding-title">
         {t('goals.title')}
       </h2>
-      {goals === 'failed' ? (
-        <Failed onRetry={() => setAttempt((n) => n + 1)} />
+      {error ? (
+        <Failed onRetry={retry} />
       ) : goals ? (
         <Rings goals={goals} />
       ) : (

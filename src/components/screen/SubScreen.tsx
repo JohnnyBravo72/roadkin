@@ -3,6 +3,7 @@ import { useDocumentTitle } from '../../lib/useDocumentTitle'
 import { Art } from '../art/Art'
 import type { ArtName } from '../art/drawings'
 import { BackButton } from '../BackButton'
+import { Cover } from '../cover/Cover'
 import './Screen.css'
 
 interface SubScreenProps {
@@ -15,7 +16,7 @@ interface SubScreenProps {
   /** Where Back goes when the app was opened on this screen. */
   fallback: string
   /**
-   * A picture behind the first row. On a photo the title stands on its dark lower end; without one,
+   * A picture behind the first row: a cover in partner-media (its path), or a drawing. On a photo the title stands on its dark lower end; without one,
    * the drawing has the picture to itself and the title comes below it: one of ours by name, or
    * Pitstop's own on the page itself. Neither yet: still loading.
    */
@@ -46,7 +47,7 @@ export function SubScreen({
     <div className={classes.filter(Boolean).join(' ')}>
       {hero ? (
         <div className="sub-hero" aria-hidden="true">
-          {hero.photo ? <img src={hero.photo} alt="" /> : null}
+          {hero.photo ? <Cover path={hero.photo} size="large" /> : null}
           {typeof drawn === 'string' ? <Art name={drawn} /> : drawn}
         </div>
       ) : null}

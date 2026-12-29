@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { paths } from '../../app/paths'
@@ -11,6 +11,7 @@ import {
   myOfficialChallenges,
   type MyOfficialChallenge,
 } from '../../lib/api/officialChallenges'
+import { useKept } from '../../lib/kept/useKept'
 import { useOnline } from '../../pwa/useOnline'
 import { limitedState } from '../badges/badgeState'
 import { inLanguage } from '../quests/questText'
@@ -18,21 +19,8 @@ import '../badges/Badges.css'
 
 /** The rider's official challenges, loaded once; `reload` after joining. */
 function useOfficial() {
-  const [list, setList] = useState<MyOfficialChallenge[] | null>(null)
-  const reload = useCallback(async () => {
-    const result = await myOfficialChallenges()
-    setList(result.ok ? result.value : [])
-  }, [])
-  useEffect(() => {
-    let current = true
-    void myOfficialChallenges().then((result) => {
-      if (current) setList(result.ok ? result.value : [])
-    })
-    return () => {
-      current = false
-    }
-  }, [])
-  return { list, reload }
+  const { value, error, retry } = useKept('challenges:official', 'visit', myOfficialChallenges)
+  return { list: value ?? (error ? [] : null), reload: retry }
 }
 
 /**
@@ -49,7 +37,7 @@ export function OfficialChallenges() {
         {t('official.title')}
       </h2>
       {list.map((challenge) => (
-        <OfficialCard key={challenge.id} challenge={challenge} onJoined={() => void reload()} />
+        <OfficialCard key={challenge.id} challenge={challenge} onJoined={reload} />
       ))}
     </section>
   )

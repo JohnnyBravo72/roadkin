@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { paths, questCardPath, questChallengePath } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
+import { PagePlaceholder } from '../components/cover/PagePlaceholder'
 import { SubScreen } from '../components/screen/SubScreen'
 import { useAuth } from '../features/auth/authContext'
 import { RouteMap } from '../features/map/RouteMap'
@@ -13,9 +14,11 @@ import { DoneStops } from '../features/quests/DoneStops'
 import { FromYou, FromYouControl } from '../features/quests/FromYou'
 import { NextStop } from '../features/quests/NextStop'
 import { inLanguage } from '../features/quests/questText'
+import { keptQuestCard } from '../features/quests/usePublishedQuests'
 import { isDone, nextStop, takeCheckedIn } from '../features/quests/stops'
 import { myQuestProgress, type QuestProgress } from '../lib/api/checkins'
-import { questCoverUrl, questDetail, type QuestDetail } from '../lib/api/quests'
+import { questDetail, type QuestCard, type QuestDetail } from '../lib/api/quests'
+import { useKept } from '../lib/kept/useKept'
 import '../features/quests/Quests.css'
 
 /**
@@ -30,28 +33,48 @@ export function QuestDetailScreen() {
 }
 
 /** Before the quest is read, or without one: the tab's own words. */
-function QuestFrame({ loading = false, children }: { loading?: boolean; children: ReactNode }) {
-  const { t } = useTranslation()
+function QuestFrame({
+  loading = false,
+  card,
+  children,
+}: {
+  loading?: boolean
+  /** From the list it was opened from: its name and cover are there at once. */
+  card?: QuestCard
+  children: ReactNode
+}) {
+  const { t, i18n } = useTranslation()
+  const lang = i18n.language
   return (
     <SubScreen
-      title={t('quests.title')}
-      eyebrow={t('screens.quest.title')}
+      title={card ? inLanguage(card.title, lang) : t('quests.title')}
+      eyebrow={
+        card ? (card.partnerName ?? inLanguage(card.themeName, lang)) : t('screens.quest.title')
+      }
       fallback={paths.quest}
-      hero={loading ? { photo: null, art: null } : undefined}
+      hero={card ? questHero(card) : loading ? { photo: null, art: null } : undefined}
     >
       {children}
     </SubScreen>
   )
 }
 
+const questHero = (quest: QuestCard) => ({
+  photo: quest.coverPath,
+  art: quest.kind === 'partner' ? ('trophy' as const) : ('flag' as const),
+})
+
 /** Null before the rider starts. */
 type Progress = QuestProgress | null | 'loading' | 'failed'
 
 function QuestPage({ id }: { id: string }) {
   const { t, i18n } = useTranslation()
-  const [state, setState] = useState<
-    { status: 'loading' } | { status: 'error' } | { status: 'ready'; quest: QuestDetail | null }
-  >({ status: 'loading' })
+  // A draft (an admin's preview) is never kept on the phone.
+  const loaded = useKept(
+    `quest:${id}`,
+    (quest: QuestDetail | null) => (quest?.status === 'published' ? 'public' : 'visit'),
+    () => questDetail(id),
+  )
   const { phone, problem, locate } = usePhonePosition()
   // Once the phone's position is known, how far the next stop is follows the rider (D92). Which
   // stop is the nearest stays as it was when the page opened, so the card doesn't change on its own.
@@ -64,7 +87,8 @@ function QuestPage({ id }: { id: string }) {
   // In a quest in any order: the stop picked on the map.
   const [picked, setPicked] = useState<string | null>(null)
   const [arrive, setArrive] = useState(false)
-  const open = state.status === 'ready' && state.quest?.status === 'published' && user !== null
+  const quest = loaded.value
+  const open = quest?.status === 'published' && user !== null
 
   useEffect(() => {
     if (!open) return
@@ -79,27 +103,14 @@ function QuestPage({ id }: { id: string }) {
     }
   }, [id, open, attempt])
 
-  useEffect(() => {
-    let current = true
-    void questDetail(id).then((result) => {
-      if (!current) return
-      setState(result.ok ? { status: 'ready', quest: result.value } : { status: 'error' })
-    })
-    return () => {
-      current = false
-    }
-  }, [id])
-
-  if (state.status === 'loading') {
+  if (quest === undefined && !loaded.error) {
     return (
-      <QuestFrame loading>
-        <p className="screen-note" aria-busy="true">
-          {t('quests.loading')}
-        </p>
+      <QuestFrame loading card={keptQuestCard(id)}>
+        <PagePlaceholder text={t('quests.loading')} />
       </QuestFrame>
     )
   }
-  if (state.status === 'error') {
+  if (quest === undefined) {
     return (
       <QuestFrame>
         <p className="form-msg" role="alert">
@@ -109,7 +120,6 @@ function QuestPage({ id }: { id: string }) {
       </QuestFrame>
     )
   }
-  const quest = state.quest
   if (!quest) {
     return (
       <QuestFrame>
@@ -139,10 +149,7 @@ function QuestPage({ id }: { id: string }) {
       title={inLanguage(quest.title, lang)}
       eyebrow={quest.partnerName ?? inLanguage(quest.themeName, lang)}
       fallback={paths.quest}
-      hero={{
-        photo: quest.coverPath ? questCoverUrl(quest.coverPath) : null,
-        art: quest.kind === 'partner' ? 'trophy' : 'flag',
-      }}
+      hero={questHero(quest)}
     >
       {quest.status !== 'published' ? (
         <p className="form-msg" role="status">

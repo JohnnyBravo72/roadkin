@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { nearbyRideOuts, type RoundedPosition } from '../../lib/api/rideOuts'
+import { useLastReady } from '../../lib/kept/useKept'
 import { nextAnswer, type Answered } from '../live/answered'
 import { useRideVersion } from '../live/liveContext'
 import type { LngLat } from '../map/mapStyle'
@@ -127,5 +128,7 @@ export function useRideFeed(riderId: string) {
   const rides: LoadedRides =
     answer !== null && answer.question === request ? answer.state : { status: 'loading' }
 
-  return { where, problem, rides, locateMe, pickArea, reload }
+  // For the same place only: another area shows its own rides.
+  const place = lat !== null && lng !== null ? `ride-feed:${riderId}:${lat},${lng}` : null
+  return { where, problem, rides: useLastReady(place, rides), locateMe, pickArea, reload }
 }

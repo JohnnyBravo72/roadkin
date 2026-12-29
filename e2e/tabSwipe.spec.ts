@@ -3,6 +3,7 @@ import { INTRO_SEEN_STORAGE_KEY } from './fakeSupabase'
 import { startInLanguage } from './helpers'
 import { fakeOpenFreeMap } from './openFreeMapMock'
 import { mockProfileServer } from './profileMock'
+import { coastQuest, mockQuestsServer } from './questsMock'
 import { mockSupabaseAuth, startSignedIn } from './supabaseMock'
 
 /**
@@ -131,12 +132,39 @@ test('inner pages never swipe to a tab', async ({ page }) => {
   }
 })
 
+test('a swipe begun on a placeholder still counts when the content takes its place', async ({
+  page,
+}) => {
+  await start(page)
+  await mockQuestsServer(page, [coastQuest()])
+  let answer = () => {}
+  const held = new Promise<void>((done) => (answer = done))
+  await page.route('**/rest/v1/quests?**', async (route) => {
+    await held
+    await route.fallback()
+  })
+  await page.goto('/quest')
+  const placeholder = (await page.locator('.hub-wait .quest-hero').boundingBox())!
+  const y = placeholder.y + placeholder.height / 2
+  const cdp = await page.context().newCDPSession(page)
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x?: number) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: x === undefined ? [] : [{ x, y }] })
+  await touch('touchStart', 300)
+  await touch('touchMove', 220)
+  answer()
+  await expect(page.locator('.hub-wait')).toHaveCount(0)
+  await touch('touchMove', 120)
+  await touch('touchEnd')
+  await expect(page).toHaveURL(/\/ride$/)
+})
+
 test.describe('the slide', () => {
   test.use({ reducedMotion: 'no-preference' })
 
   test('a swipe slides the next tab in from its side', async ({ page }) => {
     await start(page)
     await page.goto('/quest')
+    await expect(page.locator('.screen')).toBeVisible()
     await left(page)
     await expect(page.locator('.screen')).toHaveAttribute('data-dir', 'forward')
     await heading(page, 'Ride')
@@ -150,6 +178,7 @@ test.describe('with reduced motion', () => {
   test('a swipe switches tabs without the slide', async ({ page }) => {
     await start(page)
     await page.goto('/quest')
+    await expect(page.locator('.screen')).toBeVisible()
     await left(page)
     await expect(page).toHaveURL(/\/ride$/)
     await expect(page.locator('.screen')).toHaveAttribute('data-dir', 'none')

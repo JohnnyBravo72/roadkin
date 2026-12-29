@@ -1,20 +1,5 @@
-import { useEffect, useState } from 'react'
 import { bikePhotoUrl } from '../../lib/api/garage'
+import { usePhotoUrl } from '../../lib/kept/usePhotoUrl'
 
-/** The address to show a bike photo at, once it has loaded; null meanwhile, or without a photo. */
-export function useBikePhotoUrl(path: string | null): string | null {
-  const [loaded, setLoaded] = useState<{ path: string; url: string | null } | null>(null)
-
-  useEffect(() => {
-    if (!path) return
-    let current = true
-    void bikePhotoUrl(path).then((url) => {
-      if (current) setLoaded({ path, url })
-    })
-    return () => {
-      current = false
-    }
-  }, [path])
-
-  return path && loaded?.path === path ? loaded.url : null
-}
+/** The address to show a bike photo at: undefined while it loads, null without a photo. */
+export const useBikePhotoUrl = (path: string | null) => usePhotoUrl(bikePhotoUrl, path)

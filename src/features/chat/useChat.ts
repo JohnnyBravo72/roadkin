@@ -7,6 +7,7 @@ import {
   type ChatMessage,
   type Conversation,
 } from '../../lib/api/chat'
+import { useLastReady } from '../../lib/kept/useKept'
 import { useChatVersion, useInboxVersion } from '../live/liveContext'
 
 export type ChatsState =
@@ -43,7 +44,8 @@ export function useConversations(enabled = true): { state: ChatsState; reload: (
   }, [enabled, attempt, chat, inbox])
 
   const reload = useCallback(() => setAttempt((n) => n + 1), [])
-  return { state: enabled ? state : { status: 'loading' }, reload }
+  const kept = useLastReady<ChatsState>(enabled ? 'chats' : null, state)
+  return { state: enabled ? kept : { status: 'loading' }, reload }
 }
 
 /** Unread messages in chats the rider hasn't muted: Home's pill. */

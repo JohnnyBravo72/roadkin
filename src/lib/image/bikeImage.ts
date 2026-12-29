@@ -28,7 +28,19 @@ export function fitSize(width: number, height: number, maxSide = BIKE_PHOTO_MAX_
 }
 
 /** Turns a chosen photo into a bike photo: at most 1600 px on the long side, no metadata. */
-export async function makeBikePhoto(file: Blob): Promise<BikePhotoResult> {
+export function makeBikePhoto(file: Blob): Promise<BikePhotoResult> {
+  return fromPhoto(file, async (img, from) => {
+    const canvas = drawScaled(img, from, fitSize(from.width, from.height))
+    const image = canvas ? await encodeUnder(canvas, BIKE_PHOTO_MAX_BYTES) : null
+    return image && canvas ? { ...image, width: canvas.width, height: canvas.height } : null
+  })
+}
+
+/** Reads a chosen photo the right way up and makes a picture of it; null: it couldn't. */
+export async function fromPhoto<T>(
+  file: Blob,
+  make: (img: HTMLImageElement, from: { width: number; height: number }) => Promise<T | null>,
+): Promise<{ ok: true; image: T } | { ok: false; error: PhotoErrorKey }> {
   const fileError = photoFileError(file)
   if (fileError) return { ok: false, error: fileError }
 
@@ -45,11 +57,8 @@ export async function makeBikePhoto(file: Blob): Promise<BikePhotoResult> {
     if (!img.naturalWidth || !img.naturalHeight) return { ok: false, error: 'photoUnreadable' }
 
     const from = { width: img.naturalWidth, height: img.naturalHeight }
-    const canvas = drawScaled(img, from, fitSize(from.width, from.height))
-    const image = canvas ? await encodeUnder(canvas, BIKE_PHOTO_MAX_BYTES) : null
-    return image && canvas
-      ? { ok: true, image: { ...image, width: canvas.width, height: canvas.height } }
-      : { ok: false, error: 'photoUnreadable' }
+    const image = await make(img, from)
+    return image ? { ok: true, image } : { ok: false, error: 'photoUnreadable' }
   } finally {
     URL.revokeObjectURL(url)
   }

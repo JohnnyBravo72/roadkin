@@ -765,3 +765,12 @@ Version 0.9.41-test · **Waiting** · an Android phone, the file `roadkin-test.a
 4. Parked again: unlock, open RoadKin test, tap Stop recording. Type the km from the odometer or another app under "Reference app, km".
 5. Tap Copy report and send it. It has times and distances, no positions.
 6. Pass: "Check 1 … PASS". If not, note the phone's model and whether battery saver was on.
+
+### 92. Calm loading
+Version 0.9.42 · **Waiting** · your Android phone, on mobile data
+
+1. Open Quest for the first time after the update: dark boxes, then the covers fade in. No drawing shows before a cover, and nothing jumps.
+2. Go to Pitstops, Brauciens and back to Quest, a few times: everything is there at once.
+3. Turn on flight mode, close the app and open it again: Quest and Pitstops show the same quests, places and covers as before.
+4. Admin: upload a new cover for one quest. On the Quest tab it replaces the old one within a second or two.
+5. Sign out and in again with quests under way: they come back, after a moment of dark boxes.

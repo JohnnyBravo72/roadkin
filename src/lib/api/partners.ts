@@ -1,5 +1,6 @@
 import { supabase } from '../supabase'
 import { call, type KinApiResult } from './kin'
+import { removePictures, uploadPicture, type NewPicture } from './pictures'
 
 /**
  * Partners in the database (M9 task 1, RK-189; supabase/migrations/*_partners.sql). Admins with
@@ -35,7 +36,7 @@ export const PARTNER_PHOTOS = 6
 
 export interface Partner extends PartnerFields {
   id: string
-  /** In the public bucket partner-media (partnerLogoUrl); null without a logo. */
+  /** In the public bucket partner-media (components/cover); null without a logo. */
   logoPath: string | null
   /** The page's cover and its photos, in the same bucket (D87). */
   coverPath: string | null
@@ -118,22 +119,12 @@ export async function savePartner(
   return saved ? { ok: true, value: saved.id } : { ok: false, error: 'unknown' }
 }
 
-const MEDIA = 'partner-media'
-
 /** Deletes a partner, then its pictures. */
 export async function deletePartner(partner: Partner): Promise<KinApiResult<null>> {
   const result = await call(() => supabase().from('partners').delete().eq('id', partner.id))
   if (!result.ok) return result
-  const files = [partner.logoPath, partner.coverPath, ...partner.photoPaths].filter(
-    (path): path is string => path !== null,
-  )
-  if (files.length) await call(() => supabase().storage.from(MEDIA).remove(files))
+  await removePictures(partner.logoPath, partner.coverPath, ...partner.photoPaths)
   return { ok: true, value: null }
-}
-
-/** A logo's public address (the bucket is public: anyone may show it). */
-export function partnerLogoUrl(path: string): string {
-  return supabase().storage.from(MEDIA).getPublicUrl(path).data.publicUrl
 }
 
 /**
@@ -143,17 +134,12 @@ export function partnerLogoUrl(path: string): string {
 async function setPartnerImage(
   column: 'logo_path' | 'cover_path',
   partnerId: string,
-  image: { blob: Blob; extension: string } | null,
+  image: NewPicture | null,
   oldPath: string | null,
 ): Promise<KinApiResult<string | null>> {
-  const storage = () => supabase().storage.from(MEDIA)
-  const path = image ? `partners/${partnerId}/${Date.now()}.${image.extension}` : null
-  if (image && path) {
-    const uploaded = await call(() =>
-      storage().upload(path, image.blob, { contentType: image.blob.type, upsert: false }),
-    )
-    if (!uploaded.ok) return uploaded
-  }
+  const uploaded = image ? await uploadPicture(`partners/${partnerId}`, image) : null
+  if (uploaded && !uploaded.ok) return uploaded
+  const path = uploaded?.value ?? null
   const saved = await call(() =>
     supabase()
       .from('partners')
@@ -161,39 +147,34 @@ async function setPartnerImage(
       .eq('id', partnerId),
   )
   if (!saved.ok) {
-    if (path) await call(() => storage().remove([path]))
+    await removePictures(path)
     return saved
   }
-  if (oldPath) await call(() => storage().remove([oldPath]))
+  await removePictures(oldPath)
   return { ok: true, value: path }
 }
 
-type NewImage = { blob: Blob; extension: string }
-
-export const setPartnerLogo = (id: string, image: NewImage | null, oldPath: string | null) =>
+export const setPartnerLogo = (id: string, image: NewPicture | null, oldPath: string | null) =>
   setPartnerImage('logo_path', id, image, oldPath)
 
-export const setPartnerCover = (id: string, image: NewImage | null, oldPath: string | null) =>
+export const setPartnerCover = (id: string, image: NewPicture | null, oldPath: string | null) =>
   setPartnerImage('cover_path', id, image, oldPath)
 
 /** Adds a photo after the others; answers them all. The database keeps it to six. */
 export async function addPartnerPhoto(
   id: string,
-  image: NewImage,
+  image: NewPicture,
   paths: string[],
 ): Promise<KinApiResult<string[]>> {
-  const storage = () => supabase().storage.from(MEDIA)
-  const path = `partners/${id}/${Date.now()}.${image.extension}`
-  const uploaded = await call(() =>
-    storage().upload(path, image.blob, { contentType: image.blob.type, upsert: false }),
-  )
+  const uploaded = await uploadPicture(`partners/${id}`, image)
   if (!uploaded.ok) return uploaded
+  const path = uploaded.value
   const next = [...paths, path]
   const saved = await call(() =>
     supabase().from('partners').update({ photo_paths: next }).eq('id', id),
   )
   if (saved.ok) return { ok: true, value: next }
-  await call(() => storage().remove([path]))
+  await removePictures(path)
   return saved
 }
 
@@ -208,7 +189,7 @@ export async function removePartnerPhoto(
     supabase().from('partners').update({ photo_paths: next }).eq('id', id),
   )
   if (!saved.ok) return saved
-  await call(() => supabase().storage.from(MEDIA).remove([path]))
+  await removePictures(path)
   return { ok: true, value: next }
 }
 

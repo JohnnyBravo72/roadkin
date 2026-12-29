@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { paths, questPath, routePath } from '../app/paths'
@@ -9,15 +9,8 @@ import { useAuth } from '../features/auth/authContext'
 import { SignInFirst } from '../features/auth/SignInFirst'
 import { Avatar } from '../features/profile/Avatar'
 import { inLanguage } from '../features/quests/questText'
-import type { KinApiResult } from '../lib/api/kin'
-import {
-  topBikers,
-  topQuests,
-  topRoutes,
-  type TopBiker,
-  type TopQuest,
-  type TopRoute,
-} from '../lib/api/top'
+import { useTopBikers, useTopQuests, useTopRoutes } from '../features/pitstop/useTop'
+import type { TopBiker, TopQuest, TopRoute } from '../lib/api/top'
 import '../features/pitstop/Pitstop.css'
 
 /**
@@ -42,7 +35,7 @@ export function PitstopTopScreen() {
       {which === 'routes' ? (
         <>
           <TopList
-            load={topRoutes}
+            use={useTopRoutes}
             render={(row: TopRoute) => <RouteRow row={row} />}
             empty="routesNone"
           />
@@ -53,13 +46,13 @@ export function PitstopTopScreen() {
         </>
       ) : !bikers ? (
         <TopList
-          load={topQuests}
+          use={useTopQuests}
           render={(row: TopQuest) => <QuestRow row={row} />}
           empty="questsNone"
         />
       ) : status === 'signedIn' ? (
         <TopList
-          load={topBikers}
+          use={useTopBikers}
           render={(row: TopBiker) => <BikerRow row={row} />}
           empty="bikersNone"
         />
@@ -71,31 +64,19 @@ export function PitstopTopScreen() {
 }
 
 function TopList<T extends { place: number }>({
-  load,
+  use,
   render,
   empty,
 }: {
-  load: () => Promise<KinApiResult<T[]>>
+  /** One of useTop's lists. */
+  use: () => { value: T[] | undefined; error: unknown }
   render: (row: T) => ReactNode
   empty: 'routesNone' | 'questsNone' | 'bikersNone'
 }) {
   const { t } = useTranslation()
-  const [rows, setRows] = useState<T[] | null>(null)
-  const [failed, setFailed] = useState(false)
+  const { value: rows, error } = use()
 
-  useEffect(() => {
-    let current = true
-    void load().then((result) => {
-      if (!current) return
-      setFailed(!result.ok)
-      if (result.ok) setRows(result.value)
-    })
-    return () => {
-      current = false
-    }
-  }, [load])
-
-  if (failed) {
+  if (error) {
     return (
       <p className="form-msg" role="alert">
         <Icon name="alert" />

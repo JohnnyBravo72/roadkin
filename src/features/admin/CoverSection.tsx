@@ -1,17 +1,18 @@
 import { useRef, useState, type ChangeEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Cover } from '../../components/cover/Cover'
 import { useToast } from '../../components/toast/toastContext'
 import type { KinApiResult } from '../../lib/api/kin'
-import { questCoverUrl } from '../../lib/api/quests'
+import type { NewPicture } from '../../lib/api/pictures'
 import { PHOTO_ACCEPT, type PhotoErrorKey } from '../../lib/image/avatarImage'
-import { makeBikePhoto } from '../../lib/image/bikeImage'
+import { makeCover } from '../../lib/image/coverImage'
 import { useOnline } from '../../pwa/useOnline'
 import { ProfileMessage } from '../profile/ProfileMessage'
 
 /**
  * A cover in the public bucket partner-media: a quest's (M9 task 3, part 3d) or a library route's
- * (M12 task 3). A landscape photo re-encoded on the phone as bike photos are (at most 1 600 px,
- * 1 MB, no metadata), saved at once; also once published.
+ * (M12 task 3). A landscape photo, compressed on the phone with a small copy for tiles (makeCover,
+ * no metadata), saved at once; also once published.
  */
 export function CoverSection({
   id,
@@ -21,7 +22,7 @@ export function CoverSection({
 }: {
   id: string
   coverPath: string | null
-  save: (image: { blob: Blob; extension: string } | null) => Promise<KinApiResult<string | null>>
+  save: (image: NewPicture | null) => Promise<KinApiResult<string | null>>
   onChanged: () => void
 }) {
   const { t } = useTranslation()
@@ -31,7 +32,7 @@ export function CoverSection({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<PhotoErrorKey | 'failed' | null>(null)
 
-  async function put(image: { blob: Blob; extension: string } | null) {
+  async function put(image: NewPicture | null) {
     setBusy(true)
     const result = await save(image)
     setBusy(false)
@@ -46,7 +47,7 @@ export function CoverSection({
     if (!file) return
     setError(null)
     setBusy(true)
-    const made = await makeBikePhoto(file)
+    const made = await makeCover(file)
     setBusy(false)
     if (!made.ok) return setError(made.error)
     await put(made.image)
@@ -58,7 +59,12 @@ export function CoverSection({
         {t('admin.quests.cover')}
       </h2>
       {coverPath ? (
-        <img className="admin-cover" src={questCoverUrl(coverPath)} alt={t('admin.quests.cover')} />
+        <Cover
+          path={coverPath}
+          size="large"
+          className="admin-cover"
+          alt={t('admin.quests.cover')}
+        />
       ) : (
         <p className="screen-note">{t('admin.quests.noCover')}</p>
       )}

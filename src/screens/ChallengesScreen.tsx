@@ -1,4 +1,3 @@
-import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { paths } from '../app/paths'
@@ -11,6 +10,7 @@ import { ChallengeCard } from '../features/challenges/ChallengeCard'
 import { OfficialChallenges } from '../features/challenges/OfficialChallenges'
 import { useLiveNow } from '../features/live/liveContext'
 import { myChallenges, type Challenge } from '../lib/api/challenges'
+import { useKept } from '../lib/kept/useKept'
 import '../features/challenges/Challenges.css'
 
 /**
@@ -42,29 +42,10 @@ export function ChallengesScreen() {
 
 function ChallengeLists() {
   const { t } = useTranslation()
-  const [list, setList] = useState<Challenge[] | null>(null)
-  const [failed, setFailed] = useState(false)
+  const { value: list, error, retry } = useKept('challenges', 'visit', myChallenges)
   const now = useLiveNow()
 
-  const load = useCallback(async () => {
-    const result = await myChallenges()
-    if (result.ok) setList(result.value)
-    else setFailed(true)
-  }, [])
-
-  useEffect(() => {
-    let current = true
-    void myChallenges().then((result) => {
-      if (!current) return
-      if (result.ok) setList(result.value)
-      else setFailed(true)
-    })
-    return () => {
-      current = false
-    }
-  }, [])
-
-  if (failed) {
+  if (error) {
     return (
       <p className="form-msg" role="alert">
         <Icon name="alert" />
@@ -105,11 +86,7 @@ function ChallengeLists() {
               {t(`challenges.groups.${group.key}`)}
             </h2>
             {group.list.map((challenge) => (
-              <ChallengeCard
-                key={challenge.id}
-                challenge={challenge}
-                onChanged={() => void load()}
-              />
+              <ChallengeCard key={challenge.id} challenge={challenge} onChanged={retry} />
             ))}
           </section>
         ))}

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, vi } from 'vitest'
 import { setGuest } from '../features/auth/guest'
 import { restartKnownRidesForTests } from '../features/rideOut/knownRides'
 import i18n from '../i18n'
+import { restartKeptForTests } from '../lib/kept/kept'
 
 // No test reaches Realtime: live updates come from a fake the tests can fire. The app also reads
 // where the rider stands on their rides at every start: none, unless a test says otherwise.
@@ -27,5 +28,6 @@ afterEach(async () => {
   // Every test starts in English with nothing remembered.
   localStorage.clear()
   restartKnownRidesForTests()
+  restartKeptForTests()
   if (i18n.resolvedLanguage !== 'en') await i18n.changeLanguage('en')
 })

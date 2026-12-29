@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { myRideOuts, type RideOut, type RideOutErrorKey } from '../../lib/api/rideOuts'
+import { useLastReady } from '../../lib/kept/useKept'
 import { nextAnswer, type Answered } from '../live/answered'
 import { useRideVersion } from '../live/liveContext'
 
@@ -34,10 +35,8 @@ export function useMyRideOuts(riderId: string) {
   }, [question, live])
 
   const reload = useCallback(() => setAttempt((n) => n + 1), [])
-  return {
-    state: answer?.question === question ? answer.state : ({ status: 'loading' } as const),
-    reload,
-  }
+  const state: LoadedRides = answer?.question === question ? answer.state : { status: 'loading' }
+  return { state: useLastReady(`ride-outs:${riderId}`, state), reload }
 }
 
 const HOUR = 3_600_000

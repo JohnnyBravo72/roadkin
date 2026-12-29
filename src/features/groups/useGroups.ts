@@ -17,6 +17,7 @@ import {
   type GroupResult,
   type MyGroup,
 } from '../../lib/api/groups'
+import { useLastReady } from '../../lib/kept/useKept'
 import { nextAnswer, type Answered } from '../live/answered'
 import { useInboxVersion } from '../live/liveContext'
 
@@ -58,7 +59,9 @@ function useLoaded<T>(
     question !== null && answer?.question.startsWith(`${question}:`)
       ? answer.state
       : { status: 'loading' as const }
-  return { state, reload }
+  // Shown at once when the rider comes back to it; one group's own pages always ask first.
+  const kept = question === 'open' || question === 'mine' || question?.startsWith('find:')
+  return { state: useLastReady<Loaded<T>>(kept ? `groups:${question}` : null, state), reload }
 }
 
 /** Whether groups are open to the rider yet; null while asking, or when signed out. */

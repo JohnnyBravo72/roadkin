@@ -1,5 +1,6 @@
 import { supabase } from '../supabase'
 import { call, failure, type KinApiResult } from './kin'
+import { removePictures, uploadPicture, type NewPicture } from './pictures'
 import { partnerTexts, type PartnerTexts } from './partners'
 import type { PlaceKind } from './places'
 import { slugFrom } from './slug'
@@ -141,24 +142,19 @@ export async function moveCategory(slug: string, up: boolean): Promise<KinApiRes
 /** Puts up a category's cover, or with null takes it away; the old file goes after. */
 export async function setCategoryCover(
   slug: string,
-  image: { blob: Blob; extension: string } | null,
+  image: NewPicture | null,
   oldPath: string | null,
 ): Promise<KinApiResult<string | null>> {
-  const storage = () => supabase().storage.from('partner-media')
-  const path = image ? `categories/${slug}/${Date.now()}.${image.extension}` : null
-  if (image && path) {
-    const uploaded = await call(() =>
-      storage().upload(path, image.blob, { contentType: image.blob.type, upsert: false }),
-    )
-    if (!uploaded.ok) return uploaded
-  }
+  const uploaded = image ? await uploadPicture(`categories/${slug}`, image) : null
+  if (uploaded && !uploaded.ok) return uploaded
+  const path = uploaded?.value ?? null
   const saved = await call(() =>
     supabase().from('partner_categories').update({ cover_path: path }).eq('slug', slug),
   )
   if (!saved.ok) {
-    if (path) await call(() => storage().remove([path]))
+    await removePictures(path)
     return saved
   }
-  if (oldPath) await call(() => storage().remove([oldPath]))
+  await removePictures(oldPath)
   return { ok: true, value: path }
 }

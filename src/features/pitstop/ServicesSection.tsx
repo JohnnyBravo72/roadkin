@@ -1,14 +1,15 @@
-import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { pitstopServicePath } from '../../app/paths'
 import { Icon } from '../../components/icons/Icon'
-import { shownCategories } from '../../lib/api/categories'
-import { partnerLogoUrl, pitstopPartners } from '../../lib/api/partners'
+import { Cover } from '../../components/cover/Cover'
 import { placeCounts } from '../../lib/api/places'
+import { useKept } from '../../lib/kept/useKept'
 import { inLanguage } from '../quests/questText'
 import { PitstopArt } from './PitstopArt'
-import { serviceRows, type ServiceRow } from './services'
+import { serviceRows } from './services'
+import { useShownCategories } from './useCategories'
+import { usePartners } from './usePartners'
 
 /**
  * Pitstop's Services (M12 task 2, RK-192): a tile (its cover or drawing on top,
@@ -16,37 +17,32 @@ import { serviceRows, type ServiceRow } from './services'
  * with partners or, without any, OpenStreetMap places, and how many; a category with neither isn't listed (D58). Readable
  * signed out (D32).
  */
-export function ServicesSection() {
+export function ServicesSection({ wait = false }: { wait?: boolean }) {
   const { t, i18n } = useTranslation()
-  const [rows, setRows] = useState<ServiceRow[] | null>(null)
-  const [failed, setFailed] = useState(false)
-  const [attempt, setAttempt] = useState(0)
+  const categories = useShownCategories()
+  const partners = usePartners()
+  const counts = useKept('place-counts', 'public', placeCounts)
+  // Without the partners the list would be wrong; without the counts it lists partners only.
+  const failed = categories.error !== null || partners.error !== null
+  const rows =
+    categories.value && partners.value && (counts.value !== undefined || counts.error !== null)
+      ? serviceRows(categories.value, partners.value, counts.value ?? null)
+      : null
+  const retry = () => {
+    categories.retry()
+    partners.retry()
+    counts.retry()
+  }
 
-  useEffect(() => {
-    let current = true
-    void Promise.all([shownCategories(), pitstopPartners(), placeCounts()]).then(
-      ([categories, partners, counts]) => {
-        if (!current) return
-        // Without the partners the list would be wrong; without the counts it lists partners only.
-        setFailed(!categories.ok || !partners.ok)
-        if (categories.ok && partners.ok) {
-          setRows(serviceRows(categories.value, partners.value, counts.ok ? counts.value : null))
-        }
-      },
-    )
-    return () => {
-      current = false
-    }
-  }, [attempt])
-
-  const retry = useCallback(() => {
-    setFailed(false)
-    setAttempt((n) => n + 1)
-  }, [])
-
+  // Boxes and tiles are never the same element, so a list that arrives above moves only boxes.
+  const waiting = !failed && (wait || !rows)
   const number = new Intl.NumberFormat(i18n.language)
   return (
-    <section className="hub-section" aria-labelledby="pitstop-services">
+    <section
+      key={waiting ? 'wait' : 'ready'}
+      className="hub-section"
+      aria-labelledby="pitstop-services"
+    >
       <h2 className="h-m" id="pitstop-services">
         {t('pitstop.services.title')}
       </h2>
@@ -60,24 +56,30 @@ export function ServicesSection() {
             {t('pitstop.services.retry')}
           </button>
         </div>
-      ) : !rows ? (
-        <p className="screen-note" aria-busy="true">
-          {t('pitstop.services.loading')}
-        </p>
+      ) : waiting || !rows ? (
+        <div className="service-tiles" aria-busy="true">
+          <span className="visually-hidden">{t('pitstop.services.loading')}</span>
+          {[1, 2, 3, 4, 5, 6, 7, 8].map((key) => (
+            <div key={key} className="placeholder service-tile">
+              <span className="service-tile__wait" />
+              <span className="service-tile__body">
+                <span className="placeholder-line" />
+                <span className="service-tile__count">&nbsp;</span>
+              </span>
+            </div>
+          ))}
+        </div>
       ) : (
         <ul className="service-tiles">
           {rows.map(({ category, count }) => (
             <li key={category.slug}>
               <Link to={pitstopServicePath(category.slug)} className="service-tile">
-                {category.coverPath ? (
-                  <img
-                    className="service-tile__cover"
-                    src={partnerLogoUrl(category.coverPath)}
-                    alt=""
-                  />
-                ) : (
-                  <PitstopArt slug={category.slug} />
-                )}
+                <Cover
+                  path={category.coverPath}
+                  size="small"
+                  className="service-tile__cover"
+                  none={<PitstopArt slug={category.slug} />}
+                />
                 <span className="service-tile__body">
                   <b>{inLanguage(category.name, i18n.language)}</b>
                   <span className="service-tile__count num">{number.format(count)}</span>

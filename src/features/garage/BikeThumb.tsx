@@ -10,12 +10,16 @@ interface BikeThumbProps {
   className?: string
 }
 
-/** A bike's photo, or its type's icon on night-3 while there is none or it loads. Decorative. */
+/** A bike's photo, or its type's icon on night-3 when there is none; empty while it loads. Decorative. */
 export function BikeThumb({ bike, path, className }: BikeThumbProps) {
   const url = useBikePhotoUrl(path ?? bike.photos[0]?.path ?? null)
   return (
     <span className={className ? `bike-thumb ${className}` : 'bike-thumb'} aria-hidden="true">
-      {url ? <img src={url} alt="" /> : <Icon name={bikeTypeIcon(bike.type)} />}
+      {url ? (
+        <img src={url} alt="" />
+      ) : url === null ? (
+        <Icon name={bikeTypeIcon(bike.type)} />
+      ) : null}
     </span>
   )
 }

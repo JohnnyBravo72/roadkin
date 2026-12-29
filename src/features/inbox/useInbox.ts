@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { myInbox, unreadInbox, type InboxEntry } from '../../lib/api/inbox'
 import type { KinErrorKey } from '../../lib/api/kin'
+import { peekKept, putKept } from '../../lib/kept/kept'
+import { useLastReady } from '../../lib/kept/useKept'
 import { nextAnswer, type Answered } from '../live/answered'
 import { useInboxVersion } from '../live/liveContext'
 
@@ -30,18 +32,23 @@ export function useInbox(): { state: InboxState; reload: () => void } {
   }, [attempt, live])
 
   const reload = useCallback(() => setAttempt((n) => n + 1), [])
-  return { state: answer?.state ?? { status: 'loading' }, reload }
+  return {
+    state: useLastReady<InboxState>('inbox', answer?.state ?? { status: 'loading' }),
+    reload,
+  }
 }
 
 /** The number on the bell: 0 until it is known. A failed question keeps the last number. */
 export function useUnreadInbox(): number {
   const live = useInboxVersion()
-  const [unread, setUnread] = useState(0)
+  const [unread, setUnread] = useState(() => peekKept<number>('inbox:unread') ?? 0)
 
   useEffect(() => {
     let current = true
     void unreadInbox().then((count) => {
-      if (current && count !== null) setUnread(count)
+      if (!current || count === null) return
+      putKept('inbox:unread', 'visit', count)
+      setUnread(count)
     })
     return () => {
       current = false

@@ -1,14 +1,16 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { paths } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
 import { EmptyState } from '../components/art/EmptyState'
+import { CardPlaceholders } from '../components/cover/CardPlaceholders'
 import { SubScreen } from '../components/screen/SubScreen'
 import { useAuth } from '../features/auth/authContext'
 import { RouteCards } from '../features/routes/RouteCards'
 import { filterRoutes, type RouteFilter } from '../features/routes/routeText'
+import { useRouteLibrary } from '../features/routes/useRouteLibrary'
 import { useSavedRoutes } from '../features/routes/useSavedRoutes'
-import { publishedRoutes, ROUTE_KINDS, type RouteCard } from '../lib/api/routes'
+import { ROUTE_KINDS } from '../lib/api/routes'
 
 const FILTERS: RouteFilter[] = ['all', ...ROUTE_KINDS, 'learner']
 
@@ -21,21 +23,8 @@ export function RoutesScreen() {
   const { t } = useTranslation()
   const { status } = useAuth()
   const { ids, toggle } = useSavedRoutes(status === 'signedIn')
-  const [routes, setRoutes] = useState<RouteCard[] | null>(null)
-  const [failed, setFailed] = useState(false)
+  const { value: routes, error } = useRouteLibrary()
   const [filter, setFilter] = useState<RouteFilter>('all')
-
-  useEffect(() => {
-    let current = true
-    void publishedRoutes().then((result) => {
-      if (!current) return
-      setFailed(!result.ok)
-      if (result.ok) setRoutes(result.value)
-    })
-    return () => {
-      current = false
-    }
-  }, [])
 
   const shown = routes ? filterRoutes(routes, filter) : []
   return (
@@ -64,15 +53,13 @@ export function RoutesScreen() {
           </button>
         ))}
       </div>
-      {failed ? (
+      {error ? (
         <p className="form-msg" role="alert">
           <Icon name="alert" />
           {t('routes.failed')}
         </p>
       ) : !routes ? (
-        <p className="screen-note" aria-busy="true">
-          {t('routes.loading')}
-        </p>
+        <CardPlaceholders text={t('routes.loading')} wide={false} />
       ) : shown.length === 0 ? (
         <EmptyState art="route" text={t(routes.length ? 'routes.noneHere' : 'routes.none')} />
       ) : (

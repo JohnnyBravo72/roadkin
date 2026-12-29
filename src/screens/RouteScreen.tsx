@@ -1,8 +1,9 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { paths, questChallengePath, questPath } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
+import { PagePlaceholder } from '../components/cover/PagePlaceholder'
 import { SubScreen } from '../components/screen/SubScreen'
 import { useToast } from '../components/toast/toastContext'
 import { useAuth } from '../features/auth/authContext'
@@ -14,10 +15,11 @@ import { inLanguage } from '../features/quests/questText'
 import { directionsHere } from '../features/rideOut/directions'
 import { gpxFileName, routeGpx, routeLink } from '../features/routes/routeFiles'
 import { startText } from '../features/routes/routeText'
+import { keptRouteCard } from '../features/routes/useRouteLibrary'
 import { useSavedRoutes } from '../features/routes/useSavedRoutes'
 import { appRoot } from '../lib/appRoot'
-import { questCoverUrl } from '../lib/api/quests'
-import { routeDetail, type RouteDetail } from '../lib/api/routes'
+import { routeDetail, type RouteCard, type RouteDetail } from '../lib/api/routes'
+import { useKept } from '../lib/kept/useKept'
 import '../features/quests/Quests.css'
 import '../features/routes/Routes.css'
 
@@ -34,14 +36,29 @@ export function RouteScreen() {
 }
 
 /** Before the route is read, or without one. */
-function RouteFrame({ loading = false, children }: { loading?: boolean; children: ReactNode }) {
-  const { t } = useTranslation()
+function RouteFrame({
+  loading = false,
+  card,
+  children,
+}: {
+  loading?: boolean
+  /** From the library it was opened from: its name and cover are there at once. */
+  card?: RouteCard
+  children: ReactNode
+}) {
+  const { t, i18n } = useTranslation()
   return (
     <SubScreen
-      title={t('routes.routeTitle')}
+      title={card ? inLanguage(card.title, i18n.language) : t('routes.routeTitle')}
       eyebrow={t('routes.title')}
       fallback={paths.routes}
-      hero={loading ? { photo: null, art: null } : undefined}
+      hero={
+        card
+          ? { photo: card.coverPath, art: 'route' }
+          : loading
+            ? { photo: null, art: null }
+            : undefined
+      }
     >
       {children}
     </SubScreen>
@@ -54,32 +71,23 @@ function RoutePage({ id }: { id: string }) {
   const signedIn = status === 'signedIn'
   const { ids, toggle } = useSavedRoutes(signedIn)
   const { phone, problem, locate } = usePhonePosition()
-  const [state, setState] = useState<
-    { status: 'loading' } | { status: 'error' } | { status: 'ready'; route: RouteDetail | null }
-  >({ status: 'loading' })
+  // A draft (an admin's preview) is never kept on the phone.
+  const loaded = useKept(
+    `route:${id}`,
+    (route: RouteDetail | null) => (route?.status === 'published' ? 'public' : 'visit'),
+    () => routeDetail(id),
+  )
+  const route = loaded.value
   const lang = i18n.language
 
-  useEffect(() => {
-    let current = true
-    void routeDetail(id).then((result) => {
-      if (current)
-        setState(result.ok ? { status: 'ready', route: result.value } : { status: 'error' })
-    })
-    return () => {
-      current = false
-    }
-  }, [id])
-
-  if (state.status === 'loading') {
+  if (route === undefined && !loaded.error) {
     return (
-      <RouteFrame loading>
-        <p className="screen-note" aria-busy="true">
-          {t('routes.loading')}
-        </p>
+      <RouteFrame loading card={keptRouteCard(id)}>
+        <PagePlaceholder text={t('routes.loading')} />
       </RouteFrame>
     )
   }
-  if (state.status === 'error') {
+  if (route === undefined) {
     return (
       <RouteFrame>
         <p className="form-msg" role="alert">
@@ -89,7 +97,6 @@ function RoutePage({ id }: { id: string }) {
       </RouteFrame>
     )
   }
-  const route = state.route
   if (!route) {
     return (
       <RouteFrame>
@@ -109,7 +116,7 @@ function RoutePage({ id }: { id: string }) {
       title={title}
       eyebrow={t('routes.title')}
       fallback={paths.routes}
-      hero={{ photo: route.coverPath ? questCoverUrl(route.coverPath) : null, art: 'route' }}
+      hero={{ photo: route.coverPath, art: 'route' }}
     >
       {!published ? (
         <p className="form-msg" role="status">
