@@ -176,10 +176,12 @@ as $$
     and private.ride_is_past(r)
 $$;
 
--- The one shift per rider: random numbers only, live for a few hours, never used for a shared route.
+-- The route's older version, with one shift per rider. Its table (private.ride_circle_shifts, random
+-- numbers only, with private.secret_fraction()) is no longer read or written; it holds rows, so a
+-- later migration drops it once the project owner agrees.
 drop function private.shared_track(extensions.geography, boolean, double precision, double precision);
-drop table private.ride_circle_shifts;
-drop function private.secret_fraction();
+comment on table private.ride_circle_shifts is
+  'No longer used (20261229200000): private.ride_circle_keys replaced it. To be dropped.';
 
 comment on column public.profiles.hide_ride_ends is
   'Privacy › Hide ride start and end near home (RK-207): others get routes without anything within '
