@@ -1410,6 +1410,7 @@ export type Database = {
           findable_by: string
           handle: string
           handle_changed_at: string | null
+          hide_ride_ends: boolean
           id: string
           is_verified_rider: boolean
           language: string
@@ -1419,6 +1420,7 @@ export type Database = {
           phone_verified: boolean
           profile_visibility: string
           quest_progress_visibility: string
+          rides_visibility: string
           units: string
           updated_at: string
         }
@@ -1434,6 +1436,7 @@ export type Database = {
           findable_by?: string
           handle: string
           handle_changed_at?: string | null
+          hide_ride_ends?: boolean
           id: string
           is_verified_rider?: boolean
           language?: string
@@ -1443,6 +1446,7 @@ export type Database = {
           phone_verified?: boolean
           profile_visibility?: string
           quest_progress_visibility?: string
+          rides_visibility?: string
           units?: string
           updated_at?: string
         }
@@ -1457,6 +1461,7 @@ export type Database = {
           findable_by?: string
           handle?: string
           handle_changed_at?: string | null
+          hide_ride_ends?: boolean
           id?: string
           is_verified_rider?: boolean
           language?: string
@@ -1466,6 +1471,7 @@ export type Database = {
           phone_verified?: boolean
           profile_visibility?: string
           quest_progress_visibility?: string
+          rides_visibility?: string
           units?: string
           updated_at?: string
         }
@@ -3204,6 +3210,7 @@ export type Database = {
           findable_by: string
           handle: string
           handle_changed_at: string | null
+          hide_ride_ends: boolean
           id: string
           is_verified_rider: boolean
           language: string
@@ -3213,6 +3220,7 @@ export type Database = {
           phone_verified: boolean
           profile_visibility: string
           quest_progress_visibility: string
+          rides_visibility: string
           units: string
           updated_at: string
         }
@@ -3552,6 +3560,25 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
+      }
+      rider_ride: {
+        Args: { ride: string }
+        Returns: {
+          bike: string
+          distance_m: number
+          rider_id: string
+          rode_on: string
+          track: Json
+        }[]
+      }
+      rider_rides: {
+        Args: { rider: string; skip?: number }
+        Returns: {
+          bike: string
+          distance_m: number
+          ride_id: string
+          rode_on: string
+        }[]
       }
       rider_storage_objects: {
         Args: { rider: string }

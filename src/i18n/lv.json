@@ -940,15 +940,21 @@
       "title": "Privātums",
       "whoCanSee": "Kas var redzēt",
       "profile": "Mans profils",
+      "rides": "Mani braucieni",
       "bikes": "Mani motocikli",
       "quests": "Manas misijas un nozīmītes",
       "find": "Kas mani var atrast",
+      "home": "Mājas aizsardzība",
+      "hideRideEnds": "Slēpt brauciena sākumu un beigas pie mājām",
+      "hideRideEndsHint": "Citi neredz nevienu tavu maršrutu daļu, kas ir tuvāk par 500 m no brauciena sākuma vai beigām.",
       "messages": "Ziņas",
       "directMessages": "Tiešās ziņas",
       "directMessagesHint": "Rakstīt tev var tikai draugi. Izslēgts: neviens.",
       "directMessagesFailed": "Neizdevās saglabāt. Mēģini vēlreiz.",
       "signInFirst": "Piesakies, lai izvēlētos, kas ko redz.",
       "questsNote": "Šis iestatījums nosaka, kas redz tavas misijas un nozīmītes un vai draugi redz tevi Pitstops › Tops › Braucēji. Draugu izaicinājumā, kuram piekrīti, tā braucēji vienmēr redz tavu progresu tajā.",
+      "ridesNobodyHint": "Neviens cits tavus braucienus neredz",
+      "ridesNote": "Draugi redz visu tavu ierakstīto braucienu datumu, kilometrus un maršrutu, kā arī motociklu, ja to atļauj sadaļa “Mani motocikli”. Laiku viņi neredz nekad. Brauciens parādās nākamajā dienā, tā maršruts redzams 30 dienas.",
       "findNote": "Tavs nosūtītais uzaicinājums darbojas vienmēr, lai ko tu šeit izvēlētos.",
       "bikesNote": "Tas nosaka arī, kas redz motociklu, ar kuru brauc izbraucienā, ko publicē vai kuram pievienojies.",
       "audience": {
@@ -1776,7 +1782,7 @@
   },
   "rides": {
     "title": "Tavi braucieni",
-    "intro": "Tavi ierakstītie braucieni. Tos redzi tikai tu.",
+    "intro": "Tavi ierakstītie braucieni. Kas vēl tos redz, nosaka Iestatījumi › Privātums › Mani braucieni.",
     "signIn": "Pieraksties, lai redzētu savus braucienus.",
     "none": "Vēl nav ierakstītu braucienu. To var ierakstīt ar pogu “Sākt braucienu” cilnē Brauciens.",
     "loading": "Ielādē…",
@@ -1798,7 +1804,16 @@
     "deleted": "Brauciens dzēsts.",
     "progress": "Tavi kilometri",
     "month": "Šomēnes",
-    "season": "Šogad"
+    "season": "Šogad",
+    "friend": {
+      "title": "Braucieni",
+      "none": "Nav braucienu, ko rādīt.",
+      "gone": "Šo braucienu nevar atvērt.",
+      "mapLabel": "Brauciena karte",
+      "mapNote": "Maršruta sākums un beigas var būt paslēpti.",
+      "noMap": "Šim braucienam kartes nav.",
+      "day": "Datums"
+    }
   },
   "contacts": {
     "title": "Ārkārtas kontaktpersonas",

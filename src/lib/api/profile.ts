@@ -16,6 +16,8 @@ export type QuestProgressVisibility = 'nobody' | 'kin' | 'everyone'
 export type FindableBy = 'everyone' | 'link' | 'nobody'
 /** Who sees the rider's bikes ('everyone' = everyone who may see their profile; D38). */
 export type BikesVisibility = 'nobody' | 'kin' | 'everyone'
+/** Who sees the rider's recorded rides (RK-208, D38). */
+export type RidesVisibility = 'nobody' | 'kin'
 
 export const PROFILE_VISIBILITIES: readonly ProfileVisibility[] = ['private', 'public']
 export const QUEST_PROGRESS_VISIBILITIES: readonly QuestProgressVisibility[] = [
@@ -25,6 +27,7 @@ export const QUEST_PROGRESS_VISIBILITIES: readonly QuestProgressVisibility[] = [
 ]
 export const FINDABLE_BY: readonly FindableBy[] = ['everyone', 'link', 'nobody']
 export const BIKES_VISIBILITIES: readonly BikesVisibility[] = ['nobody', 'kin', 'everyone']
+export const RIDES_VISIBILITIES: readonly RidesVisibility[] = ['nobody', 'kin']
 
 export interface MyProfile {
   id: string
@@ -38,6 +41,9 @@ export interface MyProfile {
   questProgressVisibility: QuestProgressVisibility
   findableBy: FindableBy
   bikesVisibility: BikesVisibility
+  ridesVisibility: RidesVisibility
+  /** Others get the rider's routes without anything within 500 m of a start or end (RK-207). */
+  hideRideEnds: boolean
   /** When "Can riders find you by name?" was answered (D13); null: the app asks once. */
   findMeAskedAt: string | null
   /** When the rider said they are 16 or older (D77); null: the app asks once, before anything. */
@@ -52,7 +58,11 @@ export type ProfileFields = Pick<MyProfile, 'displayName'>
 /** The settings under Settings › Privacy, each saved on its own. */
 export type PrivacySettings = Pick<
   MyProfile,
-  'profileVisibility' | 'questProgressVisibility' | 'findableBy' | 'bikesVisibility'
+  | 'profileVisibility'
+  | 'questProgressVisibility'
+  | 'findableBy'
+  | 'bikesVisibility'
+  | 'ridesVisibility'
 >
 
 export type PhotoChange =
@@ -99,6 +109,8 @@ function toProfile(row: Tables<'profiles'>): MyProfile {
     ),
     findableBy: oneOf(FINDABLE_BY, row.findable_by, 'link'),
     bikesVisibility: oneOf(BIKES_VISIBILITIES, row.bikes_visibility, 'nobody'),
+    ridesVisibility: oneOf(RIDES_VISIBILITIES, row.rides_visibility, 'nobody'),
+    hideRideEnds: row.hide_ride_ends !== false,
     findMeAskedAt: row.find_me_asked_at,
     ageConfirmedAt: row.age_confirmed_at,
     directMessages: row.direct_messages !== false,
@@ -183,6 +195,7 @@ const PRIVACY_COLUMNS = {
   questProgressVisibility: 'quest_progress_visibility',
   findableBy: 'findable_by',
   bikesVisibility: 'bikes_visibility',
+  ridesVisibility: 'rides_visibility',
 } as const satisfies Record<keyof PrivacySettings, keyof Tables<'profiles'>>
 
 /** Saves one or more privacy settings (each a column the rider may update on their own row). */
@@ -203,15 +216,18 @@ export async function savePrivacy(
   }
 }
 
-/** Direct messages on or off (task 13): a column the rider may change on their own row. */
-export async function saveDirectMessages(
+export type PrivacySwitch = 'directMessages' | 'hideRideEnds'
+
+/** Direct messages, or Hide ride start and end: columns the rider may change on their own row. */
+export async function savePrivacySwitch(
   riderId: string,
+  setting: PrivacySwitch,
   on: boolean,
 ): Promise<ProfileResult<void>> {
   try {
     const { error } = await supabase()
       .from('profiles')
-      .update({ direct_messages: on })
+      .update(setting === 'directMessages' ? { direct_messages: on } : { hide_ride_ends: on })
       .eq('id', riderId)
     return error ? { ok: false, error: errorKey(error) } : { ok: true, value: undefined }
   } catch (error) {

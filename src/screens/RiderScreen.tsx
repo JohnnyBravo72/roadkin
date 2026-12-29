@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useParams, useSearchParams } from 'react-router'
-import { paths } from '../app/paths'
+import { friendRidesPath, paths } from '../app/paths'
 import { BackButton } from '../components/BackButton'
 import { Icon } from '../components/icons/Icon'
+import { RowLink, RowList } from '../components/screen/RowLink'
 import { ReportButton } from '../features/report/ReportSheet'
 import { reportRider } from '../lib/api/reports'
 import { useSheet } from '../components/sheet/sheetContext'
@@ -29,6 +30,7 @@ import {
   withdrawKinRequest,
   type RiderCard,
 } from '../lib/api/kinRequests'
+import { friendRides } from '../lib/api/rideHistory'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { useOnline } from '../pwa/useOnline'
 import './KinScreen.css'
@@ -146,6 +148,7 @@ function RiderCardView({ riderId, via }: { riderId: string; via?: string }) {
       </header>
       <div className="kin-stack">
         <RiderAction rider={rider} name={name} via={via} onChanged={reload} />
+        {rider.relationship === 'kin' ? <Rides riderId={rider.id} /> : null}
         {rider.relationship !== 'blocked' && rider.relationship !== 'self' ? (
           <BlockRow rider={rider} name={name} onBlocked={reload} />
         ) : null}
@@ -157,6 +160,27 @@ function RiderCardView({ riderId, via }: { riderId: string; via?: string }) {
         ) : null}
       </div>
     </>
+  )
+}
+
+/** The way to a friend's rides, only when they show some (Privacy › My rides, RK-208). */
+function Rides({ riderId }: { riderId: string }) {
+  const { t } = useTranslation()
+  const [some, setSome] = useState(false)
+  useEffect(() => {
+    let current = true
+    void friendRides(riderId).then((result) => {
+      if (current) setSome(result.ok && result.value.length > 0)
+    })
+    return () => {
+      current = false
+    }
+  }, [riderId])
+  if (!some) return null
+  return (
+    <RowList>
+      <RowLink to={friendRidesPath(riderId)} icon="clock" label={t('rides.friend.title')} />
+    </RowList>
   )
 }
 

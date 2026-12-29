@@ -51,6 +51,8 @@ const PROFILE: MyProfile = {
   handle: 'martins.o',
   handleChangedAt: null,
   bikesVisibility: 'everyone',
+  ridesVisibility: 'nobody',
+  hideRideEnds: true,
   avatarPath: null,
   profileVisibility: 'private',
   questProgressVisibility: 'kin',

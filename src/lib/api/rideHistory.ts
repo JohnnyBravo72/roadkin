@@ -2,7 +2,7 @@ import type { EndedBy } from '../../features/recording/rideLog'
 import { supabase } from '../supabase'
 import { call, type KinApiResult } from './kin'
 
-/** The rider's own recorded rides (RK-109, RK-110). RLS gives nobody else's. No speed (RK-150). */
+/** The rider's own recorded rides (RK-109, RK-110). RLS gives nobody else's; friends': below. No speed (RK-150). */
 export interface RecordedRide {
   id: string
   startedAt: string
@@ -86,6 +86,53 @@ export async function rideTrack(id: string): Promise<KinApiResult<[number, numbe
   return result.ok
     ? { ok: true, value: (result.value as unknown as [number, number][][] | null) ?? [] }
     : result
+}
+
+/** A friend's ride, as far as Privacy › My rides shows it: a day, km and the bike. No time: with the
+ * km it gives the average speed (D50). */
+export interface FriendRide {
+  /** YYYY-MM-DD, the friend's own day. */
+  day: string
+  distanceM: number
+  bike: string | null
+}
+
+/** A friend's rides, newest first, a page at a time; none when they don't show them. */
+export async function friendRides(
+  rider: string,
+  skip = 0,
+): Promise<KinApiResult<(FriendRide & { id: string })[]>> {
+  const result = await call(() => supabase().rpc('rider_rides', { rider, skip }))
+  if (!result.ok) return result
+  return {
+    ok: true,
+    value: (result.value ?? []).map((row) => ({
+      id: row.ride_id,
+      day: row.rode_on,
+      distanceM: row.distance_m,
+      bike: row.bike,
+    })),
+  }
+}
+
+/** One of them with its route, in pieces; null when it isn't shown, or is gone. */
+export async function friendRide(
+  ride: string,
+): Promise<KinApiResult<(FriendRide & { track: [number, number][][] }) | null>> {
+  const result = await call(() => supabase().rpc('rider_ride', { ride }))
+  if (!result.ok) return result
+  const row = result.value?.[0]
+  return {
+    ok: true,
+    value: row
+      ? {
+          day: row.rode_on,
+          distanceM: row.distance_m,
+          bike: row.bike,
+          track: (row.track as [number, number][][] | null) ?? [],
+        }
+      : null,
+  }
 }
 
 /** Metres recorded since each of these moments. */

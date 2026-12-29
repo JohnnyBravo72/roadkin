@@ -65,6 +65,9 @@ export const paths = {
   /** Where an opened personal link (/#rider=…) waits and is answered. */
   kinLink: '/friends/link',
   kinRider: '/friends/:riderId',
+  /** The rides a friend lets their friends see, and one of them (M8 task 5). */
+  friendRides: '/friends/:riderId/rides',
+  friendRide: '/friends/:riderId/rides/:rideId',
   /** The chat with a friend, found by the friend: where a moderator's notice opens (task 13). */
   friendChat: '/friends/:riderId/chat',
   /** Home › Chat (M7 task 12): the rider's chats, and one chat. */
@@ -88,6 +91,7 @@ export const paths = {
   privacyQuests: '/settings/privacy/quests',
   privacyFind: '/settings/privacy/find',
   privacyBikes: '/settings/privacy/bikes',
+  privacyRides: '/settings/privacy/rides',
   privacyBlocked: '/settings/privacy/blocked',
   sos: '/settings/sos',
   sosContacts: '/settings/sos/contacts',
@@ -215,6 +219,14 @@ export function rideOutPath(rideId: string): string {
 /** One of the rider's recorded rides. */
 export function recordedRidePath(rideId: string): string {
   return paths.recordedRide.replace(':rideId', encodeURIComponent(rideId))
+}
+
+/** A friend's rides, or one of them. */
+export function friendRidesPath(riderId: string, rideId?: string): string {
+  const rider = encodeURIComponent(riderId)
+  return rideId
+    ? paths.friendRide.replace(':riderId', rider).replace(':rideId', encodeURIComponent(rideId))
+    : paths.friendRides.replace(':riderId', rider)
 }
 
 /** The leader's edit form for their ride. */

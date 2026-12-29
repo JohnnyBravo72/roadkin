@@ -29,6 +29,17 @@ export interface RecordServer {
   discarded: string[]
   /** What the rides table answers, newest first. */
   history: RideRow[]
+  /** What friends show of theirs, newest first (rider_rides, rider_ride). */
+  friends: FriendRideRow[]
+}
+
+export interface FriendRideRow {
+  ride_id: string
+  rider_id: string
+  rode_on: string
+  distance_m: number
+  bike: string | null
+  track: [number, number][][] | null
 }
 
 export interface RideRow {
@@ -61,9 +72,10 @@ export async function mockRecordServer(page: Page, riding: RidingServer): Promis
     finished: [],
     discarded: [],
     history: [],
+    friends: [],
   }
   await page.route(
-    /\/rest\/v1\/rpc\/(record_open_to_me|ride_track|start_ride|still_recording|finish_ride|discard_ride)$/,
+    /\/rest\/v1\/rpc\/(record_open_to_me|ride_track|rider_rides|rider_ride|start_ride|still_recording|finish_ride|discard_ride)$/,
     async (route) => {
       const request = route.request()
       if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS })
@@ -78,6 +90,14 @@ export async function mockRecordServer(page: Page, riding: RidingServer): Promis
       const body = (request.postDataJSON() ?? {}) as FinishCall
       if (fn === 'record_open_to_me') return json(server.open)
       if (fn === 'ride_track') return json(TRACK)
+      if (fn === 'rider_rides') {
+        const { rider, skip = 0 } = request.postDataJSON() as { rider: string; skip?: number }
+        const theirs = server.friends.filter((ride) => ride.rider_id === rider)
+        return json(theirs.slice(skip, skip + 30))
+      }
+      if (fn === 'rider_ride') {
+        return json(server.friends.filter((ride) => ride.ride_id === body.ride))
+      }
       if (fn === 'start_ride') {
         server.started.push(body.ride)
         riding.riding = ridingRow({ started_at: new Date().toISOString() })
@@ -128,7 +148,7 @@ export async function mockRecordServer(page: Page, riding: RidingServer): Promis
 }
 
 /** A made-up ride in two pieces. */
-const TRACK = [
+export const TRACK: [number, number][][] = [
   [
     [24.1, 56.95],
     [24.12, 56.96],

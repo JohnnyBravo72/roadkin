@@ -38,6 +38,8 @@ const PROFILE: MyProfile = {
   handle: 'rider_k7qm4x',
   handleChangedAt: null,
   bikesVisibility: 'nobody',
+  ridesVisibility: 'nobody',
+  hideRideEnds: true,
   avatarPath: 'u1/avatar-1764000000000.webp',
   profileVisibility: 'private',
   questProgressVisibility: 'kin',
