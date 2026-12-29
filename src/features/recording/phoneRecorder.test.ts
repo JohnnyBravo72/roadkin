@@ -81,6 +81,7 @@ describe('the locked-phone report', () => {
     expect(text).toContain('Check 1, records with the phone locked, no gap over 1 min: PASS')
     expect(text).toContain('Check 2, distance within 5 % of the reference: PASS')
     expect(text).toContain('Screen off: 18 min of it, longest 18 min')
+    expect(text).toContain('Longest wait for a reading with the screen off: 1 s')
     expect(text).toContain('Battery: 84 % at the start, 82 % (charging) at the end')
     expect(text).not.toMatch(/57\.\d|24\.0|lat|lon\b/)
   })

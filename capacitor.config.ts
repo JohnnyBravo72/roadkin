@@ -8,6 +8,8 @@ const config: CapacitorConfig = {
   appId: 'lv.roadkin.app',
   appName: 'RoadKin',
   webDir: 'dist-android',
+  // Light clock and icons over our dark screens, whatever theme the phone has.
+  plugins: { SystemBars: { style: 'DARK' } },
   // Only the recorder is being tested for now, so the app opens on its test page.
   server: { appStartPath: '/settings/about/recording-test' },
 }

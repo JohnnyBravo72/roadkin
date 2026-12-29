@@ -36,6 +36,15 @@ export function phoneGaps(session: TestSession, end: number): Span[] {
   return gaps
 }
 
+/** The longest wait between two readings, the later of them with the screen off. */
+export function longestWaitMs(session: TestSession, off: readonly Span[]): number {
+  return session.fixes.reduce((longest, fix, i) => {
+    const before = session.fixes[i - 1]
+    if (!before || !off.some((s) => fix.t >= s.from && fix.t <= s.to)) return longest
+    return Math.max(longest, fix.t - before.t)
+  }, 0)
+}
+
 const EVENT_TEXT: Partial<Record<TestEvent['kind'], string>> = {
   recorderStarted: 'recorder started',
   recorderStopped: 'recorder stopped',
@@ -93,6 +102,7 @@ export function buildPhoneReport(
     `Screen off: ${duration(offMs)} of it, longest ${duration(Math.max(0, ...off.map((s) => s.to - s.from)))}`,
     `First reading after ${first ? duration(Math.max(0, first.t - session.startedAt)) : 'none'}`,
     `Readings: ${summary.readings}, of them ${readingsOff} with the screen off (used ${summary.used}, too inaccurate ${summary.inaccurate}, jumps ${summary.jumps})`,
+    `Longest wait for a reading with the screen off: ${duration(longestWaitMs(session, off))}`,
     `Distance: ${km(summary.distanceM)} km (every reading joined: ${km(summary.rawDistanceM)} km)`,
     `Across gaps, as straight lines: ${km(summary.acrossGapsM)} km`,
     diff === null

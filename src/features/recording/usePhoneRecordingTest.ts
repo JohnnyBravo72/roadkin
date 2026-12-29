@@ -9,7 +9,7 @@ import {
   type TestSession,
 } from './session'
 import type { Fix } from './track'
-import { appVersion, describeDevice, type RecordingTest } from './useRecordingTest'
+import { appVersion, type RecordingTest } from './useRecordingTest'
 
 /** How often the page asks for new readings while it is in front. */
 const READ_EVERY_MS = 2000
@@ -38,6 +38,7 @@ export function usePhoneRecordingTest(): RecordingTest {
   const runRef = useRef(run)
   const linesRef = useRef(lines)
   const askedAt = useRef(0)
+  const stopping = useRef(false)
   const reading = useRef<Promise<boolean> | null>(null)
 
   const commit = useCallback((next: TestSession) => {
@@ -100,6 +101,7 @@ export function usePhoneRecordingTest(): RecordingTest {
     if (!latest || latest.stoppedAt !== null) return
     const last = linesRef.current.events.at(-1)
     const refused = last?.kind === 'recorderRefused'
+    if (stopping.current) return
     if (!running && !refused && Date.now() - askedAt.current < STARTING_MS) return
     setRecording(running)
     // An hour without moving: the recorder ended the run itself.
@@ -157,7 +159,7 @@ export function usePhoneRecordingTest(): RecordingTest {
       startedAt: Date.now(),
       stoppedAt: null,
       app: appVersion(),
-      device: describeDevice(),
+      device: 'Android app',
       fixes: [],
       events: [],
       signals: [],
@@ -170,13 +172,16 @@ export function usePhoneRecordingTest(): RecordingTest {
 
   const stop = useCallback(async () => {
     const now = Date.now()
+    stopping.current = true
     await recorder?.stop()
-    setRecording(false)
     // Its last lines come a moment after it is told to stop.
     for (let tries = 0; tries < 10 && (await read().catch(() => false)); tries++)
       await new Promise((resolve) => setTimeout(resolve, 200))
     await read().catch(() => false)
     if (runRef.current) commit({ ...runRef.current, stoppedAt: now })
+    // Only now: before, a run without a recorder would show as stopped by the phone.
+    setRecording(false)
+    stopping.current = false
   }, [commit, read, recorder])
 
   const clear = useCallback(async () => {
