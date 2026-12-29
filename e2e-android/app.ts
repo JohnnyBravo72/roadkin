@@ -6,11 +6,20 @@
  * node e2e-android/app.ts <the APK>
  */
 import { _android } from '@playwright/test'
-import { check, OUT, PKG, adb, openLink, shell, until } from './phone.ts'
+import { setTimeout as sleep } from 'node:timers/promises'
+import { ask, check, OUT, PKG, adb, openLink, shell, until } from './phone.ts'
 
 const resumed = 'dumpsys activity activities | grep -i ResumedActivity'
 const ours = new RegExp(PKG.replaceAll('.', '\\.'))
-const openApp = () => shell(`am start -W -n ${PKG}/lv.roadkin.app.MainActivity`)
+/** Opens the app and sees that it stays in front: a phone just started can put its home screen over it. */
+async function openApp() {
+  for (let i = 0; i < 10; i++) {
+    shell(`am start -W -n ${PKG}/lv.roadkin.app.MainActivity`)
+    await sleep(1000)
+    if (ours.test(ask(resumed))) return
+  }
+  throw new Error('The app never stayed in front')
+}
 const back = () => shell('input keyevent KEYCODE_BACK')
 
 adb('install', '-r', process.argv[2])
@@ -18,7 +27,7 @@ adb('logcat', '-c')
 // The phone's home screen first: just started, it may not be there yet for Back to leave to.
 shell('input keyevent KEYCODE_HOME')
 await until(resumed, /launcher(?!.*fallback)/i, 'home screen')
-openApp()
+await openApp()
 const [device] = await _android.devices()
 device.setDefaultTimeout(60_000)
 const page = await (await device.webView({ pkg: PKG })).page()
@@ -56,8 +65,8 @@ async function opensOver(name: string, what: RegExp, start: () => Promise<unknow
   await until(resumed, what, name)
   await device.screenshot({ path: `${OUT}/app-${name}.png` })
   check(true, `${name} opens`)
-  openApp()
-  await until(resumed, ours, `back from ${name}`)
+  await openApp()
+  check(true, `and the app again after ${name}`)
 }
 // SOS's "Call 112": the dialler with the number in it, which never calls by itself.
 await opensOver('dialler', /dialer/i, () => page.evaluate(() => window.location.assign('tel:112')))
@@ -96,7 +105,7 @@ check(camera === 'on', `the camera opens in the app (${camera})`)
 await page.evaluate(() => window.location.assign('https://example.com/'))
 let left = false
 for (let i = 0; i < 40 && !left; i++) {
-  left = !ours.test(shell(resumed))
+  left = !ours.test(ask(resumed))
   if (!left) await page.waitForTimeout(250)
 }
 check(left && path() === '/sign-in', "another site opens in the phone's browser, not in the app")
