@@ -9,7 +9,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(52);
+select plan(53);
 
 create function pg_temp.act_as(suffix text, level text default 'aal1') returns void language sql as $$
   select set_config('request.jwt.claims',
@@ -199,6 +199,9 @@ select ok((select track is not null from public.rider_ride(pg_temp.ride(8))), '.
 
 -- ---------- the circle's middle isn't home ----------
 reset role;
+select ok(
+  to_regclass('private.ride_circle_shifts') is null and to_regprocedure('private.secret_fraction()') is null,
+  'The first version, one shift per rider, is gone');
 select is(
   (select count(distinct key)::int from drawn where rider_id::text like '00000000-0000-4000-8000-00000000800%'),
   4, 'Every new rider gets a key of their own');
