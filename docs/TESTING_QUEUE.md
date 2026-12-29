@@ -741,3 +741,9 @@ Version 0.9.38 · **Waiting** · Android with TalkBack, or iPhone with VoiceOver
 
 1. Garāža with two bikes: the button under the second one is read as "Padarīt par galveno" and the bike's name.
 2. Go through Sākums, Brauciens and Karte by swiping: every button is read with a name that makes sense, and SOS can be found on each. Write down what is unclear.
+
+### 89. A screen that doesn't open
+Version 0.9.39 · **Waiting** · nothing to do by hand: it shows only when something breaks
+
+1. Read the Latvian and Russian texts: "Šis ekrāns neatvērās", "Te radās kļūda. Pārējais RoadKin darbojas.", "RoadKin pārstāja darboties", "Pārlādē lietotni. Ja kāds var būt cietis, zvani 112 tūlīt."
+2. If you ever see one of these screens, note what you tapped just before.

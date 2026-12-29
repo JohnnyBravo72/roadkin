@@ -3345,5 +3345,14 @@
       "save": "Saglabāt mērķus",
       "saved": "Mērķi saglabāti."
     }
+  },
+  "broken": {
+    "title": "Šis ekrāns neatvērās",
+    "text": "Te radās kļūda. Pārējais RoadKin darbojas.",
+    "retry": "Mēģināt vēlreiz",
+    "reload": "Pārlādēt RoadKin",
+    "home": "Uz sākumu",
+    "appTitle": "RoadKin pārstāja darboties",
+    "appText": "Pārlādē lietotni. Ja kāds var būt cietis, zvani 112 tūlīt."
   }
 }

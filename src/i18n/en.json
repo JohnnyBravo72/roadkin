@@ -3278,5 +3278,14 @@
       "save": "Save goals",
       "saved": "Goals saved."
     }
+  },
+  "broken": {
+    "title": "This screen didn't open",
+    "text": "Something went wrong here. The rest of RoadKin still works.",
+    "retry": "Try again",
+    "reload": "Reload RoadKin",
+    "home": "Go to Home",
+    "appTitle": "RoadKin stopped working",
+    "appText": "Reload the app. If someone may be hurt, call 112 now."
   }
 }
