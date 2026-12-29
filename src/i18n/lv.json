@@ -393,6 +393,7 @@
       "again": "Skenēt vēlreiz",
       "find": "Meklēt pēc segvārda",
       "allowAndroid": "Android: pārlūkā Chrome atver Iestatījumi › Vietņu iestatījumi › Kamera un atļauj {{site}}.",
+      "allowApp": "Atver telefona Iestatījumi › Lietotnes › RoadKin › Atļaujas un atļauj kameru.",
       "allowIphone": "iPhone: atver Settings › Apps › Safari › Camera un izvēlies Allow. Pēc tam atver RoadKin vēlreiz.",
       "problem": {
         "denied": "RoadKin nav atļauts izmantot kameru.",
@@ -1050,6 +1051,7 @@
       "signInFirst": "Pieraksties, lai izvēlētos paziņojumus.",
       "denied": "RoadKin paziņojumi ir bloķēti šī telefona iestatījumos. Atļauj tos tur un atgriezies.",
       "install": "iPhone telefonā paziņojumi darbojas tikai instalētā lietotnē: pieskaries Kopīgot, tad Pievienot sākuma ekrānam, un atver RoadKin no turienes.",
+      "app": "Šī testa lietotne vēl nevar rādīt paziņojumus. Paturi arī RoadKin no pārlūkprogrammas: tikai tā tev paziņo par ziņām, izbraucieniem un SOS.",
       "unsupported": "Šī pārlūkprogramma nevar rādīt paziņojumus.",
       "whileRiding": "Kamēr brauc",
       "onlySafety": "Tikai drošības brīdinājumi",
@@ -1158,6 +1160,7 @@
     "offline": "Tu esi bezsaistē",
     "updateLabel": "Lietotnes atjauninājums",
     "updateReady": "Ir pieejama jauna RoadKin versija.",
+    "appUpdate": "Iznākusi jauna lietotnes versija. Lejupielādē to tur, kur ieguvi šo.",
     "reload": "Pārlādēt",
     "later": "Vēlāk"
   },

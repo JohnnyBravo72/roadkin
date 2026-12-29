@@ -18,6 +18,7 @@ import { startText } from '../features/routes/routeText'
 import { keptRouteCard } from '../features/routes/useRouteLibrary'
 import { useSavedRoutes } from '../features/routes/useSavedRoutes'
 import { appRoot } from '../lib/appRoot'
+import { saveFile } from '../lib/nativeApp'
 import { routeDetail, type RouteCard, type RouteDetail } from '../lib/api/routes'
 import { useKept } from '../lib/kept/useKept'
 import '../features/quests/Quests.css'
@@ -228,17 +229,10 @@ function RoutePage({ id }: { id: string }) {
 function DownloadGpx({ title, line }: { title: string; line: [number, number][] }) {
   const { t } = useTranslation()
   function download() {
-    const url = URL.createObjectURL(
-      new Blob([routeGpx(title, line)], { type: 'application/gpx+xml' }),
-    )
-    const link = document.createElement('a')
-    link.href = url
-    link.download = gpxFileName(title)
-    document.body.append(link)
-    link.click()
-    link.remove()
-    // After the click has handed the file over.
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
+    const file = new File([routeGpx(title, line)], gpxFileName(title), {
+      type: 'application/gpx+xml',
+    })
+    void saveFile(file).catch(() => {})
   }
   return (
     <>

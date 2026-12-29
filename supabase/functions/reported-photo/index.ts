@@ -7,6 +7,8 @@ import { services } from './services.ts'
 /** Pages that may call the function: the app on GitHub Pages and local development. */
 const ALLOWED_ORIGINS = [
   'https://johnnybravo72.github.io',
+  // The Android app's pages.
+  'https://localhost',
   'http://localhost:5173',
   'http://localhost:4173',
 ] as const

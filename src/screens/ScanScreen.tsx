@@ -12,6 +12,7 @@ import { QrScanner, type ScannerProblem } from '../features/kin/QrScanner'
 import { riderTokenFromScan } from '../features/kin/riderLink'
 import { useOpenRiderLink } from '../features/kin/useOpenRiderLink'
 import { appRoot } from '../lib/appRoot'
+import { inNativeApp } from '../lib/nativeApp'
 import { usePageVisible } from '../lib/usePageVisible'
 import { useOnline } from '../pwa/useOnline'
 import './KinScreen.css'
@@ -121,12 +122,16 @@ function ScanProblem({ problem, onRetry }: { problem: ScannerProblem; onRetry: (
         {t(`kin.scan.problem.${problem}`)}
       </p>
       {problem === 'denied' ? (
-        <>
-          <p className="kin-note">
-            {t('kin.scan.allowAndroid', { site: window.location.hostname })}
-          </p>
-          <p className="kin-note">{t('kin.scan.allowIphone')}</p>
-        </>
+        inNativeApp() ? (
+          <p className="kin-note">{t('kin.scan.allowApp')}</p>
+        ) : (
+          <>
+            <p className="kin-note">
+              {t('kin.scan.allowAndroid', { site: window.location.hostname })}
+            </p>
+            <p className="kin-note">{t('kin.scan.allowIphone')}</p>
+          </>
+        )
       ) : null}
       <button type="button" className="btn btn-primary" onClick={onRetry}>
         {t('kin.retry')}

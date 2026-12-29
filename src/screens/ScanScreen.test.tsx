@@ -186,6 +186,15 @@ describe('Home › Friends › Scan', () => {
     await scanning()
   })
 
+  it('in the Android app, says where the phone allows the camera', async () => {
+    vi.stubGlobal('Capacitor', { isNativePlatform: () => true, nativePromise: vi.fn() })
+    camera.openCamera.mockResolvedValueOnce({ ok: false, error: 'denied' })
+    openScan()
+    expect(await screen.findByText(/Apps › RoadKin › Permissions/)).toBeVisible()
+    expect(screen.queryByText(/Chrome/)).toBeNull()
+    vi.unstubAllGlobals()
+  })
+
   it.each([
     ['missing', "RoadKin can't find a camera on this device."],
     ['failed', "The camera didn't start. Another app may be using it."],

@@ -391,6 +391,7 @@
       "again": "Scan again",
       "find": "Find by nickname",
       "allowAndroid": "Android: in Chrome, open Settings › Site settings › Camera and allow {{site}}.",
+      "allowApp": "Open the phone's settings › Apps › RoadKin › Permissions and allow the camera.",
       "allowIphone": "iPhone: open Settings › Apps › Safari › Camera and choose Allow. Then open RoadKin again.",
       "problem": {
         "denied": "RoadKin isn't allowed to use the camera.",
@@ -1040,6 +1041,7 @@
       "signInFirst": "Sign in to choose your notifications.",
       "denied": "Notifications for RoadKin are blocked in this phone's settings. Allow them there, then come back.",
       "install": "On an iPhone, notifications only work in the installed app: tap Share, then Add to Home Screen, and open RoadKin from there.",
+      "app": "This test app can't show notifications yet. Keep RoadKin from your browser installed too: it's the one that tells you about messages, ride-outs and SOS.",
       "unsupported": "This browser can't show notifications.",
       "whileRiding": "While riding",
       "onlySafety": "Only safety alerts",
@@ -1148,6 +1150,7 @@
     "offline": "You're offline",
     "updateLabel": "App update",
     "updateReady": "A new version of RoadKin is ready.",
+    "appUpdate": "A new version of the app is out. Get it where you got this one.",
     "reload": "Reload",
     "later": "Later"
   },

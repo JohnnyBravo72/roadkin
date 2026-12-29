@@ -4,6 +4,7 @@ import {
   type AuthError,
   type User,
 } from '@supabase/supabase-js'
+import { inNativeApp, nativeAddress } from '../nativeApp'
 import i18n from '../../i18n'
 import { DEFAULT_LANGUAGE } from '../../i18n/languages'
 import { sessionStorageKey, supabase } from '../supabase'
@@ -253,12 +254,16 @@ export async function resetPassword(
   return run(() => supabase().auth.updateUser({ password: newPassword }))
 }
 
-/** Leaves the app for Google; Google sends the rider back to the Sign in screen. */
+/**
+ * Leaves the app for Google; Google sends the rider back to the Sign in screen. From the Android
+ * app it opens in the phone's own browser (Google allows no other), and the app's own address
+ * brings the rider back.
+ */
 export function signInWithGoogle(): Promise<AuthResult> {
-  return run(() =>
+  return run(async () =>
     supabase().auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: appUrl('sign-in') },
+      options: { redirectTo: inNativeApp() ? await nativeAddress('sign-in') : appUrl('sign-in') },
     }),
   )
 }

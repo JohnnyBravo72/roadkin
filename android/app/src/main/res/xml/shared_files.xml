@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What a share hands to another app: only the one file in this folder of the cache. -->
+<paths>
+    <cache-path name="shared" path="shared/" />
+</paths>

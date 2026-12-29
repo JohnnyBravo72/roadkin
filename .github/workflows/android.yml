@@ -11,6 +11,7 @@ on:
       - 'e2e-android/**'
       - 'capacitor.config.ts'
       - 'src/features/recording/**'
+      - 'src/lib/nativeApp.ts'
       - 'src/screens/RecordingTestScreen.*'
       - '.github/workflows/android.yml'
 
@@ -76,7 +77,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Records with the phone locked
+      - name: Works as an app, and records with the phone locked
         id: locked
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -86,7 +87,7 @@ jobs:
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           disable-animations: true
-          script: node e2e-android/locked-phone.ts "$RUNNER_TEMP/roadkin-test.apk"; STATUS=$?; adb logcat -d > android-test-results/logcat.txt; exit $STATUS
+          script: node e2e-android/app.ts "$RUNNER_TEMP/roadkin-test.apk"; APP=$?; adb logcat -d > android-test-results/logcat-app.txt; adb shell am force-stop lv.roadkin.app.test; node e2e-android/locked-phone.ts "$RUNNER_TEMP/roadkin-test.apk"; STATUS=$?; adb logcat -d > android-test-results/logcat.txt; exit $((APP + STATUS))
 
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() && steps.locked.outcome != 'skipped' }}

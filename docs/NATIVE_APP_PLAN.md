@@ -72,6 +72,18 @@ Same phone, unlocked only at the start and the end.
 3. **If it comes on during a ride** (also by itself at a low battery): the recording's notification says so, without sound, and changes back when it is off.
 4. **The app's own battery limits**: the same two, only if a drive shows they matter.
 
+### N2: the app as a real app (built 29 Dec 2026, 0.9.49)
+- **Opens at its own first screen**, no longer on the recording test (Settings › About, five taps on the version).
+- **Sign-in**: with email it works as on the web. Google opens in the phone's own browser, which is the only place Google allows it, and comes back by the app's own address, `lv.roadkin.app://sign-in` (test builds `lv.roadkin.app.test://`). Supabase has to allow that address: a dashboard step. The code in it is useless to any other app (PKCE).
+- **Links**: every link the app makes is the web app's, so anyone can open it. RoadKin links open in the app once the rider allows it in the phone's settings. For that to happen by itself, the web address must name the app in a file at its root (`assetlinks.json`), which needs a separate repository: later, with the final app id and key.
+- **Back**: closes a sheet or goes one screen back; on the first screen the app stays open behind.
+- **Share and save**: Android's own share sheet and "save as". Only the one shared file can be read by the app the rider picks.
+- **Camera**: for check-ins and QR, asked for when first needed.
+- **Updates**: the app reads `public/android-app.json` from the web address and says when a newer app file is out, never during a ride. **Raise the version in that file only when testers are given a new app file.**
+- **Not there yet**: notifications (N6). Settings › Notifications says so, and to keep the web app, which is where an SOS arrives. Record inside the app still uses the web recorder, for admins only, until N3 is decided.
+- **Edge Functions**: `delete-account` and `reported-photo` accept the app's pages (`https://localhost`) once deployed.
+- `e2e-android/app.ts` checks all this on the emulator, except signing in.
+
 ## Tasks: 8, plus 2 in reserve
 
 | | Task | Needs from people |

@@ -189,3 +189,11 @@ Texts in the app that you haven't read yet: everything new in Latvian since your
 | 146 | Notification while recording | Also with the phone locked. Open RoadKin to stop. | Arī ar bloķētu tālruni. Lai apturētu, atver RoadKin. |
 | 147 | Notification, battery saver on | Battery saver is on | Ieslēgts enerģijas taupīšanas režīms |
 | 148 | Notification, battery saver on | With the screen off, this ride isn't recorded. Turn battery saver off to record it. | Ar izslēgtu ekrānu šis brauciens netiek ierakstīts. Lai ierakstītu, izslēdz taupīšanas režīmu. |
+
+## Android app: other texts
+
+| # | Place | English | Latvian |
+|---|---|---|---|
+| 149 | Notice when a newer app file is out | A new version of the app is out. Get it where you got this one. | Iznākusi jauna lietotnes versija. Lejupielādē to tur, kur ieguvi šo. |
+| 150 | Settings › Notifications | This test app can't show notifications yet. Keep RoadKin from your browser installed too: it's the one that tells you about messages, ride-outs and SOS. | Šī testa lietotne vēl nevar rādīt paziņojumus. Paturi arī RoadKin no pārlūkprogrammas: tikai tā tev paziņo par ziņām, izbraucieniem un SOS. |
+| 151 | Scan a QR, camera not allowed | Open the phone's settings › Apps › RoadKin › Permissions and allow the camera. | Atver telefona Iestatījumi › Lietotnes › RoadKin › Atļaujas un atļauj kameru. |
