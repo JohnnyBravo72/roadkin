@@ -7,6 +7,8 @@ import type { Fix } from './track'
  */
 export interface TestSession {
   version: 1
+  /** Recorded by the Android app: its readings are in the app's own file, not here. */
+  native?: true
   startedAt: number
   stoppedAt: number | null
   /** The app's version and build, as Settings › About shows them. */
@@ -33,6 +35,19 @@ export type TestEventKind =
   | 'wakeLockOff'
   | 'wakeLockUnavailable'
   | 'gpsError'
+  // From the Android app's recorder (phoneRecorder.ts):
+  | 'recorderStarted'
+  | 'recorderStopped'
+  | 'recorderRefused'
+  /** An hour without moving: it ended the run itself. */
+  | 'stoodStill'
+  | 'screenOff'
+  | 'screenOn'
+  | 'gpsOff'
+  | 'gpsOn'
+  | 'battery'
+  | 'batterySaver'
+  | 'batteryLimits'
 
 export interface TestEvent {
   t: number

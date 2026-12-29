@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RoadKin</string>
+    <!-- English only while this is the team's test build, like the recording test page. Before
+         riders get the app: Latvian and Russian in values-lv and values-ru (N2). -->
+    <string name="recording_channel">Recording</string>
+    <string name="recording_title">Recording your ride</string>
+    <string name="recording_text">Also with the phone locked. Open RoadKin to stop.</string>
+</resources>

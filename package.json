@@ -1,12 +1,13 @@
 {
   "name": "roadkin",
   "private": true,
-  "version": "0.9.39",
+  "version": "0.9.41",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "build:pages": "tsc -b && vite build --base=/roadkin/",
+    "build:android": "tsc -b && vite build --mode android && cap sync android",
     "preview": "vite preview",
     "preview:pages": "vite preview --base=/roadkin/",
     "typecheck": "tsc -b",
@@ -39,6 +40,9 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.1",
     "@testing-library/dom": "^10.4.2",
