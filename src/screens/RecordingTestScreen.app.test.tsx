@@ -45,12 +45,15 @@ it('battery saver that stops GPS is told before the recording, and the rider can
   expect(phone.asked).toEqual(['saver', 'start'])
 })
 
-it('Turn it off opens the phone settings; back with it off, the warning is gone', async () => {
+it.each([
+  ['the page is shown again', () => document.dispatchEvent(new Event('visibilitychange'))],
+  ['the app says it is in front', () => window.dispatchEvent(new Event('appInFront'))],
+])('Turn it off opens the phone settings; %s: the warning is gone', async (_, back) => {
   await open()
   fireEvent.click(await screen.findByRole('button', { name: 'Turn it off' }))
   expect(phone.asked).toEqual(['saver', 'openSaver'])
   phone.stops = false
-  act(() => void document.dispatchEvent(new Event('visibilitychange')))
+  act(() => void back())
   await waitFor(() => expect(screen.queryByRole('alert')).toBeNull())
   fireEvent.click(screen.getByRole('button', { name: 'Start recording' }))
   expect(await screen.findByRole('button', { name: 'Stop recording' })).toBeVisible()
