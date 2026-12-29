@@ -4,8 +4,8 @@ import { badgeError, daysBetween, lockedOnceLive, mayPay } from './badgeFields'
 
 const fields = (extra: Partial<BadgeFields> = {}): BadgeFields => ({
   category: 'quests',
-  name: { en: 'First quest', lv: 'Pirmais uzdevums' },
-  how: { en: 'Complete a quest.', lv: 'Pabeidz uzdevumu.' },
+  name: { en: 'First quest', lv: 'Pirmā misija' },
+  how: { en: 'Complete a quest.', lv: 'Pabeidz misiju.' },
   icon: 'trophy',
   tone: 'sun',
   rule: 'quests',

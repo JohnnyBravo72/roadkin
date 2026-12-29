@@ -103,7 +103,7 @@ export function RouteForm({
     <form className="profile-form" noValidate onSubmit={(event) => void save(event)}>
       {route ? (
         <p className="profile-note">
-          {t(`admin.quests.status.${route.status}`)}
+          {t(`admin.routes.status.${route.status}`)}
           {route.routeKm !== null
             ? ` · ${t('garage.km', { km: route.routeKm.toLocaleString(i18n.language) })}`
             : ''}

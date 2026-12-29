@@ -1,0 +1,191 @@
+# Latvian texts to read
+
+Texts in the app that you haven't read yet: everything new in Latvian since your approval of 28 December 2026. To correct one, send its number and your version; the rest counts as fine once you say so.
+
+- Words in double braces, like `{{count}}`, are filled in by the app.
+- Where a text has several forms, they are for 0, 1 and more: Latvian has three, English two.
+- Not listed: the texts you wrote or approved yourself (battery saver, error screens, support), and the change from "uzdevums" to "misija".
+- **One question first**: the app uses both "tālrunis" (29 times) and "telefons" (41 times). Which one everywhere?
+
+## Start ride
+
+| # | Place | English | Latvian |
+|---|---|---|---|
+| 1 | Start ride, the odometer question | What does the odometer say? | Ko rāda odometrs? |
+| 2 | Start ride, the odometer question | Your service reminders count from it. You can also skip this. | No tā tiek skaitīti apkopes atgādinājumi. Šo vari arī izlaist. |
+| 3 | Start ride, the sheet | Start ride | Sākt braucienu |
+| 4 | Start ride, the sheet | Record this ride | Ierakstīt šo braucienu |
+| 5 | Start ride, the sheet | Phone on a mount and on USB power. The screen stays on. | Telefons turētājā un pieslēgts USB. Ekrāns paliek ieslēgts. |
+| 6 | Start ride, the sheet | Just ride | Tikai braukt |
+| 7 | Start ride, the sheet | Phone in your pocket. Nothing is recorded. | Telefons kabatā. Nekas netiek ierakstīts. |
+| 8 | Start ride, the sheet | Recording pauses when the phone locks, a call comes in or another app opens, and carries on by itself afterwards. That part shows as not recorded and isn't counted. Set it all up before you ride off. In strong sun the phone can get hot. | Ieraksts apstājas, kad telefons nobloķējas, kāds zvana vai atver citu lietotni, un pēc tam turpinās pats. Šī daļa redzama kā neierakstīta un netiek skaitīta. Sagatavo visu pirms izbraukšanas. Spēcīgā saulē telefons var sakarst. |
+| 9 | Start ride, the sheet | Your phone isn't charging. | Telefons netiek uzlādēts. |
+| 10 | Start ride, the sheet | Which bike today? | Ar kuru motociklu šodien? |
+| 11 | Start ride, the sheet | Start recording | Sākt ierakstu |
+
+## Recording
+
+| # | Place | English | Latvian |
+|---|---|---|---|
+| 12 | After a ride has stopped | Saving your ride… | Saglabā braucienu… |
+| 13 | After a ride has stopped | Ride saved | Brauciens saglabāts |
+| 14 | After a ride has stopped | Ride kept on this phone | Brauciens glabājas šajā telefonā |
+| 15 | After a ride has stopped | It's sent by itself once there is a connection. | Tas tiks nosūtīts pats, tiklīdz būs savienojums. |
+| 16 | After a ride has stopped | The ride couldn't be saved | Braucienu neizdevās saglabāt |
+| 17 | After a ride has stopped | It's still on this phone. | Tas joprojām ir šajā telefonā. |
+| 18 | After a ride has stopped | Too short to save | Par īsu, lai saglabātu |
+| 19 | After a ride has stopped | Under 500 m was recorded. | Ierakstīts mazāk par 500 m. |
+| 20 | After a ride has stopped | It stopped by itself after {{minutes}} min without moving. The time you stood isn't counted. | Ieraksts apstājās pats pēc {{minutes}} min bez kustības. Stāvēšanas laiks netiek skaitīts. |
+| 21 | After a ride has stopped | It stopped by itself: there was no GPS for 3 hours. | Ieraksts apstājās pats: 3 stundas nebija GPS. |
+| 22 | After a ride has stopped | It stopped by itself after 24 hours. | Ieraksts apstājās pats pēc 24 stundām. |
+| 23 | After a ride has stopped | Done | Gatavs |
+| 24 | After a ride has stopped | See the ride | Skatīt braucienu |
+| 25 | Card on Home and Ride | Recording your ride | Tavs brauciens tiek ierakstīts |
+| 26 | Card on Home and Ride | Your ride is waiting: save or discard it | Brauciens gaida: saglabā vai dzēs to |
+| 27 | Card on Home and Ride | Open | Atvērt |
+| 28 | Card, rides not sent yet | Waiting for GPS… | Gaida GPS… |
+| 29 | Card, rides not sent yet | {{count}} ride is waiting on this phone to be sent. / {{count}} rides are waiting on this phone to be sent. | {{count}} braucienu šajā telefonā gaida nosūtīšanu. / {{count}} brauciens šajā telefonā gaida nosūtīšanu. / {{count}} braucieni šajā telefonā gaida nosūtīšanu. |
+| 30 | Card, rides that were not saved | {{count}} ride couldn't be saved. / {{count}} rides couldn't be saved. | {{count}} braucienu neizdevās saglabāt. / {{count}} braucienu neizdevās saglabāt. / {{count}} braucienus neizdevās saglabāt. |
+| 31 | Card, rides that were not saved | Delete from this phone | Dzēst no šī telefona |
+| 32 | Recording screen, not recorded parts | Not recorded: {{time}} | Nav ierakstīts: {{time}} |
+| 33 | Recording screen, not recorded parts | The phone was locked, or RoadKin wasn't in front. Those km aren't counted. | Telefons bija bloķēts vai RoadKin nebija priekšplānā. Šie kilometri netiek skaitīti. |
+| 34 | Recording screen, still riding? | Still riding? | Vai vēl brauc? |
+| 35 | Recording screen, still riding? | Recording stops in 2 minutes. | Ieraksts apstāsies pēc 2 minūtēm. |
+| 36 | Recording screen | Recording | Notiek ieraksts |
+| 37 | Recording screen | Ride stopped | Brauciens apturēts |
+| 38 | Recording screen | Distance | Attālums |
+| 39 | Recording screen | Time | Laiks |
+| 40 | Recording screen | RoadKin may not use your location, so nothing is recorded. Allow it in the phone settings. | RoadKin nedrīkst izmantot tavu atrašanās vietu, tāpēc nekas netiek ierakstīts. Atļauj to telefona iestatījumos. |
+| 41 | Recording screen | Your phone may switch its screen off. Recording pauses until it's on again. | Telefons var izslēgt ekrānu. Tad ieraksts apstājas, līdz ekrāns atkal ir ieslēgts. |
+| 42 | Recording screen | Keep recording | Turpināt ierakstu |
+| 43 | Recording screen | Hold to stop recording | Turi, lai apturētu ierakstu |
+| 44 | Recording screen | Hold it for 2 seconds. | Turi 2 sekundes. |
+| 45 | Recording screen | Stop recording? | Apturēt ierakstu? |
+| 46 | Recording screen | Stop recording | Apturēt ierakstu |
+| 47 | Recording screen | Save ride | Saglabāt braucienu |
+| 48 | Recording screen | Discard | Dzēst |
+| 49 | Recording screen | Tap again to delete this ride | Pieskaries vēlreiz, lai dzēstu braucienu |
+| 50 | Recording screen | Under 500 m was recorded: too short to save. Keep recording or discard it. | Ierakstīts mazāk par 500 m: par īsu, lai saglabātu. Turpini ierakstu vai dzēs to. |
+
+## Your rides
+
+| # | Place | English | Latvian |
+|---|---|---|---|
+| 51 | A friend's rides | Rides | Braucieni |
+| 52 | A friend's rides | There are no rides to show. | Nav braucienu, ko rādīt. |
+| 53 | A friend's rides | This ride can't be opened. | Šo braucienu nevar atvērt. |
+| 54 | A friend's rides | Map of the ride | Brauciena karte |
+| 55 | A friend's rides | The start and end of the route may be hidden. | Maršruta sākums un beigas var būt paslēpti. |
+| 56 | A friend's rides | There's no map for this ride. | Šim braucienam kartes nav. |
+| 57 | A friend's rides | Date | Datums |
+| 58 | Your rides and a ride's page | Your rides | Tavi braucieni |
+| 59 | Your rides and a ride's page | Rides you recorded. Settings › Privacy › My rides says who else sees them. | Tavi ierakstītie braucieni. Kas vēl tos redz, nosaka Iestatījumi › Privātums › Mani braucieni. |
+| 60 | Your rides and a ride's page | Sign in to see your rides. | Pieraksties, lai redzētu savus braucienus. |
+| 61 | Your rides and a ride's page | No recorded rides yet. Start ride on the Ride tab records one. | Vēl nav ierakstītu braucienu. To var ierakstīt ar pogu “Sākt braucienu” cilnē Brauciens. |
+| 62 | Your rides and a ride's page | Loading… | Ielādē… |
+| 63 | Your rides and a ride's page | That didn't work. Try again. | Neizdevās. Mēģini vēlreiz. |
+| 64 | Your rides and a ride's page | Try again | Mēģināt vēlreiz |
+| 65 | Your rides and a ride's page | Show more | Rādīt vairāk |
+| 66 | Your rides and a ride's page | It stopped by itself. | Ieraksts apstājās pats. |
+| 67 | Your rides and a ride's page | Ride | Brauciens |
+| 68 | Your rides and a ride's page | This ride isn't here any more. | Šī brauciena te vairs nav. |
+| 69 | Your rides and a ride's page | Riding time | Braukšanas laiks |
+| 70 | Your rides and a ride's page | From and to | No un līdz |
+| 71 | Your rides and a ride's page | Bike | Motocikls |
+| 72 | Your rides and a ride's page | Not recorded | Nav ierakstīts |
+| 73 | Your rides and a ride's page | Map of your ride | Tava brauciena karte |
+| 74 | Your rides and a ride's page | Where the line breaks, nothing was recorded. | Kur līnija pārtrūkst, nekas nav ierakstīts. |
+| 75 | Your rides and a ride's page | The map is kept until: {{day}}. After that, only the totals. | Karte tiek glabāta līdz: {{day}}. Pēc tam paliek tikai kopsavilkums. |
+| 76 | Your rides and a ride's page | The map is kept for 30 days. The totals stay. | Karte tiek glabāta 30 dienas. Kopsavilkums paliek. |
+| 77 | Your rides and a ride's page | Delete ride | Dzēst braucienu |
+| 78 | Your rides and a ride's page | Ride deleted. | Brauciens dzēsts. |
+| 79 | Your rides and a ride's page | Your km | Tavi kilometri |
+| 80 | Your rides and a ride's page | This month | Šomēnes |
+| 81 | Your rides and a ride's page | This year | Šogad |
+
+## Settings
+
+| # | Place | English | Latvian |
+|---|---|---|---|
+| 82 | Settings › Ride and recording | Ride and recording | Brauciens un ieraksts |
+| 83 | Settings › Ride and recording | For this phone, from your next ride on. | Šim telefonam, sākot ar nākamo braucienu. |
+| 84 | Settings › Ride and recording | Stop recording by itself | Ieraksts apstājas pats |
+| 85 | Settings › Ride and recording | After {{minutes}} min without moving | Pēc {{minutes}} min bez kustības |
+| 86 | Settings › Ride and recording | Two minutes before, RoadKin asks if you are still riding. A recording always ends, so a forgotten one never runs on. | Divas minūtes pirms tam RoadKin pajautā, vai vēl brauc. Ieraksts vienmēr beidzas, tāpēc aizmirsts ieraksts neturpinās. |
+| 87 | Settings › Ride and recording | Auto-pause when stopped | Automātiska pauze stāvot |
+| 88 | Settings › Ride and recording | Stops longer than a minute aren't counted as riding time. | Apstāšanās, kas ilgākas par minūti, netiek skaitītas braukšanas laikā. |
+| 89 | Settings › Privacy › My rides | My rides | Mani braucieni |
+| 90 | Settings › Privacy › My rides | Home protection | Mājas aizsardzība |
+| 91 | Settings › Privacy › My rides | Hide ride start and end near home | Slēpt brauciena sākumu un beigas pie mājām |
+| 92 | Settings › Privacy › My rides | Others don't see any part of your routes within 500 m of where a ride starts or ends. | Citi neredz nevienu tavu maršrutu daļu, kas ir tuvāk par 500 m no brauciena sākuma vai beigām. |
+| 93 | Settings › Privacy › My rides | Nobody else sees your rides | Neviens cits tavus braucienus neredz |
+| 94 | Settings › Privacy › My rides | Friends see the date, km and route of all the rides you recorded, and the bike if My bikes lets them. Never the times. A ride shows from the next day; its route for 30 days. | Draugi redz visu tavu ierakstīto braucienu datumu, kilometrus un maršrutu, kā arī motociklu, ja to atļauj sadaļa “Mani motocikli”. Laiku viņi neredz nekad. Brauciens parādās nākamajā dienā, tā maršruts redzams 30 dienas. |
+| 95 | Sign out with rides not sent yet | Sign out? | Izrakstīties? |
+| 96 | Sign out with rides not sent yet | {{count}} ride hasn't been sent yet. If you sign out now, it will be deleted. / {{count}} rides haven't been sent yet. If you sign out now, they will be deleted. | {{count}} braucienu vēl nav nosūtīti. Ja tagad izrakstīsies, tie tiks dzēsti. / {{count}} brauciens vēl nav nosūtīts. Ja tagad izrakstīsies, tas tiks dzēsts. / {{count}} braucieni vēl nav nosūtīti. Ja tagad izrakstīsies, tie tiks dzēsti. |
+| 97 | Sign out with rides not sent yet | Stay signed in | Palikt kontā |
+| 98 | Sign out with rides not sent yet | Sign out and delete | Izrakstīties un dzēst |
+
+## Goals and the year calendar
+
+| # | Place | English | Latvian |
+|---|---|---|---|
+| 99 | Your goals, the form | Your goals | Tavi mērķi |
+| 100 | Your goals, the form | Only for you: nobody sees them, and they earn nothing. Leave empty what you don't need. | Tikai tev: neviens tos neredz, un par tiem neko nepiešķir. Atstāj tukšu to, ko nevajag. |
+| 101 | Your goals, the form | Distance a week | Attālums nedēļā |
+| 102 | Your goals, the form | Ride days a week | Braukšanas dienas nedēļā |
+| 103 | Your goals, the form | No goal | Bez mērķa |
+| 104 | Your goals, the form | Daily distance goal | Attāluma mērķis dienai |
+| 105 | Your goals, the form | Adds a Day view with a ring of its own. | Pievieno dienas skatu ar savu apli. |
+| 106 | Your goals, the form | Distance a day | Attālums dienā |
+| 107 | Your goals, the form | Pause my goals | Apturēt manus mērķus |
+| 108 | Your goals, the form | For the off-season. The calendar goes on counting. | Laikam, kad sezona beigusies. Kalendārs turpina skaitīt. |
+| 109 | Your goals, the form | Last day of the pause | Pēdējā pauzes diena |
+| 110 | Your goals, the form | Left empty, it lasts until you turn it off. | Atstāj tukšu, un pauze ilgs, līdz to izslēgsi. |
+| 111 | Your goals, the form | Pick a day from today to a year ahead. | Izvēlies dienu no šodienas līdz gadam uz priekšu. |
+| 112 | Your goals, the form | Type whole km, from 1 to {{max}}. | Ieraksti veselus kilometrus, no 1 līdz {{max}}. |
+| 113 | Your goals, the form | Save goals | Saglabāt mērķus |
+| 114 | Your goals, the form | Goals saved. | Mērķi saglabāti. |
+| 115 | Riding: rings and calendar | Riding | Braukšana |
+| 116 | Riding: rings and calendar | Show | Rādīt |
+| 117 | Riding: rings and calendar | Day | Diena |
+| 118 | Riding: rings and calendar | Week | Nedēļa |
+| 119 | Riding: rings and calendar | Month | Mēnesis |
+| 120 | Riding: rings and calendar | Year | Gads |
+| 121 | Riding: rings and calendar | Today | Šodien |
+| 122 | Riding: rings and calendar | This week | Šonedēļ |
+| 123 | Riding: rings and calendar | This month | Šomēnes |
+| 124 | Riding: rings and calendar | This year | Šogad |
+| 125 | Riding: rings and calendar | Before | Iepriekšējais |
+| 126 | Riding: rings and calendar | After | Nākamais |
+| 127 | Riding: rings and calendar | Distance | Attālums |
+| 128 | Riding: rings and calendar | Ride days | Braukšanas dienas |
+| 129 | Riding: rings and calendar | {{km}} of {{goal}} km | {{km}} no {{goal}} km |
+| 130 | Riding: rings and calendar | {{days}} of {{goal}} | {{days}} no {{goal}} |
+| 131 | Riding: rings and calendar | Your goals are paused. | Tavi mērķi ir apturēti. |
+| 132 | Riding: rings and calendar | Your goals are paused. Last day: {{day}}. | Tavi mērķi ir apturēti. Pēdējā diena: {{day}}. |
+| 133 | Riding: rings and calendar | Edit goals | Mainīt mērķus |
+| 134 | Riding: rings and calendar | Set your own goals | Izvēlies savus mērķus |
+| 135 | Riding: rings and calendar | Year calendar | Gada kalendārs |
+| 136 | Riding: rings and calendar | {{count}} ride day / {{count}} ride days | {{count}} braukšanas dienu / {{count}} braukšanas diena / {{count}} braukšanas dienas |
+| 137 | Riding: rings and calendar | Fewer km | Mazāk km |
+| 138 | Riding: rings and calendar | More km | Vairāk km |
+
+## Garage and admin
+
+| # | Place | English | Latvian |
+|---|---|---|---|
+| 139 | Garage, the button's spoken name | Set as main: {{name}} | Padarīt par galveno: {{name}} |
+| 140 | Admin › Record | Record | Braucienu ierakstīšana |
+| 141 | Admin › Record | Record open to everyone | Ierakstīšana atvērta visiem |
+| 142 | Admin › Record | On: every signed-in rider can record rides. | Ieslēgts: braucienus var ierakstīt ikviens pierakstījies braucējs. |
+| 143 | Admin › Record | Off: only admins can record rides. A ride already being recorded can still be saved. | Izslēgts: braucienus var ierakstīt tikai administratori. Iesāktu ierakstu joprojām var saglabāt. |
+
+## Android app: the recording's notification
+
+| # | Place | English | Latvian |
+|---|---|---|---|
+| 144 | Name in the phone's notification settings | Recording | Ierakstīšana |
+| 145 | Notification while recording | Recording your ride | Brauciens tiek ierakstīts |
+| 146 | Notification while recording | Also with the phone locked. Open RoadKin to stop. | Arī ar bloķētu tālruni. Lai apturētu, atver RoadKin. |
+| 147 | Notification, battery saver on | Battery saver is on | Ieslēgts enerģijas taupīšanas režīms |
+| 148 | Notification, battery saver on | With the screen off, this ride isn't recorded. Turn battery saver off to record it. | Ar izslēgtu ekrānu šis brauciens netiek ierakstīts. Lai ierakstītu, izslēdz taupīšanas režīmu. |

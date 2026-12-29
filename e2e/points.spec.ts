@@ -30,7 +30,7 @@ const HISTORY: PointsRow[] = [
     note: null,
     created_at: '2026-12-20T10:00:01Z',
     quest_title: null,
-    badge_name: { en: 'First quest', lv: 'Pirmais uzdevums' },
+    badge_name: { en: 'First quest', lv: 'Pirmā misija' },
   },
   {
     id: 3,

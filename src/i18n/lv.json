@@ -854,7 +854,7 @@
       "partners": "Partneru",
       "challenges": "Izaicinājumi",
       "challengesText": "Izaicini savus draugus uz misiju un seko katra kontrolpunktiem.",
-      "createOwn": "Izveidot savu uzdevumu",
+      "createOwn": "Izveidot savu misiju",
       "comingSoon": "Drīzumā"
     },
     "ride": {
@@ -1108,7 +1108,7 @@
         },
         "position": {
           "q": "Vai citi redz, kur es esmu?",
-          "a": "Nē, braucēji kartē nekad neparādās. Citi braucēji tavu atrašanās vietu saņem tikai tad, kad to nosūti tu: ar SOS vai kā atzīmi sarunā, ko izdzēš pēc 3 stundām. Atzīmējoties uzdevumā, saglabā tikai to, cik tālu no kontrolpunkta tu biji."
+          "a": "Nē, braucēji kartē nekad neparādās. Citi braucēji tavu atrašanās vietu saņem tikai tad, kad to nosūti tu: ar SOS vai kā atzīmi sarunā, ko izdzēš pēc 3 stundām. Atzīmējoties misijā, saglabā tikai to, cik tālu no kontrolpunkta tu biji."
         },
         "sos": {
           "q": "Kas saņem manu SOS?",
@@ -1119,12 +1119,12 @@
           "a": "Jābūt pie kontrolpunkta: atzīmēšanās ekrāns rāda, cik tālu tas ir, un kļūst zaļš, kad esi klāt. Ja GPS vēl precizējas, paej tālāk no augstām ēkām un brīdi pagaidi. Kamēr atrašanās vietu pārbauda vēlreiz, foto ir saglabāts. Pārbaudi arī, vai RoadKin drīkst izmantot atrašanās vietu un kameru."
         },
         "later": {
-          "q": "Vai uzdevumu var pabeigt citā dienā?",
-          "a": "Jā. Atzīmētie kontrolpunkti paliek atzīmēti. Ja uzdevumam ir beigu datums, pabeidz to līdz tam."
+          "q": "Vai misiju var pabeigt citā dienā?",
+          "a": "Jā. Atzīmētie kontrolpunkti paliek atzīmēti. Ja misijai ir beigu datums, pabeidz to līdz tam."
         },
         "points": {
           "q": "Par ko dod punktus?",
-          "a": "Par izpildītiem uzdevumiem, izaicinājumiem un dažām nozīmītēm. Nekad par ātrumu, kilometriem vai laiku. Noteikumi: Sākums › Progress un balvas › Kā darbojas punkti."
+          "a": "Par izpildītām misijām, izaicinājumiem un dažām nozīmītēm. Nekad par ātrumu, kilometriem vai laiku. Noteikumi: Sākums › Progress un balvas › Kā darbojas punkti."
         },
         "push": {
           "q": "Kāpēc nepienāk paziņojumi?",
@@ -2018,27 +2018,27 @@
       }
     },
     "quests": {
-      "title": "Uzdevumi",
+      "title": "Misijas",
       "themes": "Tēmas",
-      "noThemes": "Tēmu vēl nav. Vispirms pievieno tēmu: tematiskam uzdevumam tā vajadzīga.",
+      "noThemes": "Tēmu vēl nav. Vispirms pievieno tēmu: tematiskai misijai tā vajadzīga.",
       "addTheme": "Pievienot tēmu",
-      "none": "Uzdevumu vēl nav.",
+      "none": "Misiju vēl nav.",
       "untitled": "(nosaukuma vēl nav)",
-      "add": "Pievienot uzdevumu",
-      "new": "Jauns uzdevums",
-      "edit": "Labot uzdevumu",
-      "missing": "Šī uzdevuma vairs nav.",
+      "add": "Pievienot misiju",
+      "new": "Jauna misija",
+      "edit": "Labot misiju",
+      "missing": "Šīs misijas vairs nav.",
       "newTheme": "Jauna tēma",
       "editTheme": "Labot tēmu",
       "missingTheme": "Šīs tēmas vairs nav.",
-      "saved": "Uzdevums saglabāts.",
+      "saved": "Misija saglabāta.",
       "themeSaved": "Tēma saglabāta.",
-      "deleted": "Uzdevums izdzēsts.",
+      "deleted": "Misija izdzēsta.",
       "delete": "Dzēst melnrakstu",
-      "save": "Saglabāt uzdevumu",
+      "save": "Saglabāt misiju",
       "saveTheme": "Saglabāt tēmu",
       "pickPartner": "Izvēlies partneri",
-      "beginnerHint": "Īss, asfaltēts un viegli atrodams: iesācējiem rādās pirmais.",
+      "beginnerHint": "Īsa, asfaltēta un viegli atrodama: iesācējiem rādās pirmā.",
       "inOrderHint": "Kontrolpunkti jāiziet pēc kārtas. Izslēgts: jebkurā secībā.",
       "pointsNote": "No 50 līdz 500. Pēc publicēšanas tie nemainās.",
       "route": "Maršruts",
@@ -2046,17 +2046,17 @@
       "addGpx": "Pievienot no GPX faila",
       "replaceGpx": "Aizstāt no GPX faila",
       "gpxNote": "Nav obligāts. Bez maršruta braucēji redz numurētos kontrolpunktus un norādes līdz nākamajam. Ar maršrutu: GPX fails no jebkura maršruta plānotāja, līnija tiek vienkāršota līdz vajadzīgajam.",
-      "routeKept": "Publicēts uzdevums patur savu maršrutu vai paliek bez tā.",
+      "routeKept": "Publicēta misija patur savu maršrutu vai paliek bez tā.",
       "routeSaved": "Maršruts saglabāts.",
       "history": "Vēsture",
-      "historyQuest": "uzdevums",
+      "historyQuest": "misija",
       "historyCheckpoint": "kontrolpunkts",
       "preview": "Priekšskatīt, kā redz braucēji",
       "moveUp": "Pārvietot {{name}} augšup",
       "moveDown": "Pārvietot {{name}} lejup",
       "copied": "Izveidota jauna versija: maini to un publicē.",
       "replacesNote": "Šī ir jauna versija: to publicējot, aizstātā tiek arhivēta.",
-      "copyNote": "Publicēts uzdevums patur savu maršrutu, punktus un kontrolpunktus. Lai tos mainītu, izveido jaunu versiju: vecā paliek, līdz jaunā tiek publicēta.",
+      "copyNote": "Publicēta misija patur savu maršrutu, punktus un kontrolpunktus. Lai tos mainītu, izveido jaunu versiju: vecā paliek, līdz jaunā tiek publicēta.",
       "copy": "Kopēt kā jaunu versiju",
       "cover": "Vāka attēls",
       "noCover": "Vāka attēla vēl nav.",
@@ -2076,35 +2076,35 @@
       "saveCheckpoint": "Saglabāt kontrolpunktu",
       "deleteCheckpoint": "Dzēst kontrolpunktu",
       "metres": "{{m}} m",
-      "archivedNote": "Arhivēts: braucēji šo uzdevumu vairs neredz.",
+      "archivedNote": "Arhivēta: braucēji šo misiju vairs neredz.",
       "publishTitle": "Publicēt",
       "archiveTitle": "Arhivēt",
       "publishNote": "Braucēji to redz pēc publicēšanas. Tad maršruts, punkti, secība un kontrolpunktu vietas vairs nemainās; teksti un foto noteikumi vēl var mainīties.",
       "archiveNote": "Braucēji to vairs neredz. Tie, kas to jau pilda, var pabeigt.",
-      "publish": "Publicēt uzdevumu",
-      "archive": "Arhivēt uzdevumu",
+      "publish": "Publicēt misiju",
+      "archive": "Arhivēt misiju",
       "tapAgain": "Pieskaries vēlreiz, lai apstiprinātu",
-      "published": "Uzdevums publicēts.",
-      "archived": "Uzdevums arhivēts.",
+      "published": "Misija publicēta.",
+      "archived": "Misija arhivēta.",
       "publishErrors": {
         "noCheckpoints": "Vispirms pievieno vismaz vienu kontrolpunktu.",
         "checkpointTexts": "Katram kontrolpunktam vajag nosaukumu un foto noteikumu angliski un latviski.",
-        "needs": "Pirms publicēšanas uzdevumam vajag nosaukumu angliski un latviski.",
+        "needs": "Pirms publicēšanas misijai vajag nosaukumu angliski un latviski.",
         "failed": "Neizdevās. Pārbaudi savienojumu un mēģini vēlreiz."
       },
       "status": {
         "draft": "Melnraksts",
-        "published": "Publicēts",
-        "archived": "Arhivēts"
+        "published": "Publicēta",
+        "archived": "Arhivēta"
       },
       "kinds": {
-        "thematic": "Tematisks",
+        "thematic": "Tematiska",
         "partner": "Partnera"
       },
       "difficulties": {
-        "easy": "Viegls",
-        "medium": "Vidējs",
-        "hard": "Grūts"
+        "easy": "Viegla",
+        "medium": "Vidēja",
+        "hard": "Grūta"
       },
       "fields": {
         "themeName": "Nosaukums ({{language}})",
@@ -2115,11 +2115,11 @@
         "title": "Nosaukums ({{language}})",
         "summary": "Apraksts ({{language}})",
         "difficulty": "Grūtība",
-        "beginner": "Piemērots iesācējiem",
+        "beginner": "Piemērota iesācējiem",
         "inOrder": "Pēc kārtas",
         "points": "Punkti",
-        "availableFrom": "Pieejams no",
-        "availableUntil": "Pieejams līdz",
+        "availableFrom": "Pieejama no",
+        "availableUntil": "Pieejama līdz",
         "cpPoint": "Vieta kartē",
         "cpRadius": "Cik tuvu braucējam jābūt",
         "cpName": "Nosaukums ({{language}})",
@@ -2154,7 +2154,7 @@
         "save": "Saglabāt atzīmes",
         "saved": "Atzīmes saglabātas.",
         "needsTexts": "Vajag nosaukumu un foto noteikumu",
-        "closed": "Mainīt var tikai melnraksta vietas. Vispirms kopē uzdevumu kā jaunu versiju."
+        "closed": "Mainīt var tikai melnraksta vietas. Vispirms kopē misiju kā jaunu versiju."
       }
     },
     "routes": {
@@ -2172,7 +2172,7 @@
         "kinds": "Ceļa veids",
         "surface": "Segums",
         "learner": "Piemērots iesācējiem",
-        "quest": "Uzdevums šajā maršrutā"
+        "quest": "Misija šajā maršrutā"
       },
       "kinds": {
         "coast": "Piekraste",
@@ -2188,9 +2188,9 @@
         "gravel": "Grants"
       },
       "learnerHint": "Īss, asfaltēts un viegli izbraucams: iesācējiem rādās pirmais.",
-      "noQuest": "Bez uzdevuma",
-      "questNote": "Tā lapā būs šī uzdevuma izaicinājums draugiem.",
-      "questTaken": "Šis uzdevums jau ir citā maršrutā.",
+      "noQuest": "Bez misijas",
+      "questNote": "Tā lapā būs šīs misijas izaicinājums draugiem.",
+      "questTaken": "Šī misija jau ir citā maršrutā.",
       "line": "Līnija",
       "noLine": "Līnijas vēl nav.",
       "lineSaved": "Līnija saglabāta.",
@@ -2217,9 +2217,9 @@
         }
       },
       "libraryTitle": "Maršrutu bibliotēka",
-      "libraryNote": "Izveido maršrutu no šī uzdevuma: tā pati līnija un teksti, kā melnraksts bibliotēkā. Tā lapā būs šī uzdevuma izaicinājums draugiem.",
-      "libraryNeedsLine": "Vispirms pievieno uzdevuma maršrutu. Tad no tā var izveidot arī maršrutu bibliotēkā.",
-      "make": "Izveidot maršrutu no uzdevuma",
+      "libraryNote": "Izveido maršrutu no šīs misijas: tā pati līnija un teksti, kā melnraksts bibliotēkā. Tā lapā būs šīs misijas izaicinājums draugiem.",
+      "libraryNeedsLine": "Vispirms pievieno misijas maršrutu. Tad no tā var izveidot arī maršrutu bibliotēkā.",
+      "make": "Izveidot maršrutu no misijas",
       "made": "Maršruts izveidots: pārbaudi un publicē to.",
       "draw": {
         "open": "Zīmēt kartē",
@@ -2227,6 +2227,11 @@
         "how": "Pieskaries kartei gar ceļu, no sākuma līdz beigām. Punktus savieno taisnas līnijas, tāpēc atzīmē katru svarīgo līkumu. Velc punktu, lai to pārvietotu, pieskaries tam, lai noņemtu.",
         "save": "Saglabāt līniju",
         "replaces": "Šim maršrutam ir līnija no GPX faila. Saglabājot uzzīmēto, tā tiks aizstāta."
+      },
+      "status": {
+        "draft": "Melnraksts",
+        "published": "Publicēts",
+        "archived": "Arhivēts"
       }
     },
     "badges": {
@@ -2245,7 +2250,7 @@
       "limited": "Ierobežotais izdevums",
       "limitedNote": "Atstāj abus tukšus nozīmītei, kas pieejama vienmēr. Ierobežotais izdevums ieskaita tikai to, kas izdarīts starp šīm dienām (Rīgas laikā), kuras ir vismaz 7 dienas viena no otras, un pēc pēdējās dienas to vairs nepiešķir.",
       "kmNote": "Ieskaita ierakstītos braucienus, kas nāks ar ierakstīšanu. Līdz tam to neviens nesaņem.",
-      "pickQuest": "Izvēlies uzdevumu",
+      "pickQuest": "Izvēlies misiju",
       "pointsNote": "0 vai no 25 līdz 250.",
       "noPointsNote": "Nozīmītes par motocikliem, apkopes atgādinājumiem, draugiem, izbraucieniem un grupām punktus nedod.",
       "pointsShort_zero": "{{count}} punktu",
@@ -2260,7 +2265,7 @@
         "rule": "Par ko",
         "threshold": "Cik",
         "km": "Kilometri",
-        "quest": "Uzdevums",
+        "quest": "Misija",
         "theme": "Tēma",
         "points": "Punkti",
         "startsOn": "Pirmā diena",
@@ -2269,16 +2274,16 @@
       },
       "categories": {
         "distance": "Attālums",
-        "quests": "Uzdevumi",
+        "quests": "Misijas",
         "themes": "Tēmas",
         "community": "Kopiena",
         "garage": "Garāža",
         "season": "Sezona"
       },
       "rules": {
-        "quests": "Pabeigti uzdevumi",
-        "quest": "Pabeigts konkrēts uzdevums",
-        "theme": "Pabeigti uzdevumi tēmā",
+        "quests": "Pabeigtas misijas",
+        "quest": "Pabeigta konkrēta misija",
+        "theme": "Pabeigtas misijas tēmā",
         "checkins": "Atzīmes",
         "km": "Ierakstītie km",
         "bikes": "Motocikli garāžā",
@@ -2304,10 +2309,10 @@
         "name": "Norādi nosaukumu angliski un latviski, līdz 40 rakstzīmēm.",
         "how": "Norādi, kā to nopelnīt, angliski un latviski, līdz 200 rakstzīmēm.",
         "threshold": "Skaits ir no 1 līdz 100 000.",
-        "quest": "Izvēlies uzdevumu.",
+        "quest": "Izvēlies misiju.",
         "theme": "Izvēlies tēmu.",
         "points": "Punkti ir 0 vai no 25 līdz 250.",
-        "pointsRule": "Punktus dod tikai nozīmītes par uzdevumiem, atzīmēm vai km.",
+        "pointsRule": "Punktus dod tikai nozīmītes par misijām, atzīmēm vai km.",
         "dates": "Norādi abas ierobežotā izdevuma dienas vai nevienu.",
         "week": "Ierobežotā izdevuma pēdējā diena ir vismaz 7 dienas pēc pirmās.",
         "locked": "Pēc publicēšanas nevar mainīt, par ko to saņem un ko tā dod, un to nevar dzēst.",
@@ -2340,8 +2345,8 @@
         "host": "Rīkotājs"
       },
       "goals": {
-        "quests_in_theme": "Pabeigti uzdevumi tēmā",
-        "quests": "Pabeigti uzdevumi",
+        "quests_in_theme": "Pabeigtas misijas tēmā",
+        "quests": "Pabeigtas misijas",
         "checkpoints": "Atzīmes",
         "km": "Ierakstītie km"
       },
@@ -2512,7 +2517,7 @@
     },
     "checkins": {
       "title": "Pārbaudāmās atzīmes",
-      "intro": "Šie uzdevumi gaida, jo kāda atzīme šķita maz ticama. Apskati atzīmes un to foto, tad apstiprini uzdevumu (tas dod savus punktus) vai noraidi to ar iemeslu, ko braucējs redz.",
+      "intro": "Šīs misijas gaida, jo kāda atzīme šķita maz ticama. Apskati atzīmes un to foto, tad apstiprini misiju (tā dod savus punktus) vai noraidi to ar iemeslu, ko braucējs redz.",
       "quest_zero": "{{title}} · {{count}} punktu",
       "quest_one": "{{title}} · {{count}} punkts",
       "quest_other": "{{title}} · {{count}} punkti",
@@ -2522,18 +2527,18 @@
         "travel": "Ceļš: maz ticams pēc braucēja iepriekšējās atzīmes"
       },
       "approve": "Apstiprināt",
-      "approveSure": "Apstiprināt: tas dod savus punktus",
+      "approveSure": "Apstiprināt: tā dod savus punktus",
       "rejectOpen": "Noraidīt…",
       "reject": "Noraidīt",
       "cancel": "Atcelt",
       "reason": "Kāpēc (braucējs to redz)",
       "reasonHint": "Tad braucējs var šajos kontrolpunktos atzīmēties vēlreiz.",
-      "approved": "Apstiprināts. Uzdevums dod savus punktus.",
-      "rejected": "Noraidīts. Braucējs redz, kāpēc.",
+      "approved": "Apstiprināta. Misija dod savus punktus.",
+      "rejected": "Noraidīta. Braucējs redz, kāpēc.",
       "notPending": "Kāds cits jau ir izlēmis.",
       "stuck": {
-        "title": "Tavs uzdevums iestrēdzis pārskatīšanā",
-        "text": "Gaida pārskatīšanu: {{quests}}. Savu uzdevumu neviens nepārskata pats, un cita moderatora, kas to varētu izdarīt, tagad nav. Pievieno otru moderatoru vai palūdz savējam iestatīt autentifikatora lietotni."
+        "title": "Tava misija iestrēgusi pārskatīšanā",
+        "text": "Gaida pārskatīšanu: {{quests}}. Savu misiju neviens nepārskata pats, un cita moderatora, kas to varētu izdarīt, tagad nav. Pievieno otru moderatoru vai palūdz savējam iestatīt autentifikatora lietotni."
       }
     },
     "categories": {
@@ -2757,16 +2762,16 @@
     }
   },
   "quests": {
-    "title": "Uzdevums",
-    "thematicTitle": "Tematiskie uzdevumi",
-    "partnersTitle": "Partneru uzdevumi",
-    "loading": "Ielādē uzdevumus…",
-    "failed": "Uzdevumi neielādējās. Pārbaudi savienojumu un mēģini vēlreiz.",
-    "none": "Šeit vēl nav uzdevumu.",
-    "missing": "Šo uzdevumu nevar atvērt.",
-    "previewNote": "Priekšskatījums: braucēji šo uzdevumu redz tikai pēc publicēšanas.",
+    "title": "Misija",
+    "thematicTitle": "Tematiskās misijas",
+    "partnersTitle": "Partneru misijas",
+    "loading": "Ielādē misijas…",
+    "failed": "Misijas neielādējās. Pārbaudi savienojumu un mēģini vēlreiz.",
+    "none": "Šeit vēl nav misiju.",
+    "missing": "Šo misiju nevar atvērt.",
+    "previewNote": "Priekšskatījums: braucēji šo misiju redz tikai pēc publicēšanas.",
     "inOrder": "Kontrolpunkti pēc kārtas.",
-    "routeMap": "Uzdevuma maršruts un kontrolpunkti",
+    "routeMap": "Misijas maršruts un kontrolpunkti",
     "beginner": "Iesācējiem",
     "checkpoints_zero": "{{count}} kontrolpunktu",
     "checkpoints_one": "{{count}} kontrolpunkts",
@@ -2776,7 +2781,7 @@
     "points_other": "{{count}} punkti",
     "near": {
       "use": "Izmantot manu atrašanās vietu",
-      "list": "Redzi, cik tālu no tevis sākas katrs uzdevums. Aprēķina šajā tālrunī: tava atrašanās vieta netiek nosūtīta un netiek glabāta.",
+      "list": "Redzi, cik tālu no tevis sākas katra misija. Aprēķina šajā tālrunī: tava atrašanās vieta netiek nosūtīta un netiek glabāta.",
       "page": "Redzi, cik tālu no tevis ir katrs kontrolpunkts. Aprēķina šajā tālrunī: tava atrašanās vieta netiek nosūtīta un netiek glabāta.",
       "onPhone": "Attālums no vietas, kur tu esi tagad. Aprēķināts šajā tālrunī, netiek nosūtīts.",
       "km_zero": "{{count}} km no tevis",
@@ -2800,17 +2805,17 @@
       "sending": "Sūta foto…",
       "done": "Atzīmēts kontrolpunktā {{name}}",
       "next": "Turpini uz nākamo kontrolpunktu, šodien vai citu dienu.",
-      "complete": "Tas bija pēdējais: uzdevums ir izpildīts.",
+      "complete": "Tas bija pēdējais: misija ir izpildīta.",
       "review": "Tas bija pēdējais. Tavas atzīmes gaida pārskatīšanu; saņemsi paziņojumu, kad tās būs pārbaudītas.",
       "tooFar_zero": "Līdz kontrolpunktam ir {{count}} m. Pietuvojies tam līdz {{radius}} m un mēģini vēlreiz.",
       "tooFar_one": "Līdz kontrolpunktam ir {{count}} m. Pietuvojies tam līdz {{radius}} m un mēģini vēlreiz.",
       "tooFar_other": "Līdz kontrolpunktam ir {{count}} m. Pietuvojies tam līdz {{radius}} m un mēģini vēlreiz.",
       "tooFarKm": "Līdz kontrolpunktam ir {{km}} km. Pietuvojies tam līdz {{radius}} m un mēģini vēlreiz.",
       "poorAccuracy": "GPS šeit vēl nav pietiekami precīzs: vajag 100 m robežās. Foto ir saglabāts. Paej tālāk no augstām ēkām un kokiem un mēģini vēlreiz.",
-      "outOfOrder": "Šis uzdevums ir pēc kārtas: vispirms atzīmējies iepriekšējos kontrolpunktos.",
+      "outOfOrder": "Šī misija ir pēc kārtas: vispirms atzīmējies iepriekšējos kontrolpunktos.",
       "already": "Šis kontrolpunkts tev jau ir atzīmēts.",
       "tooManyTries": "Pēdējā stundā bija daudz mēģinājumu. Atpūties un mēģini vēlāk.",
-      "closed": "Šis uzdevums tagad nav atvērts atzīmēm.",
+      "closed": "Šī misija tagad nav atvērta atzīmēm.",
       "expired": "Beidzās 10 minūtes foto nosūtīšanai. Atzīmējies vēlreiz.",
       "photoMissing": "Foto nepienāca. Mēģini vēlreiz.",
       "locationDenied": "Šī tālruņa iestatījumos RoadKin nav atļauts izmantot atrašanās vietu. Atzīmei tā vajadzīga, lai redzētu, ka esi pie kontrolpunkta.",
@@ -2821,7 +2826,7 @@
       "network": "Nav savienojuma. Mēģini vēlreiz, kad internets ir pieejams.",
       "failed": "Kaut kas nogāja greizi. Mēģini vēlreiz.",
       "again": "Mēģināt vēlreiz",
-      "back": "Atpakaļ uz uzdevumu",
+      "back": "Atpakaļ uz misiju",
       "signIn": "Piesakies, lai atzīmētos.",
       "points_zero": "+{{count}} punktu",
       "points_one": "+{{count}} punkts",
@@ -2842,32 +2847,32 @@
     "progress": {
       "signIn": "Piesakies, lai atzīmētos kontrolpunktos.",
       "later": "Vari turpināt citu dienu.",
-      "complete": "Uzdevums izpildīts",
+      "complete": "Misija izpildīta",
       "review": "Gaida pārskatīšanu",
       "done": "Atzīmēts",
       "checking": "Ieskaitīts. Moderators to apskatīs.",
       "rejected": "Šīs atzīmes netika ieskaitītas: {{reason}} Uzņem tur foto vēlreiz: tas ir tavs nākamais kontrolpunkts."
     },
     "card": {
-      "open": "Izveidot uzdevuma kartīti",
-      "title": "Uzdevuma kartīte",
+      "open": "Izveidot misijas kartīti",
+      "title": "Misijas kartīte",
       "intro": "Izveidota tavā tālrunī no taviem atzīmju foto. Tajā nav kartes un nav koordinātu.",
       "format": "Kartītes izmērs",
       "story": "Stāsts",
       "post": "Ieraksts",
-      "complete": "Uzdevums izpildīts",
-      "alt": "Kartīte uzdevumam {{title}}",
+      "complete": "Misija izpildīta",
+      "alt": "Kartīte misijai {{title}}",
       "share": "Kopīgot",
       "download": "Lejupielādēt",
       "making": "Veido tavu kartīti…",
       "failed": "Kartīti neizdevās izveidot.",
-      "notComplete": "Izpildi uzdevumu, lai izveidotu tā kartīti.",
+      "notComplete": "Izpildi misiju, lai izveidotu tās kartīti.",
       "pick": "Izvēlies līdz {{max}} foto",
       "picked_zero": "Izvēlēti {{count}} no {{max}}.",
       "picked_one": "Izvēlēts {{count}} no {{max}}.",
       "picked_other": "Izvēlēti {{count}} no {{max}}."
     },
-    "marksMap": "Uzdevuma kontrolpunkti",
+    "marksMap": "Misijas kontrolpunkti",
     "stop": {
       "of": "{{number}}. kontrolpunkts no {{total}}",
       "total_zero": "{{count}} kontrolpunktu",
@@ -2879,7 +2884,7 @@
       "done": "Paveikts",
       "directions": "Norādes",
       "pickAnother": "Jebkurā secībā: pieskaries citai atzīmei kartē, lai vispirms dotos turp.",
-      "start": "Uzņem foto šajā kontrolpunktā, lai sāktu uzdevumu. Vari turpināt citu dienu.",
+      "start": "Uzņem foto šajā kontrolpunktā, lai sāktu misiju. Vari turpināt citu dienu.",
       "photoAlt": "Tavs foto kontrolpunktā {{name}}",
       "loading": "Ielādē tavu progresu…",
       "failed": "Tavs progress neielādējās. Pārbaudi savienojumu un mēģini vēlreiz.",
@@ -2970,7 +2975,7 @@
     "title": "Punkti",
     "loading": "Ielādē tavus punktus…",
     "failed": "Tavi punkti neielādējās.",
-    "signIn": "Piesakies, lai uzdevumos krātu punktus.",
+    "signIn": "Piesakies, lai misijās krātu punktus.",
     "level": "{{number}}. līmenis",
     "levels": {
       "1": "Sānkājas zaļknābis",
@@ -2992,10 +2997,10 @@
     "season_one": "Šogad {{count}} punkts",
     "season_other": "Šogad {{count}} punkti",
     "history": "Vēsture",
-    "empty": "Punktu vēl nav. Izpildīts uzdevums dod savus punktus.",
+    "empty": "Punktu vēl nav. Izpildīta misija dod savus punktus.",
     "older": "Rādīt vecākus",
     "kinds": {
-      "quest": "Uzdevums",
+      "quest": "Misija",
       "challenge": "Draugu izaicinājums",
       "official_challenge": "Izaicinājums",
       "badge": "Nozīmīte",
@@ -3008,10 +3013,10 @@
     "rulesLink": "Kā darbojas punkti",
     "rules": {
       "title": "Kā darbojas punkti",
-      "intro": "Punkti rāda, kas paveikts uzdevumos un izaicinājumos. Pagaidām tos krāj un redzi šeit; iztērēt tos balvām varēs vēlāk.",
+      "intro": "Punkti rāda, kas paveikts misijās un izaicinājumos. Pagaidām tos krāj un redzi šeit; iztērēt tos balvām varēs vēlāk.",
       "earningTitle": "Par ko dod punktus",
       "earning": {
-        "quest": "Izpildīts uzdevums: tik punktu, cik tas rāda, no 50 līdz 500.",
+        "quest": "Izpildīta misija: tik punktu, cik tā rāda, no 50 līdz 500.",
         "challenge": "Laikā pabeigts draugu izaicinājums: 50 punkti, ne vairāk kā 3 nedēļā.",
         "official": "Oficiāli izaicinājumi un dažas nozīmītes: tik punktu, cik tie rāda.",
         "cap": "Ne vairāk kā 1 000 punktu dienā. Nekas par kilometriem, ātrumu, laiku vai sērijām."
@@ -3041,7 +3046,7 @@
     "limited": "Ierobežotie izdevumi",
     "categories": {
       "distance": "Attālums",
-      "quests": "Uzdevumi",
+      "quests": "Misijas",
       "themes": "Tēmas",
       "community": "Kopiena",
       "garage": "Garāža",
@@ -3069,11 +3074,11 @@
   },
   "challenges": {
     "title": "Izaicinājumi",
-    "intro": "Izaicini draugus uz uzdevumu. Visi, kas to pabeidz laikā, saņem vienādu bonusu: tas nekad nav par to, kurš ātrāks.",
+    "intro": "Izaicini draugus uz misiju. Visi, kas to pabeidz laikā, saņem vienādu bonusu: tas nekad nav par to, kurš ātrāks.",
     "signIn": "Pieraksties, lai izaicinātu draugus.",
     "loading": "Ielādē izaicinājumus…",
     "failed": "Izaicinājumi neielādējās. Mēģini vēlāk.",
-    "empty": "Izaicinājumu vēl nav. Atver uzdevumu un izaicini draugus.",
+    "empty": "Izaicinājumu vēl nav. Atver misiju un izaicini draugus.",
     "groups": {
       "invitations": "Uzaicinājumi",
       "going": "Notiek",
@@ -3120,7 +3125,7 @@
       "days_zero": "{{count}} dienu",
       "days_one": "{{count}} diena",
       "days_other": "{{count}} dienas",
-      "bonusNote": "Katrs, kas pabeidz uzdevumu līdz termiņam, saņem 50 punktus, ne vairāk kā 3 izaicinājumos nedēļā.",
+      "bonusNote": "Katrs, kas pabeidz misiju līdz termiņam, saņem 50 punktus, ne vairāk kā 3 izaicinājumos nedēļā.",
       "send_zero": "Izaicināt {{count}} draugu",
       "send_one": "Izaicināt {{count}} draugu",
       "send_other": "Izaicināt {{count}} draugus",
@@ -3129,7 +3134,7 @@
         "none": "Izvēlies vismaz vienu draugu.",
         "friends": "Kādu no izvēlētajiem nevar izaicināt. Izvēlies vēlreiz.",
         "days": "Izvēlies termiņu.",
-        "quest": "Šis uzdevums tagad nav atvērts.",
+        "quest": "Šī misija tagad nav atvērta.",
         "dailyLimit": "Šodien jau ir 5 izaicinājumi. Mēģini rīt.",
         "suspended": "Tavs konts ir apturēts, tāpēc tagad nevari nevienu izaicināt.",
         "network": "Nav savienojuma. Mēģini, kad būsi tiešsaistē.",
@@ -3141,12 +3146,12 @@
     "title": "No RoadKin",
     "host": "Rīko {{name}}",
     "goals": {
-      "quests_zero": "Pabeidz {{count}} uzdevumu",
-      "quests_one": "Pabeidz {{count}} uzdevumu",
-      "quests_other": "Pabeidz {{count}} uzdevumus",
-      "quests_in_theme_zero": "Pabeidz {{count}} uzdevumu tēmā {{theme}}",
-      "quests_in_theme_one": "Pabeidz {{count}} uzdevumu tēmā {{theme}}",
-      "quests_in_theme_other": "Pabeidz {{count}} uzdevumus tēmā {{theme}}",
+      "quests_zero": "Pabeidz {{count}} misiju",
+      "quests_one": "Pabeidz {{count}} misiju",
+      "quests_other": "Pabeidz {{count}} misijas",
+      "quests_in_theme_zero": "Pabeidz {{count}} misiju tēmā {{theme}}",
+      "quests_in_theme_one": "Pabeidz {{count}} misiju tēmā {{theme}}",
+      "quests_in_theme_other": "Pabeidz {{count}} misijas tēmā {{theme}}",
       "checkpoints_zero": "Atzīmējies {{count}} kontrolpunktos",
       "checkpoints_one": "Atzīmējies {{count}} kontrolpunktā",
       "checkpoints_other": "Atzīmējies {{count}} kontrolpunktos",
