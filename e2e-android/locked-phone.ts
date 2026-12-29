@@ -27,6 +27,15 @@ function check(ok: boolean, what: string) {
   if (!ok) process.exitCode = 1
 }
 
+/** Waits until the phone itself says so: what adb asks for can take it a moment, or be refused. */
+async function until(command: string, answer: RegExp, what: string) {
+  for (let i = 0; i < 40; i++) {
+    if (answer.test(shell(command))) return
+    await sleep(250)
+  }
+  throw new Error(`The phone never got there: ${what}`)
+}
+
 mkdirSync(OUT, { recursive: true })
 adb('install', '-r', process.argv[2])
 for (const p of ['ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'POST_NOTIFICATIONS'])
@@ -108,7 +117,10 @@ async function withBatterySaver(rule: 1 | 3): Promise<string> {
   await page.getByRole('button', { name: 'Start recording' }).click()
   await page.getByRole('button', { name: 'Stop recording' }).waitFor()
   shell('dumpsys battery unplug')
+  // Android refuses battery saver while it still takes the phone for charging.
+  await until('dumpsys power', /mIsPowered=false/, 'unplugged')
   shell('cmd power set-mode 1')
+  await until('settings get global low_power', /^1\s*$/, 'battery saver on')
   await sleep(5000)
   shell('input keyevent KEYCODE_SLEEP')
   for (let i = 0; i < 60; i++) {
