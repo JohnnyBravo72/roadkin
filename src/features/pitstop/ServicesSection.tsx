@@ -83,7 +83,7 @@ export function ServicesSection({ wait = false }: { wait?: boolean }) {
                 <span className="service-tile__body">
                   <b>{inLanguage(category.name, i18n.language)}</b>
                   <span className="service-tile__count num">{number.format(count)}</span>
-                  <Icon name="next" className="service-tile__next" />
+                  <Icon name="arrow" className="service-tile__next" />
                 </span>
               </Link>
             </li>

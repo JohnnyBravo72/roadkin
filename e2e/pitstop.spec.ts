@@ -519,10 +519,10 @@ for (const lang of LANGUAGE_CODES) {
           return out
         })
         expect(faults).toEqual([])
-        // The empty Top: the route beside its line, so Services starts high on the screen.
+        // The empty Top: the route, then its line beside it, so Services starts high on the screen.
         const line = (await page.locator('.podium-none p').boundingBox())!
         const route = (await page.locator('.finish-route').boundingBox())!
-        expect(route.x).toBeGreaterThanOrEqual(line.x + line.width)
+        expect(line.x).toBeGreaterThanOrEqual(route.x + route.width)
         expect((await page.locator('#pitstop-services').boundingBox())!.y).toBeLessThan(390)
         await expectNoHorizontalOverflow(page)
         await expectWordsFit(page)
