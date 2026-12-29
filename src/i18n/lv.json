@@ -393,7 +393,7 @@
       "again": "Skenēt vēlreiz",
       "find": "Meklēt pēc segvārda",
       "allowAndroid": "Android: pārlūkā Chrome atver Iestatījumi › Vietņu iestatījumi › Kamera un atļauj {{site}}.",
-      "allowApp": "Atver telefona Iestatījumi › Lietotnes › RoadKin › Atļaujas un atļauj kameru.",
+      "allowApp": "Atver telefonā Iestatījumi › Lietotnes › RoadKin › Atļaujas un atļauj kameru.",
       "allowIphone": "iPhone: atver Settings › Apps › Safari › Camera un izvēlies Allow. Pēc tam atver RoadKin vēlreiz.",
       "problem": {
         "denied": "RoadKin nav atļauts izmantot kameru.",

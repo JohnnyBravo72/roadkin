@@ -1,8 +1,8 @@
 # Latvian texts to read
 
-**Numbers 1 to 148 are read and approved** by the project owner, 29 Dec 2026, with eleven corrections, which are in the table. Numbers 149 to 151 came later and still have to be read.
+**All 151 are read and approved** by the project owner, 29 Dec 2026, with twelve corrections, which are in the table.
 
-Texts in the app that you haven't read yet: everything new in Latvian since your approval of 28 December 2026. To correct one, send its number and your version; the rest counts as fine once you say so.
+Everything new in Latvian since the approval of 28 December 2026. New texts to read go at the end, with the next number.
 
 - Words in double braces, like `{{count}}`, are filled in by the app.
 - Where a text has several forms, they are for 0, 1 and more: Latvian has three, English two.
@@ -198,4 +198,4 @@ Texts in the app that you haven't read yet: everything new in Latvian since your
 |---|---|---|---|
 | 149 | Notice when a newer app file is out | A new version of the app is out. Get it where you got this one. | Iznākusi jauna lietotnes versija. Lejupielādē to tur, kur ieguvi šo. |
 | 150 | Settings › Notifications | This test app can't show notifications yet. Keep RoadKin from your browser installed too: it's the one that tells you about messages, ride-outs and SOS. | Šī testa lietotne vēl nevar rādīt paziņojumus. Paturi arī RoadKin no pārlūkprogrammas: tikai tā tev paziņo par ziņām, izbraucieniem un SOS. |
-| 151 | Scan a QR, camera not allowed | Open the phone's settings › Apps › RoadKin › Permissions and allow the camera. | Atver telefona Iestatījumi › Lietotnes › RoadKin › Atļaujas un atļauj kameru. |
+| 151 | Scan a QR, camera not allowed | Open the phone's settings › Apps › RoadKin › Permissions and allow the camera. | Atver telefonā Iestatījumi › Lietotnes › RoadKin › Atļaujas un atļauj kameru. |
