@@ -729,3 +729,9 @@ Version 0.9.35 · **Waiting** · the admin account, a bike with a service item b
 
 1. Brauciens › Sākt braucienu, with "Ierakstīt šo braucienu" chosen: under the bikes, "Ko rāda odometrs?". Type the reading and save it: the card goes, and Garāža shows the reading and the km left from it.
 2. Without typing anything, "Sākt ierakstu" works too.
+
+### 87. The recording test report on a hidden page
+Version 0.9.37 · **Waiting** · any phone, parked
+
+1. Settings › About, five taps on the version, Start recording. Lock the phone at once for 2 minutes, unlock it and tap Stop.
+2. The report says how much of the time RoadKin was on screen, and checks 1 and 2 say "Not enough time on screen to judge" with that percentage, never PASS.

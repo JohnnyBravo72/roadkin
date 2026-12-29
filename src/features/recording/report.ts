@@ -10,19 +10,37 @@ export { clock, duration, km }
  * style check page, not app UI.
  */
 
-/** The stretches the page was hidden (screen locked, another app), from its events. */
+/**
+ * The stretches the page was hidden (screen locked, another app), from its events. A page the phone
+ * closed while hidden never says it is in front again: Resume ends that stretch.
+ */
 export function hiddenSpans(events: readonly TestEvent[], end: number): Span[] {
   const spans: Span[] = []
   let from: number | null = null
   for (const e of events) {
     if (e.kind === 'hidden' && from === null) from = e.t
-    else if (e.kind === 'visible' && from !== null) {
+    else if ((e.kind === 'visible' || e.kind === 'resumed') && from !== null) {
       spans.push({ from, to: e.t })
       from = null
     }
   }
   if (from !== null) spans.push({ from, to: end })
   return spans
+}
+
+/** Below this much of the time on screen, a run can't judge the recording (project owner, 29 Dec 2026). */
+export const MIN_ON_SCREEN = 0.8
+
+/** The part of the run with the page in front, from 0 to 1. */
+export function onScreenShare(run: Span, hidden: readonly Span[]): number {
+  const total = run.to - run.from
+  if (total <= 0) return 1
+  return 1 - hidden.reduce((sum, h) => sum + overlap(run, h), 0) / total
+}
+
+/** Rounded down, so 79.9 % never reads as the 80 % it takes. */
+function percent(share: number): string {
+  return share > 0 && share < 0.01 ? 'under 1 %' : `${Math.floor(share * 100 + 1e-9)} %`
 }
 
 function overlap(a: Span, b: Span): number {
@@ -84,6 +102,8 @@ export interface Report {
   summary: TrackSummary
   gaps: GapCheck[]
   screenOnGaps: GapCheck[]
+  /** The part of the run with the page in front, from 0 to 1. */
+  onScreen: number
   diff: number | null
   text: string
 }
@@ -96,7 +116,13 @@ export function buildReport(
 ): Report {
   const end = session.stoppedAt ?? now
   const summary = analyseTrack(session.fixes)
-  const gaps = checkGaps(summary.gaps, hiddenSpans(session.events, end))
+  const hidden = hiddenSpans(session.events, end)
+  const onScreen = onScreenShare({ from: session.startedAt, to: end }, hidden)
+  const tooLittle =
+    onScreen < MIN_ON_SCREEN
+      ? `Not enough time on screen to judge (${percent(onScreen)}, at least ${percent(MIN_ON_SCREEN)} needed)`
+      : null
+  const gaps = checkGaps(summary.gaps, hidden)
   const screenOnGaps = gaps.filter((g) => g.visibleMs > TRACK_RULES.gapMs)
   const diff = referenceDiff(summary.distanceM, referenceKm)
   const signals = session.signals
@@ -112,6 +138,7 @@ export function buildReport(
     `RoadKin recording test · ${session.app}`,
     `Phone: ${session.device}`,
     `Started ${clock(session.startedAt)}${session.stoppedAt ? ` · stopped ${clock(session.stoppedAt)}` : ' · still recording'} · ${duration(end - session.startedAt)}`,
+    `RoadKin on screen: ${percent(onScreen)} of the time`,
     `Readings: ${summary.readings} (used ${summary.used}, too inaccurate ${summary.inaccurate}, jumps ${summary.jumps})`,
     `Distance: ${km(summary.distanceM)} km (every reading joined: ${km(summary.rawDistanceM)} km)`,
     // What the gaps cost (drive 2): their km are straight lines, never the road.
@@ -128,8 +155,8 @@ export function buildReport(
         `  ${clock(g.from)}–${clock(g.to)} (${duration(g.to - g.from)})${g.visibleMs > TRACK_RULES.gapMs ? `, ${duration(g.visibleMs)} of it with the page in front` : ', page hidden'}`,
     ),
     '',
-    `Check 1, no gap over 1 min with the page in front: ${screenOnGaps.length ? `FAIL (${screenOnGaps.length})` : 'PASS'}`,
-    `Check 2, distance within 5 % of the reference app: ${diff === null ? 'enter the reference km' : Math.abs(diff) <= 5 ? 'PASS' : 'FAIL'}`,
+    `Check 1, no gap over 1 min with the page in front: ${tooLittle ?? (screenOnGaps.length ? `FAIL (${screenOnGaps.length})` : 'PASS')}`,
+    `Check 2, distance within 5 % of the reference app: ${tooLittle ?? (diff === null ? 'enter the reference km' : Math.abs(diff) <= 5 ? 'PASS' : 'FAIL')}`,
     `Check 3, the page noted each time it stopped: ${noted} noted, listed below`,
     '',
     'Page events:',
@@ -140,5 +167,5 @@ export function buildReport(
     `"Still recording" signals, every 5 min: ${signals.length} sent, ${answered} answered, ${missed} missed while the page couldn't send`,
     ...signals.map(signalLine),
   ]
-  return { summary, gaps, screenOnGaps, diff, text: lines.join('\n') }
+  return { summary, gaps, screenOnGaps, onScreen, diff, text: lines.join('\n') }
 }

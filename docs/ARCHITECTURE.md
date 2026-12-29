@@ -651,4 +651,4 @@ Points have no value to spend in R1 (PROJECT_PLAN.md §6), so R1 aims to make ch
 Flags never take points silently: a flagged quest waits for review, and a rejection writes a `reversal` with a note the rider sees.
 
 ## 10. Later: native build
-Capacitor wraps the same React build for iOS/Android when we need background location (recording with the screen off, live location), reliable push, crash detection (accelerometer), turn-by-turn voice, offline maps and device attestation (story IDs tagged **Native** in `FEATURES.md`).
+Capacitor wraps the same React build for iOS/Android when we need background location (recording with the screen off, live location), reliable push, crash detection (accelerometer), turn-by-turn voice, offline maps and device attestation (story IDs tagged **Native** in `FEATURES.md`). The plan, with tasks, costs and accounts: `docs/NATIVE_APP_PLAN.md` (29 Dec 2026, not decided).

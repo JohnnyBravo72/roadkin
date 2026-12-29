@@ -1,0 +1,108 @@
+# RoadKin as an Android and iPhone app: the plan
+
+Written 29 Dec 2026 at the project owner's request. **A plan only: nothing here is built or decided.** Prices and store rules were read on that day from the pages listed at the end; check them again before paying.
+
+## Recommendation
+**Yes, wrap RoadKin with Capacitor, Android first, for testers only, and keep the April beta on the web app.** The beta doesn't wait for it. Task N1–N3 (Android) answer the main question, whether a ride records with the phone locked in a pocket, before the larger iPhone part starts.
+
+Why: in the four recordings so far RoadKin was on screen 3 %, 56 %, 10 % and under 1 % of the time, and a web page gets no GPS while it is hidden. Better code in the web app can't change that. Only an installed app may keep reading GPS with the screen off.
+
+## Web recording or a real app
+
+| | Web app, phone in a holder | Real app |
+|---|---|---|
+| Phone locked or in a pocket | Records nothing | Records |
+| Navigation, a call or music in front | Records nothing | Records |
+| Screen | On for the whole ride: heat, sun, USB power needed | Off |
+| Battery | Highest: screen and GPS | Lower: GPS without the screen. How much is measured in N3 and N5 |
+| How a rider gets it | A link | An invitation, then Google Play or TestFlight |
+| Updates | At once | App builds, minutes on Android's internal track; the iPhone's first build is reviewed |
+| Cost | None | About $124 the first year, then $99 a year |
+| Notifications, SOS included | Work, but on an iPhone only once RoadKin is on the home screen | The phone's own notifications |
+| Good for | A few riders with a powered holder | Everyone else |
+
+The web app stays either way: same code, and it remains the way in for new riders. Web recording can stay as a second choice for a phone in a powered holder.
+
+## How it works
+- Capacitor puts the same React build inside an Android and an iPhone app. Screens, database and rules stay as they are.
+- A background location plugin reads GPS while the phone is locked. First choice: `@capacitor-community/background-geolocation` (MIT licence, free, updated 20 Dec 2026, Capacitor 9). Its known limit: in the background it hands each point to the web page, which the phone may slow down. **So points must be written to the phone's storage by native code**, and N3 tests that. If the plugin isn't reliable enough, the choice is our own small native part or Transistorsoft's paid plugin, which needs a licence for release builds (price not confirmed; ask before buying).
+- The rules stay: only a ride the rider started, stops by itself after 30–60 minutes without moving, gaps shown as gaps, no speed anywhere.
+
+## Tasks: 8, plus 2 in reserve
+
+| | Task | Needs from people |
+|---|---|---|
+| N1 | Android shell: Capacitor, builds and signing in GitHub Actions, the app opens with its own files | Google Play account |
+| N2 | What a web page does differently inside an app: Google sign-in in the phone's own browser, links that open the app, camera for check-ins, share, the Back button, updates without the service worker | |
+| N3 | **Recording with the phone locked, Android**: permission, the lasting notification, points saved on the phone, automatic stop, the test report. **Go or no-go** | One drive, phone locked in a pocket |
+| N4 | iPhone shell: builds on GitHub's Mac machines, signing, TestFlight | Apple Developer account, a test iPhone |
+| N5 | **Recording with the phone locked, iPhone** | One drive, phone locked in a pocket |
+| N6 | Notifications through Google (Android) and Apple (iPhone): the `notify` function, a table of devices, SOS first | Free Firebase project |
+| N7 | Permission texts in three languages, privacy policy, the stores' privacy forms, Google's video of the recording | Legal check, together with the web app's |
+| N8 | Fixes from both drives and different phones | Testers with Samsung and Xiaomi phones |
+
+N6 isn't optional: web notifications don't work inside the wrapped app, so without it a rider using only the app would miss an SOS. Until N6 is done, testers keep the web app installed too.
+
+After that, not counted: public store release, live location, crash detection, offline maps.
+
+## The April beta
+- The beta (15 April 2027) opens on the web as planned. Code is ahead of the milestone dates, and what can still move the beta is people's work: the legal check, moderators, content and the bike test. Eight tasks fit beside that, but they use much of the slack.
+- **If N3 passes by 1 March**, Android testers get the app for the beta and record with it. **If N5 passes by 25 March**, so do iPhone testers. Otherwise they join later, and the beta runs without Record for them.
+- The bike test (late March to 10 April) then tests the app with the phone locked, which is also easier than two hours in the sun with the screen on.
+- Start only after the owner's go-ahead. The accounts are the slow part, so open them first.
+
+## Costs and accounts
+
+| What | Cost | Notes |
+|---|---|---|
+| Apple Developer Program | $99 a year | As a person: the seller's name in the App Store is your own name. As an organisation: needs a legal entity, a D-U-N-S number and a website on its own domain |
+| Google Play developer account | $25 once | A personal account opened now needs 12 testers for 14 days in a row before a **public** release; the internal test track doesn't |
+| Builds | Free | GitHub's standard machines, Macs included, are free for public repositories |
+| Firebase Cloud Messaging | Free | Google account |
+| Test iPhone | Borrowed, or a used one | One is needed regularly, not only for one drive |
+
+**Who runs RoadKin** (a person or an organisation) is still open for the privacy policy; it decides which accounts to open.
+
+## Is a Mac needed?
+**No, not to build, sign and send to testers**: GitHub's Mac machines do that. Capacitor's own guide does recommend a Mac for testing. Without one, a fault that shows only on an iPhone is found by build, install and logs, which is slower. If that gets stuck, borrow a Mac for a day; don't buy one now.
+
+## How testers install it
+- **Android**: Google Play's internal test, by link, up to 100 testers, without the 12-tester rule. The other way is an APK file. Google starts checking developers' identity worldwide in 2027 for apps installed outside Play as well, so Play is the simpler way.
+- **iPhone**: Apple's TestFlight app and a link, up to 10,000 testers. Apple reviews the first build. **Each build stops working after 90 days**, so a new one goes out at least every two months or so.
+- Neither shows RoadKin publicly in the stores.
+
+## Battery
+GPS every second costs battery, but the screen usually costs more, and it is off. No number until measured: N3 and N5 note the battery before and after one hour. Some Android makers close background apps (Samsung and Xiaomi are the best-known), so the app shows how to exempt RoadKin and marks any gap honestly. On an iPhone, closing the app by swiping it away also ends the recording.
+
+## Location permission
+- **"While using the app" should be enough** on both. The recording starts with a tap while RoadKin is open and goes on when the phone locks. Android shows a lasting notification, the iPhone its location sign.
+- The free plugin asks iPhone riders for "Always", which is more than we need and puts people off. We would change that.
+- Google Play wants a declaration and a short video for this kind of recording, and may ask for its stricter background-location review.
+
+## Privacy
+- Nothing new about the ride is stored: the same track, 30 days, the same 500 m rule.
+- New: points wait on the phone outside the browser until the ride is saved. They are kept out of iCloud and Google backups, and deleted once sent.
+- New: Google and Apple carry the notifications. As now, no message text, no positions. Both go into the privacy policy.
+- **Live positions stay off.** An app makes them possible; whether RoadKin ever shows them is a separate decision.
+
+## What else gets better
+- **Notifications**: the phone's own, more dependable than a web page's, and iPhone riders don't have to add RoadKin to the home screen first.
+- **SOS**: the alert can be marked urgent. Sounding through silent mode needs Apple's special permission, which they may refuse. It still never replaces 112.
+- **Service reminders**: km come from whole rides.
+- **Later**: crash detection, voice in the headset, offline maps, checks against faked GPS.
+
+## Risks
+1. A phone maker's battery saving stops recordings. N3 and N8 look for it on real phones.
+2. Apple rejects apps that are only a repackaged website. Recording, notifications and the camera are the answer; it matters most for the public release.
+3. Two ways to run RoadKin mean every change is tested in three places.
+
+## Decisions for the project owner
+1. Go ahead with N1–N3, or wait until after the beta.
+2. Who holds the accounts: a person or an organisation.
+3. The costs: $25 now, $99 before N4.
+4. Which iPhone can be borrowed regularly.
+
+## Sources, read 29 Dec 2026
+- [Apple Developer Program](https://developer.apple.com/programs/), [enrolment](https://developer.apple.com/programs/enroll/), [TestFlight](https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview), [background location](https://developer.apple.com/documentation/corelocation/handling-location-updates-in-the-background), [critical alerts](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.usernotifications.critical-alerts), [review guidelines, 4.2](https://developer.apple.com/app-store/review/guidelines/)
+- [Google Play fee](https://support.google.com/googleplay/android-developer/answer/6112435), [test tracks](https://support.google.com/googleplay/android-developer/answer/9845334), [12 testers](https://support.google.com/googleplay/android-developer/answer/14151465), [location policy](https://support.google.com/googleplay/android-developer/answer/9799150), [foreground services](https://support.google.com/googleplay/android-developer/answer/13392821), [developer verification](https://developer.android.com/developer-verification/guides/faq)
+- [Starting location recording from the open app](https://developer.android.com/develop/background-work/services/fgs/restrictions-bg-start), [Capacitor requirements](https://capacitorjs.com/docs/getting-started/environment-setup), [the plugin](https://github.com/capacitor-community/background-geolocation), [GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions), [Firebase prices](https://firebase.google.com/pricing), [phones that close apps](https://dontkillmyapp.com/)

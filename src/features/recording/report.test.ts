@@ -120,6 +120,53 @@ describe('buildReport', () => {
     )
   })
 
+  it('judges nothing when the page was on screen under 80 % of the time, and says how much', () => {
+    const run = (hiddenFrom: number) =>
+      buildReport(
+        session({
+          fixes: north(T0, 600, 20),
+          stoppedAt: T0 + 1_000_000,
+          events: [
+            { t: T0, kind: 'started' },
+            { t: T0 + hiddenFrom, kind: 'hidden' },
+          ],
+        }),
+        12,
+      ).text
+    // Made up like the two iPhone runs of 28 December: about 10 % and under 1 % on screen.
+    expect(run(100_000)).toContain('RoadKin on screen: 10 % of the time')
+    expect(run(100_000)).toContain(
+      'page in front: Not enough time on screen to judge (10 %, at least 80 % needed)',
+    )
+    expect(run(100_000)).toContain(
+      'reference app: Not enough time on screen to judge (10 %, at least 80 % needed)',
+    )
+    expect(run(4_000)).toContain('RoadKin on screen: under 1 % of the time')
+    expect(run(799_000)).toContain('to judge (79 %')
+    for (const from of [4_000, 100_000, 799_000]) expect(run(from)).not.toContain('PASS')
+
+    expect(run(800_000)).toContain('RoadKin on screen: 80 % of the time')
+    expect(run(800_000)).toContain('page in front: PASS')
+    expect(run(800_000)).toContain('reference app: PASS')
+  })
+
+  it('counts the page as in front again after Resume, when the phone had closed it', () => {
+    const report = buildReport(
+      session({
+        fixes: north(T0, 60, 20),
+        stoppedAt: T0 + 1_000_000,
+        events: [
+          { t: T0, kind: 'started' },
+          { t: T0 + 100_000, kind: 'hidden' },
+          { t: T0 + 190_000, kind: 'reopened' },
+          { t: T0 + 200_000, kind: 'resumed' },
+        ],
+      }),
+      null,
+    )
+    expect(report.onScreen).toBeCloseTo(0.9)
+  })
+
   it('lists the page events and the signals, late and missed ones too', () => {
     const report = buildReport(
       session({
