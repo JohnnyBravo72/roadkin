@@ -112,6 +112,13 @@ public class PhoneRecorderPlugin extends Plugin {
         call.resolve();
     }
 
+    /** Tells the page that the app is in front again, back from the phone's settings for one. */
+    @Override
+    protected void handleOnResume() {
+        super.handleOnResume();
+        getBridge().triggerWindowJSEvent("appInFront");
+    }
+
     @PluginMethod
     public void stop(PluginCall call) {
         getContext().stopService(new Intent(getContext(), RecorderService.class));

@@ -20,7 +20,12 @@ export function useSaverWarning(start: () => void) {
       )
     }
     document.addEventListener('visibilitychange', again)
-    return () => document.removeEventListener('visibilitychange', again)
+    // The app's own word for it (PhoneRecorderPlugin.java).
+    window.addEventListener('appInFront', again)
+    return () => {
+      document.removeEventListener('visibilitychange', again)
+      window.removeEventListener('appInFront', again)
+    }
   }, [recorder, warning])
 
   /** Starts, or shows the warning first. A phone that can't answer never holds a ride up. */
