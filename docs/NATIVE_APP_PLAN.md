@@ -36,6 +36,22 @@ Only what the test needs; the rest of N1 and N2 waits until it passes.
 - **`.github/workflows/android.yml`** builds the APK and records on an emulator that is locked and in Android's deepest sleep for 3 minutes. That shows the app does its part; only a real phone shows what its maker's battery saving does. The APK is an artifact of the run. Its signing key is only for test builds (repository secrets).
 - Known limit: links back from emails and Google sign-in aren't set up in the app (N2). The test needs no account.
 
+### First walk with the phone locked (29 Dec 2026): not judged yet
+Samsung, Android 17, 51 minutes. **Battery saver was on.** 0 readings in the 44 minutes with the screen off, about one a second in the 7 minutes it was on, also with another app in front. Android never closed the recorder. The project owner repeats it with battery saver off and everything else the same. **Until then N3 is neither passed nor failed, and nothing more of N1 to N3 is built.**
+
+**Does battery saver turn GPS off with the screen?** It can, and the phone's maker decides:
+- Android's documentation: "Location services may be disabled when the screen is off", and the manufacturer "determines the precise restrictions". An app can read the phone's rule (`PowerManager.getLocationPowerSaveMode()`): one of five, from no change to GPS or all location off with the screen.
+- Android's own default is the mild rule: location only for apps in the foreground, and a recorder like ours (a foreground service) counts as one. The walk doesn't fit that rule, so this Samsung probably uses a stricter one. Not proven until the repeat.
+- Samsung says only that power saving "may restrict location services and background activity". Nothing found from Samsung about GPS with the screen off, or about an exception for apps.
+
+**Can an app like ours avoid it?** Not under the strict rules. In Android's source they stop every ordinary request while the screen is off; a foreground service, a wake lock and "Unrestricted" battery use aren't looked at. The only way past is a permission kept for the system and emergency apps. So the proper way is to ask the rider to turn battery saver off. "Unrestricted" lifts other limits, and may matter for those: the repeat shows it.
+
+**To build after the repeat** (project owner, 29 Dec 2026):
+1. **Before a recording starts**, if battery saver is on: one sentence and a button to the phone's battery saver settings. Draft: "Battery saver is on, and it can stop GPS as soon as the screen goes off." / "Open battery saver settings". Looked at again when the rider comes back. Proposed: the rider may still start.
+2. **If it comes on during a ride** (also by itself at a low battery): the recording's notification says so, and changes back when it is off. Proposed: without sound, because in riding mode only safety alerts may interrupt. The report notes every change, and the phone's rule.
+3. **The app's own battery limits**: the same two, only if the repeat shows they matter.
+4. **The report**: with no reading while the screen was off, it says "no readings with the screen off" instead of "Longest wait for a reading with the screen off: 0 s".
+
 ## Tasks: 8, plus 2 in reserve
 
 | | Task | Needs from people |
@@ -111,6 +127,7 @@ GPS every second costs battery, but the screen usually costs more, and it is off
 4. Which iPhone can be borrowed regularly.
 
 ## Sources, read 29 Dec 2026
+- Battery saver: [Android's power management](https://developer.android.com/about/versions/pie/power), [PowerManager](https://developer.android.com/reference/android/os/PowerManager), Android's source ([which requests stay active](https://github.com/aosp-mirror/platform_frameworks_base/blob/master/services/core/java/com/android/server/location/provider/LocationProviderManager.java), [the default rule](https://github.com/aosp-mirror/platform_frameworks_base/blob/master/core/res/res/values/config_battery_saver.xml)), Samsung on [GPS](https://www.samsung.com/au/support/mobile-devices/samsung-galaxy-devices-gps-signal-is-lost/) and [power saving](https://www.samsung.com/us/support/galaxy-battery/optimization/)
 - [Apple Developer Program](https://developer.apple.com/programs/), [enrolment](https://developer.apple.com/programs/enroll/), [TestFlight](https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview), [background location](https://developer.apple.com/documentation/corelocation/handling-location-updates-in-the-background), [critical alerts](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.usernotifications.critical-alerts), [review guidelines, 4.2](https://developer.apple.com/app-store/review/guidelines/)
 - [Google Play fee](https://support.google.com/googleplay/android-developer/answer/6112435), [test tracks](https://support.google.com/googleplay/android-developer/answer/9845334), [12 testers](https://support.google.com/googleplay/android-developer/answer/14151465), [location policy](https://support.google.com/googleplay/android-developer/answer/9799150), [foreground services](https://support.google.com/googleplay/android-developer/answer/13392821), [developer verification](https://developer.android.com/developer-verification/guides/faq)
 - [Starting location recording from the open app](https://developer.android.com/develop/background-work/services/fgs/restrictions-bg-start), [Capacitor requirements](https://capacitorjs.com/docs/getting-started/environment-setup), [the plugin](https://github.com/capacitor-community/background-geolocation), [GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions), [Firebase prices](https://firebase.google.com/pricing), [phones that close apps](https://dontkillmyapp.com/)
