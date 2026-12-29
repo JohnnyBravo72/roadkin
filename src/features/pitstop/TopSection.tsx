@@ -154,8 +154,8 @@ function Podium({ list }: { list: List }) {
   if (steps.length === 0) {
     return (
       <div className="podium-none">
-        <p>{t(`pitstop.top.${list}None`)}</p>
         <FinishRoute />
+        <p>{t(`pitstop.top.${list}None`)}</p>
       </div>
     )
   }

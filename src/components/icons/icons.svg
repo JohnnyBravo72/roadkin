@@ -25,6 +25,7 @@
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
     <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
     <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16M13.5 5.5 20 12l-6.5 6.5" /></symbol>
     <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.9l7.6-3.8M8.2 13.1l7.6 3.8"/></symbol>
     <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
     <symbol id="i-users" viewBox="0 0 24 24"><g transform="translate(-.6 5.2) scale(.6)" stroke-width="3"><path d="M3.3 15.4A8.7 8.7 0 0 1 20.7 13v4.3c0 1-.8 1.7-1.7 1.7H8a4.7 4.7 0 0 1-4.7-3.6z"/><path d="M11 9.4v3.8c0 .6.4 1 1 1h8.7"/></g><g transform="translate(9.4 1.6) scale(.6)" stroke-width="3"><path d="M3.3 15.4A8.7 8.7 0 0 1 20.7 13v4.3c0 1-.8 1.7-1.7 1.7H8a4.7 4.7 0 0 1-4.7-3.6z"/><path d="M11 9.4v3.8c0 .6.4 1 1 1h8.7"/></g></symbol>

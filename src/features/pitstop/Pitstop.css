@@ -251,7 +251,7 @@
 .service-tile {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 4px;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--r-card);
@@ -284,9 +284,9 @@
   flex: 1;
   grid-template: 1fr auto / 1fr auto;
   align-items: center;
-  gap: 2px 8px;
+  gap: 0 8px;
   min-width: 0;
-  padding: 0 14px 12px;
+  padding: 0 14px 10px;
 }
 
 .service-tile__body b {
@@ -302,9 +302,9 @@
 }
 
 .service-tile__next {
-  width: 18px;
-  height: 18px;
-  color: var(--muted);
+  width: 20px;
+  height: 20px;
+  color: var(--paper);
 }
 
 /* Top's first three: the first in the middle and highest. The order read out stays 1, 2, 3. */
@@ -340,23 +340,24 @@
 }
 
 /*
- * Nobody yet: the way to the finish beside the line, or above it where a word needs the width; and
+ * Nobody yet: the way to the finish, then the line beside it (the owner's mock-up), or below it where a word needs the width; and
  * no "See all" of an empty list.
  */
 .podium-none {
   display: flex;
-  flex-wrap: wrap-reverse;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px 14px;
   padding-bottom: 10px;
 }
 
 .podium-none p {
-  flex: 1 1 140px;
+  flex: 1 1 130px;
 }
 
 .podium-none .finish-route {
-  flex: 0 1 128px;
+  flex: 1 1 140px;
+  max-width: 170px;
 }
 
 .podium-card__all {

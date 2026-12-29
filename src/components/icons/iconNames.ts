@@ -24,6 +24,7 @@ export const ICON_NAMES = [
   'check',
   'back',
   'next',
+  'arrow',
   'share',
   'bolt',
   'users',
