@@ -78,7 +78,7 @@ const number = (pattern: RegExp) => Number(pattern.exec(report)?.[1] ?? NaN)
 const km = number(/^Distance: ([\d.]+) km/m)
 const readingsOff = number(/of them (\d+) with the screen off/)
 check(report.includes('Gaps over 1 min without a reading: 0'), 'no gap')
-// The emulator's own GPS skips a second now and then.
+// The emulator's own GPS skips a few seconds now and then; over 15 s would be a gap in Record.
 const wait = number(/with the screen off: (\d+) s$/m)
 check(
   readingsOff > LOCKED_S / 2 && wait <= 5,
