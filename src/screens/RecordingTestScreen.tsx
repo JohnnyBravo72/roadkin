@@ -5,9 +5,12 @@ import { useToast } from '../components/toast/toastContext'
 import { phoneRecorder } from '../features/recording/phoneRecorder'
 import { buildPhoneReport } from '../features/recording/phoneReport'
 import { usePhoneRecordingTest } from '../features/recording/usePhoneRecordingTest'
+import { SaverWarning } from '../features/recording/SaverWarning'
+import { useSaverWarning } from '../features/recording/useSaverWarning'
 import { buildReport, clock, duration, km, parseKm } from '../features/recording/report'
 import { SIGNAL_EVERY_MS } from '../features/recording/session'
 import { useRecordingTest } from '../features/recording/useRecordingTest'
+import '../features/recording/Recording.css'
 import './RecordingTestScreen.css'
 
 // The December recording test (M8 task 1, D22): a tool for the team, opened by tapping the
@@ -49,7 +52,7 @@ const PHONE_TEXT = {
   title: 'Locked-phone test',
   eyebrow: 'Android app · for the team',
   intro:
-    'Start while parked, lock the phone and put it in a pocket. Ride as usual, for at least 10 minutes. Parked again, unlock it, stop, and copy the report.',
+    'Start while parked, lock the phone and put it in a pocket. Ride as usual, for at least 30 minutes, with one long stop on the way. Parked again, unlock it, stop, and copy the report.',
   interrupted: 'The phone stopped the recorder. Resume to carry on, or stop to see the report.',
   gpsBlocked:
     'RoadKin needs your precise location. In the phone settings, allow Location for RoadKin test: "While using the app", with "Use precise location" on. Then try again.',
@@ -68,6 +71,7 @@ const text = inApp ? { ...TEXT, ...PHONE_TEXT } : TEXT
 export function RecordingTestScreen() {
   const test = useTest()
   const { session, recording } = test
+  const saver = useSaverWarning(test.start)
   const toast = useToast()
   const [referenceText, setReferenceText] = useState('')
   const [clearArmed, setClearArmed] = useState(false)
@@ -127,8 +131,11 @@ export function RecordingTestScreen() {
           </p>
         ) : null}
 
-        {!session ? (
-          <button type="button" className="btn btn-primary" onClick={test.start}>
+        {!session && saver.warning ? (
+          <SaverWarning onTurnOff={saver.turnOff} onStart={saver.startAnyway} />
+        ) : null}
+        {!session && !saver.warning ? (
+          <button type="button" className="btn btn-primary" onClick={saver.ask}>
             {text.start}
           </button>
         ) : null}

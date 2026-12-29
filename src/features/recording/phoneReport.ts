@@ -1,4 +1,5 @@
 import { clock, duration, km } from './format'
+import { explainGap } from './phoneGap'
 import type { TestEvent, TestSession } from './session'
 import { analyseTrack, TRACK_RULES, type Span } from './track'
 
@@ -80,6 +81,7 @@ const EVENT_TEXT: Partial<Record<TestEvent['kind'], string>> = {
   batterySaver: 'battery saver',
   locationRule: "the phone's rule for location",
   batteryLimits: "Android's battery limits for this app",
+  deepSleep: "Android's deep sleep",
   hidden: 'RoadKin left the screen',
   visible: 'RoadKin back on the screen',
   resumed: 'recording resumed by hand',
@@ -144,7 +146,10 @@ export function buildPhoneReport(
       : `Reference: ${referenceKm!.toFixed(2)} km, RoadKin ${diff >= 0 ? '+' : ''}${diff.toFixed(1)} %`,
     `Battery: ${battery.length ? `${level(battery[0])} at the start, ${level(battery.at(-1)!)} at the end` : 'not known'}`,
     `Gaps over 1 min without a reading: ${gaps.length}`,
-    ...gaps.map((g) => `  ${clock(g.from)}–${clock(g.to)} (${duration(g.to - g.from)})`),
+    ...gaps.flatMap((g) => [
+      `  ${clock(g.from)}–${clock(g.to)} (${duration(g.to - g.from)})`,
+      ...explainGap(session, g).map((line) => `    ${line}`),
+    ]),
     '',
     `Check 1, records with the phone locked, no gap over 1 min: ${locked}`,
     `Check 2, distance within 5 % of the reference: ${diff === null ? 'enter the reference km' : Math.abs(diff) <= 5 ? 'PASS' : 'FAIL'}`,

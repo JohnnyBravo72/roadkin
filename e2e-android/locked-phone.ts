@@ -113,6 +113,7 @@ check(report.includes('Battery saver: off\n'), 'battery saver off, noted')
  * rules for location. The phone's maker picks the rule: 3 is Android's own, 1 a strict one.
  */
 async function withBatterySaver(rule: 1 | 3): Promise<string> {
+  const warns = rule === 1
   shell(`settings put global battery_saver_constants location_mode=${rule}`)
   await page.getByRole('button', { name: 'Start recording' }).click()
   await page.getByRole('button', { name: 'Stop recording' }).waitFor()
@@ -121,6 +122,11 @@ async function withBatterySaver(rule: 1 | 3): Promise<string> {
   await until('dumpsys power', /mIsPowered=false/, 'unplugged')
   shell('cmd power set-mode 1')
   await until('settings get global low_power', /^1\s*$/, 'battery saver on')
+  await sleep(1000)
+  check(
+    shell('dumpsys notification --noredact').includes('Battery saver is on') === warns,
+    `rule ${rule}: the recording's notification ${warns ? 'says so' : 'stays as it is'}`,
+  )
   await sleep(5000)
   shell('input keyevent KEYCODE_SLEEP')
   for (let i = 0; i < 60; i++) {
@@ -156,5 +162,31 @@ check(
   Number(/of them (\d+) with the screen off/.exec(strict)?.[1]) <= 3,
   'rule 1: no GPS with the screen off, although the recorder runs',
 )
+check(
+  strict.includes('Likely cause: the phone paused its GPS'),
+  'rule 1: the report says the phone paused its GPS',
+)
+
+// Battery saver on before the start: the page warns, opens the phone's settings, and looks again.
+shell('dumpsys battery unplug')
+await until('dumpsys power', /mIsPowered=false/, 'unplugged')
+shell('cmd power set-mode 1')
+await until('settings get global low_power', /^1\s*$/, 'battery saver on')
+await page.getByRole('button', { name: 'Start recording' }).click()
+await page.getByText("With the screen off, this ride won't be recorded.").waitFor()
+await device.screenshot({ path: `${OUT}/4-battery-saver.png` })
+await page.getByRole('button', { name: 'Turn it off' }).click()
+await until('dumpsys activity activities', /ResumedActivity.*settings/i, 'battery saver settings')
+await device.screenshot({ path: `${OUT}/5-settings.png` })
+shell('cmd power set-mode 0')
+await until('settings get global low_power', /^0\s*$/, 'battery saver off')
+shell(`am start -W -n ${PKG}/lv.roadkin.app.MainActivity`)
+page = await (await device.webView({ pkg: PKG })).page()
+await page.getByRole('button', { name: 'Turn it off' }).waitFor({ state: 'hidden' })
+check(
+  await page.getByRole('button', { name: 'Start recording' }).isVisible(),
+  'battery saver on before the start: warned, and gone once it is off',
+)
+shell('dumpsys battery reset')
 shell('settings delete global battery_saver_constants')
 await device.close()

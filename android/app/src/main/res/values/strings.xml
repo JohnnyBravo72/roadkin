@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">RoadKin</string>
-    <!-- English only while this is the team's test build, like the recording test page. Before
-         riders get the app: Latvian and Russian in values-lv and values-ru (N2). -->
+    <string name="app_name" translatable="false">RoadKin</string>
+    <!-- The recording's notification, in the phone's language: also values-lv and values-ru. -->
     <string name="recording_channel">Recording</string>
     <string name="recording_title">Recording your ride</string>
     <string name="recording_text">Also with the phone locked. Open RoadKin to stop.</string>
+    <string name="recording_saver_title">Battery saver is on</string>
+    <string name="recording_saver_text">With the screen off, this ride isn\'t recorded. Turn battery saver off to record it.</string>
 </resources>

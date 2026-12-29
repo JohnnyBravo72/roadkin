@@ -17,6 +17,8 @@ export interface TestSession {
   device: string
   fixes: Fix[]
   events: TestEvent[]
+  /** The Android app's only. */
+  gps?: GpsCheck[]
   signals: Signal[]
 }
 
@@ -50,6 +52,25 @@ export type TestEventKind =
   /** Android's rule for location while battery saver is on, by its number (phoneReport.ts). */
   | 'locationRule'
   | 'batteryLimits'
+  /** Android's deepest sleep (Doze), on or off. */
+  | 'deepSleep'
+
+/** How the phone's GPS was doing, every 10 s, from the Android app's recorder. No position. */
+export interface GpsCheck {
+  t: number
+  /** The phone says its GPS is on. */
+  on: boolean
+  inView: number
+  used: number
+  /** The strongest satellite, dB-Hz: under about 25 is weak, 40 and more is open sky. */
+  strongest: number
+  /** Seconds since the phone last told of its satellites, -1 for never. */
+  statusAgeS: number
+  /** Seconds since Android itself last had a GPS position, -1 for never. */
+  androidAgeS: number
+  /** Seconds since the recorder got a reading. */
+  readingAgeS: number
+}
 
 export interface TestEvent {
   t: number
