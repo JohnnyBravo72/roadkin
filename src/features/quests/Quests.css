@@ -531,15 +531,20 @@
 }
 
 /* The newest quest: its cover fills the card, its name on a dark fade; a drawing stands above it. */
+/* As high with its picture still to come, so nothing under it moves. */
 .quest-hero {
   grid-template-rows: minmax(150px, 1fr) auto;
+  min-height: 260px;
 }
 
-.quest-hero.is-loading {
-  min-height: 260px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-card);
-  background: var(--night-2);
+.hub-wait {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hub-wait > .hub-section {
+  margin-top: 12px;
 }
 
 .quest-hero__body {

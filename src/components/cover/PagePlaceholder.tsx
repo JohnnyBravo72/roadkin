@@ -4,7 +4,7 @@ import './Cover.css'
 export function PagePlaceholder({ text }: { text: string }) {
   return (
     <div className="page-placeholder" aria-busy="true">
-      <span className="sr-only">{text}</span>
+      <span className="visually-hidden">{text}</span>
       <span className="placeholder-line" />
       <span className="placeholder-line" />
       <div className="placeholder page-placeholder__box" />

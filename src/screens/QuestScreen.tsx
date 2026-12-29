@@ -15,18 +15,18 @@ export function QuestScreen() {
   return (
     <TabScreen title={t('screens.quest.title')} intro={t('screens.quest.intro')}>
       <QuestHub>
-      <Link to={paths.questChallenges} className="card quest-challenges-link">
-        <Icon name="users" />
-        <span>
-          <b>{t('screens.quest.challenges')}</b>
-          <small>{t('screens.quest.challengesText')}</small>
-        </span>
-        <Icon name="next" />
-      </Link>
-      <p className="quest-soon">
-        <span>{t('screens.quest.createOwn')}</span>
-        <span className="status-pill">{t('screens.quest.comingSoon')}</span>
-      </p>
+        <Link to={paths.questChallenges} className="card quest-challenges-link">
+          <Icon name="users" />
+          <span>
+            <b>{t('screens.quest.challenges')}</b>
+            <small>{t('screens.quest.challengesText')}</small>
+          </span>
+          <Icon name="next" />
+        </Link>
+        <p className="quest-soon">
+          <span>{t('screens.quest.createOwn')}</span>
+          <span className="status-pill">{t('screens.quest.comingSoon')}</span>
+        </p>
       </QuestHub>
     </TabScreen>
   )

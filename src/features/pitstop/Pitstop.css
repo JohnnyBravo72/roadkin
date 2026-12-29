@@ -328,11 +328,13 @@
 
 /* Not known yet: as high as the list shown before it, or as a list usually is. */
 .podium-card:has(.podium-wait) {
-  min-height: var(--podium-height, 190px);
+  min-height: var(--podium-height, 276px);
 }
 
 .podium-wait {
   display: grid;
+  flex: 1;
+  align-content: center;
   gap: 12px;
   padding: 10px 0;
 }

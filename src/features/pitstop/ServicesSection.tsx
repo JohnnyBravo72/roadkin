@@ -38,7 +38,11 @@ export function ServicesSection({ wait = false }: { wait?: boolean }) {
   const waiting = !failed && (wait || !rows)
   const number = new Intl.NumberFormat(i18n.language)
   return (
-    <section key={waiting ? 'wait' : 'ready'} className="hub-section" aria-labelledby="pitstop-services">
+    <section
+      key={waiting ? 'wait' : 'ready'}
+      className="hub-section"
+      aria-labelledby="pitstop-services"
+    >
       <h2 className="h-m" id="pitstop-services">
         {t('pitstop.services.title')}
       </h2>
@@ -54,7 +58,7 @@ export function ServicesSection({ wait = false }: { wait?: boolean }) {
         </div>
       ) : waiting || !rows ? (
         <div className="service-tiles" aria-busy="true">
-          <span className="sr-only">{t('pitstop.services.loading')}</span>
+          <span className="visually-hidden">{t('pitstop.services.loading')}</span>
           {[1, 2, 3, 4, 5, 6, 7, 8].map((key) => (
             <div key={key} className="placeholder service-tile">
               <span className="service-tile__wait" />

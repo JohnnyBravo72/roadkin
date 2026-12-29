@@ -1,4 +1,3 @@
-import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { paths } from '../app/paths'
@@ -11,6 +10,7 @@ import { ChallengeCard } from '../features/challenges/ChallengeCard'
 import { OfficialChallenges } from '../features/challenges/OfficialChallenges'
 import { useLiveNow } from '../features/live/liveContext'
 import { myChallenges, type Challenge } from '../lib/api/challenges'
+import { useKept } from '../lib/kept/useKept'
 import '../features/challenges/Challenges.css'
 
 /**
@@ -86,11 +86,7 @@ function ChallengeLists() {
               {t(`challenges.groups.${group.key}`)}
             </h2>
             {group.list.map((challenge) => (
-              <ChallengeCard
-                key={challenge.id}
-                challenge={challenge}
-                onChanged={retry}
-              />
+              <ChallengeCard key={challenge.id} challenge={challenge} onChanged={retry} />
             ))}
           </section>
         ))}

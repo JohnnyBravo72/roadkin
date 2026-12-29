@@ -328,12 +328,13 @@ test("a partner's cover and photos, six at most, and Sponsored (D87, D88)", asyn
   }
   // Six is the most.
   await expect(page.getByRole('button', { name: 'Add photo' })).toHaveCount(0)
-  expect(server.media.size).toBe(7)
+  // The cover and the photos, each with its small copy.
+  expect(server.media.size).toBe(14)
   for (const file of server.media.values()) expectNoMetadata(file.bytes)
   await page.getByRole('button', { name: 'Remove photo 2' }).click()
   await expect(page.locator('.partner-photos li')).toHaveCount(5)
   expect(server.partners[0].photo_paths).toHaveLength(5)
-  expect(server.media.size).toBe(6)
+  expect(server.media.size).toBe(12)
 
   const sponsored = page.getByRole('switch', { name: 'Sponsored' })
   await expect(sponsored).not.toBeChecked()
@@ -755,6 +756,14 @@ test('a published quest is copied as a new version, its checkpoints moved and a 
   expect(coverPath).toMatch(new RegExp(`^quests/${String(copy.id)}/[0-9]{13}\\.(webp|jpg)$`))
   expect(server.quests.find((q) => q.id === copy.id)?.cover_path).toBe(coverPath)
   expectNoMetadata(file.bytes)
+  // Its small copy for tiles, named one millisecond later.
+  const [smallPath, small] = [...server.media.entries()][1]
+  expect(Number(/(\d{13})\./.exec(smallPath)![1])).toBe(
+    Number(/(\d{13})\./.exec(coverPath)![1]) + 1,
+  )
+  expectNoMetadata(small.bytes)
+  expect(file.bytes.length).toBeLessThanOrEqual(300 * 1024)
+  expect(small.bytes.length).toBeLessThanOrEqual(Math.min(file.bytes.length, 90 * 1024))
   await expect(page.getByRole('img', { name: 'Cover' })).toBeVisible()
   expect(errors).toEqual([])
 })

@@ -5,14 +5,20 @@ import { questListPath, questPath } from '../../app/paths'
 import { Art } from '../../components/art/Art'
 import { Cover } from '../../components/cover/Cover'
 import type { CoverSize } from '../../lib/kept/covers'
+import { peekKept } from '../../lib/kept/kept'
 import { useKept } from '../../lib/kept/useKept'
 import type { ArtName } from '../../components/art/drawings'
 import { myActiveQuests } from '../../lib/api/checkins'
 import { availableToday, type QuestCard } from '../../lib/api/quests'
+import { useOnline } from '../../pwa/useOnline'
 import { useAuth } from '../auth/authContext'
+import { isGuest } from '../auth/guest'
 import { inLanguage, todayHere } from './questText'
 import { usePublishedQuests } from './usePublishedQuests'
 import './Quests.css'
+
+const UNDER_WAY = 'quests:under-way'
+type ActiveQuests = { questId: string; done: number }[]
 
 /** Undefined while the quests aren't known: then a calm dark box, never a drawing. */
 function QuestPicture({
@@ -40,22 +46,24 @@ export function QuestHub({ children }: { children?: ReactNode }) {
   const thematic = usePublishedQuests('thematic')
   const partner = usePublishedQuests('partner')
   const signedIn = status === 'signedIn'
-  const active = useKept(signedIn ? 'quests:under-way' : null, 'mine', myActiveQuests)
+  const online = useOnline()
+  const active = useKept(signedIn ? UNDER_WAY : null, 'mine', myActiveQuests)
+  // While the session is being read: what this phone's rider had under way (gone at sign-out).
+  const under =
+    status === 'loading' ? peekKept<ActiveQuests>(UNDER_WAY) : signedIn ? active.value : []
 
   const failed = thematic.error !== null || partner.error !== null
   const known = thematic.value !== undefined && partner.value !== undefined
+  // Without a network there is nothing to wait for: the two kinds still open their lists.
   const waiting =
-    (!known && !failed) ||
-    status === 'loading' ||
-    (signedIn && active.value === undefined && active.error === null)
+    online && ((!known && !failed) || (under === undefined && active.error === null && !isGuest()))
   if (waiting) return <HubPlaceholder />
 
   const open = (quests: QuestCard[] | undefined) =>
     known ? (quests ?? []).filter((quest) => availableToday(quest, todayHere())) : []
   const quests = { thematic: open(thematic.value), partner: open(partner.value) }
   const all = [...quests.thematic, ...quests.partner]
-  const mine = signedIn ? (active.value ?? []) : []
-  const underWay = mine.flatMap(({ questId, done }) => {
+  const underWay = (under ?? []).flatMap(({ questId, done }) => {
     const quest = all.find(({ id }) => id === questId)
     return quest ? [{ quest, done }] : []
   })
@@ -66,17 +74,17 @@ export function QuestHub({ children }: { children?: ReactNode }) {
 
   return (
     <>
-          {underWay.length > 0 ? (
-            <section className="hub-section" aria-labelledby="quests-under-way">
-              <h2 className="h-m" id="quests-under-way">
-                {t('quests.hub.underWay')}
-              </h2>
-              {underWay.map(({ quest, done }) => (
-                <UnderWay key={quest.id} quest={quest} done={done} />
-              ))}
-            </section>
-          ) : null}
-          {newest ? <NewestQuest quest={newest} /> : null}
+      {underWay.length > 0 ? (
+        <section className="hub-section" aria-labelledby="quests-under-way">
+          <h2 className="h-m" id="quests-under-way">
+            {t('quests.hub.underWay')}
+          </h2>
+          {underWay.map(({ quest, done }) => (
+            <UnderWay key={quest.id} quest={quest} done={done} />
+          ))}
+        </section>
+      ) : null}
+      {newest ? <NewestQuest quest={newest} /> : null}
       <section className="hub-section" aria-labelledby="take-quest">
         <h2 className="h-m" id="take-quest">
           {t('screens.quest.take')}
@@ -121,11 +129,14 @@ function HubPlaceholder() {
   const { t } = useTranslation()
   return (
     <div className="hub-wait" aria-busy="true">
-      <span className="sr-only">{t('quests.loading')}</span>
+      <span className="visually-hidden">{t('quests.loading')}</span>
       <div className="placeholder quest-hero is-loading" />
-      <div className="quest-tiles">
-        <div className="placeholder quest-tile" />
-        <div className="placeholder quest-tile" />
+      <div className="hub-section">
+        <h2 className="h-m">{t('screens.quest.take')}</h2>
+        <div className="quest-tiles">
+          <div className="placeholder quest-tile" />
+          <div className="placeholder quest-tile" />
+        </div>
       </div>
     </div>
   )

@@ -3,8 +3,7 @@ import { coverNow, loadCover, type CoverSize, type ShownCover } from '../../lib/
 import './Cover.css'
 
 // Nothing to see, but an <img> with a source: no broken-picture sign while it waits.
-const NOTHING =
-  'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
+const NOTHING = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
 
 /**
  * A cover from the public bucket partner-media, at once when the phone has it, else fading in on

@@ -30,6 +30,16 @@ vi.mock('../lib/api/profile', async (importOriginal) => ({
   ...profileApi,
 }))
 
+// Nothing published, nothing under way: the Quest tab knows at once.
+vi.mock('../lib/api/quests', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../lib/api/quests')>()),
+  publishedQuests: async () => ({ ok: true, value: [] }),
+}))
+vi.mock('../lib/api/checkins', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../lib/api/checkins')>()),
+  myActiveQuests: async () => ({ ok: true, value: [] }),
+}))
+
 const garageApi = vi.hoisted(() => ({ getMainBike: vi.fn() }))
 vi.mock('../lib/api/garage', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../lib/api/garage')>()),
@@ -341,7 +351,8 @@ describe('the other tabs', () => {
   it('Quest offers the two kinds of quest, Challenges, and says what is still coming (M9 task 4)', async () => {
     renderAt('/quest')
     await titled('Quest')
-    const take = screen.getByRole('heading', { level: 2, name: 'Take a quest' }).closest('section')!
+    const heading = await screen.findByRole('heading', { level: 2, name: 'Take a quest' })
+    const take = heading.closest('section')!
     expect(within(take).getByRole('link', { name: 'Thematic' })).toHaveAttribute(
       'href',
       '/quest/thematic',

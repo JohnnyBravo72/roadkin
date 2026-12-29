@@ -39,5 +39,8 @@ export function useKinRequests(enabled = true): {
 
   const reload = useCallback(() => setAttempt((n) => n + 1), [])
   const state = answer?.state ?? { status: 'loading' as const }
-  return { state: useLastReady<KinRequestsState>(enabled ? 'friends:requests' : null, state), reload }
+  return {
+    state: useLastReady<KinRequestsState>(enabled ? 'friends:requests' : null, state),
+    reload,
+  }
 }

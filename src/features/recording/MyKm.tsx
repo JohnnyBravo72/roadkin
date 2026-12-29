@@ -24,12 +24,6 @@ export function MyKm() {
     },
     told,
   )
-
-  return () => {
-      current = false
-    }
-  }, [told])
-
   return (
     <section className="card card--flush my-km" aria-labelledby="my-km">
       <h2 className="h-m" id="my-km">

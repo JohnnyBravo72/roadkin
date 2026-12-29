@@ -19,17 +19,19 @@ export function useKept<T, E = unknown>(
   again: unknown = null,
 ): { value: T | undefined; error: E | null; retry: () => void } {
   const value = useSyncExternalStore(onKept, () => (key === null ? undefined : peekKept<T>(key)))
+  // Public things are the same for every rider; anything else is asked again for the next one.
+  const rider = useSyncExternalStore(onKept, () => (scope === 'public' ? 0 : keptRider()))
   const [attempt, setAttempt] = useState(0)
   const [failed, setFailed] = useState<{ key: string; attempt: number; error: E } | null>(null)
 
   useEffect(() => {
     if (key === null) return
     let current = true
-    const rider = keptRider()
     const turn = ++asked
     void load().then((result) => {
       // Kept also when the rider has left the screen: it is there when they come back.
-      if (result.ok && rider === keptRider() && turn > (answered.get(key) ?? 0)) {
+      const theirs = scope === 'public' || rider === keptRider()
+      if (result.ok && theirs && turn > (answered.get(key) ?? 0)) {
         answered.set(key, turn)
         const where = typeof scope === 'function' ? scope(result.value) : scope
         putKept(key, where, result.value)
@@ -41,7 +43,7 @@ export function useKept<T, E = unknown>(
     }
     // `load` and `scope` are new on every render; the key says what is asked.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, attempt, again])
+  }, [key, attempt, again, rider])
 
   const retry = useCallback(() => setAttempt((n) => n + 1), [])
   const error =

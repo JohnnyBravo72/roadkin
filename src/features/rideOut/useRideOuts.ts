@@ -35,8 +35,7 @@ export function useMyRideOuts(riderId: string) {
   }, [question, live])
 
   const reload = useCallback(() => setAttempt((n) => n + 1), [])
-  const state: LoadedRides =
-    answer?.question === question ? answer.state : { status: 'loading' }
+  const state: LoadedRides = answer?.question === question ? answer.state : { status: 'loading' }
   return { state: useLastReady(`ride-outs:${riderId}`, state), reload }
 }
 

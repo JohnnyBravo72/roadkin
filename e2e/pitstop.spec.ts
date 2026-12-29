@@ -158,6 +158,7 @@ test("the admin's categories: their order, names and covers; a hidden one is gon
   await mockPitstop(page, [OZOLI, TOW, tyres], { places: PLACES, categories: rows })
   await page.route('**/partner-media/categories/**', (route) =>
     route.fulfill({
+      headers: { 'access-control-allow-origin': '*' },
       contentType: 'image/svg+xml',
       body: '<svg xmlns="http://www.w3.org/2000/svg"/>',
     }),
@@ -170,7 +171,7 @@ test("the admin's categories: their order, names and covers; a hidden one is gon
     ['Tyres', /categories\/tyres\//],
   ] as const) {
     const tile = page.locator('.service-tile').filter({ hasText: name })
-    await expect(tile.locator('.service-tile__cover')).toHaveAttribute('src', cover)
+    await expect(tile.locator('.service-tile__cover')).toHaveAttribute('data-cover', cover)
     await expect(tile.locator('.pitstop-art')).toHaveCount(0)
   }
   await page.getByRole('link', { name: /^Tyres/ }).click()
@@ -383,6 +384,7 @@ test('a sponsored partner says so in the list and on its page, which has its cov
   await mockPitstop(page, [far, OZOLI], { places: PLACES })
   await page.route('**/partner-media/partners/**', (route) =>
     route.fulfill({
+      headers: { 'access-control-allow-origin': '*' },
       contentType: 'image/svg+xml',
       body: '<svg xmlns="http://www.w3.org/2000/svg"/>',
     }),
@@ -396,7 +398,7 @@ test('a sponsored partner says so in the list and on its page, which has its cov
   await expect(partners.nth(1).getByText('Sponsored', { exact: true })).toBeVisible()
   await partners.nth(1).getByRole('link').click()
   await expect(page.getByText('Sponsored', { exact: true })).toBeVisible()
-  await expect(page.locator('.sub-hero img')).toHaveAttribute('src', /partners\//)
+  await expect(page.locator('.sub-hero img')).toHaveAttribute('data-cover', /partners\//)
   await expect(page.locator('.sub-hero .art')).toHaveCount(0)
   await expect(page.locator('.partner-photos img')).toHaveCount(6)
   await expect(page.getByRole('img', { name: 'Photo 6 of Zvejnieku sēta' })).toBeAttached()

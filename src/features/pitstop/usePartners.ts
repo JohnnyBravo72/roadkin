@@ -12,7 +12,10 @@ export function usePartners() {
 }
 
 /** One published partner (null when there is none): from the list meanwhile. */
-export function usePartner(id: string): { partner: PitstopPartner | null | undefined; failed: boolean } {
+export function usePartner(id: string): {
+  partner: PitstopPartner | null | undefined
+  failed: boolean
+} {
   const { value, error } = useKept<PitstopPartner | null, KinErrorKey>(
     `partner:${id}`,
     (partner) => (partner ? 'public' : 'visit'),

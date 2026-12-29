@@ -36,7 +36,7 @@ export const PARTNER_PHOTOS = 6
 
 export interface Partner extends PartnerFields {
   id: string
-  /** In the public bucket partner-media (partnerLogoUrl); null without a logo. */
+  /** In the public bucket partner-media (components/cover); null without a logo. */
   logoPath: string | null
   /** The page's cover and its photos, in the same bucket (D87). */
   coverPath: string | null

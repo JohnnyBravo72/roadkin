@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { questPath, routePath, topPath } from '../../app/paths'
@@ -140,11 +140,15 @@ function Podium({ list }: { list: List }) {
   }
   if (!steps) {
     return (
-      <div className="podium-wait" aria-busy="true">
-        <span className="sr-only">{t('pitstop.category.loading')}</span>
-        <span className="placeholder-line" />
-        <span className="placeholder-line" />
-      </div>
+      // Not the same link as the ready card's: that one is somewhere else, it hasn't moved.
+      <Fragment key="wait">
+        <div className="podium-wait" aria-busy="true">
+          <span className="visually-hidden">{t('pitstop.category.loading')}</span>
+          <span className="placeholder-line" />
+          <span className="placeholder-line" />
+        </div>
+        {all}
+      </Fragment>
     )
   }
   if (steps.length === 0) {

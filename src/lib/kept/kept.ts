@@ -67,7 +67,7 @@ function removeStored(name: string) {
 export function peekKept<T>(key: string): T | undefined {
   const known = memory.get(key)
   if (known) return known.value as T
-  let raw: string | null = null
+  let raw: string | null
   try {
     raw = localStorage.getItem(KEPT_PREFIX + key)
   } catch {

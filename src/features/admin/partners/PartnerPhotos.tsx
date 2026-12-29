@@ -3,11 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Icon } from '../../../components/icons/Icon'
 import { Cover } from '../../../components/cover/Cover'
 import { useToast } from '../../../components/toast/toastContext'
-import {
-  addPartnerPhoto,
-  PARTNER_PHOTOS,
-  removePartnerPhoto,
-} from '../../../lib/api/partners'
+import { addPartnerPhoto, PARTNER_PHOTOS, removePartnerPhoto } from '../../../lib/api/partners'
 import { PHOTO_ACCEPT, type PhotoErrorKey } from '../../../lib/image/avatarImage'
 import { makeCover } from '../../../lib/image/coverImage'
 import { useOnline } from '../../../pwa/useOnline'

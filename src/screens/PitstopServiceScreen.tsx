@@ -89,8 +89,7 @@ function ServiceList({ category }: { category: Category }) {
   const partners = usePartners()
   const own = partners.value?.filter((partner) => partner.category === category.slug)
   const kind = own && own.length === 0 ? category.osmKind : null
-  // The files come with the app and are read once a visit; too long a list to keep beside them.
-  const places = useKept(kind && `places:${kind}`, 'visit', () => placesOf(kind as PlaceKind))
+  const places = useKept(kind && `places:${kind}`, 'public', () => placesOf(kind as PlaceKind))
   const failed = partners.error !== null || places.error !== null
   const loaded: Loaded | null = !own
     ? null
