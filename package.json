@@ -1,7 +1,7 @@
 {
   "name": "roadkin",
   "private": true,
-  "version": "0.9.37",
+  "version": "0.9.39",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -38,6 +38,7 @@
     "react-router": "^8.5.3"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.1",
     "@testing-library/dom": "^10.4.2",

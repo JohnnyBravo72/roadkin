@@ -617,6 +617,39 @@ export type Database = {
           },
         ]
       }
+      goal_pauses: {
+        Row: {
+          created_at: string
+          from_on: string
+          id: number
+          rider_id: string
+          until_on: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          from_on: string
+          id?: never
+          rider_id: string
+          until_on?: string | null
+        }
+        Update: {
+          created_at?: string
+          from_on?: string
+          id?: never
+          rider_id?: string
+          until_on?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "goal_pauses_rider_id_fkey"
+            columns: ["rider_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       group_members: {
         Row: {
           asked_at: string | null
@@ -1811,6 +1844,39 @@ export type Database = {
             foreignKeyName: "reports_target_rider_id_fkey"
             columns: ["target_rider_id"]
             isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ride_goals: {
+        Row: {
+          day_km: number | null
+          rider_id: string
+          updated_at: string
+          week_days: number | null
+          week_km: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          day_km?: number | null
+          rider_id: string
+          updated_at?: string
+          week_days?: number | null
+          week_km?: number | null
+        }
+        Update: {
+          day_km?: number | null
+          rider_id?: string
+          updated_at?: string
+          week_days?: number | null
+          week_km?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ride_goals_rider_id_fkey"
+            columns: ["rider_id"]
+            isOneToOne: true
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -3062,7 +3128,7 @@ export type Database = {
         }[]
       }
       my_goals: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           day_km: number
           paused: boolean

@@ -4,6 +4,7 @@ import { bike, isoDay, mockGarageServer, serviceItem, type GarageServer } from '
 import {
   collectErrors,
   expectNoHorizontalOverflow,
+  expectSettled,
   expectTouchTargets,
   expectWordsFit,
   LANGUAGE_CODES,
@@ -124,7 +125,7 @@ test.describe('Garage (390×844)', () => {
     await expect(page.getByText('Your main bike is on the Ride button and on Home.')).toBeVisible()
 
     await page.getByRole('button', { name: 'Back' }).click()
-    await page.getByRole('button', { name: 'Set Yamaha MT-07 as your main bike' }).click()
+    await page.getByRole('button', { name: 'Set as main: Yamaha MT-07' }).click()
     await expect(toastRegion(page)).toHaveText('Yamaha MT-07 is now your main bike.')
     await expect(page.locator('.bike-row').first()).toContainText('Yamaha MT-07')
     await expect(page.locator('.bike-row').first().locator('.main-pill')).toBeVisible()
@@ -276,6 +277,8 @@ test.describe('Service, Home and the Ride button (390×844)', () => {
 
     await page.getByRole('link', { name: 'Add service item' }).click()
     await expect(h1(page)).toHaveText('Add service item')
+    // A forced tap doesn't wait for the screen to stop sliding, and would land beside the choice.
+    await expectSettled(page)
     await page.getByRole('radio', { name: 'Oil' }).check({ force: true })
     await page.getByLabel('Km', { exact: true }).fill('6 000')
     await page.getByLabel('Months', { exact: true }).fill('12')
@@ -383,7 +386,7 @@ test.describe('Service, Home and the Ride button (390×844)', () => {
 
     await card.click()
     await expect(h1(page)).toHaveText('Garage')
-    await page.getByRole('button', { name: 'Set Yamaha MT-07 as your main bike' }).click()
+    await page.getByRole('button', { name: 'Set as main: Yamaha MT-07' }).click()
     await expect(toastRegion(page)).toHaveText('Yamaha MT-07 is now your main bike.')
     await expect(rideIcon(page)).toHaveAttribute('href', '#i-bike-naked')
 

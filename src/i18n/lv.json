@@ -1172,7 +1172,7 @@
     "add": "Pievienot motociklu",
     "main": "Galvenais",
     "setMain": "Padarīt par galveno",
-    "setMainLabel": "Padarīt {{name}} par galveno motociklu",
+    "setMainLabel": "Padarīt par galveno: {{name}}",
     "madeMain": "{{name}} tagad ir tavs galvenais motocikls.",
     "mainNote": "Galvenais motocikls redzams uz pogas Brauciens un sākumā. Ja braucienam izvēlies citu, galvenais nemainās.",
     "isMainNote": "Šis ir tavs galvenais motocikls: tas redzams uz pogas Brauciens un sākumā.",
@@ -3345,5 +3345,14 @@
       "save": "Saglabāt mērķus",
       "saved": "Mērķi saglabāti."
     }
+  },
+  "broken": {
+    "title": "Šis ekrāns neatvērās",
+    "text": "Te radās kļūda. Pārējais RoadKin darbojas.",
+    "retry": "Mēģināt vēlreiz",
+    "reload": "Pārlādēt RoadKin",
+    "home": "Uz sākumu",
+    "appTitle": "RoadKin pārstāja darboties",
+    "appText": "Pārlādē lietotni. Ja kāds var būt cietis, zvani 112 tūlīt."
   }
 }

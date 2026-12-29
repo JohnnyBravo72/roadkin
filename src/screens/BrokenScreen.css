@@ -1,0 +1,7 @@
+/* Outside the shell's screens: its own room from the phone's edges, clear of the status bar. */
+.broken-app {
+  height: 100%;
+  overflow-y: auto;
+  justify-content: center;
+  padding: var(--first-row) var(--gut-r) calc(env(safe-area-inset-bottom, 0px) + 24px) var(--gut-l);
+}
