@@ -19,17 +19,16 @@
   object-fit: cover;
 }
 
-/* The shade: dark behind the first row and the title, a little lighter around the middle, night
-   under the forms at the bottom. */
+/* The shade: dark enough for the text at the clip's brightest moments (sunlit trees, lens flare;
+   e2e/overPhotos.ts measures it), night under the forms at the bottom. */
 .login-bg::after {
   content: '';
   position: absolute;
   inset: 0;
   background: linear-gradient(
     180deg,
-    var(--night-a70) 0%,
-    var(--night-a60) 38%,
-    var(--night-a70) 58%,
+    var(--night-a80) 0%,
+    var(--night-a80) 58%,
     var(--night-a92) 78%,
     var(--night) 100%
   );

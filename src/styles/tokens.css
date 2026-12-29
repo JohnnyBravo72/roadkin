@@ -37,8 +37,9 @@
 
   /* ---------- colour: translucent night (chrome over content) ---------- */
   --night-a0: rgba(15, 13, 12, 0);
-  --night-a60: rgba(15, 13, 12, 0.6); /* language pill */
+  --night-a60: rgba(15, 13, 12, 0.6); /* shades over photos */
   --night-a70: rgba(15, 13, 12, 0.7); /* icon buttons over photos / sheets */
+  --night-a80: rgba(15, 13, 12, 0.8); /* shade over Sign in's clip, language pill */
   --night-a92: rgba(15, 13, 12, 0.92); /* tab bar fade */
   --night-2-a86: rgba(26, 23, 21, 0.86); /* floating tab bar */
   --night-2-a78: rgba(26, 23, 21, 0.78); /* form fields */

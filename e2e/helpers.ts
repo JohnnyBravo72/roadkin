@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { expectReadableOverPhotos } from './overPhotos'
 
 /** Every language the app ships: one per src/i18n/<code>.json, English first. */
 export const LANGUAGE_CODES: string[] = readdirSync(
@@ -436,13 +437,13 @@ export async function expectNothingBehindTabBar(page: Page) {
 /**
  * No accessibility fault axe-core can find: contrast, names, roles, heading order. In English only:
  * the languages share their markup and colours. expectTouchTargets calls it, so every screen whose
- * touch targets are checked gets it too. What axe can't judge (text over photos, whether a name
- * makes sense) stays a check by eye.
+ * touch targets are checked gets it too. Text over photos, which axe
+ * can't judge, is measured in overPhotos.ts; whether a name makes sense stays a check by eye.
  */
 export async function expectAccessible(page: Page) {
   if ((await page.evaluate(() => document.documentElement.lang)) !== 'en') return
-  // About a second a screen: a test that walks many screens gets that time on top of its own limit.
-  test.info().setTimeout(test.info().timeout + 3_000)
+  // A second or two a screen: a test that walks many screens gets that time on top of its own limit.
+  test.info().setTimeout(test.info().timeout + 6_000)
   const { violations } = await new AxeBuilder({ page }).analyze()
   const faults: string[] = []
   for (const { id, help, nodes } of violations) {
@@ -455,6 +456,7 @@ export async function expectAccessible(page: Page) {
     }
   }
   expect(faults, 'accessibility').toEqual([])
+  await expectReadableOverPhotos(page)
 }
 
 function nameHasText(page: Page, selector: string): Promise<boolean> {

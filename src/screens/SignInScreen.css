@@ -18,6 +18,17 @@
   padding-bottom: 22px;
 }
 
+/* Small texts over the clip: muted grey is too faint there. */
+.signin .or,
+.signin .signin__back,
+.signin .signin__hint,
+.signin .signin__switch,
+.signin .signin__fine,
+.signin .signin__emergency a,
+.signin .link-btn:disabled {
+  color: var(--paper-soft);
+}
+
 /* Steps after the first (new account, code, reset): back link and the step's title. */
 .signin__step {
   display: flex;

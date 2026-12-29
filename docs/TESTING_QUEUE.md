@@ -787,3 +787,9 @@ Version 0.9.43 · **Waiting** · your Android phone (Chrome: Settings › Access
 3. On the Map, the credit at the bottom can be read in full above the tab bar, with the two report buttons above it.
 4. Hold SOS: the sheet's buttons can all be read and reached. Close it without sending.
 5. Set the text back to normal.
+
+### 94. Sign in over its clip
+Version 0.9.46 · **Waiting** · either phone, outdoors in daylight if you can
+
+1. Sign out, or open RoadKin in a private window, and watch Sign in for one round of the clip (6 seconds): every text can be read the whole time, also "or" and "New rider?".
+2. The clip still looks like a ride and not just a dark screen. If it is too dark for your taste, say so.
