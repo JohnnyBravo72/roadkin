@@ -1,4 +1,4 @@
--- Ride privacy (M8 task 5, RK-207, RK-208; D38, D50, D95; supabase/migrations/*_ride_privacy.sql): a
+-- Ride privacy (M8 task 5, RK-207, RK-208; D38, D50, D95; supabase/migrations/*_ride_privacy.sql, *_hidden_circle_shift.sql): a
 -- friend gets the shortened route and never a time, a stranger nothing. Runs in CI on every push
 -- (npm run test:db locally, which needs Docker). One transaction, rolled back, so now() stands still.
 --
@@ -9,7 +9,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(37);
+select plan(47);
 
 create function pg_temp.act_as(suffix text, level text default 'aal1') returns void language sql as $$
   select set_config('request.jwt.claims',
@@ -65,6 +65,11 @@ values (pg_temp.rider('8001'), pg_temp.rider('8002'), 'accepted', now());
 insert into public.bikes (id, owner_id, model) values
   ('00000000-0000-4000-a000-000000008001', pg_temp.rider('8001'), 'Test bike');
 
+-- The hidden circle's shift is random: here 100 m north, so the distances below are known. The last
+-- part tries it in every direction, and as large as it gets.
+create temp table drawn as select * from private.ride_circle_shifts where rider_id = pg_temp.rider('8001');
+update private.ride_circle_shifts set metres = 100, direction = 0 where rider_id = pg_temp.rider('8001');
+
 -- 1: 60 steps in one piece. 2: two pieces with a gap, the first one shorter than 500 m. 3: under
 -- 1.5 km. 4: its map is past its 30 days. 5: ended just now. 6: being recorded.
 select pg_temp.saved(1, 3, pg_temp.piece(0, 60), '00000000-0000-4000-a000-000000008001');
@@ -90,7 +95,7 @@ select ok(
   and not has_function_privilege('anon', 'public.rider_ride(uuid)', 'execute'),
   'A visitor can call neither');
 select ok(
-  not has_function_privilege('authenticated', 'private.shared_track(extensions.geography, boolean)', 'execute')
+  not has_function_privilege('authenticated', 'private.shared_track(extensions.geography, boolean, double precision, double precision)', 'execute')
   and not has_function_privilege('authenticated', 'private.can_see_rides(uuid)', 'execute'),
   '...and a rider none of what they are made of');
 select is(
@@ -133,11 +138,11 @@ select is((select bike from public.rider_rides(pg_temp.rider('8001')) limit 1), 
 select is((select bike from public.rider_ride(pg_temp.ride(2))), null,
   '...and one without a bike doesn''t borrow the main bike');
 
--- ---------- 500 m around the start and the end ----------
+-- ---------- at least 500 m around the start and the end ----------
 reset role;
 -- 7: home, 30 steps east, home again halfway, 30 steps west, home. 8: three times around the
 -- neighbourhood, never over 480 m from the start. 9: comes back past home with one long step whose
--- two points are both over 500 m away.
+-- two points are both outside the circle.
 select pg_temp.saved(7, 6, (select extensions.st_makeline(pg_temp.point(x) order by n) from (
   select n, case when n <= 30 then n when n <= 90 then 60 - n else n - 120 end as x
   from generate_series(0, 120) n) p));
@@ -146,17 +151,17 @@ select pg_temp.saved(8, 7, (select extensions.st_makeline(extensions.st_project(
   from generate_series(0, 108) n));
 select pg_temp.saved(9, 8, (select extensions.st_makeline(
     extensions.st_translate(pg_temp.point(x), 0, north) order by n)
-  from (values (1, 0, 0), (2, 10, 0), (3, 20, 0), (4, 20, 0.003), (5, 7, 0.003), (6, -7, 0.003),
+  from (values (1, 0, 0), (2, 10, 0), (3, 20, 0), (4, 20, 0.003), (5, 13, 0.003), (6, -13, 0.003),
     (7, -20, 0.003), (8, -30, 0.003)) p(n, x, north)));
 set local role authenticated;
-select ok(pg_temp.nearest(1, 0) between 500 and 700, 'The route starts about 500 m on');
-select ok(pg_temp.nearest(1, 60) between 500 and 700, '...and ends as far before the end');
+select ok(pg_temp.nearest(1, 0) between 500 and 900, 'The route starts over 500 m on');
+select ok(pg_temp.nearest(1, 60) between 500 and 900, '...and ends as far before the end');
 select ok(pg_temp.nearest(1, 30) < 30, '...and is there in between');
 select ok(
   (select jsonb_array_length(track) from public.rider_ride(pg_temp.ride(2))) = 1
   and pg_temp.nearest(2, 0) > 5000,
   'A first piece under 500 m goes as a whole, and the rest is taken from the next one');
-select ok(pg_temp.nearest(7, 0) between 500 and 700,
+select ok(pg_temp.nearest(7, 0) between 500 and 900,
   'A ride that passes home halfway: nothing within 500 m of home, there either');
 select is((select jsonb_array_length(track) from public.rider_ride(pg_temp.ride(7))), 2,
   '...and the two halves aren''t joined past it');
@@ -181,6 +186,71 @@ select is((select jsonb_array_length(track) from public.rider_ride(pg_temp.ride(
   '...in its pieces, with nothing across the gap');
 select ok(pg_temp.nearest(7, 0) < 5, '...the way past home too');
 select ok((select track is not null from public.rider_ride(pg_temp.ride(8))), '...and the loop');
+
+-- ---------- the circle's middle isn't home ----------
+reset role;
+select ok(
+  (select metres between 100 and 250 and direction >= 0 and direction < 2 * pi() from drawn),
+  'Every new rider gets a shift of 100 to 250 m');
+select is(
+  (select count(distinct (metres, direction))::int from private.ride_circle_shifts
+   where rider_id::text like '00000000-0000-4000-8000-00000000800%'), 4, '...each their own');
+select ok(
+  not exists (
+    select 1 from unnest(array['anon', 'authenticated', 'service_role']) r,
+      unnest(array['select', 'insert', 'update', 'delete']) p
+    where has_table_privilege(r, 'private.ride_circle_shifts', p))
+  and (select relrowsecurity from pg_class where oid = 'private.ride_circle_shifts'::regclass),
+  'Nobody can read or change it');
+select is(
+  (select array_agg(p.oid::regprocedure::text order by p.oid::regprocedure::text) from pg_proc p
+   where p.prosrc ilike '%ride_circle_shifts%'),
+  array['private.add_ride_circle_shift()', 'rider_ride(uuid)'],
+  '...and only the shared route is made with it: no other function, the export included');
+
+-- What a friend gets of a track with this shift, and how far it stays from a point.
+create function pg_temp.shared(track extensions.geometry, metres double precision, degrees integer)
+returns extensions.geography language sql as $$
+  select extensions.st_setsrid(extensions.st_geomfromgeojson(jsonb_build_object(
+    'type', 'MultiLineString', 'coordinates', private.shared_track(
+      extensions.st_multi(shared.track)::extensions.geography, true, shared.metres, radians(shared.degrees)
+    ))::text), 4326)::extensions.geography
+$$;
+-- A ride of 3 km from home towards this compass direction, a point every 20 m.
+create function pg_temp.away(degrees integer) returns extensions.geometry language sql as $$
+  select extensions.st_makeline(extensions.st_project(
+    pg_temp.point(0)::extensions.geography, n * 20, radians(away.degrees))::extensions.geometry order by n)
+  from generate_series(0, 150) n
+$$;
+create temp table tried as
+  select shift, way, metres,
+    extensions.st_distance(pg_temp.shared(pg_temp.away(way), metres, shift), pg_temp.point(0)::extensions.geography) as home,
+    extensions.st_distance(pg_temp.shared(pg_temp.away(way), metres, shift),
+      extensions.st_project(pg_temp.point(0)::extensions.geography, 3000, radians(way))) as far_end
+  from generate_series(0, 315, 45) shift, generate_series(0, 315, 45) way, unnest(array[100, 250]) metres;
+select is((select count(*)::int from tried where home >= 505 and far_end >= 505), 128,
+  'Whichever way the circle moved and the ride went, both ends stay over 500 m inside');
+select ok((select max(home) - min(home) > 400 from tried where metres = 250 and shift = 90),
+  '...but not the same distance on every side: the middle of what is hidden isn''t home');
+select ok(
+  extensions.st_distance(
+    extensions.st_centroid(extensions.st_collect(p.spot::extensions.geometry))::extensions.geography,
+    pg_temp.point(0)::extensions.geography) > 100,
+  'Someone who takes the middle of where eight rides begin to show misses home by over 100 m')
+from (select extensions.st_project(pg_temp.point(0)::extensions.geography, home, radians(way)) as spot
+  from tried where metres = 250 and shift = 90) p;
+select is(
+  private.shared_track(extensions.st_multi(pg_temp.away(0))::extensions.geography, true, null, null), null,
+  'Without a shift: no route at all');
+
+set local role authenticated;
+select pg_temp.act_as('8001');
+update public.profiles set hide_ride_ends = true where id = pg_temp.rider('8001');
+select pg_temp.act_as('8002');
+select set_config('test.first_look', (select track::text from public.rider_ride(pg_temp.ride(1))), true);
+select is((select track::text from public.rider_ride(pg_temp.ride(1))), current_setting('test.first_look'),
+  'Opened again, the same part is hidden: nothing to average');
+select throws_ok($$ select * from private.ride_circle_shifts $$, '42501', null, 'A friend can''t read the shift');
 
 -- ---------- nobody else ----------
 select pg_temp.act_as('8003');
