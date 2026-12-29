@@ -153,7 +153,7 @@ for (const lang of LANGUAGE_CODES) {
       await expect(page.locator('.podium__step')).toHaveCount(quests.length)
       if (layout) await expect(page.locator('.podium')).toHaveClass(layout)
       else {
-        await expect(page.locator('.podium-none .art')).toBeVisible()
+        await expect(page.locator('.podium-none .finish-route')).toBeVisible()
         await expect(page.locator('.podium-card__all')).toHaveCount(0)
       }
       await expect(page.locator('[aria-busy="true"]')).toHaveCount(0)

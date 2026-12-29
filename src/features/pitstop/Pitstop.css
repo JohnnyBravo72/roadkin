@@ -243,9 +243,68 @@
   display: grid;
 }
 
-.photo-tile__body .service-tile__count {
+/* An odd one at the end takes the whole row: no hole beside it. */
+.service-tiles > li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.service-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--night-2);
+  color: var(--paper);
+  text-decoration: none;
+}
+
+.service-tile:active {
+  transform: scale(var(--press-scale));
+}
+
+.service-tile .pitstop-art {
+  padding: 14px 10px 0;
+  /* The drawing itself is at most 220 px wide. */
+  max-width: 240px;
+}
+
+/* A category's own cover (Admin) in the drawing's place. */
+.service-tile__cover {
+  display: block;
+  width: 100%;
+  height: 92px;
+  object-fit: cover;
+}
+
+/* The name right under the drawing, over the whole width; the count and the arrow at the bottom. */
+.service-tile__body {
+  display: grid;
+  flex: 1;
+  grid-template: 1fr auto / 1fr auto;
+  align-items: center;
+  gap: 2px 8px;
+  min-width: 0;
+  padding: 0 14px 12px;
+}
+
+.service-tile__body b {
+  align-self: start;
+  grid-column: 1 / -1;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.service-tile__count {
   color: var(--paper-soft);
   font-size: var(--fs-body-s);
+}
+
+.service-tile__next {
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
 }
 
 /* Top's first three: the first in the middle and highest. The order read out stays 1, 2, 3. */
@@ -267,19 +326,12 @@
   min-height: 72px;
 }
 
-/* Nobody yet: a small cup beside the line, and no "See all" of an empty list. */
+/* Nobody yet: the way to the finish above the line, and no "See all" of an empty list. */
 .podium-none {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 14px;
   padding-bottom: 10px;
-}
-
-.podium-none .art {
-  flex: none;
-  width: 96px;
-  height: 84px;
-  border-radius: var(--r-md);
 }
 
 .podium-card__all {

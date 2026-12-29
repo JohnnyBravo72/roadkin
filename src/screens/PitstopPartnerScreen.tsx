@@ -8,11 +8,11 @@ import { partnerLogoUrl, pitstopPartner, type PitstopPartner } from '../lib/api/
 import { partnerQuests, type QuestCard } from '../lib/api/quests'
 import { Km } from '../features/pitstop/LookFrom'
 import { useLookFrom } from '../features/pitstop/useLookFrom'
-import { categoryArt } from '../components/art/drawings'
 import { openState } from '../features/pitstop/hours'
 import { HoursTable, OpenChip } from '../features/pitstop/OpeningHours'
 import { useLiveNow } from '../features/live/liveContext'
 import { Sponsored } from '../features/pitstop/Sponsored'
+import { PitstopArt } from '../features/pitstop/PitstopArt'
 import { PlaceActions } from '../features/pitstop/PlaceActions'
 import { nearestFirst } from '../features/pitstop/services'
 import { useCategories } from '../features/pitstop/useCategories'
@@ -80,7 +80,10 @@ export function PitstopPartnerScreen() {
       hero={{
         photo: cover ? partnerLogoUrl(cover) : null,
         // Its category's drawing, once it is known there is no cover.
-        art: partner === undefined || !categories ? null : categoryArt(partner?.category ?? ''),
+        art:
+          partner === undefined || !categories ? null : (
+            <PitstopArt slug={partner?.category ?? ''} />
+          ),
       }}
     >
       {failed ? (

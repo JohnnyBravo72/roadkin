@@ -415,6 +415,12 @@
   margin-top: calc(146px - var(--touch-min) + 14px);
 }
 
+/* Pitstop's drawings: whole, on the page itself, between the first row and the name. */
+.has-own-art .sub-hero > * {
+  position: absolute;
+  inset: calc(var(--first-row) + var(--touch-min) + 4px) 0 auto;
+}
+
 /* A page's facts under its name, as chips: how far, open now, km, stops, points. */
 .fact-chips {
   display: flex;

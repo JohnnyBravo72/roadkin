@@ -7,12 +7,12 @@ import { shownCategories } from '../../lib/api/categories'
 import { partnerLogoUrl, pitstopPartners } from '../../lib/api/partners'
 import { placeCounts } from '../../lib/api/places'
 import { inLanguage } from '../quests/questText'
-import { Art } from '../../components/art/Art'
-import { categoryArt } from '../../components/art/drawings'
+import { PitstopArt } from './PitstopArt'
 import { serviceRows, type ServiceRow } from './services'
 
 /**
- * Pitstop's Services (M12 task 2, RK-192): a tile, with its cover or artwork, for each category
+ * Pitstop's Services (M12 task 2, RK-192): a tile (its cover or drawing on top,
+ * name, count and arrow on clean space below) for each category
  * with partners or, without any, OpenStreetMap places, and how many; a category with neither isn't listed (D58). Readable
  * signed out (D32).
  */
@@ -68,15 +68,20 @@ export function ServicesSection() {
         <ul className="service-tiles">
           {rows.map(({ category, count }) => (
             <li key={category.slug}>
-              <Link to={pitstopServicePath(category.slug)} className="photo-tile service-tile">
+              <Link to={pitstopServicePath(category.slug)} className="service-tile">
                 {category.coverPath ? (
-                  <img src={partnerLogoUrl(category.coverPath)} alt="" />
+                  <img
+                    className="service-tile__cover"
+                    src={partnerLogoUrl(category.coverPath)}
+                    alt=""
+                  />
                 ) : (
-                  <Art name={categoryArt(category.slug)} />
+                  <PitstopArt slug={category.slug} />
                 )}
-                <span className="photo-tile__body">
+                <span className="service-tile__body">
                   <b>{inLanguage(category.name, i18n.language)}</b>
                   <span className="service-tile__count num">{number.format(count)}</span>
+                  <Icon name="next" className="service-tile__next" />
                 </span>
               </Link>
             </li>
