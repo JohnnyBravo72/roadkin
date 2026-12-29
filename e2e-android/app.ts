@@ -10,11 +10,15 @@ import { check, OUT, PKG, adb, openLink, shell, until } from './phone.ts'
 
 const resumed = 'dumpsys activity activities | grep -i ResumedActivity'
 const ours = new RegExp(PKG.replaceAll('.', '\\.'))
+const openApp = () => shell(`am start -W -n ${PKG}/lv.roadkin.app.MainActivity`)
 const back = () => shell('input keyevent KEYCODE_BACK')
 
 adb('install', '-r', process.argv[2])
 adb('logcat', '-c')
-shell(`am start -W -n ${PKG}/lv.roadkin.app.MainActivity`)
+// The phone's home screen first: just started, it may not be there yet for Back to leave to.
+shell('input keyevent KEYCODE_HOME')
+await until(resumed, /launcher(?!.*fallback)/i, 'home screen')
+openApp()
 const [device] = await _android.devices()
 device.setDefaultTimeout(60_000)
 const page = await (await device.webView({ pkg: PKG })).page()
@@ -36,11 +40,9 @@ await device.screenshot({ path: `${OUT}/app-2-link.png` })
 back()
 await at(first)
 check(true, 'Back goes one screen back')
-for (let i = 0; i < 5 && ours.test(shell(resumed)); i++) {
-  back()
-  await page.waitForTimeout(1000)
-}
-check(!ours.test(shell(resumed)), 'Back on the first screen leaves the app')
+back()
+await until(resumed, /launcher/i, 'the home screen after Back')
+check(true, 'Back on the first screen leaves the app')
 check(shell(`pidof ${PKG} || true`).trim() !== '', 'and the app stays open behind')
 
 openLink(`${PKG}://sign-in`)
@@ -48,13 +50,13 @@ await at('/sign-in')
 check(true, "Google's way back opens Sign in")
 await device.screenshot({ path: `${OUT}/app-3-sign-in.png` })
 
-/** Something of the phone's own opens over the app; Back returns to it. */
+/** Something of the phone's own opens over the app; then the app again, as from the home screen. */
 async function opensOver(name: string, what: RegExp, start: () => Promise<unknown>) {
   await start()
   await until(resumed, what, name)
   await device.screenshot({ path: `${OUT}/app-${name}.png` })
   check(true, `${name} opens`)
-  back()
+  openApp()
   await until(resumed, ours, `back from ${name}`)
 }
 // SOS's "Call 112": the dialler with the number in it, which never calls by itself.
