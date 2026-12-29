@@ -93,7 +93,7 @@ function BadgeLists() {
       {badges.length === 0 ? <p className="screen-note">{t('admin.badges.none')}</p> : null}
       {groups.map((group) => (
         <div key={group.key} className="admin-section">
-          <h3 className="eyebrow">{group.title}</h3>
+          <h2 className="eyebrow">{group.title}</h2>
           <ul className="card card--flush row-list">{group.list.map(row)}</ul>
         </div>
       ))}

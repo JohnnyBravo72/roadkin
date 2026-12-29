@@ -1,4 +1,5 @@
-import { expect, type Locator, type Page } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
@@ -379,6 +380,42 @@ export async function expectNothingBehindTabBar(page: Page) {
 }
 
 /**
+ * No accessibility fault axe-core can find: contrast, names, roles, heading order. In English only:
+ * the languages share their markup and colours. expectTouchTargets calls it, so every screen whose
+ * touch targets are checked gets it too. What axe can't judge (text over photos, whether a name
+ * makes sense) stays a check by eye.
+ */
+export async function expectAccessible(page: Page) {
+  if ((await page.evaluate(() => document.documentElement.lang)) !== 'en') return
+  // About a second a screen: a test that walks many screens gets that time on top of its own limit.
+  test.info().setTimeout(test.info().timeout + 3_000)
+  const { violations } = await new AxeBuilder({ page }).analyze()
+  const faults: string[] = []
+  for (const { id, help, nodes } of violations) {
+    for (const { target, html } of nodes) {
+      // axe counts text hidden from screen readers as part of what the name must contain (a row's
+      // "1" beside "Friends, 1 request"): only the rest has to be in it.
+      if (id === 'label-content-name-mismatch' && (await nameHasText(page, target.join(' '))))
+        continue
+      faults.push(`${id} (${help}): ${html.slice(0, 200)}`)
+    }
+  }
+  expect(faults, 'accessibility').toEqual([])
+}
+
+function nameHasText(page: Page, selector: string): Promise<boolean> {
+  return page
+    .locator(selector)
+    .first()
+    .evaluate((el) => {
+      const copy = el.cloneNode(true) as HTMLElement
+      copy.querySelectorAll('[aria-hidden="true"]').forEach((hidden) => hidden.remove())
+      const plain = (text: string | null) => (text ?? '').trim().toLowerCase().replace(/\s+/g, ' ')
+      return plain(el.getAttribute('aria-label')).includes(plain(copy.textContent))
+    })
+}
+
+/**
  * Every reachable button and link has a touch target of at least 44 × 44 px: hit-testing
  * 22 px above, below, left and right of its centre must still land on the control
  * (this counts invisible hit areas such as .hit::after). Inert UI is skipped.
@@ -400,6 +437,7 @@ export async function expectTouchTargets(page: Page) {
       }),
     )
     .toBe(true)
+  await expectAccessible(page)
   const failures = await page.evaluate(async () => {
     const MIN = 44
     const half = MIN / 2 - 0.5

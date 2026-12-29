@@ -1172,7 +1172,7 @@
     "add": "Pievienot motociklu",
     "main": "Galvenais",
     "setMain": "Padarīt par galveno",
-    "setMainLabel": "Padarīt {{name}} par galveno motociklu",
+    "setMainLabel": "Padarīt par galveno: {{name}}",
     "madeMain": "{{name}} tagad ir tavs galvenais motocikls.",
     "mainNote": "Galvenais motocikls redzams uz pogas Brauciens un sākumā. Ja braucienam izvēlies citu, galvenais nemainās.",
     "isMainNote": "Šis ir tavs galvenais motocikls: tas redzams uz pogas Brauciens un sākumā.",

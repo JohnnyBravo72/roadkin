@@ -64,7 +64,9 @@ export function YearCalendar() {
                     sheet.open(<MonthSheet title={`${name} ${year}`} days={ridden} />, { label })
                   }
                 >
-                  <b>{new Intl.DateTimeFormat(lang, { month: 'short' }).format(at)}</b>
+                  <b aria-hidden="true">
+                    {new Intl.DateTimeFormat(lang, { month: 'short' }).format(at)}
+                  </b>
                   <span className="year__days">
                     {all.map((day, index) => (
                       <i

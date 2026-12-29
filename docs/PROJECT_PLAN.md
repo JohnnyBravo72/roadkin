@@ -939,6 +939,7 @@ Newest first. The tables above hold the decisions themselves.
 
 | Date | Decided |
 |---|---|
+| 29 Dec 2026 | **Accessibility pass, part 1** (M13 task 4, 0.9.38). The free checker axe-core (tests only) now runs wherever the tests check touch targets, in English: contrast, names, roles, heading order. It found little: "Set as main" and "Add friend" had spoken names without the words on the button, so voice control couldn't find them (changed in EN, LV and RU where needed), and one admin heading skipped a level. Still by eye: text over photos, a screen reader on both phones, large system text; and the error and empty states |
 | 29 Dec 2026 | **Record stays admin-only** (project owner). In four recordings RoadKin was on screen 3 %, 56 %, 10 % and under 1 % of the time, and real riders will do the same. What is already built in Record gets finished; **no new recording features** for now. A real Android and iPhone app that records with the phone locked is planned, not built: `docs/NATIVE_APP_PLAN.md`, waiting for the project owner's decision. Work goes on with M13 |
 | 28 Dec 2026 | **Pending review: D95, ride privacy** (M8 task 5, 0.9.36). Its migration lets friends read rides once a rider turns that on; the project owner gave the OK on 29 Dec 2026, with the 500 m circle around the start and the end |
 | 28 Dec 2026 | **Pending review: D96, rings and the year calendar** (M8 task 6, 0.9.34, only for riders who may record) |

@@ -735,3 +735,9 @@ Version 0.9.37 · **Waiting** · any phone, parked
 
 1. Settings › About, five taps on the version, Start recording. Lock the phone at once for 2 minutes, unlock it and tap Stop.
 2. The report says how much of the time RoadKin was on screen, and checks 1 and 2 say "Not enough time on screen to judge" with that percentage, never PASS.
+
+### 88. With the phone reading aloud
+Version 0.9.38 · **Waiting** · Android with TalkBack, or iPhone with VoiceOver (Settings › Accessibility), in Latvian
+
+1. Garāža with two bikes: the button under the second one is read as "Padarīt par galveno" and the bike's name.
+2. Go through Sākums, Brauciens and Karte by swiping: every button is read with a name that makes sense, and SOS can be found on each. Write down what is unclear.

@@ -143,9 +143,7 @@ describe("a ride's page", () => {
     const rows = within(riders).getAllByRole('listitem')
     expect(rows[0]).toHaveTextContent('Elīna Kalna')
     expect(rows[0]).toHaveTextContent('Leads the ride')
-    expect(
-      within(rows[0]).getByRole('button', { name: 'Add Elīna Kalna as a friend' }),
-    ).toBeVisible()
+    expect(within(rows[0]).getByRole('button', { name: 'Add friend: Elīna Kalna' })).toBeVisible()
     expect(rows[1]).toHaveTextContent('Kaspars')
     expect(rows[1]).toHaveTextContent('BMW R 1250 GS')
     expect(rows[1]).toHaveTextContent('Friend')
@@ -284,11 +282,11 @@ describe("a ride's page", () => {
   it('sends a friend request from the rider list', async () => {
     kinApi.sendKinRequest.mockResolvedValue({ ok: true, value: { result: 'requested' } })
     renderAt('/ride/r1')
-    const add = await screen.findByRole('button', { name: 'Add Elīna Kalna as a friend' })
+    const add = await screen.findByRole('button', { name: 'Add friend: Elīna Kalna' })
     await act(async () => fireEvent.click(add))
     expect(kinApi.sendKinRequest).toHaveBeenCalledWith('u2')
     expect(await screen.findByText('Request sent to Elīna Kalna.')).toBeVisible()
-    expect(screen.queryByRole('button', { name: 'Add Elīna Kalna as a friend' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Add friend: Elīna Kalna' })).toBeNull()
   })
 
   it("copies an everyone ride's link to the app's root", async () => {

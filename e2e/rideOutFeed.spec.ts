@@ -267,7 +267,7 @@ test('a rider asks to join on the bike picked, withdraws, adds a rider as a frie
   await expect(page.getByRole('button', { name: 'Ask to join' })).toBeVisible()
 
   // Add friend from the rider list.
-  await riders.getByRole('button', { name: `Add ${BRUNO.display_name} as a friend` }).click()
+  await riders.getByRole('button', { name: `Add friend: ${BRUNO.display_name}` }).click()
   await expect(toastRegion(page)).toContainText(`Request sent to ${BRUNO.display_name}.`)
   await expect(riders.getByRole('listitem').nth(1)).toContainText('Request sent')
   expect(kin.calls.find((call) => call.fn === 'send_kin_request')?.body).toEqual({
