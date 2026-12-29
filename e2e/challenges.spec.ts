@@ -177,7 +177,7 @@ test('from a quest, a rider challenges friends with a deadline', async ({ page, 
 
 const CASTLES = officialRow('castle-month', {
   title: { en: 'Castle month', lv: 'Piļu mēnesis' },
-  summary: { en: 'Two castle quests this month.', lv: 'Divi piļu uzdevumi šomēnes.' },
+  summary: { en: 'Two castle quests this month.', lv: 'Divas piļu misijas šomēnes.' },
   goal: 'quests_in_theme',
   theme_name: { en: 'Castles', lv: 'Pilis' },
   host_name: 'Motoklubs',

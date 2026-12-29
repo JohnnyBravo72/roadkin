@@ -53,7 +53,7 @@ export function QuestLibraryRoute({ quest }: { quest: Quest }) {
           <li>
             <Link to={adminRoutePath(route.id)} className="admin-partner">
               <b>{route.title[lang] ?? route.title.en ?? t('admin.quests.untitled')}</b>
-              <small>{t(`admin.quests.status.${route.status}`)}</small>
+              <small>{t(`admin.routes.status.${route.status}`)}</small>
             </Link>
           </li>
         </ul>

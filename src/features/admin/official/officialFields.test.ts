@@ -4,7 +4,7 @@ import { officialError } from './officialFields'
 
 const fields = (extra: Partial<OfficialFields> = {}): OfficialFields => ({
   title: { en: 'Castle month', lv: 'Piļu mēnesis' },
-  summary: { en: 'Two castle quests.', lv: 'Divi piļu uzdevumi.' },
+  summary: { en: 'Two castle quests.', lv: 'Divas piļu misijas.' },
   goal: 'quests',
   goalValue: 2,
   themeId: null,

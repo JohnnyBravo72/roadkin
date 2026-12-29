@@ -2205,6 +2205,11 @@
         "how": "Tap the map along the road, from the start to the end. The points are joined by straight lines, so mark every bend that matters. Drag a point to move it, tap it to remove it.",
         "save": "Save the line",
         "replaces": "This route has a line from a GPX file. Saving a drawn one replaces it."
+      },
+      "status": {
+        "draft": "Draft",
+        "published": "Published",
+        "archived": "Archived"
       }
     },
     "badges": {

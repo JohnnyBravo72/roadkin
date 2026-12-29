@@ -64,7 +64,7 @@ function RouteList() {
               <Link to={adminRoutePath(route.id)} className="admin-partner">
                 <b>{route.title[lang] ?? route.title.en ?? t('admin.quests.untitled')}</b>
                 <small>
-                  {t(`admin.quests.status.${route.status}`)}
+                  {t(`admin.routes.status.${route.status}`)}
                   {route.routeKm !== null
                     ? ` · ${t('garage.km', { km: route.routeKm.toLocaleString(i18n.language) })}`
                     : ''}

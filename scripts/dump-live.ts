@@ -4,7 +4,7 @@
  *   npm run dump:live
  *
  * One JSON file per table in backups/{time}/, which Git ignores: the rows are riders' personal
- * data and never leave this computer. Delete old folders once the migration has proved itself.
+ * data and never leave this computer. Copies older than 14 days are deleted first, never the newest.
  *
  * `supabase db dump` needs Docker, which this project's computer doesn't have, so this reads
  * through `supabase db query --read-only`. It covers the schemas public and private and the
@@ -12,13 +12,19 @@
  * Supabase's own tables (auth, storage, cron) and Storage files. Our migrations don't touch them.
  */
 import { execFileSync, execSync } from 'node:child_process'
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { oldDumps } from './old-dumps.ts'
 
 const folder = join('backups', new Date().toISOString().slice(0, 19).replaceAll(':', '-'))
 
 // Refuse to write anywhere Git could pick it up.
 execFileSync('git', ['check-ignore', '--quiet', join(folder, 'probe.json')])
+mkdirSync('backups', { recursive: true })
+for (const name of oldDumps(readdirSync('backups'), Date.now())) {
+  rmSync(join('backups', name), { recursive: true })
+  console.log(`Deleted the copy of ${name}: older than 14 days`)
+}
 mkdirSync(folder, { recursive: true })
 
 /** One read-only statement; the answer's rows. */

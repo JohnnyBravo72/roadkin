@@ -34,7 +34,7 @@ RoadKin is a motorcycle riders' app with five tabs (Home · Quest · Ride · Map
   - `npx supabase gen types typescript --remote > src/lib/database.types.ts`: regenerate DB types after a push
   - `npx supabase db query --remote --read-only "<sql>"`: read-only checks against the hosted project
 - `npm run build:android`: the page for the Android test app, copied into `android/`; the APK itself is built by `.github/workflows/android.yml` (no Android SDK here), download with `gh run download` into `builds/` (git-ignored)
-- `npm run dump:live`: saves every row of our own tables on the hosted project into `backups/` (git-ignored, personal data, never shared)
+- `npm run dump:live`: saves every row of our own tables on the hosted project into `backups/` (git-ignored, personal data, never shared); first deletes copies older than 14 days, never the newest
 - `gh pr create`, `gh pr checks <number> --watch`: open a pull request and follow its CI (`gh` is signed in as the repo's owner; see Guardrails)
 
 ## How to work in this repo
