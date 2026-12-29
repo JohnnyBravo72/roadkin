@@ -4,7 +4,6 @@ import { bike, isoDay, mockGarageServer, serviceItem, type GarageServer } from '
 import {
   collectErrors,
   expectNoHorizontalOverflow,
-  expectSettled,
   expectTouchTargets,
   expectWordsFit,
   LANGUAGE_CODES,
@@ -23,7 +22,7 @@ import { mockSupabaseAuth, RIDER, startSignedIn } from './supabaseMock'
  * with Done, Home's Garage card, the Ride button's icon and Privacy › My bikes, at 390×844 and on
  * a small phone in every language. A fake Supabase answers (garageMock.ts).
  */
-test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
+test.use({ storageState: { cookies: [], origins: [] } })
 
 const h1 = (page: Page) => page.getByRole('heading', { level: 1 })
 
@@ -277,8 +276,6 @@ test.describe('Service, Home and the Ride button (390×844)', () => {
 
     await page.getByRole('link', { name: 'Add service item' }).click()
     await expect(h1(page)).toHaveText('Add service item')
-    // A forced tap doesn't wait for the screen to stop sliding, and would land beside the choice.
-    await expectSettled(page)
     await page.getByRole('radio', { name: 'Oil' }).check({ force: true })
     await page.getByLabel('Km', { exact: true }).fill('6 000')
     await page.getByLabel('Months', { exact: true }).fill('12')

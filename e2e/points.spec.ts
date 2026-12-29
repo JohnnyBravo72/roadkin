@@ -20,7 +20,7 @@ import { mockSupabaseAuth, startSignedIn } from './supabaseMock'
  * bar to the next, the balance, this year's points and the history, and How points work (D27).
  * What earns points is the database's rule (supabase/tests/points.test.sql).
  */
-test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
+test.use({ storageState: { cookies: [], origins: [] } })
 
 const HISTORY: PointsRow[] = [
   {

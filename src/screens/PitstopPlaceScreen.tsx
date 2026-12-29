@@ -7,11 +7,11 @@ import { SubScreen } from '../components/screen/SubScreen'
 import { PLACE_KINDS, placesOf, type OsmPlace, type PlaceKind } from '../lib/api/places'
 import { Km } from '../features/pitstop/LookFrom'
 import { useLookFrom } from '../features/pitstop/useLookFrom'
-import { categoryArt } from '../components/art/drawings'
 import { partnerLogoUrl } from '../lib/api/partners'
 import { openState, osmWeek } from '../features/pitstop/hours'
 import { HoursTable, OpenChip } from '../features/pitstop/OpeningHours'
 import { useLiveNow } from '../features/live/liveContext'
+import { PitstopArt } from '../features/pitstop/PitstopArt'
 import { OsmCredit } from '../features/pitstop/OsmCredit'
 import { PlaceActions } from '../features/pitstop/PlaceActions'
 import { useCategories } from '../features/pitstop/useCategories'
@@ -60,7 +60,7 @@ export function PitstopPlaceScreen() {
       fallback={category ? pitstopServicePath(category.slug) : paths.pitstop}
       hero={{
         photo: category?.coverPath ? partnerLogoUrl(category.coverPath) : null,
-        art: categories ? categoryArt(category?.slug ?? '') : null,
+        art: categories ? <PitstopArt slug={category?.slug ?? ''} /> : null,
       }}
     >
       {!isKind(kind) || place === null ? (

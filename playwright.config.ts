@@ -35,6 +35,10 @@ export default defineConfig({
     // every-screen tests time out. The screenshot and error-context.md show the page as it failed.
     trace: { mode: 'retain-on-failure', screenshots: false, snapshots: false, sources: true },
     screenshot: 'only-on-failure',
+    // No screen is ever caught halfway through its slide or fade (project owner, 29 Dec 2026): the
+    // app switches its motion off for riders who ask for less. A test about motion itself turns it
+    // back on: test.use({ reducedMotion: 'no-preference' }).
+    reducedMotion: 'reduce',
   },
   projects: [
     {

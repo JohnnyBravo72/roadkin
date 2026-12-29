@@ -18,8 +18,6 @@ import { coastQuest } from './questsMock'
  * page; Bike evacuation's numbers first. Signed out, as Pitstop is readable without an account
  * (D32).
  */
-test.use({ reducedMotion: 'reduce' })
-
 const RIGA = { latitude: 56.9496, longitude: 24.1052 }
 const COPYRIGHT = 'https://www.openstreetmap.org/copyright'
 
@@ -85,8 +83,11 @@ test('Services lists partners and, without any, OpenStreetMap places, without a 
   ])
   await expect(page.locator('.service-tile__count')).toHaveText(['3', '1', '1', '1'])
   // No cover: each has its own drawing.
-  for (const [index, art] of ['cafe', 'bed', 'shop', 'tow'].entries()) {
-    await expect(page.locator('.service-tile .art').nth(index)).toHaveAttribute('data-art', art)
+  for (const [index, art] of ['eat', 'stay', 'shop', 'tow'].entries()) {
+    await expect(page.locator('.service-tile .pitstop-art').nth(index)).toHaveAttribute(
+      'data-art',
+      art,
+    )
   }
   // No tile for a category with neither (Moto schools has only a draft, Rent and Service nothing).
   await expect(page.getByText('Moto schools')).toHaveCount(0)
@@ -136,7 +137,13 @@ test("the admin's categories: their order, names and covers; a hidden one is gon
   const errors = collectErrors(page)
   await startInLanguage(page, 'en')
   const rows = categoryRows().map((c) =>
-    c.slug === 'stay' ? { ...c, hidden: true } : c.slug === 'tow' ? { ...c, position: 0 } : c,
+    c.slug === 'stay'
+      ? { ...c, hidden: true }
+      : c.slug === 'tow'
+        ? { ...c, position: 0 }
+        : c.slug === 'shop'
+          ? { ...c, cover_path: 'categories/shop/1766000000000.webp' }
+          : c,
   )
   rows.push({
     slug: 'tyres',
@@ -157,7 +164,15 @@ test("the admin's categories: their order, names and covers; a hidden one is gon
   )
   await page.goto('/pitstop')
   await expect(tiles(page)).toHaveText(['Bike evacuation', 'Places to eat', 'Shops', 'Tyres'])
-  await expect(page.locator('.service-tile img')).toHaveAttribute('src', /categories\/tyres\//)
+  // A cover takes the drawing's place, also where the category has a drawing of its own.
+  for (const [name, cover] of [
+    ['Shops', /categories\/shop\//],
+    ['Tyres', /categories\/tyres\//],
+  ] as const) {
+    const tile = page.locator('.service-tile').filter({ hasText: name })
+    await expect(tile.locator('.service-tile__cover')).toHaveAttribute('src', cover)
+    await expect(tile.locator('.pitstop-art')).toHaveCount(0)
+  }
   await page.getByRole('link', { name: /^Tyres/ }).click()
   await expect(page.getByRole('heading', { name: 'Tyres', level: 1 })).toBeVisible()
   await expect(page.locator('.sub-hero img')).toHaveAttribute('src', /categories\/tyres\//)
@@ -260,9 +275,9 @@ test("without a cover, a category an admin added has the neutral drawing, on its
   await mockPitstop(page, [tyres], { categories: rows })
   await page.goto('/pitstop')
   const tile = page.locator('.service-tile').filter({ hasText: 'Tyres' })
-  await expect(tile.locator('.art')).toHaveAttribute('data-art', 'sign')
+  await expect(tile.locator('.pitstop-art')).toHaveAttribute('data-art', 'signpost')
   await page.goto('/pitstop/partners/p-tyres')
-  await expect(page.locator('.sub-hero .art')).toHaveAttribute('data-art', 'sign')
+  await expect(page.locator('.sub-hero .pitstop-art')).toHaveAttribute('data-art', 'signpost')
   await expectWordsFit(page)
 })
 
@@ -406,6 +421,141 @@ test('Services that fail to load say so, and Try again works', async ({ page }) 
   await page.getByRole('button', { name: 'Try again' }).click()
   await expect(tiles(page)).toHaveCount(4)
 })
+
+/** Every category filled, and one an admin added: nine, so the last tile stands alone in its row. */
+async function startFull(page: Page, lang: string, extra: boolean) {
+  await startInLanguage(page, lang)
+  const rows = categoryRows()
+  if (extra) {
+    rows.push({
+      slug: 'clothing-repair',
+      name: {
+        en: 'Motorcycle clothing and helmet repair workshops',
+        lv: 'Motociklistu apģērbu un aizsargķiveru remontdarbnīcas',
+        ru: 'Мастерские по ремонту мотоэкипировки и шлемов',
+      },
+      icon: 'moto',
+      cover_path: null,
+      position: 9,
+      hidden: false,
+      osm_kind: null,
+    })
+  }
+  const partners = rows.map((row) =>
+    partner({ id: `p-${row.slug}`, category: row.slug, name: `Partneris ${row.position}` }),
+  )
+  const own = partners.filter((one) => one.category !== 'shop' && one.category !== 'eat')
+  await mockPitstop(page, own, { places: PLACES, categories: rows })
+}
+
+for (const lang of LANGUAGE_CODES) {
+  for (const width of [360, 412]) {
+    test(`the drawings at ${width} px: edge to edge, clear of the text, no hole at the end (${lang})`, async ({
+      page,
+    }, testInfo) => {
+      // Two Pitstops and four pages, with a screenshot of each.
+      test.slow()
+      await page.setViewportSize({ width, height: 860 })
+      for (const extra of [false, true]) {
+        await startFull(page, lang, extra)
+        await page.goto('/pitstop')
+        const tile = page.locator('.service-tile')
+        await expect(tile).toHaveCount(extra ? 9 : 8)
+        // Every tile says how many.
+        await expect(page.locator('.service-tile__count')).toHaveText(
+          extra
+            ? ['3', '1', '1', '1', '1', '1', '1', '1', '1']
+            : ['3', '1', '1', '1', '1', '1', '1', '1'],
+        )
+        await expect(page.locator('.finish-route')).toBeVisible()
+        await page.evaluate(() => document.fonts.ready)
+        const faults = await tile.evaluateAll(async (tiles) => {
+          const out: string[] = []
+          for (const el of tiles) {
+            const name = el.querySelector('b')!.textContent
+            const box = el.getBoundingClientRect()
+            const picture = el.querySelector('.pitstop-art > *')!
+            if (picture instanceof HTMLImageElement) {
+              await picture.decode()
+              // A full pixel of the file for each of a 3x phone's.
+              if (picture.naturalWidth < picture.getBoundingClientRect().width * 3)
+                out.push(`${name}: too small a file to be sharp`)
+            }
+            // Up to the tile's top and sides (inside its 1 px line): nothing cut off in mid-air.
+            const art = picture.getBoundingClientRect()
+            if (art.top - box.top > 1.5 || art.left - box.left > 1.5 || box.right - art.right > 1.5)
+              out.push(`${name}: the drawing stops short of the tile's edge`)
+            // The arrow stands in the count's row: both under the name, neither on the other.
+            const parts = [
+              picture,
+              ...el.querySelectorAll('b, .service-tile__count, .service-tile__next'),
+            ]
+            const boxes = parts.map((part) => part.getBoundingClientRect())
+            boxes.forEach((a, i) => {
+              if (
+                a.left < box.left ||
+                a.right > box.right ||
+                a.top < box.top ||
+                a.bottom > box.bottom
+              )
+                out.push(`${name}: part ${i} is cut off`)
+              boxes.slice(i + 1).forEach((b, j) => {
+                if (
+                  a.left < b.right &&
+                  b.left < a.right &&
+                  a.top < b.bottom - 0.5 &&
+                  b.top < a.bottom - 0.5
+                )
+                  out.push(`${name}: part ${i} runs into part ${i + 1 + j}`)
+              })
+            })
+          }
+          // No hole beside the last one.
+          const last = tiles.at(-1)!.getBoundingClientRect()
+          const list = tiles[0]!.closest('ul')!.getBoundingClientRect()
+          if (Math.abs(last.right - list.right) > 1) out.push('a hole at the end')
+          return out
+        })
+        expect(faults).toEqual([])
+        // The empty Top: the route beside its line, so Services starts high on the screen.
+        const line = (await page.locator('.podium-none p').boundingBox())!
+        const route = (await page.locator('.finish-route').boundingBox())!
+        expect(route.x).toBeGreaterThanOrEqual(line.x + line.width)
+        expect((await page.locator('#pitstop-services').boundingBox())!.y).toBeLessThan(390)
+        await expectNoHorizontalOverflow(page)
+        await expectWordsFit(page)
+        await page.locator('.screen').evaluate((el) => (el.style.overflow = 'visible'))
+        await page.setViewportSize({ width, height: 1600 })
+        await page.screenshot({
+          path: testInfo.outputPath(`pitstop-${lang}-${width}${extra ? '-nine' : ''}.png`),
+        })
+        await page.setViewportSize({ width, height: 860 })
+      }
+
+      // The same drawing over a category's name, a place's and a partner's: across the screen from
+      // its top, behind Back and SOS but never behind the name.
+      for (const [path, art, shot] of [
+        ['/pitstop/services/eat', 'eat', 'category'],
+        ['/pitstop/places/shop/w5', 'shop', 'place'],
+        ['/pitstop/partners/p-rent', 'rent', 'partner'],
+        ['/pitstop/services/clothing-repair', 'signpost', 'new-category'],
+      ] as const) {
+        await page.goto(path)
+        const drawing = page.locator('.sub-hero .pitstop-art')
+        await expect(drawing).toHaveAttribute('data-art', art)
+        await expect(drawing).toHaveAttribute('aria-hidden', 'true')
+        await expect(page.locator('[aria-busy="true"]')).toHaveCount(0)
+        await page.evaluate(() => document.fonts.ready)
+        const box = (await drawing.boundingBox())!
+        const head = (await page.locator('.sub-head').boundingBox())!
+        expect(box).toMatchObject({ x: 0, y: 0, width, height: width / 2 })
+        expect(box.y + box.height).toBeLessThanOrEqual(head.y)
+        expect(head.y - box.height).toBeLessThan(20)
+        await page.screenshot({ path: testInfo.outputPath(`${shot}-${lang}-${width}.png`) })
+      }
+    })
+  }
+}
 
 for (const lang of LANGUAGE_CODES) {
   test(`Pitstop fits a phone (${lang})`, async ({ page, context }) => {

@@ -1,7 +1,7 @@
 {
   "name": "roadkin",
   "private": true,
-  "version": "0.9.39",
+  "version": "0.9.40",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -17,6 +17,7 @@
     "test:watch": "vitest",
     "test:db": "supabase test db",
     "e2e": "playwright test",
+    "pitstop-art": "node scripts/pitstop-art.ts",
     "icons": "node scripts/generate-icons.ts",
     "email-logo": "node scripts/generate-email-logo.ts",
     "email-previews": "node scripts/email-previews.ts",

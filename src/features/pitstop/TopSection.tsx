@@ -2,13 +2,13 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { questPath, routePath, topPath } from '../../app/paths'
-import { Art } from '../../components/art/Art'
 import { Icon } from '../../components/icons/Icon'
 import type { KinApiResult } from '../../lib/api/kin'
 import { topBikers, topQuests, topRoutes } from '../../lib/api/top'
 import { useAuth } from '../auth/authContext'
 import { Avatar } from '../profile/Avatar'
 import { inLanguage } from '../quests/questText'
+import { FinishRoute } from './PitstopArt'
 import './Pitstop.css'
 
 type List = 'quests' | 'routes' | 'bikers'
@@ -171,8 +171,8 @@ function Podium({ list }: { list: List }) {
   if (steps.length === 0) {
     return (
       <div className="podium-none">
-        <Art name="trophy" />
         <p>{t(`pitstop.top.${list}None`)}</p>
+        <FinishRoute />
       </div>
     )
   }

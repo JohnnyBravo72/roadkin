@@ -8,7 +8,7 @@ import { mockSupabaseAuth, SESSION_STORAGE_KEY, startSignedIn } from './supabase
  * is still signed in, with SOS on the screen, and nothing the phone keeps for them is forgotten. A
  * session the server has ended does sign them out.
  */
-test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
+test.use({ storageState: { cookies: [], origins: [] } })
 
 /** A phone that was last used hours ago and is in riding mode. */
 async function lastUsedHoursAgo(page: Page) {

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { useDocumentTitle } from '../../lib/useDocumentTitle'
 import { Art } from '../art/Art'
 import type { ArtName } from '../art/drawings'
@@ -16,9 +16,10 @@ interface SubScreenProps {
   fallback: string
   /**
    * A picture behind the first row. On a photo the title stands on its dark lower end; without one,
-   * the drawing has the picture to itself and the title comes below it. Neither yet: still loading.
+   * the drawing has the picture to itself and the title comes below it: one of ours by name, or
+   * Pitstop's own on the page itself. Neither yet: still loading.
    */
-  hero?: { photo: string | null; art: ArtName | null }
+  hero?: { photo: string | null; art: ArtName | ReactElement | null }
   children?: ReactNode
 }
 
@@ -34,13 +35,19 @@ export function SubScreen({
 }: SubScreenProps) {
   useDocumentTitle(title)
   const drawn = hero && !hero.photo && hero.art
-  const classes = ['wrap inner', hero && 'has-hero', drawn && 'has-art', className]
+  const classes = [
+    'wrap inner',
+    hero && 'has-hero',
+    drawn && 'has-art',
+    drawn && typeof drawn !== 'string' && 'has-own-art',
+    className,
+  ]
   return (
     <div className={classes.filter(Boolean).join(' ')}>
       {hero ? (
         <div className="sub-hero" aria-hidden="true">
           {hero.photo ? <img src={hero.photo} alt="" /> : null}
-          {drawn ? <Art name={drawn} /> : null}
+          {typeof drawn === 'string' ? <Art name={drawn} /> : drawn}
         </div>
       ) : null}
       <div className="first-row backbar">

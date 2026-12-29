@@ -18,8 +18,6 @@ import { coastQuest, mockQuestsServer } from './questsMock'
  * published quests; what a tap finds opens its page; the rider's own place never leaves the phone.
  * Signed out: the map is open to everyone. No Riders or Radar layer (D30, D44).
  */
-test.use({ reducedMotion: 'reduce' })
-
 /** The rider stands here, so the map opens with this point in its middle. */
 const HERE = { latitude: 57.0, longitude: 24.5 }
 const at = (lng = 0) => ({ lng: HERE.longitude + lng, lat: HERE.latitude })

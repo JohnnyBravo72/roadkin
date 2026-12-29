@@ -21,7 +21,7 @@ import { mockSupabaseAuth, startSignedIn } from './supabaseMock'
  * database's refusals and "Ride again", at 390×844. Every language: signedInScreens.spec.ts.
  * A fake Supabase and a fake OpenFreeMap answer.
  */
-test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
+test.use({ storageState: { cookies: [], origins: [] } })
 
 const DAY = 86_400_000
 const h1 = (page: Page) => page.getByRole('heading', { level: 1 })

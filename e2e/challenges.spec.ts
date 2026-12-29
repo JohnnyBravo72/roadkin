@@ -24,7 +24,7 @@ import { mockSupabaseAuth, RIDER, startSignedIn } from './supabaseMock'
  * and ended ones; accepting, leaving, Ride it together; challenging friends from a quest. Who may
  * be challenged and what members see are the database's rules (friend_challenges.test.sql).
  */
-test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
+test.use({ storageState: { cookies: [], origins: [] } })
 
 const friend = (rider: typeof ELINA) => ({
   rider_id: rider.id,

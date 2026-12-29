@@ -14,8 +14,6 @@ import { mockPitstop, partner, type PlaceFiles } from './pitstopMock'
  * the nearest bike service, under Call 112 and the help request, measured on the phone from the
  * sheet's position and never sent. Signed out too: SOS works for everyone.
  */
-test.use({ reducedMotion: 'reduce' })
-
 const RIGA = { latitude: 56.9496, longitude: 24.1052, accuracy: 12 }
 const sheet = (page: Page) => page.getByRole('dialog', { name: 'SOS' })
 const card = (page: Page) => page.locator('.sheet .breakdown-help')

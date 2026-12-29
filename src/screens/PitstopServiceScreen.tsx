@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { partnerPath, paths, placePath } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
-import { categoryArt } from '../components/art/drawings'
 import { EmptyState } from '../components/art/EmptyState'
 import { SubScreen } from '../components/screen/SubScreen'
 import { shownCategories, type Category } from '../lib/api/categories'
@@ -11,6 +10,7 @@ import { partnerLogoUrl, pitstopPartners, type PitstopPartner } from '../lib/api
 import { placesOf, type OsmPlace } from '../lib/api/places'
 import { Km, LookFromControl } from '../features/pitstop/LookFrom'
 import { useLookFrom } from '../features/pitstop/useLookFrom'
+import { PitstopArt } from '../features/pitstop/PitstopArt'
 import { OsmCredit } from '../features/pitstop/OsmCredit'
 import { Sponsored } from '../features/pitstop/Sponsored'
 import { PlaceActions } from '../features/pitstop/PlaceActions'
@@ -58,7 +58,7 @@ export function PitstopServiceScreen() {
           ? undefined
           : {
               photo: category?.coverPath ? partnerLogoUrl(category.coverPath) : null,
-              art: category ? categoryArt(category.slug) : null,
+              art: category ? <PitstopArt slug={category.slug} /> : null,
             }
       }
     >

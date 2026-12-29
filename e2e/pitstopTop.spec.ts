@@ -18,8 +18,6 @@ import { mockSupabaseAuth, startSignedIn } from './supabaseMock'
  * Riders among the rider's friends this month when signed in. A place, a name and a count: never
  * km or time (RK-150).
  */
-test.use({ reducedMotion: 'reduce' })
-
 const QUESTS = [
   {
     place: 1,
@@ -153,7 +151,7 @@ for (const lang of LANGUAGE_CODES) {
       await expect(page.locator('.podium__step')).toHaveCount(quests.length)
       if (layout) await expect(page.locator('.podium')).toHaveClass(layout)
       else {
-        await expect(page.locator('.podium-none .art')).toBeVisible()
+        await expect(page.locator('.podium-none .finish-route')).toBeVisible()
         await expect(page.locator('.podium-card__all')).toHaveCount(0)
       }
       await expect(page.locator('[aria-busy="true"]')).toHaveCount(0)

@@ -52,7 +52,6 @@ const hasSos = (path: string) => path !== '/welcome' && path !== '/sign-in'
 for (const lang of LANGUAGE_CODES) {
   test.describe(`every screen at 390×844 (${lang})`, () => {
     // Skip slide/transition timing so hit-testing sees final positions.
-    test.use({ reducedMotion: 'reduce' })
     test.beforeEach(async ({ page }) => {
       await startInLanguage(page, lang)
       // Pitstop reads its partners, also for a guest (D32): none here, so only OpenStreetMap places.
@@ -170,7 +169,7 @@ for (const lang of LANGUAGE_CODES.filter((code) => code !== 'en')) {
 
 for (const lang of LANGUAGE_CODES) {
   test.describe(`every screen on a short phone, 375×667 (${lang})`, () => {
-    test.use({ reducedMotion: 'reduce', viewport: { width: 375, height: 667 } })
+    test.use({ viewport: { width: 375, height: 667 } })
     test.beforeEach(async ({ page }) => {
       await startInLanguage(page, lang)
       // Pitstop reads its partners, also for a guest (D32): none here, so only OpenStreetMap places.

@@ -30,7 +30,7 @@ import { mockSupabaseAuth, startSignedIn } from './supabaseMock'
  * card a suspended rider sees on Home. Who may moderate, and that nobody sees their own case or
  * who reported, is the database's rule (supabase/tests/moderation_queue.test.sql).
  */
-test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: 'reduce' })
+test.use({ storageState: { cookies: [], origins: [] } })
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 
