@@ -47,6 +47,8 @@ export type TestEventKind =
   | 'gpsOn'
   | 'battery'
   | 'batterySaver'
+  /** Android's rule for location while battery saver is on, by its number (phoneReport.ts). */
+  | 'locationRule'
   | 'batteryLimits'
 
 export interface TestEvent {

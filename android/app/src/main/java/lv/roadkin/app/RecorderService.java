@@ -16,6 +16,7 @@ import android.location.LocationListener;
 import android.location.LocationManager;
 import android.os.BatteryManager;
 import android.os.Build;
+import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
@@ -38,6 +39,8 @@ import java.util.Locale;
  * slows down or closes in the background. One line each:
  *   P,time,lat,lon,accuracy     a reading (time: the phone's clock, ms)
  *   E,time,kind[,detail]        what happened: started, stopped, screenOff, screenOn, battery…
+ * Battery saver and the phone's rule for location (PowerManager.getLocationPowerSaveMode, its
+ * number) are written at the start and whenever either changes.
  * The file is kept out of backups, and is deleted when the page clears the recording.
  * No speed is read or written (RK-150).
  */
@@ -58,10 +61,20 @@ public class RecorderService extends Service implements LocationListener {
     private Location anchor;
     private long anchorAt;
     private long batteryAt;
+    private PowerManager power;
+    private String saver;
+    private String rule;
+    private final Handler later = new Handler(Looper.getMainLooper());
 
     private final BroadcastReceiver screen = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
+            saving();
+            if (PowerManager.ACTION_POWER_SAVE_MODE_CHANGED.equals(intent.getAction())) {
+                // The rule may follow a moment after battery saver itself.
+                later.postDelayed(RecorderService.this::saving, 3000);
+                return;
+            }
             boolean off = Intent.ACTION_SCREEN_OFF.equals(intent.getAction());
             event(off ? "screenOff" : "screenOn", null);
             battery();
@@ -100,17 +113,18 @@ public class RecorderService extends Service implements LocationListener {
     private void begin() {
         locations = (LocationManager) getSystemService(LOCATION_SERVICE);
         locations.requestLocationUpdates(LocationManager.GPS_PROVIDER, EVERY_MS, 0, this, Looper.getMainLooper());
-        PowerManager power = (PowerManager) getSystemService(POWER_SERVICE);
+        power = (PowerManager) getSystemService(POWER_SERVICE);
         // The processor stays on to write each reading; the screen doesn't.
         awake = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "roadkin:recording");
         awake.acquire(12 * 60 * 60_000L);
         IntentFilter filter = new IntentFilter(Intent.ACTION_SCREEN_OFF);
         filter.addAction(Intent.ACTION_SCREEN_ON);
+        filter.addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED);
         ContextCompat.registerReceiver(this, screen, filter, ContextCompat.RECEIVER_NOT_EXPORTED);
         running = true;
         anchorAt = SystemClock.elapsedRealtime();
         event("started", Build.MANUFACTURER + " Android " + Build.VERSION.RELEASE);
-        event("batterySaver", power.isPowerSaveMode() ? "on" : "off");
+        saving();
         event("batteryLimits", power.isIgnoringBatteryOptimizations(getPackageName()) ? "off" : "on");
         battery();
     }
@@ -155,6 +169,8 @@ public class RecorderService extends Service implements LocationListener {
         if (running) {
             locations.removeUpdates(this);
             unregisterReceiver(screen);
+            later.removeCallbacksAndMessages(null);
+            saving();
             if (awake.isHeld()) awake.release();
             battery();
             event("stopped", null);
@@ -166,6 +182,16 @@ public class RecorderService extends Service implements LocationListener {
     @Override
     public IBinder onBind(Intent intent) {
         return null;
+    }
+
+    /** Battery saver, and what the phone then does with location: written when either is new. */
+    private void saving() {
+        String nowSaver = power.isPowerSaveMode() ? "on" : "off";
+        String nowRule = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P ? String.valueOf(power.getLocationPowerSaveMode()) : "unknown";
+        if (!nowSaver.equals(saver)) event("batterySaver", nowSaver);
+        if (!nowRule.equals(rule)) event("locationRule", nowRule);
+        saver = nowSaver;
+        rule = nowRule;
     }
 
     private void battery() {

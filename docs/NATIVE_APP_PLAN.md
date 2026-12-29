@@ -46,11 +46,20 @@ Samsung, Android 17, 51 minutes. **Battery saver was on.** 0 readings in the 44 
 
 **Can an app like ours avoid it?** Not under the strict rules. In Android's source they stop every ordinary request while the screen is off; a foreground service, a wake lock and "Unrestricted" battery use aren't looked at. The only way past is a permission kept for the system and emergency apps. So the proper way is to ask the rider to turn battery saver off. "Unrestricted" lifts other limits, and may matter for those: the repeat shows it.
 
+**Built now, for the test only** (0.9.45, project owner, 29 Dec 2026): the report has battery saver and the phone's rule for location at the start and at every change, and says "No readings with the screen off" when there were none. The emulator test records under Android's own rule and under a strict one.
+
 **To build after the repeat** (project owner, 29 Dec 2026):
-1. **Before a recording starts**, if battery saver is on: one sentence and a button to the phone's battery saver settings. Draft: "Battery saver is on, and it can stop GPS as soon as the screen goes off." / "Open battery saver settings". Looked at again when the rider comes back. Proposed: the rider may still start.
-2. **If it comes on during a ride** (also by itself at a low battery): the recording's notification says so, and changes back when it is off. Proposed: without sound, because in riding mode only safety alerts may interrupt. The report notes every change, and the phone's rule.
-3. **The app's own battery limits**: the same two, only if the repeat shows they matter.
-4. **The report**: with no reading while the screen was off, it says "no readings with the screen off" instead of "Longest wait for a reading with the screen off: 0 s".
+1. **Warn by the phone's rule, not by battery saver alone.** Battery saver on and a rule that stops or holds back GPS with the screen off (1, 2 or 4): warn. A rule that leaves a recorder like ours alone (0 or 3): don't. Also warn where the rule can't be read (Android 8; agreed the same day).
+2. **Before a recording starts**: the sentence, a main button to the phone's battery saver settings, and a second one that starts anyway. The rule is read again when the rider comes back.
+
+| | Text | Main button | Second button |
+|---|---|---|---|
+| EN | Battery saver is on. With the screen off, this ride won't be recorded. | Turn it off | Start anyway |
+| LV | Ieslēgts enerģijas taupīšanas režīms. Ar izslēgtu ekrānu šis brauciens netiks ierakstīts. | Izslēgt | Sākt tik un tā |
+| RU (to be read by a Russian speaker) | Включён режим энергосбережения. С выключенным экраном эта поездка не запишется. | Выключить | Всё равно начать |
+
+3. **If it comes on during a ride** (also by itself at a low battery): the recording's notification says so, without sound, and changes back when it is off.
+4. **The app's own battery limits**: the same two, only if the repeat shows they matter.
 
 ## Tasks: 8, plus 2 in reserve
 

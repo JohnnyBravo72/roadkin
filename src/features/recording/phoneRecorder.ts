@@ -54,6 +54,7 @@ const EVENTS: Record<string, TestEventKind> = {
   gpsOn: 'gpsOn',
   battery: 'battery',
   batterySaver: 'batterySaver',
+  locationRule: 'locationRule',
   batteryLimits: 'batteryLimits',
 }
 

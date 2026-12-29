@@ -759,7 +759,9 @@ Version 0.9.40 · **Waiting** · your Android phone
 ### 91. Android app: does it record with the phone locked?
 Version 0.9.41-test · **Waiting** · an Android phone, the file `roadkin-test.apk`, one drive or ride of at least 15 minutes. **The most important test now: the rest of the app waits for it**
 
-**First walk, 29 Dec 2026 (0.9.41, Samsung, Android 17): not judged, battery saver was on.** 0 readings with the screen off in 44 minutes, about one a second with it on; the recorder kept running. To repeat with battery saver off and everything else the same: don't plug the phone in, don't change the app's battery settings, and see that battery saver is still off at the end (the report notes it only at the start).
+**First walk, 29 Dec 2026 (0.9.41, Samsung, Android 17): not judged, battery saver was on.** 0 readings with the screen off in 44 minutes, about one a second with it on; the recorder kept running. To repeat with battery saver off and everything else the same: don't plug the phone in, don't change the app's battery settings, and see that battery saver is still off at the end (0.9.41's report notes it only at the start; 0.9.45's at every change). Either version will do.
+
+**With 0.9.45, also 2 minutes at home:** battery saver on, start a recording, screen off for a minute, stop, copy the report. It shows this phone's rule for location, which can be read only while battery saver is on. It doesn't replace the repeat.
 
 1. Install the file. Android asks to allow installs from the app you opened it with: allow it for this once. The app is called "RoadKin test" and sits beside the web app.
 2. Parked, open it and tap Start recording. Location: **"While using the app"**, with "Precise". Notifications: allow. A "Recording your ride" notification appears.
