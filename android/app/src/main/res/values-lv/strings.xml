@@ -2,7 +2,7 @@
 <resources>
     <string name="recording_channel">Ierakstīšana</string>
     <string name="recording_title">Brauciens tiek ierakstīts</string>
-    <string name="recording_text">Arī ar bloķētu tālruni. Lai apturētu, atver RoadKin.</string>
+    <string name="recording_text">Arī ar bloķētu telefonu. Lai apturētu, atver RoadKin.</string>
     <string name="recording_saver_title">Ieslēgts enerģijas taupīšanas režīms</string>
     <string name="recording_saver_text">Ar izslēgtu ekrānu šis brauciens netiek ierakstīts. Lai ierakstītu, izslēdz taupīšanas režīmu.</string>
 </resources>

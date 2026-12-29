@@ -53,7 +53,7 @@ Same phone, unlocked only at the start and the end.
 - **Battery saver on**: the phone reports rule 1, GPS stops with the screen off. 0 readings in 6 min 40 s.
 - **Battery saver off**: 545 readings in 11 min 8 s, about one a second. One gap of 2 min 4 s, its ends about 20 m apart.
 
-**What the gap was isn't known.** Not our recorder: it asks for every reading, however short the distance. Not Android's own pause for a phone that lies still either: in its source that needs deep sleep, and leaves out requests of the highest accuracy, which ours is. That leaves weak signal, or something of Samsung's. No reading was inaccurate (over 50 m), which speaks a little against weak signal.
+**What the gap was isn't proven.** Not our recorder: it asks for every reading, however short the distance. Not Android's own pause for a phone that lies still either: in its source that needs deep sleep, and leaves out requests of the highest accuracy, which ours is. That leaves weak signal, or something of Samsung's. No reading was inaccurate (over 50 m), which speaks a little against weak signal. The project owner was on foot around a building at the time, not driving, with walls beside or a roof above. So: **probably weak signal, not proven** (project owner, 29 Dec 2026). The next drive decides.
 
 **Built** (0.9.47): the warning below, and an explanation under each gap in the report. The recorder notes every 10 s whether GPS is on, satellites in view and used, the strongest signal, how old Android's own last GPS position is, and deep sleep; no position in it. The report then names the likely cause: weak GPS, a GPS the phone paused, positions Android kept to itself, or a recorder that was asleep.
 
@@ -74,7 +74,7 @@ Same phone, unlocked only at the start and the end.
 
 ### N2: the app as a real app (built 29 Dec 2026, 0.9.49)
 - **Opens at its own first screen**, no longer on the recording test (Settings › About, five taps on the version).
-- **Sign-in**: with email it works as on the web. Google opens in the phone's own browser, which is the only place Google allows it, and comes back by the app's own address, `lv.roadkin.app://sign-in` (test builds `lv.roadkin.app.test://`). Supabase has to allow that address: a dashboard step. The code in it is useless to any other app (PKCE).
+- **Sign-in**: with email it works as on the web. Google opens in the phone's own browser, which is the only place Google allows it, and comes back by the app's own address, `lv.roadkin.app://sign-in` (test builds `lv.roadkin.app.test://`). Supabase allows the test builds' address since 29 Dec 2026; the final one has to be added with the final app id. The code in it is useless to any other app (PKCE).
 - **Links**: every link the app makes is the web app's, so anyone can open it. RoadKin links open in the app once the rider allows it in the phone's settings. For that to happen by itself, the web address must name the app in a file at its root (`assetlinks.json`), which needs a separate repository: later, with the final app id and key.
 - **Back**: closes a sheet or goes one screen back; on the first screen the app stays open behind.
 - **Share and save**: Android's own share sheet and "save as". Only the one shared file can be read by the app the rider picks.
