@@ -774,3 +774,12 @@ Version 0.9.42 · **Waiting** · your Android phone, on mobile data
 3. Turn on flight mode, close the app and open it again: Quest and Pitstops show the same quests, places and covers as before.
 4. Admin: upload a new cover for one quest. On the Quest tab it replaces the old one within a second or two.
 5. Sign out and in again with quests under way: they come back, after a moment of dark boxes.
+
+### 93. Large text
+Version 0.9.43 · **Waiting** · your Android phone (Chrome: Settings › Accessibility, text size about 130 %), in Latvian
+
+1. Set the larger text, close RoadKin and open it again. If nothing gets larger, say so: then the phone enlarges in another way than the tests assume.
+2. Look at Home, Quest, Map, Pitstops and a place in Pitstops: no word is cut off or broken in the middle, and no button covers another.
+3. On the Map, the credit at the bottom can be read in full above the tab bar, with the two report buttons above it.
+4. Hold SOS: the sheet's buttons can all be read and reached. Close it without sending.
+5. Set the text back to normal.

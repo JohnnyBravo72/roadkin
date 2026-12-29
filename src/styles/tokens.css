@@ -147,3 +147,15 @@
   --sos-pill-w: 96px;
   --sos-pill-h: 60px;
 }
+
+/*
+ * Large text (M13 task 4): a phone's setting enlarges the whole page, so the app gets a narrower
+ * screen (390 px at 1.3 is 300). The titles, large already, stay about as large to the eye, and
+ * long Latvian and Russian words stay whole. Reading text isn't touched.
+ */
+@media (max-width: 340px) {
+  :root {
+    --fs-display-xl: 29px;
+    --fs-display-l: 22px;
+  }
+}

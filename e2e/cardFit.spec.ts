@@ -51,7 +51,7 @@ for (const [what, css, says] of [
       (error: Error) => error.message,
     )
     expect(failed).toContain(says)
-    for (const width of [360, 390, 412]) expect(failed).toContain(`${width} px`)
+    for (const width of [300, 360, 390, 412]) expect(failed).toContain(`${width} px`)
   })
 }
 

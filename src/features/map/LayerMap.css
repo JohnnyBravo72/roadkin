@@ -236,6 +236,25 @@
   color: var(--paper);
 }
 
+/* Large text: still side by side, so they don't cover the map; each as wide as its word needs. */
+@media (max-width: 340px) {
+  /* The map's credit takes two lines here: above both. */
+  .map-report,
+  .map-found {
+    bottom: calc(var(--chrome-clearance) + 100px);
+  }
+
+  .map-report {
+    gap: 8px;
+  }
+
+  .map-report__btn {
+    flex: auto;
+    padding-inline: 5px;
+    font-size: var(--fs-body-s);
+  }
+}
+
 .map-found__report {
   display: flex;
   flex-direction: column;

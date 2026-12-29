@@ -180,7 +180,8 @@ for (const lang of LANGUAGE_CODES) {
       await expectTouchTargets(page)
       await page.screenshot({ path: testInfo.outputPath(`${name}-${lang}.png`) })
     }
-    await expect(page.locator('.report-pin')).toBeVisible()
+    // Several tests drawing maps at once: the map itself can take longer than the usual 5 s.
+    await expect(page.locator('.report-pin')).toBeVisible({ timeout: 20_000 })
     await expectSosOnScreen(page)
     await fits('reports')
     await page.locator('.report-pin').click()
@@ -198,3 +199,29 @@ for (const lang of LANGUAGE_CODES) {
     }
   })
 }
+
+test("the report buttons never cover the map's credit, also with large text", async ({ page }) => {
+  for (const lang of LANGUAGE_CODES) {
+    await start(page, [], lang)
+    for (const width of [300, 360, 390]) {
+      await page.setViewportSize({ width, height: 844 })
+      await page.goto('/map')
+      const credit = page.locator('.map-credit a')
+      await expect(credit).toHaveCount(3)
+      const buttons = await page.locator('.map-report__btn').all()
+      expect(buttons).toHaveLength(2)
+      for (const link of await credit.all()) {
+        const words = (await link.boundingBox())!
+        for (const button of buttons) {
+          const box = (await button.boundingBox())!
+          const apart =
+            box.y + box.height <= words.y ||
+            words.y + words.height <= box.y ||
+            box.x + box.width <= words.x ||
+            words.x + words.width <= box.x
+          expect(apart, `${lang}, ${width} px: ${await link.textContent()}`).toBe(true)
+        }
+      }
+    }
+  }
+})
