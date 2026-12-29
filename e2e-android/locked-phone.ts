@@ -8,7 +8,7 @@
  */
 import { _android } from '@playwright/test'
 import { setTimeout as sleep } from 'node:timers/promises'
-import { adb, check, openLink, OUT, PKG, shell, until } from './phone.ts'
+import { adb, ask, check, openLink, OUT, PKG, shell, until } from './phone.ts'
 
 const LOCKED_S = 180
 const METRES_PER_S = 15
@@ -48,8 +48,8 @@ for (let next = Date.now(); Date.now() - lockedAt < LOCKED_S * 1000; next += 100
   ride()
   await sleep(Math.max(0, next + 1000 - Date.now()))
 }
-check(shell('dumpsys power').includes('mWakefulness=Asleep'), 'the phone slept to the end')
-check(shell(`dumpsys activity services ${PKG}`).includes('isForeground=true'), 'the recorder runs')
+check(ask('dumpsys power').includes('mWakefulness=Asleep'), 'the phone slept to the end')
+check(ask(`dumpsys activity services ${PKG}`).includes('isForeground=true'), 'the recorder runs')
 
 shell('dumpsys deviceidle unforce')
 shell('dumpsys battery reset')
@@ -104,7 +104,7 @@ async function withBatterySaver(rule: 1 | 3): Promise<string> {
   await until('settings get global low_power', /^1\s*$/, 'battery saver on')
   await sleep(1000)
   check(
-    shell('dumpsys notification --noredact').includes('Battery saver is on') === warns,
+    ask('dumpsys notification --noredact').includes('Battery saver is on') === warns,
     `rule ${rule}: the recording's notification ${warns ? 'says so' : 'stays as it is'}`,
   )
   await sleep(5000)
