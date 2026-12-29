@@ -16,7 +16,7 @@ export function describeDevice(): string {
   return `${phoneType() ?? 'Other'} · ${isInstalledApp() ? 'installed app' : 'browser tab'}`
 }
 
-function appVersion(): string {
+export function appVersion(): string {
   return __APP_BUILD__ ? `${__APP_VERSION__} · ${__APP_BUILD__}` : __APP_VERSION__
 }
 
@@ -55,6 +55,8 @@ export interface RecordingTest {
   online: boolean
   /** The GPS can't be used (permission refused, or no GPS). */
   gpsBlocked: boolean
+  /** The Android app's recorder couldn't start: gpsOff, refused or file. */
+  problem?: string | null
   start: () => void
   resume: () => void
   stop: () => void

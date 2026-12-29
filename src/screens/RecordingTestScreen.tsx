@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react'
 import { paths } from '../app/paths'
 import { SubScreen } from '../components/screen/SubScreen'
 import { useToast } from '../components/toast/toastContext'
+import { phoneRecorder } from '../features/recording/phoneRecorder'
+import { buildPhoneReport } from '../features/recording/phoneReport'
+import { usePhoneRecordingTest } from '../features/recording/usePhoneRecordingTest'
 import { buildReport, clock, duration, km, parseKm } from '../features/recording/report'
 import { SIGNAL_EVERY_MS } from '../features/recording/session'
 import { useRecordingTest } from '../features/recording/useRecordingTest'
@@ -41,9 +44,29 @@ const TEXT = {
   clearConfirm: 'Tap again: deletes the track from this phone',
 }
 
+/** The Android app records by itself, so its test is another one: lock it and ride. */
+const PHONE_TEXT = {
+  title: 'Locked-phone test',
+  eyebrow: 'Android app · for the team',
+  intro:
+    'Start while parked, lock the phone and put it in a pocket. Ride as usual, for at least 10 minutes. Parked again, unlock it, stop, and copy the report.',
+  interrupted: 'The phone stopped the recorder. Resume to carry on, or stop to see the report.',
+  gpsBlocked:
+    'RoadKin needs your precise location. In the phone settings, allow Location for RoadKin test: "While using the app", with "Use precise location" on. Then try again.',
+  gpsOff: "The phone's location is turned off. Turn it on, then try again.",
+  failed: "The recorder couldn't start. Close RoadKin test, open it again and retry.",
+  notice: 'Android shows "Recording your ride" for as long as it records.',
+  referenceHint: 'From the odometer, or another app that recorded the same ride.',
+}
+
+/** The app or the web page: which one never changes while it is open. */
+const inApp = phoneRecorder() !== null
+const useTest = inApp ? usePhoneRecordingTest : useRecordingTest
+const text = inApp ? { ...TEXT, ...PHONE_TEXT } : TEXT
+
 /** Settings › About › (5 taps on the version) › Recording test. */
 export function RecordingTestScreen() {
-  const test = useRecordingTest()
+  const test = useTest()
   const { session, recording } = test
   const toast = useToast()
   const [referenceText, setReferenceText] = useState('')
@@ -58,15 +81,18 @@ export function RecordingTestScreen() {
   }, [recording])
 
   const report = session ? buildReport(session, parseKm(referenceText), now) : null
+  const reportText = inApp
+    ? session && buildPhoneReport(session, parseKm(referenceText), now)
+    : report?.text
   const unfinished = session !== null && session.stoppedAt === null
 
   async function copy() {
-    if (!report) return
+    if (!reportText) return
     try {
-      await navigator.clipboard.writeText(report.text)
-      toast(TEXT.copied)
+      await navigator.clipboard.writeText(reportText)
+      toast(text.copied)
     } catch {
-      toast(TEXT.copyFailed, { icon: 'alert' })
+      toast(text.copyFailed, { icon: 'alert' })
     }
   }
 
@@ -87,31 +113,36 @@ export function RecordingTestScreen() {
     : null
 
   return (
-    <SubScreen title={TEXT.title} eyebrow={TEXT.eyebrow} intro={TEXT.intro} fallback={paths.about}>
+    <SubScreen title={text.title} eyebrow={text.eyebrow} intro={text.intro} fallback={paths.about}>
       <div className="rec-test">
-        <p className="rec-test__note">{TEXT.privacy}</p>
+        <p className="rec-test__note">{text.privacy}</p>
         {test.gpsBlocked ? (
           <p className="form-msg" role="alert">
-            {TEXT.gpsBlocked}
+            {text.gpsBlocked}
+          </p>
+        ) : null}
+        {test.problem ? (
+          <p className="form-msg" role="alert">
+            {test.problem === 'gpsOff' ? PHONE_TEXT.gpsOff : PHONE_TEXT.failed}
           </p>
         ) : null}
 
         {!session ? (
           <button type="button" className="btn btn-primary" onClick={test.start}>
-            {TEXT.start}
+            {text.start}
           </button>
         ) : null}
 
         {unfinished && !recording ? (
           <>
             <p className="rec-test__warn" role="status">
-              {TEXT.interrupted}
+              {text.interrupted}
             </p>
             <button type="button" className="btn btn-primary" onClick={test.resume}>
-              {TEXT.resume}
+              {text.resume}
             </button>
             <button type="button" className="btn btn-ghost" onClick={test.stop}>
-              {TEXT.stop}
+              {text.stop}
             </button>
           </>
         ) : null}
@@ -120,42 +151,47 @@ export function RecordingTestScreen() {
           <>
             <dl className="card rec-test__live" aria-live="off">
               <div>
-                <dt>{TEXT.since}</dt>
+                <dt>{text.since}</dt>
                 <dd className="num">
                   {clock(session.startedAt)} · {duration(now - session.startedAt)}
                 </dd>
               </div>
               <div>
-                <dt>{TEXT.readings}</dt>
+                <dt>{text.readings}</dt>
                 <dd className="num">{report.summary.readings}</dd>
               </div>
               <div>
-                <dt>{TEXT.distance}</dt>
+                <dt>{text.distance}</dt>
                 <dd className="num">{km(report.summary.distanceM)} km</dd>
               </div>
               <div>
-                <dt>{TEXT.lastReading}</dt>
+                <dt>{text.lastReading}</dt>
                 <dd className="num">
                   {lastFix ? `${duration(Math.max(0, now - lastFix.t))} ago` : 'none yet'}
                 </dd>
               </div>
-              <div>
-                <dt>{TEXT.screen}</dt>
-                <dd>{test.screenKeptOn ? 'yes' : 'no'}</dd>
-              </div>
-              <div>
-                <dt>{TEXT.network}</dt>
-                <dd>{test.online ? 'online' : 'offline'}</dd>
-              </div>
-              <div>
-                <dt>{TEXT.signals}</dt>
-                <dd className="num">
-                  {session.signals.length} sent · next {nextSignal ? clock(nextSignal) : ''}
-                </dd>
-              </div>
+              {inApp ? null : (
+                <>
+                  <div>
+                    <dt>{text.screen}</dt>
+                    <dd>{test.screenKeptOn ? 'yes' : 'no'}</dd>
+                  </div>
+                  <div>
+                    <dt>{text.network}</dt>
+                    <dd>{test.online ? 'online' : 'offline'}</dd>
+                  </div>
+                  <div>
+                    <dt>{text.signals}</dt>
+                    <dd className="num">
+                      {session.signals.length} sent · next {nextSignal ? clock(nextSignal) : ''}
+                    </dd>
+                  </div>
+                </>
+              )}
             </dl>
+            {inApp ? <p className="rec-test__note">{PHONE_TEXT.notice}</p> : null}
             <button type="button" className="btn btn-primary" onClick={test.stop}>
-              {TEXT.stop}
+              {text.stop}
             </button>
           </>
         ) : null}
@@ -164,7 +200,7 @@ export function RecordingTestScreen() {
           <>
             <div>
               <label className="profile-label" htmlFor="rec-reference">
-                {TEXT.reference}
+                {text.reference}
               </label>
               <div className="field">
                 <input
@@ -178,13 +214,13 @@ export function RecordingTestScreen() {
                   km
                 </span>
               </div>
-              <p className="profile-note">{TEXT.referenceHint}</p>
+              <p className="profile-note">{text.referenceHint}</p>
             </div>
-            <section className="card rec-test__report" aria-label={TEXT.report}>
-              <pre>{report.text}</pre>
+            <section className="card rec-test__report" aria-label={text.report}>
+              <pre>{reportText}</pre>
             </section>
             <button type="button" className="btn btn-primary" onClick={() => void copy()}>
-              {TEXT.copy}
+              {text.copy}
             </button>
             <button
               type="button"
@@ -196,7 +232,7 @@ export function RecordingTestScreen() {
               onClick={clear}
               onBlur={() => setClearArmed(false)}
             >
-              {clearArmed ? TEXT.clearConfirm : TEXT.clear}
+              {clearArmed ? text.clearConfirm : text.clear}
             </button>
           </>
         ) : null}

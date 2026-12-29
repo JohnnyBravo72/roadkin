@@ -72,7 +72,7 @@ export function parseKm(text: string): number | null {
   return text.trim() && Number.isFinite(value) && value > 0 ? value : null
 }
 
-const EVENT_TEXT: Record<TestEvent['kind'], string> = {
+const EVENT_TEXT: Partial<Record<TestEvent['kind'], string>> = {
   started: 'recording started',
   stopped: 'recording stopped',
   resumed: 'recording resumed',
@@ -161,7 +161,7 @@ export function buildReport(
     '',
     'Page events:',
     ...session.events.map(
-      (e) => `  ${clock(e.t)} ${EVENT_TEXT[e.kind]}${e.detail ? ` (${e.detail})` : ''}`,
+      (e) => `  ${clock(e.t)} ${EVENT_TEXT[e.kind] ?? e.kind}${e.detail ? ` (${e.detail})` : ''}`,
     ),
     '',
     `"Still recording" signals, every 5 min: ${signals.length} sent, ${answered} answered, ${missed} missed while the page couldn't send`,

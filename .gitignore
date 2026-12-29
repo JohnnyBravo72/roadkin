@@ -17,3 +17,8 @@ docs/inputs/
 
 # Dumps of the live database, taken before a migration: riders' personal data, never committed.
 backups/
+
+# The Android app: the built page, and APKs downloaded from CI.
+dist-android/
+builds/
+android-test-results/

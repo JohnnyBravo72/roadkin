@@ -1,0 +1,97 @@
+# The Android test app (docs/NATIVE_APP_PLAN.md): builds the APK, checks on an emulator that it
+# records with the phone locked, and keeps the APK as an artifact for the team's own phones.
+# Nothing is published to a store. The web app has its own workflow (ci.yml).
+name: Android
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'android/**'
+      - 'e2e-android/**'
+      - 'capacitor.config.ts'
+      - 'src/features/recording/**'
+      - 'src/screens/RecordingTestScreen.*'
+      - '.github/workflows/android.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Build and test the APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Install
+        run: npm ci
+
+      - name: Build the page
+        run: npm run build:android
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+
+      - name: Build the APK
+        # The test key (a repository secret) signs only these test builds, so that a new one
+        # installs over the last.
+        run: |
+          printf '%s' "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/test.p12"
+          cd android && chmod +x gradlew
+          ANDROID_TEST_KEYSTORE="$RUNNER_TEMP/test.p12" ./gradlew --no-daemon lintDebug assembleDebug
+          rm "$RUNNER_TEMP/test.p12"
+          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/roadkin-test.apk"
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_TEST_KEYSTORE }}
+          ANDROID_TEST_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_TEST_KEYSTORE_PASSWORD }}
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: roadkin-test-apk
+          path: ${{ runner.temp }}/roadkin-test.apk
+          retention-days: 14
+
+      - name: Let the emulator use the runner's processor
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Records with the phone locked
+        id: locked
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          disable-animations: true
+          script: node e2e-android/locked-phone.ts "$RUNNER_TEMP/roadkin-test.apk"; STATUS=$?; adb logcat -d > android-test-results/logcat.txt; exit $STATUS
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && steps.locked.outcome != 'skipped' }}
+        with:
+          name: android-test-results
+          path: android-test-results/
+          retention-days: 7
+          if-no-files-found: ignore
