@@ -810,7 +810,7 @@ Keep RoadKin from the browser installed too: the app has no notifications yet, s
 
 1. Open RoadKin test: it opens like the web app, not on the recording test. The test page is under Settings › About, five taps on the version.
 2. Sign in with email and password. Close the app fully and open it again: you're still signed in.
-3. Sign out and choose Continue with Google (needs the redirect address in Supabase first): your browser opens, and after your account is chosen you're back in the app, signed in.
+3. Sign out and choose Continue with Google: your browser opens, and after your account is chosen you're back in the app, signed in.
 4. Open a quest, then a stop, and press the phone's Back twice: one screen back each time. Open a sheet: Back closes only the sheet. On Home, Back leaves the app, and opening it again shows it as it was.
 5. Share an invite link: the phone's own share sheet opens, and the link starts with johnnybravo72.github.io, not localhost.
 6. Open a route and download its GPX file: the phone asks where to save it. Then share and save a quest card, if you have a completed quest.

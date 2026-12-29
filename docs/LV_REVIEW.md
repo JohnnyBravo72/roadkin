@@ -1,24 +1,26 @@
 # Latvian texts to read
 
+**Numbers 1 to 148 are read and approved** by the project owner, 29 Dec 2026, with eleven corrections, which are in the table. Numbers 149 to 151 came later and still have to be read.
+
 Texts in the app that you haven't read yet: everything new in Latvian since your approval of 28 December 2026. To correct one, send its number and your version; the rest counts as fine once you say so.
 
 - Words in double braces, like `{{count}}`, are filled in by the app.
 - Where a text has several forms, they are for 0, 1 and more: Latvian has three, English two.
 - Not listed: the texts you wrote or approved yourself (battery saver, error screens, support), and the change from "uzdevums" to "misija".
-- **One question first**: the app uses both "tālrunis" (29 times) and "telefons" (41 times). Which one everywhere?
+- "Telefons" everywhere, no longer "tālrunis" (project owner, 29 Dec 2026).
 
 ## Start ride
 
 | # | Place | English | Latvian |
 |---|---|---|---|
 | 1 | Start ride, the odometer question | What does the odometer say? | Ko rāda odometrs? |
-| 2 | Start ride, the odometer question | Your service reminders count from it. You can also skip this. | No tā tiek skaitīti apkopes atgādinājumi. Šo vari arī izlaist. |
+| 2 | Start ride, the odometer question | Your service reminders count from it. You can also skip this. | Pēc tā aprēķinām apkopes atgādinājumus. Vari arī izlaist. |
 | 3 | Start ride, the sheet | Start ride | Sākt braucienu |
 | 4 | Start ride, the sheet | Record this ride | Ierakstīt šo braucienu |
-| 5 | Start ride, the sheet | Phone on a mount and on USB power. The screen stays on. | Telefons turētājā un pieslēgts USB. Ekrāns paliek ieslēgts. |
+| 5 | Start ride, the sheet | Phone on a mount and on USB power. The screen stays on. | Telefons turētājā un pieslēgts lādētājam. Ekrāns paliek ieslēgts. |
 | 6 | Start ride, the sheet | Just ride | Tikai braukt |
 | 7 | Start ride, the sheet | Phone in your pocket. Nothing is recorded. | Telefons kabatā. Nekas netiek ierakstīts. |
-| 8 | Start ride, the sheet | Recording pauses when the phone locks, a call comes in or another app opens, and carries on by itself afterwards. That part shows as not recorded and isn't counted. Set it all up before you ride off. In strong sun the phone can get hot. | Ieraksts apstājas, kad telefons nobloķējas, kāds zvana vai atver citu lietotni, un pēc tam turpinās pats. Šī daļa redzama kā neierakstīta un netiek skaitīta. Sagatavo visu pirms izbraukšanas. Spēcīgā saulē telefons var sakarst. |
+| 8 | Start ride, the sheet | Recording pauses when the phone locks, a call comes in or another app opens, and carries on by itself afterwards. That part shows as not recorded and isn't counted. Set it all up before you ride off. In strong sun the phone can get hot. | Ieraksts apstājas, kad telefons nobloķējas, kāds zvana vai tiek atvērta cita lietotne, un pēc tam turpinās pats. Šī daļa redzama kā neierakstīta un netiek skaitīta. Sagatavo visu pirms izbraukšanas. Spēcīgā saulē telefons var sakarst. |
 | 9 | Start ride, the sheet | Your phone isn't charging. | Telefons netiek uzlādēts. |
 | 10 | Start ride, the sheet | Which bike today? | Ar kuru motociklu šodien? |
 | 11 | Start ride, the sheet | Start recording | Sākt ierakstu |
@@ -30,7 +32,7 @@ Texts in the app that you haven't read yet: everything new in Latvian since your
 | 12 | After a ride has stopped | Saving your ride… | Saglabā braucienu… |
 | 13 | After a ride has stopped | Ride saved | Brauciens saglabāts |
 | 14 | After a ride has stopped | Ride kept on this phone | Brauciens glabājas šajā telefonā |
-| 15 | After a ride has stopped | It's sent by itself once there is a connection. | Tas tiks nosūtīts pats, tiklīdz būs savienojums. |
+| 15 | After a ride has stopped | It's sent by itself once there is a connection. | Tas nosūtīsies pats, tiklīdz būs savienojums. |
 | 16 | After a ride has stopped | The ride couldn't be saved | Braucienu neizdevās saglabāt |
 | 17 | After a ride has stopped | It's still on this phone. | Tas joprojām ir šajā telefonā. |
 | 18 | After a ride has stopped | Too short to save | Par īsu, lai saglabātu |
@@ -113,9 +115,9 @@ Texts in the app that you haven't read yet: everything new in Latvian since your
 | 85 | Settings › Ride and recording | After {{minutes}} min without moving | Pēc {{minutes}} min bez kustības |
 | 86 | Settings › Ride and recording | Two minutes before, RoadKin asks if you are still riding. A recording always ends, so a forgotten one never runs on. | Divas minūtes pirms tam RoadKin pajautā, vai vēl brauc. Ieraksts vienmēr beidzas, tāpēc aizmirsts ieraksts neturpinās. |
 | 87 | Settings › Ride and recording | Auto-pause when stopped | Automātiska pauze stāvot |
-| 88 | Settings › Ride and recording | Stops longer than a minute aren't counted as riding time. | Apstāšanās, kas ilgākas par minūti, netiek skaitītas braukšanas laikā. |
+| 88 | Settings › Ride and recording | Stops longer than a minute aren't counted as riding time. | Stāvēšana, kas ilgst vairāk par minūti, netiek ieskaitīta braukšanas laikā. |
 | 89 | Settings › Privacy › My rides | My rides | Mani braucieni |
-| 90 | Settings › Privacy › My rides | Home protection | Mājas aizsardzība |
+| 90 | Settings › Privacy › My rides | Home protection | Mājvietas slēpšana |
 | 91 | Settings › Privacy › My rides | Hide ride start and end near home | Slēpt brauciena sākumu un beigas pie mājām |
 | 92 | Settings › Privacy › My rides | Others don't see any part of your routes within 500 m of where a ride starts or ends. | Citi neredz nevienu tavu maršrutu daļu, kas ir tuvāk par 500 m no brauciena sākuma vai beigām. |
 | 93 | Settings › Privacy › My rides | Nobody else sees your rides | Neviens cits tavus braucienus neredz |
@@ -130,15 +132,15 @@ Texts in the app that you haven't read yet: everything new in Latvian since your
 | # | Place | English | Latvian |
 |---|---|---|---|
 | 99 | Your goals, the form | Your goals | Tavi mērķi |
-| 100 | Your goals, the form | Only for you: nobody sees them, and they earn nothing. Leave empty what you don't need. | Tikai tev: neviens tos neredz, un par tiem neko nepiešķir. Atstāj tukšu to, ko nevajag. |
+| 100 | Your goals, the form | Only for you: nobody sees them, and they earn nothing. Leave empty what you don't need. | Tikai tev: neviens tos neredz, un punktus par tiem nedod. Atstāj tukšu to, ko nevajag. |
 | 101 | Your goals, the form | Distance a week | Attālums nedēļā |
 | 102 | Your goals, the form | Ride days a week | Braukšanas dienas nedēļā |
 | 103 | Your goals, the form | No goal | Bez mērķa |
 | 104 | Your goals, the form | Daily distance goal | Attāluma mērķis dienai |
-| 105 | Your goals, the form | Adds a Day view with a ring of its own. | Pievieno dienas skatu ar savu apli. |
+| 105 | Your goals, the form | Adds a Day view with a ring of its own. | Pievieno dienas skatu ar atsevišķu apli. |
 | 106 | Your goals, the form | Distance a day | Attālums dienā |
 | 107 | Your goals, the form | Pause my goals | Apturēt manus mērķus |
-| 108 | Your goals, the form | For the off-season. The calendar goes on counting. | Laikam, kad sezona beigusies. Kalendārs turpina skaitīt. |
+| 108 | Your goals, the form | For the off-season. The calendar goes on counting. | Periodam ārpus sezonas. Kalendārs turpina skaitīt. |
 | 109 | Your goals, the form | Last day of the pause | Pēdējā pauzes diena |
 | 110 | Your goals, the form | Left empty, it lasts until you turn it off. | Atstāj tukšu, un pauze ilgs, līdz to izslēgsi. |
 | 111 | Your goals, the form | Pick a day from today to a year ahead. | Izvēlies dienu no šodienas līdz gadam uz priekšu. |
@@ -174,7 +176,7 @@ Texts in the app that you haven't read yet: everything new in Latvian since your
 
 | # | Place | English | Latvian |
 |---|---|---|---|
-| 139 | Garage, the button's spoken name | Set as main: {{name}} | Padarīt par galveno: {{name}} |
+| 139 | Garage, the button's spoken name | Set as main: {{name}} | Iestatīt kā galveno: {{name}} |
 | 140 | Admin › Record | Record | Braucienu ierakstīšana |
 | 141 | Admin › Record | Record open to everyone | Ierakstīšana atvērta visiem |
 | 142 | Admin › Record | On: every signed-in rider can record rides. | Ieslēgts: braucienus var ierakstīt ikviens pierakstījies braucējs. |
@@ -186,7 +188,7 @@ Texts in the app that you haven't read yet: everything new in Latvian since your
 |---|---|---|---|
 | 144 | Name in the phone's notification settings | Recording | Ierakstīšana |
 | 145 | Notification while recording | Recording your ride | Brauciens tiek ierakstīts |
-| 146 | Notification while recording | Also with the phone locked. Open RoadKin to stop. | Arī ar bloķētu tālruni. Lai apturētu, atver RoadKin. |
+| 146 | Notification while recording | Also with the phone locked. Open RoadKin to stop. | Arī ar bloķētu telefonu. Lai apturētu, atver RoadKin. |
 | 147 | Notification, battery saver on | Battery saver is on | Ieslēgts enerģijas taupīšanas režīms |
 | 148 | Notification, battery saver on | With the screen off, this ride isn't recorded. Turn battery saver off to record it. | Ar izslēgtu ekrānu šis brauciens netiek ierakstīts. Lai ierakstītu, izslēdz taupīšanas režīmu. |
 
