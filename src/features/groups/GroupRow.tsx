@@ -10,7 +10,7 @@ import '../../screens/KinScreen.css'
 import './Groups.css'
 
 /**
- * A group's round badge (D71): its photo, or its initials on night-3 without one or until the
+ * A group's round badge (D71): its photo, or its initials on night-3 without one; empty until the
  * photo has loaded. `src`: a photo just chosen, not saved yet.
  */
 export function GroupBadge({
@@ -28,7 +28,7 @@ export function GroupBadge({
   const url = src ?? stored
   return (
     <span className={large ? 'group-badge group-badge--l' : 'group-badge'} aria-hidden="true">
-      {url ? <img src={url} alt="" /> : groupInitials(name)}
+      {url ? <img src={url} alt="" /> : url === null ? groupInitials(name) : null}
     </span>
   )
 }

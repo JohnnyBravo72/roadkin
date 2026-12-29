@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
 import { Icon } from '../../components/icons/Icon'
 import { avatarUrl } from '../../lib/api/profile'
+import { usePhotoUrl } from '../../lib/kept/usePhotoUrl'
 import './Avatar.css'
 
 interface AvatarProps {
@@ -13,9 +13,9 @@ interface AvatarProps {
   label?: string
 }
 
-/** A rider's photo (prototype .avatar), or a helmet while there is none or it loads. */
+/** A rider's photo (prototype .avatar), or a helmet when there is none; empty while it loads. */
 export function Avatar({ path = null, src = null, size = 'm', label }: AvatarProps) {
-  const stored = useStoredAvatar(src ? null : path)
+  const stored = usePhotoUrl(avatarUrl, src ? null : path)
   const url = src ?? stored
   return (
     <span
@@ -24,24 +24,7 @@ export function Avatar({ path = null, src = null, size = 'm', label }: AvatarPro
       aria-label={label}
       aria-hidden={label ? undefined : true}
     >
-      {url ? <img src={url} alt="" /> : <Icon name="helmet" />}
+      {url ? <img src={url} alt="" /> : url === null ? <Icon name="helmet" /> : null}
     </span>
   )
-}
-
-function useStoredAvatar(path: string | null): string | null {
-  const [loaded, setLoaded] = useState<{ path: string; url: string | null } | null>(null)
-
-  useEffect(() => {
-    if (!path) return
-    let current = true
-    void avatarUrl(path).then((url) => {
-      if (current) setLoaded({ path, url })
-    })
-    return () => {
-      current = false
-    }
-  }, [path])
-
-  return path && loaded?.path === path ? loaded.url : null
 }
