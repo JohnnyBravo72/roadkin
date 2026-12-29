@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import { expect, test, type Page } from '@playwright/test'
 import { GUEST_STORAGE_KEY, INTRO_SEEN_STORAGE_KEY } from './fakeSupabase'
 import {
@@ -387,7 +388,16 @@ test.describe('Sign in steps at 390×844', () => {
       page,
     }) => {
       await startInLanguage(page, lang)
+      // The background clip as bright as each spot of it ever gets (every frame laid over the
+      // others): the text over it has to be readable at every moment of it.
+      await page.route('**/media/login-bg.mp4', (route) => route.abort())
+      await page.route('**/media/login-bg-poster.jpg', (route) =>
+        route.fulfill({
+          path: fileURLToPath(new URL('./login-bg-brightest.jpg', import.meta.url)),
+        }),
+      )
       await page.goto('/sign-in')
+      await expect(page.locator('img.login-bg__media')).toBeVisible()
       await page.evaluate(() => document.fonts.ready)
       const emergency = page.getByRole('link', {
         name: lang === 'en' ? 'Emergency? Call 112' : 'Ārkārtas situācija? Zvani 112',
