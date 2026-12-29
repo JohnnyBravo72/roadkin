@@ -29,10 +29,21 @@ function spaFallback404(): Plugin {
 
 const { version } = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string }
 
+/** The plugin's virtual module only exists with the plugin: unit tests and the Android app get this. */
+const pwaStub = {
+  'virtual:pwa-register/react': fileURLToPath(
+    new URL('./src/test/pwaRegisterStub.ts', import.meta.url),
+  ),
+}
+
 // https://vite.dev/config/
 // The base path is '/' here; GitHub Pages builds pass --base=/roadkin/ (npm run build:pages).
-export default defineConfig({
-  plugins: [react(), VitePWA(pwaOptions), spaFallback404()],
+// `--mode android` (npm run build:android) builds the same app for the Android wrap: no service
+// worker, no 404 page, into dist-android/.
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), ...(mode === 'android' ? [] : [VitePWA(pwaOptions), spaFallback404()])],
+  build: { outDir: mode === 'android' ? 'dist-android' : 'dist' },
+  resolve: { alias: mode === 'android' ? pwaStub : {} },
   // The map library is only imported when a map opens. Prepared when the dev server starts, so
   // the first map doesn't make the dev server reload the page (and the e2e tests with it).
   optimizeDeps: { include: ['maplibre-gl'] },
@@ -60,11 +71,6 @@ export default defineConfig({
     // Vitest blanks CSS files by default. Tests that read CSS as text (`?raw`: tokens.css,
     // fonts.css and the font packages in fonts.test.ts) need the real file.
     css: { include: [/src\/styles\/tokens\.css/, /\.css\?raw$/] },
-    alias: {
-      // The plugin's virtual module only exists in Vite builds; unit tests get a stand-in.
-      'virtual:pwa-register/react': fileURLToPath(
-        new URL('./src/test/pwaRegisterStub.ts', import.meta.url),
-      ),
-    },
+    alias: pwaStub,
   },
-})
+}))

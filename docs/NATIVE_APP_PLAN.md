@@ -28,6 +28,14 @@ The web app stays either way: same code, and it remains the way in for new rider
 - A background location plugin reads GPS while the phone is locked. First choice: `@capacitor-community/background-geolocation` (MIT licence, free, updated 20 Dec 2026, Capacitor 9). Its known limit: in the background it hands each point to the web page, which the phone may slow down. **So points must be written to the phone's storage by native code**, and N3 tests that. If the plugin isn't reliable enough, the choice is our own small native part or Transistorsoft's paid plugin, which needs a licence for release builds (price not confirmed; ask before buying).
 - The rules stay: only a ride the rider started, stops by itself after 30–60 minutes without moving, gaps shown as gaps, no speed anywhere.
 
+### As built for the locked-phone test (0.9.41, 29 Dec 2026)
+Only what the test needs; the rest of N1 and N2 waits until it passes.
+- **Our own small recorder, not the plugin**: `RecorderService.java`, a foreground service with Android's own GPS, about 200 lines, no Google Play services. It writes each reading straight into a file on the phone, so nothing depends on the web page in the background. It ends by itself after an hour without moving. The file is kept out of backups, and Clear deletes it.
+- **Permission "While using the app"**, never "all the time": a recording always starts from the rider's tap.
+- The app ("RoadKin test", id `lv.roadkin.app.test`) opens on the recording test page, whose report here judges the locked phone: every gap over a minute counts, and under 10 minutes locked it doesn't judge. The web page's own test is unchanged.
+- **`.github/workflows/android.yml`** builds the APK and records on an emulator that is locked and in Android's deepest sleep for 3 minutes. That shows the app does its part; only a real phone shows what its maker's battery saving does. The APK is an artifact of the run. Its signing key is only for test builds (repository secrets).
+- Known limit: links back from emails and Google sign-in aren't set up in the app (N2). The test needs no account.
+
 ## Tasks: 8, plus 2 in reserve
 
 | | Task | Needs from people |

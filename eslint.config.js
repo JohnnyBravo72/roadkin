@@ -7,7 +7,17 @@ import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
 export default defineConfig([
-  globalIgnores(['dist', 'coverage', 'playwright-report', 'test-results', 'docs', 'prototype']),
+  globalIgnores([
+    'dist',
+    'dist-android',
+    'android',
+    'builds',
+    'coverage',
+    'playwright-report',
+    'test-results',
+    'docs',
+    'prototype',
+  ]),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -22,7 +32,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['*.config.ts', 'e2e/**/*.ts', 'scripts/**/*.ts'],
+    files: ['*.config.ts', 'e2e/**/*.ts', 'scripts/**/*.ts', 'e2e-android/**/*.ts'],
     languageOptions: { globals: globals.node },
   },
   // Must stay last: turns off rules that conflict with Prettier.

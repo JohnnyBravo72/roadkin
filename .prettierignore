@@ -15,6 +15,9 @@ src/lib/database.types.ts
 public/places/
 
 dist/
+dist-android/
+android/
+builds/
 coverage/
 playwright-report/
 test-results/
