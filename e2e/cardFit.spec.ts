@@ -9,6 +9,7 @@ import {
   LANGUAGE_CODES,
   startInLanguage,
 } from './helpers'
+import { coastQuest, mockQuestsServer } from './questsMock'
 
 /**
  * Cards keep their text off their edges (project owner, 28 Dec 2026). Every screen's own layout
@@ -40,6 +41,7 @@ for (const [what, css, says] of [
 ]) {
   test(`the card check fails on ${what}`, async ({ page }) => {
     await page.addInitScript((key) => localStorage.setItem(key, '1'), INTRO_SEEN_STORAGE_KEY)
+    await mockQuestsServer(page, [coastQuest()])
     await page.goto('/quest')
     await expect(page.locator('.quest-challenges-link')).toBeVisible()
     await expectCardsFit(page)

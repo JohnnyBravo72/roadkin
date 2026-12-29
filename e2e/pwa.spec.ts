@@ -236,19 +236,22 @@ test.describe('installable PWA under /roadkin/ (GitHub Pages build, 390×844)', 
     await page.goto('./')
     await serviceWorkerReady(page)
 
-    const { cacheNames, paths } = await page.evaluate(async () => {
-      const cacheNames = await caches.keys()
+    const { cacheNames, paths, covers } = await page.evaluate(async () => {
+      const covers = await (await caches.open('roadkin-covers')).keys()
+      const cacheNames = (await caches.keys()).filter((name) => name !== 'roadkin-covers')
       const paths: string[] = []
       for (const name of cacheNames) {
         for (const request of await (await caches.open(name)).keys()) {
           paths.push(new URL(request.url).pathname)
         }
       }
-      return { cacheNames, paths }
+      return { cacheNames, paths, covers: covers.length }
     })
 
     // Only Workbox's precache: the service worker caches nothing at runtime (no API or Supabase
-    // responses). The app's own copy of Home's bike photo exists only for a signed-in rider (F7).
+    // responses). The app's own copy of Home's bike photo exists only for a signed-in rider (F7),
+    // and its store of public covers is empty here: nothing was shown that has one.
+    expect(covers).toBe(0)
     expect(cacheNames).toHaveLength(1)
     expect(cacheNames[0]).toMatch(/^workbox-precache/)
 

@@ -176,7 +176,7 @@ test("the admin's categories: their order, names and covers; a hidden one is gon
   }
   await page.getByRole('link', { name: /^Tyres/ }).click()
   await expect(page.getByRole('heading', { name: 'Tyres', level: 1 })).toBeVisible()
-  await expect(page.locator('.sub-hero img')).toHaveAttribute('src', /categories\/tyres\//)
+  await expect(page.locator('.sub-hero img')).toHaveAttribute('data-cover', /categories\/tyres\//)
   await expect(page.getByRole('link', { name: /Riepu serviss/ })).toBeVisible()
 
   await page.goto('/pitstop/services/stay')
