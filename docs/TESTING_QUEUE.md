@@ -747,3 +747,13 @@ Version 0.9.39 · **Waiting** · nothing to do by hand: it shows only when somet
 
 1. Read the Latvian and Russian texts: "Šis ekrāns neatvērās", "Te radās kļūda. Pārējais RoadKin darbojas.", "RoadKin pārstāja darboties", "Pārlādē lietotni. Ja kāds var būt cietis, zvani 112 tūlīt."
 2. If you ever see one of these screens, note what you tapped just before.
+
+### 91. Android app: does it record with the phone locked?
+Version 0.9.41-test · **Waiting** · an Android phone, the file `roadkin-test.apk`, one drive or ride of at least 15 minutes. **The most important test now: the rest of the app waits for it**
+
+1. Install the file. Android asks to allow installs from the app you opened it with: allow it for this once. The app is called "RoadKin test" and sits beside the web app.
+2. Parked, open it and tap Start recording. Location: **"While using the app"**, with "Precise". Notifications: allow. A "Recording your ride" notification appears.
+3. Wait until Readings counts up, lock the phone and put it in a pocket. Ride for at least 10 minutes. Leave it locked; answering a call is fine.
+4. Parked again: unlock, open RoadKin test, tap Stop recording. Type the km from the odometer or another app under "Reference app, km".
+5. Tap Copy report and send it. It has times and distances, no positions.
+6. Pass: "Check 1 … PASS". If not, note the phone's model and whether battery saver was on.
