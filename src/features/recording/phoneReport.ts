@@ -36,14 +36,36 @@ export function phoneGaps(session: TestSession, end: number): Span[] {
   return gaps
 }
 
-/** The longest wait between two readings, the later of them with the screen off. */
+/**
+ * The longest time without a reading while the screen was off, also from the moment it went off to
+ * the first one and from the last one until it came on.
+ */
 export function longestWaitMs(session: TestSession, off: readonly Span[]): number {
-  return session.fixes.reduce((longest, fix, i) => {
-    const before = session.fixes[i - 1]
-    if (!before || !off.some((s) => fix.t >= s.from && fix.t <= s.to)) return longest
-    return Math.max(longest, fix.t - before.t)
-  }, 0)
+  let longest = 0
+  for (const { from, to } of off) {
+    let last = from
+    for (const { t } of session.fixes) {
+      if (t < from || t > to) continue
+      longest = Math.max(longest, t - last)
+      last = t
+    }
+    longest = Math.max(longest, to - last)
+  }
+  return longest
 }
+
+/**
+ * PowerManager.getLocationPowerSaveMode(): what the phone does with location while battery saver is
+ * on. Its maker picks it; with battery saver off it is always 0.
+ */
+const LOCATION_RULES: Record<string, string> = {
+  '0': 'no limit',
+  '1': 'GPS stops with the screen off',
+  '2': 'all location stops with the screen off',
+  '3': 'only apps in the foreground, a recorder like this one included',
+  '4': 'location is held back with the screen off',
+}
+const ruleText = (rule = '?') => `${LOCATION_RULES[rule] ?? 'not known'} (${rule})`
 
 const EVENT_TEXT: Partial<Record<TestEvent['kind'], string>> = {
   recorderStarted: 'recorder started',
@@ -56,6 +78,7 @@ const EVENT_TEXT: Partial<Record<TestEvent['kind'], string>> = {
   gpsOn: 'GPS turned on',
   battery: 'battery',
   batterySaver: 'battery saver',
+  locationRule: "the phone's rule for location",
   batteryLimits: "Android's battery limits for this app",
   hidden: 'RoadKin left the screen',
   visible: 'RoadKin back on the screen',
@@ -67,6 +90,13 @@ function level(event: TestEvent): string {
   const [percent, charging] = (event.detail ?? '?').split(' ')
   return `${percent} %${charging ? ' (charging)' : ''}`
 }
+
+/** Every value an event had, in order: "off", or "off, then on". */
+const values = (session: TestSession, kind: TestEvent['kind'], say = (value?: string) => value) =>
+  session.events
+    .filter((e) => e.kind === kind)
+    .map((e) => say(e.detail))
+    .join(', then ') || 'not known'
 
 const spansMs = (spans: readonly Span[]) => spans.reduce((sum, s) => sum + s.to - s.from, 0)
 
@@ -102,7 +132,11 @@ export function buildPhoneReport(
     `Screen off: ${duration(offMs)} of it, longest ${duration(Math.max(0, ...off.map((s) => s.to - s.from)))}`,
     `First reading after ${first ? duration(Math.max(0, first.t - session.startedAt)) : 'none'}`,
     `Readings: ${summary.readings}, of them ${readingsOff} with the screen off (used ${summary.used}, too inaccurate ${summary.inaccurate}, jumps ${summary.jumps})`,
-    `Longest wait for a reading with the screen off: ${duration(longestWaitMs(session, off))}`,
+    offMs > 0 && readingsOff === 0
+      ? 'No readings with the screen off'
+      : `Longest wait for a reading with the screen off: ${offMs > 0 ? duration(longestWaitMs(session, off)) : 'the screen was never off'}`,
+    `Battery saver: ${values(session, 'batterySaver')}`,
+    `The phone's rule for location: ${values(session, 'locationRule', ruleText)}`,
     `Distance: ${km(summary.distanceM)} km (every reading joined: ${km(summary.rawDistanceM)} km)`,
     `Across gaps, as straight lines: ${km(summary.acrossGapsM)} km`,
     diff === null
@@ -120,7 +154,8 @@ export function buildPhoneReport(
       // The level every five minutes: only the first and the last, above.
       .filter((e) => e.kind !== 'battery')
       .map(
-        (e) => `  ${clock(e.t)} ${EVENT_TEXT[e.kind] ?? e.kind}${e.detail ? ` (${e.detail})` : ''}`,
+        (e) =>
+          `  ${clock(e.t)} ${EVENT_TEXT[e.kind] ?? e.kind}${e.kind === 'locationRule' ? `: ${ruleText(e.detail)}` : e.detail ? ` (${e.detail})` : ''}`,
       ),
   ]
   return lines.join('\n')

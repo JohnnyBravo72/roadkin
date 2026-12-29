@@ -81,7 +81,7 @@ check(report.includes('Gaps over 1 min without a reading: 0'), 'no gap')
 // The emulator's own GPS skips a few seconds now and then; over 15 s would be a gap in Record.
 const wait = number(/with the screen off: (\d+) s$/m)
 check(
-  readingsOff > LOCKED_S / 2 && wait <= 5,
+  readingsOff > LOCKED_S / 2 && wait <= 15,
   `${readingsOff} readings, the longest wait ${wait} s`,
 )
 check(
@@ -97,4 +97,52 @@ check(
   !shell(`run-as ${PKG} ls no_backup`).includes('recording.csv'),
   'Clear deletes the readings from the phone',
 )
+check(report.includes('Battery saver: off\n'), 'battery saver off, noted')
+
+/**
+ * Battery saver coming on during a ride, then a minute with the screen off, under one of Android's
+ * rules for location. The phone's maker picks the rule: 3 is Android's own, 1 a strict one.
+ */
+async function withBatterySaver(rule: 1 | 3): Promise<string> {
+  shell(`settings put global battery_saver_constants location_mode=${rule}`)
+  await page.getByRole('button', { name: 'Start recording' }).click()
+  await page.getByRole('button', { name: 'Stop recording' }).waitFor()
+  shell('dumpsys battery unplug')
+  shell('cmd power set-mode 1')
+  await sleep(5000)
+  shell('input keyevent KEYCODE_SLEEP')
+  for (let i = 0; i < 60; i++) {
+    metres += METRES_PER_S
+    ride()
+    await sleep(1000)
+  }
+  shell('input keyevent KEYCODE_WAKEUP')
+  shell('wm dismiss-keyguard')
+  shell('cmd power set-mode 0')
+  await sleep(4000)
+  shell('dumpsys battery reset')
+  shell(`am start -W -n ${PKG}/lv.roadkin.app.MainActivity`)
+  page = await (await device.webView({ pkg: PKG })).page()
+  await page.getByRole('button', { name: 'Stop recording' }).click()
+  const text = (await page.locator('.rec-test__report pre').textContent()) ?? ''
+  console.log(`\nBattery saver, rule ${rule}\n${text}\n`)
+  await page.getByRole('button', { name: 'Clear this run' }).click()
+  await page.getByRole('button', { name: /^Tap again/ }).click()
+  await page.getByRole('button', { name: 'Start recording' }).waitFor()
+  check(text.includes('Battery saver: off, then on, then off\n'), `rule ${rule}: each change noted`)
+  return text
+}
+const mild = await withBatterySaver(3)
+check(mild.includes('a recorder like this one included (3)'), 'rule 3 is in the report')
+check(
+  Number(/of them (\d+) with the screen off/.exec(mild)?.[1]) > 30,
+  "rule 3, Android's own: battery saver leaves the recorder alone",
+)
+const strict = await withBatterySaver(1)
+check(strict.includes('GPS stops with the screen off (1)'), 'rule 1 is in the report')
+check(
+  Number(/of them (\d+) with the screen off/.exec(strict)?.[1]) <= 3,
+  'rule 1: no GPS with the screen off, although the recorder runs',
+)
+shell('settings delete global battery_saver_constants')
 await device.close()

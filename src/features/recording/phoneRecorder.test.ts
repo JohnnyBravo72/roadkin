@@ -97,6 +97,40 @@ describe('the locked-phone report', () => {
     expect(buildPhoneReport(stopped, null)).toContain('FAIL (1 gap over 1 min)')
   })
 
+  it('says there were no readings with the screen off, never a wait of 0 s', () => {
+    const fixes = [...ride(0, 0.9), ...ride(19.1, 20)]
+    const text = buildPhoneReport(session({ fixes }), null)
+    expect(text).toContain('No readings with the screen off')
+    expect(text).not.toContain('Longest wait')
+    expect(text).toContain('FAIL (1 gap over 1 min)')
+  })
+
+  it('counts a wait that ends only when the screen comes on', () => {
+    const fixes = [...ride(0, 2), ...ride(19.1, 20)]
+    expect(buildPhoneReport(session({ fixes }), null)).toContain(
+      'Longest wait for a reading with the screen off: 17 min',
+    )
+  })
+
+  it("tells battery saver and the phone's rule for location, at the start and at each change", () => {
+    const events = [
+      { t: T, kind: 'batterySaver' as const, detail: 'off' },
+      { t: T, kind: 'locationRule' as const, detail: '0' },
+      { t: T + 5 * MIN, kind: 'batterySaver' as const, detail: 'on' },
+      { t: T + 5 * MIN, kind: 'locationRule' as const, detail: '1' },
+    ]
+    const text = buildPhoneReport(session({ events }), null)
+    expect(text).toContain('Battery saver: off, then on')
+    expect(text).toContain(
+      "The phone's rule for location: no limit (0), then GPS stops with the screen off (1)",
+    )
+    expect(text).toMatch(/the phone's rule for location: GPS stops with the screen off \(1\)$/m)
+    expect(text).toContain(
+      'Longest wait for a reading with the screen off: the screen was never off',
+    )
+    expect(buildPhoneReport(session(), null)).toContain('Battery saver: not known')
+  })
+
   it('fails without a single reading', () => {
     expect(buildPhoneReport(session({ fixes: [] }), null)).toContain('FAIL (no reading at all)')
   })
