@@ -49,7 +49,7 @@ Samsung, Android 17, 51 minutes. **Battery saver was on.** 0 readings in the 44 
 **Built now, for the test only** (0.9.45, project owner, 29 Dec 2026): the report has battery saver and the phone's rule for location at the start and at every change, and says "No readings with the screen off" when there were none. The emulator test records under Android's own rule and under a strict one.
 
 **To build after the repeat** (project owner, 29 Dec 2026):
-1. **Warn by the phone's rule, not by battery saver alone.** Battery saver on and a rule that stops or holds back GPS with the screen off (1, 2 or 4): warn. A rule that leaves a recorder like ours alone (0 or 3): don't. Proposed: also warn where the rule can't be read (Android 8).
+1. **Warn by the phone's rule, not by battery saver alone.** Battery saver on and a rule that stops or holds back GPS with the screen off (1, 2 or 4): warn. A rule that leaves a recorder like ours alone (0 or 3): don't. Also warn where the rule can't be read (Android 8; agreed the same day).
 2. **Before a recording starts**: the sentence, a main button to the phone's battery saver settings, and a second one that starts anyway. The rule is read again when the rider comes back.
 
 | | Text | Main button | Second button |
