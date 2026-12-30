@@ -8,7 +8,23 @@ def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
 def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
 def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
 
+// Which Firebase project carries the notifications (N6): the text of its google-services.json, from
+// CI. Without it the app is built all the same and offers no notifications.
+def firebaseText = System.getenv('FIREBASE_ANDROID')
+def firebase = firebaseText?.trim() ? new groovy.json.JsonSlurper().parseText(firebaseText) : null
+def firebaseFor = { type, id ->
+    def client = firebase?.client?.find { it.client_info.android_client_info.package_name == id }
+    if (client == null) return
+    type.resValue 'string', 'google_app_id', client.client_info.mobilesdk_app_id
+    type.resValue 'string', 'google_api_key', client.api_key[0].current_key
+    type.resValue 'string', 'gcm_defaultSenderId', firebase.project_info.project_number
+    type.resValue 'string', 'project_id', firebase.project_info.project_id
+}
+
 android {
+    buildFeatures {
+        resValues = true
+    }
     namespace = "lv.roadkin.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
@@ -43,8 +59,10 @@ android {
             applicationIdSuffix '.test'
             versionNameSuffix '-test'
             if (testKey) signingConfig signingConfigs.testing
+            firebaseFor(delegate, 'lv.roadkin.app.test')
         }
         release {
+            firebaseFor(delegate, 'lv.roadkin.app')
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
@@ -57,6 +75,7 @@ dependencies {
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
+    implementation "com.google.firebase:firebase-messaging:$rootProject.ext.firebaseMessagingVersion"
 }
 
 apply from: 'capacitor.build.gradle'

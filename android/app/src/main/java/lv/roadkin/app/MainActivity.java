@@ -15,6 +15,7 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(PhoneRecorderPlugin.class);
         registerPlugin(AppPlugin.class);
+        registerPlugin(PushPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         getBridge().addWebViewListener(

@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest'
+import type { AppPush } from './appPush.ts'
 import { createHandler, type AdminClient } from './handler.ts'
 import type { PushRow } from './text.ts'
 import { toBase64Url, type VapidKeys } from './webPush.ts'
@@ -33,7 +34,11 @@ const row = (name: string): PushRow => ({
   group_id: null,
 })
 
-function setUp(rows: PushRow[] | null, statuses: Record<string, number | 'offline'> = {}) {
+function setUp(
+  rows: PushRow[] | null,
+  statuses: Record<string, number | 'offline'> = {},
+  app: AppPush | null = null,
+) {
   const rpc = vi.fn(async (fn: string) => ({
     data: fn === 'push_result' ? null : rows,
     error: rows ? null : { message: 'no' },
@@ -48,6 +53,7 @@ function setUp(rows: PushRow[] | null, statuses: Record<string, number | 'offlin
     admin: { rpc } as unknown as AdminClient,
     secret: 'shared',
     vapid,
+    app,
     send,
     log,
   })
@@ -92,6 +98,29 @@ describe('notify', () => {
     })
     // The logs never say whose phone, where or what.
     expect(log.mock.calls.flat().join(' ')).not.toMatch(/Anna|fcm|0f8e2c4a/)
+  })
+
+  it("reaches RoadKin's own app too, sealed, and forgets one that is gone", async () => {
+    const phones = ['one', 'gone', 'busy'].map((name) => ({
+      ...row(name),
+      endpoint: `fcm-app:${name}`,
+      kind: 'sos_help',
+    }))
+    const app = vi.fn<AppPush>(async (token) =>
+      token === 'gone' ? 'gone' : token === 'busy' ? 503 : 'sent',
+    )
+    const { post, rpc, send, log } = setUp([...phones, row('web')], {}, app)
+    expect(await (await post()).json()).toEqual({ sent: 2, gone: 1, failed: 1 })
+    expect(send).toHaveBeenCalledTimes(1)
+    expect(new TextDecoder().decode(app.mock.calls[0][1])).not.toContain('Anna')
+    expect(rpc).toHaveBeenCalledWith('push_result', { endpoint: 'fcm-app:gone', gone: true })
+    expect(rpc).toHaveBeenCalledWith('push_reached', { notification: ID, phones: 2 })
+    expect(log.mock.calls.flat()).toEqual(['notify: Firebase answered 503'])
+  })
+
+  it('without Firebase, browsers still get theirs', async () => {
+    const { post } = setUp([{ ...row('one'), endpoint: 'fcm-app:one' }, row('web')])
+    expect(await (await post()).json()).toEqual({ sent: 1, gone: 0, failed: 1 })
   })
 
   it('answers only the database: no secret, no work', async () => {

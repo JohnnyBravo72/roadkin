@@ -106,6 +106,18 @@ Still open, and holding nothing up: the distance against a reference, and a stop
 - **Edge Functions**: `delete-account` and `reported-photo` accept the app's pages (`https://localhost`) once deployed.
 - `e2e-android/app.ts` checks all this on the emulator, except signing in.
 
+### N6: notifications, prepared without an account (30 Dec 2026)
+Built, and does nothing until the Firebase project exists. Browsers get theirs as before.
+- **On the server nothing changes in who gets what.** The app is one more row in `push_subscriptions` (`save_app_push()`, address `fcm-app:` and Google's token), so SOS, riding mode, the summary, blocks and the rider's own choices work as they do for browsers. An SOS counts the app among the phones it reached.
+- **Google carries the message and can't read it.** The phone makes its own keys and the server seals each message for them, as for a browser. Google sees which phone and when.
+- **SOS has a channel of its own**: its own vibration, and it still sounds when a rider silences the rest in the phone's settings. It never breaks through Do not disturb: that needs a permission we don't ask for.
+- **Nothing is asked of Google until the rider turns notifications on.** Off, signed out or the account deleted: the keys go, and what is still on its way can't be opened.
+- A tap opens the screen in the running app, without loading it anew, so a recording goes on.
+- Code: `PushPlugin.java`, `PushKeys.java`, `PushMessages.java`; `src/features/push/appPhone.ts`; `supabase/functions/notify/appPush.ts`. `e2e-android/push.ts` seals a message as the server does and opens it on the emulator.
+- **Missing**: Google's own part, which only a real phone can show. An app the rider has force-stopped in the phone's settings gets nothing until it is opened again: that is Android's rule.
+- **Two things from Firebase** (free Spark plan, no card, no Analytics): `google-services.json` for the app (GitHub secret `FIREBASE_ANDROID`; Google calls it not secret) and a service account key for the function (Supabase secret `FIREBASE_SERVICE_ACCOUNT`, a real secret: never in the repo or a chat).
+- With both the web app and the Android app on one phone a rider gets everything twice: turn it off in one of them, once the Android app has proven an SOS.
+
 ## Tasks: 8, plus 2 in reserve
 
 | | Task | Needs from people |

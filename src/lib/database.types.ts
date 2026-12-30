@@ -3716,6 +3716,10 @@ export type Database = {
         }
         Returns: Json
       }
+      save_app_push: {
+        Args: { auth: string; language?: string; p256dh: string; token: string }
+        Returns: undefined
+      }
       save_push_subscription: {
         Args: {
           auth: string

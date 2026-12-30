@@ -11,6 +11,8 @@ on:
       - 'e2e-android/**'
       - 'capacitor.config.ts'
       - 'src/features/recording/**'
+      - 'src/features/push/**'
+      - 'supabase/functions/notify/webPush.ts'
       - 'src/lib/nativeApp.ts'
       - 'src/screens/RecordingTestScreen.*'
       - 'src/screens/RecordScreen.tsx'
@@ -53,6 +55,19 @@ jobs:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
 
+      - name: A Firebase project's file reaches the app
+        # Made up, and only the values it makes: the real one comes below, once there is one.
+        run: |
+          cd android && chmod +x gradlew
+          ./gradlew --no-daemon :app:generateDebugResValues
+          grep -rq made-up-app app/build/generated/res/resValues/debug
+          rm -r app/build/generated/res/resValues
+        env:
+          FIREBASE_ANDROID: >-
+            {"project_info":{"project_number":"1","project_id":"made-up"},"client":[{"client_info":
+            {"mobilesdk_app_id":"made-up-app","android_client_info":{"package_name":"lv.roadkin.app.test"}},
+            "api_key":[{"current_key":"made-up-key"}]}]}
+
       - name: Build the APK
         # The test key (a repository secret) signs only these test builds, so that a new one
         # installs over the last.
@@ -65,6 +80,8 @@ jobs:
         env:
           KEYSTORE: ${{ secrets.ANDROID_TEST_KEYSTORE }}
           ANDROID_TEST_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_TEST_KEYSTORE_PASSWORD }}
+          # google-services.json's text (N6). Not a secret by Google's word, but nobody needs it here.
+          FIREBASE_ANDROID: ${{ secrets.FIREBASE_ANDROID }}
 
       - uses: actions/upload-artifact@v7
         with:
@@ -88,7 +105,7 @@ jobs:
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           disable-animations: true
-          script: node e2e-android/app.ts "$RUNNER_TEMP/roadkin-test.apk"; APP=$?; adb logcat -d > android-test-results/logcat-app.txt; adb shell am force-stop lv.roadkin.app.test; node e2e-android/locked-phone.ts "$RUNNER_TEMP/roadkin-test.apk"; STATUS=$?; adb logcat -d > android-test-results/logcat.txt; node e2e-android/record.ts "$RUNNER_TEMP/roadkin-test.apk"; RECORD=$?; adb logcat -d > android-test-results/logcat-record.txt; exit $((APP + STATUS + RECORD))
+          script: node e2e-android/app.ts "$RUNNER_TEMP/roadkin-test.apk"; APP=$?; adb logcat -d > android-test-results/logcat-app.txt; adb shell am force-stop lv.roadkin.app.test; node e2e-android/locked-phone.ts "$RUNNER_TEMP/roadkin-test.apk"; STATUS=$?; adb logcat -d > android-test-results/logcat.txt; node e2e-android/record.ts "$RUNNER_TEMP/roadkin-test.apk"; RECORD=$?; adb logcat -d > android-test-results/logcat-record.txt; node e2e-android/push.ts "$RUNNER_TEMP/roadkin-test.apk"; PUSH=$?; adb logcat -d > android-test-results/logcat-push.txt; exit $((APP + STATUS + RECORD + PUSH))
         env:
           # Only for the name the made-up session is kept under; the test runs offline.
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}

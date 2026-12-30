@@ -1,13 +1,21 @@
 import { inNativeApp } from '../../lib/nativeApp'
+import {
+  appPushState,
+  appSubscription,
+  endAppPush,
+  startAppPush,
+  type PhoneSubscription,
+} from './appPhone'
 
 /**
- * Push on this phone, as the browser sees it (RK-206). The database side is src/lib/api/push.ts.
+ * Push on this phone, as the browser sees it (RK-206), or RoadKin's Android app (appPhone.ts). The
+ * database side is src/lib/api/push.ts.
  */
 
 /**
  * 'unavailable': this build has no push key, so the app offers nothing. 'install': an iPhone, where
- * push needs the app on the home screen. 'denied': blocked in the phone's settings. 'app': the
- * Android app, which has no notifications until N6 (docs/NATIVE_APP_PLAN.md).
+ * push needs the app on the home screen. 'denied': blocked in the phone's settings. 'app': an
+ * Android app file without notifications (before N6, docs/NATIVE_APP_PLAN.md).
  */
 export type PhonePush = 'unavailable' | 'app' | 'unsupported' | 'install' | 'denied' | 'off' | 'on'
 
@@ -30,8 +38,9 @@ async function registration(): Promise<ServiceWorkerRegistration | undefined> {
 }
 
 /** This phone's subscription, or null. */
-export async function currentSubscription(): Promise<PushSubscription | null> {
+export async function currentSubscription(): Promise<PhoneSubscription | null> {
   try {
+    if (inNativeApp()) return await appSubscription()
     return (await (await registration())?.pushManager?.getSubscription()) ?? null
   } catch {
     return null
@@ -39,7 +48,12 @@ export async function currentSubscription(): Promise<PushSubscription | null> {
 }
 
 export async function phonePush(): Promise<PhonePush> {
-  if (inNativeApp()) return 'app'
+  if (inNativeApp()) {
+    const state = await appPushState().catch(() => null)
+    if (!state?.available) return 'app'
+    if (state.allowed === 'denied') return 'denied'
+    return state.allowed === 'granted' && state.on ? 'on' : 'off'
+  }
   if (!pushKey()) return 'unavailable'
   const supported = 'PushManager' in window && 'Notification' in window
   if (!supported) return isAppleMobile() && !isInstalled() ? 'install' : 'unsupported'
@@ -84,9 +98,14 @@ function forgetPushChoice(): void {
  * here, the browser still allows them and its registration is gone (the push service had ended it).
  * Null otherwise, or when the browser refuses.
  */
-export async function renewPushOnThisPhone(riderId: string): Promise<PushSubscription | null> {
+export async function renewPushOnThisPhone(riderId: string): Promise<PhoneSubscription | null> {
   try {
-    if (!pushKey() || pushChosenFor() !== riderId) return null
+    if (pushChosenFor() !== riderId) return null
+    if (inNativeApp()) {
+      const { available, allowed, on } = await appPushState()
+      return available && allowed === 'granted' && !on ? await startAppPush() : null
+    }
+    if (!pushKey()) return null
     if (!('Notification' in window) || Notification.permission !== 'granted') return null
     if (await currentSubscription()) return null
     const worker = await registration()
@@ -101,7 +120,8 @@ export async function renewPushOnThisPhone(riderId: string): Promise<PushSubscri
 }
 
 /** Asks the rider (the phone's own question) and subscribes. Null when they said no. */
-export async function startPushOnThisPhone(): Promise<PushSubscription | null> {
+export async function startPushOnThisPhone(): Promise<PhoneSubscription | null> {
+  if (inNativeApp()) return startAppPush()
   if ((await Notification.requestPermission()) !== 'granted') return null
   const worker = await registration()
   if (!worker) return null
@@ -116,7 +136,8 @@ export async function startPushOnThisPhone(): Promise<PushSubscription | null> {
 export async function endPushOnThisPhone(): Promise<void> {
   forgetPushChoice()
   try {
-    await (await currentSubscription())?.unsubscribe()
+    if (inNativeApp()) return void (await endAppPush())
+    await (await (await registration())?.pushManager?.getSubscription())?.unsubscribe()
   } catch {
     // Nothing to end.
   }

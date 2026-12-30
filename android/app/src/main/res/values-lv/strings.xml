@@ -7,4 +7,7 @@
     <string name="recording_saver_text">Ar izslēgtu ekrānu šis brauciens netiek ierakstīts. Lai ierakstītu, izslēdz taupīšanas režīmu.</string>
     <string name="recording_ended_title">Ieraksts apstājies</string>
     <string name="recording_ended_text">Kādu laiku nebija kustības. Lai saglabātu braucienu, atver RoadKin.</string>
+    <!-- The two kinds of notifications, in the phone's settings. -->
+    <string name="push_sos">SOS</string>
+    <string name="push_other">Citi paziņojumi</string>
 </resources>
