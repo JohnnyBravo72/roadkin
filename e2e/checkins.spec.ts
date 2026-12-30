@@ -455,6 +455,7 @@ test('a quest waiting for review says so on its page, and offers no check-in', a
   server.checkins[2].status = 'flagged'
   await page.goto('/quests/q-coast')
   await expect(page.getByText('Waiting for review')).toBeVisible()
+  await expect(page.getByText(/your photos from this quest can't be deleted/)).toBeVisible()
   await expect(next(page)).toHaveCount(0)
   await doneList(page).locator('summary').click()
   await expect(page.getByText('Counted. A moderator will take a look.')).toHaveCount(1)

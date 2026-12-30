@@ -66,6 +66,8 @@ from unnest(array[
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-8000-000000001c01', 'pg@example.test', '{"full_name": "Gita"}'),
   ('00000000-0000-4000-8000-000000001c02', 'ph@example.test', '{"full_name": "Harijs"}');
+-- They have said they are 16 or older (age_16.test.sql tests those who haven't).
+update public.profiles set age_confirmed_at = now() where age_confirmed_at is null;
 update public.profiles set findable_by = 'everyone'
 where id::text like '00000000-0000-4000-8000-000000001c0%';
 

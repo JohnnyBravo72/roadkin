@@ -61,9 +61,9 @@ function KinSearch() {
 
   const error =
     state.status === 'error'
-      ? state.error === 'network' || state.error === 'unknown' || state.error === 'suspended'
-        ? t(`kin.errors.${state.error}`)
-        : t(`kin.find.${state.error}`)
+      ? state.error === 'tooShort' || state.error === 'tooManySearches'
+        ? t(`kin.find.${state.error}`)
+        : t(`kin.errors.${state.error}`)
       : null
 
   return (

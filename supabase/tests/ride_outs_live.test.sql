@@ -78,6 +78,8 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-8000-000000000a07', 'lx@example.test', '{"full_name": "Ksenija"}'),
   ('00000000-0000-4000-8000-000000000a08', 'ly@example.test', '{"full_name": "Yana"}'),
   ('00000000-0000-4000-8000-000000000a09', 'lz@example.test', '{"full_name": "Zane"}');
+-- They have said they are 16 or older (age_16.test.sql tests those who haven't).
+update public.profiles set age_confirmed_at = now() where age_confirmed_at is null;
 insert into public.kin_links (requester_id, addressee_id, status, accepted_at) values
   ('00000000-0000-4000-8000-000000000a01', '00000000-0000-4000-8000-000000000a06', 'accepted', now());
 insert into public.rider_blocks (blocker_id, blocked_id) values

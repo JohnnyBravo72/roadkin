@@ -100,6 +100,8 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-8000-0000000002d3', 'le@example.test', '{"full_name": "Edgars"}'),
   ('00000000-0000-4000-8000-0000000002e1', 's@example.test', '{"full_name": "Sandis"}'),
   ('00000000-0000-4000-8000-0000000002f1', 'm@example.test', '{"full_name": "Māris Vītols"}');
+-- They have said they are 16 or older (age_16.test.sql tests those who haven't).
+update public.profiles set age_confirmed_at = now() where age_confirmed_at is null;
 
 insert into public.bikes (owner_id, model) values ('00000000-0000-4000-8000-0000000002a1', 'Ténéré 700');
 -- Public and findable by everyone, so listed to every rider (M2.4).

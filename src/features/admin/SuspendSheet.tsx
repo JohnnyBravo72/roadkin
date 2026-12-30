@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import type { KinErrorKey } from '../../lib/api/kin'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/icons/Icon'
 import { useSheet } from '../../components/sheet/sheetContext'
@@ -29,15 +30,15 @@ export function SuspendSheet({
   const [days, setDays] = useState<SuspensionDays | undefined>(undefined)
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState<KinErrorKey | null>(null)
 
   async function send() {
     if (days === undefined || !reason.trim()) return
     setBusy(true)
-    setFailed(false)
+    setFailed(null)
     const result = await suspendRider(report, reason, days)
     setBusy(false)
-    if (!result.ok) return setFailed(true)
+    if (!result.ok) return setFailed(result.error)
     close()
     onDone()
     if (result.value === 'done') toast(t('admin.queue.suspended'))
@@ -80,7 +81,7 @@ export function SuspendSheet({
       {failed ? (
         <p className="form-msg" role="alert">
           <Icon name="alert" />
-          {t('admin.failed')}
+          {failed === 'staff' ? t('kin.errors.staff') : t('admin.failed')}
         </p>
       ) : null}
       <button

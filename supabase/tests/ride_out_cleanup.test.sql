@@ -78,6 +78,8 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-8000-000000000c03', 'ca@example.test', '{"full_name": "Anna"}'),
   ('00000000-0000-4000-8000-000000000c04', 'cd@example.test', '{"full_name": "Dace"}'),
   ('00000000-0000-4000-8000-000000000c05', 'cg@example.test', '{"full_name": "Guntis"}');
+-- They have said they are 16 or older (age_16.test.sql tests those who haven't).
+update public.profiles set age_confirmed_at = now() where age_confirmed_at is null;
 
 insert into public.ride_outs
   (id, leader_id, destination_name, kind, departs_at, returns_at, status, cancelled_at, visibility)

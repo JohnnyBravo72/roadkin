@@ -99,6 +99,7 @@ export type RideOutErrorKey =
   | 'closed'
   | 'notFound'
   | 'suspended'
+  | 'age'
   | 'unknown'
 
 export type RideOutResult<T> = { ok: true; value: T } | { ok: false; error: RideOutErrorKey }
@@ -121,6 +122,7 @@ const RULES: Record<string, RideOutErrorKey> = {
   'ride_out.group': 'notFound',
   // The rider's account is suspended (supabase/migrations/*_moderation.sql).
   'account.suspended': 'suspended',
+  'account.age': 'age',
 }
 
 function isNetworkError(error: unknown): boolean {

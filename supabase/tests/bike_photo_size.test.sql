@@ -20,6 +20,8 @@ select ok(
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-8000-0000000007a1', 'a@example.test', '{"full_name": "Anna"}'),
   ('00000000-0000-4000-8000-0000000007b1', 'f@example.test', '{"full_name": "Fricis"}');
+-- They have said they are 16 or older (age_16.test.sql tests those who haven't).
+update public.profiles set age_confirmed_at = now() where age_confirmed_at is null;
 insert into public.kin_links (requester_id, addressee_id, status, accepted_at)
 values ('00000000-0000-4000-8000-0000000007a1', '00000000-0000-4000-8000-0000000007b1', 'accepted', now());
 update public.profiles set bikes_visibility = 'kin' where id = '00000000-0000-4000-8000-0000000007a1';

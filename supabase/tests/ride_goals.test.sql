@@ -28,6 +28,8 @@ $$;
 insert into auth.users (id, email, raw_user_meta_data) values
   (pg_temp.rider('8101'), 'gr@example.test', '{"full_name": "Roberts"}'),
   (pg_temp.rider('8102'), 'gf@example.test', '{"full_name": "Fricis"}');
+-- They have said they are 16 or older (age_16.test.sql tests those who haven't).
+update public.profiles set age_confirmed_at = now() where age_confirmed_at is null;
 insert into public.kin_links (requester_id, addressee_id, status, accepted_at)
 values (pg_temp.rider('8101'), pg_temp.rider('8102'), 'accepted', now());
 

@@ -43,6 +43,8 @@ select set_eq(
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-8000-000000001f01', 'ei@example.test', '{"full_name": "Ilze"}'),
   ('00000000-0000-4000-8000-000000001f02', 'ek@example.test', '{"full_name": "Kārlis"}');
+-- They have said they are 16 or older (age_16.test.sql tests those who haven't).
+update public.profiles set age_confirmed_at = now() where age_confirmed_at is null;
 create function pg_temp.act_as(suffix text) returns void language sql as $$
   select set_config('request.jwt.claims',
     case when suffix is null then ''

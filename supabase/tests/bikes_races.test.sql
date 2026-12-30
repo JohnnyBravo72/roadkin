@@ -29,6 +29,8 @@ select dblink_exec('setup', $sql$
   delete from auth.users where id = '00000000-0000-4000-8000-000000000c71';
   insert into auth.users (id, email, raw_user_meta_data)
   values ('00000000-0000-4000-8000-000000000c71', 'race-bikes@example.test', '{"full_name": "Race Bikes"}');
+  -- They have said they are 16 or older (age_16.test.sql tests those who haven't).
+  update public.profiles set age_confirmed_at = now() where age_confirmed_at is null;
 $sql$);
 
 select dblink_connect('a', current_setting('race.conn'));

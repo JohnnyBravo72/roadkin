@@ -41,6 +41,8 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-8000-000000006901', 'br@example.test', '{"full_name": "Rita"}'),
   ('00000000-0000-4000-8000-000000006902', 'bf@example.test', '{"full_name": "Fricis"}'),
   ('00000000-0000-4000-8000-000000006903', 'ba@example.test', '{"full_name": "Aina"}');
+-- They have said they are 16 or older (age_16.test.sql tests those who haven't).
+update public.profiles set age_confirmed_at = now() where age_confirmed_at is null;
 insert into private.staff (user_id, role) values (pg_temp.rider('6903'), 'admin');
 
 insert into public.quest_themes (id, slug, name, icon, status) values

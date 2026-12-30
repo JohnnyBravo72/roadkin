@@ -89,6 +89,8 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-8000-000000000b07', 'g@example.test', '{"full_name": "Gunta"}'),
   ('00000000-0000-4000-8000-000000000b08', 'h@example.test', '{"full_name": "Hugo"}'),
   ('00000000-0000-4000-8000-000000000b09', 'i@example.test', '{"full_name": "Ilze"}');
+-- They have said they are 16 or older (age_16.test.sql tests those who haven't).
+update public.profiles set age_confirmed_at = now() where age_confirmed_at is null;
 
 update public.profiles p set handle = h.handle
 from (values

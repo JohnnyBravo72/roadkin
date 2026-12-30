@@ -1,5 +1,5 @@
 import type { ParseKeys } from 'i18next'
-import { useId, useState, type FormEvent } from 'react'
+import { useEffect, useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { paths } from '../../app/paths'
@@ -7,7 +7,7 @@ import { useGoBack } from '../../app/useGoBack'
 import { Icon } from '../../components/icons/Icon'
 import { useToast } from '../../components/toast/toastContext'
 import { useRecording } from '../recording/recordingContext'
-import { deleteMyAccount, type DeleteAccountErrorKey } from '../../lib/api/account'
+import { amILastAdmin, deleteMyAccount, type DeleteAccountErrorKey } from '../../lib/api/account'
 import { useOnline } from '../../pwa/useOnline'
 import { setGuest } from '../auth/guest'
 import { isConfirmWord } from './confirmWord'
@@ -30,12 +30,23 @@ export function DeleteAccountForm() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<Exclude<DeleteAccountErrorKey, 'sessionEnded'> | null>(null)
 
+  const [lastAdmin, setLastAdmin] = useState(false)
+  useEffect(() => {
+    let here = true
+    void amILastAdmin().then((last) => {
+      if (here) setLastAdmin(last)
+    })
+    return () => {
+      here = false
+    }
+  }, [])
+
   const word = t('deleteAccount.word')
   const confirmed = isConfirmWord(typed, word)
 
   async function submit(event: FormEvent) {
     event.preventDefault()
-    if (!confirmed || !online || busy) return
+    if (!confirmed || !online || busy || lastAdmin) return
     setBusy(true)
     setError(null)
     // Rides not sent yet go with the account, but not when only the session has ended.
@@ -93,6 +104,12 @@ export function DeleteAccountForm() {
       </div>
 
       <div className="delete-form__actions">
+        {lastAdmin ? (
+          <p className="form-msg" role="status">
+            <Icon name="info" />
+            {t('deleteAccount.lastAdmin')}
+          </p>
+        ) : null}
         {error ? (
           <p className="form-msg" role="alert">
             <Icon name="alert" />
@@ -102,7 +119,7 @@ export function DeleteAccountForm() {
         <button
           type="submit"
           className="btn btn-danger"
-          disabled={!confirmed || !online || busy}
+          disabled={!confirmed || !online || busy || lastAdmin}
           aria-busy={busy}
         >
           {busy ? t('deleteAccount.deleting') : t('deleteAccount.submit')}

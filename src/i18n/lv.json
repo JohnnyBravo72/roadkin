@@ -254,7 +254,8 @@
     "errors": {
       "network": "Nav savienojuma. Tavs konts joprojām ir šeit. Pārbaudi internetu un mēģini vēlreiz.",
       "unknown": "Konts netika izdzēsts. Mēģini vēlreiz."
-    }
+    },
+    "lastAdmin": "RoadKin nav cita aktīva administratora, tāpēc šo kontu nevar dzēst. Vispirms iecel vēl vienu administratoru."
   },
   "kin": {
     "title": "Draugi",
@@ -458,7 +459,9 @@
       "loadFailed": "Draugu saraksts neielādējās.",
       "network": "Nav savienojuma. Pārbaudi internetu un mēģini vēlreiz.",
       "unknown": "Kaut kas nogāja greizi. Mēģini vēlreiz.",
-      "suspended": "Tavs konts ir apturēts, tāpēc to tagad nevar izdarīt. Sākumā redzams, kāpēc un līdz kuram laikam."
+      "suspended": "Tavs konts ir apturēts, tāpēc to tagad nevar izdarīt. Sākumā redzams, kāpēc un līdz kuram laikam.",
+      "age": "Vispirms apstiprini, ka tev ir 16 vai vairāk gadu: aizver RoadKin un atver vēlreiz, un tas pajautās.",
+      "staff": "Komandas locekli var apturēt tikai administrators, un pēdējo administratoru apturēt nevar."
     }
   },
   "groups": {
@@ -1256,7 +1259,8 @@
       "intervalMonths": "Ievadi no 1 līdz 48 mēnešiem vai atstāj tukšu.",
       "interval": "Ievadi, cik bieži: km, mēnešos vai abos.",
       "lastDoneOn": "Izvēlies dienu, kas jau ir bijusi.",
-      "lastDoneKm": "Ievadi odometra rādījumu km, no 0 līdz 2 000 000, vai atstāj tukšu."
+      "lastDoneKm": "Ievadi odometra rādījumu km, no 0 līdz 2 000 000, vai atstāj tukšu.",
+      "suspended": "Tavs konts ir apturēts, tāpēc motociklus un foto tagad nevar pievienot vai mainīt. Dzēst tos vari."
     },
     "nextService": "Nākamais: {{item}} · {{when}}",
     "service": {
@@ -1476,7 +1480,8 @@
       "maxRidersBelowJoined": "Jau pievienojušies vairāk braucēju. Grupa nevar būt mazāka par jau pievienojušos braucējiem kopā ar tevi.",
       "closed": "Šis izbrauciens jau ir sācies vai atcelts, tāpēc to vairs nevar mainīt.",
       "notFound": "Šo izbraucienu vairs nevar atrast.",
-      "suspended": "Tavs konts ir apturēts, tāpēc to tagad nevar izdarīt. Sākumā redzams, kāpēc un līdz kuram laikam."
+      "suspended": "Tavs konts ir apturēts, tāpēc to tagad nevar izdarīt. Sākumā redzams, kāpēc un līdz kuram laikam.",
+      "age": "Vispirms apstiprini, ka tev ir 16 vai vairāk gadu: aizver RoadKin un atver vēlreiz, un tas pajautās."
     },
     "bike": {
       "title": "Ar kuru motociklu šodien?",
@@ -2620,7 +2625,7 @@
     "until": "Līdz {{date}}",
     "forGood": "Bez beigu datuma",
     "why": "Iemesls",
-    "rules": "Līdz tam tu nevari publicēt izbraucienus vai tiem pievienoties, sūtīt draudzības pieprasījumus vai ielūgumus, kā arī mainīt vārdu, foto vai segvārdu. Tu joprojām vari lasīt, iziet, noraidīt, bloķēt un ziņot, un SOS vienmēr darbojas.",
+    "rules": "Līdz tam tu nevari publicēt izbraucienus vai tiem pievienoties, sūtīt draudzības pieprasījumus vai ielūgumus, kā arī mainīt to, ko redz citi: vārdu, segvārdu, foto un motociklus. Tu joprojām vari lasīt, iziet, noraidīt, bloķēt, ziņot un dzēst savu saturu, un SOS vienmēr darbojas.",
     "ask": "Lūgt pārskatīt",
     "askIntro": "Lēmumu izskatīs vēlreiz. To var lūgt vienu reizi.",
     "askNote": "Kāpēc lēmums būtu jāmaina? (nav obligāti)",
@@ -2854,7 +2859,8 @@
       "review": "Gaida pārskatīšanu",
       "done": "Atzīmēts",
       "checking": "Ieskaitīts. Moderators to apskatīs.",
-      "rejected": "Šīs atzīmes netika ieskaitītas: {{reason}} Uzņem tur foto vēlreiz: tas ir tavs nākamais kontrolpunkts."
+      "rejected": "Šīs atzīmes netika ieskaitītas: {{reason}} Uzņem tur foto vēlreiz: tas ir tavs nākamais kontrolpunkts.",
+      "reviewPhotos": "Līdz lēmumam šīs misijas foto nevar izdzēst: moderatoram tie vajadzīgi, lai pārbaudītu, ka tu tur biji."
     },
     "card": {
       "open": "Izveidot misijas kartīti",
@@ -3112,7 +3118,8 @@
       "left": "Tu izgāji no izaicinājuma.",
       "gone": "Šis uzaicinājums vairs nav spēkā.",
       "suspended": "Tavs konts ir apturēts, tāpēc tagad nevari pievienoties.",
-      "failed": "Neizdevās. Pārbaudi savienojumu un mēģini vēlreiz."
+      "failed": "Neizdevās. Pārbaudi savienojumu un mēģini vēlreiz.",
+      "age": "Vispirms apstiprini, ka tev ir 16 vai vairāk gadu: aizver RoadKin un atver vēlreiz, un tas pajautās."
     },
     "create": {
       "open": "Izaicināt draugus",
@@ -3141,7 +3148,8 @@
         "dailyLimit": "Šodien jau ir 5 izaicinājumi. Mēģini rīt.",
         "suspended": "Tavs konts ir apturēts, tāpēc tagad nevari nevienu izaicināt.",
         "network": "Nav savienojuma. Mēģini, kad būsi tiešsaistē.",
-        "unknown": "Neizdevās. Mēģini vēlreiz."
+        "unknown": "Neizdevās. Mēģini vēlreiz.",
+        "age": "Vispirms apstiprini, ka tev ir 16 vai vairāk gadu: aizver RoadKin un atver vēlreiz, un tas pajautās."
       }
     }
   },

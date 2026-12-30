@@ -102,6 +102,15 @@ test.describe('delete account (390×844)', () => {
     expect(errors).toEqual([])
   })
 
+  test('the last admin is told why the account stays', async ({ page }) => {
+    await page.route('**/rest/v1/rpc/am_i_last_admin', (route) => route.fulfill({ json: true }))
+    await signInToAccount(page)
+    await openDeleteAccount(page)
+    await expect(page.getByText(/RoadKin has no other active admin/)).toBeVisible()
+    await wordField(page).fill('delete')
+    await expect(button(page, 'Delete my account')).toBeDisabled()
+  })
+
   test('when the deletion fails, the rider stays signed in here and can try again', async ({
     page,
   }) => {

@@ -49,6 +49,19 @@ export async function deleteMyAccount(): Promise<DeleteAccountResult> {
   return { ok: false, error: 'unknown' }
 }
 
+/**
+ * True for the last active admin, whose account can't be deleted (the database refuses, before any
+ * file goes). Unknown counts as no: the deletion itself still says so.
+ */
+export async function amILastAdmin(): Promise<boolean> {
+  try {
+    const { data } = await supabase().rpc('am_i_last_admin')
+    return data === true
+  } catch {
+    return false
+  }
+}
+
 /** The HTTP status of the function's answer (supabase-js keeps the response as the context). */
 function statusOf(error: FunctionsHttpError): number | null {
   const status: unknown = (error.context as { status?: unknown } | null)?.status

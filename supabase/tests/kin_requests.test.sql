@@ -103,6 +103,8 @@ select ('00000000-0000-4000-8000-0000000099' || lpad(g::text, 2, '0'))::uuid,
        'r' || g || '@example.test',
        jsonb_build_object('full_name', 'Rider ' || g)
 from generate_series(1, 21) g;
+-- They have said they are 16 or older (age_16.test.sql tests those who haven't).
+update public.profiles set age_confirmed_at = now() where age_confirmed_at is null;
 
 update public.profiles set handle = 'bruno.k', profile_visibility = 'public'
 where id = '00000000-0000-4000-8000-0000000009b1';

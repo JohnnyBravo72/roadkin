@@ -43,8 +43,12 @@ export interface Kin {
 }
 
 /** What went wrong (keys under kin.errors in the language files). */
-/** suspended: the rider's account is suspended (account.suspended), so this can't be done now. */
-export type KinErrorKey = 'network' | 'suspended' | 'unknown'
+/**
+ * suspended: the rider's account is suspended (account.suspended), so this can't be done now. age:
+ * they haven't said they are 16 or older yet (account.age). staff: only an admin suspends staff, and
+ * never the last admin.
+ */
+export type KinErrorKey = 'network' | 'suspended' | 'age' | 'staff' | 'unknown'
 
 export type KinApiResult<T> = { ok: true; value: T } | { ok: false; error: KinErrorKey }
 
@@ -63,14 +67,28 @@ function isNetworkError(error: unknown): boolean {
   return /failed to fetch|networkerror|load failed|network request failed/i.test(text)
 }
 
+const messageOf = (error: unknown) => String((error as { message?: unknown } | null)?.message ?? '')
+
+/** Refusals any function may give, whatever was asked (supabase/migrations/*_who_may_change.sql). */
+const REFUSALS: Partial<Record<string, KinErrorKey>> = {
+  'account.suspended': 'suspended',
+  'account.age': 'age',
+  'moderation.staff': 'staff',
+  'staff.last_admin': 'staff',
+}
+
 /** The database's refusal to a suspended rider (supabase/migrations/*_moderation.sql). */
 export const isSuspended = (error: unknown) =>
   (error as { message?: unknown } | null)?.message === 'account.suspended'
 
 export const failure = (error: unknown): { ok: false; error: KinErrorKey } => ({
   ok: false,
-  error: isNetworkError(error) ? 'network' : isSuspended(error) ? 'suspended' : 'unknown',
+  error: isNetworkError(error) ? 'network' : (REFUSALS[messageOf(error)] ?? 'unknown'),
 })
+
+/** For screens with their own words for only these three. */
+export const plainError = (error: KinErrorKey): 'network' | 'suspended' | 'unknown' =>
+  error === 'network' || error === 'suspended' ? error : 'unknown'
 
 /** Runs one database call: its data, or what went wrong (also for the other Kin modules). */
 export async function call<T>(run: () => PromiseLike<{ data: T | null; error: unknown }>) {

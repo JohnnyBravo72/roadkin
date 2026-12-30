@@ -59,6 +59,8 @@ insert into auth.users (id, email, raw_user_meta_data) values
   (pg_temp.rider('8002'), 'pf@example.test', '{"full_name": "Fricis"}'),
   (pg_temp.rider('8003'), 'ps@example.test', '{"full_name": "Sanita"}'),
   (pg_temp.rider('8004'), 'pa@example.test', '{"full_name": "Aiga"}');
+-- They have said they are 16 or older (age_16.test.sql tests those who haven't).
+update public.profiles set age_confirmed_at = now() where age_confirmed_at is null;
 insert into private.staff (user_id, role) values (pg_temp.rider('8004'), 'admin');
 insert into public.kin_links (requester_id, addressee_id, status, accepted_at)
 values (pg_temp.rider('8001'), pg_temp.rider('8002'), 'accepted', now());
