@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { fetchAskingAge } from './ageQuestion'
 import type { Database } from './database.types'
 
 let client: SupabaseClient<Database> | null = null
@@ -31,6 +32,7 @@ export function supabase(): SupabaseClient<Database> {
     throw new Error('VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY must be set (see .env.example).')
   }
   client = createClient<Database>(url, key, {
+    global: { fetch: fetchAskingAge },
     auth: {
       flowType: 'pkce',
       storageKey: sessionStorageKey(),

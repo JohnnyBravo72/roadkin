@@ -1,6 +1,6 @@
 # Latvian texts to read
 
-**All 151 are read and approved** by the project owner, 29 Dec 2026, with twelve corrections, which are in the table.
+**All 151 are read and approved** by the project owner, 29 Dec 2026, with twelve corrections, which are in the table. **152 to 184 are approved too** (30 Dec 2026, corrected: 161, 168, 176, 184). Waiting: 185 to 188.
 
 Everything new in Latvian since the approval of 28 December 2026. New texts to read go at the end, with the next number.
 
@@ -8,6 +8,7 @@ Everything new in Latvian since the approval of 28 December 2026. New texts to r
 - Where a text has several forms, they are for 0, 1 and more: Latvian has three, English two.
 - Not listed: the texts you wrote or approved yourself (battery saver, error screens, support), and the change from "uzdevums" to "misija".
 - "Telefons" everywhere, no longer "tālrunis" (project owner, 29 Dec 2026).
+- "Pierakstīties" for signing in, no longer "pieteikties", and "draudzības pieprasījums", no longer "drauga pieprasījums", everywhere (project owner, 30 Dec 2026). Those texts changed only in that word and aren't listed.
 
 ## Start ride
 
@@ -223,14 +224,14 @@ Everything new in Latvian since the approval of 28 December 2026. New texts to r
 | # | Place | English | Latvian |
 |---|---|---|---|
 | 160 | The first screen, before the app has loaded | Ride-outs, quests and help on the road. | Izbraucieni, misijas un palīdzība ceļā. |
-| 161 | The same | Opening… | Atver… |
+| 161 | The same | Opening… | Atveras… |
 | 162 | The same, when the app doesn't load | RoadKin didn't load. Check your connection. | RoadKin neielādējās. Pārbaudi savienojumu. |
 | 163 | The same | Try again | Mēģināt vēlreiz |
 | 164 | Language switch, without a network | That language didn't load. Check your connection. | Šī valoda neielādējās. Pārbaudi savienojumu. |
 | 165 | Create your account | Your name | Tavs vārds |
 | 166 | The same, under it | Other riders see it. No surname needed. | To redz citi braucēji. Uzvārds nav vajadzīgs. |
 | 167 | The same, left empty | Enter your name. | Ievadi savu vārdu. |
-| 168 | The same, in the password field | Password, 8+ characters | Parole, 8+ rakstzīmes |
+| 168 | The same, in the password field | Password, 8+ characters | Parole, vismaz 8 zīmes |
 | 169 | The card for a rider without a name | What's your name? | Kā tevi sauc? |
 | 170 | The same | Your account has no name yet. Other riders see the name you enter here; no surname needed. | Tavam kontam vēl nav vārda. Šeit ievadīto vārdu redz citi braucēji; uzvārds nav vajadzīgs. |
 | 171 | Friends, the invite | Invite a friend | Uzaicini draugu |
@@ -238,7 +239,7 @@ Everything new in Latvian since the approval of 28 December 2026. New texts to r
 | 173 | Home, a new rider | Next steps | Nākamie soļi |
 | 174 | The same | A first quest near you | Pirmā misija tavā tuvumā |
 | 175 | The same | We find the nearest one. Where you are stays on your phone. | Atradīsim tuvāko. Tava atrašanās vieta paliek telefonā. |
-| 176 | The same, while it looks | Looking near you… | Meklē tavā tuvumā… |
+| 176 | The same, while it looks | Looking near you… | Meklējam tavā tuvumā… |
 | 177 | The same | Send a link to a rider you know. | Nosūti saiti braucējam, kuru pazīsti. |
 | 178 | The ×, for screen readers | Hide: {{step}} | Paslēpt: {{step}} |
 | 179 | Quest, before it is started | Start quest | Sākt misiju |
@@ -246,4 +247,13 @@ Everything new in Latvian since the approval of 28 December 2026. New texts to r
 | 181 | The sheet it opens | The first stop | Pirmais kontrolpunkts |
 | 182 | The same | The quest begins here: ride there and take the photo. | Misija sākas šeit: aizbrauc turp un uzņem foto. |
 | 183 | The same | I'm there: take photo | Esmu klāt: uzņemt foto |
-| 184 | The same, for a visitor | Sign in to start | Piesakies, lai sāktu |
+| 184 | The same, for a visitor | Sign in to start | Pieraksties, lai sāktu |
+
+## After the review (30 December 2026)
+
+| # | Place | English | Latvian |
+|---|---|---|---|
+| 185 | Friend request, ride-out or challenge, when the 16+ question was closed (replaces 153) | First say that you are 16 or older, then try again. | Vispirms apstiprini, ka tev ir 16 vai vairāk gadu, un tad mēģini vēlreiz. |
+| 186 | Help › common questions | How do I get a copy of my data? | Kā saņemt savu datu kopiju? |
+| 187 | The same, the answer | Write to {{email}} from the email address of your RoadKin account and say that you want a copy of your data. We answer within a month. Your medical info is only on your phone, so we don't have it. | Raksti uz {{email}} no sava RoadKin konta e-pasta adreses, ka vēlies savu datu kopiju. Atbildēsim mēneša laikā. Tava medicīniskā informācija ir tikai tavā telefonā, tāpēc mums tās nav. |
+| 188 | Admin › a quest theme, under Only for testers | Other riders don't see the theme's name. Quests in it that are for everyone stay visible. | Citi braucēji neredz tēmas nosaukumu. Tās misijas, kas ir visiem, paliek redzamas. |

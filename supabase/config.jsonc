@@ -291,7 +291,7 @@
           "content_path": "./supabase/templates/confirmation.html"
         },
         "magic_link": {
-          "subject": "{{ $lang := printf \"%v\" .Data.language }}{{ .Token }} {{ if eq $lang \"ru\" }}— твой код для входа в RoadKin{{ else if eq $lang \"lv\" }}ir tavs RoadKin pieteikšanās kods{{ else }}is your RoadKin sign-in code{{ end }}",
+          "subject": "{{ $lang := printf \"%v\" .Data.language }}{{ .Token }} {{ if eq $lang \"ru\" }}— твой код для входа в RoadKin{{ else if eq $lang \"lv\" }}ir tavs RoadKin pierakstīšanās kods{{ else }}is your RoadKin sign-in code{{ end }}",
           "content_path": "./supabase/templates/magic_link.html"
         },
         "recovery": {

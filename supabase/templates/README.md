@@ -5,7 +5,7 @@ Copies of the email templates on the hosted Supabase project (dashboard: Authent
 | Dashboard template | File | Subject (EN · LV · RU), `123456` being the code |
 |---|---|---|
 | Confirm sign up | `confirmation.html` | 123456 is your RoadKin sign-up code · 123456 ir tavs RoadKin reģistrācijas kods · 123456 — твой код регистрации в RoadKin |
-| Magic link or OTP | `magic_link.html` | 123456 is your RoadKin sign-in code · 123456 ir tavs RoadKin pieteikšanās kods · 123456 — твой код для входа в RoadKin |
+| Magic link or OTP | `magic_link.html` | 123456 is your RoadKin sign-in code · 123456 ir tavs RoadKin pierakstīšanās kods · 123456 — твой код для входа в RoadKin |
 | Reset password | `recovery.html` | 123456 is your RoadKin password reset code · 123456 ir tavs RoadKin paroles atjaunošanas kods · 123456 — твой код для сброса пароля RoadKin |
 
 **Language** (docs/PROJECT_PLAN.md M2, decision X). Each subject and body picks one language from the account's user metadata, `{{ .Data.language }}`: `ru` or `lv`; anything else, including no value (accounts from before M2 task 5, a Google account before its first sign-in in the app), gets English. The app saves the language at sign-up, after signing in and when a signed-in rider switches language (`src/features/auth/useAccountLanguage.ts`). A password reset asked while signed out comes in the language last saved on the account.

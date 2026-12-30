@@ -1,0 +1,38 @@
+/* Looks like the bottom sheet, but lies above one that is open (AgeQuestion.tsx). */
+.age-question {
+  width: 100%;
+  max-width: var(--page-max);
+  max-height: 88%;
+  margin: auto auto 0;
+  padding: 24px 0 max(24px, env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: inherit;
+  background: var(--night-2);
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+}
+
+.age-question::backdrop {
+  background: var(--scrim);
+}
+
+.age-question__head {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.age-question h2:focus {
+  outline: none;
+}
+
+.age-question p {
+  margin: 12px 0 0;
+}
+
+.age-question .ask-once__body {
+  margin-top: 20px;
+}

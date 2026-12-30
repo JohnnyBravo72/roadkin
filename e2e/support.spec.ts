@@ -61,7 +61,7 @@ for (const lang of LANGUAGE_CODES) {
       page.getByRole('heading', { name: text(lang, 'settings.help.title'), level: 1 }),
     ).toBeVisible()
     for (const question of await page.locator('.faq summary').all()) await question.click()
-    await expect(page.locator('.faq[open]')).toHaveCount(11)
+    await expect(page.locator('.faq[open]')).toHaveCount(12)
     await page.evaluate(() => document.fonts.ready)
     await expectNoHorizontalOverflow(page)
     await expectWordsFit(page)

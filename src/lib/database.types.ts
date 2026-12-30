@@ -1167,6 +1167,7 @@ export type Database = {
           slug: string
           starts_on: string
           status: string
+          testers_only: boolean
           summary: NonNullable<Json>
           theme_id: string | null
           title: NonNullable<Json>
@@ -1185,6 +1186,7 @@ export type Database = {
           slug: string
           starts_on: string
           status?: string
+          testers_only?: boolean
           summary: NonNullable<Json>
           theme_id?: string | null
           title: NonNullable<Json>
@@ -1202,6 +1204,7 @@ export type Database = {
           slug?: string
           starts_on?: string
           status?: string
+          testers_only?: boolean
           summary?: NonNullable<Json>
           theme_id?: string | null
           title?: NonNullable<Json>
@@ -1666,6 +1669,7 @@ export type Database = {
           position: number
           slug: string
           status: string
+          testers_only: boolean
           updated_at: string
         }
         ComputedFields: never
@@ -1677,6 +1681,7 @@ export type Database = {
           position?: number
           slug: string
           status?: string
+          testers_only?: boolean
           updated_at?: string
         }
         Update: {
@@ -1687,6 +1692,7 @@ export type Database = {
           position?: number
           slug?: string
           status?: string
+          testers_only?: boolean
           updated_at?: string
         }
         Relationships: []

@@ -69,6 +69,8 @@ function QuestCards({ kind }: { kind: 'thematic' | 'partner' }) {
   if (!sorted || sorted.length === 0)
     return <EmptyState art={kind === 'thematic' ? 'flag' : 'trophy'} text={t('quests.none')} />
   const lang = i18n.language
+  // Nothing when its theme isn't for everyone.
+  const from = (quest: QuestCard) => quest.partnerName ?? inLanguage(quest.themeName, lang)
   return (
     <>
       <FromYouControl phone={phone} problem={problem} locate={() => void locate()} note="list" />
@@ -83,9 +85,7 @@ function QuestCards({ kind }: { kind: 'thematic' | 'partner' }) {
                 none={<Art name={kind === 'thematic' ? 'flag' : 'trophy'} />}
               />
               <span className="quest-card__body">
-                <span className="eyebrow">
-                  {quest.partnerName ?? inLanguage(quest.themeName, lang)}
-                </span>
+                {from(quest) ? <span className="eyebrow">{from(quest)}</span> : null}
                 <b className="h-m">{inLanguage(quest.title, lang)}</b>
                 <span className="quest-card__facts">
                   {quest.routeKm !== null ? (

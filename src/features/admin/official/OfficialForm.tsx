@@ -16,6 +16,7 @@ import { adminQuestThemes, type QuestTheme } from '../../../lib/api/quests'
 import { useOnline } from '../../../pwa/useOnline'
 import { lockedOnceLive } from '../badges/badgeFields'
 import { tidyTexts } from '../quests/questFields'
+import { TestersOnlySwitch } from '../TestersOnlySwitch'
 import {
   OFFICIAL_SUMMARY_MAX,
   OFFICIAL_TITLE_MAX,
@@ -35,6 +36,7 @@ const EMPTY: OfficialFields = {
   startsOn: '',
   endsOn: '',
   status: 'draft',
+  testersOnly: false,
 }
 
 type FormError = OfficialFieldError | 'locked' | 'failed'
@@ -294,6 +296,11 @@ export function OfficialForm({
           ))}
         </div>
       </div>
+      <TestersOnlySwitch
+        checked={fields.testersOnly}
+        disabled={busy}
+        onChange={(testersOnly) => set({ testersOnly })}
+      />
       {error ? (
         <p className="form-msg" role="alert">
           <Icon name="alert" />

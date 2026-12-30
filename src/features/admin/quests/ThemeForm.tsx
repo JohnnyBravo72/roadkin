@@ -12,9 +12,16 @@ import {
   type QuestThemeFields,
 } from '../../../lib/api/quests'
 import { useOnline } from '../../../pwa/useOnline'
+import { TestersOnlySwitch } from '../TestersOnlySwitch'
 import { THEME_NAME_MAX, themeError, tidyTexts, type ThemeFieldError } from './questFields'
 
-const EMPTY: QuestThemeFields = { name: {}, icon: 'wave', position: 0, status: 'draft' }
+const EMPTY: QuestThemeFields = {
+  name: {},
+  icon: 'wave',
+  position: 0,
+  status: 'draft',
+  testersOnly: false,
+}
 
 /** A quest theme (M9 task 3): its name in three languages and an icon. */
 export function ThemeForm({ theme, onSaved }: { theme: QuestTheme | null; onSaved: () => void }) {
@@ -98,6 +105,12 @@ export function ThemeForm({ theme, onSaved }: { theme: QuestTheme | null; onSave
           ))}
         </div>
       </div>
+      <TestersOnlySwitch
+        checked={fields.testersOnly}
+        disabled={busy}
+        hint={t('admin.testersOnly.themeHint')}
+        onChange={(testersOnly) => setFields({ ...fields, testersOnly })}
+      />
       {error ? (
         <p className="form-msg" role="alert">
           <Icon name="alert" />

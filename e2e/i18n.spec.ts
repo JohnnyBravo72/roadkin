@@ -39,7 +39,7 @@ test.describe('languages (390×844)', () => {
 
     await expect(html(page)).toHaveAttribute('lang', 'lv')
     await expect(heading(page)).toContainText('Atrodi savu ceļu.')
-    await expect(page).toHaveTitle('Pieteikties · RoadKin')
+    await expect(page).toHaveTitle('Pierakstīties · RoadKin')
     await expect(toastRegion(page)).toHaveText('Valoda: latviešu')
     expect(await savedLanguage(page)).toBe('lv')
 

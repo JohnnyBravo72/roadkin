@@ -463,7 +463,7 @@
       "network": "No connection. Check your internet and try again.",
       "unknown": "Something went wrong. Try again.",
       "suspended": "Your account is suspended, so you can't do this now. Home says why and until when.",
-      "age": "Say first that you are 16 or older: close RoadKin and open it again, and it asks you.",
+      "age": "First say that you are 16 or older, then try again.",
       "staff": "Only an admin can suspend staff, and the last admin can't be suspended."
     }
   },
@@ -1149,6 +1149,10 @@
         "delete": {
           "q": "How do I delete my account?",
           "a": "Settings › Account and profile › Delete account. It deletes your account and what is in it, and it can't be undone."
+        },
+        "copy": {
+          "q": "How do I get a copy of my data?",
+          "a": "Write to {{email}} from the email address of your RoadKin account and say that you want a copy of your data. We answer within a month. Your medical info is only on your phone, so we don't have it."
         }
       }
     },
@@ -1483,7 +1487,7 @@
       "closed": "This ride-out has left or was cancelled, so it can't be changed any more.",
       "notFound": "This ride-out can't be found any more.",
       "suspended": "Your account is suspended, so you can't do this now. Home says why and until when.",
-      "age": "Say first that you are 16 or older: close RoadKin and open it again, and it asks you."
+      "age": "First say that you are 16 or older, then try again."
     },
     "bike": {
       "title": "Which bike today?",
@@ -2560,7 +2564,8 @@
     },
     "testersOnly": {
       "label": "Only for testers",
-      "hint": "Only admins and the riders on the tester list see it once it is published. Nobody else finds it: no lists, Top, search or links."
+      "hint": "Only admins and the riders on the tester list see it once it is published. Nobody else finds it: no lists, Top, search or links.",
+      "themeHint": "Other riders don't see the theme's name. Quests in it that are for everyone stay visible."
     }
   },
   "report": {
@@ -3090,7 +3095,7 @@
       "gone": "This invitation isn't open any more.",
       "suspended": "Your account is suspended, so you can't join now.",
       "failed": "That didn't work. Check your connection and try again.",
-      "age": "Say first that you are 16 or older: close RoadKin and open it again, and it asks you."
+      "age": "First say that you are 16 or older, then try again."
     },
     "create": {
       "open": "Challenge friends",
@@ -3117,7 +3122,7 @@
         "suspended": "Your account is suspended, so you can't challenge anyone now.",
         "network": "No connection. Try again when you're online.",
         "unknown": "That didn't work. Try again.",
-        "age": "Say first that you are 16 or older: close RoadKin and open it again, and it asks you."
+        "age": "First say that you are 16 or older, then try again."
       }
     }
   },

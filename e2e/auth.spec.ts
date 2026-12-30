@@ -316,7 +316,7 @@ test.describe('signing in (390×844)', () => {
     await expect(button(page, 'Turpināt ar Google')).toBeVisible()
     await field(page, 'E-pasts').fill(RIDER.email)
     await passwordField(page, 'Parole').fill('wrong-password')
-    await button(page, 'Pieteikties un braukt').click()
+    await button(page, 'Pierakstīties un braukt').click()
     await expect(page.getByRole('alert')).toHaveText(
       'Nepareizs e-pasts vai parole. Konts veidots ar Google? Tad turpini ar Google.',
     )
@@ -431,9 +431,9 @@ test.describe('Sign in steps at 390×844', () => {
               create: 'Izveidot kontu',
               newPassword: 'Jauna parole (vismaz 8 rakstzīmes)',
               createButton: 'Izveidot kontu',
-              signInInstead: 'Tā vietā pieteikties',
-              back: 'Atpakaļ uz pieteikšanos',
-              code: 'Sūtīt pieteikšanās kodu uz e-pastu',
+              signInInstead: 'Tā vietā pierakstīties',
+              back: 'Atpakaļ uz pierakstīšanos',
+              code: 'Sūtīt pierakstīšanās kodu uz e-pastu',
               forgot: 'Aizmirsi paroli?',
             }
 
