@@ -20,16 +20,16 @@ select is_empty(
   'Every table has Row Level Security on');
 
 -- ---------- visitors ----------
-select results_eq(
+select set_eq(
   $$ select distinct p.proname::text from pg_proc p
      where p.pronamespace = 'public'::regnamespace and has_function_privilege('anon', p.oid, 'execute')
-     order by 1 collate "C" $$,
+     $$,
   $$ select unnest(array['contact_notice', 'lat', 'lng', 'opt_out_as_contact', 'public_ride_out',
        'route_line', 'route_sketch', 'take_back_opt_out', 'top_quests', 'top_routes']) $$,
   'A visitor calls these functions and no other');
-select results_eq(
+select set_eq(
   $$ select t::text from pg_temp.tables('public') t
-     where has_any_column_privilege('anon', t, 'select') order by 1 collate "C" $$,
+     where has_any_column_privilege('anon', t, 'select') $$,
   $$ select unnest(array['badges', 'official_challenges', 'partner_categories', 'partner_locations',
        'partners', 'quest_checkpoints', 'quest_themes', 'quests', 'routes']) $$,
   'A visitor reads these tables and no other');
@@ -45,19 +45,19 @@ select is_empty(
      where has_any_column_privilege(r, t, 'select') or has_any_column_privilege(r, t, 'insert')
        or has_any_column_privilege(r, t, 'update') or has_table_privilege(r, t, 'delete') $$,
   'The private tables are open to neither visitors nor riders');
-select results_eq(
+select set_eq(
   $$ select t::text from pg_temp.tables('public') t
      where has_any_column_privilege('authenticated', t, 'insert')
        or has_any_column_privilege('authenticated', t, 'update')
-       or has_table_privilege('authenticated', t, 'delete') order by 1 collate "C" $$,
+       or has_table_privilege('authenticated', t, 'delete') $$,
   $$ select unnest(array['badges', 'bike_photos', 'bike_service_items', 'bikes', 'notification_prefs',
        'odometer_readings', 'official_challenges', 'partner_categories', 'partner_locations', 'partners',
        'profiles', 'quest_checkpoints', 'quest_themes', 'quests', 'routes', 'saved_routes']) $$,
   'Signed-in riders write these tables (within their rules) and no other');
-select results_eq(
+select set_eq(
   $$ select p.proname::text from pg_proc p
      where p.pronamespace = 'public'::regnamespace and not has_function_privilege('authenticated', p.oid, 'execute')
-     order by 1 collate "C" $$,
+     $$,
   $$ select unnest(array['chat_photo_files_in_use', 'chat_photo_files_to_delete',
        'checkin_photo_files_in_use', 'checkin_photo_files_to_delete', 'push_chat_job', 'push_job',
        'push_reached', 'push_result', 'push_summary_job', 'rider_storage_objects']) $$,
