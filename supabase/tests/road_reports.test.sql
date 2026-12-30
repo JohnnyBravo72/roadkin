@@ -7,7 +7,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(33);
+select plan(34);
 
 create function pg_temp.act_as(suffix text, level text default 'aal1') returns void language sql as $$
   select set_config('request.jwt.claims',
@@ -121,6 +121,15 @@ select throws_ok($$ select public.vote_road_report(pg_temp.report('accident'), f
 -- ---------- moderators ----------
 select pg_temp.act_as('7901');
 select throws_ok($$ select public.hide_road_report(pg_temp.report('accident')) $$, '42501', 'moderation.forbidden', 'A rider can''t take one off the map');
+reset role;
+insert into private.suspensions (rider_id, from_at, until, reason) values
+  ('00000000-0000-4000-8000-000000007906', now() - interval '1 hour', now() + interval '1 day', 'Test');
+set local role authenticated;
+select pg_temp.act_as('7906', 'aal2');
+select throws_ok($$ select public.hide_road_report(pg_temp.report('accident')) $$, '42501', 'moderation.forbidden', '...nor can a suspended moderator');
+reset role;
+delete from private.suspensions where rider_id = '00000000-0000-4000-8000-000000007906';
+set local role authenticated;
 select pg_temp.act_as('7906', 'aal2');
 select ok(public.hide_road_report(pg_temp.report('accident')), 'A moderator with the code can');
 reset role;
