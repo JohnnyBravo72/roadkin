@@ -24,6 +24,7 @@ import { ResetGroupSheet } from './ResetGroupSheet'
 import { useOnline } from '../../pwa/useOnline'
 import { SuspendSheet } from './SuspendSheet'
 import { useModeration } from './useModeration'
+import type { KinErrorKey } from '../../lib/api/kin'
 
 function useDateTime() {
   const { i18n } = useTranslation()
@@ -373,18 +374,18 @@ function SuspensionCard({
   const online = useOnline()
   const when = useDateTime()
   const [busy, setBusy] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState<KinErrorKey | null>(null)
   const waiting = reviewWaiting(suspension)
 
   async function run(
-    action: () => Promise<{ ok: boolean; value?: unknown }>,
+    action: () => Promise<{ ok: true; value?: unknown } | { ok: false; error: KinErrorKey }>,
     done: 'admin.suspensions.kept' | 'admin.suspensions.lifted',
   ) {
     setBusy(true)
-    setFailed(false)
+    setFailed(null)
     const result = await action()
     setBusy(false)
-    if (!result.ok) return setFailed(true)
+    if (!result.ok) return setFailed(result.error)
     const happened = result.value === 'done' || result.value === true
     toast(t(happened ? done : 'admin.suspensions.notWaiting'), {
       icon: happened ? 'check' : 'info',
@@ -416,7 +417,7 @@ function SuspensionCard({
       {failed ? (
         <p className="form-msg" role="alert">
           <Icon name="alert" />
-          {t('admin.failed')}
+          {failed === 'staff' ? t('kin.errors.staff') : t('admin.failed')}
         </p>
       ) : null}
       <div className="mod-card__actions">

@@ -14,6 +14,8 @@ select plan(9);
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-8000-0000000000a1', 'la@example.test', '{"full_name": "Anda"}'),
   ('00000000-0000-4000-8000-0000000000a2', 'lr@example.test', '{"full_name": "Roberts"}');
+-- They have said they are 16 or older (age_16.test.sql tests those who haven't).
+update public.profiles set age_confirmed_at = now() where age_confirmed_at is null;
 
 -- ---------- new codes ----------
 create temporary table generated on commit drop as

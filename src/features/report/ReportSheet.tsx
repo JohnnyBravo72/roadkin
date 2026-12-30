@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/icons/Icon'
 import { useSheet } from '../../components/sheet/sheetContext'
 import { useToast } from '../../components/toast/toastContext'
-import type { KinApiResult } from '../../lib/api/kin'
+import { plainError, type KinApiResult } from '../../lib/api/kin'
 import { REPORT_REASONS, type ReportAnswer, type ReportReason } from '../../lib/api/reports'
 import { useOnline } from '../../pwa/useOnline'
 import '../../screens/KinScreen.css'
@@ -58,7 +58,7 @@ export function ReportSheet({
     setProblem(null)
     const result = await send(reason, note, part)
     setBusy(false)
-    if (!result.ok) return setProblem(t(`report.errors.${result.error}`))
+    if (!result.ok) return setProblem(t(`report.errors.${plainError(result.error)}`))
     if (result.value !== 'sent') return setProblem(t(`report.errors.${result.value}`))
     close()
     toast(t('report.sent'), { icon: 'check' })

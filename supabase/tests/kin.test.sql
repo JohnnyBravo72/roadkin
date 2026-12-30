@@ -57,6 +57,8 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-8000-0000000001c1', 'c@example.test', '{"full_name": "Kristaps"}'),
   ('00000000-0000-4000-8000-0000000001d1', 'd@example.test', '{"full_name": "Guesser D"}'),
   ('00000000-0000-4000-8000-0000000001e1', 'e@example.test', '{"full_name": "Guesser E"}');
+-- They have said they are 16 or older (age_16.test.sql tests those who haven't).
+update public.profiles set age_confirmed_at = now() where age_confirmed_at is null;
 
 -- A's main bike (M4.1), shown to A's friends only.
 insert into public.bikes (owner_id, model) values ('00000000-0000-4000-8000-0000000001a1', 'Africa Twin');
@@ -483,6 +485,8 @@ select is(
 );
 
 -- ---------- nightly cleanup ----------
+-- Nobody is signed in now: the job and the database owner act.
+set local request.jwt.claims to '';
 insert into public.kin_invites (inviter_id, code_hash, expires_at) values
   ('00000000-0000-4000-8000-0000000001d1', sha256('expired'), now() - interval '1 minute'),
   ('00000000-0000-4000-8000-0000000001d1', sha256('open'), now() + interval '1 day');

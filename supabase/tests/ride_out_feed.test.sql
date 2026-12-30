@@ -38,6 +38,8 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-8000-000000000eb1', 'fs@example.test', '{"full_name": "Sandra"}'),
   ('00000000-0000-4000-8000-000000000ec1', 'fk@example.test', '{"full_name": "Kaspars"}'),
   ('00000000-0000-4000-8000-000000000ed1', 'fj@example.test', '{"full_name": "Jēkabs"}');
+-- They have said they are 16 or older (age_16.test.sql tests those who haven't).
+update public.profiles set age_confirmed_at = now() where age_confirmed_at is null;
 
 insert into public.bikes (owner_id, manufacturer, model) values
   ('00000000-0000-4000-8000-000000000ea1', 'Honda', 'Africa Twin'),

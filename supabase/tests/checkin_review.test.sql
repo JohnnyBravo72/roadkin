@@ -10,7 +10,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(36);
+select plan(40);
 
 create function pg_temp.act_as(suffix text, level text default 'aal1') returns void language sql as $$
   select set_config('request.jwt.claims',
@@ -89,6 +89,23 @@ select set_config('t.ra', (select id::text from public.quest_runs where rider_id
 select set_config('t.rc', (select id::text from public.quest_runs where rider_id = pg_temp.rider('6803')), true);
 -- In one transaction every check-in has the same time: A's Rīga one was 5 minutes before.
 update public.checkins set created_at = now() - interval '5 minutes' where id = pg_temp.v('k1');
+
+-- ---------- the photo stays while the review waits (30 Dec 2026) ----------
+create function pg_temp.photo(key text) returns text language sql as $$
+  select (select auth.uid())::text || '/' || current_setting('t.' || key) || '.webp'
+$$;
+set local role authenticated;
+select pg_temp.act_as('6803');
+select ok(private.checkin_photo_in_review(pg_temp.photo('k3')), 'C can''t delete the photo while its review waits');
+select pg_temp.act_as('6801');
+select ok(not private.checkin_photo_in_review(pg_temp.photo('k1')), 'A photo of a quest nobody reviews can go');
+select pg_temp.act_as(null);
+reset role;
+select ok(
+  (select qual like '%NOT private.checkin_photo_in_review(name)%' from pg_policies
+   where schemaname = 'storage' and cmd = 'DELETE' and qual like '%checkin-photos%'),
+  'The rule for deleting check-in photos asks it'
+);
 
 -- ---------- structure ----------
 select ok(
@@ -212,6 +229,7 @@ select results_eq(
   $$ values ('checkin_rejected'::text, 'The photo isn''t at the harbour'::text) $$,
   '...and is told, with the reason in the inbox'
 );
+select ok(not private.checkin_photo_in_review(pg_temp.photo('k3')), '...and may delete the photo now');
 select pg_temp.act_as(null);
 reset role;
 select results_eq(

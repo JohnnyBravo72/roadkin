@@ -2594,6 +2594,7 @@ export type Database = {
         }[]
       }
       add_sos_friend: { Args: { friend: string }; Returns: string }
+      am_i_last_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       answer_challenge: {
         Args: { accept: boolean; challenge: string }
         Returns: string

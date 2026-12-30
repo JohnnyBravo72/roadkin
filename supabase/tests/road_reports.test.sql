@@ -122,6 +122,8 @@ select throws_ok($$ select public.vote_road_report(pg_temp.report('accident'), f
 select pg_temp.act_as('7901');
 select throws_ok($$ select public.hide_road_report(pg_temp.report('accident')) $$, '42501', 'moderation.forbidden', 'A rider can''t take one off the map');
 reset role;
+-- From the dashboard: only an admin suspends a moderator (who_may_change.test.sql).
+select pg_temp.act_as(null);
 insert into private.suspensions (rider_id, from_at, until, reason) values
   ('00000000-0000-4000-8000-000000007906', now() - interval '1 hour', now() + interval '1 day', 'Test');
 set local role authenticated;

@@ -199,3 +199,14 @@ Everything new in Latvian since the approval of 28 December 2026. New texts to r
 | 149 | Notice when a newer app file is out | A new version of the app is out. Get it where you got this one. | Iznākusi jauna lietotnes versija. Lejupielādē to tur, kur ieguvi šo. |
 | 150 | Settings › Notifications | This test app can't show notifications yet. Keep RoadKin from your browser installed too: it's the one that tells you about messages, ride-outs and SOS. | Šī testa lietotne vēl nevar rādīt paziņojumus. Paturi arī RoadKin no pārlūkprogrammas: tikai tā tev paziņo par ziņām, izbraucieniem un SOS. |
 | 151 | Scan a QR, camera not allowed | Open the phone's settings › Apps › RoadKin › Permissions and allow the camera. | Atver telefonā Iestatījumi › Lietotnes › RoadKin › Atļaujas un atļauj kameru. |
+
+## Who may change what (30 December 2026)
+
+| # | Place | English | Latvian |
+|---|---|---|---|
+| 152 | Settings › Delete account, for the last admin | RoadKin has no other active admin, so this account can't be deleted. Make someone else an admin first. | RoadKin nav cita aktīva administratora, tāpēc šo kontu nevar dzēst. Vispirms iecel vēl vienu administratoru. |
+| 153 | Friend request, without an age answer (also ride-outs and challenges) | Say first that you are 16 or older: close RoadKin and open it again, and it asks you. | Vispirms apstiprini, ka tev ir 16 vai vairāk gadu: aizver RoadKin un atver vēlreiz, un tas pajautās. |
+| 154 | Admin › Reports, a moderator suspends staff | Only an admin can suspend staff, and the last admin can't be suspended. | Komandas locekli var apturēt tikai administrators, un pēdējo administratoru apturēt nevar. |
+| 155 | Garage, a suspended rider | Your account is suspended, so you can't add or change bikes and photos now. You can still delete them. | Tavs konts ir apturēts, tāpēc motociklus un foto tagad nevar pievienot vai mainīt. Dzēst tos vari. |
+| 156 | Home, the suspension card | Until then you can't post or join ride-outs, send friend requests or invites, or change what others see: your name, nickname, photo and bikes. You can still read, leave, decline, block, report and delete what is yours, and SOS always works. | Līdz tam tu nevari publicēt izbraucienus vai tiem pievienoties, sūtīt draudzības pieprasījumus vai ielūgumus, kā arī mainīt to, ko redz citi: vārdu, segvārdu, foto un motociklus. Tu joprojām vari lasīt, iziet, noraidīt, bloķēt, ziņot un dzēst savu saturu, un SOS vienmēr darbojas. |
+| 157 | Quest, while a review waits | Until it's decided, your photos from this quest can't be deleted: the moderator needs them to check that you were there. | Līdz lēmumam šīs misijas foto nevar izdzēst: moderatoram tie vajadzīgi, lai pārbaudītu, ka tu tur biji. |

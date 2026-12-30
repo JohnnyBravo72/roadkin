@@ -312,7 +312,7 @@ function AddContact({ onAdded, onCancel }: { onAdded: () => void; onCancel: () =
       {error ? (
         <p className="form-msg" role="alert">
           <Icon name="alert" />
-          {t(`contacts.errors.${error}`)}
+          {t(`contacts.errors.${error === 'age' || error === 'staff' ? 'unknown' : error}`)}
         </p>
       ) : null}
       <button type="submit" className="btn btn-primary" disabled={busy || !online} aria-busy={busy}>

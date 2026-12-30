@@ -253,7 +253,8 @@
     "errors": {
       "network": "No connection. Your account is still here. Check your internet and try again.",
       "unknown": "Your account wasn't deleted. Try again."
-    }
+    },
+    "lastAdmin": "RoadKin has no other active admin, so this account can't be deleted. Make someone else an admin first."
   },
   "kin": {
     "title": "Friends",
@@ -456,7 +457,9 @@
       "loadFailed": "Your friends didn't load.",
       "network": "No connection. Check your internet and try again.",
       "unknown": "Something went wrong. Try again.",
-      "suspended": "Your account is suspended, so you can't do this now. Home says why and until when."
+      "suspended": "Your account is suspended, so you can't do this now. Home says why and until when.",
+      "age": "Say first that you are 16 or older: close RoadKin and open it again, and it asks you.",
+      "staff": "Only an admin can suspend staff, and the last admin can't be suspended."
     }
   },
   "groups": {
@@ -1246,7 +1249,8 @@
       "intervalMonths": "Enter from 1 to 48 months, or leave it empty.",
       "interval": "Enter how often: in km, in months or both.",
       "lastDoneOn": "Pick a day that has already been.",
-      "lastDoneKm": "Enter the odometer in km, from 0 to 2 000 000, or leave it empty."
+      "lastDoneKm": "Enter the odometer in km, from 0 to 2 000 000, or leave it empty.",
+      "suspended": "Your account is suspended, so you can't add or change bikes and photos now. You can still delete them."
     },
     "nextService": "Next: {{item}} · {{when}}",
     "service": {
@@ -1465,7 +1469,8 @@
       "maxRidersBelowJoined": "More riders have joined than that. The group can't be smaller than the riders already in, with you.",
       "closed": "This ride-out has left or was cancelled, so it can't be changed any more.",
       "notFound": "This ride-out can't be found any more.",
-      "suspended": "Your account is suspended, so you can't do this now. Home says why and until when."
+      "suspended": "Your account is suspended, so you can't do this now. Home says why and until when.",
+      "age": "Say first that you are 16 or older: close RoadKin and open it again, and it asks you."
     },
     "bike": {
       "title": "Which bike today?",
@@ -2592,7 +2597,7 @@
     "until": "Until {{date}}",
     "forGood": "With no end date",
     "why": "Why",
-    "rules": "Until then you can't post or join ride-outs, send friend requests or invites, or change your name, photo or nickname. You can still read, leave, decline, block and report, and SOS always works.",
+    "rules": "Until then you can't post or join ride-outs, send friend requests or invites, or change what others see: your name, nickname, photo and bikes. You can still read, leave, decline, block, report and delete what is yours, and SOS always works.",
     "ask": "Ask for a review",
     "askIntro": "A moderator looks at the decision again. You can ask once.",
     "askNote": "Why should it change? (optional)",
@@ -2811,7 +2816,8 @@
       "review": "Waiting for review",
       "done": "Checked in",
       "checking": "Counted. A moderator will take a look.",
-      "rejected": "These check-ins weren't counted: {{reason}} Take the photo there again: it's your next stop."
+      "rejected": "These check-ins weren't counted: {{reason}} Take the photo there again: it's your next stop.",
+      "reviewPhotos": "Until it's decided, your photos from this quest can't be deleted: the moderator needs them to check that you were there."
     },
     "card": {
       "open": "Make a quest card",
@@ -3058,7 +3064,8 @@
       "left": "You left the challenge.",
       "gone": "This invitation isn't open any more.",
       "suspended": "Your account is suspended, so you can't join now.",
-      "failed": "That didn't work. Check your connection and try again."
+      "failed": "That didn't work. Check your connection and try again.",
+      "age": "Say first that you are 16 or older: close RoadKin and open it again, and it asks you."
     },
     "create": {
       "open": "Challenge friends",
@@ -3084,7 +3091,8 @@
         "dailyLimit": "That's 5 challenges today. Try again tomorrow.",
         "suspended": "Your account is suspended, so you can't challenge anyone now.",
         "network": "No connection. Try again when you're online.",
-        "unknown": "That didn't work. Try again."
+        "unknown": "That didn't work. Try again.",
+        "age": "Say first that you are 16 or older: close RoadKin and open it again, and it asks you."
       }
     }
   },

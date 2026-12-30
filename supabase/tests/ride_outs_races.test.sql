@@ -42,6 +42,8 @@ select dblink_exec('setup', $sql$
     ('00000000-0000-4000-8000-0000000007b2', 'race-b@example.test', '{"full_name": "Kin B"}'),
     ('00000000-0000-4000-8000-0000000007c1', 'race-r@example.test', '{"full_name": "Requester R"}'),
     ('00000000-0000-4000-8000-0000000007d1', 'race-p@example.test', '{"full_name": "Poster P"}');
+  -- They have said they are 16 or older (age_16.test.sql tests those who haven't).
+  update public.profiles set age_confirmed_at = now() where age_confirmed_at is null;
 
   insert into public.kin_links (requester_id, addressee_id, status, accepted_at) values
     ('00000000-0000-4000-8000-0000000007a1', '00000000-0000-4000-8000-0000000007b1', 'accepted', now()),

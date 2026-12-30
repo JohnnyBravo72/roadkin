@@ -4,12 +4,12 @@
 -- rolled back.
 --
 -- Riders (28xx, which no other test file uses): S Sandra gets reported and suspended; O Olafs and
--- I Inga report; M Marta and N Nils moderate.
+-- I Inga report; M Marta moderates and N Nils is an admin.
 begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(43);
+select plan(46);
 
 -- ---------- structure ----------
 select ok(
@@ -28,11 +28,13 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-8000-000000002803', 'qm@example.test', '{"full_name": "Marta"}'),
   ('00000000-0000-4000-8000-000000002804', 'qn@example.test', '{"full_name": "Nils"}'),
   ('00000000-0000-4000-8000-000000002805', 'qi@example.test', '{"full_name": "Inga"}');
+-- They have said they are 16 or older (age_16.test.sql tests those who haven't).
+update public.profiles set age_confirmed_at = now() where age_confirmed_at is null;
 update public.profiles set findable_by = 'everyone', profile_visibility = 'public'
 where id::text like '00000000-0000-4000-8000-00000000280%';
 insert into private.staff (user_id, role) values
   ('00000000-0000-4000-8000-000000002803', 'moderator'),
-  ('00000000-0000-4000-8000-000000002804', 'moderator');
+  ('00000000-0000-4000-8000-000000002804', 'admin');
 -- N has turned every kind of push off that a rider can turn off.
 insert into public.notification_prefs (rider_id, friends, ride_outs)
 values ('00000000-0000-4000-8000-000000002804', false, false);
@@ -161,6 +163,18 @@ select ok(exists (select 1 from public.my_notifications() where kind = 'suspensi
 select is(public.ask_review(), 'already', '...and can''t ask again');
 
 -- ---------- nobody moderates their own case ----------
+-- Only an admin decides about staff (30 Dec 2026).
+reset role;
+select pg_temp.act_as(null);
+insert into public.reports (reporter_id, target_rider_id, context, reason)
+values (pg_temp.rider('2805'), pg_temp.rider('2804'), 'profile', 'fake');
+select set_config('t.about_n', (select id::text from public.reports where target_rider_id = pg_temp.rider('2804')), true);
+set local role authenticated;
+select pg_temp.act_as('2803', 'aal2');
+select throws_ok($$ select public.moderate(current_setting('t.about_n')::uuid, 'suspend', 'No', 1) $$,
+  '42501', 'moderation.staff', 'M, a moderator, can''t suspend an admin');
+select is((select status from public.reports where id = current_setting('t.about_n')::uuid), 'open',
+  '...and the report stays open');
 select pg_temp.act_as('2804', 'aal2');
 select is(public.moderate(current_setting('t.about_m')::uuid, 'suspend', 'Pretending to be someone', 1),
   'done', 'N suspends M for a day');
@@ -199,6 +213,9 @@ select is(
    where table_name = 'suspensions' and action = 'update' and actor_id = pg_temp.rider('2804')),
   2, 'Both of N''s answers are in the audit log'
 );
+select throws_ok($$ delete from private.staff where user_id = pg_temp.rider('2804') $$,
+  '42501', 'staff.last_admin', 'N, the last admin, can''t be removed');
+insert into private.staff (user_id, role) values (pg_temp.rider('2802'), 'admin');
 delete from private.staff where user_id = pg_temp.rider('2804');
 set local role authenticated;
 select pg_temp.act_as('2804');

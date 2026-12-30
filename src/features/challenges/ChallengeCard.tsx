@@ -16,7 +16,7 @@ import { inLanguage } from '../quests/questText'
 import { ReportButton } from '../report/ReportSheet'
 import '../quests/Quests.css'
 
-type Note = 'gone' | 'failed' | 'suspended' | null
+type Note = 'gone' | 'failed' | 'suspended' | 'age' | null
 
 /**
  * One friend challenge (M11 task 2): the quest, the deadline, who asked, and once accepted every
@@ -47,7 +47,10 @@ export function ChallengeCard({
     setBusy(true)
     const result = await answerChallenge(challenge.id, accept)
     setBusy(false)
-    if (!result.ok) return setNote(result.error === 'suspended' ? 'suspended' : 'failed')
+    if (!result.ok)
+      return setNote(
+        result.error === 'suspended' || result.error === 'age' ? result.error : 'failed',
+      )
     // The card moves to another list once answered: the answer is said where it stays.
     if (result.value === 'none') setNote('gone')
     else toast(t(`challenges.notes.${result.value}`))

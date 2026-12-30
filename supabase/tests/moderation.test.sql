@@ -30,8 +30,8 @@ select set_eq(
   $$ values ('kin_requests'), ('kin_invites'), ('kin_links'), ('ride_outs'),
             ('ride_meeting_points'), ('ride_members'), ('profiles'), ('groups'),
             ('group_members'), ('messages'), ('chat_photo_slots'), ('challenges'),
-            ('challenge_members') $$,
-  'Every table through which one rider reaches another refuses a suspended rider'
+            ('challenge_members'), ('bikes'), ('bike_photos') $$,
+  'Every table through which one rider reaches another, or shows them something, refuses a suspended rider'
 );
 
 -- ---------- riders ----------
@@ -41,6 +41,8 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-8000-000000002603', 'ml@example.test', '{"full_name": "Liva"}'),
   ('00000000-0000-4000-8000-000000002604', 'mo@example.test', '{"full_name": "Oskars"}'),
   ('00000000-0000-4000-8000-000000002605', 'mm@example.test', '{"full_name": "Mairita"}');
+-- They have said they are 16 or older (age_16.test.sql tests those who haven't).
+update public.profiles set age_confirmed_at = now() where age_confirmed_at is null;
 update public.profiles set findable_by = 'everyone'
 where id::text like '00000000-0000-4000-8000-00000000260%';
 insert into private.staff (user_id, role) values ('00000000-0000-4000-8000-000000002605', 'moderator');

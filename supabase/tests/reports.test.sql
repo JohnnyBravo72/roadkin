@@ -54,6 +54,8 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-8000-000000002204', 'rs@example.test', '{"full_name": "Sanita"}'),
   ('00000000-0000-4000-8000-000000002205', 'rx@example.test', '{"full_name": "Xenija"}'),
   ('00000000-0000-4000-8000-000000002206', 'rm@example.test', '{"full_name": "Mārcis"}');
+-- They have said they are 16 or older (age_16.test.sql tests those who haven't).
+update public.profiles set age_confirmed_at = now() where age_confirmed_at is null;
 insert into private.staff (user_id, role) values ('00000000-0000-4000-8000-000000002206', 'moderator');
 
 create function pg_temp.act_as(suffix text, level text default 'aal1') returns void language sql as $$

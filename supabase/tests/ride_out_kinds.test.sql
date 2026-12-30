@@ -64,6 +64,8 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-8000-000000000db1', 'km@example.test', '{"full_name": "Mārtiņš"}'),
   ('00000000-0000-4000-8000-000000000dc1', 'kn@example.test', '{"full_name": "Nils"}'),
   ('00000000-0000-4000-8000-000000000dd1', 'ko@example.test', '{"full_name": "Olga"}');
+-- They have said they are 16 or older (age_16.test.sql tests those who haven't).
+update public.profiles set age_confirmed_at = now() where age_confirmed_at is null;
 
 -- The first bike of each rider becomes their main bike.
 insert into public.bikes (id, owner_id, manufacturer, model, type) values

@@ -46,7 +46,7 @@ export interface BikeFields {
 
 /** What went wrong (keys under garage.errors in the language files). */
 export type GarageErrorKey =
-  'network' | 'tooMany' | 'tooManyItems' | 'notFound' | 'photoRefused' | 'unknown'
+  'network' | 'tooMany' | 'tooManyItems' | 'notFound' | 'photoRefused' | 'suspended' | 'unknown'
 
 export type GarageResult<T> = { ok: true; value: T } | { ok: false; error: GarageErrorKey }
 
@@ -65,6 +65,7 @@ function errorKey(error: unknown): GarageErrorKey {
   const message = String((error as { message?: unknown } | null)?.message ?? '')
   if (message === 'bike.too_many') return 'tooMany'
   if (message === 'bike.not_found') return 'notFound'
+  if (message === 'account.suspended') return 'suspended'
   return 'unknown'
 }
 

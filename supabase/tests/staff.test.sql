@@ -206,6 +206,8 @@ select throws_ok('truncate public.admin_audit_log', '42501', 'audit.append_only'
 insert into private.testers (rider_id) values ('00000000-0000-4000-8000-000000002103');
 select ok(private.is_tester('00000000-0000-4000-8000-000000002103'), 'A is a tester');
 select ok(not private.is_tester('00000000-0000-4000-8000-000000002101'), '...R isn''t');
+-- A second admin first: the last one can't go (who_may_change.test.sql).
+insert into private.staff (user_id, role) values ('00000000-0000-4000-8000-000000002101', 'admin');
 select lives_ok(
   $$ delete from auth.users where id = '00000000-0000-4000-8000-000000002103' $$,
   'An admin can still delete their account'

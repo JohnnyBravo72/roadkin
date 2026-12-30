@@ -330,7 +330,12 @@ function QuestProgressLine({
     )
   }
   if (progress?.review === 'pending') {
-    return <p className="quest-progress is-checking">{t('quests.progress.review')}</p>
+    return (
+      <>
+        <p className="quest-progress is-checking">{t('quests.progress.review')}</p>
+        <p className="screen-note">{t('quests.progress.reviewPhotos')}</p>
+      </>
+    )
   }
   // A review didn't count the flagged check-ins: why; those stops are next again (M10 task 5).
   const rejected =

@@ -46,13 +46,18 @@ export const CHALLENGE_DAYS = [3, 7, 14, 30] as const
 export const CHALLENGE_MAX_FRIENDS = 10
 
 export type ChallengeError =
-  'friends' | 'days' | 'quest' | 'dailyLimit' | 'suspended' | 'network' | 'unknown'
+  'friends' | 'days' | 'quest' | 'dailyLimit' | 'suspended' | 'age' | 'network' | 'unknown'
 
 const ERRORS: Record<string, ChallengeError> = {
   'challenge.friends': 'friends',
   'challenge.days': 'days',
   'challenge.quest': 'quest',
   'challenge.daily_limit': 'dailyLimit',
+}
+
+function refused(error: unknown): ChallengeError {
+  const reason = failure(error).error
+  return reason === 'staff' ? 'unknown' : reason
 }
 
 function texts(value: unknown): Texts {
@@ -118,9 +123,9 @@ export async function createChallenge(
     if (!error && data) return { ok: true, value: data }
     const message = String((error as { message?: unknown } | null)?.message ?? '')
     if (ERRORS[message]) return { ok: false, error: ERRORS[message] }
-    return { ok: false, error: failure(error).error }
+    return { ok: false, error: refused(error) }
   } catch (error) {
-    return { ok: false, error: failure(error).error }
+    return { ok: false, error: refused(error) }
   }
 }
 

@@ -20,6 +20,8 @@ $$;
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-8000-000000007601', 'll@example.test', '{"full_name": "Liene"}'),
   ('00000000-0000-4000-8000-000000007602', 'la@example.test', '{"full_name": "Anita"}');
+-- They have said they are 16 or older (age_16.test.sql tests those who haven't).
+update public.profiles set age_confirmed_at = now() where age_confirmed_at is null;
 insert into private.staff (user_id, role) values ('00000000-0000-4000-8000-000000007602', 'admin');
 insert into public.routes (id, title, line) values
   ('00000000-0000-4000-8000-0000000076a1', '{"en": "Coast road", "lv": "Piekraste"}',

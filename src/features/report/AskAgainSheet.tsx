@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { plainError } from '../../lib/api/kin'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/icons/Icon'
 import { useSheet } from '../../components/sheet/sheetContext'
@@ -31,7 +32,7 @@ function AskAgainSheet({ entryId }: { entryId: string }) {
     setProblem(null)
     const result = await askReportReview(entryId, note)
     setBusy(false)
-    if (!result.ok) return setProblem(t(`report.errors.${result.error}`))
+    if (!result.ok) return setProblem(t(`report.errors.${plainError(result.error)}`))
     if (result.value !== 'sent') return setProblem(t(`report.again.${result.value}`))
     close()
     toast(t('report.again.sent'), { icon: 'check' })

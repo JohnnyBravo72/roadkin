@@ -35,6 +35,8 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-8000-000000007205', 'te@example.test', '{"full_name": "Edgars"}'),
   ('00000000-0000-4000-8000-000000007206', 'tf@example.test', '{"full_name": "Fricis"}'),
   ('00000000-0000-4000-8000-000000007207', 'tg@example.test', '{"full_name": "Gints"}');
+-- They have said they are 16 or older (age_16.test.sql tests those who haven't).
+update public.profiles set age_confirmed_at = now() where age_confirmed_at is null;
 update public.profiles set quest_progress_visibility = 'nobody' where id = pg_temp.rider('7203');
 update public.profiles set quest_progress_visibility = 'everyone'
 where id in (pg_temp.rider('7204'), pg_temp.rider('7207'));

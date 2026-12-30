@@ -79,6 +79,8 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-8000-000000001d04', 'rg@example.test', '{"full_name": "Gatis"}'),
   ('00000000-0000-4000-8000-000000001d05', 'rr@example.test', '{"full_name": "Rūta"}'),
   ('00000000-0000-4000-8000-000000001d06', 'rs@example.test', '{"full_name": "Santa"}');
+-- They have said they are 16 or older (age_16.test.sql tests those who haven't).
+update public.profiles set age_confirmed_at = now() where age_confirmed_at is null;
 update public.profiles set findable_by = 'everyone', profile_visibility = 'public'
 where id::text like '00000000-0000-4000-8000-000000001d0%';
 
