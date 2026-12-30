@@ -207,7 +207,7 @@ for (const lang of LANGUAGE_CODES) {
       await expectTouchTargets(page)
     }
     await page.goto('/')
-    await expect(page.locator('.first-steps')).toBeVisible()
+    await expect(page.locator('.first-steps')).toBeInViewport({ ratio: 1 })
     await fits()
     await page.goto('/quests/q-coast')
     const begin = page.getByRole('button', { name: text(lang, 'quests.begin.open') })

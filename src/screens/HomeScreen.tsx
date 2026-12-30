@@ -29,7 +29,7 @@ import './HomeScreen.css'
 
 /**
  * Home (RK-163, DESIGN.md §4): the rider's photo, greeting and bell (RK-212), the Garage card for the main bike
- * with its service status (a new rider's two next steps above it), then Groups (once they are open to the rider, with the invitations
+ * with its service status (a new rider's two next steps under it), then Groups (once they are open to the rider, with the invitations
  * waiting), Friends (with the requests waiting, live), Chat (with groups, its unread messages),
  * Saved routes (M12 task 4, with how many), Progress and Settings.
  */
@@ -73,8 +73,8 @@ function RiderHome({ riderId }: { riderId: string }) {
       </div>
       <div className="screen-stack">
         <SuspensionCard riderId={riderId} />
-        <FirstSteps riderId={riderId} />
         <GarageCard riderId={riderId} />
+        <FirstSteps riderId={riderId} />
         <SosNudge />
         <HomeRows signedIn />
       </div>
