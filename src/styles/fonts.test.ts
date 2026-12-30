@@ -1,7 +1,7 @@
 import onestPackage from '@fontsource-variable/onest?raw'
 import unboundedPackage from '@fontsource-variable/unbounded?raw'
 import { describe, expect, it } from 'vitest'
-import { resources } from '../i18n/languages'
+import { resources } from '../test/translations'
 import { PRECACHED_FONTS } from '../pwa/pwaOptions'
 import fontsCss from './fonts.css?raw'
 import tokens from './tokens.css?raw'

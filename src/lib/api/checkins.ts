@@ -47,6 +47,14 @@ export async function myActiveQuests(): Promise<KinApiResult<{ questId: string; 
   }
 }
 
+/** Whether the rider has ever started a quest, finished ones included. */
+export async function startedAnyQuest(): Promise<KinApiResult<boolean>> {
+  const result = await call<{ id: string }[]>(() =>
+    supabase().from('quest_runs').select('id').limit(1),
+  )
+  return result.ok ? { ok: true, value: (result.value ?? []).length > 0 } : result
+}
+
 /** The rider's own run of a quest, or null before they start it. */
 export async function myQuestProgress(
   questId: string,

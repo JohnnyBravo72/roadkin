@@ -6,6 +6,7 @@ import type { Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 import { buildStamp } from './scripts/buildStamp.ts'
+import { startScreen } from './scripts/startScreen.ts'
 import { pwaOptions } from './src/pwa/pwaOptions.ts'
 
 /**
@@ -41,7 +42,11 @@ const pwaStub = {
 // `--mode android` (npm run build:android) builds the same app for the Android wrap: no service
 // worker, no 404 page, into dist-android/.
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), ...(mode === 'android' ? [] : [VitePWA(pwaOptions), spaFallback404()])],
+  plugins: [
+    react(),
+    startScreen(),
+    ...(mode === 'android' ? [] : [VitePWA(pwaOptions), spaFallback404()]),
+  ],
   build: { outDir: mode === 'android' ? 'dist-android' : 'dist' },
   resolve: { alias: mode === 'android' ? pwaStub : {} },
   // The map library is only imported when a map opens. Prepared when the dev server starts, so

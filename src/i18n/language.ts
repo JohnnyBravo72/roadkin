@@ -30,7 +30,18 @@ export function saveLanguage(code: string): void {
   }
 }
 
-/** The saved choice if we still offer that language, otherwise English. */
-export function pickInitialLanguage(saved: string | null, available: readonly string[]): string {
-  return saved !== null && available.includes(saved) ? saved : DEFAULT_LANGUAGE
+/** The phone's own language, e.g. 'lv' for lv-LV. */
+const phoneLanguage = () => (navigator.language || '').slice(0, 2).toLowerCase()
+
+/**
+ * The saved choice if we still offer that language, else the phone's language if we have it, else
+ * English (project owner, 30 Dec 2026). src/start/start.js picks by the same rule.
+ */
+export function pickInitialLanguage(
+  saved: string | null,
+  available: readonly string[],
+  phone: string = phoneLanguage(),
+): string {
+  if (saved !== null && available.includes(saved)) return saved
+  return available.includes(phone) ? phone : DEFAULT_LANGUAGE
 }

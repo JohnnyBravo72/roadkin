@@ -6,7 +6,7 @@ import {
   readSavedLanguage,
   saveLanguage,
 } from './language'
-import { LANGUAGES, languageCodeFromPath } from './languages'
+import { LANGUAGES } from './languages'
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -17,20 +17,17 @@ describe('available languages', () => {
     expect(LANGUAGES[0]).toEqual({ code: 'en', name: 'English' })
     expect(LANGUAGES).toContainEqual({ code: 'lv', name: 'Latviešu' })
   })
-
-  it('names each language after its file', () => {
-    expect(languageCodeFromPath('./lv.json')).toBe('lv')
-    expect(languageCodeFromPath('/src/i18n/lt.json')).toBe('lt')
-  })
 })
 
 describe('starting language', () => {
-  it('is English when nothing was chosen', () => {
-    expect(pickInitialLanguage(null, ['en', 'lv'])).toBe('en')
+  it("is the phone's language when nothing was chosen, else English", () => {
+    expect(pickInitialLanguage(null, ['en', 'lv', 'ru'], 'lv')).toBe('lv')
+    expect(pickInitialLanguage(null, ['en', 'lv', 'ru'], 'ru')).toBe('ru')
+    expect(pickInitialLanguage(null, ['en', 'lv', 'ru'], 'de')).toBe('en')
   })
 
   it('is the language the rider chose earlier', () => {
-    expect(pickInitialLanguage('lv', ['en', 'lv'])).toBe('lv')
+    expect(pickInitialLanguage('lv', ['en', 'lv', 'ru'], 'ru')).toBe('lv')
   })
 
   it('falls back to English if the saved language is no longer offered', () => {

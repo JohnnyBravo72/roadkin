@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { loadOtherLanguages } from '../i18n'
+import { useTextsIn } from '../i18n/useTextsIn'
 import { paths } from '../app/paths'
 import { Icon } from '../components/icons/Icon'
 import { SubScreen } from '../components/screen/SubScreen'
@@ -46,6 +48,8 @@ type ContactsState =
  * until the rider removes the note.
  */
 export function ContactsScreen() {
+  // The text to a new contact is in their language: there by the time they are added.
+  useEffect(loadOtherLanguages, [])
   const { t } = useTranslation()
   const { status, user } = useAuth()
 
@@ -158,7 +162,8 @@ interface ContactCardProps {
 }
 
 function ContactCard({ contact, riderName, onChanged }: ContactCardProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const textsIn = useTextsIn([contact.language])
   const toast = useToast()
   const online = useOnline()
   const [armed, setArmed] = useState(false)
@@ -178,7 +183,7 @@ function ContactCard({ contact, riderName, onChanged }: ContactCardProps) {
   }
 
   // In the contact's own language, like the page behind the link.
-  const notice = i18n.getFixedT(contact.language)('contacts.notice', {
+  const notice = textsIn(contact.language)('contacts.notice', {
     name: riderName,
     link: contactLink(contact.token, contact.language, appRoot()),
   })

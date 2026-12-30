@@ -165,6 +165,7 @@ test.describe('the language on the account (auth emails use it)', () => {
     await page.goto('/sign-in')
     await page.getByRole('button', { name: 'Создать аккаунт' }).click()
     await page.getByRole('textbox', { name: 'E-mail', exact: true }).fill(RIDER.email)
+    await page.getByRole('textbox', { name: 'Твоё имя' }).fill('Анна')
     await page.getByLabel('Новый пароль (минимум 8 символов)', { exact: true }).fill('secret-pass')
     await page.getByRole('button', { name: 'Создать аккаунт' }).click()
     await expect(heading(page)).toHaveText('Проверь почту')

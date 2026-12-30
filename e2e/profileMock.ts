@@ -2,6 +2,9 @@ import type { Page, Request, Route } from '@playwright/test'
 import { FAKE_SUPABASE_URL } from './fakeSupabase'
 import { RIDER } from './supabaseMock'
 
+/** localStorage key for "asked for a name on this phone" (src/features/kin/nameAsked.ts). */
+const NAME_ASKED_KEY = 'roadkin.nameAsked'
+
 /**
  * The rider's profile and the avatars bucket, answered inside the test like Supabase's REST
  * and Storage APIs, with the same rules as supabase/migrations/*_profile_photos.sql: photos
@@ -9,7 +12,7 @@ import { RIDER } from './supabaseMock'
  * at most, WebP or JPEG only; set_handle() with the rules of *_kin_requests.sql; answer_find_me()
  * as in *_find_me_asked.sql. The row has no motorcycle or fuel range: the app stopped using
  * them in M4 (task 4 drops the columns). Use together with mockSupabaseAuth (sign-in). The rider has answered
- * Ask once unless a test passes find_me_asked_at or age_confirmed_at: null.
+ * Ask once unless a test passes find_me_asked_at, age_confirmed_at or display_name: null.
  */
 
 export interface ProfileRow {
@@ -109,6 +112,12 @@ export async function mockProfileServer(
   files: Record<string, StoredFile> = {},
 ): Promise<ProfileServer> {
   let saveFails = false
+  if (initial.display_name === undefined) {
+    await page.addInitScript(([key, id]) => localStorage.setItem(key, id), [
+      NAME_ASKED_KEY,
+      RIDER.id,
+    ] as const)
+  }
   const server: ProfileServer = {
     row: {
       id: RIDER.id,

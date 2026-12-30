@@ -108,7 +108,7 @@ export async function mockCheckinServer(
         const { searchParams } = new URL(request.url())
         // One quest's run, or the Quest tab's quests under way.
         if (searchParams.get('status') !== 'eq.active') {
-          return json(route, one ? server.run : [server.run])
+          return json(route, one ? server.run : server.run ? [server.run] : [])
         }
         const active = server.run?.status === 'active'
         return json(

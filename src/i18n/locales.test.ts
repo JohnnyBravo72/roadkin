@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_LANGUAGE, resources } from './languages'
+import { resources } from '../test/translations'
+import { DEFAULT_LANGUAGE } from './languages'
 
 /**
  * Every language file must match en.json key for key. Adding a language (lt.json, et.json …)

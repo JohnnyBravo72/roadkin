@@ -3,36 +3,29 @@ import type en from './en.json'
 /** The shape of a language file. en.json is the reference: every file has the same keys. */
 export type Translation = typeof en
 
-/**
- * Every *.json file in this folder is a language, named by its file: ./lv.json → 'lv'.
- * To add a language (e.g. Lithuanian), add lt.json with all keys from en.json, nothing else.
- */
-const files = import.meta.glob<Translation>('./*.json', { eager: true, import: 'default' })
-
 export const DEFAULT_LANGUAGE = 'en'
-
-/** './lv.json' → 'lv' */
-export function languageCodeFromPath(path: string): string {
-  return path.replace(/^.*\//, '').replace(/\.json$/, '')
-}
-
-export const resources: Record<string, { translation: Translation }> = Object.fromEntries(
-  Object.entries(files).map(([path, translation]) => [languageCodeFromPath(path), { translation }]),
-)
 
 export interface Language {
   code: string
-  /** The language's own name, e.g. "Latviešu". */
+  /** The language's own name, e.g. "Latviešu" (language.name in its file). */
   name: string
 }
 
-/** All languages: English first, then by code. */
-export const LANGUAGES: Language[] = Object.keys(resources)
-  .sort((a, b) => {
-    if (a === DEFAULT_LANGUAGE) return -1
-    if (b === DEFAULT_LANGUAGE) return 1
-    return a.localeCompare(b)
-  })
-  .map((code) => ({ code, name: resources[code].translation.language.name }))
+/**
+ * All languages: English first, then by code. To add one (e.g. Lithuanian), add lt.json with all
+ * keys from en.json, a line here, and its code in scripts/startScreen.ts; a test compares them.
+ */
+export const LANGUAGES: Language[] = [
+  { code: 'en', name: 'English' },
+  { code: 'lv', name: 'Latviešu' },
+  { code: 'ru', name: 'Русский' },
+]
 
 export const LANGUAGE_CODES: string[] = LANGUAGES.map((language) => language.code)
+
+/** Each language is a file of its own (about 50 kB zipped): a phone downloads the one it shows. */
+const files = import.meta.glob<Translation>('./*.json', { import: 'default' })
+
+export function loadTranslation(code: string): Promise<Translation> {
+  return files[`./${code}.json`]()
+}

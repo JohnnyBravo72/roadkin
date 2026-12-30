@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useTextsIn } from '../../i18n/useTextsIn'
 import { Icon } from '../../components/icons/Icon'
 import { plusCode } from '../../lib/geo/plusCode'
 import type { SosPosition } from '../sos/useSosPosition'
@@ -19,12 +20,13 @@ interface TextContactsProps {
 export function TextContacts({ what, position }: TextContactsProps) {
   const { t, i18n } = useTranslation()
   const [contacts] = useState(keptContacts)
+  const textsIn = useTextsIn(contacts.map(({ language }) => language))
   if (!contacts.length) return null
 
   /** In the contact's language; to several who read different ones, in the rider's. */
   function body(to: readonly KeptContact[]): string {
     const same = to.every(({ language }) => language === to[0].language)
-    const say = i18n.getFixedT(same ? to[0].language : i18n.language)
+    const say = textsIn(same ? to[0].language : i18n.language)
     const help = say(`contacts.sos.${what}`)
     if (!position) return help
     const point = `${position.lat.toFixed(5)},${position.lng.toFixed(5)}`

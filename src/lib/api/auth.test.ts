@@ -144,20 +144,20 @@ describe('auth API', () => {
 
     it('a new account: its code went out with it, nothing to save later', async () => {
       auth.signUp.mockResolvedValue(answer('2026-12-04T08:00:00.000Z', '2026-12-04T08:00:00.120Z'))
-      expect(await api.signUp('a@b.lv', 'secret123')).toEqual({
+      expect(await api.signUp('a@b.lv', 'secret123', 'Anna')).toEqual({
         ok: true,
         passwordMayDiffer: false,
       })
       expect(auth.signUp).toHaveBeenCalledWith({
         email: 'a@b.lv',
         password: 'secret123',
-        options: { data: { language: 'en' } },
+        options: { data: { language: 'en', full_name: 'Anna' } },
       })
     })
 
     it("a confirmed address: Supabase's made-up answer looks like a new account", async () => {
       auth.signUp.mockResolvedValue(answer('2026-12-04T08:00:00Z', '2026-12-04T08:00:00Z'))
-      expect(await api.signUp('a@b.lv', 'secret123')).toEqual({
+      expect(await api.signUp('a@b.lv', 'secret123', 'Anna')).toEqual({
         ok: true,
         passwordMayDiffer: false,
       })
@@ -165,12 +165,15 @@ describe('auth API', () => {
 
     it('an unconfirmed address signed up again: a new code, and this password to save', async () => {
       auth.signUp.mockResolvedValue(answer('2026-12-01T19:30:00Z', '2026-12-04T08:00:00Z'))
-      expect(await api.signUp('a@b.lv', 'secret123')).toEqual({ ok: true, passwordMayDiffer: true })
+      expect(await api.signUp('a@b.lv', 'secret123', 'Anna')).toEqual({
+        ok: true,
+        passwordMayDiffer: true,
+      })
     })
 
     it('again within the minute: the last code stands, with the time left', async () => {
       auth.signUp.mockResolvedValue(failed(waitError(42)))
-      expect(await api.signUp('a@b.lv', 'secret123')).toEqual({
+      expect(await api.signUp('a@b.lv', 'secret123', 'Anna')).toEqual({
         ok: true,
         waitSeconds: 42,
         passwordMayDiffer: true,
@@ -179,12 +182,15 @@ describe('auth API', () => {
 
     it('the hourly email limit and other failures stay errors', async () => {
       auth.signUp.mockResolvedValue(failed(hourlyLimit))
-      expect(await api.signUp('a@b.lv', 'secret123')).toEqual({
+      expect(await api.signUp('a@b.lv', 'secret123', 'Anna')).toEqual({
         ok: false,
         error: 'tooManyRequests',
       })
       auth.signUp.mockRejectedValue(new TypeError('Failed to fetch'))
-      expect(await api.signUp('a@b.lv', 'secret123')).toEqual({ ok: false, error: 'network' })
+      expect(await api.signUp('a@b.lv', 'secret123', 'Anna')).toEqual({
+        ok: false,
+        error: 'network',
+      })
     })
 
     it('a new sign-up code within the minute is a wait, not an error', async () => {
@@ -311,12 +317,12 @@ describe('auth API', () => {
     auth.signUp.mockResolvedValue({ data: { user: null, session: null }, error: null })
     await i18n.changeLanguage('ru')
     await api.sendSignInCode('a@b.lv')
-    await api.signUp('a@b.lv', 'secret123')
+    await api.signUp('a@b.lv', 'secret123', 'Anna')
     expect(auth.signInWithOtp).toHaveBeenCalledWith(
       expect.objectContaining({ options: { shouldCreateUser: true, data: { language: 'ru' } } }),
     )
     expect(auth.signUp).toHaveBeenCalledWith(
-      expect.objectContaining({ options: { data: { language: 'ru' } } }),
+      expect.objectContaining({ options: { data: { language: 'ru', full_name: 'Anna' } } }),
     )
   })
 

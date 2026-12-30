@@ -217,3 +217,33 @@ Everything new in Latvian since the approval of 28 December 2026. New texts to r
 |---|---|---|---|
 | 158 | Admin, on a quest, badge, partner or route | Only for testers | Tikai testētājiem |
 | 159 | The same, the line under it | Only admins and the riders on the tester list see it once it is published. Nobody else finds it: no lists, Top, search or links. | Pēc publicēšanas to redz tikai administratori un testētāju saraksta braucēji. Neviens cits to neatradīs: ne sarakstos, ne topā, ne meklēšanā, ne ar saiti. |
+
+## A new rider's first minutes (30 December 2026)
+
+| # | Place | English | Latvian |
+|---|---|---|---|
+| 160 | The first screen, before the app has loaded | Ride-outs, quests and help on the road. | Izbraucieni, misijas un palīdzība ceļā. |
+| 161 | The same | Opening… | Atver… |
+| 162 | The same, when the app doesn't load | RoadKin didn't load. Check your connection. | RoadKin neielādējās. Pārbaudi savienojumu. |
+| 163 | The same | Try again | Mēģināt vēlreiz |
+| 164 | Language switch, without a network | That language didn't load. Check your connection. | Šī valoda neielādējās. Pārbaudi savienojumu. |
+| 165 | Create your account | Your name | Tavs vārds |
+| 166 | The same, under it | Other riders see it. No surname needed. | To redz citi braucēji. Uzvārds nav vajadzīgs. |
+| 167 | The same, left empty | Enter your name. | Ievadi savu vārdu. |
+| 168 | The same, in the password field | Password, 8+ characters | Parole, 8+ rakstzīmes |
+| 169 | The card for a rider without a name | What's your name? | Kā tevi sauc? |
+| 170 | The same | Your account has no name yet. Other riders see the name you enter here; no surname needed. | Tavam kontam vēl nav vārda. Šeit ievadīto vārdu redz citi braucēji; uzvārds nav vajadzīgs. |
+| 171 | Friends, the invite | Invite a friend | Uzaicini draugu |
+| 172 | Friends and Home, the button | Invite a friend | Uzaicināt draugu |
+| 173 | Home, a new rider | Next steps | Nākamie soļi |
+| 174 | The same | A first quest near you | Pirmā misija tavā tuvumā |
+| 175 | The same | We find the nearest one. Where you are stays on your phone. | Atradīsim tuvāko. Tava atrašanās vieta paliek telefonā. |
+| 176 | The same, while it looks | Looking near you… | Meklē tavā tuvumā… |
+| 177 | The same | Send a link to a rider you know. | Nosūti saiti braucējam, kuru pazīsti. |
+| 178 | The ×, for screen readers | Hide: {{step}} | Paslēpt: {{step}} |
+| 179 | Quest, before it is started | Start quest | Sākt misiju |
+| 180 | The same, under it | It begins at the first stop: {{name}}. | Tā sākas pirmajā kontrolpunktā: {{name}}. |
+| 181 | The sheet it opens | The first stop | Pirmais kontrolpunkts |
+| 182 | The same | The quest begins here: ride there and take the photo. | Misija sākas šeit: aizbrauc turp un uzņem foto. |
+| 183 | The same | I'm there: take photo | Esmu klāt: uzņemt foto |
+| 184 | The same, for a visitor | Sign in to start | Piesakies, lai sāktu |

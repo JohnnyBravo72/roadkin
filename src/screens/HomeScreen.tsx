@@ -12,6 +12,7 @@ import { serviceName, serviceWhen } from '../features/garage/serviceText'
 import { unreadTotal, useConversations } from '../features/chat/useChat'
 import { useHomeGarage, type HomeGarage } from '../features/garage/useGarage'
 import { useGroupsOpen, useMyGroups } from '../features/groups/useGroups'
+import { FirstSteps } from '../features/home/FirstSteps'
 import { HomeBell } from '../features/inbox/HomeBell'
 import { useKinRequests } from '../features/kin/useKinRequests'
 import { SuspensionCard } from '../features/moderation/SuspensionCard'
@@ -28,7 +29,7 @@ import './HomeScreen.css'
 
 /**
  * Home (RK-163, DESIGN.md §4): the rider's photo, greeting and bell (RK-212), the Garage card for the main bike
- * with its service status, then Groups (once they are open to the rider, with the invitations
+ * with its service status (a new rider's two next steps under it), then Groups (once they are open to the rider, with the invitations
  * waiting), Friends (with the requests waiting, live), Chat (with groups, its unread messages),
  * Saved routes (M12 task 4, with how many), Progress and Settings.
  */
@@ -73,6 +74,7 @@ function RiderHome({ riderId }: { riderId: string }) {
       <div className="screen-stack">
         <SuspensionCard riderId={riderId} />
         <GarageCard riderId={riderId} />
+        <FirstSteps riderId={riderId} />
         <SosNudge />
         <HomeRows signedIn />
       </div>

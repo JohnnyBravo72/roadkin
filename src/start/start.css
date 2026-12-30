@@ -1,0 +1,285 @@
+/*
+ * The first screen, inside index.html itself (scripts/startScreen.ts): there before the app is
+ * downloaded, so a slow phone never shows an empty dark page. The intro's look, by the same
+ * tokens (IntroScreen.css, BrandRow.css, LanguageSwitch.css): the app takes its place unnoticed.
+ */
+body {
+  margin: 0;
+  background: var(--night);
+}
+#start {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--night);
+  color: var(--paper);
+  /* The phone's own fonts on purpose: ours arriving later would move the words. */
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+#start *,
+#start *::before,
+#start *::after {
+  box-sizing: border-box;
+}
+#start [hidden],
+#start[hidden] {
+  display: none;
+}
+#start button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+#start :focus-visible {
+  outline: 2px solid var(--visor);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.start-intro {
+  position: relative;
+  display: flex;
+  height: 100%;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+.start-photos {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 72%;
+  overflow: hidden;
+}
+.start-photos img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--dur-sheet) var(--ease-out);
+}
+.start-photos img.is-on {
+  opacity: 1;
+}
+.start-photos::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    var(--night-a60) 0%,
+    var(--night-a0) 22%,
+    var(--night-a0) 40%,
+    var(--night-a70) 68%,
+    var(--night) 100%
+  );
+}
+.start-content {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100%;
+  padding: var(--first-row) var(--gut-r) max(28px, env(safe-area-inset-bottom, 0px)) var(--gut-l);
+}
+.start-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: var(--touch-min);
+}
+.start-brand {
+  margin: 0;
+  font-family: 'Arial Black', system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 21px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.start-brand span {
+  color: var(--accent);
+}
+.start-lang {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--night-a80);
+}
+#start .start-lang button {
+  position: relative;
+  min-width: var(--touch-min);
+  padding: 6px 10px;
+  border-radius: var(--r-pill);
+  color: var(--muted);
+  font-size: var(--fs-eyebrow);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.start-lang button::after {
+  content: '';
+  position: absolute;
+  inset: min(0px, calc((100% - var(--touch-min)) / 2)) 0;
+}
+#start .start-lang button[aria-pressed='true'] {
+  background: var(--paper);
+  color: var(--night);
+}
+.start-text {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 40px;
+}
+.start-eyebrow {
+  color: var(--paper-soft);
+  font-size: var(--fs-eyebrow);
+  font-weight: 600;
+  letter-spacing: var(--ls-eyebrow);
+  text-transform: uppercase;
+}
+#start h1 {
+  margin: 0;
+  font-family: 'Arial Black', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: var(--fs-display-xl);
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+#start:lang(en) h1 {
+  line-height: 1.1;
+}
+.start-body {
+  margin: 0;
+  max-width: 30ch;
+  color: var(--paper-soft);
+}
+.start-dots {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin: 14px 0 8px;
+}
+#start .start-dots button {
+  display: grid;
+  place-items: center;
+  width: var(--touch-min);
+  height: var(--touch-min);
+}
+.start-dots button::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: var(--paper-a35);
+}
+.start-dots button[aria-current='step']::before {
+  width: 24px;
+  background: var(--paper);
+}
+.start-actions {
+  display: flex;
+  gap: 10px;
+}
+#start .start-skip,
+#start .start-next,
+#start .start-again {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: var(--btn-h);
+  padding: 6px 14px;
+  border-radius: var(--r-md);
+  font-weight: 700;
+  font-size: var(--fs-body-l);
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+}
+#start .start-skip[hidden],
+#start .start-again[hidden] {
+  display: none;
+}
+#start .start-skip,
+#start .start-again {
+  border: 1px solid var(--paper-a25);
+  background: var(--paper-a08);
+}
+#start .start-next {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-accent);
+}
+#start .start-next[aria-busy='true'] {
+  opacity: 0.6;
+}
+.start-next svg {
+  flex: none;
+  width: var(--icon);
+  height: var(--icon);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.start-next[aria-busy='true'] svg {
+  display: none;
+}
+.start-opening {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  height: 100%;
+  padding: 0 var(--gutter);
+  text-align: center;
+}
+.start-opening .start-brand {
+  font-size: var(--fs-display-l);
+}
+.start-state {
+  margin: 0;
+  color: var(--muted);
+}
+#start .start-again {
+  width: auto;
+  padding: 6px 28px;
+}
+/* A phone that has RoadKin already opens it in a moment: only a slow start shows this. */
+.start-opening.is-late {
+  animation: start-late 0.2s 0.7s both;
+}
+@keyframes start-late {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .start-photos img {
+    transition: none;
+  }
+}

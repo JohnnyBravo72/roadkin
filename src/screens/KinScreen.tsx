@@ -6,6 +6,8 @@ import { BackButton } from '../components/BackButton'
 import { Icon } from '../components/icons/Icon'
 import { useAuth } from '../features/auth/authContext'
 import { SignInFirst } from '../features/auth/SignInFirst'
+import { useSheet } from '../components/sheet/sheetContext'
+import { InviteSheet } from '../features/kin/InviteSheet'
 import { KinAcceptCard } from '../features/kin/KinAcceptCard'
 import { KinFindPanel } from '../features/kin/KinFindPanel'
 import { KinList } from '../features/kin/KinList'
@@ -23,7 +25,7 @@ function tabFrom(value: string | null): KinTab {
 }
 
 /**
- * Home › Friends (RK-155…RK-160; code name Kin): an invite being answered on top, My QR and
+ * Home › Friends (RK-155…RK-160; code name Kin): an invite being answered on top, Invite a friend, My QR and
  * Scan, then three sections (DESIGN.md): My friends, Requests (with the count waiting), Find. The section is in
  * the address (?tab=), so Home's badge can open Requests and Back leaves the screen.
  */
@@ -52,6 +54,7 @@ export function KinScreen() {
 
 function KinManager() {
   const { t } = useTranslation()
+  const sheet = useSheet()
   const [search, setSearch] = useSearchParams()
   const tab = tabFrom(search.get('tab'))
   const tabRefs = useRef(new Map<KinTab, HTMLButtonElement>())
@@ -96,6 +99,14 @@ function KinManager() {
   return (
     <div className="kin-stack">
       {code ? <KinAcceptCard key={code} code={code} onDone={done} /> : null}
+      <button
+        type="button"
+        className="btn btn-primary"
+        onClick={() => sheet.open(<InviteSheet />, { label: t('kin.invite.open') })}
+      >
+        <Icon name="share" />
+        {t('kin.invite.open')}
+      </button>
       <div className="kin-qr-links">
         <Link to={paths.kinQr} className="btn btn-ghost">
           <Icon name="qr" />

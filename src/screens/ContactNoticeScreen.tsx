@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useTextsIn } from '../i18n/useTextsIn'
 import { openedContactLink } from '../features/contacts/contactLink'
 import { contactNotice, optOutAsContact, takeBackOptOut } from '../lib/api/contacts'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
@@ -19,7 +20,8 @@ type PageState =
 export function ContactNoticeScreen() {
   const { t: appT, i18n } = useTranslation()
   const [link] = useState(openedContactLink)
-  const t = link?.language ? i18n.getFixedT(link.language) : appT
+  const textsIn = useTextsIn(link?.language ? [link.language] : [])
+  const t = link?.language ? textsIn(link.language) : appT
   const language = link?.language ?? i18n.language
   const token = link?.token ?? null
   const [attempt, setAttempt] = useState(0)
