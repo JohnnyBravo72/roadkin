@@ -70,6 +70,10 @@ function Question({ onAnswer }: { onAnswer: (yes: boolean) => void }) {
         event.preventDefault()
         onAnswer(false)
       }}
+      // A browser may close it without asking first (a second Back or Escape in a row).
+      onClose={() => {
+        if (!dialog.current?.open) onAnswer(false)
+      }}
     >
       <div className="wrap">
         <div className="age-question__head">

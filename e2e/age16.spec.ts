@@ -159,6 +159,7 @@ test('a friend request asks the question there, and goes on after a yes', async 
   await expect(page.getByText(/^First say that you are 16 or older/)).toBeVisible()
   expect(server.kin.requests).toHaveLength(0)
   await add.click()
+  await expect(question(page).getByRole('heading')).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(question(page)).toHaveCount(0)
 
