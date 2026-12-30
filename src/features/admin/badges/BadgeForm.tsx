@@ -17,6 +17,7 @@ import {
 import { TEXT_LANGUAGES } from '../../../lib/api/partners'
 import { adminQuests, adminQuestThemes, type Quest, type QuestTheme } from '../../../lib/api/quests'
 import { useOnline } from '../../../pwa/useOnline'
+import { TestersOnlySwitch } from '../TestersOnlySwitch'
 import { tidyTexts } from '../quests/questFields'
 import {
   BADGE_HOW_MAX,
@@ -42,6 +43,7 @@ const EMPTY: BadgeFields = {
   endsOn: null,
   position: 0,
   status: 'draft',
+  testersOnly: false,
 }
 
 type FormError = BadgeFieldError | 'locked' | 'failed'
@@ -349,6 +351,11 @@ export function BadgeForm({
         (status) => t(`admin.badges.statuses.${status}`),
         (status) => fixed && status === 'draft',
       )}
+      <TestersOnlySwitch
+        checked={fields.testersOnly}
+        disabled={busy}
+        onChange={(testersOnly) => set({ testersOnly })}
+      />
       {error ? (
         <p className="form-msg" role="alert">
           <Icon name="alert" />

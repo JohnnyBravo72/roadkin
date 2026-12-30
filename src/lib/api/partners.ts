@@ -29,6 +29,8 @@ export interface PartnerFields {
   status: PartnerStatus
   /** Riders see "Sponsored" on it (D88); it changes no order. */
   sponsored: boolean
+  /** Published, but only the tester list and admins see it. */
+  testersOnly: boolean
 }
 
 /** Photos on a partner's page, at most (D87). */
@@ -45,7 +47,7 @@ export interface Partner extends PartnerFields {
 }
 
 const COLUMNS =
-  'id, category, name, description, logo_path, website, phone, email, languages, status, updated_at, cover_path, photo_paths, sponsored'
+  'id, category, name, description, logo_path, website, phone, email, languages, status, updated_at, cover_path, photo_paths, sponsored, testers_only'
 
 interface PartnerRow {
   id: string
@@ -62,6 +64,7 @@ interface PartnerRow {
   cover_path: string | null
   photo_paths: string[] | null
   sponsored: boolean
+  testers_only: boolean
 }
 
 function toPartner(row: PartnerRow): Partner {
@@ -86,6 +89,7 @@ function toPartner(row: PartnerRow): Partner {
     coverPath: row.cover_path ?? null,
     photoPaths: row.photo_paths ?? [],
     sponsored: row.sponsored === true,
+    testersOnly: row.testers_only === true,
   }
 }
 
@@ -110,7 +114,8 @@ export async function savePartner(
   id: string | null,
   fields: PartnerFields,
 ): Promise<KinApiResult<string>> {
-  const row = { ...fields }
+  const { testersOnly, ...rest } = fields
+  const row = { ...rest, testers_only: testersOnly }
   const result = id
     ? await call(() => supabase().from('partners').update(row).eq('id', id).select('id').single())
     : await call(() => supabase().from('partners').insert(row).select('id').single())

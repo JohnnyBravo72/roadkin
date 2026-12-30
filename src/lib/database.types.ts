@@ -97,6 +97,7 @@ export type Database = {
           slug: string
           starts_on: string | null
           status: string
+          testers_only: boolean
           theme_id: string | null
           threshold: number
           tone: string
@@ -118,6 +119,7 @@ export type Database = {
           slug: string
           starts_on?: string | null
           status?: string
+          testers_only?: boolean
           theme_id?: string | null
           threshold?: number
           tone?: string
@@ -138,6 +140,7 @@ export type Database = {
           slug?: string
           starts_on?: string | null
           status?: string
+          testers_only?: boolean
           theme_id?: string | null
           threshold?: number
           tone?: string
@@ -1324,6 +1327,7 @@ export type Database = {
           photo_paths: string[]
           sponsored: boolean
           status: string
+          testers_only: boolean
           updated_at: string
           website: string | null
         }
@@ -1342,6 +1346,7 @@ export type Database = {
           photo_paths?: string[]
           sponsored?: boolean
           status?: string
+          testers_only?: boolean
           updated_at?: string
           website?: string | null
         }
@@ -1359,6 +1364,7 @@ export type Database = {
           photo_paths?: string[]
           sponsored?: boolean
           status?: string
+          testers_only?: boolean
           updated_at?: string
           website?: string | null
         }
@@ -1704,6 +1710,7 @@ export type Database = {
           route_km: number | null
           status: string
           summary: NonNullable<Json>
+          testers_only: boolean
           theme_id: string | null
           title: NonNullable<Json>
           updated_at: string
@@ -1728,6 +1735,7 @@ export type Database = {
           route_km?: number | null
           status?: string
           summary?: NonNullable<Json>
+          testers_only?: boolean
           theme_id?: string | null
           title?: NonNullable<Json>
           updated_at?: string
@@ -1750,6 +1758,7 @@ export type Database = {
           route_km?: number | null
           status?: string
           summary?: NonNullable<Json>
+          testers_only?: boolean
           theme_id?: string | null
           title?: NonNullable<Json>
           updated_at?: string
@@ -2357,6 +2366,7 @@ export type Database = {
           status: string
           summary: NonNullable<Json>
           surface: string
+          testers_only: boolean
           title: NonNullable<Json>
           updated_at: string
           route_line: Json | null
@@ -2378,6 +2388,7 @@ export type Database = {
           status?: string
           summary?: NonNullable<Json>
           surface?: string
+          testers_only?: boolean
           title?: NonNullable<Json>
           updated_at?: string
         }
@@ -2396,6 +2407,7 @@ export type Database = {
           status?: string
           summary?: NonNullable<Json>
           surface?: string
+          testers_only?: boolean
           title?: NonNullable<Json>
           updated_at?: string
         }

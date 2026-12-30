@@ -14,6 +14,7 @@ import {
   type RouteFields,
 } from '../../../lib/api/routes'
 import { useOnline } from '../../../pwa/useOnline'
+import { TestersOnlySwitch } from '../TestersOnlySwitch'
 import { SUMMARY_MAX, tidyTexts, TITLE_MAX } from '../quests/questFields'
 import { routeError, toggleKind, type RouteFieldError } from './routeFields'
 
@@ -24,6 +25,7 @@ const EMPTY: RouteFields = {
   surface: 'paved',
   learnerFriendly: false,
   questId: null,
+  testersOnly: false,
 }
 
 const fieldsOf = (route: Route): RouteFields => ({
@@ -33,6 +35,7 @@ const fieldsOf = (route: Route): RouteFields => ({
   surface: route.surface,
   learnerFriendly: route.learnerFriendly,
   questId: route.questId,
+  testersOnly: route.testersOnly,
 })
 
 /**
@@ -210,6 +213,11 @@ export function RouteForm({
         </div>
         <p className="profile-note">{t('admin.routes.questNote')}</p>
       </div>
+      <TestersOnlySwitch
+        checked={fields.testersOnly}
+        disabled={busy}
+        onChange={(testersOnly) => set({ testersOnly })}
+      />
       {error ? (
         <p className="form-msg" role="alert">
           <Icon name="alert" />

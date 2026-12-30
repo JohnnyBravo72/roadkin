@@ -2544,6 +2544,10 @@
       "label": "Record open to everyone",
       "on": "On: every signed-in rider can record rides.",
       "off": "Off: only admins can record rides. A ride already being recorded can still be saved."
+    },
+    "testersOnly": {
+      "label": "Only for testers",
+      "hint": "Only admins and the riders on the tester list see it once it is published. Nobody else finds it: no lists, Top, search or links."
     }
   },
   "report": {

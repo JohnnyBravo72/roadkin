@@ -2572,6 +2572,10 @@
       "label": "Ierakstīšana atvērta visiem",
       "on": "Ieslēgts: braucienus var ierakstīt ikviens pierakstījies braucējs.",
       "off": "Izslēgts: braucienus var ierakstīt tikai administratori. Iesāktu ierakstu joprojām var saglabāt."
+    },
+    "testersOnly": {
+      "label": "Tikai testētājiem",
+      "hint": "Pēc publicēšanas to redz tikai administratori un testētāju saraksta braucēji. Neviens cits to neatradīs: ne sarakstos, ne topā, ne meklēšanā, ne ar saiti."
     }
   },
   "report": {

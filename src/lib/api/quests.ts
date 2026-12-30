@@ -61,6 +61,8 @@ export interface QuestFields {
   points: number
   availableFrom: string | null
   availableUntil: string | null
+  /** Published, but only the tester list and admins see it. */
+  testersOnly: boolean
 }
 
 export interface Quest extends QuestFields {
@@ -153,7 +155,7 @@ export async function saveQuestTheme(
 // ---------- quests ----------
 // route_line is a computed column (supabase/migrations/*_quest_route_points.sql).
 const QUEST_COLUMNS: string =
-  'id, kind, theme_id, partner_id, title, summary, difficulty, beginner_friendly, in_order, points, available_from, available_until, status, route_km, route_line, cover_path, replaces, updated_at'
+  'id, kind, theme_id, partner_id, title, summary, difficulty, beginner_friendly, in_order, points, available_from, available_until, status, route_km, route_line, cover_path, replaces, updated_at, testers_only'
 
 interface QuestRow {
   id: string
@@ -174,6 +176,7 @@ interface QuestRow {
   cover_path: string | null
   replaces: string | null
   updated_at: string
+  testers_only: boolean
 }
 
 const toQuest = (row: QuestRow): Quest => ({
@@ -189,6 +192,7 @@ const toQuest = (row: QuestRow): Quest => ({
   points: row.points,
   availableFrom: row.available_from,
   availableUntil: row.available_until,
+  testersOnly: row.testers_only === true,
   status: row.status as QuestStatus,
   routeKm: row.route_km === null ? null : Number(row.route_km),
   routeLine: row.route_line ?? null,
@@ -226,6 +230,7 @@ function questRow(fields: QuestFields) {
     points: fields.points,
     available_from: fields.availableFrom,
     available_until: fields.availableUntil,
+    testers_only: fields.testersOnly,
   }
 }
 
