@@ -7,4 +7,6 @@
     <string name="recording_text">Also with the phone locked. Open RoadKin to stop.</string>
     <string name="recording_saver_title">Battery saver is on</string>
     <string name="recording_saver_text">With the screen off, this ride isn\'t recorded. Turn battery saver off to record it.</string>
+    <string name="recording_ended_title">Recording stopped</string>
+    <string name="recording_ended_text">You stayed in one place for a while. Open RoadKin to save the ride.</string>
 </resources>

@@ -18,6 +18,8 @@ export interface FinishCall {
 
 export interface RecordServer {
   open: boolean
+  /** The rider is on the tester list: open in the Android app only. */
+  testersOnly: boolean
   /** Whether still_recording gets an answer. */
   signalsAnswered: boolean
   /** Whether finish_ride does. */
@@ -64,6 +66,7 @@ const CORS = {
 export async function mockRecordServer(page: Page, riding: RidingServer): Promise<RecordServer> {
   const server: RecordServer = {
     open: true,
+    testersOnly: false,
     signalsAnswered: true,
     reachable: true,
     refuses: false,
@@ -75,7 +78,7 @@ export async function mockRecordServer(page: Page, riding: RidingServer): Promis
     friends: [],
   }
   await page.route(
-    /\/rest\/v1\/rpc\/(record_open_to_me|ride_track|rider_rides|rider_ride|start_ride|still_recording|finish_ride|discard_ride)$/,
+    /\/rest\/v1\/rpc\/(record_open_to_me|record_open_in_app|ride_track|rider_rides|rider_ride|start_ride|still_recording|finish_ride|discard_ride)$/,
     async (route) => {
       const request = route.request()
       if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS })
@@ -88,7 +91,8 @@ export async function mockRecordServer(page: Page, riding: RidingServer): Promis
         })
       const fn = new URL(request.url()).pathname.replace('/rest/v1/rpc/', '')
       const body = (request.postDataJSON() ?? {}) as FinishCall
-      if (fn === 'record_open_to_me') return json(server.open)
+      if (fn === 'record_open_to_me') return json(server.open && !server.testersOnly)
+      if (fn === 'record_open_in_app') return json(server.open)
       if (fn === 'ride_track') return json(TRACK)
       if (fn === 'rider_rides') {
         const { rider, skip = 0 } = request.postDataJSON() as { rider: string; skip?: number }

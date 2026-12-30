@@ -14,6 +14,8 @@ import {
 import { holdUpdatePrompt } from '../../pwa/updateHold'
 import { useAuth } from '../auth/authContext'
 import { chime } from './chime'
+import { phoneRecorder } from './phoneRecorder'
+import { countLines, phoneStart, readOn, type PhonePlace } from './phoneRide'
 import {
   RecordingContext,
   type EndedRide,
@@ -39,6 +41,11 @@ const SIGNAL_AGAIN_MS = 60_000
 /** Kept on the phone this often: writes cost battery. */
 const KEEP_MS = 5_000
 const TICK_MS = 5_000
+/** In the Android app: how often the page reads what the phone recorded, in front and behind. */
+const READ_MS = 2_000
+const READ_BEHIND_MS = 60_000
+/** Android starts the recorder a moment after it is asked to. */
+const STARTING_MS = 5_000
 const ASK_BEFORE_MS = 2 * 60_000
 /** Signing out waits this long for rides to be sent, then asks. */
 const SEND_PATIENCE_MS = 15_000
@@ -53,16 +60,37 @@ interface KeptRide extends Kept {
   autoPause: boolean
   /** recording, stopped (Save or Discard to choose), waiting (to be sent), refused by the server. */
   phase: 'recording' | 'stopped' | 'waiting' | 'refused'
+  /** Recorded by the Android app's own recorder: how far its file is counted. */
+  phone?: PhonePlace
 }
 
 /** Storage off or full: the ride goes on in memory. */
-const quietly = (work: Promise<unknown>) => void work.catch(() => {})
+const quietly = (work: Promise<unknown> | undefined) => void work?.catch(() => {})
+
+/** What the phone recorded for this ride: gone once the ride itself is kept, sent or deleted. */
+const clearPhone = (rideId: string) => quietly(phoneRecorder(rideId)?.clear())
+
+/** The phone's files of rides that are kept nowhere any more go too. */
+async function tidyPhone(alsoKeep: () => string | undefined) {
+  const recorder = phoneRecorder()
+  if (!recorder) return
+  try {
+    const ids = (await keptRides<Kept>()).map((one) => one.id)
+    const one = alsoKeep()
+    await recorder.tidy(one ? [...ids, one] : ids)
+  } catch {
+    // No answer from the storage: nothing is deleted on a guess.
+  }
+}
 
 /**
  * The recorder (M8 task 3; D69, D93). It lives above the screens, so a ride goes on whichever screen
  * is open, and on the phone's storage, so it carries on by itself after a locked screen, a call,
  * another app, a reload or a closed app: nothing to tap. What was missed meanwhile is a gap in the
  * ride (rideLog.ts). Positions stay on the phone until the rider saves the ride.
+ *
+ * In the Android app the phone's own recorder does the listening, also with the phone locked, into a
+ * file of the ride's own (phoneRide.ts). This only starts and stops it, and counts what it wrote.
  */
 export function RecordingProvider({ children }: { children: ReactNode }) {
   const { status, user } = useAuth()
@@ -77,6 +105,7 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
   const [told, setTold] = useState(0)
   const [gpsBlocked, setGpsBlocked] = useState(false)
   const [screenOn, setScreenOn] = useState(false)
+  const [phoneProblem, setPhoneProblem] = useState<Recording['phoneProblem']>(null)
   const ready = riderId !== null && readFor === riderId
 
   // The recorder works on these; the state above is what the screens see of it.
@@ -96,6 +125,12 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
   /** The points of rides the phone's storage refused, until they are sent. */
   const onlyInMemory = useRef(new Map<string, readonly RidePoint[]>())
   const chimed = useRef(false)
+  /** The rider has just tapped: the phone may ask for its permissions now, and only now. */
+  const mayAsk = useRef(false)
+  const phoneAskedAt = useRef(0)
+  const counting = useRef<Promise<boolean> | null>(null)
+  /** After Stop: the recorder's last lines are on their way. */
+  const lastLines = useRef<Promise<void> | null>(null)
 
   const change = useCallback((next: KeptRide | null) => {
     current.current = next
@@ -129,6 +164,7 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
       setTold((n) => n + 1)
       onlyInMemory.current.delete(one.id)
       await dropRide(one.id).catch(() => {})
+      clearPhone(one.id)
     } else if (
       answer.status === 'refused' &&
       rider.current === one.riderId &&
@@ -156,12 +192,17 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
         // Nothing to save. The rider never gets here with Save; a ride that ended by itself does.
         setEnded({ id, stopAfterMin, status: 'tooShort', distanceM, endedBy })
         quietly(dropRide(over.id))
+        clearPhone(over.id)
         void discardRide(over.id).then(() => setTold((n) => n + 1))
         return
       }
       const waiting: KeptRide = { ...over, phase: 'waiting' }
       setEnded({ id, stopAfterMin, status: 'saving', distanceM, endedBy })
-      await keepRide(waiting, batch).catch(() => onlyInMemory.current.set(waiting.id, itsPoints))
+      if (over.phone) quietly(phoneRecorder(id)?.stop())
+      await keepRide(waiting, batch).then(
+        () => clearPhone(id),
+        () => onlyInMemory.current.set(waiting.id, itsPoints),
+      )
       if (rider.current !== waiting.riderId) return
       setOthers((all) => [...all, waiting])
       const answer = await send(waiting, itsPoints)
@@ -221,7 +262,10 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
     leaving.current = mine
     const result = await work()
     if (happened(result)) {
-      if (mine) await forgetRidesOf(mine)
+      if (mine) {
+        await forgetRidesOf(mine)
+        await tidyPhone(() => undefined)
+      }
     } else leaving.current = null
     return result
   }, [])
@@ -229,7 +273,8 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
   // Rides nobody came back for (D94), also with nobody signed in.
   useEffect(() => {
     const forget = () => {
-      if (document.visibilityState !== 'hidden') void forgetOldRides(Date.now())
+      if (document.visibilityState !== 'hidden')
+        void forgetOldRides(Date.now()).then(() => tidyPhone(() => current.current?.id))
     }
     forget()
     document.addEventListener('visibilitychange', forget)
@@ -267,6 +312,8 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
       // choosing to, the ride so far is kept for when they are back.
       live = false
       if (leaving.current !== riderId) keep()
+      // Nobody could stop it while signed out.
+      if (current.current?.phone) quietly(phoneRecorder(current.current.id)?.stop())
       rider.current = null
       current.current = null
       points.current = []
@@ -313,15 +360,139 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
       points.current,
       now.startedAt,
       Date.now(),
-      now.stopAfterMin * 60_000,
+      // In the app the phone's recorder decides about a long stop: it is awake when this isn't.
+      now.phone ? Infinity : now.stopAfterMin * 60_000,
     )
     // Saved, never lost or discarded silently (D69).
     if (over) void store({ ...now, ...over, endedAt: Math.max(over.endedAt, now.startedAt + 1) })
     return over !== null
   }, [store])
 
+  const signal = useCallback(async () => {
+    const now = current.current
+    if (!now || signalling.current || Date.now() < signalAt.current) return
+    signalling.current = true
+    const answer = await stillRecording(now.id)
+    const known =
+      answer === 'unknown' ? await startRide(now.id, now.bikeId, now.startedAt) : answer === 'heard'
+    signalling.current = false
+    if (answer === 'unknown' && known) setTold((n) => n + 1)
+    // One that got no answer changes nothing: the next just comes sooner (D67, D93).
+    signalAt.current = Date.now() + (known ? SIGNAL_MS : SIGNAL_AGAIN_MS)
+  }, [])
+
+  /**
+   * Counts what the phone has recorded since the last time, one reading of the file at a time.
+   * Answers whether the recorder still runs. The recorder decides about a long stop, not the page:
+   * it may be the only one awake.
+   */
+  const countPhone = useCallback((): Promise<boolean> => {
+    async function count() {
+      const before = current.current
+      const recorder = before?.phone && phoneRecorder(before.id)
+      if (!recorder) return false
+      const { text, next, running: runs } = await readOn(recorder, before.phone!.next)
+      const now = current.current
+      // Saved or discarded meanwhile.
+      if (now?.id !== before.id || next === now.phone!.next) return runs
+      const counted = countLines(
+        text,
+        {
+          log: now.log,
+          startedAt: now.startedAt,
+          restarted: now.phone!.restarted,
+          until: now.endedAt,
+        },
+        points.current,
+      )
+      for (const point of counted.points) {
+        points.current.push(point)
+        unkept.current.push(point)
+      }
+      const after = { ...now, log: counted.log, phone: { next, restarted: counted.restarted } }
+      change(after)
+      if (counted.over && now.phase === 'recording') {
+        const endedAt = Math.max(counted.over.endedAt, now.startedAt + 1)
+        void store({ ...after, ...counted.over, endedAt })
+      } else if (Date.now() - keptAt.current > KEEP_MS) keep()
+      return runs
+    }
+    counting.current ??= count().finally(() => (counting.current = null))
+    return counting.current
+  }, [change, keep, store])
+
+  // ---------- in the Android app ----------
   useEffect(() => {
-    if (!running || !('geolocation' in navigator)) return
+    const recorder = running && current.current?.phone ? phoneRecorder(current.current.id) : null
+    if (!recorder) return
+    let over = false
+    let busy = false
+    let lookedAt = 0
+    let starts = 0
+
+    const look = async () => {
+      const hidden = document.visibilityState === 'hidden'
+      if (over || busy || (hidden && Date.now() - lookedAt < READ_BEHIND_MS)) return
+      busy = true
+      lookedAt = Date.now()
+      try {
+        await lastLines.current
+        const runs = await countPhone()
+        // Only once everything written is counted: before, the last reading looks hours old.
+        if (over || current.current?.phase !== 'recording' || checkOver()) return
+        if (runs) {
+          starts = 0
+          setPhoneProblem(null)
+          setGpsBlocked(false)
+        } else if (!hidden && Date.now() - phoneAskedAt.current > STARTING_MS) {
+          // Not started yet, or the phone ended it (a crash, an empty battery): carry on.
+          const asks = mayAsk.current
+          mayAsk.current = false
+          await recorder.start({
+            resume: true,
+            quietly: !asks,
+            stillMinutes: current.current?.stopAfterMin,
+          })
+          phoneAskedAt.current = Date.now()
+          setGpsBlocked(false)
+          // Asked twice already, and it never ran.
+          if (++starts > 2) setPhoneProblem('failed')
+        }
+        void signal()
+      } catch (error) {
+        const { code } = error as { code?: string }
+        setGpsBlocked(code === 'denied')
+        setPhoneProblem(
+          code === 'denied' ? null : code === 'gpsOff' || code === 'busy' ? code : 'failed',
+        )
+      } finally {
+        busy = false
+      }
+    }
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') keep()
+      else void look()
+    }
+
+    void look()
+    const timer = window.setInterval(() => void look(), READ_MS)
+    document.addEventListener('visibilitychange', onVisibility)
+    window.addEventListener('appInFront', onVisibility)
+    window.addEventListener('pagehide', keep)
+    const release = holdUpdatePrompt()
+    return () => {
+      over = true
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', onVisibility)
+      window.removeEventListener('appInFront', onVisibility)
+      window.removeEventListener('pagehide', keep)
+      release()
+    }
+  }, [running, checkOver, countPhone, keep, signal])
+
+  // ---------- in a browser ----------
+  useEffect(() => {
+    if (!running || current.current?.phone || !('geolocation' in navigator)) return
     let watch: number | null = null
     let lock: WakeLockSentinel | null = null
     let over = false
@@ -368,20 +539,6 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
         // Refused (a low battery, say): the screen says so.
       }
     }
-    const signal = async () => {
-      const now = current.current
-      if (!now || signalling.current || Date.now() < signalAt.current) return
-      signalling.current = true
-      const answer = await stillRecording(now.id)
-      const known =
-        answer === 'unknown'
-          ? await startRide(now.id, now.bikeId, now.startedAt)
-          : answer === 'heard'
-      signalling.current = false
-      if (answer === 'unknown' && known) setTold((n) => n + 1)
-      // One that got no answer changes nothing: the next just comes sooner (D67, D93).
-      signalAt.current = Date.now() + (known ? SIGNAL_MS : SIGNAL_AGAIN_MS)
-    }
     const onVisibility = () => {
       interrupted.current = true
       if (document.visibilityState === 'hidden') return keep()
@@ -411,7 +568,7 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
       window.removeEventListener('pagehide', keep)
       release()
     }
-  }, [running, change, checkOver, keep])
+  }, [running, change, checkOver, keep, signal])
 
   // Stopped, with Save or Discard to choose: a Reload may still wait.
   const stopped = ride?.phase === 'stopped'
@@ -420,7 +577,8 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
   const askStill =
     running && (ride?.log.still?.ms ?? 0) >= (ride?.stopAfterMin ?? 0) * 60_000 - ASK_BEFORE_MS
   useEffect(() => {
-    if (askStill && !chimed.current) chime()
+    // Never a sound from a pocket.
+    if (askStill && !chimed.current && document.visibilityState !== 'hidden') chime()
     chimed.current = askStill
   }, [askStill])
 
@@ -439,7 +597,11 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
         log: emptyLog,
         ...recordingSettings(),
         phase: 'recording',
+        ...(phoneRecorder() ? { phone: phoneStart } : {}),
       }
+      mayAsk.current = true
+      phoneAskedAt.current = 0
+      setPhoneProblem(null)
       points.current = []
       unkept.current = []
       interrupted.current = false
@@ -463,14 +625,33 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
     if (!now || now.phase !== 'recording') return
     change({ ...now, phase: 'stopped', endedAt: Date.now(), endedBy: 'rider' })
     keep()
-  }, [change, keep])
+    const recorder = now.phone && phoneRecorder(now.id)
+    if (!recorder) return
+    const finish = async () => {
+      await recorder.stop()
+      // Until it has written its last lines. One only just asked to start may still be starting.
+      const starting = () => Date.now() - phoneAskedAt.current < STARTING_MS
+      for (let tries = 0; tries < 25 && ((await countPhone()) || starting()); tries++) {
+        await new Promise((resolve) => setTimeout(resolve, 200))
+        await recorder.stop()
+      }
+      await countPhone()
+      keep()
+    }
+    lastLines.current = finish()
+      .catch(() => {})
+      .finally(() => (lastLines.current = null))
+  }, [change, countPhone, keep])
 
   const keepRecording = useCallback(() => {
     const now = current.current
     if (!now) return
+    if (now.phone) quietly(phoneRecorder(now.id)?.keepGoing())
     if (now.phase === 'stopped') {
       // From Stop until now nothing was recorded.
       interrupted.current = true
+      mayAsk.current = true
+      phoneAskedAt.current = 0
       change({
         ...now,
         phase: 'recording',
@@ -483,8 +664,12 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
   }, [change, keep])
 
   const save = useCallback(() => {
-    const now = current.current
-    if (now?.phase === 'stopped') void store(now)
+    const saveNow = () => {
+      const now = current.current
+      if (now?.phase === 'stopped') void store(now)
+    }
+    if (lastLines.current) void lastLines.current.then(saveNow)
+    else saveNow()
   }, [store])
 
   const discard = useCallback(async () => {
@@ -494,6 +679,7 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
     unkept.current = []
     change(null)
     await dropRide(now.id).catch(() => {})
+    clearPhone(now.id)
     // The server forgets a start it never hears of again; this only makes it sooner.
     void discardRide(now.id).then(() => setTold((n) => n + 1))
   }, [change])
@@ -517,8 +703,9 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
       gaps: ride.log.gaps,
       heardAt: ride.log.last?.t ?? null,
       askStill,
-      gpsBlocked: gpsBlocked || !('geolocation' in navigator),
-      screenOn,
+      gpsBlocked: gpsBlocked || (!ride.phone && !('geolocation' in navigator)),
+      phoneProblem,
+      screenMayGoOff: !ride.phone && !screenOn,
     }
     return {
       ready,
@@ -543,6 +730,7 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
     others,
     askStill,
     gpsBlocked,
+    phoneProblem,
     screenOn,
     start,
     stop,

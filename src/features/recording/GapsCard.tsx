@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { inNativeApp } from '../../lib/nativeApp'
 import { rideTime } from '../rideOut/rideText'
 import { howLong } from './recordText'
 import { unrecordedMs } from './rideLog'
@@ -25,7 +26,7 @@ export function GapsCard({
           </li>
         ))}
       </ul>
-      <p>{t('record.gapsNote')}</p>
+      <p>{t(inNativeApp() ? 'record.phone.gapsNote' : 'record.gapsNote')}</p>
     </section>
   )
 }

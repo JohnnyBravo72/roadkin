@@ -1787,6 +1787,15 @@
       "text": "Battery saver is on. With the screen off, this ride won't be recorded.",
       "turnOff": "Turn it off",
       "start": "Start anyway"
+    },
+    "phone": {
+      "recordText": "Also with the phone locked, in your pocket.",
+      "justText": "Nothing is recorded.",
+      "note": "Lock the phone and ride. Where there is no GPS signal, that part shows as not recorded and isn't counted.",
+      "gapsNote": "Nothing was recorded then, for example because there was no GPS signal. Those km aren't counted.",
+      "gpsOff": "Location is off on this phone, so nothing is recorded. Turn it on in the phone settings.",
+      "busy": "The recording test is running, so this ride isn't recorded. Stop the test first.",
+      "failed": "The phone didn't start recording. RoadKin keeps trying while it is open."
     }
   },
   "rides": {

@@ -61,13 +61,18 @@ function Live({ ride }: { ride: Recording }) {
             <Icon name="alert" />
             {t('record.gpsBlocked')}
           </p>
+        ) : ride.phoneProblem ? (
+          <p className="form-msg" role="alert">
+            <Icon name="alert" />
+            {t(`record.phone.${ride.phoneProblem}`)}
+          </p>
         ) : late ? (
           <p className="form-msg" role="status">
             <Icon name="locate" />
             {t('record.waitingGps')}
           </p>
         ) : null}
-        {!ride.screenOn ? (
+        {ride.screenMayGoOff ? (
           <p className="form-msg">
             <Icon name="alert" />
             {t('record.screenOff')}

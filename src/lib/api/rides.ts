@@ -1,11 +1,12 @@
 import type { EndedBy, FinishedRide } from '../../features/recording/rideLog'
+import { inNativeApp } from '../nativeApp'
 import { supabase } from '../supabase'
 import { call, failure } from './kin'
 
 /**
  * Recorded rides (M8, RK-109, RK-172; supabase/migrations/*_rides.sql). The server works out the
  * distance and decides who may record: everyone once an admin has switched it on, until then only
- * admins (D93).
+ * admins, and in the Android app the tester list too (D93, D97).
  */
 
 /** Long enough for a slow network on a country road; the recording never waits for an answer. */
@@ -14,7 +15,9 @@ const patience = () => AbortSignal.timeout(PATIENCE_MS)
 
 /** Whether Start ride offers to record; null without an answer. */
 export async function recordOpenToMe(): Promise<boolean | null> {
-  const result = await call(() => supabase().rpc('record_open_to_me'))
+  const result = await call(() =>
+    supabase().rpc(inNativeApp() ? 'record_open_in_app' : 'record_open_to_me'),
+  )
   return result.ok ? result.value === true : null
 }
 
