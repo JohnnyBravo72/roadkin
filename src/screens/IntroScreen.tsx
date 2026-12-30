@@ -12,6 +12,7 @@ import { isGuest } from '../features/auth/guest'
 import { setIntroSeen } from '../features/onboarding/introSeen'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { useSwipe } from '../lib/useSwipe'
+import { startSlide } from '../start/startScreen'
 import './IntroScreen.css'
 
 /** The three slides: what the app does (RK-029). Slide 3 promises of SOS only what it does now. */
@@ -32,10 +33,11 @@ export function IntroScreen() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { status } = useAuth()
-  const [current, setCurrent] = useState<{ index: number; direction: Direction }>({
-    index: 0,
+  // Carries on where the first screen inside index.html had got to (src/start/).
+  const [current, setCurrent] = useState<{ index: number; direction: Direction }>(() => ({
+    index: startSlide(),
     direction: 'none',
-  })
+  }))
   useDocumentTitle(t('intro.title'))
 
   const { index, direction } = current

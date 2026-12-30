@@ -2,7 +2,8 @@
   "language": {
     "name": "English",
     "label": "Language",
-    "changed": "Language: English"
+    "changed": "Language: English",
+    "failed": "That language didn't load. Check your connection."
   },
   "app": {
     "brandRoad": "Road",
@@ -3312,5 +3313,11 @@
     "home": "Go to Home",
     "appTitle": "RoadKin stopped working",
     "appText": "Reload the app. If someone may be hurt, call 112 now."
+  },
+  "start": {
+    "tagline": "Ride-outs, quests and help on the road.",
+    "opening": "Opening…",
+    "failed": "RoadKin didn't load. Check your connection.",
+    "again": "Try again"
   }
 }

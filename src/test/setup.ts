@@ -5,6 +5,13 @@ import { setGuest } from '../features/auth/guest'
 import { restartKnownRidesForTests } from '../features/rideOut/knownRides'
 import i18n from '../i18n'
 import { restartKeptForTests } from '../lib/kept/kept'
+import { resources } from './translations'
+
+// Every language is there at once; the app loads only the one it shows (src/i18n/index.ts).
+for (const [code, { translation }] of Object.entries(resources)) {
+  i18n.addResourceBundle(code, 'translation', translation)
+}
+await i18n.changeLanguage('en')
 
 // No test reaches Realtime: live updates come from a fake the tests can fire. The app also reads
 // where the rider stands on their rides at every start: none, unless a test says otherwise.

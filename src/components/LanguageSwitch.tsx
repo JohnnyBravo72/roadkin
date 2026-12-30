@@ -20,8 +20,8 @@ export function LanguageSwitch({ labelledBy }: LanguageSwitchProps) {
 
   async function choose(code: string) {
     if (code === current) return
-    await setLanguage(code)
-    toast(i18n.getFixedT(code)('language.changed'))
+    if (await setLanguage(code)) toast(i18n.getFixedT(code)('language.changed'))
+    else toast(t('language.failed'), { icon: 'alert' })
   }
 
   return (

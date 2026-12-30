@@ -2,7 +2,8 @@
   "language": {
     "name": "Latviešu",
     "label": "Valoda",
-    "changed": "Valoda: latviešu"
+    "changed": "Valoda: latviešu",
+    "failed": "Šī valoda neielādējās. Pārbaudi savienojumu."
   },
   "app": {
     "brandRoad": "Road",
@@ -3379,5 +3380,11 @@
     "home": "Uz sākumu",
     "appTitle": "RoadKin pārstāja darboties",
     "appText": "Pārlādē lietotni. Ja kāds var būt cietis, zvani 112 tūlīt."
+  },
+  "start": {
+    "tagline": "Izbraucieni, misijas un palīdzība ceļā.",
+    "opening": "Atver…",
+    "failed": "RoadKin neielādējās. Pārbaudi savienojumu.",
+    "again": "Mēģināt vēlreiz"
   }
 }
