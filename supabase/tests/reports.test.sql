@@ -9,7 +9,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(31);
+select plan(34);
 
 -- ---------- structure ----------
 select ok((select relrowsecurity from pg_class where oid = 'public.reports'::regclass), 'Row Level Security is on');
@@ -17,7 +17,8 @@ select is(
   (select string_agg(r || ' ' || p, ', ')
    from unnest(array['anon', 'authenticated', 'service_role']) r
    cross join unnest(array['select', 'insert', 'update', 'delete']) p
-   where has_table_privilege(r, 'public.reports', p)),
+   where case when p = 'delete' then has_table_privilege(r, 'public.reports', p)
+     else has_any_column_privilege(r, 'public.reports', p) end),
   'authenticated select', 'Reports are written only by the functions; the rule says who reads'
 );
 select ok(
@@ -148,10 +149,12 @@ select is((select count(*)::int from public.reports), 14,
 select results_eq(
   $$ select reason, note, evidence ->> 'destination_name', evidence ? 'meeting_name'
      from public.reports
-     where reporter_id = '00000000-0000-4000-8000-000000002202' $$,
+     where note = 'Left me at the fuel station' $$,
   $$ values ('unsafe'::text, 'Left me at the fuel station'::text, 'Sigulda'::text, false) $$,
   'Each keeps what was reported as it was, and never the meeting point'
 );
+select throws_ok('select reporter_id from public.reports', '42501', null,
+  'Not even a moderator with the code reads who reported');
 reset role;
 select pg_temp.act_as(null);
 
@@ -159,6 +162,12 @@ select pg_temp.act_as(null);
 delete from auth.users where id = '00000000-0000-4000-8000-000000002202';
 select is((select count(*)::int from public.reports where reporter_id is null), 1,
   'A reporter''s account goes, the report stays without them');
+select is_empty($$ select 1 from public.admin_audit_log
+    where table_name = 'reports' and coalesce(before, '{}') || coalesce(after, '{}') ? 'reporter_id' $$,
+  '...and the audit log doesn''t say whose it was');
+update public.reports set status = 'dismissed', handled_at = now() where reporter_id is null;
+select is((select count(*)::int from public.admin_audit_log where table_name = 'reports' and action = 'update'), 1,
+  'A decision still goes into the audit log');
 delete from auth.users where id = '00000000-0000-4000-8000-000000002201';
 select is_empty($$ select 1 from public.reports where target_rider_id = '00000000-0000-4000-8000-000000002201' $$,
   'A reported rider''s account goes, and the reports about them with it');
