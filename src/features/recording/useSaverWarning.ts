@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useLayoutEffect, useState } from 'react'
 import { phoneRecorder } from './phoneRecorder'
 
 /**
@@ -10,7 +10,8 @@ export function useSaverWarning(start: () => void) {
   const [recorder] = useState(phoneRecorder)
   const [warning, setWarning] = useState(false)
 
-  useEffect(() => {
+  // Listening from the moment the warning is on screen, not a little after it.
+  useLayoutEffect(() => {
     if (!warning) return
     const again = () => {
       if (document.visibilityState === 'hidden') return

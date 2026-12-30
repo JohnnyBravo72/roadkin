@@ -23,7 +23,7 @@ A and B are two accounts that are friends, each on its own phone. Never dial 112
 | 2 | **SOS without friends or internet** | One phone, outdoors, and two people who agreed to get a text; an iPhone too if you can borrow one | The position on the sheet against a maps app; Call 112 opens the dialler (go back). Tell one contact; that person says no. In flight mode: medical information shows, and Text all of them has both numbers | 5, 7 |
 | 3 | **Privacy and blocking** | Two phones, A by a window or outdoors | A sends a pin, B opens it in the maps app. B's push shows no text. A blocks B: B can no longer find A, open the chat or see A's rides. Unblock and become friends again | 43, 21 |
 | 4 | **Reporting and suspension** | Two phones, one with the admin account and its authenticator app | B reports a rider and a message; your phone gets the push. Delete the message; B gets the push and the reason. Suspend B for a day: B can't post, but SOS opens. Lift it | 11, 20, 45, 8 |
-| 5 | **Sign-up as a new rider** | One phone and an email address RoadKin doesn't know; daylight if possible | From a private window to Home: does the code arrive, how long does it take, is it in spam? Then sign out, Forgot password, and Google. Read Help, send Report a problem, and delete the account at the end | 94, 77, 80 |
+| 5 | **Sign-up as a new rider** | One phone and an email address RoadKin doesn't know; daylight if possible | From a private window to Home (the codes of all three emails arrive and work: 101). With real Gmail, Outlook and inbox.lv addresses: is the code in spam, and how long does it take? Then sign out, and in again with Google. Read Help, send Report a problem, and delete the account at the end | 94, 77, 80 |
 | 6 | **Offline** | One phone, with RoadKin closed for over an hour before | Flight mode, then open RoadKin: Home, not Sign in; SOS opens; Quest and Pitstop show what they had. Flight mode off: your data is back within a minute | 4, 92, 90 |
 | 7 | **Notifications and riding mode** | Two phones, one of them an iPhone if you can | A friend request and a chat message arrive with RoadKin closed. After Start ride nothing does, then one summary after End ride. After signing out, nothing. Last: add a service that is overdue, and look for its push at about 08:10 the next morning | 1, 2, 3, 18, 19, 30 |
 | 8 | **A quest on the spot** | One phone, outdoors, with a test quest whose stops are near you | Take the photo too far away, then walk in. Is 50 m enough where you stand? Both cameras, the marks in sunlight. Share the quest card. On the way, one Gravel report, ended with Gone | 46, 61, 69, 78, 48, 67 |
@@ -1063,3 +1063,8 @@ Version 0.9.53 · a phone in Latvian that never had RoadKin (or a private window
 Version 0.9.54 · signed out, or a private window
 
 1. Quest shows only Cape Kolka, without a theme's name; Pitstop no longer lists AB Schools. On your own account everything is still there.
+
+### 101. The three emails in Latvian: sign-up, sign-in, password reset
+Version 0.9.54 · **Passed, 30 Dec 2026** (project owner, on the live project): the sign-up and sign-in emails arrive with the right subject and text, the sign-in one with "pierakstīties", and both codes work. The password reset email arrives, its code works, and the new password signs in.
+
+**Waiting, session 5:** whether they land in spam. The test used a temporary inbox; the project owner repeats it with real Gmail, Outlook and inbox.lv addresses.
