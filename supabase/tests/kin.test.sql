@@ -485,6 +485,8 @@ select is(
 );
 
 -- ---------- nightly cleanup ----------
+-- Nobody is signed in now: the job and the database owner act.
+set local request.jwt.claims to '';
 insert into public.kin_invites (inviter_id, code_hash, expires_at) values
   ('00000000-0000-4000-8000-0000000001d1', sha256('expired'), now() - interval '1 minute'),
   ('00000000-0000-4000-8000-0000000001d1', sha256('open'), now() + interval '1 day');

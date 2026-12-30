@@ -51,8 +51,8 @@ select has_function(
 select is(
   (select prosecdef from pg_proc
    where oid = 'public.rider_storage_objects(uuid)'::regprocedure),
-  false,
-  'It runs with the caller''s rights, not the owner''s'
+  true,
+  'It runs with the owner''s rights: it also asks whether this is the last admin (who_may_change.test.sql)'
 );
 select ok(
   (select bool_or(setting like 'search_path=%')
