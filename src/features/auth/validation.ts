@@ -1,8 +1,10 @@
 import type { AuthErrorKey } from '../../lib/api/auth'
+import { tidyText } from '../profile/profileFields'
 
 /** Every message a sign-in form can show (keys under auth.errors in the language files). */
 export type FormErrorKey =
   | AuthErrorKey
+  | 'enterName'
   | 'enterEmail'
   | 'enterPassword'
   | 'passwordTooShort'
@@ -20,6 +22,11 @@ export function emailError(email: string): FormErrorKey | null {
   const value = email.trim()
   if (!value) return 'enterEmail'
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ? null : 'invalidEmail'
+}
+
+/** A new account needs a name, so nobody is called rider_… (30 Dec 2026). */
+export function nameError(name: string): FormErrorKey | null {
+  return tidyText(name) ? null : 'enterName'
 }
 
 export function newPasswordError(password: string): FormErrorKey | null {

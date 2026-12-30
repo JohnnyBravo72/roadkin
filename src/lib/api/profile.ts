@@ -190,6 +190,22 @@ export async function saveMyProfile(
   return { ok: true, value: { ...current, ...fields, avatarPath } }
 }
 
+/** The name alone, for a rider who has none yet (Ask once). */
+export async function saveDisplayName(
+  riderId: string,
+  displayName: string,
+): Promise<ProfileResult<null>> {
+  try {
+    const { error } = await supabase()
+      .from('profiles')
+      .update({ display_name: displayName })
+      .eq('id', riderId)
+    return error ? { ok: false, error: errorKey(error) } : { ok: true, value: null }
+  } catch (error) {
+    return { ok: false, error: errorKey(error) }
+  }
+}
+
 const PRIVACY_COLUMNS = {
   profileVisibility: 'profile_visibility',
   questProgressVisibility: 'quest_progress_visibility',

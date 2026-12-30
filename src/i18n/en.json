@@ -98,7 +98,6 @@
   },
   "auth": {
     "google": "Continue with Google",
-    "or": "or",
     "email": "Email",
     "password": "Password",
     "newPassword": "New password (at least 8 characters)",
@@ -110,7 +109,6 @@
     "signIn": "Sign in & ride",
     "forgot": "Forgot password?",
     "useCode": "Email me a sign-in code instead",
-    "newRider": "New rider?",
     "createAccount": "Create an account",
     "haveAccount": "Already have an account?",
     "signInLink": "Sign in",
@@ -158,7 +156,8 @@
       "network": "No connection. Check your internet and try again.",
       "unknown": "Something went wrong. Try again.",
       "google": "Signing in with Google didn't finish. Try again.",
-      "googleExpired": "That Google sign-in had expired or was already used. Try again."
+      "googleExpired": "That Google sign-in had expired or was already used. Try again.",
+      "enterName": "Enter your name."
     },
     "account": {
       "signedInAs": "Signed in as {{email}}",
@@ -183,7 +182,10 @@
     "guestAgeText": "RoadKin is for riders who are 16 or older, also as a guest.",
     "guestAgeYes": "Yes, I'm 16 or older",
     "guestAgeNo": "No, I'm younger",
-    "guestAgeYoung": "RoadKin isn't for you yet. You can use it from your 16th birthday."
+    "guestAgeYoung": "RoadKin isn't for you yet. You can use it from your 16th birthday.",
+    "name": "Your name",
+    "nameHint": "Other riders see it. No surname needed.",
+    "newPasswordShort": "Password, 8+ characters"
   },
   "profile": {
     "title": "Edit profile",
@@ -276,7 +278,6 @@
       "findYes": "Yes, find me by name",
       "findNo": "Only by my nickname or QR",
       "later": "You can change this any time in Settings › Privacy.",
-      "saved": "Saved. You can change it in Settings › Privacy.",
       "ageTitle": "Are you 16 or older?",
       "ageText": "RoadKin is for riders who are 16 or older.",
       "ageYes": "Yes, I'm 16 or older",
@@ -286,7 +287,9 @@
       "youngDelete": "Delete my account",
       "youngDeleteConfirm": "Tap again to delete everything",
       "youngSignOut": "Sign out",
-      "youngBack": "Back"
+      "youngBack": "Back",
+      "nameTitle": "What's your name?",
+      "nameText": "Your account has no name yet. Other riders see the name you enter here; no surname needed."
     },
     "tabs": {
       "label": "Friends",
@@ -406,7 +409,7 @@
       "signIn": "Sign in to see the rider whose link you opened. It waits here until you do."
     },
     "invite": {
-      "title": "Invite a rider",
+      "title": "Invite a friend",
       "intro": "Send an invite to a rider you know. They open the link, or type the code in Home › Friends.",
       "create": "Create an invite",
       "creating": "Creating…",
@@ -418,7 +421,8 @@
       "copied": "Invite link copied.",
       "copyFailed": "Couldn't copy the link. Send the code instead.",
       "another": "Make another invite",
-      "shareText": "Let's be friends on RoadKin: {{link}}\nOr type this code in Home › Friends: {{code}}"
+      "shareText": "Let's be friends on RoadKin: {{link}}\nOr type this code in Home › Friends: {{code}}",
+      "open": "Invite a friend"
     },
     "code": {
       "title": "Got a code?",
@@ -838,6 +842,14 @@
         "open": "Your bikes and service reminders",
         "next": "Next: {{item}} · {{when}}",
         "noService": "Add service reminders to see what's next"
+      },
+      "next": {
+        "title": "Next steps",
+        "quest": "A first quest near you",
+        "questText": "We find the nearest one. Where you are stays on your phone.",
+        "looking": "Looking near you…",
+        "inviteText": "Send a link to a rider you know.",
+        "hide": "Hide: {{step}}"
       }
     },
     "quest": {
@@ -2866,6 +2878,14 @@
     "hub": {
       "underWay": "Under way",
       "newest": "New quest"
+    },
+    "begin": {
+      "open": "Start quest",
+      "where": "It begins at the first stop: {{name}}.",
+      "first": "The first stop",
+      "text": "The quest begins here: ride there and take the photo.",
+      "here": "I'm there: take photo",
+      "signIn": "Sign in to start"
     }
   },
   "routes": {

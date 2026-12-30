@@ -1046,3 +1046,13 @@ Version 0.9.51 · the two phones of session 4
 Version 0.9.52 · your own phone and one signed out (or a private window)
 
 1. Signed out: Quest, Pitstop and Pitstop's Top show none of the test quests, badges or the test instructor, and a test quest's address says it can't be opened. On your own account they are all still there.
+
+### 99. A new rider's first minutes
+**Waiting, session 5:** steps 1 to 3, with the new account of that session. The rest is proven by `newRiders.spec`, `askOnce.spec` and `startScreen.test`.
+
+Version 0.9.53 · a phone in Latvian that never had RoadKin (or a private window), on mobile data
+
+1. Open the address: within 2 to 3 seconds you can read the first screen, in Latvian. The photo comes a little later, and nothing jumps.
+2. Make an account: "Izveidot kontu" is in sight at once, and your name is the first thing it asks.
+3. Home greets you by name and shows two next steps. The first opens the nearest quest, and its page says where it begins. The × puts a step away for good.
+4. On an account that has no name yet: RoadKin asks for it once the next time it opens.

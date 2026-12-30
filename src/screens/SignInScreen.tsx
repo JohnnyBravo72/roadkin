@@ -155,7 +155,15 @@ export function SignInScreen() {
         {step.kind === 'signIn' && (
           <>
             <GoogleButton online={online} initialError={googleError} />
-            <p className="or">{t('auth.or')}</p>
+            {/* New riders first, full size and on screen without scrolling (30 Dec 2026). */}
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => setStep({ kind: 'signUp' })}
+            >
+              {t('auth.createAccount')}
+            </button>
+            <p className="or">{t('auth.haveAccount')}</p>
             <SignInForm
               email={email}
               onEmail={setEmail}
@@ -171,16 +179,6 @@ export function SignInScreen() {
                 })
               }
             />
-            <p className="signin__switch">
-              {t('auth.newRider')}{' '}
-              <button
-                type="button"
-                className="link-btn"
-                onClick={() => setStep({ kind: 'signUp' })}
-              >
-                {t('auth.createAccount')}
-              </button>
-            </p>
           </>
         )}
 

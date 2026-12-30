@@ -159,12 +159,17 @@ function codeResult(error: unknown): CodeResult {
  * Creates the account; the email brings a code that confirms it (verifySignUpCode). Signing up
  * again with an address that was never confirmed sends a new code for that same account.
  */
-export async function signUp(email: string, password: string): Promise<SignUpResult> {
+export async function signUp(
+  email: string,
+  password: string,
+  /** What other riders see; the database makes the profile with it (`full_name`, as from Google). */
+  name: string,
+): Promise<SignUpResult> {
   try {
     const { data, error } = await supabase().auth.signUp({
       email,
       password,
-      options: { data: newAccountData() },
+      options: { data: { ...newAccountData(), full_name: name } },
     })
     const sent = codeResult(error)
     if (!sent.ok) return sent

@@ -107,6 +107,7 @@ test.describe('signing in (390×844)', () => {
     await button(page, 'Create an account').click()
     await expect(title(page, 'Create your account')).toBeFocused()
 
+    await field(page, 'Your name').fill('Anna')
     await field(page, 'Email').fill(RIDER.email)
     await passwordField(page, 'New password (at least 8 characters)').fill('long-enough')
     await button(page, 'Create account').click()
@@ -117,6 +118,7 @@ test.describe('signing in (390×844)', () => {
     expect(auth.calls('signup')[0].body).toMatchObject({
       email: RIDER.email,
       password: 'long-enough',
+      data: { full_name: 'Anna', language: 'en' },
     })
 
     await field(page, 'Code from the email').fill('123 456')
@@ -151,6 +153,7 @@ test.describe('signing in (390×844)', () => {
     }))
     await page.goto('/sign-in')
     await button(page, 'Create an account').click()
+    await field(page, 'Your name').fill('Anna')
     await field(page, 'Email').fill(RIDER.email)
     await passwordField(page, 'New password (at least 8 characters)').fill('long-enough')
     await button(page, 'Create account').click()
@@ -278,6 +281,7 @@ test.describe('signing in (390×844)', () => {
 
     await button(page, 'Back to sign in').click()
     await button(page, 'Create an account').click()
+    await field(page, 'Your name').fill('Anna')
     await field(page, 'Email').fill('friend@example.com')
     await passwordField(page, 'New password (at least 8 characters)').fill('long-enough')
     await button(page, 'Create account').click()
@@ -437,6 +441,7 @@ test.describe('Sign in steps at 390×844', () => {
       await check()
       // The code step after a sign-up, with its hint and "Sign in instead".
       await field(page, lang === 'en' ? 'Email' : 'E-pasts').fill(RIDER.email)
+      await page.locator('input[name="name"]').fill('Anna')
       await passwordField(page, steps.newPassword).fill('long-enough')
       await button(page, steps.createButton).click()
       await expect(button(page, steps.signInInstead)).toBeVisible()

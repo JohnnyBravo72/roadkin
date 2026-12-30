@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import i18n, { startLanguage } from './i18n'
+import i18n, { loadOtherLanguages, startLanguage } from './i18n'
 import './styles/global.css'
 import App from './App.tsx'
 import { fontsReady } from './lib/fontsReady'
@@ -21,4 +21,5 @@ void Promise.all([startLanguage(), fontsReady(i18n.language)]).then(() => {
       <App />
     </StrictMode>,
   )
+  setTimeout(loadOtherLanguages, 3000)
 })

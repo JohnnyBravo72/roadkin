@@ -18,6 +18,7 @@ vi.mock('../../lib/api/auth', async (importOriginal) => ({
 const profileApi = vi.hoisted(() => ({
   getMyProfile: vi.fn(),
   setHandle: vi.fn(),
+  saveDisplayName: vi.fn(),
   answerFindMe: vi.fn(),
 }))
 vi.mock('../../lib/api/profile', async (importOriginal) => ({
@@ -60,7 +61,9 @@ const askOnce = () => document.querySelector('.ask-once')
 const toastText = () => document.querySelector('.toast-region')?.textContent
 
 beforeEach(() => {
+  localStorage.clear()
   fake.user = RIDER
+  profileApi.saveDisplayName.mockReset().mockResolvedValue({ ok: true, value: null })
   profileApi.getMyProfile.mockReset().mockResolvedValue({ ok: true, value: NEW_RIDER })
   profileApi.setHandle
     .mockReset()
@@ -148,7 +151,8 @@ describe('Ask once (D13)', () => {
     fireEvent.click(await screen.findByRole('button', { name }))
     await waitFor(() => expect(askOnce()).toBeNull())
     expect(profileApi.answerFindMe).toHaveBeenCalledWith(findMe)
-    expect(toastText()).toBe('Saved. You can change it in Settings › Privacy.')
+    // No toast over Home's next steps: the card said where to change it.
+    expect(toastText()).toBe('')
     expect(nav()).not.toHaveClass('is-hidden')
     expect(document.querySelector('main')).not.toHaveAttribute('inert')
   })
@@ -190,6 +194,49 @@ describe('Ask once (D13)', () => {
     await router.navigate('/settings/privacy')
     await screen.findByRole('heading', { level: 1, name: 'Privacy' })
     expect(askOnce()).toBeNull()
+  })
+
+  describe('a rider without a name (30 Dec 2026)', () => {
+    const NAMELESS = { ...NEW_RIDER, displayName: null, findMeAskedAt: '2026-12-02T09:00:00Z' }
+    const nameCard = () => screen.findByRole('dialog', { name: "What's your name?" })
+
+    it('is asked for one, and only that, when the rest was answered long ago', async () => {
+      profileApi.getMyProfile.mockResolvedValue({ ok: true, value: NAMELESS })
+      renderAt()
+      const dialog = await nameCard()
+      expect(dialog).not.toHaveTextContent('Step')
+      fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
+      expect(await screen.findByRole('alert')).toHaveTextContent('Enter your name.')
+      fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), {
+        target: { value: '  Anna  ' },
+      })
+      fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
+      await waitFor(() => expect(askOnce()).toBeNull())
+      expect(profileApi.saveDisplayName).toHaveBeenCalledWith('u1', 'Anna')
+      expect(profileApi.answerFindMe).not.toHaveBeenCalled()
+    })
+
+    it('closing it is an answer: not asked again on this phone, and nothing else changes', async () => {
+      profileApi.getMyProfile.mockResolvedValue({ ok: true, value: NAMELESS })
+      renderAt()
+      await nameCard()
+      fireEvent.click(within(askOnce() as HTMLElement).getByRole('button', { name: 'Close' }))
+      expect(askOnce()).toBeNull()
+      expect(profileApi.answerFindMe).not.toHaveBeenCalled()
+      expect(localStorage.getItem('roadkin.nameAsked')).toBe('u1')
+    })
+
+    it('a new one gives the name first, then the nickname', async () => {
+      profileApi.getMyProfile.mockResolvedValue({
+        ok: true,
+        value: { ...NAMELESS, findMeAskedAt: null },
+      })
+      renderAt()
+      expect(await nameCard()).toHaveTextContent('Step 1 of 3')
+      fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), { target: { value: 'Anna' } })
+      fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
+      expect(await card()).toHaveTextContent('Step 2 of 3')
+    })
   })
 
   it('does not show for a rider who was asked', async () => {

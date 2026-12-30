@@ -69,8 +69,8 @@ test('a rider takes a thematic quest: its card, then its page with the route and
   await expect(page.getByText('Saulkrasti')).toHaveCount(0)
   await expect(page.getByText('Salacgrīva')).toHaveCount(0)
   await expect(page.locator('.route-map__canvas canvas')).toBeVisible()
-  // Starting a quest comes with quest runs (M10).
-  await expect(page.getByRole('button', { name: /Start quest/ })).toHaveCount(0)
+  // A visitor may look at where it starts, too (newRiders.spec.ts).
+  await expect(page.getByRole('button', { name: 'Start quest' })).toBeVisible()
   expect(errors).toEqual([])
 })
 

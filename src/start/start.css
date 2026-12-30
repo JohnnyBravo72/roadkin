@@ -16,7 +16,13 @@ body {
   overflow: hidden;
   background: var(--night);
   color: var(--paper);
-  font-family: var(--f-body);
+  /* The phone's own fonts on purpose: ours arriving later would move the words. */
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
   font-size: var(--fs-body);
   line-height: var(--lh-body);
   -webkit-font-smoothing: antialiased;
@@ -101,7 +107,7 @@ body {
 }
 .start-brand {
   margin: 0;
-  font-family: var(--f-display);
+  font-family: 'Arial Black', system-ui, sans-serif;
   font-weight: 800;
   font-size: 21px;
   letter-spacing: 0.02em;
@@ -153,7 +159,7 @@ body {
 }
 #start h1 {
   margin: 0;
-  font-family: var(--f-display);
+  font-family: 'Arial Black', system-ui, sans-serif;
   font-weight: 700;
   font-size: var(--fs-display-xl);
   line-height: 1.22;

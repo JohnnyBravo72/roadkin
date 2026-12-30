@@ -27,8 +27,10 @@ function applyToDocument(code: string) {
 applyToDocument(i18n.language)
 i18n.on('languageChanged', applyToDocument)
 
-async function load(code: string): Promise<void> {
-  if (i18n.hasResourceBundle(code, 'translation')) return
+export const hasLanguage = (code: string) => i18n.hasResourceBundle(code, 'translation')
+
+export async function loadLanguage(code: string): Promise<void> {
+  if (hasLanguage(code)) return
   i18n.addResourceBundle(code, 'translation', await loadTranslation(code))
 }
 
@@ -36,9 +38,14 @@ async function load(code: string): Promise<void> {
 export async function startLanguage(): Promise<void> {
   const wanted = () => pickInitialLanguage(readSavedLanguage(), LANGUAGE_CODES)
   let code = wanted()
-  await load(code)
-  while (code !== wanted()) await load((code = wanted()))
+  await loadLanguage(code)
+  while (code !== wanted()) await loadLanguage((code = wanted()))
   await i18n.changeLanguage(code)
+}
+
+/** Every other language, once the app is on screen: a contact may read another one than the rider. */
+export function loadOtherLanguages(): void {
+  for (const code of LANGUAGE_CODES) void loadLanguage(code).catch(() => {})
 }
 
 /**
@@ -48,7 +55,7 @@ export async function startLanguage(): Promise<void> {
  */
 export async function setLanguage(code: string): Promise<boolean> {
   try {
-    await load(code)
+    await loadLanguage(code)
   } catch {
     return false
   }

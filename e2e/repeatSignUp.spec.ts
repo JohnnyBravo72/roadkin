@@ -93,6 +93,7 @@ test.beforeEach(async ({ page }) => {
 async function signUp(page: Page, password: string) {
   await page.goto('/sign-in')
   await button(page, 'Create an account').click()
+  await field(page, 'Your name').fill('Anna')
   await field(page, 'Email').fill(RIDER.email)
   await passwordField(page, 'New password (at least 8 characters)').fill(password)
   await button(page, 'Create account').click()
@@ -204,6 +205,7 @@ test.describe('finishing an abandoned sign-up (390×844)', () => {
     await page.goto('/sign-in')
     await button(page, 'Izveidot kontu').click()
     await field(page, 'E-pasts').fill(RIDER.email)
+    await field(page, 'Tavs vārds').fill('Anna')
     await passwordField(page, 'Jauna parole (vismaz 8 rakstzīmes)').fill('second-pass')
     await button(page, 'Izveidot kontu').click()
     await expect(title(page, 'Pārbaudi e-pastu')).toBeVisible()

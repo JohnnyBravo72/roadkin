@@ -98,7 +98,6 @@
   },
   "auth": {
     "google": "Turpināt ar Google",
-    "or": "vai",
     "email": "E-pasts",
     "password": "Parole",
     "newPassword": "Jauna parole (vismaz 8 rakstzīmes)",
@@ -110,7 +109,6 @@
     "signIn": "Pieteikties un braukt",
     "forgot": "Aizmirsi paroli?",
     "useCode": "Sūtīt pieteikšanās kodu uz e-pastu",
-    "newRider": "Jauns braucējs?",
     "createAccount": "Izveidot kontu",
     "haveAccount": "Jau ir konts?",
     "signInLink": "Pieteikties",
@@ -158,7 +156,8 @@
       "network": "Nav savienojuma. Pārbaudi internetu un mēģini vēlreiz.",
       "unknown": "Kaut kas nogāja greizi. Mēģini vēlreiz.",
       "google": "Pieteikšanās ar Google netika pabeigta. Mēģini vēlreiz.",
-      "googleExpired": "Šī Google pieteikšanās bija novecojusi vai jau izmantota. Mēģini vēlreiz."
+      "googleExpired": "Šī Google pieteikšanās bija novecojusi vai jau izmantota. Mēģini vēlreiz.",
+      "enterName": "Ievadi savu vārdu."
     },
     "account": {
       "signedInAs": "Pieteicies kā {{email}}",
@@ -184,7 +183,10 @@
     "guestAgeText": "RoadKin ir braucējiem, kuriem ir 16 vai vairāk gadu, arī viesiem.",
     "guestAgeYes": "Jā, man ir 16 vai vairāk",
     "guestAgeNo": "Nē, esmu jaunāks",
-    "guestAgeYoung": "RoadKin tev vēl nav paredzēts. To varēsi lietot no savas 16. dzimšanas dienas."
+    "guestAgeYoung": "RoadKin tev vēl nav paredzēts. To varēsi lietot no savas 16. dzimšanas dienas.",
+    "name": "Tavs vārds",
+    "nameHint": "To redz citi braucēji. Uzvārds nav vajadzīgs.",
+    "newPasswordShort": "Parole, 8+ rakstzīmes"
   },
   "profile": {
     "title": "Rediģēt profilu",
@@ -277,7 +279,6 @@
       "findYes": "Jā, atrodiet mani pēc vārda",
       "findNo": "Tikai pēc mana segvārda vai QR",
       "later": "To vari jebkurā laikā mainīt sadaļā Iestatījumi › Privātums.",
-      "saved": "Saglabāts. To vari mainīt sadaļā Iestatījumi › Privātums.",
       "ageTitle": "Vai tev ir 16 vai vairāk gadu?",
       "ageText": "RoadKin ir braucējiem, kuriem ir 16 vai vairāk gadu.",
       "ageYes": "Jā, man ir 16 vai vairāk",
@@ -287,7 +288,9 @@
       "youngDelete": "Dzēst manu kontu",
       "youngDeleteConfirm": "Pieskaries vēlreiz, lai dzēstu visu",
       "youngSignOut": "Izrakstīties",
-      "youngBack": "Atpakaļ"
+      "youngBack": "Atpakaļ",
+      "nameTitle": "Kā tevi sauc?",
+      "nameText": "Tavam kontam vēl nav vārda. Šeit ievadīto vārdu redz citi braucēji; uzvārds nav vajadzīgs."
     },
     "tabs": {
       "label": "Draugi",
@@ -408,7 +411,7 @@
       "signIn": "Piesakies, lai redzētu braucēju, kura saiti atvēri. Tā tevi šeit sagaidīs."
     },
     "invite": {
-      "title": "Uzaicini braucēju",
+      "title": "Uzaicini draugu",
       "intro": "Nosūti uzaicinājumu braucējam, kuru pazīsti. Braucējs atver saiti vai ieraksta kodu sadaļā Sākums › Draugi.",
       "create": "Izveidot uzaicinājumu",
       "creating": "Veido…",
@@ -420,7 +423,8 @@
       "copied": "Uzaicinājuma saite nokopēta.",
       "copyFailed": "Saiti neizdevās nokopēt. Nosūti kodu.",
       "another": "Izveidot vēl vienu uzaicinājumu",
-      "shareText": "Būsim draugi lietotnē RoadKin: {{link}}\nVai ieraksti šo kodu sadaļā Sākums › Draugi: {{code}}"
+      "shareText": "Būsim draugi lietotnē RoadKin: {{link}}\nVai ieraksti šo kodu sadaļā Sākums › Draugi: {{code}}",
+      "open": "Uzaicināt draugu"
     },
     "code": {
       "title": "Tev ir kods?",
@@ -848,6 +852,14 @@
         "open": "Tavi motocikli un apkopes atgādinājumi",
         "next": "Nākamais: {{item}} · {{when}}",
         "noService": "Pievieno apkopes atgādinājumus, lai redzētu, kas jādara nākamais"
+      },
+      "next": {
+        "title": "Nākamie soļi",
+        "quest": "Pirmā misija tavā tuvumā",
+        "questText": "Atradīsim tuvāko. Tava atrašanās vieta paliek telefonā.",
+        "looking": "Meklē tavā tuvumā…",
+        "inviteText": "Nosūti saiti braucējam, kuru pazīsti.",
+        "hide": "Paslēpt: {{step}}"
       }
     },
     "quest": {
@@ -2912,6 +2924,14 @@
     "hub": {
       "underWay": "Iesāktās",
       "newest": "Jauna misija"
+    },
+    "begin": {
+      "open": "Sākt misiju",
+      "where": "Tā sākas pirmajā kontrolpunktā: {{name}}.",
+      "first": "Pirmais kontrolpunkts",
+      "text": "Misija sākas šeit: aizbrauc turp un uzņem foto.",
+      "here": "Esmu klāt: uzņemt foto",
+      "signIn": "Piesakies, lai sāktu"
     }
   },
   "routes": {

@@ -10,12 +10,14 @@ import { RouteMap } from '../features/map/RouteMap'
 import type { LngLat } from '../features/map/mapStyle'
 import { usePhonePosition, type PositionProblem } from '../features/map/usePhonePosition'
 import { usePositionWatch } from '../features/map/usePositionWatch'
+import { BeginQuest } from '../features/quests/BeginQuest'
 import { DoneStops } from '../features/quests/DoneStops'
 import { FromYou, FromYouControl } from '../features/quests/FromYou'
 import { NextStop } from '../features/quests/NextStop'
 import { inLanguage } from '../features/quests/questText'
 import { keptQuestCard } from '../features/quests/usePublishedQuests'
 import { isDone, nextStop, takeCheckedIn } from '../features/quests/stops'
+import { peekKept } from '../lib/kept/kept'
 import { myQuestProgress, type QuestProgress } from '../lib/api/checkins'
 import { questDetail, type QuestCard, type QuestDetail } from '../lib/api/quests'
 import { useKept } from '../lib/kept/useKept'
@@ -143,6 +145,12 @@ function QuestPage({ id }: { id: string }) {
     preview || !known || over
       ? null
       : nextStop(stops, { states, inOrder: quest.inOrder, started, picked, phone })
+  // Before the first check-in. While that is being read: unless this phone knows it is under way.
+  const beginning = known
+    ? next !== null && !started
+    : !preview &&
+      progress === 'loading' &&
+      !peekKept<{ questId: string }[]>('quests:under-way')?.some(({ questId }) => questId === id)
   const mayPick = next !== null && !quest.inOrder && stops.length - done.length > 1
   return (
     <SubScreen
@@ -173,6 +181,7 @@ function QuestPage({ id }: { id: string }) {
       {inLanguage(quest.summary, lang) ? (
         <p className="screen-text">{inLanguage(quest.summary, lang)}</p>
       ) : null}
+      {beginning ? <BeginQuest stop={next} phone={phone} mayCheckIn={open} /> : null}
       {quest.inOrder ? <p className="screen-note">{t('quests.inOrder')}</p> : null}
       {quest.routeLine || stops.length > 0 ? (
         <RouteMap

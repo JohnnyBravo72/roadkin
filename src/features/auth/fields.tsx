@@ -2,6 +2,7 @@ import type { ParseKeys } from 'i18next'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/icons/Icon'
+import { NAME_MAX_LENGTH } from '../profile/profileFields'
 import type { FormErrorKey } from './validation'
 
 /** The sign-in fields (prototype .field) and the message line under a form. */
@@ -32,6 +33,34 @@ export function EmailField({ value, onChange }: FieldProps) {
   )
 }
 
+/** The name other riders see, asked when an account is made. */
+export function NameField({ value, onChange }: FieldProps) {
+  const { t } = useTranslation()
+  const hint = useId()
+  return (
+    <>
+      <label className="field">
+        <Icon name="user" />
+        <input
+          type="text"
+          name="name"
+          autoComplete="name"
+          autoCapitalize="words"
+          maxLength={NAME_MAX_LENGTH}
+          placeholder={t('auth.name')}
+          aria-label={t('auth.name')}
+          aria-describedby={hint}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+        />
+      </label>
+      <p className="signin__hint" id={hint}>
+        {t('auth.nameHint')}
+      </p>
+    </>
+  )
+}
+
 export function PasswordField({
   value,
   onChange,
@@ -52,7 +81,8 @@ export function PasswordField({
         type={shown ? 'text' : 'password'}
         name={isNew ? 'new-password' : 'password'}
         autoComplete={isNew ? 'new-password' : 'current-password'}
-        placeholder={label}
+        // The whole rule is too long for the field on a phone.
+        placeholder={isNew ? t('auth.newPasswordShort') : label}
         aria-label={label}
         value={value}
         onChange={(event) => onChange(event.target.value)}

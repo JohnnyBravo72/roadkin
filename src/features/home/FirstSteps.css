@@ -1,0 +1,58 @@
+/* Home's next steps for a new rider: two rows, each with its own way to put it away. */
+.first-steps__title {
+  margin: 0;
+  padding: 14px 16px 4px;
+}
+
+.first-step {
+  display: flex;
+  align-items: stretch;
+}
+
+.first-step + .first-step {
+  border-top: 1px solid var(--line);
+}
+
+.first-step__open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  min-height: 64px;
+  padding: 10px 0 10px 16px;
+  color: inherit;
+  text-align: left;
+}
+
+.first-step__open > .i {
+  flex: none;
+  color: var(--accent);
+}
+
+.first-step__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.first-step__text small {
+  font-size: var(--fs-body-s);
+  color: var(--muted);
+}
+
+.first-step__hide {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  color: var(--muted);
+}
+
+.first-step__open:focus-visible,
+.first-step__hide:focus-visible {
+  outline-offset: -2px;
+  border-radius: var(--r-card);
+}

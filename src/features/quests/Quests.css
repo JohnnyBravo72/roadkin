@@ -598,3 +598,17 @@
   margin-left: auto;
   color: var(--muted);
 }
+
+/* Start quest: the button and where it begins; in the sheet, the first stop and the way there. */
+.quest-begin,
+.quest-begin-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.quest-begin .screen-note,
+.quest-begin-sheet p,
+.quest-begin-sheet h2 {
+  margin: 0;
+}

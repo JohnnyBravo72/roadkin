@@ -14,9 +14,10 @@ import {
   type AuthResult,
   type CodeResult,
 } from '../../lib/api/auth'
-import { CodeField, EmailField, FormMessage, PasswordField } from './fields'
+import { NAME_MAX_LENGTH, textValue } from '../profile/profileFields'
+import { CodeField, EmailField, FormMessage, NameField, PasswordField } from './fields'
 import { RESEND_SECONDS, useCooldown } from './useCooldown'
-import { codeError, emailError, newPasswordError, type FormErrorKey } from './validation'
+import { codeError, emailError, nameError, newPasswordError, type FormErrorKey } from './validation'
 
 /** Busy state and the message to show for one form's request. */
 function useAction(initialError: FormErrorKey | null = null) {
@@ -116,7 +117,8 @@ export function SignInForm({
         {t('auth.forgot')}
       </button>
       <FormMessage error={error} />
-      <button type="submit" className="btn btn-primary" disabled={!online || busy} aria-busy={busy}>
+      {/* Quiet: the screen's one main button is Create an account. */}
+      <button type="submit" className="btn btn-ghost" disabled={!online || busy} aria-busy={busy}>
         {t('auth.signIn')}
       </button>
       <button type="button" className="link-btn" onClick={onUseCode}>
@@ -133,17 +135,20 @@ export function SignUpForm({
   onCodeSent,
 }: EmailProps & { onCodeSent: (sent: CodeSent) => void }) {
   const { t } = useTranslation()
+  const [name, setName] = useState('')
   const [password, setPassword] = useState('')
   const { busy, error, setError, act } = useAction()
 
   async function submit(event: FormEvent) {
     event.preventDefault()
-    const invalid = emailError(email) ?? newPasswordError(password)
+    const invalid = nameError(name) ?? emailError(email) ?? newPasswordError(password)
     if (invalid) {
       setError(invalid)
       return
     }
-    const result = await act(() => signUp(email.trim(), password))
+    const result = await act(() =>
+      signUp(email.trim(), password, textValue(name, NAME_MAX_LENGTH) ?? ''),
+    )
     if (result.ok) {
       onCodeSent({
         waitSeconds: result.waitSeconds,
@@ -154,6 +159,7 @@ export function SignUpForm({
 
   return (
     <form className="form" noValidate onSubmit={(event) => void submit(event)}>
+      <NameField value={name} onChange={setName} />
       <EmailField value={email} onChange={onEmail} />
       <PasswordField value={password} onChange={setPassword} isNew />
       <FormMessage error={error} />

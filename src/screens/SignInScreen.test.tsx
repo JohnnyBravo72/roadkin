@@ -222,6 +222,7 @@ describe('Sign in screen', () => {
     // Keyboard and screen-reader users continue from the new step's heading.
     expect(title).toHaveFocus()
 
+    type('Your name', 'Anna')
     type('Email', 'rider@road.lv')
     type('New password (at least 8 characters)', 'short')
     fireEvent.click(button('Create account'))
@@ -230,7 +231,7 @@ describe('Sign in screen', () => {
     type('New password (at least 8 characters)', 'long-enough')
     fireEvent.click(button('Create account'))
     await screen.findByRole('heading', { level: 1, name: 'Check your email' })
-    expect(api.signUp).toHaveBeenCalledWith('rider@road.lv', 'long-enough')
+    expect(api.signUp).toHaveBeenCalledWith('rider@road.lv', 'long-enough', 'Anna')
     expect(screen.getByText('We sent a code to rider@road.lv. Enter it here.')).toBeVisible()
     // A code was just sent: the next one waits a minute.
     expect(button(/New code in \d+ s/)).toBeDisabled()
@@ -258,6 +259,7 @@ describe('Sign in screen', () => {
       await openSignIn()
       fireEvent.click(button('Create an account'))
       await titled('Create your account')
+      type('Your name', 'Anna')
       type('Email', 'rider@road.lv')
       type('New password (at least 8 characters)', password)
       fireEvent.click(button('Create account'))
@@ -326,6 +328,7 @@ describe('Sign in screen', () => {
     await openSignIn()
     fireEvent.click(button('Create an account'))
     await titled('Create your account')
+    type('Your name', 'Anna')
     type('Email', 'rider@road.lv')
     type('New password (at least 8 characters)', 'long-enough')
     fireEvent.click(button('Create account'))
