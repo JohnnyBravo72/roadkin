@@ -14,6 +14,7 @@ const fields = (extra: Partial<OfficialFields> = {}): OfficialFields => ({
   startsOn: '2027-05-01',
   endsOn: '2027-05-31',
   status: 'draft',
+  testersOnly: false,
   ...extra,
 })
 

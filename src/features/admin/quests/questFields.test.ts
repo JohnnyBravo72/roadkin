@@ -21,6 +21,7 @@ const theme: QuestThemeFields = {
   icon: 'wave',
   position: 0,
   status: 'draft',
+  testersOnly: false,
 }
 
 describe('a quest before saving (M9 task 3)', () => {

@@ -1061,10 +1061,16 @@ test('an admin adds an official challenge; once published its goal stays (M11 ta
   expect(errors).toEqual([])
 })
 
-test('Only for testers: on a published quest, badge and route, and off again', async ({ page }) => {
+test('Only for testers: on everything an admin publishes, and off again', async ({ page }) => {
   await start(page)
   const server = await mockAdminServer(page, 'admin', { verified: true, codeHoursAgo: 1 })
-  const id = { quest: randomUUID(), badge: randomUUID(), route: randomUUID() }
+  const id = {
+    quest: randomUUID(),
+    badge: randomUUID(),
+    route: randomUUID(),
+    theme: randomUUID(),
+    official: randomUUID(),
+  }
   server.quests.push({
     id: id.quest,
     kind: 'thematic',
@@ -1125,24 +1131,51 @@ test('Only for testers: on a published quest, badge and route, and off again', a
     updated_at: '2026-12-30T10:00:00Z',
     testers_only: false,
   })
+  server.themes.push({
+    id: id.theme,
+    slug: 'towers',
+    name: { en: 'Tower theme', lv: 'Torņi' },
+    icon: 'flag',
+    position: 0,
+    status: 'published',
+    testers_only: false,
+  })
+  server.official.push({
+    id: id.official,
+    slug: 'tower-month',
+    title: { en: 'Tower month', lv: 'Torņu mēnesis' },
+    summary: { en: 'Two towers.', lv: 'Divi torņi.' },
+    goal: 'quests',
+    goal_value: 2,
+    theme_id: null,
+    partner_id: null,
+    badge_id: null,
+    points: 100,
+    starts_on: '2027-05-01',
+    ends_on: '2027-05-31',
+    status: 'published',
+    testers_only: false,
+  })
   const own = page.getByRole('switch', { name: 'Only for testers' })
   for (const [path, save, rows, list] of [
     [`quests/${id.quest}`, 'Save quest', () => server.quests, 'quests'],
     [`badges/${id.badge}`, 'Save badge', () => server.badges, 'badges'],
     [`routes/${id.route}`, 'Save route', () => server.routes, 'routes'],
+    [`quests/themes/${id.theme}`, 'Save theme', () => server.themes, 'quests'],
+    [`challenges/${id.official}`, 'Save challenge', () => server.official, 'challenges'],
   ] as const) {
     await page.goto(`/admin/${path}`)
     await expect(own).not.toBeChecked()
     await own.check()
     await page.getByRole('button', { name: save }).click()
-    await expect.poll(() => rows()[0].testers_only).toBe(true)
+    await expect.poll(() => rows().at(-1)!.testers_only).toBe(true)
     await page.goto(`/admin/${list}`)
     await expect(page.getByRole('link', { name: /Only for testers/ })).toBeVisible()
     await page.goto(`/admin/${path}`)
     await expect(own).toBeChecked()
     await own.uncheck()
     await page.getByRole('button', { name: save }).click()
-    await expect.poll(() => rows()[0].testers_only).toBe(false)
+    await expect.poll(() => rows().at(-1)!.testers_only).toBe(false)
   }
 })
 

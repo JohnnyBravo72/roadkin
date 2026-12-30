@@ -1,5 +1,5 @@
 -- "Only for testers" (project owner, 30 Dec 2026; supabase/migrations/*_testers_only.sql): a published
--- quest, badge, partner or route that only the tester list and admins see. For everybody else it is
+-- quest, badge, partner, route, official challenge or quest theme that only the tester list and admins see. For everybody else it is
 -- in no list, no Top, no challenge and no name in the points history, and nothing starts on it.
 -- Runs in CI on every push (npm run test:db locally, which needs Docker). One transaction, rolled back.
 --
@@ -9,7 +9,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(33);
+select plan(47);
 
 create function pg_temp.act_as(suffix text) returns void language sql as $$
   select set_config('request.jwt.claims',
@@ -173,6 +173,49 @@ select ok(exists (select 1 from public.rider_badges where rider_id = pg_temp.rid
 update public.quests set testers_only = false where id = pg_temp.id('a2');
 set local role anon;
 select is((select count(*)::int from public.quests where id = pg_temp.id('a2')), 1, '...and the quest is there for a visitor again');
+
+-- ---------- quest themes and official challenges (*_testers_only_more.sql) ----------
+reset role;
+insert into public.official_challenges (id, slug, title, summary, goal, goal_value, points, starts_on, ends_on, status, testers_only)
+select pg_temp.id('9' || n), 'tt-challenge-' || n, jsonb_build_object('en', 'Challenge ' || n, 'lv', 'Izaicinājums ' || n),
+  '{"en": "One quest.", "lv": "Viena misija."}', 'quests', 1, 25,
+  (now() at time zone 'Europe/Riga')::date - 1, (now() at time zone 'Europe/Riga')::date + 10, 'published', n = 2
+from generate_series(1, 2) n;
+update public.quest_themes set testers_only = true where id = pg_temp.id('e1');
+-- R joined the second one before it was only for testers, and has since completed a quest.
+insert into public.official_challenge_riders (challenge_id, rider_id) values (pg_temp.id('92'), pg_temp.rider('8701'));
+select private.official_challenges_check(pg_temp.rider('8701'));
+select ok((select completed_at is null from public.official_challenge_riders where challenge_id = pg_temp.id('92') and rider_id = pg_temp.rider('8701')),
+  'Nobody but a tester finishes a challenge only for testers');
+
+set local role anon;
+select pg_temp.act_as(null);
+select is((select count(*)::int from public.quest_themes where id = pg_temp.id('e1')), 0, 'A visitor doesn''t see the theme');
+select is((select count(*)::int from public.quests where id = pg_temp.id('a1')), 1, '...but still sees the quest in it that is for everyone');
+select is((select count(*)::int from public.official_challenges where id in (pg_temp.id('91'), pg_temp.id('92'))), 1, '...and only the challenge for everyone');
+set local role authenticated;
+select pg_temp.act_as('8701');
+select is(
+  (select row(q.id, t.name)::text from public.quests q left join public.quest_themes t on t.id = q.theme_id where q.id = pg_temp.id('a1')),
+  '(' || pg_temp.id('a1') || ',)', 'A rider sees the quest without the theme''s name'
+);
+select is((select string_agg(title ->> 'en', ',') from public.my_official_challenges() where id in (pg_temp.id('91'), pg_temp.id('92'))),
+  'Challenge 1', '...and in Challenges only the one for everyone');
+select is(public.join_official_challenge(pg_temp.id('91')), 'joined', '...which they can join');
+select pg_temp.act_as('8704');
+select is(public.join_official_challenge(pg_temp.id('92')), 'none', '...but nobody else joins the other');
+select pg_temp.act_as('8702');
+select is((select count(*)::int from public.quest_themes where id = pg_temp.id('e1')), 1, 'A tester sees the theme');
+select is((select count(*)::int from public.my_official_challenges() where id in (pg_temp.id('91'), pg_temp.id('92'))), 2, '...and both challenges');
+select is(public.join_official_challenge(pg_temp.id('92')), 'joined', '...and joins the one for testers');
+select ok((select completed_at is not null from public.my_official_challenges() where id = pg_temp.id('92')), '...and finishes it');
+update public.quest_themes set testers_only = false where id = pg_temp.id('e1');
+reset role;
+select ok((select testers_only from public.quest_themes where id = pg_temp.id('e1')), '...but can''t open the theme to everyone');
+select pg_temp.act_as(null);
+update public.official_challenges set testers_only = false where id = pg_temp.id('92');
+select ok((select completed_at is not null from public.official_challenge_riders where challenge_id = pg_temp.id('92') and rider_id = pg_temp.rider('8701')),
+  'Opened to everyone, a rider who had joined and reached the goal finishes it');
 
 select * from finish();
 rollback;

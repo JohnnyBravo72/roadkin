@@ -70,7 +70,7 @@ Structure sketch:
 | RK-025 | R1 | Must | Touring biker | view and edit my profile | my information stays up to date | Foundation |
 | RK-026 | Removed | — | Touring biker | ~~add my motorcycle's fuel range~~ (5 Dec 2026: no fuel range or tank capacity; the column is dropped in M4) | — | — |
 | RK-027 | R1 | Must | Touring biker | delete my account and data | I control my personal data | Foundation |
-| RK-028 | Later | Could | Touring biker | download a copy of my personal data | I can keep it or move it to another app | Foundation |
+| RK-028 | Later | Could | Touring biker | download a copy of my personal data | I can keep it or move it to another app (until then by email, as Help says; whether the beta needs it is a question for the lawyer) | Foundation |
 | RK-154 | R1 | Must | Touring biker | sign up again with my email and get a new code if I never entered the first one | an abandoned sign-up never locks me out of my own email | Foundation |
 | RK-239 | R1 | Must | New rider | confirm that I'm 16 or older when I join | the community stays safe and lawful | Foundation |
 | RK-217 | R2 | Should | Rider | log in with my phone number | I don't need to remember which email I used | Foundation |

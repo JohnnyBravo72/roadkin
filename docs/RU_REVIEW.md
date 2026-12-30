@@ -1,10 +1,10 @@
 # Russian texts to read
 
-**None of these 2698 texts has been read by a native Russian speaker yet.** The developer wrote them. All the Russian there is on 30 December 2026 (version 0.9.50) is here.
+**None of these 2701 texts has been read by a native Russian speaker yet.** The developer wrote them. All the Russian there is on 30 December 2026 (version 0.9.50) is here.
 
 RoadKin is a phone app for motorcycle riders. They add the riders they know as friends, ride out together, do quests along set routes, find places to stop and services, and call for help (SOS).
 
-To correct a text, send its number and your version. The rest counts as fine once you say so. The most important come first: numbers 1 to 2147 are what riders see, SOS first; from 2148 on they are only for the people who run RoadKin and can wait. Short of time? The first three sections matter most.
+To correct a text, send its number and your version. The rest counts as fine once you say so. The most important come first: numbers 1 to 2149 are what riders see, SOS first; from 2150 on they are only for the people who run RoadKin and can wait. Short of time? The first three sections matter most.
 
 - Words in double braces, like `{{count}}` or `{{name}}`, are filled in by the app. A name always comes in unchanged (nominative), so the texts try to be built around that. `{{date}}` comes out like «11 декабря».
 - Where a text has several forms, they are for 1, 2–4, 5 and more, and fractions: Russian has four, English two.
@@ -690,7 +690,7 @@ To correct a text, send its number and your version. The rest counts as fine onc
 | 635 | Friends, error | No connection. Check your internet and try again. | Нет подключения. Проверь интернет и попробуй снова. |
 | 636 | Friends, error | Something went wrong. Try again. | Что-то пошло не так. Попробуй снова. |
 | 637 | Friends, error | Your account is suspended, so you can't do this now. Home says why and until when. | Твой аккаунт приостановлен, поэтому сейчас это сделать нельзя. На главной видно, почему и до какого времени. |
-| 638 | Friends, error | Say first that you are 16 or older: close RoadKin and open it again, and it asks you. | Сначала подтверди, что тебе есть 16 лет: закрой RoadKin и открой снова, он спросит. |
+| 638 | Friends, error | First say that you are 16 or older, then try again. | Сначала подтверди, что тебе есть 16 лет, и попробуй снова. |
 | 639 | Friends, error | Only an admin can suspend staff, and the last admin can't be suspended. | Приостановить сотрудника может только администратор, а последнего администратора приостановить нельзя. |
 
 ## Reporting and suspension
@@ -1185,7 +1185,7 @@ To correct a text, send its number and your version. The rest counts as fine onc
 | 1110 | Ride-outs, error | This ride-out has left or was cancelled, so it can't be changed any more. | Этот выезд уже начался или отменён, поэтому его больше нельзя изменить. |
 | 1111 | Ride-outs, error | This ride-out can't be found any more. | Этот выезд больше не найти. |
 | 1112 | Ride-outs, error | Your account is suspended, so you can't do this now. Home says why and until when. | Твой аккаунт приостановлен, поэтому сейчас это сделать нельзя. На главной видно, почему и до какого времени. |
-| 1113 | Ride-outs, error | Say first that you are 16 or older: close RoadKin and open it again, and it asks you. | Сначала подтверди, что тебе есть 16 лет: закрой RoadKin и открой снова, он спросит. |
+| 1113 | Ride-outs, error | First say that you are 16 or older, then try again. | Сначала подтверди, что тебе есть 16 лет, и попробуй снова. |
 | 1114 | Ride-outs near you | Ride-outs near you | Выезды рядом |
 | 1115 | Ride-outs near you | See rides posted near you, your friends' first. Your position is rounded to about 1 km, used only for this search and never kept. | Смотри выезды рядом с тобой, сначала друзей. Твоё местоположение округляется примерно до 1 км, используется только для этого поиска и нигде не хранится. |
 | 1116 | Ride-outs near you | Use my location | Использовать моё местоположение |
@@ -1453,7 +1453,7 @@ To correct a text, send its number and your version. The rest counts as fine onc
 | 1373 | Challenges | This invitation isn't open any more. | Это приглашение больше не действует. |
 | 1374 | Challenges | Your account is suspended, so you can't join now. | Твой аккаунт приостановлен, поэтому сейчас присоединиться нельзя. |
 | 1375 | Challenges | That didn't work. Check your connection and try again. | Не получилось. Проверь соединение и попробуй снова. |
-| 1376 | Challenges | Say first that you are 16 or older: close RoadKin and open it again, and it asks you. | Сначала подтверди, что тебе есть 16 лет: закрой RoadKin и открой снова, он спросит. |
+| 1376 | Challenges | First say that you are 16 or older, then try again. | Сначала подтверди, что тебе есть 16 лет, и попробуй снова. |
 | 1377 | Challenge friends | Challenge friends | Бросить вызов друзьям |
 | 1378 | Challenge friends | Challenge friends | Бросить вызов друзьям |
 | 1379 | Challenge friends | Pick friends and a deadline. Each of them can accept or decline. | Выбери друзей и срок. Каждый может принять вызов или отказаться. |
@@ -1474,7 +1474,7 @@ To correct a text, send its number and your version. The rest counts as fine onc
 | 1394 | Challenge friends | Your account is suspended, so you can't challenge anyone now. | Твой аккаунт приостановлен, поэтому сейчас бросить вызов нельзя. |
 | 1395 | Challenge friends | No connection. Try again when you're online. | Нет соединения. Попробуй, когда будешь онлайн. |
 | 1396 | Challenge friends | That didn't work. Try again. | Не получилось. Попробуй снова. |
-| 1397 | Challenge friends | Say first that you are 16 or older: close RoadKin and open it again, and it asks you. | Сначала подтверди, что тебе есть 16 лет: закрой RoadKin и открой снова, он спросит. |
+| 1397 | Challenge friends | First say that you are 16 or older, then try again. | Сначала подтверди, что тебе есть 16 лет, и попробуй снова. |
 | 1398 | Challenges from RoadKin | From RoadKin | От RoadKin |
 | 1399 | Challenges from RoadKin | Hosted by {{name}} | Проводит {{name}} |
 | 1400 | Challenges from RoadKin | Complete {{count}} quest / Complete {{count}} quests | Пройди {{count}} квест / Пройди {{count}} квеста / Пройди {{count}} квестов / Пройди {{count}} квеста |
@@ -2239,47 +2239,49 @@ To correct a text, send its number and your version. The rest counts as fine onc
 | 2119 | Settings › Help and support | Open their page: Block and Report are at the end. A moderator reads the report, and the rider isn't told who sent it. | Открой страницу райдера: блокировка и жалоба в самом конце. Жалобу читает модератор, и райдеру не говорят, кто её отправил. |
 | 2120 | Settings › Help and support | How do I delete my account? | Как удалить аккаунт? |
 | 2121 | Settings › Help and support | Settings › Account and profile › Delete account. It deletes your account and what is in it, and it can't be undone. | Настройки › Аккаунт и профиль › Удалить аккаунт. Удаляется аккаунт и всё, что в нём есть, и это нельзя отменить. |
+| 2122 | Settings › Help and support | How do I get a copy of my data? | Как получить копию своих данных? |
+| 2123 | Settings › Help and support | Write to {{email}} from the email address of your RoadKin account and say that you want a copy of your data. We answer within a month. Your medical info is only on your phone, so we don't have it. | Напиши на {{email}} с адреса почты своего аккаунта RoadKin, что хочешь копию своих данных. Ответим в течение месяца. Твоя медицинская информация есть только в твоём телефоне, у нас её нет. |
 
 ## Notifications on the phone
 
 | # | Place | English | Russian |
 |---|---|---|---|
-| 2122 | Notification | A rider | Райдер |
-| 2123 | Notification | New messages in {{group}} | Новые сообщения в группе {{group}} |
-| 2124 | Notification | New messages from {{name}} | Новые сообщения: {{name}} |
-| 2125 | Notification | 1 message while you rode | 1 сообщение за время поездки |
-| 2126 | Notification | 3 messages while you rode | 3 сообщения за время поездки |
-| 2127 | Notification | 5 messages while you rode | 5 сообщений за время поездки |
-| 2128 | Notification | 1 notification while you rode | 1 уведомление за время поездки |
-| 2129 | Notification | 3 notifications while you rode | 3 уведомления за время поездки |
-| 2130 | Notification | 5 notifications while you rode | 5 уведомлений за время поездки |
-| 2131 | Notification | 2 messages and 4 notifications while you rode | 2 сообщения и 4 уведомления за время поездки |
+| 2124 | Notification | A rider | Райдер |
+| 2125 | Notification | New messages in {{group}} | Новые сообщения в группе {{group}} |
+| 2126 | Notification | New messages from {{name}} | Новые сообщения: {{name}} |
+| 2127 | Notification | 1 message while you rode | 1 сообщение за время поездки |
+| 2128 | Notification | 3 messages while you rode | 3 сообщения за время поездки |
+| 2129 | Notification | 5 messages while you rode | 5 сообщений за время поездки |
+| 2130 | Notification | 1 notification while you rode | 1 уведомление за время поездки |
+| 2131 | Notification | 3 notifications while you rode | 3 уведомления за время поездки |
+| 2132 | Notification | 5 notifications while you rode | 5 уведомлений за время поездки |
+| 2133 | Notification | 2 messages and 4 notifications while you rode | 2 сообщения и 4 уведомления за время поездки |
 
 ## Emails
 
 | # | Place | English | Russian |
 |---|---|---|---|
-| 2132 | Subject, 123456 is the code | 123456 is your RoadKin sign-up code | 123456 — твой код регистрации в RoadKin |
-| 2133 | Subject, 123456 is the code | 123456 is your RoadKin sign-in code | 123456 — твой код для входа в RoadKin |
-| 2134 | Subject, 123456 is the code | 123456 is your RoadKin password reset code | 123456 — твой код для сброса пароля RoadKin |
-| 2135 | Email, sign up | Enter this code in RoadKin to confirm your email address: | Введи этот код в RoadKin, чтобы подтвердить свой адрес e-mail: |
-| 2136 | Email, every code | The code works for 1 hour. Never share it with anyone. | Код действует 1 час. Никому его не сообщай. |
-| 2137 | Email, every code | Didn't ask for this? Ignore this email. | Письмо пришло по ошибке? Просто не обращай на него внимания. |
-| 2138 | Email, every code | Made for riders | Создано для мотоциклистов |
-| 2139 | Email, every code | Sent automatically: this address was entered in RoadKin. | Отправлено автоматически: этот адрес ввели в RoadKin. |
-| 2140 | Email, sign in with a code | Enter this code in RoadKin to sign in: | Введи этот код в RoadKin, чтобы войти: |
-| 2141 | Email, password reset | Enter this code in RoadKin to choose a new password: | Введи этот код в RoadKin, чтобы задать новый пароль: |
-| 2142 | Email, password reset | Didn't ask for this? Ignore this email: your password stays the same. | Письмо пришло по ошибке? Просто не обращай на него внимания: пароль останется прежним. |
+| 2134 | Subject, 123456 is the code | 123456 is your RoadKin sign-up code | 123456 — твой код регистрации в RoadKin |
+| 2135 | Subject, 123456 is the code | 123456 is your RoadKin sign-in code | 123456 — твой код для входа в RoadKin |
+| 2136 | Subject, 123456 is the code | 123456 is your RoadKin password reset code | 123456 — твой код для сброса пароля RoadKin |
+| 2137 | Email, sign up | Enter this code in RoadKin to confirm your email address: | Введи этот код в RoadKin, чтобы подтвердить свой адрес e-mail: |
+| 2138 | Email, every code | The code works for 1 hour. Never share it with anyone. | Код действует 1 час. Никому его не сообщай. |
+| 2139 | Email, every code | Didn't ask for this? Ignore this email. | Письмо пришло по ошибке? Просто не обращай на него внимания. |
+| 2140 | Email, every code | Made for riders | Создано для мотоциклистов |
+| 2141 | Email, every code | Sent automatically: this address was entered in RoadKin. | Отправлено автоматически: этот адрес ввели в RoadKin. |
+| 2142 | Email, sign in with a code | Enter this code in RoadKin to sign in: | Введи этот код в RoadKin, чтобы войти: |
+| 2143 | Email, password reset | Enter this code in RoadKin to choose a new password: | Введи этот код в RoadKin, чтобы задать новый пароль: |
+| 2144 | Email, password reset | Didn't ask for this? Ignore this email: your password stays the same. | Письмо пришло по ошибке? Просто не обращай на него внимания: пароль останется прежним. |
 
 ## Android app: the recording's notification
 
 | # | Place | English | Russian |
 |---|---|---|---|
-| 2143 | Name in the phone's notification settings | Recording | Запись поездки |
-| 2144 | Notification while recording | Recording your ride | Поездка записывается |
-| 2145 | Notification while recording | Also with the phone locked. Open RoadKin to stop. | Даже при заблокированном телефоне. Чтобы остановить, открой RoadKin. |
-| 2146 | Notification, battery saver on | Battery saver is on | Включён режим энергосбережения |
-| 2147 | Notification, battery saver on | With the screen off, this ride isn't recorded. Turn battery saver off to record it. | С выключенным экраном эта поездка не записывается. Чтобы она записалась, выключи энергосбережение. |
+| 2145 | Name in the phone's notification settings | Recording | Запись поездки |
+| 2146 | Notification while recording | Recording your ride | Поездка записывается |
+| 2147 | Notification while recording | Also with the phone locked. Open RoadKin to stop. | Даже при заблокированном телефоне. Чтобы остановить, открой RoadKin. |
+| 2148 | Notification, battery saver on | Battery saver is on | Включён режим энергосбережения |
+| 2149 | Notification, battery saver on | With the screen off, this ride isn't recorded. Turn battery saver off to record it. | С выключенным экраном эта поездка не записывается. Чтобы она записалась, выключи энергосбережение. |
 
 ## Only for staff: the admin area
 
@@ -2287,554 +2289,555 @@ Riders never see these. They can wait, or be left out.
 
 | # | Place | English | Russian |
 |---|---|---|---|
-| 2148 | Admin | Admin | Управление |
-| 2149 | Admin | Sign in to open the admin area. | Войди, чтобы открыть управление. |
-| 2150 | Admin | Loading… | Загружаем… |
-| 2151 | Admin | That didn't work. Check your connection and try again. | Не получилось. Проверь подключение и попробуй ещё раз. |
-| 2152 | Admin | Try again | Попробовать снова |
-| 2153 | Admin | Groups and chat | Группы и чат |
-| 2154 | Admin | Groups and chat open to everyone | Группы и чат открыты всем |
-| 2155 | Admin | On: every signed-in rider who is 16 or older can use groups, group chat and direct messages. | Включено: группами, групповым чатом и личными сообщениями может пользоваться каждый вошедший райдер от 16 лет. |
-| 2156 | Admin | Off: only riders on the tester list. Others can't find, create or join groups or write in a chat until it's on again. | Выключено: только тестовые райдеры из списка. Остальные не могут находить, создавать группы, вступать в них и писать в чат, пока это снова не включат. |
-| 2157 | Admin | Pins and photos in chat | Местоположение и фото в чате |
-| 2158 | Admin | Location pins and photos in direct messages | Местоположение и фото в личных сообщениях |
-| 2159 | Admin | On: friends can share a location pin or send a photo in their chat. | Включено: друзья могут делиться местоположением или отправлять фото в своём чате. |
-| 2160 | Admin | Off: nobody can share a new location pin or photo in direct messages. Text still works, and what was already sent stays. | Выключено: в личных сообщениях никто не может отправить новое местоположение или фото. Текст работает, а уже отправленное остаётся. |
-| 2161 | Admin | Report notifications | Уведомления о жалобах |
-| 2162 | Admin | New reports can't reach you: none of your phones gets RoadKin notifications. Turn them on on the phone you check most. | Новые жалобы до тебя не дойдут: ни один твой телефон не получает уведомления RoadKin. Включи их на телефоне, который смотришь чаще всего. |
-| 2163 | Admin | Notifications | Уведомления |
-| 2164 | Admin | Content | Контент |
-| 2165 | Admin | Only for testers | Только для тестеров |
-| 2166 | Admin | Only admins and the riders on the tester list see it once it is published. Nobody else finds it: no lists, Top, search or links. | После публикации это видят только администраторы и райдеры из списка тестеров. Больше никто это не найдёт: ни в списках, ни в топе, ни в поиске, ни по ссылке. |
-| 2167 | Admin, the code | Staff sign in with a second step: a six-digit code from an authenticator app on your phone, such as Google Authenticator, Microsoft Authenticator or 1Password. | Команда входит в два шага: с шестизначным кодом из приложения-аутентификатора на телефоне, например Google Authenticator, Microsoft Authenticator или 1Password. |
-| 2168 | Admin, the code | When you finish, RoadKin signs you out on your other devices. | Когда закончишь, RoadKin выйдет из аккаунта на других твоих устройствах. |
-| 2169 | Admin, the code | Set it up | Настроить |
-| 2170 | Admin, the code | Scan this with your authenticator app. | Отсканируй это приложением-аутентификатором. |
-| 2171 | Admin, the code | QR code for your authenticator app | QR-код для приложения-аутентификатора |
-| 2172 | Admin, the code | Can't scan it? Type this key into the app: | Не сканируется? Введи в приложение этот ключ: |
-| 2173 | Admin, the code | Then type the code the app shows. | Затем введи код, который покажет приложение. |
-| 2174 | Admin, the code | Type the code from your authenticator app. | Введи код из приложения-аутентификатора. |
-| 2175 | Admin, the code | It's been more than 12 hours since you typed the code. Type the one your authenticator app shows now. | С ввода кода прошло больше 12 часов. Введи тот, что приложение-аутентификатор показывает сейчас. |
-| 2176 | Admin, the code | That code didn't renew this session. Sign out, sign in again and type the code. | Код не обновил этот вход. Выйди, войди снова и введи код. |
-| 2177 | Admin, the code | Six-digit code | Шестизначный код |
-| 2178 | Admin, the code | Continue | Продолжить |
-| 2179 | Admin, the code | Lost the app? The project owner can reset it. | Нет доступа к приложению? Сбросить его может владелец проекта. |
-| 2180 | Admin, the code | That code isn't right. Type the one the app shows now. | Код неверный. Введи тот, что приложение показывает сейчас. |
-| 2181 | Admin, the code | Too many tries. Wait a minute, then try again. | Слишком много попыток. Подожди минуту и попробуй снова. |
-| 2182 | Admin, the code | No connection. Try again when you are online. | Нет подключения. Попробуй, когда будешь в сети. |
-| 2183 | Admin, the code | That didn't work. Try again. | Не получилось. Попробуй ещё раз. |
-| 2184 | Admin › Partners | Partners | Партнёры |
-| 2185 | Admin › Partners | Add partner | Добавить партнёра |
-| 2186 | Admin › Partners | No partners yet. | Партнёров пока нет. |
-| 2187 | Admin › Partners | New partner | Новый партнёр |
-| 2188 | Admin › Partners | Edit partner | Изменить партнёра |
-| 2189 | Admin › Partners | This partner isn't there any more. | Этого партнёра больше нет. |
-| 2190 | Admin › Partners | Save partner | Сохранить партнёра |
-| 2191 | Admin › Partners | Partner saved. | Партнёр сохранён. |
-| 2192 | Admin › Partners | Delete partner | Удалить партнёра |
-| 2193 | Admin › Partners | Tap again to delete | Нажми ещё раз, чтобы удалить |
-| 2194 | Admin › Partners | {{name}} deleted. | Удалено: {{name}}. |
-| 2195 | Admin › Partners | Riders see only published partners. To publish, write the description in English and Latvian. | Райдеры видят только опубликованных партнёров. Чтобы опубликовать, напиши описание на английском и латышском. |
-| 2196 | Admin › Partners | No logo yet. | Логотипа пока нет. |
-| 2197 | Admin › Partners | Add logo | Добавить логотип |
-| 2198 | Admin › Partners | Change logo | Сменить логотип |
-| 2199 | Admin › Partners | Remove logo | Убрать логотип |
-| 2200 | Admin › Partners | Logo saved. | Логотип сохранён. |
-| 2201 | Admin › Partners | Logo removed. | Логотип убран. |
-| 2202 | Admin › Partners | Logo of {{name}} | Логотип: {{name}} |
-| 2203 | Admin › Partners | Save the partner first, then add its logo. | Сначала сохрани партнёра, потом добавь логотип. |
-| 2204 | Admin › Partners | Category | Категория |
-| 2205 | Admin › Partners | Name | Название |
-| 2206 | Admin › Partners | Description in {{language}} | Описание ({{language}}) |
-| 2207 | Admin › Partners | Website (https://…) | Сайт (https://…) |
-| 2208 | Admin › Partners | Phone | Телефон |
-| 2209 | Admin › Partners | Email | Эл. почта |
-| 2210 | Admin › Partners | Languages spoken | Языки общения |
-| 2211 | Admin › Partners | Status | Статус |
-| 2212 | Admin › Partners | Logo | Логотип |
-| 2213 | Admin › Partners | Sponsored | Спонсируется |
-| 2214 | Admin › Partners | Enter a name, up to 80 characters. | Введи название, до 80 символов. |
-| 2215 | Admin › Partners | Each description can be up to 1,000 characters. | Каждое описание — до 1000 символов. |
-| 2216 | Admin › Partners | To publish, write the description in English and Latvian. | Чтобы опубликовать, напиши описание на английском и латышском. |
-| 2217 | Admin › Partners | Enter a website that starts with https://, or leave it empty. | Введи сайт, который начинается с https://, или оставь пустым. |
-| 2218 | Admin › Partners | Enter a phone number of 6 to 20 digits, or leave it empty. | Введи номер телефона из 6–20 цифр или оставь пустым. |
-| 2219 | Admin › Partners | Tow needs a phone number. | Для эвакуатора нужен номер телефона. |
-| 2220 | Admin › Partners | Enter an email address, or leave it empty. | Введи адрес эл. почты или оставь пустым. |
-| 2221 | Admin › Partners | That didn't save. Check your connection and try again. | Не сохранилось. Проверь соединение и попробуй ещё раз. |
-| 2222 | Admin › Partners | Photos | Фото |
-| 2223 | Admin › Partners | {{count}} of {{max}}. They show on its page, in this order. / {{count}} of {{max}}. They show on its page, in this order. | {{count}} из {{max}}. Они видны на его странице в этом порядке. / {{count}} из {{max}}. Они видны на его странице в этом порядке. / {{count}} из {{max}}. Они видны на его странице в этом порядке. / {{count}} из {{max}}. Они видны на его странице в этом порядке. |
-| 2224 | Admin › Partners | Add photo | Добавить фото |
-| 2225 | Admin › Partners | Remove photo {{number}} | Убрать фото {{number}} |
-| 2226 | Admin › Partners | Photo saved. | Фото сохранено. |
-| 2227 | Admin › Partners | Photo removed. | Фото убрано. |
-| 2228 | Admin › Partners | On: riders see "Sponsored" on it, in lists and on its page. It changes no order, and no payment goes through the app. | Включено: райдеры видят у него «Спонсируется» в списках и на его странице. Порядок это не меняет, и платежей в приложении нет. |
-| 2229 | Admin › Partners › Places | Places | Места |
-| 2230 | Admin › Partners › Places | Add place | Добавить место |
-| 2231 | Admin › Partners › Places | No places yet. | Мест пока нет. |
-| 2232 | Admin › Partners › Places | New place | Новое место |
-| 2233 | Admin › Partners › Places | Edit place | Изменить место |
-| 2234 | Admin › Partners › Places | This place isn't there any more. | Этого места больше нет. |
-| 2235 | Admin › Partners › Places | No point yet. | Точки пока нет. |
-| 2236 | Admin › Partners › Places | Pick on the map | Выбрать на карте |
-| 2237 | Admin › Partners › Places | Change the point | Изменить точку |
-| 2238 | Admin › Partners › Places | Leave a day empty when it is closed. 00:00 as the closing time means midnight. | Оставь день пустым, если в этот день закрыто. 00:00 как время закрытия означает полночь. |
-| 2239 | Admin › Partners › Places | {{day}}: opens | {{day}}: открывается |
-| 2240 | Admin › Partners › Places | {{day}}: closes | {{day}}: закрывается |
-| 2241 | Admin › Partners › Places | Save place | Сохранить место |
-| 2242 | Admin › Partners › Places | Place saved. | Место сохранено. |
-| 2243 | Admin › Partners › Places | Delete place | Удалить место |
-| 2244 | Admin › Partners › Places | Place deleted. | Место удалено. |
-| 2245 | Admin › Partners › Places | Address | Адрес |
-| 2246 | Admin › Partners › Places | Point on the map | Точка на карте |
-| 2247 | Admin › Partners › Places | Place name in {{language}} (if the partner has several) | Название места ({{language}}), если у партнёра их несколько |
-| 2248 | Admin › Partners › Places | Opening hours | Часы работы |
-| 2249 | Admin › Partners › Places | Enter the address, up to 200 characters. | Введи адрес, до 200 символов. |
-| 2250 | Admin › Partners › Places | Pick the place on the map. | Выбери место на карте. |
-| 2251 | Admin › Partners › Places | Pick a place in Latvia or its neighbours. | Выбери место в Латвии или соседних странах. |
-| 2252 | Admin › Partners › Places | Give each open day an opening and a closing time, opening first. | Для каждого рабочего дня укажи время открытия и закрытия, открытие раньше. |
-| 2253 | Admin › Partners › Places | That didn't save. Check your connection and try again. | Не сохранилось. Проверь соединение и попробуй ещё раз. |
-| 2254 | Admin › Quests | Quests | Квесты |
-| 2255 | Admin › Quests | Themes | Темы |
-| 2256 | Admin › Quests | No themes yet. Add one first: a thematic quest needs it. | Тем пока нет. Сначала добавь тему: тематическому квесту она нужна. |
-| 2257 | Admin › Quests | Add theme | Добавить тему |
-| 2258 | Admin › Quests | No quests yet. | Квестов пока нет. |
-| 2259 | Admin › Quests | (no title yet) | (названия пока нет) |
-| 2260 | Admin › Quests | Add quest | Добавить квест |
-| 2261 | Admin › Quests | New quest | Новый квест |
-| 2262 | Admin › Quests | Edit quest | Изменить квест |
-| 2263 | Admin › Quests | This quest isn't there any more. | Этого квеста больше нет. |
-| 2264 | Admin › Quests | New theme | Новая тема |
-| 2265 | Admin › Quests | Edit theme | Изменить тему |
-| 2266 | Admin › Quests | This theme isn't there any more. | Этой темы больше нет. |
-| 2267 | Admin › Quests | Quest saved. | Квест сохранён. |
-| 2268 | Admin › Quests | Theme saved. | Тема сохранена. |
-| 2269 | Admin › Quests | Quest deleted. | Квест удалён. |
-| 2270 | Admin › Quests | Delete draft | Удалить черновик |
-| 2271 | Admin › Quests | Save quest | Сохранить квест |
-| 2272 | Admin › Quests | Save theme | Сохранить тему |
-| 2273 | Admin › Quests | Pick a partner | Выбери партнёра |
-| 2274 | Admin › Quests | Short, paved and easy to find: shown to new riders first. | Короткий, по асфальту и легко найти: новичкам показывается первым. |
-| 2275 | Admin › Quests | Stops must be done in their order. Off: in any order. | Точки проходятся по порядку. Выключено: в любом порядке. |
-| 2276 | Admin › Quests | From 50 to 500. They stay once the quest is published. | От 50 до 500. После публикации не меняются. |
-| 2277 | Admin › Quests | Route | Маршрут |
-| 2278 | Admin › Quests | No route yet. | Маршрута пока нет. |
-| 2279 | Admin › Quests | Add from a GPX file | Добавить из файла GPX |
-| 2280 | Admin › Quests | Replace from a GPX file | Заменить из файла GPX |
-| 2281 | Admin › Quests | Optional. Without a route, riders see the numbered stops and directions to the next. With one: a GPX file from any route planner, thinned to what the line needs. | Необязательно. Без маршрута райдеры видят пронумерованные точки и маршрут до следующей. С ним: файл GPX из любого планировщика, линия упрощается до нужного. |
-| 2282 | Admin › Quests | A published quest keeps its route, or stays without one. | Опубликованный квест сохраняет маршрут или остаётся без него. |
-| 2283 | Admin › Quests | Route saved. | Маршрут сохранён. |
-| 2284 | Admin › Quests | History | История |
-| 2285 | Admin › Quests | the quest | квест |
-| 2286 | Admin › Quests | a stop | точка |
-| 2287 | Admin › Quests | Preview as riders see it | Предпросмотр, как видят райдеры |
-| 2288 | Admin › Quests | Move {{name}} up | Переместить {{name}} выше |
-| 2289 | Admin › Quests | Move {{name}} down | Переместить {{name}} ниже |
-| 2290 | Admin › Quests | A new version was made: change it, then publish it. | Создана новая версия: измени её и опубликуй. |
-| 2291 | Admin › Quests | This is a new version: publishing it archives the one it replaces. | Это новая версия: после публикации заменяемая уходит в архив. |
-| 2292 | Admin › Quests | A published quest keeps its route, points and stops. To change them, make a new version: the old one stays until the new one is published. | Опубликованный квест сохраняет маршрут, очки и точки. Чтобы изменить их, создай новую версию: старая остаётся, пока не опубликована новая. |
-| 2293 | Admin › Quests | Copy as new version | Копировать как новую версию |
-| 2294 | Admin › Quests | Cover | Обложка |
-| 2295 | Admin › Quests | No cover yet. | Обложки пока нет. |
-| 2296 | Admin › Quests | Add cover | Добавить обложку |
-| 2297 | Admin › Quests | Change cover | Сменить обложку |
-| 2298 | Admin › Quests | Remove cover | Убрать обложку |
-| 2299 | Admin › Quests | Cover saved. | Обложка сохранена. |
-| 2300 | Admin › Quests | Cover removed. | Обложка убрана. |
-| 2301 | Admin › Quests | Stops | Точки |
-| 2302 | Admin › Quests | No stops yet. | Точек пока нет. |
-| 2303 | Admin › Quests | Add stop | Добавить точку |
-| 2304 | Admin › Quests | New stop | Новая точка |
-| 2305 | Admin › Quests | Edit stop | Изменить точку |
-| 2306 | Admin › Quests | This stop isn't there any more. | Этой точки больше нет. |
-| 2307 | Admin › Quests | Stop saved. | Точка сохранена. |
-| 2308 | Admin › Quests | Stop deleted. | Точка удалена. |
-| 2309 | Admin › Quests | Save stop | Сохранить точку |
-| 2310 | Admin › Quests | Delete stop | Удалить точку |
-| 2311 | Admin › Quests | {{m}} m | {{m}} м |
-| 2312 | Admin › Quests | Archived: riders no longer see this quest. | В архиве: райдеры этот квест больше не видят. |
-| 2313 | Admin › Quests | Publish | Публикация |
-| 2314 | Admin › Quests | Archive | Архив |
-| 2315 | Admin › Quests | Riders see it once it is published. Its route, points, order and stops' places then stay; texts and photo rules may still change. | Райдеры видят квест после публикации. Затем маршрут, очки, порядок и места точек не меняются; тексты и правила фото менять можно. |
-| 2316 | Admin › Quests | Riders no longer see it. Riders on it can finish it. | Райдеры его больше не видят. Кто уже проходит, может закончить. |
-| 2317 | Admin › Quests | Publish quest | Опубликовать квест |
-| 2318 | Admin › Quests | Archive quest | В архив |
-| 2319 | Admin › Quests | Tap again to confirm | Нажми ещё раз для подтверждения |
-| 2320 | Admin › Quests | Quest published. | Квест опубликован. |
-| 2321 | Admin › Quests | Quest archived. | Квест в архиве. |
-| 2322 | Admin › Quests | Add at least one stop first. | Сначала добавь хотя бы одну точку. |
-| 2323 | Admin › Quests | Each stop needs its name and photo rule in English and Latvian. | У каждой точки должны быть название и правило фото на английском и латышском. |
-| 2324 | Admin › Quests | A quest needs its title in English and Latvian before it is published. | Перед публикацией квесту нужно название на английском и латышском. |
-| 2325 | Admin › Quests | That didn't work. Check your connection and try again. | Не получилось. Проверь соединение и попробуй ещё раз. |
-| 2326 | Admin › Quests | Draft | Черновик |
-| 2327 | Admin › Quests | Published | Опубликован |
-| 2328 | Admin › Quests | Archived | В архиве |
-| 2329 | Admin › Quests | Thematic | Тематический |
-| 2330 | Admin › Quests | Partner | Партнёрский |
-| 2331 | Admin › Quests | Easy | Лёгкий |
-| 2332 | Admin › Quests | Medium | Средний |
-| 2333 | Admin › Quests | Hard | Сложный |
-| 2334 | Admin › Quests | Name in {{language}} | Название ({{language}}) |
-| 2335 | Admin › Quests | Icon | Значок |
-| 2336 | Admin › Quests | Kind | Вид |
-| 2337 | Admin › Quests | Theme | Тема |
-| 2338 | Admin › Quests | Partner | Партнёр |
-| 2339 | Admin › Quests | Title in {{language}} | Название ({{language}}) |
-| 2340 | Admin › Quests | Summary in {{language}} | Описание ({{language}}) |
-| 2341 | Admin › Quests | Difficulty | Сложность |
-| 2342 | Admin › Quests | Beginner-friendly | Подходит новичкам |
-| 2343 | Admin › Quests | In order | По порядку |
-| 2344 | Admin › Quests | Points | Очки |
-| 2345 | Admin › Quests | Available from | Доступен с |
-| 2346 | Admin › Quests | Available until | Доступен до |
-| 2347 | Admin › Quests | Place on the map | Место на карте |
-| 2348 | Admin › Quests | How near a rider must be | Насколько близко нужно быть |
-| 2349 | Admin › Quests | Name in {{language}} | Название ({{language}}) |
-| 2350 | Admin › Quests | Photo to take, in {{language}} | Что сфотографировать ({{language}}) |
-| 2351 | Admin › Quests | Hint in {{language}} (optional) | Подсказка ({{language}}), по желанию |
-| 2352 | Admin › Quests | A title can be up to 80 characters. | Название — до 80 символов. |
-| 2353 | Admin › Quests | A summary can be up to 600 characters. | Описание — до 600 символов. |
-| 2354 | Admin › Quests | Pick a theme. | Выбери тему. |
-| 2355 | Admin › Quests | Pick the partner. | Выбери партнёра. |
-| 2356 | Admin › Quests | Points go from 50 to 500. | Очки — от 50 до 500. |
-| 2357 | Admin › Quests | "Available until" comes after "Available from". | «Доступен до» должно быть позже «Доступен с». |
-| 2358 | Admin › Quests | Give the name in English and Latvian, up to 60 characters. | Укажи название на английском и латышском, до 60 символов. |
-| 2359 | Admin › Quests | Pick an icon. | Выбери значок. |
-| 2360 | Admin › Quests | That file isn't a GPX we can read. | Этот файл не читается как GPX. |
-| 2361 | Admin › Quests | That file has no route in it. | В этом файле нет маршрута. |
-| 2362 | Admin › Quests | That route leaves the Baltics. | Этот маршрут выходит за пределы Балтии. |
-| 2363 | Admin › Quests | That file is over 5 MB. | Файл больше 5 МБ. |
-| 2364 | Admin › Quests | Give the name in English and Latvian, up to 80 characters. | Укажи название на английском и латышском, до 80 символов. |
-| 2365 | Admin › Quests | Say what the photo must show, in English and Latvian, up to 200 characters. | Укажи, что должно быть на фото, на английском и латышском, до 200 символов. |
-| 2366 | Admin › Quests | A hint can be up to 300 characters. | Подсказка — до 300 символов. |
-| 2367 | Admin › Quests | Pick the stop on the map. | Выбери точку на карте. |
-| 2368 | Admin › Quests | Pick a place in Latvia or its neighbours. | Выбери место в Латвии или соседних странах. |
-| 2369 | Admin › Quests | Pick how near a rider must be. | Выбери, насколько близко нужно быть. |
-| 2370 | Admin › Quests | That didn't save. Check your connection and try again. | Не сохранилось. Проверь соединение и попробуй ещё раз. |
-| 2371 | Admin › Quests | Mark spots on the map | Отметить места на карте |
-| 2372 | Admin › Quests | Spots on the map | Места на карте |
-| 2373 | Admin › Quests | Tap the map where each stop goes, one after another. Drag a mark to move it, tap it to remove it. Give each its name and photo rule afterwards. | Нажми на карту там, где будет каждая точка, одну за другой. Перетащи метку, чтобы передвинуть, нажми на неё, чтобы убрать. Название и правило фото добавь каждой потом. |
-| 2374 | Admin › Quests | Save marks | Сохранить метки |
-| 2375 | Admin › Quests | Marks saved. | Метки сохранены. |
-| 2376 | Admin › Quests | Needs its name and photo rule | Нужны название и правило фото |
-| 2377 | Admin › Quests | Only a draft's spots can be changed. Copy the quest as a new version first. | Менять можно только места черновика. Сначала скопируй квест как новую версию. |
-| 2378 | Admin › Routes | Routes | Маршруты |
-| 2379 | Admin › Routes | Routes picked by RoadKin, for riders to ride, save and post as a ride-out. Nothing about time or speed. | Маршруты, выбранные RoadKin: райдеры их проезжают, сохраняют и публикуют как выезд. Ничего о времени или скорости. |
-| 2380 | Admin › Routes | No routes yet. | Маршрутов пока нет. |
-| 2381 | Admin › Routes | Add route | Добавить маршрут |
-| 2382 | Admin › Routes | New route | Новый маршрут |
-| 2383 | Admin › Routes | Edit route | Изменить маршрут |
-| 2384 | Admin › Routes | This route isn't there any more. | Этого маршрута больше нет. |
-| 2385 | Admin › Routes | Save route | Сохранить маршрут |
-| 2386 | Admin › Routes | Route saved. | Маршрут сохранён. |
-| 2387 | Admin › Routes | Route deleted. | Маршрут удалён. |
-| 2388 | Admin › Routes | Kind of road | Тип дороги |
-| 2389 | Admin › Routes | Surface | Покрытие |
-| 2390 | Admin › Routes | Learner-friendly | Подходит новичкам |
-| 2391 | Admin › Routes | Quest on this route | Квест на этом маршруте |
-| 2392 | Admin › Routes | Coast | Побережье |
-| 2393 | Admin › Routes | Twisties | Серпантины |
-| 2394 | Admin › Routes | Forest | Лес |
-| 2395 | Admin › Routes | Castles | Замки |
-| 2396 | Admin › Routes | Abroad | За границей |
-| 2397 | Admin › Routes | Pick any that fit, or none: riders filter by them. | Выбери все подходящие или ни одного: по ним райдеры фильтруют. |
-| 2398 | Admin › Routes | Paved | Асфальт |
-| 2399 | Admin › Routes | Some gravel | Местами гравий |
-| 2400 | Admin › Routes | Gravel | Гравий |
-| 2401 | Admin › Routes | Short, paved and easy to follow: shown to new riders first. | Короткий, по асфальту и легко проехать: новичкам показывается первым. |
-| 2402 | Admin › Routes | No quest | Без квеста |
-| 2403 | Admin › Routes | Its page will offer that quest's friend challenge. | На его странице будет вызов друзьям по этому квесту. |
-| 2404 | Admin › Routes | That quest already runs on another route. | Этот квест уже на другом маршруте. |
-| 2405 | Admin › Routes | Line | Линия |
-| 2406 | Admin › Routes | No line yet. | Линии пока нет. |
-| 2407 | Admin › Routes | Line saved. | Линия сохранена. |
-| 2408 | Admin › Routes | A GPX file from any route planner, or points drawn on the map. The length and the town it starts in come from the line. It may change after publishing too; ride-outs already posted keep their meeting points. | Файл GPX из любого планировщика маршрутов или точки, нарисованные на карте. Длина и город старта берутся из линии. Её можно менять и после публикации; уже опубликованные выезды сохраняют места встречи. |
-| 2409 | Admin › Routes | the route | маршрут |
-| 2410 | Admin › Routes | A route needs its title in English and Latvian and a line before it is published. | Перед публикацией маршруту нужны название на английском и латышском и линия. |
-| 2411 | Admin › Routes | Route published. | Маршрут опубликован. |
-| 2412 | Admin › Routes | Route archived. | Маршрут в архиве. |
-| 2413 | Admin › Routes | Publish | Публикация |
-| 2414 | Admin › Routes | Riders see it once it is published, also signed out. Everything on it may still change. | Райдеры видят его после публикации, и без входа тоже. Всё в нём можно менять и потом. |
-| 2415 | Admin › Routes | Publish route | Опубликовать маршрут |
-| 2416 | Admin › Routes | Archive | Архив |
-| 2417 | Admin › Routes | Riders no longer see it, also in their saved routes. You can publish it again later. | Райдеры его больше не видят, и в сохранённых маршрутах тоже. Позже его можно опубликовать снова. |
-| 2418 | Admin › Routes | Archive route | В архив |
-| 2419 | Admin › Routes | Publish again | Опубликовать снова |
-| 2420 | Admin › Routes | Archived: riders don't see it. Publishing it again brings it back, also to riders who saved it. | В архиве: райдеры его не видят. После новой публикации он вернётся, и к тем, кто его сохранил. |
-| 2421 | Admin › Routes | Publish again | Опубликовать снова |
-| 2422 | Admin › Routes | Route library | Библиотека маршрутов |
-| 2423 | Admin › Routes | Make a route from this quest: the same line and texts, as a draft in the library. Its page will offer this quest's friend challenge. | Сделай маршрут из этого квеста: та же линия и тексты, черновиком в библиотеке. На его странице будет вызов друзьям по этому квесту. |
-| 2424 | Admin › Routes | Add the quest's route first. Then it can be a route in the library too. | Сначала добавь маршрут квеста. Потом из него можно сделать маршрут в библиотеке. |
-| 2425 | Admin › Routes | Make a route from this quest | Сделать маршрут из квеста |
-| 2426 | Admin › Routes | A route was made: check it, then publish it. | Маршрут создан: проверь и опубликуй его. |
-| 2427 | Admin › Routes | Draw on the map | Нарисовать на карте |
-| 2428 | Admin › Routes | Draw the route | Нарисовать маршрут |
-| 2429 | Admin › Routes | Tap the map along the road, from the start to the end. The points are joined by straight lines, so mark every bend that matters. Drag a point to move it, tap it to remove it. | Нажимай на карту вдоль дороги, от старта до конца. Точки соединяются прямыми линиями, поэтому отметь каждый важный поворот. Перетащи точку, чтобы передвинуть, нажми на неё, чтобы убрать. |
-| 2430 | Admin › Routes | Save the line | Сохранить линию |
-| 2431 | Admin › Routes | This route has a line from a GPX file. Saving a drawn one replaces it. | У этого маршрута линия из файла GPX. Нарисованная линия её заменит. |
-| 2432 | Admin › Routes | Draft | Черновик |
-| 2433 | Admin › Routes | Published | Опубликован |
-| 2434 | Admin › Routes | Archived | В архиве |
-| 2435 | Admin › Badges | Badges | Значки |
-| 2436 | Admin › Badges | Add a badge | Добавить значок |
-| 2437 | Admin › Badges | No badges yet. | Значков пока нет. |
-| 2438 | Admin › Badges | New badge | Новый значок |
-| 2439 | Admin › Badges | Badge | Значок |
-| 2440 | Admin › Badges | This badge isn't there any more. | Этого значка больше нет. |
-| 2441 | Admin › Badges | Badge saved. | Значок сохранён. |
-| 2442 | Admin › Badges | Badge deleted. | Значок удалён. |
-| 2443 | Admin › Badges | Save badge | Сохранить значок |
-| 2444 | Admin › Badges | Delete draft | Удалить черновик |
-| 2445 | Admin › Badges | Badges never reward speed, km in one day, riding at night, daily streaks or answering an SOS: there is no rule for them. | Значки никогда не дают за скорость, километры за один день, езду ночью, ежедневные серии или ответ на SOS: таких правил нет. |
-| 2446 | Admin › Badges | Published: what earns it and what it pays stay as they are, as riders may already have it. Its words, medal and order may change, and it may be retired. | Опубликован: за что его дают и что он приносит, не меняется — у райдеров он уже может быть. Тексты, медаль и порядок можно менять, а значок можно снять. |
-| 2447 | Admin › Badges | Limited edition | Ограниченный выпуск |
-| 2448 | Admin › Badges | Leave both empty for a badge that is always open. A limited edition counts only what is done between these days (Riga time), at least 7 days apart, and is never awarded after the last one. | Оставь оба поля пустыми для значка, который доступен всегда. Ограниченный выпуск засчитывает только сделанное между этими днями (по рижскому времени), не меньше 7 дней между ними, и после последнего дня не выдаётся. |
-| 2449 | Admin › Badges | Counts recorded rides, which come with Record. Until then nobody earns it. | Считает записанные поездки, которые появятся вместе с записью. До тех пор его никто не получит. |
-| 2450 | Admin › Badges | Pick a quest | Выбери квест |
-| 2451 | Admin › Badges | 0, or 25 to 250. | 0 или от 25 до 250. |
-| 2452 | Admin › Badges | Badges for bikes, service reminders, friends, ride-outs and groups pay no points. | Значки за мотоциклы, напоминания о ТО, друзей, выезды и группы очков не дают. |
-| 2453 | Admin › Badges | {{count}} point / {{count}} points | {{count}} очко / {{count}} очка / {{count}} очков / {{count}} очка |
-| 2454 | Admin › Badges | Category | Категория |
-| 2455 | Admin › Badges | Name in {{language}} | Название ({{language}}) |
-| 2456 | Admin › Badges | How to earn it, in {{language}} | Как получить ({{language}}) |
-| 2457 | Admin › Badges | Medal | Медаль |
-| 2458 | Admin › Badges | Colour | Цвет |
-| 2459 | Admin › Badges | Earned for | За что |
-| 2460 | Admin › Badges | How many | Сколько |
-| 2461 | Admin › Badges | Kilometres | Километры |
-| 2462 | Admin › Badges | Quest | Квест |
-| 2463 | Admin › Badges | Theme | Тема |
-| 2464 | Admin › Badges | Points | Очки |
-| 2465 | Admin › Badges | First day | Первый день |
-| 2466 | Admin › Badges | Last day | Последний день |
-| 2467 | Admin › Badges | Status | Статус |
-| 2468 | Admin › Badges | Distance | Расстояние |
-| 2469 | Admin › Badges | Quests | Квесты |
-| 2470 | Admin › Badges | Themes | Темы |
-| 2471 | Admin › Badges | Community | Сообщество |
-| 2472 | Admin › Badges | Garage | Гараж |
-| 2473 | Admin › Badges | Season | Сезон |
-| 2474 | Admin › Badges | Completed quests | Пройденные квесты |
-| 2475 | Admin › Badges | One quest completed | Пройден определённый квест |
-| 2476 | Admin › Badges | Completed quests in a theme | Пройденные квесты темы |
-| 2477 | Admin › Badges | Check-ins | Отметки |
-| 2478 | Admin › Badges | Recorded km | Записанные км |
-| 2479 | Admin › Badges | Bikes in the Garage | Мотоциклы в гараже |
-| 2480 | Admin › Badges | Service reminders set up | Настроенные напоминания о ТО |
-| 2481 | Admin › Badges | Friends | Друзья |
-| 2482 | Admin › Badges | Ride-outs joined that set off | Участие в состоявшихся выездах |
-| 2483 | Admin › Badges | Ride-outs led that set off with others | Проведённые выезды с участниками |
-| 2484 | Admin › Badges | Groups joined | Участие в группах |
-| 2485 | Admin › Badges | Finished an official challenge | Пройден официальный вызов |
-| 2486 | Admin › Badges | Sun | Солнце |
-| 2487 | Admin › Badges | Visor | Визор |
-| 2488 | Admin › Badges | Moss | Мох |
-| 2489 | Admin › Badges | Accent | Акцент |
-| 2490 | Admin › Badges | Draft | Черновик |
-| 2491 | Admin › Badges | Published | Опубликован |
-| 2492 | Admin › Badges | Retired | Снят |
-| 2493 | Admin › Badges | Give the name in English and Latvian, up to 40 characters. | Укажи название на английском и латышском, до 40 символов. |
-| 2494 | Admin › Badges | Say how to earn it in English and Latvian, up to 200 characters. | Укажи, как его получить, на английском и латышском, до 200 символов. |
-| 2495 | Admin › Badges | How many goes from 1 to 100 000. | Количество — от 1 до 100 000. |
-| 2496 | Admin › Badges | Pick the quest. | Выбери квест. |
-| 2497 | Admin › Badges | Pick the theme. | Выбери тему. |
-| 2498 | Admin › Badges | Points are 0, or 25 to 250. | Очки: 0 или от 25 до 250. |
-| 2499 | Admin › Badges | Only badges for quests, check-ins or km pay points. | Очки дают только значки за квесты, отметки или км. |
-| 2500 | Admin › Badges | Give both days of a limited edition, or neither. | Укажи оба дня ограниченного выпуска или ни одного. |
-| 2501 | Admin › Badges | A limited edition's last day is at least 7 days after its first. | Последний день ограниченного выпуска — не раньше чем через 7 дней после первого. |
-| 2502 | Admin › Badges | Once published, what earns it and what it pays can't change, and it can't be deleted. | После публикации нельзя изменить, за что его дают и что он приносит, и его нельзя удалить. |
-| 2503 | Admin › Badges | That didn't save. Check your connection and try again. | Не сохранилось. Проверь соединение и попробуй снова. |
-| 2504 | Admin › Challenges | Challenges | Вызовы |
-| 2505 | Admin › Challenges | Add a challenge | Добавить вызов |
-| 2506 | Admin › Challenges | No official challenges yet. | Официальных вызовов пока нет. |
-| 2507 | Admin › Challenges | New challenge | Новый вызов |
-| 2508 | Admin › Challenges | Challenge | Вызов |
-| 2509 | Admin › Challenges | This challenge isn't there any more. | Этого вызова больше нет. |
-| 2510 | Admin › Challenges | Challenge saved. | Вызов сохранён. |
-| 2511 | Admin › Challenges | Challenge deleted. | Вызов удалён. |
-| 2512 | Admin › Challenges | Save challenge | Сохранить вызов |
-| 2513 | Admin › Challenges | A goal for everyone, never a race: no ranking, no times, nothing for speed. One themed challenge a month. | Цель для всех, а не гонка: ни рейтинга, ни времени, ничего за скорость. Один тематический вызов в месяц. |
-| 2514 | Admin › Challenges | Published: its goal, days, points and badge stay as they are, as riders may have joined. Its words and host may change, and it may be retired. | Опубликован: цель, дни, очки и значок не меняются — райдеры уже могли присоединиться. Тексты и организатора можно менять, а вызов можно снять. |
-| 2515 | Admin › Challenges | Riga days, at least 7 apart. What riders did between them counts, also before they join. | Дни по рижскому времени, не меньше 7 между ними. Засчитывается сделанное между ними, в том числе до присоединения. |
-| 2516 | Admin › Challenges | 0, or 25 to 500. | 0 или от 25 до 500. |
-| 2517 | Admin › Challenges | Only badges earned for finishing an official challenge (Admin › Badges). | Только значки за прохождение официального вызова (Admin › Значки). |
-| 2518 | Admin › Challenges | No badge | Без значка |
-| 2519 | Admin › Challenges | No host | Без организатора |
-| 2520 | Admin › Challenges | Named on the challenge while the partner is published. No prizes yet. | Указан в вызове, пока партнёр опубликован. Призов пока нет. |
-| 2521 | Admin › Challenges | Title in {{language}} | Название ({{language}}) |
-| 2522 | Admin › Challenges | Summary in {{language}} | Описание ({{language}}) |
-| 2523 | Admin › Challenges | Goal | Цель |
-| 2524 | Admin › Challenges | Badge | Значок |
-| 2525 | Admin › Challenges | Host | Организатор |
-| 2526 | Admin › Challenges | Completed quests in a theme | Пройденные квесты темы |
-| 2527 | Admin › Challenges | Completed quests | Пройденные квесты |
-| 2528 | Admin › Challenges | Check-ins | Отметки |
-| 2529 | Admin › Challenges | Recorded km | Записанные км |
-| 2530 | Admin › Challenges | Give the title in English and Latvian, up to 60 characters. | Укажи название на английском и латышском, до 60 символов. |
-| 2531 | Admin › Challenges | Give the summary in English and Latvian, up to 300 characters. | Укажи описание на английском и латышском, до 300 символов. |
-| 2532 | Admin › Challenges | The goal goes from 1 to 100 000. | Цель — от 1 до 100 000. |
-| 2533 | Admin › Challenges | Pick the theme. | Выбери тему. |
-| 2534 | Admin › Challenges | Points are 0, or 25 to 500. | Очки: 0 или от 25 до 500. |
-| 2535 | Admin › Challenges | Pick both days, at least 7 apart. | Выбери оба дня, не меньше 7 между ними. |
-| 2536 | Admin › Challenges | Once published, its goal, days, points and badge can't change, and it can't be deleted. | После публикации нельзя изменить цель, дни, очки и значок, и вызов нельзя удалить. |
-| 2537 | Admin › Challenges | That didn't save. Check your connection and try again. | Не сохранилось. Проверь соединение и попробуй снова. |
-| 2538 | Admin › Pitstop categories | Pitstop categories | Категории пит-стопа |
-| 2539 | Admin › Pitstop categories | Pitstop › Services lists them in this order. One with neither partners nor OpenStreetMap places isn't listed. | Пит-стоп › Услуги показывает их в этом порядке. Категория без партнёров и без мест из OpenStreetMap не показывается. |
-| 2540 | Admin › Pitstop categories | Add category | Добавить категорию |
-| 2541 | Admin › Pitstop categories | New category | Новая категория |
-| 2542 | Admin › Pitstop categories | Edit category | Изменить категорию |
-| 2543 | Admin › Pitstop categories | This category isn't there any more. | Этой категории больше нет. |
-| 2544 | Admin › Pitstop categories | Save category | Сохранить категорию |
-| 2545 | Admin › Pitstop categories | Category saved. | Категория сохранена. |
-| 2546 | Admin › Pitstop categories | Delete category | Удалить категорию |
-| 2547 | Admin › Pitstop categories | Category deleted. | Категория удалена. |
-| 2548 | Admin › Pitstop categories | Hidden | Скрыта |
-| 2549 | Admin › Pitstop categories | Riders don't see it in Pitstop. Its partners' own pages still open. | Райдеры не видят её в пит-стопе. Страницы её партнёров всё равно открываются. |
-| 2550 | Admin › Pitstop categories | Riders don't see it in Pitstop. The breakdown help still uses its partners, so it can't be deleted. | Райдеры не видят её в пит-стопе. Помощь при поломке всё равно использует её партнёров, поэтому удалить её нельзя. |
-| 2551 | Admin › Pitstop categories | While it has no partners, places from OpenStreetMap fill it. | Пока в ней нет партнёров, её заполняют места из OpenStreetMap. |
-| 2552 | Admin › Pitstop categories | A category with partners can't be deleted, drafts included. Move its partners first, or hide it. | Категорию с партнёрами удалить нельзя, даже если это черновики. Сначала перенеси партнёров или скрой категорию. |
-| 2553 | Admin › Pitstop categories | Save the category first, then add its cover. | Сначала сохрани категорию, потом добавь обложку. |
-| 2554 | Admin › Audit log | Audit log | Журнал изменений |
-| 2555 | Admin › Audit log | What staff changed, and each reported photo a moderator opened. Nobody can edit it; entries are kept for 24 months. | Что меняла команда и какие фото из жалоб открывали модераторы. Исправить его не может никто; записи хранятся 24 месяца. |
-| 2556 | Admin › Audit log | Nothing has been changed yet. | Пока ничего не меняли. |
-| 2557 | Admin › Audit log | Added | Добавлено |
-| 2558 | Admin › Audit log | Changed | Изменено |
-| 2559 | Admin › Audit log | Deleted | Удалено |
-| 2560 | Admin › Audit log | Opened | Открыто |
-| 2561 | Admin › Audit log | You | Ты |
-| 2562 | Admin › Audit log | Dashboard, a job or a deleted account | Панель, автоматическая задача или удалённый аккаунт |
-| 2563 | Admin › Audit log | Details | Подробнее |
-| 2564 | Admin › Audit log | Show older | Показать старые |
-| 2565 | Admin › Reports | Reports | Жалобы |
-| 2566 | Admin › Reports | Open reports, oldest first. Who reported is never shown. | Нерассмотренные жалобы, сначала старые. Кто пожаловался, не показывается. |
-| 2567 | Admin › Reports | No reports waiting. | Нет жалоб на рассмотрение. |
-| 2568 | Admin › Reports | Profile | Профиль |
-| 2569 | Admin › Reports | Ride-out | Выезд |
-| 2570 | Admin › Reports | Other | Другое |
-| 2571 | Admin › Reports | Group | Группа |
-| 2572 | Admin › Reports | Message | Сообщение |
-| 2573 | Admin › Reports | Name when reported: {{name}} | Имя на момент жалобы: {{name}} |
-| 2574 | Admin › Reports | Ride-out: {{destination}}, {{date}} | Выезд: {{destination}}, {{date}} |
-| 2575 | Admin › Reports | Ride-out note: {{note}} | Заметка к выезду: {{note}} |
-| 2576 | Admin › Reports | Note with the report | Комментарий к жалобе |
-| 2577 | Admin › Reports | No note. | Без комментария. |
-| 2578 | Admin › Reports | {{count}} open report / {{count}} open reports | {{count}} открытая жалоба / {{count}} открытые жалобы / {{count}} открытых жалоб / {{count}} открытой жалобы |
-| 2579 | Admin › Reports | {{count}} earlier report / {{count}} earlier reports | {{count}} прежняя жалоба / {{count}} прежние жалобы / {{count}} прежних жалоб / {{count}} прежней жалобы |
-| 2580 | Admin › Reports | {{count}} suspension so far / {{count}} suspensions so far | {{count}} приостановка до сих пор / {{count}} приостановки до сих пор / {{count}} приостановок до сих пор / {{count}} приостановки до сих пор |
-| 2581 | Admin › Reports | Account suspended until {{date}} | Аккаунт приостановлен до {{date}} |
-| 2582 | Admin › Reports | Account suspended with no end date | Аккаунт приостановлен без срока |
-| 2583 | Admin › Reports | Dismiss | Отклонить |
-| 2584 | Admin › Reports | Tap again to dismiss | Нажми ещё раз, чтобы отклонить |
-| 2585 | Admin › Reports | Suspend… | Приостановить… |
-| 2586 | Admin › Reports | Report dismissed | Жалоба отклонена |
-| 2587 | Admin › Reports | Account suspended. The reason shows in that account. | Аккаунт приостановлен. Причина будет показана в аккаунте. |
-| 2588 | Admin › Reports | This report has already been handled. | Эта жалоба уже рассмотрена. |
-| 2589 | Admin › Reports | Group: {{name}} (its owner is named above) | Группа: {{name}} (её владелец указан выше) |
-| 2590 | Admin › Reports | Group description: {{description}} | Описание группы: {{description}} |
-| 2591 | Admin › Reports | The reporter asks for another look | Автор жалобы просит пересмотреть |
-| 2592 | Admin › Reports | Earlier: action taken | Ранее: меры приняты |
-| 2593 | Admin › Reports | Earlier: no action taken | Ранее: без мер |
-| 2594 | Admin › Reports | You decided it earlier: better left to another moderator. | Прежнее решение — твоё: лучше, чтобы пересмотрел другой модератор. |
-| 2595 | Admin › Reports | Reported: {{part}} | Жалоба на: {{part}} |
-| 2596 | Admin › Reports | The photo as reported | Фото, на которое жалуются |
-| 2597 | Admin › Reports | Reset part… | Сбросить часть… |
-| 2598 | Admin › Reports | Group chat: {{name}} | Чат группы: {{name}} |
-| 2599 | Admin › Reports | The message and up to five before it | Сообщение и до пяти перед ним |
-| 2600 | Admin › Reports | Reported | Жалоба |
-| 2601 | Admin › Reports | Delete message… | Удалить сообщение… |
-| 2602 | Admin › Reports | A location was shared (the report keeps only that) | Отправлено местоположение (в жалобе сохранено только это) |
-| 2603 | Admin › Reports | A photo | Фото |
-| 2604 | Admin › Reports | The reported photo | Фото из жалобы |
-| 2605 | Admin › Reports | The photo is no longer kept. | Фото больше не хранится. |
-| 2606 | Admin › Reports | Open the photo | Открыть фото |
-| 2607 | Admin › Reports | Close the photo | Закрыть фото |
-| 2608 | Admin › Reports | Opening it is written to the audit log. The link to it lasts a minute. | Открытие записывается в журнал аудита. Ссылка на фото действует минуту. |
-| 2609 | Admin › Suspend a rider | Suspend {{name}} | Приостановить: {{name}} |
-| 2610 | Admin › Suspend a rider | For how long | На какой срок |
-| 2611 | Admin › Suspend a rider | {{count}} day / {{count}} days | {{count}} день / {{count}} дня / {{count}} дней / {{count}} дня |
-| 2612 | Admin › Suspend a rider | No end date | Без срока |
-| 2613 | Admin › Suspend a rider | Reason, shown in their account | Причина (будет показана в аккаунте) |
-| 2614 | Admin › Suspend a rider | Say plainly what was wrong. Don't say who reported. | Ясно напиши, что было не так. Не называй, кто пожаловался. |
-| 2615 | Admin › Suspend a rider | Suspend | Приостановить |
-| 2616 | Admin › Suspend a rider | Cancel | Отмена |
-| 2617 | Admin › Suspended accounts | Suspended accounts | Приостановленные аккаунты |
-| 2618 | Admin › Suspended accounts | No account is suspended. | Нет приостановленных аккаунтов. |
-| 2619 | Admin › Suspended accounts | Since {{date}} | С {{date}} |
-| 2620 | Admin › Suspended accounts | Your decision | Твоё решение |
-| 2621 | Admin › Suspended accounts | This is your decision. If you can, let someone else review it. | Это твоё решение. Если можно, пусть его пересмотрит кто-то другой. |
-| 2622 | Admin › Suspended accounts | Asks for a review | Просит пересмотреть |
-| 2623 | Admin › Suspended accounts | Keep it | Оставить в силе |
-| 2624 | Admin › Suspended accounts | Lift it | Снять приостановку |
-| 2625 | Admin › Suspended accounts | Lift early | Снять досрочно |
-| 2626 | Admin › Suspended accounts | Tap again to lift | Нажми ещё раз, чтобы снять |
-| 2627 | Admin › Suspended accounts | Kept. They are told. | Оставлено в силе. Уведомление отправлено. |
-| 2628 | Admin › Suspended accounts | Lifted. They are told. | Приостановка снята. Уведомление отправлено. |
-| 2629 | Admin › Suspended accounts | Review answered: kept | Пересмотрено: оставлено в силе |
-| 2630 | Admin › Suspended accounts | This was already answered, or the suspension has ended. | На это уже ответили, или приостановка закончилась. |
-| 2631 | Admin › Reset part of a group | Reset part of the group | Сбросить часть группы |
-| 2632 | Admin › Reset part of a group | Which part | Какую часть |
-| 2633 | Admin › Reset part of a group | Name | Название |
-| 2634 | Admin › Reset part of a group | Description | Описание |
-| 2635 | Admin › Reset part of a group | Photo | Фото |
-| 2636 | Admin › Reset part of a group | The name becomes neutral (# and six characters); the owner can rename the group. | Название станет нейтральным (# и шесть символов); владелец может переименовать группу. |
-| 2637 | Admin › Reset part of a group | The description goes. | Описание будет удалено. |
-| 2638 | Admin › Reset part of a group | The photo comes down; the group shows its initials. | Фото будет убрано; у группы будут видны инициалы. |
-| 2639 | Admin › Reset part of a group | Why (shown to the group's owner) | Почему (увидит владелец группы) |
-| 2640 | Admin › Reset part of a group | The owner can ask once for a review. | Владелец может один раз попросить пересмотреть. |
-| 2641 | Admin › Reset part of a group | Reset | Сбросить |
-| 2642 | Admin › Reset part of a group | Reset. The owner is told. | Сброшено. Владельцу сообщили. |
-| 2643 | Admin › Group changes to review | Group changes to review | Изменения групп на пересмотр |
-| 2644 | Admin › Group changes to review | Group: {{name}} | Группа: {{name}} |
-| 2645 | Admin › Group changes to review | Before: {{before}} | Было: {{before}} |
-| 2646 | Admin › Group changes to review | the earlier photo | прежнее фото |
-| 2647 | Admin › Group changes to review | nothing | ничего |
-| 2648 | Admin › Group changes to review | Reason: {{reason}} | Причина: {{reason}} |
-| 2649 | Admin › Group changes to review | The owner's words | Слова владельца |
-| 2650 | Admin › Group changes to review | You made this change: better left to another moderator. | Это изменение сделано тобой: лучше, чтобы пересмотрел другой модератор. |
-| 2651 | Admin › Group changes to review | Keep the change | Оставить изменение |
-| 2652 | Admin › Group changes to review | Put it back | Вернуть как было |
-| 2653 | Admin › Group changes to review | Kept. The owner is told. | Оставлено. Владельцу сообщили. |
-| 2654 | Admin › Group changes to review | Put back. The owner is told. | Возвращено. Владельцу сообщили. |
-| 2655 | Admin › Group changes to review | This review was answered already. | На этот пересмотр уже ответили. |
-| 2656 | Admin › Delete a message | Delete the reported message | Удалить сообщение, на которое пожаловались |
-| 2657 | Admin › Delete a message | Its text goes for everyone in the chat, which shows it as removed by a moderator. | Его текст исчезнет у всех в чате, и там будет видно, что его удалил модератор. |
-| 2658 | Admin › Delete a message | Why (shown to the message's writer) | Почему (увидит автор сообщения) |
-| 2659 | Admin › Delete a message | The writer can ask once for a review. | Автор может один раз попросить пересмотреть. |
-| 2660 | Admin › Delete a message | Delete | Удалить |
-| 2661 | Admin › Delete a message | Deleted. The writer is told. | Удалено. Автору сообщили. |
-| 2662 | Admin › Delete a message | Its writer had deleted it already. | Автор уже удалил его сам. |
-| 2663 | Admin › Deleted messages to review | Deleted messages to review | Удалённые сообщения на пересмотр |
-| 2664 | Admin › Deleted messages to review | The message, as it was reported | Сообщение, как на него пожаловались |
-| 2665 | Admin › Deleted messages to review | Its copy went with the report, so it can only be kept. | Его копия исчезла вместе с жалобой, поэтому его можно только оставить удалённым. |
-| 2666 | Admin › Deleted messages to review | The writer's words | Слова автора |
-| 2667 | Admin › Deleted messages to review | You deleted it: better left to another moderator. | Это удаление твоё: лучше, чтобы пересмотрел другой модератор. |
-| 2668 | Admin › Deleted messages to review | Keep it deleted | Оставить удалённым |
-| 2669 | Admin › Deleted messages to review | Put it back | Вернуть |
-| 2670 | Admin › Deleted messages to review | Kept. The writer is told. | Оставлено. Автору сообщили. |
-| 2671 | Admin › Deleted messages to review | Put back. The writer is told. | Возвращено. Автору сообщили. |
-| 2672 | Admin › Deleted messages to review | There's no copy to put back, so it stays deleted. The writer is told. | Нечего вернуть, поэтому сообщение остаётся удалённым. Автору сообщили. |
-| 2673 | Admin › Deleted messages to review | This review was answered already. | На эту просьбу уже ответили. |
-| 2674 | Admin › Check-ins to review | Check-ins to review | Отметки на проверку |
-| 2675 | Admin › Check-ins to review | These quests wait because a check-in looked unlikely. Look at the check-ins and their photos, then approve the quest (it pays its points) or reject it with a reason the rider sees. | Эти квесты ждут, потому что одна из отметок выглядела маловероятной. Посмотри отметки и их фото, затем одобри квест (он даёт свои очки) или отклони его с причиной, которую увидит райдер. |
-| 2676 | Admin › Check-ins to review | {{title}} · {{count}} point / {{title}} · {{count}} points | {{title}} · {{count}} очко / {{title}} · {{count}} очка / {{title}} · {{count}} очков / {{title}} · {{count}} очка |
-| 2677 | Admin › Check-ins to review | {{distance}} m from the stop, accurate to {{accuracy}} m | {{distance}} м от точки, точность {{accuracy}} м |
-| 2678 | Admin › Check-ins to review | Travel: {{km}} km from the rider's previous check-in, {{minutes}} min before | Путь: {{km}} км от предыдущей отметки райдера, за {{minutes}} мин до неё |
-| 2679 | Admin › Check-ins to review | Travel: unlikely after the rider's previous check-in | Путь: маловероятен после предыдущей отметки райдера |
-| 2680 | Admin › Check-ins to review | Approve | Одобрить |
-| 2681 | Admin › Check-ins to review | Approve: it pays its points | Одобрить: квест даёт свои очки |
-| 2682 | Admin › Check-ins to review | Reject… | Отклонить… |
-| 2683 | Admin › Check-ins to review | Reject | Отклонить |
-| 2684 | Admin › Check-ins to review | Cancel | Отмена |
-| 2685 | Admin › Check-ins to review | Why (the rider sees this) | Почему (это увидит райдер) |
-| 2686 | Admin › Check-ins to review | The rider can then check in again at these stops. | Тогда райдер сможет отметиться на этих точках ещё раз. |
-| 2687 | Admin › Check-ins to review | Approved. The quest pays its points. | Одобрено. Квест даёт свои очки. |
-| 2688 | Admin › Check-ins to review | Rejected. The rider sees why. | Отклонено. Райдер увидит причину. |
-| 2689 | Admin › Check-ins to review | Already decided by someone else. | Уже решено кем-то другим. |
-| 2690 | Admin › Check-ins to review | Your quest is stuck in review | Твой квест застрял на проверке |
-| 2691 | Admin › Check-ins to review | Waiting for review: {{quests}}. Nobody reviews their own quest, and no other moderator can do it now. Add a second moderator, or ask yours to set up the authenticator app. | Ждёт проверки: {{quests}}. Свой квест никто не проверяет сам, а другого модератора, который может это сделать, сейчас нет. Добавь второго модератора или попроси своего настроить приложение-аутентификатор. |
-| 2692 | Admin › Record | Record | Запись поездок |
-| 2693 | Admin › Record | Record open to everyone | Запись открыта всем |
-| 2694 | Admin › Record | On: every signed-in rider can record rides. | Включено: записывать поездки может каждый вошедший райдер. |
-| 2695 | Admin › Record | Off: only admins can record rides. A ride already being recorded can still be saved. | Выключено: записывать поездки могут только администраторы. Начатую запись всё равно можно сохранить. |
-| 2696 | Admin, status | Draft | Черновик |
-| 2697 | Admin, status | Published | Опубликован |
-| 2698 | Admin, status | Hidden | Скрыт |
+| 2150 | Admin | Admin | Управление |
+| 2151 | Admin | Sign in to open the admin area. | Войди, чтобы открыть управление. |
+| 2152 | Admin | Loading… | Загружаем… |
+| 2153 | Admin | That didn't work. Check your connection and try again. | Не получилось. Проверь подключение и попробуй ещё раз. |
+| 2154 | Admin | Try again | Попробовать снова |
+| 2155 | Admin | Groups and chat | Группы и чат |
+| 2156 | Admin | Groups and chat open to everyone | Группы и чат открыты всем |
+| 2157 | Admin | On: every signed-in rider who is 16 or older can use groups, group chat and direct messages. | Включено: группами, групповым чатом и личными сообщениями может пользоваться каждый вошедший райдер от 16 лет. |
+| 2158 | Admin | Off: only riders on the tester list. Others can't find, create or join groups or write in a chat until it's on again. | Выключено: только тестовые райдеры из списка. Остальные не могут находить, создавать группы, вступать в них и писать в чат, пока это снова не включат. |
+| 2159 | Admin | Pins and photos in chat | Местоположение и фото в чате |
+| 2160 | Admin | Location pins and photos in direct messages | Местоположение и фото в личных сообщениях |
+| 2161 | Admin | On: friends can share a location pin or send a photo in their chat. | Включено: друзья могут делиться местоположением или отправлять фото в своём чате. |
+| 2162 | Admin | Off: nobody can share a new location pin or photo in direct messages. Text still works, and what was already sent stays. | Выключено: в личных сообщениях никто не может отправить новое местоположение или фото. Текст работает, а уже отправленное остаётся. |
+| 2163 | Admin | Report notifications | Уведомления о жалобах |
+| 2164 | Admin | New reports can't reach you: none of your phones gets RoadKin notifications. Turn them on on the phone you check most. | Новые жалобы до тебя не дойдут: ни один твой телефон не получает уведомления RoadKin. Включи их на телефоне, который смотришь чаще всего. |
+| 2165 | Admin | Notifications | Уведомления |
+| 2166 | Admin | Content | Контент |
+| 2167 | Admin | Only for testers | Только для тестеров |
+| 2168 | Admin | Only admins and the riders on the tester list see it once it is published. Nobody else finds it: no lists, Top, search or links. | После публикации это видят только администраторы и райдеры из списка тестеров. Больше никто это не найдёт: ни в списках, ни в топе, ни в поиске, ни по ссылке. |
+| 2169 | Admin | Other riders don't see the theme's name. Quests in it that are for everyone stay visible. | Другие райдеры не видят название темы. Её квесты, открытые для всех, остаются видны. |
+| 2170 | Admin, the code | Staff sign in with a second step: a six-digit code from an authenticator app on your phone, such as Google Authenticator, Microsoft Authenticator or 1Password. | Команда входит в два шага: с шестизначным кодом из приложения-аутентификатора на телефоне, например Google Authenticator, Microsoft Authenticator или 1Password. |
+| 2171 | Admin, the code | When you finish, RoadKin signs you out on your other devices. | Когда закончишь, RoadKin выйдет из аккаунта на других твоих устройствах. |
+| 2172 | Admin, the code | Set it up | Настроить |
+| 2173 | Admin, the code | Scan this with your authenticator app. | Отсканируй это приложением-аутентификатором. |
+| 2174 | Admin, the code | QR code for your authenticator app | QR-код для приложения-аутентификатора |
+| 2175 | Admin, the code | Can't scan it? Type this key into the app: | Не сканируется? Введи в приложение этот ключ: |
+| 2176 | Admin, the code | Then type the code the app shows. | Затем введи код, который покажет приложение. |
+| 2177 | Admin, the code | Type the code from your authenticator app. | Введи код из приложения-аутентификатора. |
+| 2178 | Admin, the code | It's been more than 12 hours since you typed the code. Type the one your authenticator app shows now. | С ввода кода прошло больше 12 часов. Введи тот, что приложение-аутентификатор показывает сейчас. |
+| 2179 | Admin, the code | That code didn't renew this session. Sign out, sign in again and type the code. | Код не обновил этот вход. Выйди, войди снова и введи код. |
+| 2180 | Admin, the code | Six-digit code | Шестизначный код |
+| 2181 | Admin, the code | Continue | Продолжить |
+| 2182 | Admin, the code | Lost the app? The project owner can reset it. | Нет доступа к приложению? Сбросить его может владелец проекта. |
+| 2183 | Admin, the code | That code isn't right. Type the one the app shows now. | Код неверный. Введи тот, что приложение показывает сейчас. |
+| 2184 | Admin, the code | Too many tries. Wait a minute, then try again. | Слишком много попыток. Подожди минуту и попробуй снова. |
+| 2185 | Admin, the code | No connection. Try again when you are online. | Нет подключения. Попробуй, когда будешь в сети. |
+| 2186 | Admin, the code | That didn't work. Try again. | Не получилось. Попробуй ещё раз. |
+| 2187 | Admin › Partners | Partners | Партнёры |
+| 2188 | Admin › Partners | Add partner | Добавить партнёра |
+| 2189 | Admin › Partners | No partners yet. | Партнёров пока нет. |
+| 2190 | Admin › Partners | New partner | Новый партнёр |
+| 2191 | Admin › Partners | Edit partner | Изменить партнёра |
+| 2192 | Admin › Partners | This partner isn't there any more. | Этого партнёра больше нет. |
+| 2193 | Admin › Partners | Save partner | Сохранить партнёра |
+| 2194 | Admin › Partners | Partner saved. | Партнёр сохранён. |
+| 2195 | Admin › Partners | Delete partner | Удалить партнёра |
+| 2196 | Admin › Partners | Tap again to delete | Нажми ещё раз, чтобы удалить |
+| 2197 | Admin › Partners | {{name}} deleted. | Удалено: {{name}}. |
+| 2198 | Admin › Partners | Riders see only published partners. To publish, write the description in English and Latvian. | Райдеры видят только опубликованных партнёров. Чтобы опубликовать, напиши описание на английском и латышском. |
+| 2199 | Admin › Partners | No logo yet. | Логотипа пока нет. |
+| 2200 | Admin › Partners | Add logo | Добавить логотип |
+| 2201 | Admin › Partners | Change logo | Сменить логотип |
+| 2202 | Admin › Partners | Remove logo | Убрать логотип |
+| 2203 | Admin › Partners | Logo saved. | Логотип сохранён. |
+| 2204 | Admin › Partners | Logo removed. | Логотип убран. |
+| 2205 | Admin › Partners | Logo of {{name}} | Логотип: {{name}} |
+| 2206 | Admin › Partners | Save the partner first, then add its logo. | Сначала сохрани партнёра, потом добавь логотип. |
+| 2207 | Admin › Partners | Category | Категория |
+| 2208 | Admin › Partners | Name | Название |
+| 2209 | Admin › Partners | Description in {{language}} | Описание ({{language}}) |
+| 2210 | Admin › Partners | Website (https://…) | Сайт (https://…) |
+| 2211 | Admin › Partners | Phone | Телефон |
+| 2212 | Admin › Partners | Email | Эл. почта |
+| 2213 | Admin › Partners | Languages spoken | Языки общения |
+| 2214 | Admin › Partners | Status | Статус |
+| 2215 | Admin › Partners | Logo | Логотип |
+| 2216 | Admin › Partners | Sponsored | Спонсируется |
+| 2217 | Admin › Partners | Enter a name, up to 80 characters. | Введи название, до 80 символов. |
+| 2218 | Admin › Partners | Each description can be up to 1,000 characters. | Каждое описание — до 1000 символов. |
+| 2219 | Admin › Partners | To publish, write the description in English and Latvian. | Чтобы опубликовать, напиши описание на английском и латышском. |
+| 2220 | Admin › Partners | Enter a website that starts with https://, or leave it empty. | Введи сайт, который начинается с https://, или оставь пустым. |
+| 2221 | Admin › Partners | Enter a phone number of 6 to 20 digits, or leave it empty. | Введи номер телефона из 6–20 цифр или оставь пустым. |
+| 2222 | Admin › Partners | Tow needs a phone number. | Для эвакуатора нужен номер телефона. |
+| 2223 | Admin › Partners | Enter an email address, or leave it empty. | Введи адрес эл. почты или оставь пустым. |
+| 2224 | Admin › Partners | That didn't save. Check your connection and try again. | Не сохранилось. Проверь соединение и попробуй ещё раз. |
+| 2225 | Admin › Partners | Photos | Фото |
+| 2226 | Admin › Partners | {{count}} of {{max}}. They show on its page, in this order. / {{count}} of {{max}}. They show on its page, in this order. | {{count}} из {{max}}. Они видны на его странице в этом порядке. / {{count}} из {{max}}. Они видны на его странице в этом порядке. / {{count}} из {{max}}. Они видны на его странице в этом порядке. / {{count}} из {{max}}. Они видны на его странице в этом порядке. |
+| 2227 | Admin › Partners | Add photo | Добавить фото |
+| 2228 | Admin › Partners | Remove photo {{number}} | Убрать фото {{number}} |
+| 2229 | Admin › Partners | Photo saved. | Фото сохранено. |
+| 2230 | Admin › Partners | Photo removed. | Фото убрано. |
+| 2231 | Admin › Partners | On: riders see "Sponsored" on it, in lists and on its page. It changes no order, and no payment goes through the app. | Включено: райдеры видят у него «Спонсируется» в списках и на его странице. Порядок это не меняет, и платежей в приложении нет. |
+| 2232 | Admin › Partners › Places | Places | Места |
+| 2233 | Admin › Partners › Places | Add place | Добавить место |
+| 2234 | Admin › Partners › Places | No places yet. | Мест пока нет. |
+| 2235 | Admin › Partners › Places | New place | Новое место |
+| 2236 | Admin › Partners › Places | Edit place | Изменить место |
+| 2237 | Admin › Partners › Places | This place isn't there any more. | Этого места больше нет. |
+| 2238 | Admin › Partners › Places | No point yet. | Точки пока нет. |
+| 2239 | Admin › Partners › Places | Pick on the map | Выбрать на карте |
+| 2240 | Admin › Partners › Places | Change the point | Изменить точку |
+| 2241 | Admin › Partners › Places | Leave a day empty when it is closed. 00:00 as the closing time means midnight. | Оставь день пустым, если в этот день закрыто. 00:00 как время закрытия означает полночь. |
+| 2242 | Admin › Partners › Places | {{day}}: opens | {{day}}: открывается |
+| 2243 | Admin › Partners › Places | {{day}}: closes | {{day}}: закрывается |
+| 2244 | Admin › Partners › Places | Save place | Сохранить место |
+| 2245 | Admin › Partners › Places | Place saved. | Место сохранено. |
+| 2246 | Admin › Partners › Places | Delete place | Удалить место |
+| 2247 | Admin › Partners › Places | Place deleted. | Место удалено. |
+| 2248 | Admin › Partners › Places | Address | Адрес |
+| 2249 | Admin › Partners › Places | Point on the map | Точка на карте |
+| 2250 | Admin › Partners › Places | Place name in {{language}} (if the partner has several) | Название места ({{language}}), если у партнёра их несколько |
+| 2251 | Admin › Partners › Places | Opening hours | Часы работы |
+| 2252 | Admin › Partners › Places | Enter the address, up to 200 characters. | Введи адрес, до 200 символов. |
+| 2253 | Admin › Partners › Places | Pick the place on the map. | Выбери место на карте. |
+| 2254 | Admin › Partners › Places | Pick a place in Latvia or its neighbours. | Выбери место в Латвии или соседних странах. |
+| 2255 | Admin › Partners › Places | Give each open day an opening and a closing time, opening first. | Для каждого рабочего дня укажи время открытия и закрытия, открытие раньше. |
+| 2256 | Admin › Partners › Places | That didn't save. Check your connection and try again. | Не сохранилось. Проверь соединение и попробуй ещё раз. |
+| 2257 | Admin › Quests | Quests | Квесты |
+| 2258 | Admin › Quests | Themes | Темы |
+| 2259 | Admin › Quests | No themes yet. Add one first: a thematic quest needs it. | Тем пока нет. Сначала добавь тему: тематическому квесту она нужна. |
+| 2260 | Admin › Quests | Add theme | Добавить тему |
+| 2261 | Admin › Quests | No quests yet. | Квестов пока нет. |
+| 2262 | Admin › Quests | (no title yet) | (названия пока нет) |
+| 2263 | Admin › Quests | Add quest | Добавить квест |
+| 2264 | Admin › Quests | New quest | Новый квест |
+| 2265 | Admin › Quests | Edit quest | Изменить квест |
+| 2266 | Admin › Quests | This quest isn't there any more. | Этого квеста больше нет. |
+| 2267 | Admin › Quests | New theme | Новая тема |
+| 2268 | Admin › Quests | Edit theme | Изменить тему |
+| 2269 | Admin › Quests | This theme isn't there any more. | Этой темы больше нет. |
+| 2270 | Admin › Quests | Quest saved. | Квест сохранён. |
+| 2271 | Admin › Quests | Theme saved. | Тема сохранена. |
+| 2272 | Admin › Quests | Quest deleted. | Квест удалён. |
+| 2273 | Admin › Quests | Delete draft | Удалить черновик |
+| 2274 | Admin › Quests | Save quest | Сохранить квест |
+| 2275 | Admin › Quests | Save theme | Сохранить тему |
+| 2276 | Admin › Quests | Pick a partner | Выбери партнёра |
+| 2277 | Admin › Quests | Short, paved and easy to find: shown to new riders first. | Короткий, по асфальту и легко найти: новичкам показывается первым. |
+| 2278 | Admin › Quests | Stops must be done in their order. Off: in any order. | Точки проходятся по порядку. Выключено: в любом порядке. |
+| 2279 | Admin › Quests | From 50 to 500. They stay once the quest is published. | От 50 до 500. После публикации не меняются. |
+| 2280 | Admin › Quests | Route | Маршрут |
+| 2281 | Admin › Quests | No route yet. | Маршрута пока нет. |
+| 2282 | Admin › Quests | Add from a GPX file | Добавить из файла GPX |
+| 2283 | Admin › Quests | Replace from a GPX file | Заменить из файла GPX |
+| 2284 | Admin › Quests | Optional. Without a route, riders see the numbered stops and directions to the next. With one: a GPX file from any route planner, thinned to what the line needs. | Необязательно. Без маршрута райдеры видят пронумерованные точки и маршрут до следующей. С ним: файл GPX из любого планировщика, линия упрощается до нужного. |
+| 2285 | Admin › Quests | A published quest keeps its route, or stays without one. | Опубликованный квест сохраняет маршрут или остаётся без него. |
+| 2286 | Admin › Quests | Route saved. | Маршрут сохранён. |
+| 2287 | Admin › Quests | History | История |
+| 2288 | Admin › Quests | the quest | квест |
+| 2289 | Admin › Quests | a stop | точка |
+| 2290 | Admin › Quests | Preview as riders see it | Предпросмотр, как видят райдеры |
+| 2291 | Admin › Quests | Move {{name}} up | Переместить {{name}} выше |
+| 2292 | Admin › Quests | Move {{name}} down | Переместить {{name}} ниже |
+| 2293 | Admin › Quests | A new version was made: change it, then publish it. | Создана новая версия: измени её и опубликуй. |
+| 2294 | Admin › Quests | This is a new version: publishing it archives the one it replaces. | Это новая версия: после публикации заменяемая уходит в архив. |
+| 2295 | Admin › Quests | A published quest keeps its route, points and stops. To change them, make a new version: the old one stays until the new one is published. | Опубликованный квест сохраняет маршрут, очки и точки. Чтобы изменить их, создай новую версию: старая остаётся, пока не опубликована новая. |
+| 2296 | Admin › Quests | Copy as new version | Копировать как новую версию |
+| 2297 | Admin › Quests | Cover | Обложка |
+| 2298 | Admin › Quests | No cover yet. | Обложки пока нет. |
+| 2299 | Admin › Quests | Add cover | Добавить обложку |
+| 2300 | Admin › Quests | Change cover | Сменить обложку |
+| 2301 | Admin › Quests | Remove cover | Убрать обложку |
+| 2302 | Admin › Quests | Cover saved. | Обложка сохранена. |
+| 2303 | Admin › Quests | Cover removed. | Обложка убрана. |
+| 2304 | Admin › Quests | Stops | Точки |
+| 2305 | Admin › Quests | No stops yet. | Точек пока нет. |
+| 2306 | Admin › Quests | Add stop | Добавить точку |
+| 2307 | Admin › Quests | New stop | Новая точка |
+| 2308 | Admin › Quests | Edit stop | Изменить точку |
+| 2309 | Admin › Quests | This stop isn't there any more. | Этой точки больше нет. |
+| 2310 | Admin › Quests | Stop saved. | Точка сохранена. |
+| 2311 | Admin › Quests | Stop deleted. | Точка удалена. |
+| 2312 | Admin › Quests | Save stop | Сохранить точку |
+| 2313 | Admin › Quests | Delete stop | Удалить точку |
+| 2314 | Admin › Quests | {{m}} m | {{m}} м |
+| 2315 | Admin › Quests | Archived: riders no longer see this quest. | В архиве: райдеры этот квест больше не видят. |
+| 2316 | Admin › Quests | Publish | Публикация |
+| 2317 | Admin › Quests | Archive | Архив |
+| 2318 | Admin › Quests | Riders see it once it is published. Its route, points, order and stops' places then stay; texts and photo rules may still change. | Райдеры видят квест после публикации. Затем маршрут, очки, порядок и места точек не меняются; тексты и правила фото менять можно. |
+| 2319 | Admin › Quests | Riders no longer see it. Riders on it can finish it. | Райдеры его больше не видят. Кто уже проходит, может закончить. |
+| 2320 | Admin › Quests | Publish quest | Опубликовать квест |
+| 2321 | Admin › Quests | Archive quest | В архив |
+| 2322 | Admin › Quests | Tap again to confirm | Нажми ещё раз для подтверждения |
+| 2323 | Admin › Quests | Quest published. | Квест опубликован. |
+| 2324 | Admin › Quests | Quest archived. | Квест в архиве. |
+| 2325 | Admin › Quests | Add at least one stop first. | Сначала добавь хотя бы одну точку. |
+| 2326 | Admin › Quests | Each stop needs its name and photo rule in English and Latvian. | У каждой точки должны быть название и правило фото на английском и латышском. |
+| 2327 | Admin › Quests | A quest needs its title in English and Latvian before it is published. | Перед публикацией квесту нужно название на английском и латышском. |
+| 2328 | Admin › Quests | That didn't work. Check your connection and try again. | Не получилось. Проверь соединение и попробуй ещё раз. |
+| 2329 | Admin › Quests | Draft | Черновик |
+| 2330 | Admin › Quests | Published | Опубликован |
+| 2331 | Admin › Quests | Archived | В архиве |
+| 2332 | Admin › Quests | Thematic | Тематический |
+| 2333 | Admin › Quests | Partner | Партнёрский |
+| 2334 | Admin › Quests | Easy | Лёгкий |
+| 2335 | Admin › Quests | Medium | Средний |
+| 2336 | Admin › Quests | Hard | Сложный |
+| 2337 | Admin › Quests | Name in {{language}} | Название ({{language}}) |
+| 2338 | Admin › Quests | Icon | Значок |
+| 2339 | Admin › Quests | Kind | Вид |
+| 2340 | Admin › Quests | Theme | Тема |
+| 2341 | Admin › Quests | Partner | Партнёр |
+| 2342 | Admin › Quests | Title in {{language}} | Название ({{language}}) |
+| 2343 | Admin › Quests | Summary in {{language}} | Описание ({{language}}) |
+| 2344 | Admin › Quests | Difficulty | Сложность |
+| 2345 | Admin › Quests | Beginner-friendly | Подходит новичкам |
+| 2346 | Admin › Quests | In order | По порядку |
+| 2347 | Admin › Quests | Points | Очки |
+| 2348 | Admin › Quests | Available from | Доступен с |
+| 2349 | Admin › Quests | Available until | Доступен до |
+| 2350 | Admin › Quests | Place on the map | Место на карте |
+| 2351 | Admin › Quests | How near a rider must be | Насколько близко нужно быть |
+| 2352 | Admin › Quests | Name in {{language}} | Название ({{language}}) |
+| 2353 | Admin › Quests | Photo to take, in {{language}} | Что сфотографировать ({{language}}) |
+| 2354 | Admin › Quests | Hint in {{language}} (optional) | Подсказка ({{language}}), по желанию |
+| 2355 | Admin › Quests | A title can be up to 80 characters. | Название — до 80 символов. |
+| 2356 | Admin › Quests | A summary can be up to 600 characters. | Описание — до 600 символов. |
+| 2357 | Admin › Quests | Pick a theme. | Выбери тему. |
+| 2358 | Admin › Quests | Pick the partner. | Выбери партнёра. |
+| 2359 | Admin › Quests | Points go from 50 to 500. | Очки — от 50 до 500. |
+| 2360 | Admin › Quests | "Available until" comes after "Available from". | «Доступен до» должно быть позже «Доступен с». |
+| 2361 | Admin › Quests | Give the name in English and Latvian, up to 60 characters. | Укажи название на английском и латышском, до 60 символов. |
+| 2362 | Admin › Quests | Pick an icon. | Выбери значок. |
+| 2363 | Admin › Quests | That file isn't a GPX we can read. | Этот файл не читается как GPX. |
+| 2364 | Admin › Quests | That file has no route in it. | В этом файле нет маршрута. |
+| 2365 | Admin › Quests | That route leaves the Baltics. | Этот маршрут выходит за пределы Балтии. |
+| 2366 | Admin › Quests | That file is over 5 MB. | Файл больше 5 МБ. |
+| 2367 | Admin › Quests | Give the name in English and Latvian, up to 80 characters. | Укажи название на английском и латышском, до 80 символов. |
+| 2368 | Admin › Quests | Say what the photo must show, in English and Latvian, up to 200 characters. | Укажи, что должно быть на фото, на английском и латышском, до 200 символов. |
+| 2369 | Admin › Quests | A hint can be up to 300 characters. | Подсказка — до 300 символов. |
+| 2370 | Admin › Quests | Pick the stop on the map. | Выбери точку на карте. |
+| 2371 | Admin › Quests | Pick a place in Latvia or its neighbours. | Выбери место в Латвии или соседних странах. |
+| 2372 | Admin › Quests | Pick how near a rider must be. | Выбери, насколько близко нужно быть. |
+| 2373 | Admin › Quests | That didn't save. Check your connection and try again. | Не сохранилось. Проверь соединение и попробуй ещё раз. |
+| 2374 | Admin › Quests | Mark spots on the map | Отметить места на карте |
+| 2375 | Admin › Quests | Spots on the map | Места на карте |
+| 2376 | Admin › Quests | Tap the map where each stop goes, one after another. Drag a mark to move it, tap it to remove it. Give each its name and photo rule afterwards. | Нажми на карту там, где будет каждая точка, одну за другой. Перетащи метку, чтобы передвинуть, нажми на неё, чтобы убрать. Название и правило фото добавь каждой потом. |
+| 2377 | Admin › Quests | Save marks | Сохранить метки |
+| 2378 | Admin › Quests | Marks saved. | Метки сохранены. |
+| 2379 | Admin › Quests | Needs its name and photo rule | Нужны название и правило фото |
+| 2380 | Admin › Quests | Only a draft's spots can be changed. Copy the quest as a new version first. | Менять можно только места черновика. Сначала скопируй квест как новую версию. |
+| 2381 | Admin › Routes | Routes | Маршруты |
+| 2382 | Admin › Routes | Routes picked by RoadKin, for riders to ride, save and post as a ride-out. Nothing about time or speed. | Маршруты, выбранные RoadKin: райдеры их проезжают, сохраняют и публикуют как выезд. Ничего о времени или скорости. |
+| 2383 | Admin › Routes | No routes yet. | Маршрутов пока нет. |
+| 2384 | Admin › Routes | Add route | Добавить маршрут |
+| 2385 | Admin › Routes | New route | Новый маршрут |
+| 2386 | Admin › Routes | Edit route | Изменить маршрут |
+| 2387 | Admin › Routes | This route isn't there any more. | Этого маршрута больше нет. |
+| 2388 | Admin › Routes | Save route | Сохранить маршрут |
+| 2389 | Admin › Routes | Route saved. | Маршрут сохранён. |
+| 2390 | Admin › Routes | Route deleted. | Маршрут удалён. |
+| 2391 | Admin › Routes | Kind of road | Тип дороги |
+| 2392 | Admin › Routes | Surface | Покрытие |
+| 2393 | Admin › Routes | Learner-friendly | Подходит новичкам |
+| 2394 | Admin › Routes | Quest on this route | Квест на этом маршруте |
+| 2395 | Admin › Routes | Coast | Побережье |
+| 2396 | Admin › Routes | Twisties | Серпантины |
+| 2397 | Admin › Routes | Forest | Лес |
+| 2398 | Admin › Routes | Castles | Замки |
+| 2399 | Admin › Routes | Abroad | За границей |
+| 2400 | Admin › Routes | Pick any that fit, or none: riders filter by them. | Выбери все подходящие или ни одного: по ним райдеры фильтруют. |
+| 2401 | Admin › Routes | Paved | Асфальт |
+| 2402 | Admin › Routes | Some gravel | Местами гравий |
+| 2403 | Admin › Routes | Gravel | Гравий |
+| 2404 | Admin › Routes | Short, paved and easy to follow: shown to new riders first. | Короткий, по асфальту и легко проехать: новичкам показывается первым. |
+| 2405 | Admin › Routes | No quest | Без квеста |
+| 2406 | Admin › Routes | Its page will offer that quest's friend challenge. | На его странице будет вызов друзьям по этому квесту. |
+| 2407 | Admin › Routes | That quest already runs on another route. | Этот квест уже на другом маршруте. |
+| 2408 | Admin › Routes | Line | Линия |
+| 2409 | Admin › Routes | No line yet. | Линии пока нет. |
+| 2410 | Admin › Routes | Line saved. | Линия сохранена. |
+| 2411 | Admin › Routes | A GPX file from any route planner, or points drawn on the map. The length and the town it starts in come from the line. It may change after publishing too; ride-outs already posted keep their meeting points. | Файл GPX из любого планировщика маршрутов или точки, нарисованные на карте. Длина и город старта берутся из линии. Её можно менять и после публикации; уже опубликованные выезды сохраняют места встречи. |
+| 2412 | Admin › Routes | the route | маршрут |
+| 2413 | Admin › Routes | A route needs its title in English and Latvian and a line before it is published. | Перед публикацией маршруту нужны название на английском и латышском и линия. |
+| 2414 | Admin › Routes | Route published. | Маршрут опубликован. |
+| 2415 | Admin › Routes | Route archived. | Маршрут в архиве. |
+| 2416 | Admin › Routes | Publish | Публикация |
+| 2417 | Admin › Routes | Riders see it once it is published, also signed out. Everything on it may still change. | Райдеры видят его после публикации, и без входа тоже. Всё в нём можно менять и потом. |
+| 2418 | Admin › Routes | Publish route | Опубликовать маршрут |
+| 2419 | Admin › Routes | Archive | Архив |
+| 2420 | Admin › Routes | Riders no longer see it, also in their saved routes. You can publish it again later. | Райдеры его больше не видят, и в сохранённых маршрутах тоже. Позже его можно опубликовать снова. |
+| 2421 | Admin › Routes | Archive route | В архив |
+| 2422 | Admin › Routes | Publish again | Опубликовать снова |
+| 2423 | Admin › Routes | Archived: riders don't see it. Publishing it again brings it back, also to riders who saved it. | В архиве: райдеры его не видят. После новой публикации он вернётся, и к тем, кто его сохранил. |
+| 2424 | Admin › Routes | Publish again | Опубликовать снова |
+| 2425 | Admin › Routes | Route library | Библиотека маршрутов |
+| 2426 | Admin › Routes | Make a route from this quest: the same line and texts, as a draft in the library. Its page will offer this quest's friend challenge. | Сделай маршрут из этого квеста: та же линия и тексты, черновиком в библиотеке. На его странице будет вызов друзьям по этому квесту. |
+| 2427 | Admin › Routes | Add the quest's route first. Then it can be a route in the library too. | Сначала добавь маршрут квеста. Потом из него можно сделать маршрут в библиотеке. |
+| 2428 | Admin › Routes | Make a route from this quest | Сделать маршрут из квеста |
+| 2429 | Admin › Routes | A route was made: check it, then publish it. | Маршрут создан: проверь и опубликуй его. |
+| 2430 | Admin › Routes | Draw on the map | Нарисовать на карте |
+| 2431 | Admin › Routes | Draw the route | Нарисовать маршрут |
+| 2432 | Admin › Routes | Tap the map along the road, from the start to the end. The points are joined by straight lines, so mark every bend that matters. Drag a point to move it, tap it to remove it. | Нажимай на карту вдоль дороги, от старта до конца. Точки соединяются прямыми линиями, поэтому отметь каждый важный поворот. Перетащи точку, чтобы передвинуть, нажми на неё, чтобы убрать. |
+| 2433 | Admin › Routes | Save the line | Сохранить линию |
+| 2434 | Admin › Routes | This route has a line from a GPX file. Saving a drawn one replaces it. | У этого маршрута линия из файла GPX. Нарисованная линия её заменит. |
+| 2435 | Admin › Routes | Draft | Черновик |
+| 2436 | Admin › Routes | Published | Опубликован |
+| 2437 | Admin › Routes | Archived | В архиве |
+| 2438 | Admin › Badges | Badges | Значки |
+| 2439 | Admin › Badges | Add a badge | Добавить значок |
+| 2440 | Admin › Badges | No badges yet. | Значков пока нет. |
+| 2441 | Admin › Badges | New badge | Новый значок |
+| 2442 | Admin › Badges | Badge | Значок |
+| 2443 | Admin › Badges | This badge isn't there any more. | Этого значка больше нет. |
+| 2444 | Admin › Badges | Badge saved. | Значок сохранён. |
+| 2445 | Admin › Badges | Badge deleted. | Значок удалён. |
+| 2446 | Admin › Badges | Save badge | Сохранить значок |
+| 2447 | Admin › Badges | Delete draft | Удалить черновик |
+| 2448 | Admin › Badges | Badges never reward speed, km in one day, riding at night, daily streaks or answering an SOS: there is no rule for them. | Значки никогда не дают за скорость, километры за один день, езду ночью, ежедневные серии или ответ на SOS: таких правил нет. |
+| 2449 | Admin › Badges | Published: what earns it and what it pays stay as they are, as riders may already have it. Its words, medal and order may change, and it may be retired. | Опубликован: за что его дают и что он приносит, не меняется — у райдеров он уже может быть. Тексты, медаль и порядок можно менять, а значок можно снять. |
+| 2450 | Admin › Badges | Limited edition | Ограниченный выпуск |
+| 2451 | Admin › Badges | Leave both empty for a badge that is always open. A limited edition counts only what is done between these days (Riga time), at least 7 days apart, and is never awarded after the last one. | Оставь оба поля пустыми для значка, который доступен всегда. Ограниченный выпуск засчитывает только сделанное между этими днями (по рижскому времени), не меньше 7 дней между ними, и после последнего дня не выдаётся. |
+| 2452 | Admin › Badges | Counts recorded rides, which come with Record. Until then nobody earns it. | Считает записанные поездки, которые появятся вместе с записью. До тех пор его никто не получит. |
+| 2453 | Admin › Badges | Pick a quest | Выбери квест |
+| 2454 | Admin › Badges | 0, or 25 to 250. | 0 или от 25 до 250. |
+| 2455 | Admin › Badges | Badges for bikes, service reminders, friends, ride-outs and groups pay no points. | Значки за мотоциклы, напоминания о ТО, друзей, выезды и группы очков не дают. |
+| 2456 | Admin › Badges | {{count}} point / {{count}} points | {{count}} очко / {{count}} очка / {{count}} очков / {{count}} очка |
+| 2457 | Admin › Badges | Category | Категория |
+| 2458 | Admin › Badges | Name in {{language}} | Название ({{language}}) |
+| 2459 | Admin › Badges | How to earn it, in {{language}} | Как получить ({{language}}) |
+| 2460 | Admin › Badges | Medal | Медаль |
+| 2461 | Admin › Badges | Colour | Цвет |
+| 2462 | Admin › Badges | Earned for | За что |
+| 2463 | Admin › Badges | How many | Сколько |
+| 2464 | Admin › Badges | Kilometres | Километры |
+| 2465 | Admin › Badges | Quest | Квест |
+| 2466 | Admin › Badges | Theme | Тема |
+| 2467 | Admin › Badges | Points | Очки |
+| 2468 | Admin › Badges | First day | Первый день |
+| 2469 | Admin › Badges | Last day | Последний день |
+| 2470 | Admin › Badges | Status | Статус |
+| 2471 | Admin › Badges | Distance | Расстояние |
+| 2472 | Admin › Badges | Quests | Квесты |
+| 2473 | Admin › Badges | Themes | Темы |
+| 2474 | Admin › Badges | Community | Сообщество |
+| 2475 | Admin › Badges | Garage | Гараж |
+| 2476 | Admin › Badges | Season | Сезон |
+| 2477 | Admin › Badges | Completed quests | Пройденные квесты |
+| 2478 | Admin › Badges | One quest completed | Пройден определённый квест |
+| 2479 | Admin › Badges | Completed quests in a theme | Пройденные квесты темы |
+| 2480 | Admin › Badges | Check-ins | Отметки |
+| 2481 | Admin › Badges | Recorded km | Записанные км |
+| 2482 | Admin › Badges | Bikes in the Garage | Мотоциклы в гараже |
+| 2483 | Admin › Badges | Service reminders set up | Настроенные напоминания о ТО |
+| 2484 | Admin › Badges | Friends | Друзья |
+| 2485 | Admin › Badges | Ride-outs joined that set off | Участие в состоявшихся выездах |
+| 2486 | Admin › Badges | Ride-outs led that set off with others | Проведённые выезды с участниками |
+| 2487 | Admin › Badges | Groups joined | Участие в группах |
+| 2488 | Admin › Badges | Finished an official challenge | Пройден официальный вызов |
+| 2489 | Admin › Badges | Sun | Солнце |
+| 2490 | Admin › Badges | Visor | Визор |
+| 2491 | Admin › Badges | Moss | Мох |
+| 2492 | Admin › Badges | Accent | Акцент |
+| 2493 | Admin › Badges | Draft | Черновик |
+| 2494 | Admin › Badges | Published | Опубликован |
+| 2495 | Admin › Badges | Retired | Снят |
+| 2496 | Admin › Badges | Give the name in English and Latvian, up to 40 characters. | Укажи название на английском и латышском, до 40 символов. |
+| 2497 | Admin › Badges | Say how to earn it in English and Latvian, up to 200 characters. | Укажи, как его получить, на английском и латышском, до 200 символов. |
+| 2498 | Admin › Badges | How many goes from 1 to 100 000. | Количество — от 1 до 100 000. |
+| 2499 | Admin › Badges | Pick the quest. | Выбери квест. |
+| 2500 | Admin › Badges | Pick the theme. | Выбери тему. |
+| 2501 | Admin › Badges | Points are 0, or 25 to 250. | Очки: 0 или от 25 до 250. |
+| 2502 | Admin › Badges | Only badges for quests, check-ins or km pay points. | Очки дают только значки за квесты, отметки или км. |
+| 2503 | Admin › Badges | Give both days of a limited edition, or neither. | Укажи оба дня ограниченного выпуска или ни одного. |
+| 2504 | Admin › Badges | A limited edition's last day is at least 7 days after its first. | Последний день ограниченного выпуска — не раньше чем через 7 дней после первого. |
+| 2505 | Admin › Badges | Once published, what earns it and what it pays can't change, and it can't be deleted. | После публикации нельзя изменить, за что его дают и что он приносит, и его нельзя удалить. |
+| 2506 | Admin › Badges | That didn't save. Check your connection and try again. | Не сохранилось. Проверь соединение и попробуй снова. |
+| 2507 | Admin › Challenges | Challenges | Вызовы |
+| 2508 | Admin › Challenges | Add a challenge | Добавить вызов |
+| 2509 | Admin › Challenges | No official challenges yet. | Официальных вызовов пока нет. |
+| 2510 | Admin › Challenges | New challenge | Новый вызов |
+| 2511 | Admin › Challenges | Challenge | Вызов |
+| 2512 | Admin › Challenges | This challenge isn't there any more. | Этого вызова больше нет. |
+| 2513 | Admin › Challenges | Challenge saved. | Вызов сохранён. |
+| 2514 | Admin › Challenges | Challenge deleted. | Вызов удалён. |
+| 2515 | Admin › Challenges | Save challenge | Сохранить вызов |
+| 2516 | Admin › Challenges | A goal for everyone, never a race: no ranking, no times, nothing for speed. One themed challenge a month. | Цель для всех, а не гонка: ни рейтинга, ни времени, ничего за скорость. Один тематический вызов в месяц. |
+| 2517 | Admin › Challenges | Published: its goal, days, points and badge stay as they are, as riders may have joined. Its words and host may change, and it may be retired. | Опубликован: цель, дни, очки и значок не меняются — райдеры уже могли присоединиться. Тексты и организатора можно менять, а вызов можно снять. |
+| 2518 | Admin › Challenges | Riga days, at least 7 apart. What riders did between them counts, also before they join. | Дни по рижскому времени, не меньше 7 между ними. Засчитывается сделанное между ними, в том числе до присоединения. |
+| 2519 | Admin › Challenges | 0, or 25 to 500. | 0 или от 25 до 500. |
+| 2520 | Admin › Challenges | Only badges earned for finishing an official challenge (Admin › Badges). | Только значки за прохождение официального вызова (Admin › Значки). |
+| 2521 | Admin › Challenges | No badge | Без значка |
+| 2522 | Admin › Challenges | No host | Без организатора |
+| 2523 | Admin › Challenges | Named on the challenge while the partner is published. No prizes yet. | Указан в вызове, пока партнёр опубликован. Призов пока нет. |
+| 2524 | Admin › Challenges | Title in {{language}} | Название ({{language}}) |
+| 2525 | Admin › Challenges | Summary in {{language}} | Описание ({{language}}) |
+| 2526 | Admin › Challenges | Goal | Цель |
+| 2527 | Admin › Challenges | Badge | Значок |
+| 2528 | Admin › Challenges | Host | Организатор |
+| 2529 | Admin › Challenges | Completed quests in a theme | Пройденные квесты темы |
+| 2530 | Admin › Challenges | Completed quests | Пройденные квесты |
+| 2531 | Admin › Challenges | Check-ins | Отметки |
+| 2532 | Admin › Challenges | Recorded km | Записанные км |
+| 2533 | Admin › Challenges | Give the title in English and Latvian, up to 60 characters. | Укажи название на английском и латышском, до 60 символов. |
+| 2534 | Admin › Challenges | Give the summary in English and Latvian, up to 300 characters. | Укажи описание на английском и латышском, до 300 символов. |
+| 2535 | Admin › Challenges | The goal goes from 1 to 100 000. | Цель — от 1 до 100 000. |
+| 2536 | Admin › Challenges | Pick the theme. | Выбери тему. |
+| 2537 | Admin › Challenges | Points are 0, or 25 to 500. | Очки: 0 или от 25 до 500. |
+| 2538 | Admin › Challenges | Pick both days, at least 7 apart. | Выбери оба дня, не меньше 7 между ними. |
+| 2539 | Admin › Challenges | Once published, its goal, days, points and badge can't change, and it can't be deleted. | После публикации нельзя изменить цель, дни, очки и значок, и вызов нельзя удалить. |
+| 2540 | Admin › Challenges | That didn't save. Check your connection and try again. | Не сохранилось. Проверь соединение и попробуй снова. |
+| 2541 | Admin › Pitstop categories | Pitstop categories | Категории пит-стопа |
+| 2542 | Admin › Pitstop categories | Pitstop › Services lists them in this order. One with neither partners nor OpenStreetMap places isn't listed. | Пит-стоп › Услуги показывает их в этом порядке. Категория без партнёров и без мест из OpenStreetMap не показывается. |
+| 2543 | Admin › Pitstop categories | Add category | Добавить категорию |
+| 2544 | Admin › Pitstop categories | New category | Новая категория |
+| 2545 | Admin › Pitstop categories | Edit category | Изменить категорию |
+| 2546 | Admin › Pitstop categories | This category isn't there any more. | Этой категории больше нет. |
+| 2547 | Admin › Pitstop categories | Save category | Сохранить категорию |
+| 2548 | Admin › Pitstop categories | Category saved. | Категория сохранена. |
+| 2549 | Admin › Pitstop categories | Delete category | Удалить категорию |
+| 2550 | Admin › Pitstop categories | Category deleted. | Категория удалена. |
+| 2551 | Admin › Pitstop categories | Hidden | Скрыта |
+| 2552 | Admin › Pitstop categories | Riders don't see it in Pitstop. Its partners' own pages still open. | Райдеры не видят её в пит-стопе. Страницы её партнёров всё равно открываются. |
+| 2553 | Admin › Pitstop categories | Riders don't see it in Pitstop. The breakdown help still uses its partners, so it can't be deleted. | Райдеры не видят её в пит-стопе. Помощь при поломке всё равно использует её партнёров, поэтому удалить её нельзя. |
+| 2554 | Admin › Pitstop categories | While it has no partners, places from OpenStreetMap fill it. | Пока в ней нет партнёров, её заполняют места из OpenStreetMap. |
+| 2555 | Admin › Pitstop categories | A category with partners can't be deleted, drafts included. Move its partners first, or hide it. | Категорию с партнёрами удалить нельзя, даже если это черновики. Сначала перенеси партнёров или скрой категорию. |
+| 2556 | Admin › Pitstop categories | Save the category first, then add its cover. | Сначала сохрани категорию, потом добавь обложку. |
+| 2557 | Admin › Audit log | Audit log | Журнал изменений |
+| 2558 | Admin › Audit log | What staff changed, and each reported photo a moderator opened. Nobody can edit it; entries are kept for 24 months. | Что меняла команда и какие фото из жалоб открывали модераторы. Исправить его не может никто; записи хранятся 24 месяца. |
+| 2559 | Admin › Audit log | Nothing has been changed yet. | Пока ничего не меняли. |
+| 2560 | Admin › Audit log | Added | Добавлено |
+| 2561 | Admin › Audit log | Changed | Изменено |
+| 2562 | Admin › Audit log | Deleted | Удалено |
+| 2563 | Admin › Audit log | Opened | Открыто |
+| 2564 | Admin › Audit log | You | Ты |
+| 2565 | Admin › Audit log | Dashboard, a job or a deleted account | Панель, автоматическая задача или удалённый аккаунт |
+| 2566 | Admin › Audit log | Details | Подробнее |
+| 2567 | Admin › Audit log | Show older | Показать старые |
+| 2568 | Admin › Reports | Reports | Жалобы |
+| 2569 | Admin › Reports | Open reports, oldest first. Who reported is never shown. | Нерассмотренные жалобы, сначала старые. Кто пожаловался, не показывается. |
+| 2570 | Admin › Reports | No reports waiting. | Нет жалоб на рассмотрение. |
+| 2571 | Admin › Reports | Profile | Профиль |
+| 2572 | Admin › Reports | Ride-out | Выезд |
+| 2573 | Admin › Reports | Other | Другое |
+| 2574 | Admin › Reports | Group | Группа |
+| 2575 | Admin › Reports | Message | Сообщение |
+| 2576 | Admin › Reports | Name when reported: {{name}} | Имя на момент жалобы: {{name}} |
+| 2577 | Admin › Reports | Ride-out: {{destination}}, {{date}} | Выезд: {{destination}}, {{date}} |
+| 2578 | Admin › Reports | Ride-out note: {{note}} | Заметка к выезду: {{note}} |
+| 2579 | Admin › Reports | Note with the report | Комментарий к жалобе |
+| 2580 | Admin › Reports | No note. | Без комментария. |
+| 2581 | Admin › Reports | {{count}} open report / {{count}} open reports | {{count}} открытая жалоба / {{count}} открытые жалобы / {{count}} открытых жалоб / {{count}} открытой жалобы |
+| 2582 | Admin › Reports | {{count}} earlier report / {{count}} earlier reports | {{count}} прежняя жалоба / {{count}} прежние жалобы / {{count}} прежних жалоб / {{count}} прежней жалобы |
+| 2583 | Admin › Reports | {{count}} suspension so far / {{count}} suspensions so far | {{count}} приостановка до сих пор / {{count}} приостановки до сих пор / {{count}} приостановок до сих пор / {{count}} приостановки до сих пор |
+| 2584 | Admin › Reports | Account suspended until {{date}} | Аккаунт приостановлен до {{date}} |
+| 2585 | Admin › Reports | Account suspended with no end date | Аккаунт приостановлен без срока |
+| 2586 | Admin › Reports | Dismiss | Отклонить |
+| 2587 | Admin › Reports | Tap again to dismiss | Нажми ещё раз, чтобы отклонить |
+| 2588 | Admin › Reports | Suspend… | Приостановить… |
+| 2589 | Admin › Reports | Report dismissed | Жалоба отклонена |
+| 2590 | Admin › Reports | Account suspended. The reason shows in that account. | Аккаунт приостановлен. Причина будет показана в аккаунте. |
+| 2591 | Admin › Reports | This report has already been handled. | Эта жалоба уже рассмотрена. |
+| 2592 | Admin › Reports | Group: {{name}} (its owner is named above) | Группа: {{name}} (её владелец указан выше) |
+| 2593 | Admin › Reports | Group description: {{description}} | Описание группы: {{description}} |
+| 2594 | Admin › Reports | The reporter asks for another look | Автор жалобы просит пересмотреть |
+| 2595 | Admin › Reports | Earlier: action taken | Ранее: меры приняты |
+| 2596 | Admin › Reports | Earlier: no action taken | Ранее: без мер |
+| 2597 | Admin › Reports | You decided it earlier: better left to another moderator. | Прежнее решение — твоё: лучше, чтобы пересмотрел другой модератор. |
+| 2598 | Admin › Reports | Reported: {{part}} | Жалоба на: {{part}} |
+| 2599 | Admin › Reports | The photo as reported | Фото, на которое жалуются |
+| 2600 | Admin › Reports | Reset part… | Сбросить часть… |
+| 2601 | Admin › Reports | Group chat: {{name}} | Чат группы: {{name}} |
+| 2602 | Admin › Reports | The message and up to five before it | Сообщение и до пяти перед ним |
+| 2603 | Admin › Reports | Reported | Жалоба |
+| 2604 | Admin › Reports | Delete message… | Удалить сообщение… |
+| 2605 | Admin › Reports | A location was shared (the report keeps only that) | Отправлено местоположение (в жалобе сохранено только это) |
+| 2606 | Admin › Reports | A photo | Фото |
+| 2607 | Admin › Reports | The reported photo | Фото из жалобы |
+| 2608 | Admin › Reports | The photo is no longer kept. | Фото больше не хранится. |
+| 2609 | Admin › Reports | Open the photo | Открыть фото |
+| 2610 | Admin › Reports | Close the photo | Закрыть фото |
+| 2611 | Admin › Reports | Opening it is written to the audit log. The link to it lasts a minute. | Открытие записывается в журнал аудита. Ссылка на фото действует минуту. |
+| 2612 | Admin › Suspend a rider | Suspend {{name}} | Приостановить: {{name}} |
+| 2613 | Admin › Suspend a rider | For how long | На какой срок |
+| 2614 | Admin › Suspend a rider | {{count}} day / {{count}} days | {{count}} день / {{count}} дня / {{count}} дней / {{count}} дня |
+| 2615 | Admin › Suspend a rider | No end date | Без срока |
+| 2616 | Admin › Suspend a rider | Reason, shown in their account | Причина (будет показана в аккаунте) |
+| 2617 | Admin › Suspend a rider | Say plainly what was wrong. Don't say who reported. | Ясно напиши, что было не так. Не называй, кто пожаловался. |
+| 2618 | Admin › Suspend a rider | Suspend | Приостановить |
+| 2619 | Admin › Suspend a rider | Cancel | Отмена |
+| 2620 | Admin › Suspended accounts | Suspended accounts | Приостановленные аккаунты |
+| 2621 | Admin › Suspended accounts | No account is suspended. | Нет приостановленных аккаунтов. |
+| 2622 | Admin › Suspended accounts | Since {{date}} | С {{date}} |
+| 2623 | Admin › Suspended accounts | Your decision | Твоё решение |
+| 2624 | Admin › Suspended accounts | This is your decision. If you can, let someone else review it. | Это твоё решение. Если можно, пусть его пересмотрит кто-то другой. |
+| 2625 | Admin › Suspended accounts | Asks for a review | Просит пересмотреть |
+| 2626 | Admin › Suspended accounts | Keep it | Оставить в силе |
+| 2627 | Admin › Suspended accounts | Lift it | Снять приостановку |
+| 2628 | Admin › Suspended accounts | Lift early | Снять досрочно |
+| 2629 | Admin › Suspended accounts | Tap again to lift | Нажми ещё раз, чтобы снять |
+| 2630 | Admin › Suspended accounts | Kept. They are told. | Оставлено в силе. Уведомление отправлено. |
+| 2631 | Admin › Suspended accounts | Lifted. They are told. | Приостановка снята. Уведомление отправлено. |
+| 2632 | Admin › Suspended accounts | Review answered: kept | Пересмотрено: оставлено в силе |
+| 2633 | Admin › Suspended accounts | This was already answered, or the suspension has ended. | На это уже ответили, или приостановка закончилась. |
+| 2634 | Admin › Reset part of a group | Reset part of the group | Сбросить часть группы |
+| 2635 | Admin › Reset part of a group | Which part | Какую часть |
+| 2636 | Admin › Reset part of a group | Name | Название |
+| 2637 | Admin › Reset part of a group | Description | Описание |
+| 2638 | Admin › Reset part of a group | Photo | Фото |
+| 2639 | Admin › Reset part of a group | The name becomes neutral (# and six characters); the owner can rename the group. | Название станет нейтральным (# и шесть символов); владелец может переименовать группу. |
+| 2640 | Admin › Reset part of a group | The description goes. | Описание будет удалено. |
+| 2641 | Admin › Reset part of a group | The photo comes down; the group shows its initials. | Фото будет убрано; у группы будут видны инициалы. |
+| 2642 | Admin › Reset part of a group | Why (shown to the group's owner) | Почему (увидит владелец группы) |
+| 2643 | Admin › Reset part of a group | The owner can ask once for a review. | Владелец может один раз попросить пересмотреть. |
+| 2644 | Admin › Reset part of a group | Reset | Сбросить |
+| 2645 | Admin › Reset part of a group | Reset. The owner is told. | Сброшено. Владельцу сообщили. |
+| 2646 | Admin › Group changes to review | Group changes to review | Изменения групп на пересмотр |
+| 2647 | Admin › Group changes to review | Group: {{name}} | Группа: {{name}} |
+| 2648 | Admin › Group changes to review | Before: {{before}} | Было: {{before}} |
+| 2649 | Admin › Group changes to review | the earlier photo | прежнее фото |
+| 2650 | Admin › Group changes to review | nothing | ничего |
+| 2651 | Admin › Group changes to review | Reason: {{reason}} | Причина: {{reason}} |
+| 2652 | Admin › Group changes to review | The owner's words | Слова владельца |
+| 2653 | Admin › Group changes to review | You made this change: better left to another moderator. | Это изменение сделано тобой: лучше, чтобы пересмотрел другой модератор. |
+| 2654 | Admin › Group changes to review | Keep the change | Оставить изменение |
+| 2655 | Admin › Group changes to review | Put it back | Вернуть как было |
+| 2656 | Admin › Group changes to review | Kept. The owner is told. | Оставлено. Владельцу сообщили. |
+| 2657 | Admin › Group changes to review | Put back. The owner is told. | Возвращено. Владельцу сообщили. |
+| 2658 | Admin › Group changes to review | This review was answered already. | На этот пересмотр уже ответили. |
+| 2659 | Admin › Delete a message | Delete the reported message | Удалить сообщение, на которое пожаловались |
+| 2660 | Admin › Delete a message | Its text goes for everyone in the chat, which shows it as removed by a moderator. | Его текст исчезнет у всех в чате, и там будет видно, что его удалил модератор. |
+| 2661 | Admin › Delete a message | Why (shown to the message's writer) | Почему (увидит автор сообщения) |
+| 2662 | Admin › Delete a message | The writer can ask once for a review. | Автор может один раз попросить пересмотреть. |
+| 2663 | Admin › Delete a message | Delete | Удалить |
+| 2664 | Admin › Delete a message | Deleted. The writer is told. | Удалено. Автору сообщили. |
+| 2665 | Admin › Delete a message | Its writer had deleted it already. | Автор уже удалил его сам. |
+| 2666 | Admin › Deleted messages to review | Deleted messages to review | Удалённые сообщения на пересмотр |
+| 2667 | Admin › Deleted messages to review | The message, as it was reported | Сообщение, как на него пожаловались |
+| 2668 | Admin › Deleted messages to review | Its copy went with the report, so it can only be kept. | Его копия исчезла вместе с жалобой, поэтому его можно только оставить удалённым. |
+| 2669 | Admin › Deleted messages to review | The writer's words | Слова автора |
+| 2670 | Admin › Deleted messages to review | You deleted it: better left to another moderator. | Это удаление твоё: лучше, чтобы пересмотрел другой модератор. |
+| 2671 | Admin › Deleted messages to review | Keep it deleted | Оставить удалённым |
+| 2672 | Admin › Deleted messages to review | Put it back | Вернуть |
+| 2673 | Admin › Deleted messages to review | Kept. The writer is told. | Оставлено. Автору сообщили. |
+| 2674 | Admin › Deleted messages to review | Put back. The writer is told. | Возвращено. Автору сообщили. |
+| 2675 | Admin › Deleted messages to review | There's no copy to put back, so it stays deleted. The writer is told. | Нечего вернуть, поэтому сообщение остаётся удалённым. Автору сообщили. |
+| 2676 | Admin › Deleted messages to review | This review was answered already. | На эту просьбу уже ответили. |
+| 2677 | Admin › Check-ins to review | Check-ins to review | Отметки на проверку |
+| 2678 | Admin › Check-ins to review | These quests wait because a check-in looked unlikely. Look at the check-ins and their photos, then approve the quest (it pays its points) or reject it with a reason the rider sees. | Эти квесты ждут, потому что одна из отметок выглядела маловероятной. Посмотри отметки и их фото, затем одобри квест (он даёт свои очки) или отклони его с причиной, которую увидит райдер. |
+| 2679 | Admin › Check-ins to review | {{title}} · {{count}} point / {{title}} · {{count}} points | {{title}} · {{count}} очко / {{title}} · {{count}} очка / {{title}} · {{count}} очков / {{title}} · {{count}} очка |
+| 2680 | Admin › Check-ins to review | {{distance}} m from the stop, accurate to {{accuracy}} m | {{distance}} м от точки, точность {{accuracy}} м |
+| 2681 | Admin › Check-ins to review | Travel: {{km}} km from the rider's previous check-in, {{minutes}} min before | Путь: {{km}} км от предыдущей отметки райдера, за {{minutes}} мин до неё |
+| 2682 | Admin › Check-ins to review | Travel: unlikely after the rider's previous check-in | Путь: маловероятен после предыдущей отметки райдера |
+| 2683 | Admin › Check-ins to review | Approve | Одобрить |
+| 2684 | Admin › Check-ins to review | Approve: it pays its points | Одобрить: квест даёт свои очки |
+| 2685 | Admin › Check-ins to review | Reject… | Отклонить… |
+| 2686 | Admin › Check-ins to review | Reject | Отклонить |
+| 2687 | Admin › Check-ins to review | Cancel | Отмена |
+| 2688 | Admin › Check-ins to review | Why (the rider sees this) | Почему (это увидит райдер) |
+| 2689 | Admin › Check-ins to review | The rider can then check in again at these stops. | Тогда райдер сможет отметиться на этих точках ещё раз. |
+| 2690 | Admin › Check-ins to review | Approved. The quest pays its points. | Одобрено. Квест даёт свои очки. |
+| 2691 | Admin › Check-ins to review | Rejected. The rider sees why. | Отклонено. Райдер увидит причину. |
+| 2692 | Admin › Check-ins to review | Already decided by someone else. | Уже решено кем-то другим. |
+| 2693 | Admin › Check-ins to review | Your quest is stuck in review | Твой квест застрял на проверке |
+| 2694 | Admin › Check-ins to review | Waiting for review: {{quests}}. Nobody reviews their own quest, and no other moderator can do it now. Add a second moderator, or ask yours to set up the authenticator app. | Ждёт проверки: {{quests}}. Свой квест никто не проверяет сам, а другого модератора, который может это сделать, сейчас нет. Добавь второго модератора или попроси своего настроить приложение-аутентификатор. |
+| 2695 | Admin › Record | Record | Запись поездок |
+| 2696 | Admin › Record | Record open to everyone | Запись открыта всем |
+| 2697 | Admin › Record | On: every signed-in rider can record rides. | Включено: записывать поездки может каждый вошедший райдер. |
+| 2698 | Admin › Record | Off: only admins can record rides. A ride already being recorded can still be saved. | Выключено: записывать поездки могут только администраторы. Начатую запись всё равно можно сохранить. |
+| 2699 | Admin, status | Draft | Черновик |
+| 2700 | Admin, status | Published | Опубликован |
+| 2701 | Admin, status | Hidden | Скрыт |

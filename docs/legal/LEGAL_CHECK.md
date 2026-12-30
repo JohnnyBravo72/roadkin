@@ -21,6 +21,7 @@ For the lawyer (February 2027), with the drafts [PRIVACY_POLICY.md](PRIVACY_POLI
 7. **After an account is deleted**, the staff log keeps entries for up to 24 months, and an entry can still hold what was changed. Is that proportionate?
 8. **Storage on the phone**: is all of it "strictly necessary", so that no consent banner is needed?
 9. **Location pins and chat photos**: consent at each share, the 3-hour limit, who sees a pin in a group, other people in photos, and special-category data by chance.
+10. **A copy of one's data** (GDPR Articles 15 and 20): must riders be able to download it in the app when the beta opens, or is it enough that they ask by email and we answer within a month? Today Help says how to ask by email, and the app has no download. If email is enough: which form must the copy have, and how do we check who is asking?
 
 ## Terms, content and moderation
 

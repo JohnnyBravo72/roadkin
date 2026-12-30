@@ -71,7 +71,10 @@ function QuestLists() {
                   <b>
                     <Icon name={theme.icon as IconName} /> {theme.name[lang] ?? theme.name.en}
                   </b>
-                  <small>{t(`partners.statuses.${theme.status}`)}</small>
+                  <small>
+                    {t(`partners.statuses.${theme.status}`)}
+                    {theme.testersOnly ? ` · ${t('admin.testersOnly.label')}` : ''}
+                  </small>
                 </Link>
               </li>
             ))}

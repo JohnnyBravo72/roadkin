@@ -20,6 +20,7 @@ const QUESTIONS = [
   'push',
   'riding',
   'report',
+  'copy',
   'delete',
 ] as const
 
@@ -60,7 +61,7 @@ export function SupportScreen() {
               <span>{t(`settings.help.q.${key}.q`)}</span>
               <Icon name="next" />
             </summary>
-            <p>{t(`settings.help.q.${key}.a`)}</p>
+            <p>{t(`settings.help.q.${key}.a`, { email: SUPPORT_EMAIL })}</p>
           </details>
         ))}
       </div>

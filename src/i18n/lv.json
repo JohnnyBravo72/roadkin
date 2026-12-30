@@ -106,19 +106,19 @@
     "showPassword": "Rādīt paroli",
     "hidePassword": "Slēpt paroli",
     "code": "Kods no e-pasta",
-    "signIn": "Pieteikties un braukt",
+    "signIn": "Pierakstīties un braukt",
     "forgot": "Aizmirsi paroli?",
-    "useCode": "Sūtīt pieteikšanās kodu uz e-pastu",
+    "useCode": "Sūtīt pierakstīšanās kodu uz e-pastu",
     "createAccount": "Izveidot kontu",
     "haveAccount": "Jau ir konts?",
-    "signInLink": "Pieteikties",
-    "back": "Atpakaļ uz pieteikšanos",
+    "signInLink": "Pierakstīties",
+    "back": "Atpakaļ uz pierakstīšanos",
     "guest": "Turpināt kā viesis",
     "guestNote": "Viesi var paskatīties apkārt. Lai publicētu izbraucienus un pildītu misijas, vajag kontu.",
-    "offline": "Pieteikšanās prasa savienojumu. Vari turpināt kā viesis.",
+    "offline": "Pierakstīšanās prasa savienojumu. Vari turpināt kā viesis.",
     "signUpTitle": "Izveido savu kontu",
     "signUpButton": "Izveidot kontu",
-    "codeRequestTitle": "Pieteikties ar kodu",
+    "codeRequestTitle": "Pierakstīties ar kodu",
     "codeRequestIntro": "Nosūtīsim kodu uz e-pastu. Parole nav vajadzīga.",
     "sendCode": "Sūtīt kodu",
     "codeTitle": "Pārbaudi e-pastu",
@@ -129,12 +129,12 @@
     "codeSentAgain": "Jauns kods nosūtīts.",
     "otherEmail": "Izmantot citu e-pastu",
     "noCode": "Nav koda pēc dažām minūtēm? Pārbaudi mēstuļu mapi.",
-    "noCodeSignUp": "Nav koda pēc dažām minūtēm? Pārbaudi mēstuļu mapi. Ja šim e-pastam jau ir RoadKin konts (piemēram, caur Google), kodu nesūtām: piesakies.",
-    "signInInstead": "Tā vietā pieteikties",
+    "noCodeSignUp": "Nav koda pēc dažām minūtēm? Pārbaudi mēstuļu mapi. Ja šim e-pastam jau ir RoadKin konts (piemēram, caur Google), kodu nesūtām: pieraksties.",
+    "signInInstead": "Tā vietā pierakstīties",
     "resetTitle": "Atjauno paroli",
     "resetIntro": "Nosūtīsim uz e-pastu kodu, ar kuru varēsi izvēlēties jaunu paroli.",
     "resetCodeIntro": "Nosūtījām kodu uz {{email}}. Ievadi to un izvēlies jaunu paroli.",
-    "resetButton": "Saglabāt un pieteikties",
+    "resetButton": "Saglabāt un pierakstīties",
     "noCodeReset": "Nav koda pēc dažām minūtēm? Pārbaudi mēstuļu mapi un adresi vai mēģini vēlāk. Kodu sūtām tikai uz e-pastu, kuram ir RoadKin konts.",
     "passwordChanged": "Parole nomainīta. Laipni lūgts atpakaļ.",
     "passwordNotSaved": "Jaunā parole netika saglabāta. To vari iestatīt, atjaunojot paroli.",
@@ -152,18 +152,18 @@
       "samePassword": "Šī ir tava pašreizējā parole. Izvēlies jaunu.",
       "emailNotAllowed": "Uz šo adresi vēl nevaram sūtīt e-pastu: RoadKin vēl tiek testēts.",
       "invalidEmail": "Pārbaudi e-pasta adresi.",
-      "unavailable": "Šis pieteikšanās veids pašlaik nav pieejams.",
+      "unavailable": "Šis pierakstīšanās veids pašlaik nav pieejams.",
       "network": "Nav savienojuma. Pārbaudi internetu un mēģini vēlreiz.",
       "unknown": "Kaut kas nogāja greizi. Mēģini vēlreiz.",
-      "google": "Pieteikšanās ar Google netika pabeigta. Mēģini vēlreiz.",
-      "googleExpired": "Šī Google pieteikšanās bija novecojusi vai jau izmantota. Mēģini vēlreiz.",
+      "google": "Pierakstīšanās ar Google netika pabeigta. Mēģini vēlreiz.",
+      "googleExpired": "Šī Google pierakstīšanās bija novecojusi vai jau izmantota. Mēģini vēlreiz.",
       "enterName": "Ievadi savu vārdu."
     },
     "account": {
-      "signedInAs": "Pieteicies kā {{email}}",
-      "signedIn": "Pieteicies",
+      "signedInAs": "Pierakstījies kā {{email}}",
+      "signedIn": "Pierakstījies",
       "guest": "Tu skaties apkārt kā viesis.",
-      "signIn": "Pieteikties vai izveidot kontu",
+      "signIn": "Pierakstīties vai izveidot kontu",
       "signOut": "Izrakstīties",
       "signOutEverywhere": "Izrakstīties visās ierīcēs",
       "everywhereNote": "Citās ierīcēs izrakstīšanās notiks stundas laikā.",
@@ -186,7 +186,7 @@
     "guestAgeYoung": "RoadKin tev vēl nav paredzēts. To varēsi lietot no savas 16. dzimšanas dienas.",
     "name": "Tavs vārds",
     "nameHint": "To redz citi braucēji. Uzvārds nav vajadzīgs.",
-    "newPasswordShort": "Parole, 8+ rakstzīmes"
+    "newPasswordShort": "Parole, vismaz 8 zīmes"
   },
   "profile": {
     "title": "Rediģēt profilu",
@@ -197,8 +197,8 @@
     "noName": "Vārds vēl nav pievienots",
     "addDetails": "Pievieno savu vārdu un foto, lai citi braucēji zinātu, kas tu esi.",
     "seenByYou": "Tavu profilu redzi tikai tu un tavi draugi",
-    "seenByRiders": "Tavu profilu redz pieteikušies braucēji",
-    "signInFirst": "Piesakies, lai izveidotu savu braucēja profilu.",
+    "seenByRiders": "Tavu profilu redz pierakstījušies braucēji",
+    "signInFirst": "Pieraksties, lai izveidotu savu braucēja profilu.",
     "photo": "Foto",
     "yourPhoto": "Tavs foto",
     "noPhoto": "Foto vēl nav",
@@ -214,8 +214,8 @@
     "handleLocked": "Nākamā maiņa iespējama: {{date}}.",
     "profilePrivate": "Es un mani draugi",
     "profilePrivateHint": "Braucēji tavā draugu sarakstā redz tavu vārdu un foto.",
-    "profilePublic": "Pieteikušies braucēji",
-    "profilePublicHint": "Braucēji, kas ir pieteikušies, redz tavu vārdu un foto.",
+    "profilePublic": "Pierakstījušies braucēji",
+    "profilePublicHint": "Braucēji, kas ir pierakstījušies, redz tavu vārdu un foto.",
     "save": "Saglabāt",
     "saved": "Profils saglabāts.",
     "offline": "Saglabāšanai vajag interneta savienojumu.",
@@ -241,7 +241,7 @@
     "itemProfile": "tavs profils: vārds, segvārds un iestatījumi",
     "itemPhoto": "tavs profila foto",
     "itemBikes": "tavi motocikli ar to foto, apkopes darbiem un odometra rādījumiem",
-    "itemSignIn": "tava pieteikšanās: e-pasts un parole vai saite ar Google (pats Google konts paliek)",
+    "itemSignIn": "tava pierakstīšanās: e-pasts un parole vai saite ar Google (pats Google konts paliek)",
     "itemEverything": "viss pārējais, ko esi pievienojis RoadKin",
     "final": "To nevar atsaukt. Vēlāk vari izveidot jaunu kontu, bet nekas neatgriezīsies.",
     "word": "DZĒST",
@@ -252,8 +252,8 @@
     "keep": "Paturēt kontu",
     "offline": "Dzēšanai vajag interneta savienojumu.",
     "deleted": "Tavs konts ir izdzēsts.",
-    "sessionEnded": "Tu esi izrakstījies. Ja konts vēl pastāv, piesakies un mēģini vēlreiz.",
-    "signInFirst": "Piesakies, lai dzēstu savu kontu.",
+    "sessionEnded": "Tu esi izrakstījies. Ja konts vēl pastāv, pieraksties un mēģini vēlreiz.",
+    "signInFirst": "Pieraksties, lai dzēstu savu kontu.",
     "errors": {
       "network": "Nav savienojuma. Tavs konts joprojām ir šeit. Pārbaudi internetu un mēģini vēlreiz.",
       "unknown": "Konts netika izdzēsts. Mēģini vēlreiz."
@@ -263,8 +263,8 @@
   "kin": {
     "title": "Draugi",
     "intro": "Draugi ir braucēji, kurus pazīsti. Jūs abi redzat viens otra vārdu un foto, arī ja profils ir privāts. Sadaļā “Privātums” tu izvēlies, ko vēl draugi redz, piemēram, tavus motociklus un misijas.",
-    "signInFirst": "Piesakies, lai pievienotu pazīstamus braucējus savam draugu sarakstam.",
-    "signInToAccept": "Piesakies, lai atbildētu uz atvērto draudzības uzaicinājumu. Tas tevi šeit sagaidīs.",
+    "signInFirst": "Pieraksties, lai pievienotu pazīstamus braucējus savam draugu sarakstam.",
+    "signInToAccept": "Pieraksties, lai atbildētu uz atvērto draudzības uzaicinājumu. Tas tevi šeit sagaidīs.",
     "aRider": "Kāds braucējs",
     "offline": "Tam vajag interneta savienojumu.",
     "askOnce": {
@@ -275,7 +275,7 @@
       "handleText": "Tas redzams zem tava vārda. Paturi mūsu izveidoto vai izvēlies savu.",
       "continue": "Turpināt",
       "findTitle": "Vai braucēji var tevi atrast pēc vārda?",
-      "findText": "Ja jā, jebkurš braucējs var meklēt tavu vārdu vai segvārdu un sūtīt tev drauga pieprasījumu. Ja nē, viņiem vajag tavu pilno segvārdu, saiti vai QR kodu.",
+      "findText": "Ja jā, jebkurš braucējs var meklēt tavu vārdu vai segvārdu un sūtīt tev draudzības pieprasījumu. Ja nē, viņiem vajag tavu pilno segvārdu, saiti vai QR kodu.",
       "findYes": "Jā, atrodiet mani pēc vārda",
       "findNo": "Tikai pēc mana segvārda vai QR",
       "later": "To vari jebkurā laikā mainīt sadaļā Iestatījumi › Privātums.",
@@ -408,7 +408,7 @@
       }
     },
     "link": {
-      "signIn": "Piesakies, lai redzētu braucēju, kura saiti atvēri. Tā tevi šeit sagaidīs."
+      "signIn": "Pieraksties, lai redzētu braucēju, kura saiti atvēri. Tā tevi šeit sagaidīs."
     },
     "invite": {
       "title": "Uzaicini draugu",
@@ -465,7 +465,7 @@
       "network": "Nav savienojuma. Pārbaudi internetu un mēģini vēlreiz.",
       "unknown": "Kaut kas nogāja greizi. Mēģini vēlreiz.",
       "suspended": "Tavs konts ir apturēts, tāpēc to tagad nevar izdarīt. Sākumā redzams, kāpēc un līdz kuram laikam.",
-      "age": "Vispirms apstiprini, ka tev ir 16 vai vairāk gadu: aizver RoadKin un atver vēlreiz, un tas pajautās.",
+      "age": "Vispirms apstiprini, ka tev ir 16 vai vairāk gadu, un tad mēģini vēlreiz.",
       "staff": "Komandas locekli var apturēt tikai administrators, un pēdējo administratoru apturēt nevar."
     }
   },
@@ -857,7 +857,7 @@
         "title": "Nākamie soļi",
         "quest": "Pirmā misija tavā tuvumā",
         "questText": "Atradīsim tuvāko. Tava atrašanās vieta paliek telefonā.",
-        "looking": "Meklē tavā tuvumā…",
+        "looking": "Meklējam tavā tuvumā…",
         "inviteText": "Nosūti saiti braucējam, kuru pazīsti.",
         "hide": "Paslēpt: {{step}}"
       }
@@ -922,7 +922,7 @@
       "badgesText": "Medaļas par vietām, misijām un sezonām. Nekad par ātrumu."
     },
     "signIn": {
-      "title": "Pieteikties",
+      "title": "Pierakstīties",
       "eyebrow": "Radīts motobraucējiem",
       "heroLine1": "Atrodi savu ceļu.",
       "heroLine2": "Atrodi savējos —",
@@ -936,7 +936,7 @@
     "offline": "Lai to mainītu, vajag interneta savienojumu.",
     "account": {
       "title": "Konts un profils",
-      "login": "Pieteikšanās",
+      "login": "Pierakstīšanās",
       "loginEmail": "E-pasts",
       "loginGoogle": "Google",
       "loginBoth": "E-pasts un Google",
@@ -946,12 +946,12 @@
     "password": {
       "title": "Mainīt paroli",
       "intro": "Nosūtīsim kodu uz {{email}}. Ar to izvēlēsies jaunu paroli.",
-      "googleNote": "Tu piesakies ar Google. Ar paroli varēsi pieteikties arī ar e-pastu.",
+      "googleNote": "Tu pieraksties ar Google. Ar paroli varēsi pierakstīties arī ar e-pastu.",
       "send": "Sūtīt kodu uz e-pastu",
       "save": "Saglabāt jauno paroli",
       "changed": "Parole nomainīta.",
       "noCode": "Nav koda pēc dažām minūtēm? Pārbaudi mēstuļu mapi vai pieprasi jaunu.",
-      "signInFirst": "Piesakies, lai mainītu paroli."
+      "signInFirst": "Pieraksties, lai mainītu paroli."
     },
     "privacy": {
       "title": "Privātums",
@@ -968,7 +968,7 @@
       "directMessages": "Tiešās ziņas",
       "directMessagesHint": "Rakstīt tev var tikai draugi. Izslēgts: neviens.",
       "directMessagesFailed": "Neizdevās saglabāt. Mēģini vēlreiz.",
-      "signInFirst": "Piesakies, lai izvēlētos, kas ko redz.",
+      "signInFirst": "Pieraksties, lai izvēlētos, kas ko redz.",
       "questsNote": "Šis iestatījums nosaka, kas redz tavas misijas un nozīmītes un vai draugi redz tevi Pitstops › Tops › Braucēji. Draugu izaicinājumā, kuram piekrīti, tā braucēji vienmēr redz tavu progresu tajā.",
       "ridesNobodyHint": "Neviens cits tavus braucienus neredz",
       "ridesNote": "Draugi redz visu tavu ierakstīto braucienu datumu, kilometrus un maršrutu, kā arī motociklu, ja to atļauj sadaļa “Mani motocikli”. Laiku viņi neredz nekad. Brauciens parādās nākamajā dienā, tā maršruts redzams 30 dienas.",
@@ -985,7 +985,7 @@
         },
         "everyone": {
           "label": "Visi braucēji",
-          "hint": "Visi, kas pieteikušies RoadKin"
+          "hint": "Visi, kas pierakstījušies RoadKin"
         }
       },
       "findBy": {
@@ -1013,7 +1013,7 @@
         },
         "everyone": {
           "label": "Tie, kas redz manu profilu",
-          "hint": "Kā iestatīts sadaļā “Mans profils”: tavi draugi vai visi pieteikušies braucēji"
+          "hint": "Kā iestatīts sadaļā “Mans profils”: tavi draugi vai visi pierakstījušies braucēji"
         }
       },
       "blocked": "Bloķētie braucēji",
@@ -1159,6 +1159,10 @@
         "delete": {
           "q": "Kā dzēst kontu?",
           "a": "Iestatījumi › Konts un profils › Dzēst kontu. Tiek izdzēsts konts un viss, kas tajā ir, un to nevar atsaukt."
+        },
+        "copy": {
+          "q": "Kā saņemt savu datu kopiju?",
+          "a": "Raksti uz {{email}} no sava RoadKin konta e-pasta adreses, ka vēlies savu datu kopiju. Atbildēsim mēneša laikā. Tava medicīniskā informācija ir tikai tavā telefonā, tāpēc mums tās nav."
         }
       }
     },
@@ -1494,7 +1498,7 @@
       "closed": "Šis izbrauciens jau ir sācies vai atcelts, tāpēc to vairs nevar mainīt.",
       "notFound": "Šo izbraucienu vairs nevar atrast.",
       "suspended": "Tavs konts ir apturēts, tāpēc to tagad nevar izdarīt. Sākumā redzams, kāpēc un līdz kuram laikam.",
-      "age": "Vispirms apstiprini, ka tev ir 16 vai vairāk gadu: aizver RoadKin un atver vēlreiz, un tas pajautās."
+      "age": "Vispirms apstiprini, ka tev ir 16 vai vairāk gadu, un tad mēģini vēlreiz."
     },
     "bike": {
       "title": "Ar kuru motociklu šodien?",
@@ -2588,7 +2592,8 @@
     },
     "testersOnly": {
       "label": "Tikai testētājiem",
-      "hint": "Pēc publicēšanas to redz tikai administratori un testētāju saraksta braucēji. Neviens cits to neatradīs: ne sarakstos, ne topā, ne meklēšanā, ne ar saiti."
+      "hint": "Pēc publicēšanas to redz tikai administratori un testētāju saraksta braucēji. Neviens cits to neatradīs: ne sarakstos, ne topā, ne meklēšanā, ne ar saiti.",
+      "themeHint": "Citi braucēji neredz tēmas nosaukumu. Tās misijas, kas ir visiem, paliek redzamas."
     }
   },
   "report": {
@@ -2852,7 +2857,7 @@
       "failed": "Kaut kas nogāja greizi. Mēģini vēlreiz.",
       "again": "Mēģināt vēlreiz",
       "back": "Atpakaļ uz misiju",
-      "signIn": "Piesakies, lai atzīmētos.",
+      "signIn": "Pieraksties, lai atzīmētos.",
       "points_zero": "+{{count}} punktu",
       "points_one": "+{{count}} punkts",
       "points_other": "+{{count}} punkti",
@@ -2870,7 +2875,7 @@
       }
     },
     "progress": {
-      "signIn": "Piesakies, lai atzīmētos kontrolpunktos.",
+      "signIn": "Pieraksties, lai atzīmētos kontrolpunktos.",
       "later": "Vari turpināt citu dienu.",
       "complete": "Misija izpildīta",
       "review": "Gaida pārskatīšanu",
@@ -2931,7 +2936,7 @@
       "first": "Pirmais kontrolpunkts",
       "text": "Misija sākas šeit: aizbrauc turp un uzņem foto.",
       "here": "Esmu klāt: uzņemt foto",
-      "signIn": "Piesakies, lai sāktu"
+      "signIn": "Pieraksties, lai sāktu"
     }
   },
   "routes": {
@@ -3009,7 +3014,7 @@
     "title": "Punkti",
     "loading": "Ielādē tavus punktus…",
     "failed": "Tavi punkti neielādējās.",
-    "signIn": "Piesakies, lai misijās krātu punktus.",
+    "signIn": "Pieraksties, lai misijās krātu punktus.",
     "level": "{{number}}. līmenis",
     "levels": {
       "1": "Sānkājas zaļknābis",
@@ -3144,7 +3149,7 @@
       "gone": "Šis uzaicinājums vairs nav spēkā.",
       "suspended": "Tavs konts ir apturēts, tāpēc tagad nevari pievienoties.",
       "failed": "Neizdevās. Pārbaudi savienojumu un mēģini vēlreiz.",
-      "age": "Vispirms apstiprini, ka tev ir 16 vai vairāk gadu: aizver RoadKin un atver vēlreiz, un tas pajautās."
+      "age": "Vispirms apstiprini, ka tev ir 16 vai vairāk gadu, un tad mēģini vēlreiz."
     },
     "create": {
       "open": "Izaicināt draugus",
@@ -3174,7 +3179,7 @@
         "suspended": "Tavs konts ir apturēts, tāpēc tagad nevari nevienu izaicināt.",
         "network": "Nav savienojuma. Mēģini, kad būsi tiešsaistē.",
         "unknown": "Neizdevās. Mēģini vēlreiz.",
-        "age": "Vispirms apstiprini, ka tev ir 16 vai vairāk gadu: aizver RoadKin un atver vēlreiz, un tas pajautās."
+        "age": "Vispirms apstiprini, ka tev ir 16 vai vairāk gadu, un tad mēģini vēlreiz."
       }
     }
   },
@@ -3403,7 +3408,7 @@
   },
   "start": {
     "tagline": "Izbraucieni, misijas un palīdzība ceļā.",
-    "opening": "Atver…",
+    "opening": "Atveras…",
     "failed": "RoadKin neielādējās. Pārbaudi savienojumu.",
     "again": "Mēģināt vēlreiz"
   }

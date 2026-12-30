@@ -35,6 +35,8 @@ export interface QuestThemeFields {
   icon: string
   position: number
   status: ThemeStatus
+  /** Published, but only the tester list and admins see it; its quests stay as they are. */
+  testersOnly: boolean
 }
 
 export interface QuestTheme extends QuestThemeFields {
@@ -89,7 +91,7 @@ function texts(value: unknown): Texts {
 }
 
 // ---------- themes ----------
-const THEME_COLUMNS = 'id, slug, name, icon, position, status'
+const THEME_COLUMNS = 'id, slug, name, icon, position, status, testers_only'
 
 interface ThemeRow {
   id: string
@@ -98,6 +100,7 @@ interface ThemeRow {
   icon: string
   position: number
   status: string
+  testers_only: boolean
 }
 
 const toTheme = (row: ThemeRow): QuestTheme => ({
@@ -107,6 +110,7 @@ const toTheme = (row: ThemeRow): QuestTheme => ({
   icon: row.icon,
   position: row.position,
   status: row.status as ThemeStatus,
+  testersOnly: row.testers_only,
 })
 
 export async function adminQuestThemes(): Promise<KinApiResult<QuestTheme[]>> {
@@ -135,6 +139,7 @@ export async function saveQuestTheme(
     icon: fields.icon,
     position: fields.position,
     status: fields.status,
+    testers_only: fields.testersOnly,
   }
   const table = () => supabase().from('quest_themes')
   try {

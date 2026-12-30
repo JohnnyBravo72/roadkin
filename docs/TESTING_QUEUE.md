@@ -1056,3 +1056,10 @@ Version 0.9.53 · a phone in Latvian that never had RoadKin (or a private window
 2. Make an account: "Izveidot kontu" is in sight at once, and your name is the first thing it asks.
 3. Home greets you by name and shows two next steps. The first opens the nearest quest, and its page says where it begins. The × puts a step away for good.
 4. On an account that has no name yet: RoadKin asks for it once the next time it opens.
+
+### 100. Test content hidden, and 16 or older asked in place
+**Waiting, session 8:** step 1, before you ride the test quest. The question itself is proven by `age16.spec` and `ageQuestion.test`, the switches by `admin.spec` and `testers_only.test.sql`.
+
+Version 0.9.54 · signed out, or a private window
+
+1. Quest shows only Cape Kolka, without a theme's name; Pitstop no longer lists AB Schools. On your own account everything is still there.

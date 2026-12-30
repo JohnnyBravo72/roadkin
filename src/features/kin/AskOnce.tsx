@@ -1,11 +1,8 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/icons/Icon'
-import { deleteMyAccount } from '../../lib/api/account'
-import { signOut } from '../../lib/api/auth'
 import {
   answerFindMe,
-  confirmAge,
   saveDisplayName,
   setHandle,
   type HandleErrorKey,
@@ -27,6 +24,7 @@ import {
 // The heading and the @handle field look as on the other screens and in Edit profile.
 import '../../components/screen/Screen.css'
 import '../../screens/ProfileScreen.css'
+import { AgeSteps } from './AgeSteps'
 import { nameAsked, rememberNameAsked } from './nameAsked'
 import './AskOnce.css'
 
@@ -67,7 +65,6 @@ export function AskOnce({ profile, onDone }: AskOnceProps) {
   const [handle, setHandleText] = useState(profile.handle)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<HandleErrorKey | ProfileErrorKey | null>(null)
-  const [deleteArmed, setDeleteArmed] = useState(false)
   // 16 or older comes first and can't be closed: RoadKin isn't for anyone younger (D77).
   const closable = step !== 'age' && step !== 'young'
 
@@ -75,23 +72,6 @@ export function AskOnce({ profile, onDone }: AskOnceProps) {
     const after = steps[steps.indexOf(step) + 1]
     if (after) setStep(after)
     else onDone()
-  }
-
-  async function sayAge() {
-    setBusy(true)
-    setError(null)
-    const result = await confirmAge()
-    setBusy(false)
-    if (!result.ok) return setError(result.error)
-    next()
-  }
-
-  async function deleteAll() {
-    if (!deleteArmed) return setDeleteArmed(true)
-    setBusy(true)
-    const result = await deleteMyAccount()
-    setBusy(false)
-    if (!result.ok) setError(result.error === 'network' ? 'network' : 'unknown')
   }
 
   // Each step starts with its heading in focus, so a screen reader reads the question.
@@ -199,60 +179,12 @@ export function AskOnce({ profile, onDone }: AskOnceProps) {
           <p className="sub-head__intro">{t(`kin.askOnce.${step}Text`)}</p>
         </header>
 
-        {step === 'age' ? (
-          <div className="ask-once__body">
-            <div className="ask-once__answers">
-              <button
-                type="button"
-                className="btn btn-primary"
-                disabled={busy || !online}
-                onClick={() => void sayAge()}
-              >
-                {t('kin.askOnce.ageYes')}
-              </button>
-              <button
-                type="button"
-                className="btn btn-ghost"
-                disabled={busy}
-                onClick={() => setStep('young')}
-              >
-                {t('kin.askOnce.ageNo')}
-              </button>
-            </div>
-            <ProfileMessage error={error} />
-          </div>
-        ) : step === 'young' ? (
-          <div className="ask-once__body">
-            <button
-              type="button"
-              className={deleteArmed ? 'btn btn-danger' : 'btn btn-ghost'}
-              disabled={busy || !online}
-              aria-busy={busy}
-              onClick={() => void deleteAll()}
-            >
-              {deleteArmed ? t('kin.askOnce.youngDeleteConfirm') : t('kin.askOnce.youngDelete')}
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost"
-              disabled={busy}
-              onClick={() => void signOut('local')}
-            >
-              {t('kin.askOnce.youngSignOut')}
-            </button>
-            <button
-              type="button"
-              className="link-btn"
-              disabled={busy}
-              onClick={() => {
-                setDeleteArmed(false)
-                setStep('age')
-              }}
-            >
-              {t('kin.askOnce.youngBack')}
-            </button>
-            <ProfileMessage error={error} />
-          </div>
+        {step === 'age' || step === 'young' ? (
+          <AgeSteps
+            young={step === 'young'}
+            onYoung={(young) => setStep(young ? 'young' : 'age')}
+            onConfirmed={next}
+          />
         ) : step === 'name' ? (
           <form className="ask-once__body" noValidate onSubmit={(event) => void saveName(event)}>
             <div className="profile-field">

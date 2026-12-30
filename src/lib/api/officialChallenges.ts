@@ -29,6 +29,8 @@ export interface OfficialFields {
   startsOn: string
   endsOn: string
   status: OfficialStatus
+  /** Published, but only the tester list and admins see it. */
+  testersOnly: boolean
 }
 
 export interface OfficialChallenge extends OfficialFields {
@@ -48,7 +50,7 @@ function texts(value: unknown): Texts {
 }
 
 const COLUMNS =
-  'id, slug, title, summary, goal, goal_value, theme_id, partner_id, badge_id, points, starts_on, ends_on, status'
+  'id, slug, title, summary, goal, goal_value, theme_id, partner_id, badge_id, points, starts_on, ends_on, status, testers_only'
 
 interface Row {
   id: string
@@ -64,6 +66,7 @@ interface Row {
   starts_on: string
   ends_on: string
   status: string
+  testers_only: boolean
 }
 
 const fromRow = (row: Row): OfficialChallenge => ({
@@ -80,6 +83,7 @@ const fromRow = (row: Row): OfficialChallenge => ({
   startsOn: row.starts_on,
   endsOn: row.ends_on,
   status: row.status as OfficialStatus,
+  testersOnly: row.testers_only,
 })
 
 const toRow = (fields: OfficialFields) => ({
@@ -94,6 +98,7 @@ const toRow = (fields: OfficialFields) => ({
   starts_on: fields.startsOn,
   ends_on: fields.endsOn,
   status: fields.status,
+  testers_only: fields.testersOnly,
 })
 
 /** Every official challenge, for Admin › Challenges: the latest days first. */

@@ -75,6 +75,7 @@ function OfficialList() {
                     new Date(`${challenge.startsOn}T00:00:00Z`),
                     new Date(`${challenge.endsOn}T00:00:00Z`),
                   )}
+                  {challenge.testersOnly ? ` · ${t('admin.testersOnly.label')}` : ''}
                 </small>
               </Link>
             </li>

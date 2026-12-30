@@ -10,6 +10,7 @@ import { PwaUpdatePrompt } from '../../pwa/PwaUpdatePrompt'
 import { useOnline } from '../../pwa/useOnline'
 import { AuthProvider } from '../../features/auth/AuthProvider'
 import { KeepContacts } from '../../features/contacts/KeepContacts'
+import { AgeQuestion } from '../../features/kin/AgeQuestion'
 import { AskOnce } from '../../features/kin/AskOnce'
 import { PendingKinRedirect } from '../../features/kin/PendingKinRedirect'
 import { useAskOnce } from '../../features/kin/useAskOnce'
@@ -102,6 +103,8 @@ export function AppShell() {
                     onReselect={scrollToTop}
                   />
                 </SheetProvider>
+                {/* Beside the sheet, so it can lie above an open one. */}
+                <AgeQuestion />
               </ToastProvider>
             </RidingProvider>
           </RecordingProvider>
