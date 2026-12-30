@@ -65,6 +65,7 @@ function RouteList() {
                 <b>{route.title[lang] ?? route.title.en ?? t('admin.quests.untitled')}</b>
                 <small>
                   {t(`admin.routes.status.${route.status}`)}
+                  {route.testersOnly ? ` · ${t('admin.testersOnly.label')}` : ''}
                   {route.routeKm !== null
                     ? ` · ${t('garage.km', { km: route.routeKm.toLocaleString(i18n.language) })}`
                     : ''}

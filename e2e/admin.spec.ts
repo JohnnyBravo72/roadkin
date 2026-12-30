@@ -342,6 +342,13 @@ test("a partner's cover and photos, six at most, and Sponsored (D87, D88)", asyn
   await page.getByRole('button', { name: 'Save partner' }).click()
   await expect(page.getByText('Partner saved.')).toBeVisible()
   expect(server.partners[0]).toMatchObject({ sponsored: true, cover_path: expect.any(String) })
+
+  // Only for testers: published, but not for riders; the list says so, and it can be switched back.
+  await page.getByRole('link', { name: /Viesu nams/ }).click()
+  await page.getByRole('switch', { name: 'Only for testers' }).check()
+  await page.getByRole('button', { name: 'Save partner' }).click()
+  await expect(page.getByRole('link', { name: /Viesu nams.*Only for testers/ })).toBeVisible()
+  expect(server.partners[0]).toMatchObject({ testers_only: true })
   // Deleted, it takes its pictures with it.
   await page.getByRole('link', { name: /Viesu nams/ }).click()
   await page.getByRole('button', { name: 'Delete partner' }).click()
@@ -1052,6 +1059,91 @@ test('an admin adds an official challenge; once published its goal stays (M11 ta
   await expect(page.getByLabel('Points')).toBeDisabled()
   await expect(page.getByRole('button', { name: 'Delete draft' })).toHaveCount(0)
   expect(errors).toEqual([])
+})
+
+test('Only for testers: on a published quest, badge and route, and off again', async ({ page }) => {
+  await start(page)
+  const server = await mockAdminServer(page, 'admin', { verified: true, codeHoursAgo: 1 })
+  const id = { quest: randomUUID(), badge: randomUUID(), route: randomUUID() }
+  server.quests.push({
+    id: id.quest,
+    kind: 'thematic',
+    theme_id: 't1',
+    partner_id: null,
+    title: { en: 'Towers', lv: 'Torņi' },
+    summary: {},
+    difficulty: 'easy',
+    beginner_friendly: false,
+    in_order: true,
+    points: 100,
+    available_from: null,
+    available_until: null,
+    status: 'published',
+    route_km: null,
+    route_line: null,
+    cover_path: null,
+    replaces: null,
+    updated_at: '2026-12-30T10:00:00Z',
+    testers_only: false,
+  })
+  server.badges.push({
+    id: id.badge,
+    slug: 'towers',
+    category: 'quests',
+    name: { en: 'Tower rider', lv: 'Torņi' },
+    how: { en: 'Complete a quest.', lv: 'Pabeidz misiju.' },
+    icon: 'trophy',
+    tone: 'sun',
+    rule: 'quests',
+    threshold: 1,
+    quest_id: null,
+    theme_id: null,
+    points: 0,
+    starts_on: null,
+    ends_on: null,
+    position: 0,
+    status: 'published',
+    testers_only: false,
+  })
+  server.routes.push({
+    id: id.route,
+    title: { en: 'Coast road', lv: 'Piekrastes ceļš' },
+    summary: {},
+    kinds: [],
+    surface: 'paved',
+    learner_friendly: false,
+    quest_id: null,
+    status: 'published',
+    route_km: 20,
+    route_line: [
+      [24.105, 56.949],
+      [24.3, 57.1],
+    ],
+    start_town: null,
+    start_near: null,
+    cover_path: null,
+    updated_at: '2026-12-30T10:00:00Z',
+    testers_only: false,
+  })
+  const own = page.getByRole('switch', { name: 'Only for testers' })
+  for (const [path, save, rows, list] of [
+    [`quests/${id.quest}`, 'Save quest', () => server.quests, 'quests'],
+    [`badges/${id.badge}`, 'Save badge', () => server.badges, 'badges'],
+    [`routes/${id.route}`, 'Save route', () => server.routes, 'routes'],
+  ] as const) {
+    await page.goto(`/admin/${path}`)
+    await expect(own).not.toBeChecked()
+    await own.check()
+    await page.getByRole('button', { name: save }).click()
+    await expect.poll(() => rows()[0].testers_only).toBe(true)
+    await page.goto(`/admin/${list}`)
+    await expect(page.getByRole('link', { name: /Only for testers/ })).toBeVisible()
+    await page.goto(`/admin/${path}`)
+    await expect(own).toBeChecked()
+    await own.uncheck()
+    await page.getByRole('button', { name: save }).click()
+    await expect.poll(() => rows()[0].testers_only).toBe(false)
+  }
 })
 
 test('a moderator has no Partners', async ({ page }) => {

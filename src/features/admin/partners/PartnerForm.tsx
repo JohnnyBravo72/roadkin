@@ -22,6 +22,7 @@ import {
   type PartnerFieldError,
 } from './partnerFields'
 import { inLanguage } from '../../quests/questText'
+import { TestersOnlySwitch } from '../TestersOnlySwitch'
 import { PartnerLogo } from './PartnerLogo'
 import { PartnerPlaces } from './PartnerPlaces'
 
@@ -36,13 +37,25 @@ const EMPTY: PartnerFields = {
   languages: [],
   status: 'draft',
   sponsored: false,
+  testersOnly: false,
 }
 
 /** The fields the form saves: the logo is saved on its own (PartnerLogo). */
 function fieldsOf(partner: Partner): PartnerFields {
-  const { category, name, description, website, phone, email, languages, status, sponsored } =
-    partner
-  return { category, name, description, website, phone, email, languages, status, sponsored }
+  const { category, name, description, website, phone, email, languages, status } = partner
+  const { sponsored, testersOnly } = partner
+  return {
+    category,
+    name,
+    description,
+    website,
+    phone,
+    email,
+    languages,
+    status,
+    sponsored,
+    testersOnly,
+  }
 }
 
 /**
@@ -236,6 +249,11 @@ export function PartnerForm({
           onChange={(sponsored) => set({ sponsored })}
         />
       </div>
+      <TestersOnlySwitch
+        checked={fields.testersOnly}
+        disabled={busy}
+        onChange={(testersOnly) => set({ testersOnly })}
+      />
       {error ? (
         <p className="form-msg" role="alert">
           <Icon name="alert" />

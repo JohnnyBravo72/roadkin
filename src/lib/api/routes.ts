@@ -24,6 +24,8 @@ export interface RouteFields {
   learnerFriendly: boolean
   /** The quest that runs on it, if any. */
   questId: string | null
+  /** Published, but only the tester list and admins see it. */
+  testersOnly: boolean
 }
 
 export interface Route extends RouteFields {
@@ -52,7 +54,7 @@ function texts(value: unknown): Texts {
 
 // route_line is a computed column (supabase/migrations/*_routes.sql).
 const ROUTE_COLUMNS: string =
-  'id, title, summary, kinds, surface, learner_friendly, quest_id, status, route_km, route_line, start_town, start_near, cover_path, updated_at'
+  'id, title, summary, kinds, surface, learner_friendly, quest_id, status, route_km, route_line, start_town, start_near, cover_path, updated_at, testers_only'
 
 interface RouteRow {
   id: string
@@ -69,6 +71,7 @@ interface RouteRow {
   start_near: boolean | null
   cover_path: string | null
   updated_at: string
+  testers_only: boolean
 }
 
 const toRoute = (row: RouteRow): Route => ({
@@ -81,6 +84,7 @@ const toRoute = (row: RouteRow): Route => ({
   surface: row.surface as Surface,
   learnerFriendly: row.learner_friendly,
   questId: row.quest_id,
+  testersOnly: row.testers_only === true,
   status: row.status as RouteStatus,
   routeKm: row.route_km === null ? null : Number(row.route_km),
   routeLine: row.route_line ?? null,
@@ -129,6 +133,7 @@ const routeRow = (fields: RouteFields) => ({
   surface: fields.surface,
   learner_friendly: fields.learnerFriendly,
   quest_id: fields.questId,
+  testers_only: fields.testersOnly,
 })
 
 /**

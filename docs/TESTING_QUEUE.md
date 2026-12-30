@@ -1039,3 +1039,10 @@ Version 0.9.51 · the two phones of session 4
 
 1. While B is suspended for the day: on B, change the bike's model and add a photo to it. Both are refused with the reason. Delete a photo: that works.
 2. On the admin account: Settings › Delete account says that RoadKin has no other active admin, and there is nothing to confirm.
+
+### 98. Only for testers
+**Waiting, session 8:** step 1, before you ride the test quest. The rest is proven by `testers_only.test.sql` and `admin.spec`.
+
+Version 0.9.52 · your own phone and one signed out (or a private window)
+
+1. Signed out: Quest, Pitstop and Pitstop's Top show none of the test quests, badges or the test instructor, and a test quest's address says it can't be opened. On your own account they are all still there.

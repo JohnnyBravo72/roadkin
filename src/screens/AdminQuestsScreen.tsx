@@ -95,6 +95,7 @@ function QuestLists() {
                   <small>
                     {t(`admin.quests.kinds.${quest.kind}`)} ·{' '}
                     {t(`admin.quests.status.${quest.status}`)}
+                    {quest.testersOnly ? ` · ${t('admin.testersOnly.label')}` : ''}
                   </small>
                 </Link>
               </li>

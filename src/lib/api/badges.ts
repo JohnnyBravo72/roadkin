@@ -82,6 +82,8 @@ export interface BadgeFields {
   endsOn: string | null
   position: number
   status: BadgeStatus
+  /** Published, but only the tester list and admins see it. */
+  testersOnly: boolean
 }
 
 export interface Badge extends BadgeFields {
@@ -101,7 +103,7 @@ function texts(value: unknown): Texts {
 }
 
 const COLUMNS =
-  'id, slug, category, name, how, icon, tone, rule, threshold, quest_id, theme_id, points, starts_on, ends_on, position, status'
+  'id, slug, category, name, how, icon, tone, rule, threshold, quest_id, theme_id, points, starts_on, ends_on, position, status, testers_only'
 
 interface BadgeRow {
   id: string
@@ -120,6 +122,7 @@ interface BadgeRow {
   ends_on: string | null
   position: number
   status: string
+  testers_only: boolean
 }
 
 const toBadge = (row: BadgeRow): Badge => ({
@@ -139,6 +142,7 @@ const toBadge = (row: BadgeRow): Badge => ({
   endsOn: row.ends_on,
   position: row.position,
   status: row.status as BadgeStatus,
+  testersOnly: row.testers_only === true,
 })
 
 const toRow = (fields: BadgeFields) => ({
@@ -156,6 +160,7 @@ const toRow = (fields: BadgeFields) => ({
   ends_on: fields.endsOn,
   position: fields.position,
   status: fields.status,
+  testers_only: fields.testersOnly,
 })
 
 /** Every badge, for Admin › Badges: limited editions by their days, then the rest in order. */

@@ -14,6 +14,7 @@ const quest: QuestFields = {
   points: 100,
   availableFrom: null,
   availableUntil: null,
+  testersOnly: false,
 }
 const theme: QuestThemeFields = {
   name: { en: 'Coast', lv: 'Piekraste' },

@@ -210,3 +210,10 @@ Everything new in Latvian since the approval of 28 December 2026. New texts to r
 | 155 | Garage, a suspended rider | Your account is suspended, so you can't add or change bikes and photos now. You can still delete them. | Tavs konts ir apturēts, tāpēc motociklus un foto tagad nevar pievienot vai mainīt. Dzēst tos vari. |
 | 156 | Home, the suspension card | Until then you can't post or join ride-outs, send friend requests or invites, or change what others see: your name, nickname, photo and bikes. You can still read, leave, decline, block, report and delete what is yours, and SOS always works. | Līdz tam tu nevari publicēt izbraucienus vai tiem pievienoties, sūtīt draudzības pieprasījumus vai ielūgumus, kā arī mainīt to, ko redz citi: vārdu, segvārdu, foto un motociklus. Tu joprojām vari lasīt, iziet, noraidīt, bloķēt, ziņot un dzēst savu saturu, un SOS vienmēr darbojas. |
 | 157 | Quest, while a review waits | Until it's decided, your photos from this quest can't be deleted: the moderator needs them to check that you were there. | Līdz lēmumam šīs misijas foto nevar izdzēst: moderatoram tie vajadzīgi, lai pārbaudītu, ka tu tur biji. |
+
+## Only for testers (30 December 2026)
+
+| # | Place | English | Latvian |
+|---|---|---|---|
+| 158 | Admin, on a quest, badge, partner or route | Only for testers | Tikai testētājiem |
+| 159 | The same, the line under it | Only admins and the riders on the tester list see it once it is published. Nobody else finds it: no lists, Top, search or links. | Pēc publicēšanas to redz tikai administratori un testētāju saraksta braucēji. Neviens cits to neatradīs: ne sarakstos, ne topā, ne meklēšanā, ne ar saiti. |

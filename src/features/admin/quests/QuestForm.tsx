@@ -15,6 +15,7 @@ import {
   type QuestTheme,
 } from '../../../lib/api/quests'
 import { useOnline } from '../../../pwa/useOnline'
+import { TestersOnlySwitch } from '../TestersOnlySwitch'
 import { questError, SUMMARY_MAX, tidyTexts, TITLE_MAX, type QuestFieldError } from './questFields'
 
 const EMPTY: QuestFields = {
@@ -30,6 +31,7 @@ const EMPTY: QuestFields = {
   points: 100,
   availableFrom: null,
   availableUntil: null,
+  testersOnly: false,
 }
 
 function fieldsOf(quest: Quest): QuestFields {
@@ -45,6 +47,7 @@ function fieldsOf(quest: Quest): QuestFields {
     points: quest.points,
     availableFrom: quest.availableFrom,
     availableUntil: quest.availableUntil,
+    testersOnly: quest.testersOnly,
   }
 }
 
@@ -285,6 +288,11 @@ export function QuestForm({
           </div>
         </div>
       ))}
+      <TestersOnlySwitch
+        checked={fields.testersOnly}
+        disabled={busy}
+        onChange={(testersOnly) => set({ testersOnly })}
+      />
       {error ? (
         <p className="form-msg" role="alert">
           <Icon name="alert" />

@@ -69,6 +69,7 @@ function BadgeLists() {
         </b>
         <small>
           {t(`admin.badges.statuses.${badge.status}`)}
+          {badge.testersOnly ? ` · ${t('admin.testersOnly.label')}` : ''}
           {badge.startsOn && badge.endsOn
             ? ` · ${day.formatRange(new Date(`${badge.startsOn}T00:00:00Z`), new Date(`${badge.endsOn}T00:00:00Z`))}`
             : ''}

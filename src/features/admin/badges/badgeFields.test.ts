@@ -17,6 +17,7 @@ const fields = (extra: Partial<BadgeFields> = {}): BadgeFields => ({
   endsOn: null,
   position: 0,
   status: 'draft',
+  testersOnly: false,
   ...extra,
 })
 

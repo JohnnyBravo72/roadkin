@@ -9,6 +9,7 @@ const fields = (change: Partial<RouteFields> = {}): RouteFields => ({
   surface: 'paved',
   learnerFriendly: false,
   questId: null,
+  testersOnly: false,
   ...change,
 })
 

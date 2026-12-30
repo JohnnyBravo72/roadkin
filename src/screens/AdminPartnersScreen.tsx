@@ -76,6 +76,7 @@ function PartnerList() {
                     i18n.language,
                   ) || partner.category}{' '}
                   · {t(`partners.statuses.${partner.status}`)}
+                  {partner.testersOnly ? ` · ${t('admin.testersOnly.label')}` : ''}
                 </small>
               </Link>
             </li>
