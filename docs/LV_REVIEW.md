@@ -1,6 +1,6 @@
 # Latvian texts to read
 
-**All 151 are read and approved** by the project owner, 29 Dec 2026, with twelve corrections, which are in the table. **152 to 184 are approved too** (30 Dec 2026, corrected: 161, 168, 176, 184). Waiting: 185 to 188.
+**All 151 are read and approved** by the project owner, 29 Dec 2026, with twelve corrections, which are in the table. **152 to 188 are approved too** (30 Dec 2026, corrected: 161, 168, 176, 184). Nothing is waiting.
 
 Everything new in Latvian since the approval of 28 December 2026. New texts to read go at the end, with the next number.
 
@@ -8,7 +8,8 @@ Everything new in Latvian since the approval of 28 December 2026. New texts to r
 - Where a text has several forms, they are for 0, 1 and more: Latvian has three, English two.
 - Not listed: the texts you wrote or approved yourself (battery saver, error screens, support), and the change from "uzdevums" to "misija".
 - "Telefons" everywhere, no longer "tālrunis" (project owner, 29 Dec 2026).
-- "Pierakstīties" for signing in, no longer "pieteikties", and "draudzības pieprasījums", no longer "drauga pieprasījums", everywhere (project owner, 30 Dec 2026). Those texts changed only in that word and aren't listed.
+- "Pierakstīties" for signing in, no longer "pieteikties", and "draudzības pieprasījums", no longer "drauga pieprasījums", everywhere (project owner, 30 Dec 2026). Those texts changed only in that word and are not listed.
+- 16 or older, the second answer: "Nē, man ir mazāk", for guests too, instead of "Nē, esmu jaunāks", which is masculine only (project owner, 30 Dec 2026).
 
 ## Start ride
 
