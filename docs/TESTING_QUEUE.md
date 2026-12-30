@@ -1031,3 +1031,11 @@ Keep RoadKin from the browser installed too: the app has no notifications yet, s
 7. Scan a friend's QR, and open the camera on a check-in: the phone asks once, then shows the picture.
 8. SOS: open the sheet and close it without sending. "Call 112" opens the phone's dialler with 112 in it: don't call.
 9. In the phone's settings, Apps › RoadKin test › Open by default: allow the web address. Now a RoadKin link from a message opens in the app.
+
+### 97. Who may change what
+**Waiting, session 4:** both steps, on the way. The rest is proven by `who_may_change.test.sql`, `checkin_review.test.sql`, `checkins.spec` and `deleteAccount.spec`.
+
+Version 0.9.51 · the two phones of session 4
+
+1. While B is suspended for the day: on B, change the bike's model and add a photo to it. Both are refused with the reason. Delete a photo: that works.
+2. On the admin account: Settings › Delete account says that RoadKin has no other active admin, and there is nothing to confirm.
