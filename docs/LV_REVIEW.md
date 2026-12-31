@@ -273,13 +273,13 @@ Everything new in Latvian since the approval of 28 December 2026. New texts to r
 | 196 | Android's notification after a long stop: title | Recording stopped | Ieraksts apstājies |
 | 197 | The same, the text | You stayed in one place for a while. Open RoadKin to save the ride. | Kādu laiku nebija kustības. Lai saglabātu braucienu, atver RoadKin. |
 
-## Notifications that stopped (0.9.59, 31 Dec 2026), waiting for the project owner
+## Notifications that stopped (0.9.59, 31 Dec 2026), approved the same day
 
 | # | Place | English | Latvian |
 |---|---|---|---|
 | 211 | Home, when notifications had been turned on here and don't come any more: title | Notifications don't work on this phone | Paziņojumi šajā telefonā nedarbojas |
-| 212 | The same, the text | You turned them on here, but this phone's registration has ended. With RoadKin closed, a friend's SOS won't reach you here. | Tie te bija ieslēgti, bet šī telefona reģistrācija ir beigusies. Kad RoadKin ir aizvērts, drauga SOS šeit nepienāks. |
-| 213 | The same, when the phone's settings block them | You turned them on here, but the phone's settings block them. With RoadKin closed, a friend's SOS won't reach you here. | Tie te bija ieslēgti, bet telefona iestatījumi tos bloķē. Kad RoadKin ir aizvērts, drauga SOS šeit nepienāks. |
+| 212 | The same, the text | You turned them on here, but this phone's registration has ended. With RoadKin closed, a friend's SOS won't reach you here. | Šeit tie bija ieslēgti, bet šī telefona reģistrācija ir beigusies. Kad RoadKin ir aizvērts, drauga SOS šajā telefonā nesaņemsi. |
+| 213 | The same, when the phone's settings block them | You turned them on here, but the phone's settings block them. With RoadKin closed, a friend's SOS won't reach you here. | Šeit tie bija ieslēgti, bet telefona iestatījumi tos bloķē. Kad RoadKin ir aizvērts, drauga SOS šajā telefonā nesaņemsi. |
 | 214 | The same, main button | Turn on again | Ieslēgt atkal |
 | 215 | The same, main button when blocked: opens Settings › Notifications | How to allow them | Kā tos atļaut |
 | 216 | The same, second button | Keep them off | Atstāt izslēgtus |
