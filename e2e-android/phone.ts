@@ -83,6 +83,8 @@ export async function tapOnScreen(
       return
     }
     const [title] = inside ? find(inside) : []
+    // Going to the home screen can close the list just after it was opened.
+    if (inside && !title) shell('cmd statusbar expand-notifications')
     const [unfold] = title
       ? find(/^Expand$/).sort((a, b) => Math.abs(a.y - title.y) - Math.abs(b.y - title.y))
       : []

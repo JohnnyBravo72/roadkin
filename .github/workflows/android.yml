@@ -127,7 +127,8 @@ jobs:
   # The same long stops as above, but every minute is a minute. By hand only.
   real_time:
     name: Long stops in real time (${{ matrix.stop }})
-    if: inputs.real_time
+    # Also when a sped-up test failed: the app is built by then, and hours aren't lost.
+    if: ${{ !cancelled() && inputs.real_time }}
     needs: apk
     runs-on: ubuntu-latest
     timeout-minutes: 300
