@@ -941,6 +941,7 @@ Newest first. The tables above hold the decisions themselves.
 
 | Date | Decided |
 |---|---|
+| 31 Dec 2026 | **No new features for now: the rule stays** (project owner). First in line afterwards is the maintenance log (RK-115), once SOS sessions 1 and 2 of TESTING_QUEUE.md have passed. In the first release nothing is left to build that doesn't wait for people, money or devices |
 | 31 Dec 2026 | **D97 approved, with (1) changed**: a ride in the Android app rests at a long stop and carries on by itself, and ends only after 3 hours without moving. Latvian texts 189 to 197 approved, 191 changed |
 | 31 Dec 2026 | **The Firebase project is open** (project owner): "RoadKin" (`roadkin-8f07d`), on the free Spark plan, for notifications in the Android app (N6). Accounts and costs: NATIVE_APP_PLAN.md |
 | 30 Dec 2026 | **N3 passed: the Android app records with the phone locked** (project owner), after a drive of 50 minutes, 17 of them locked, one reading a second, no gaps, 28.31 km. (1) Record in the app uses the phone's own recorder, for admins and the tester list; the web stays admin-only. (2) Start ride in the app no longer asks for a holder and a lit screen. (3) N6, notifications with SOS first, is prepared on Google's free plan. (4) The iPhone (N4, N5): not yet, decided in January. How Record works there: D97 |
