@@ -18,16 +18,17 @@ export interface RecorderLines {
 export interface PhoneRecorder {
   /**
    * Rejects with `code`: denied (no location permission), gpsOff, busy (another recording runs),
-   * refused, file. `quietly`: never asks for a permission. `stillMinutes`: how long without moving
-   * ends it.
+   * refused, file. `quietly`: never asks for a permission. `stillMinutes`: after how long without
+   * moving a ride rests, and the recording test ends. `rest`: it was resting when it was shut down.
    */
   start: (options: {
     resume: boolean
     quietly?: boolean
     stillMinutes?: number
+    rest?: { since: number; lat: number; lon: number }
   }) => Promise<unknown>
   stop: () => Promise<unknown>
-  /** The rider said "Keep recording": standing still is counted from now. */
+  /** The rider said "Keep recording": no more resting, and standing still is counted from now. */
   keepGoing: () => Promise<unknown>
   read: (from: number) => Promise<RecorderLines>
   clear: () => Promise<unknown>
@@ -66,6 +67,11 @@ const EVENTS: Record<string, TestEventKind> = {
   stopped: 'recorderStopped',
   refused: 'recorderRefused',
   stoodStill: 'stoodStill',
+  resting: 'resting',
+  moved: 'moved',
+  movingOn: 'movingOn',
+  keepOn: 'keepOn',
+  endedByRider: 'endedByRider',
   screenOff: 'screenOff',
   screenOn: 'screenOn',
   gpsOff: 'gpsOff',

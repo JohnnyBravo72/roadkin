@@ -42,7 +42,7 @@ public class PhoneRecorderPlugin extends Plugin {
     private static final int CHUNK = 256 * 1024;
 
     /** A ride's files start with this; the recording test's doesn't. */
-    private static final String RIDE = "ride-";
+    static final String RIDE = "ride-";
     private static final String TEST = "recording";
 
     /** Which recording the page means: the test's, or a ride's by its id. Null: no such name. */
@@ -120,6 +120,13 @@ public class PhoneRecorderPlugin extends Plugin {
             Intent recorder = new Intent(context, RecorderService.class)
                 .putExtra(RecorderService.NAME, name)
                 .putExtra(RecorderService.STILL_MINUTES, call.getInt("stillMinutes", 60));
+            JSObject rest = call.getObject("rest");
+            if (rest != null) {
+                recorder
+                    .putExtra(RecorderService.REST_SINCE, rest.optLong("since"))
+                    .putExtra(RecorderService.REST_LAT, rest.optDouble("lat"))
+                    .putExtra(RecorderService.REST_LON, rest.optDouble("lon"));
+            }
             ContextCompat.startForegroundService(context, recorder);
             call.resolve();
         } catch (RuntimeException refused) {
@@ -162,10 +169,14 @@ public class PhoneRecorderPlugin extends Plugin {
         call.resolve();
     }
 
-    /** The rider said "Keep recording": standing still is counted from now. */
+    /** The rider said "Keep recording": no more resting, and standing still is counted from now. */
     @PluginMethod
     public void keepGoing(PluginCall call) {
-        RecorderService.keepGoing();
+        String name = name(call);
+        if (name == null) return;
+        if (RecorderService.isRunning(name)) {
+            getContext().startService(new Intent(getContext(), RecorderService.class).setAction(RecorderService.KEEP));
+        }
         call.resolve();
     }
 
@@ -203,6 +214,11 @@ public class PhoneRecorderPlugin extends Plugin {
         File file = RecorderService.file(getContext(), name);
         if (file.exists()) {
             try (RandomAccessFile in = new RandomAccessFile(file, "r")) {
+                // Deleted and written anew since the last time.
+                if (in.length() < from) {
+                    from = 0;
+                    next = 0;
+                }
                 long left = in.length() - from;
                 if (left > 0) {
                     byte[] bytes = new byte[(int) Math.min(left, CHUNK)];

@@ -1163,7 +1163,9 @@
       "after": "After {{minutes}} min without moving",
       "stopNote": "Two minutes before, RoadKin asks if you are still riding. A recording always ends, so a forgotten one never runs on.",
       "pause": "Auto-pause when stopped",
-      "pauseHint": "Stops longer than a minute aren't counted as riding time."
+      "pauseHint": "Stops longer than a minute aren't counted as riding time.",
+      "rest": "Rest when you stop for",
+      "restNote": "RoadKin then checks only now and then whether you ride on, which saves battery. The ride carries on by itself, or ends after 3 hours without moving."
     }
   },
   "pwa": {
@@ -1796,6 +1798,15 @@
       "gpsOff": "Location is off on this phone, so nothing is recorded. Turn it on in the phone settings.",
       "busy": "The recording test is running, so this ride isn't recorded. Stop the test first.",
       "failed": "The phone didn't start recording. RoadKin keeps trying while it is open."
+    },
+    "rest": {
+      "title": "Resting",
+      "text": "When you ride on, this ride carries on by itself. The time you stand isn't counted. After 3 hours it ends where you stopped.",
+      "stop": "A long stop: {{time}}",
+      "ask": "Did the ride end there? What comes after it is then deleted.",
+      "end": "End the ride here",
+      "endSure": "Tap again to delete what came after",
+      "ended": "It ended by itself after 3 hours without moving. The time you stood isn't counted."
     }
   },
   "rides": {

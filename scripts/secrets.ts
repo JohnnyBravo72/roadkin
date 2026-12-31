@@ -1,10 +1,13 @@
 /**
  * Detects secrets that must never be committed or shipped (CLAUDE.md guardrail):
- * Supabase secret keys and service-role tokens. The publishable (anon) key is allowed.
+ * Supabase secret keys, service-role tokens and private keys, such as Firebase's. The publishable (anon) key is allowed.
  */
 
 /** New-style Supabase secret key: sb_secret_… */
 const SECRET_KEY = /sb_secret_[A-Za-z0-9_-]{10,}/
+
+/** A private key with its content, also inside JSON, where a new line is written \n. */
+const PRIVATE_KEY = /-----BEGIN [A-Z ]*PRIVATE KEY-----(?:\s|\\n)*[A-Za-z0-9+/]{20,}/
 
 /** Any JSON Web Token: header.payload.signature, each base64url. */
 const JWT = /eyJ[A-Za-z0-9_-]{5,}\.eyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}/g
@@ -23,6 +26,7 @@ function jwtRole(token: string): unknown {
 export function findSecrets(text: string): string[] {
   const reasons: string[] = []
   if (SECRET_KEY.test(text)) reasons.push('Supabase secret key (sb_secret_…)')
+  if (PRIVATE_KEY.test(text)) reasons.push('Private key')
   for (const match of text.matchAll(JWT)) {
     if (jwtRole(match[0]) === 'service_role') reasons.push('Supabase service_role key (JWT)')
   }

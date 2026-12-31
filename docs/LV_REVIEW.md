@@ -1,6 +1,6 @@
 # Latvian texts to read
 
-**All 151 are read and approved** by the project owner, 29 Dec 2026, with twelve corrections, which are in the table. **152 to 188 are approved too** (30 Dec 2026, corrected: 161, 168, 176, 184). **189 to 197 are waiting.**
+**All 151 are read and approved** by the project owner, 29 Dec 2026, with twelve corrections, which are in the table. **152 to 188 are approved too** (30 Dec 2026, corrected: 161, 168, 176, 184). **189 to 197 are approved too** (31 Dec 2026, 191 corrected). **198 to 210 too** (31 Dec 2026, corrected: 205, 206, 208).
 
 Everything new in Latvian since the approval of 28 December 2026. New texts to read go at the end, with the next number.
 
@@ -265,13 +265,31 @@ Everything new in Latvian since the approval of 28 December 2026. New texts to r
 |---|---|---|---|
 | 189 | Android app › Start ride, under Record this ride | Also with the phone locked, in your pocket. | Arī ar bloķētu telefonu kabatā. |
 | 190 | The same, under Just ride | Nothing is recorded. | Nekas netiek ierakstīts. |
-| 191 | The same, above the button | Lock the phone and ride. Where there is no GPS signal, that part shows as not recorded and isn't counted. | Nobloķē telefonu un brauc. Kur nav GPS signāla, šī daļa redzama kā neierakstīta un netiek skaitīta. |
+| 191 | The same, above the button | Lock the phone and ride. Where there is no GPS signal, that part shows as not recorded and isn't counted. | Nobloķē telefonu un brauc. Posms, kurā nav GPS signāla, tiek rādīts kā neierakstīts un netiek skaitīts. |
 | 192 | Android app › a ride, under Not recorded | Nothing was recorded then, for example because there was no GPS signal. Those km aren't counted. | Tobrīd nekas netika ierakstīts, piemēram, nebija GPS signāla. Šie kilometri netiek skaitīti. |
 | 193 | Android app › recording, with the phone's location off | Location is off on this phone, so nothing is recorded. Turn it on in the phone settings. | Šajā telefonā ir izslēgta atrašanās vieta, tāpēc nekas netiek ierakstīts. Ieslēdz to telefona iestatījumos. |
 | 194 | The same, while the recording test runs (team only) | The recording test is running, so this ride isn't recorded. Stop the test first. | Notiek ieraksta tests, tāpēc šis brauciens netiek ierakstīts. Vispirms apturi testu. |
 | 195 | The same, when the phone didn't start it | The phone didn't start recording. RoadKin keeps trying while it is open. | Telefons nesāka ierakstu. Kamēr RoadKin ir atvērts, tas mēģina vēlreiz. |
 | 196 | Android's notification after a long stop: title | Recording stopped | Ieraksts apstājies |
 | 197 | The same, the text | You stayed in one place for a while. Open RoadKin to save the ride. | Kādu laiku nebija kustības. Lai saglabātu braucienu, atver RoadKin. |
+
+## A long stop in the Android app (31 Dec 2026)
+
+| # | Place | English | Latvian |
+|---|---|---|---|
+| 198 | Android app › recording, a card at a long stop: heading | Resting | Pauze |
+| 199 | The same, the text | When you ride on, this ride carries on by itself. The time you stand isn't counted. After 3 hours it ends where you stopped. | Kad brauksi tālāk, šis brauciens turpināsies pats. Stāvēšanas laiks netiek skaitīts. Pēc 3 stundām tas beigsies vietā, kur apstājies. |
+| 200 | Android app › after Stop, a card for a long stop | A long stop: {{time}} | Ilga apstāšanās: {{time}} |
+| 201 | The same, the question | Did the ride end there? What comes after it is then deleted. | Vai brauciens beidzās tur? Tad viss, kas bija pēc tam, tiek dzēsts. |
+| 202 | The same, the button | End the ride here | Beigt braucienu šeit |
+| 203 | The same, the button after one tap | Tap again to delete what came after | Pieskaries vēlreiz, lai dzēstu to, kas bija pēc tam |
+| 204 | Android app › a ride that ended by itself | It ended by itself after 3 hours without moving. The time you stood isn't counted. | Brauciens beidzās pats pēc 3 stundām bez kustības. Stāvēšanas laiks netiek skaitīts. |
+| 205 | Settings › Ride and recording in the app, above "After 30 min without moving" | Rest when you stop for | Sākt pauzi |
+| 206 | The same, below the choice | RoadKin then checks only now and then whether you ride on, which saves battery. The ride carries on by itself, or ends after 3 hours without moving. | RoadKin tad tikai laiku pa laikam pārbauda, vai brauc tālāk, tā taupot akumulatoru. Brauciens turpinās pats vai beidzas pēc 3 stundām bez kustības. |
+| 207 | Android's notification while resting: title | Resting | Pauze |
+| 208 | The same, the text | Ride on and the same ride carries on. | Brauc tālāk, un šis pats brauciens turpināsies. |
+| 209 | The same, its buttons | End ride · Keep recording | Beigt braucienu · Turpināt ierakstu |
+| 210 | Android's notification after End ride | Open RoadKin to save the ride. | Lai saglabātu braucienu, atver RoadKin. |
 
 ## Notifications that stopped (0.9.59, 31 Dec 2026), approved the same day
 

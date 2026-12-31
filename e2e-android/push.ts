@@ -7,8 +7,7 @@
  */
 import { _android } from '@playwright/test'
 import { encryptMessage } from '../supabase/functions/notify/webPush.ts'
-import { setTimeout as sleep } from 'node:timers/promises'
-import { adb, ask, check, OUT, PKG, shell, until } from './phone.ts'
+import { adb, ask, check, OUT, PKG, shell, tapOnScreen, until } from './phone.ts'
 
 type Call = { sealed?: string }
 type Bridge = { nativePromise: (p: string, m: string, o?: Call) => Promise<Phone> }
@@ -53,21 +52,11 @@ check(/channel=sos/.test(ask(shown)), 'an SOS has a channel of its own')
 
 shell('input keyevent KEYCODE_HOME')
 shell('cmd statusbar expand-notifications')
-/** Where on the screen the notification is, by Android's own account of what is on it. */
-let at: RegExpExecArray | null = null
-for (let i = 0; i < 20 && !at; i++) {
-  // While the screen still moves there is nothing to read yet: then again.
-  await sleep(1000)
-  at = /text="[^"]*asks for help[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(
-    ask(
-      'rm -f /sdcard/s.xml; uiautomator dump /sdcard/s.xml >/dev/null 2>&1; cat /sdcard/s.xml || true',
-    ),
-  )
-}
-await device.screenshot({ path: `${OUT}/push-1-shown.png` })
-if (!at) throw new Error("The notification isn't on the screen")
-const [left, top, right, bottom] = at.slice(1).map(Number)
-shell(`input tap ${(left + right) / 2} ${(top + bottom) / 2}`)
+await tapOnScreen(/asks for help/, {
+  // The list opens again if the home screen closed it.
+  inside: /asks for help/,
+  shot: () => device.screenshot({ path: `${OUT}/push-1-shown.png` }),
+})
 await page.waitForURL((url) => url.pathname === '/settings/about')
 check(true, 'a tap opens its screen in the running app')
 

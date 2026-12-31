@@ -26,7 +26,7 @@ The web app stays either way: same code, and it remains the way in for new rider
 ## How it works
 - Capacitor puts the same React build inside an Android and an iPhone app. Screens, database and rules stay as they are.
 - A background location plugin reads GPS while the phone is locked. First choice: `@capacitor-community/background-geolocation` (MIT licence, free, updated 20 Dec 2026, Capacitor 9). Its known limit: in the background it hands each point to the web page, which the phone may slow down. **So points must be written to the phone's storage by native code**, and N3 tests that. If the plugin isn't reliable enough, the choice is our own small native part or Transistorsoft's paid plugin, which needs a licence for release builds (price not confirmed; ask before buying).
-- The rules stay: only a ride the rider started, stops by itself after 30–60 minutes without moving, gaps shown as gaps, no speed anywhere.
+- The rules stay: only a ride the rider started, rests after 30–60 minutes without moving and ends by itself after 3 hours, gaps shown as gaps, no speed anywhere.
 
 ### As built for the locked-phone test (0.9.41, 29 Dec 2026)
 Only what the test needs; the rest of N1 and N2 waits until it passes.
@@ -90,7 +90,9 @@ Still open, and holding nothing up: the distance against a reference, and a stop
 - **Start ride in the app** records with the phone's own recorder, from the live screen to history, map and rings. Admins and the tester list only; the web stays admin-only.
 - **A locked phone is not a gap.** Only missing readings are, and the time the recorder itself was off.
 - **Each reading goes into the ride's own file on the phone first.** A closed page, a crash or an empty battery loses nothing already recorded. Opened again, the app carries on by itself and shows the time in between as a gap.
-- **It stops by itself** after the 30 or 60 minutes the rider set, also with the phone locked. A notification without sound then says to open RoadKin, which saves the ride. Riding on after such a stop needs a new Start ride.
+- **It rests at a long stop** (0.9.60, D97 as changed on 31 Dec 2026): after the 30 or 60 minutes the rider set, GPS is read every 2 minutes, and every second for 3 minutes when the phone feels that it is moved (Android's significant motion sensor) or a reading is over 100 m away. A phone without that sensor reads GPS every minute, so there up to a minute of riding on can show as not recorded. Three readings over 300 m from the stop carry on with the same ride. After 3 hours it ends where the rider arrived, and a notification without sound says to open RoadKin. A phone shut down while resting goes on resting when RoadKin is opened. If the phone held GPS back (battery saver), a time without readings is a gap, never a rest. The processor stays on while resting; what that costs in battery isn't measured yet.
+- **A ride with a long stop and riding after it isn't saved by itself**: the rider first sees Save and "End the ride here"; the same after End ride in the notification.
+- `e2e-android/rest.ts` tests it on every push with the waiting 60 times faster, and in real time when the workflow is started by hand with `real_time`.
 - **Start ride asks for no holder and no lit screen**; that text stays on the web. The battery saver warning comes first where the phone would stop GPS.
 - How it works: ARCHITECTURE.md, Record. `e2e-android/record.ts` tests it on the emulator.
 
@@ -115,7 +117,14 @@ Built, and does nothing until the Firebase project exists. Browsers get theirs a
 - A tap opens the screen in the running app, without loading it anew, so a recording goes on.
 - Code: `PushPlugin.java`, `PushKeys.java`, `PushMessages.java`; `src/features/push/appPhone.ts`; `supabase/functions/notify/appPush.ts`. `e2e-android/push.ts` seals a message as the server does and opens it on the emulator.
 - **Missing**: Google's own part, which only a real phone can show. An app the rider has force-stopped in the phone's settings gets nothing until it is opened again: that is Android's rule.
-- **Two things from Firebase** (free Spark plan, no card, no Analytics): `google-services.json` for the app (GitHub secret `FIREBASE_ANDROID`; Google calls it not secret) and a service account key for the function (Supabase secret `FIREBASE_SERVICE_ACCOUNT`, a real secret: never in the repo or a chat).
+- **Two things from Firebase** (free Spark plan, no card, no Analytics): `google-services.json` for the app (GitHub secret `FIREBASE_ANDROID`; Google calls it not secret) and a service account key for the function (Supabase secret `FIREBASE_SERVICE_ACCOUNT`, a real secret: never in the repo or a chat, never printed). Both files are saved in `backups/firebase/`, which Git ignores, and go from there straight into the secrets. **Both are in place since 31 Dec 2026.** The first notification reached a real phone the same day, and the key file was then deleted from the computer: there is no backup, because a new key can be made at any time.
+- **If the key leaks, or may have**, replace it. It takes a few minutes, and browsers get their notifications all the while:
+  1. Firebase console › Project settings › Service accounts › **Generate new private key**. Save the file in `backups/firebase/`, the only key file there.
+  2. `npm run firebase-key` puts it into Supabase's secrets without showing it and says whether it arrived. `notify` needs no new deploy.
+  3. **Delete the old key**: Google Cloud console › the project RoadKin › IAM & Admin › Service accounts › the `firebase-adminsdk` account › Keys. Until then the leaked one still works. Its creation date tells the two apart. Passes already given out with it can last up to an hour.
+  4. Send a test notification to a phone with the app, then delete the file from the computer.
+  5. Find out where it leaked. Out of Git, a chat or a log it can't be taken back, so step 3 is what counts.
+- **What keeps it from leaking**: the function never logs it, only Google's status numbers; it is in no table, and `npm run dump:live` refuses to save a table that holds a private key; CI fails if one is committed or built into the site (`scripts/secrets.ts`).
 - With both the web app and the Android app on one phone a rider gets everything twice: turn it off in one of them, once the Android app has proven an SOS.
 
 ## Tasks: 8, plus 2 in reserve
@@ -148,7 +157,7 @@ After that, not counted: public store release, live location, crash detection, o
 | Apple Developer Program | $99 a year | As a person: the seller's name in the App Store is your own name. As an organisation: needs a legal entity, a D-U-N-S number and a website on its own domain |
 | Google Play developer account | $25 once | A personal account opened now needs 12 testers for 14 days in a row before a **public** release; the internal test track doesn't |
 | Builds | Free | GitHub's standard machines, Macs included, are free for public repositories |
-| Firebase Cloud Messaging | Free | Google account |
+| Firebase Cloud Messaging | Free | **Open since 31 Dec 2026**: project "RoadKin" (`roadkin-8f07d`), Spark plan. Owned by the project owner's own Google account; approadkin@gmail.com is being added as the second owner |
 | Test iPhone | Borrowed, or a used one | One is needed regularly, not only for one drive |
 
 **Who runs RoadKin** (a person or an organisation) is still open for the privacy policy; it decides which accounts to open.

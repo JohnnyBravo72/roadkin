@@ -8,6 +8,7 @@
  *
  * Speed is used only inside, to drop GPS jumps: nothing here returns or shows one (RK-150).
  */
+import { restedMs, type Rest } from './rest'
 import { distanceM, TRACK_RULES, type Fix } from './track'
 
 export const RIDE_RULES = {
@@ -42,6 +43,10 @@ export interface RideLog {
   jumpsInRow: number
   /** The spot the rider has stayed near, and for how long as far as was recorded. */
   still: { lat: number; lon: number; ms: number } | null
+  /** Long stops in the Android app's rides (rest.ts); `metres`: ridden before it. */
+  rests?: { from: number; to: number; metres: number }[]
+  /** The one it rests at now. */
+  rest?: Rest | null
 }
 
 export const emptyLog: RideLog = {
@@ -184,10 +189,14 @@ export function finishRide(
   points: readonly RidePoint[],
   startedAt: number,
   endedAt: number,
-  /** Off: stops count as riding time too (RK-213). What wasn't recorded never does. */
+  /** Off: stops count as riding time too (RK-213). What wasn't recorded, or a long stop, never does. */
   autoPause = true,
 ): FinishedRide {
-  const kept = points.filter((point) => point[3] <= endedAt)
+  const { rests = [], rest } = log
+  // At a long stop GPS wanders: none of that is ridden.
+  const stood = (t: number) =>
+    rests.some(({ from, to }) => t > from && t < to) || (rest ? t > rest.from : false)
+  const kept = points.filter((point) => point[3] <= endedAt && !stood(point[3]))
   const segments: [number, number, number][][] = []
   let piece = -1
   for (const [of, lng, lat, t] of kept) {
@@ -204,13 +213,12 @@ export function finishRide(
   const heard = Math.max(startedAt, log.last?.t ?? startedAt, gaps.at(-1)?.[1] ?? 0)
   if (endedAt - heard > TRACK_RULES.gapMs) gaps.push([heard, endedAt])
   const { distanceM: metres, movingMs } = totals(kept)
+  const outMs = endedAt - startedAt - unrecordedMs(gaps) - restedMs(log, endedAt)
   return {
     segments,
     gaps: gaps.map(([from, to]) => [from / 1000, to / 1000]),
     distanceM: metres,
-    movingS: Math.round(
-      (autoPause ? movingMs : Math.max(0, endedAt - startedAt - unrecordedMs(gaps))) / 1000,
-    ),
+    movingS: Math.round((autoPause ? movingMs : Math.max(0, outMs)) / 1000),
     unrecordedMs: unrecordedMs(gaps),
   }
 }
