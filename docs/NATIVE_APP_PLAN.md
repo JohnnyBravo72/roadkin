@@ -117,7 +117,14 @@ Built, and does nothing until the Firebase project exists. Browsers get theirs a
 - A tap opens the screen in the running app, without loading it anew, so a recording goes on.
 - Code: `PushPlugin.java`, `PushKeys.java`, `PushMessages.java`; `src/features/push/appPhone.ts`; `supabase/functions/notify/appPush.ts`. `e2e-android/push.ts` seals a message as the server does and opens it on the emulator.
 - **Missing**: Google's own part, which only a real phone can show. An app the rider has force-stopped in the phone's settings gets nothing until it is opened again: that is Android's rule.
-- **Two things from Firebase** (free Spark plan, no card, no Analytics): `google-services.json` for the app (GitHub secret `FIREBASE_ANDROID`; Google calls it not secret) and a service account key for the function (Supabase secret `FIREBASE_SERVICE_ACCOUNT`, a real secret: never in the repo or a chat, never printed). Both files are saved in `backups/firebase/`, which Git ignores, and go from there straight into the secrets.
+- **Two things from Firebase** (free Spark plan, no card, no Analytics): `google-services.json` for the app (GitHub secret `FIREBASE_ANDROID`; Google calls it not secret) and a service account key for the function (Supabase secret `FIREBASE_SERVICE_ACCOUNT`, a real secret: never in the repo or a chat, never printed). Both files are saved in `backups/firebase/`, which Git ignores, and go from there straight into the secrets. **Both are in place since 31 Dec 2026.** Once a test notification has arrived on a real phone, the key file is deleted from the computer: there is no backup, because a new key can be made at any time.
+- **If the key leaks, or may have**, replace it. It takes a few minutes, and browsers get their notifications all the while:
+  1. Firebase console › Project settings › Service accounts › **Generate new private key**. Save the file in `backups/firebase/`, the only key file there.
+  2. `npm run firebase-key` puts it into Supabase's secrets without showing it and says whether it arrived. `notify` needs no new deploy.
+  3. **Delete the old key**: Google Cloud console › the project RoadKin › IAM & Admin › Service accounts › the `firebase-adminsdk` account › Keys. Until then the leaked one still works. Its creation date tells the two apart. Passes already given out with it can last up to an hour.
+  4. Send a test notification to a phone with the app, then delete the file from the computer.
+  5. Find out where it leaked. Out of Git, a chat or a log it can't be taken back, so step 3 is what counts.
+- **What keeps it from leaking**: the function never logs it, only Google's status numbers; it is in no table, and `npm run dump:live` refuses to save a table that holds a private key; CI fails if one is committed or built into the site (`scripts/secrets.ts`).
 - With both the web app and the Android app on one phone a rider gets everything twice: turn it off in one of them, once the Android app has proven an SOS.
 
 ## Tasks: 8, plus 2 in reserve

@@ -20,6 +20,12 @@ describe('findSecrets', () => {
     expect(findSecrets(`SERVICE=${token}`)).toEqual(['Supabase service_role key (JWT)'])
   })
 
+  it('flags a private key, as a file or inside JSON', () => {
+    const pem = `-----BEGIN ${'PRIVATE'} KEY-----\n${'MIIEvQ'.repeat(10)}\n`
+    expect(findSecrets(pem)).toEqual(['Private key'])
+    expect(findSecrets(JSON.stringify([{ text: pem }]))).toEqual(['Private key'])
+  })
+
   it('allows the publishable (anon) key and the project URL', () => {
     const anon = jwt({ iss: 'supabase', role: 'anon' })
     const publishable = 'sb_' + 'publishable_' + 'A1b2C3d4E5f6G7h8'

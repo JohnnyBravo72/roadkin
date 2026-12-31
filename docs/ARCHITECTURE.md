@@ -60,8 +60,8 @@ Sections marked **Planned** describe the replans of 5 and 8 Dec 2026 (PROJECT_PL
 | `SUPABASE_SERVICE_ROLE_KEY` | Given to every Edge Function by Supabase (nobody sets or copies it) | **Never** in the front end or the repo |
 | `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` | GitHub Actions secrets (for `db push` in CI) | No |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `NOTIFY_SECRET` (M6 task 3) | Supabase function secrets, made by `npm run push-keys` | No |
-| `FIREBASE_SERVICE_ACCOUNT` (N6, not there yet) | Supabase function secret: the service account's key file, which may send notifications | No |
-| `FIREBASE_ANDROID` (N6, not there yet) | GitHub Actions secret: `google-services.json`, built into the Android app | In the app; not secret by Google's word |
+| `FIREBASE_SERVICE_ACCOUNT` (N6) | Supabase function secret, only for `notify`: the Firebase project's admin key. Set with `npm run firebase-key`; if it leaks: NATIVE_APP_PLAN.md, N6 | **Never** in the front end, the repo, a log or a chat |
+| `FIREBASE_ANDROID` (N6) | GitHub Actions secret: `google-services.json`, built into the Android app | In the app; not secret by Google's word |
 | `notify_url`, `notify_secret` (M6 task 3; the same secret as `NOTIFY_SECRET`) | Supabase Vault, read by the database only | No |
 | `CHAT_PHOTO_CLEANUP_SECRET` (M9b task 3) | Supabase function secret of `chat-photo-cleanup` only, its own (not `notify`'s); made and set by Claude Code, shown to nobody | No |
 | `chat_photo_cleanup_url`, `chat_photo_cleanup_secret` (M9b task 3; the same secret as `CHAT_PHOTO_CLEANUP_SECRET`) | Supabase Vault, read by the database only | No |

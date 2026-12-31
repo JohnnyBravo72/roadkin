@@ -23,6 +23,7 @@
     "email-logo": "node scripts/generate-email-logo.ts",
     "email-previews": "node scripts/email-previews.ts",
     "check:secrets": "node scripts/check-secrets.ts",
+    "firebase-key": "node scripts/firebase-key.ts",
     "dump:live": "node scripts/dump-live.ts",
     "push-keys": "node scripts/push-keys.ts",
     "replay-gpx": "node scripts/replay-gpx.ts"

@@ -15,6 +15,7 @@ import { execFileSync, execSync } from 'node:child_process'
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { oldDumps } from './old-dumps.ts'
+import { findSecrets } from './secrets.ts'
 
 const folder = join('backups', new Date().toISOString().slice(0, 19).replaceAll(':', '-'))
 
@@ -57,7 +58,11 @@ for (const table of tables) {
     `select count(*)::int as total, coalesce(jsonb_agg(to_jsonb(t)), '[]'::jsonb) as data from ${table} t`,
   )
   if (!row || row.data.length !== row.total) throw new Error(`${table}: rows are missing`)
-  writeFileSync(join(folder, `${table}.json`), JSON.stringify(row.data, null, 1))
+  const text = JSON.stringify(row.data, null, 1)
+  // Our secrets are never in a table. If one ever is, it isn't copied, and this says where.
+  const [secret] = findSecrets(text)
+  if (secret) throw new Error(`${table} holds a secret and wasn't saved: ${secret}`)
+  writeFileSync(join(folder, `${table}.json`), text)
   total += row.total
   console.log(`${table}: ${row.total}`)
 }
