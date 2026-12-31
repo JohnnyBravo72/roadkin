@@ -22,3 +22,7 @@ backups/
 dist-android/
 builds/
 android-test-results/
+
+# Firebase's files, wherever they are saved by mistake (they belong in backups/firebase/)
+google-services*.json
+*firebase-adminsdk*.json

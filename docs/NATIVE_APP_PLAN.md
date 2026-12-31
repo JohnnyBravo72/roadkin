@@ -115,7 +115,7 @@ Built, and does nothing until the Firebase project exists. Browsers get theirs a
 - A tap opens the screen in the running app, without loading it anew, so a recording goes on.
 - Code: `PushPlugin.java`, `PushKeys.java`, `PushMessages.java`; `src/features/push/appPhone.ts`; `supabase/functions/notify/appPush.ts`. `e2e-android/push.ts` seals a message as the server does and opens it on the emulator.
 - **Missing**: Google's own part, which only a real phone can show. An app the rider has force-stopped in the phone's settings gets nothing until it is opened again: that is Android's rule.
-- **Two things from Firebase** (free Spark plan, no card, no Analytics): `google-services.json` for the app (GitHub secret `FIREBASE_ANDROID`; Google calls it not secret) and a service account key for the function (Supabase secret `FIREBASE_SERVICE_ACCOUNT`, a real secret: never in the repo or a chat).
+- **Two things from Firebase** (free Spark plan, no card, no Analytics): `google-services.json` for the app (GitHub secret `FIREBASE_ANDROID`; Google calls it not secret) and a service account key for the function (Supabase secret `FIREBASE_SERVICE_ACCOUNT`, a real secret: never in the repo or a chat, never printed). Both files are saved in `backups/firebase/`, which Git ignores, and go from there straight into the secrets.
 - With both the web app and the Android app on one phone a rider gets everything twice: turn it off in one of them, once the Android app has proven an SOS.
 
 ## Tasks: 8, plus 2 in reserve
@@ -148,7 +148,7 @@ After that, not counted: public store release, live location, crash detection, o
 | Apple Developer Program | $99 a year | As a person: the seller's name in the App Store is your own name. As an organisation: needs a legal entity, a D-U-N-S number and a website on its own domain |
 | Google Play developer account | $25 once | A personal account opened now needs 12 testers for 14 days in a row before a **public** release; the internal test track doesn't |
 | Builds | Free | GitHub's standard machines, Macs included, are free for public repositories |
-| Firebase Cloud Messaging | Free | Google account |
+| Firebase Cloud Messaging | Free | **Open since 31 Dec 2026**: project "RoadKin" (`roadkin-8f07d`), Spark plan. Owned by the project owner's own Google account; approadkin@gmail.com is being added as the second owner |
 | Test iPhone | Borrowed, or a used one | One is needed regularly, not only for one drive |
 
 **Who runs RoadKin** (a person or an organisation) is still open for the privacy policy; it decides which accounts to open.
