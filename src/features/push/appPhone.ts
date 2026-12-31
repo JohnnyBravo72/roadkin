@@ -36,6 +36,8 @@ function subscription(phone: Phone): PhoneSubscription | null {
 
 export const appPushState = () => call<AppPushState>('state')
 export const appSubscription = async () => subscription(await call<Phone>('current'))
+/** A new address from Google, with the same keys. */
+export const renewAppPush = async () => subscription(await call<Phone>('renew'))
 export const endAppPush = () => call<unknown>('end')
 
 /** Asks the rider, if the phone has to; null when they said no. */

@@ -15,6 +15,7 @@ import { useGroupsOpen, useMyGroups } from '../features/groups/useGroups'
 import { FirstSteps } from '../features/home/FirstSteps'
 import { HomeBell } from '../features/inbox/HomeBell'
 import { useKinRequests } from '../features/kin/useKinRequests'
+import { PushWarning } from '../features/push/PushWarning'
 import { SuspensionCard } from '../features/moderation/SuspensionCard'
 import { Avatar } from '../features/profile/Avatar'
 import { useMyProfile } from '../features/profile/useMyProfile'
@@ -72,6 +73,7 @@ function RiderHome({ riderId }: { riderId: string }) {
         <HomeBell />
       </div>
       <div className="screen-stack">
+        <PushWarning riderId={riderId} />
         <SuspensionCard riderId={riderId} />
         <GarageCard riderId={riderId} />
         <FirstSteps riderId={riderId} />

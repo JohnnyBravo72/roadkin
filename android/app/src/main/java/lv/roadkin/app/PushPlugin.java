@@ -96,6 +96,21 @@ public class PushPlugin extends Plugin {
             });
     }
 
+    /** A new address: Google called the last one gone. */
+    @PluginMethod
+    public void renew(PluginCall call) {
+        if (!available() || !PushKeys.on(getContext())) {
+            call.resolve();
+            return;
+        }
+        FirebaseMessaging.getInstance()
+            .deleteToken()
+            .addOnCompleteListener((task) -> {
+                if (task.isSuccessful()) current(call);
+                else call.reject("No address from Google", "failed");
+            });
+    }
+
     /** Off: without a network too, as nothing can be opened without the keys. */
     @PluginMethod
     public void end(PluginCall call) {

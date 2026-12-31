@@ -66,7 +66,8 @@ export default defineConfig({
       command: `npm run dev -- --port ${DEV_PORT} --strictPort`,
       url: DEV_ORIGIN,
       reuseExistingServer: false,
-      env: fakeSupabaseEnv,
+      // A made-up push key, so the app offers notifications (pushCheck.spec.ts).
+      env: { ...fakeSupabaseEnv, VITE_VAPID_PUBLIC_KEY: 'made-up' },
     },
     {
       // Always a fresh build, so the service worker matches the code under test.

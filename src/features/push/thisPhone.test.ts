@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   endPushOnThisPhone,
+  forgetPushChoice,
   phonePush,
   pushChosenFor,
   rememberPushFor,
@@ -70,14 +71,23 @@ describe('a phone that lost its registration (RK-206)', () => {
     expect(pushManager.subscribe).not.toHaveBeenCalled()
   })
 
-  it('turned off or signed out, the phone forgets the choice and never registers by itself', async () => {
+  it('signed out, the browser ends it; the same rider signed in again gets it back', async () => {
     const unsubscribe = vi.fn(() => Promise.resolve(true))
     phone({ subscription: { unsubscribe } })
     rememberPushFor('u1')
     await endPushOnThisPhone()
     expect(unsubscribe).toHaveBeenCalled()
-    expect(pushChosenFor()).toBeNull()
     const pushManager = phone()
+    expect(await renewPushOnThisPhone('u2')).toBeNull()
+    expect(pushManager.subscribe).not.toHaveBeenCalled()
+    expect(await renewPushOnThisPhone('u1')).toBe(RENEWED)
+  })
+
+  it('turned off, the phone forgets the choice and never registers by itself', async () => {
+    const pushManager = phone()
+    rememberPushFor('u1')
+    forgetPushChoice()
+    expect(pushChosenFor()).toBeNull()
     expect(await renewPushOnThisPhone('u1')).toBeNull()
     expect(pushManager.subscribe).not.toHaveBeenCalled()
   })

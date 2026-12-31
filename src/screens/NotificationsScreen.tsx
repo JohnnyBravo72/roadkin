@@ -8,21 +8,9 @@ import { useToast } from '../components/toast/toastContext'
 import { useAuth } from '../features/auth/authContext'
 import { SignInFirst } from '../features/auth/SignInFirst'
 import { useGroupsOpen } from '../features/groups/useGroups'
-import {
-  currentSubscription,
-  endPushOnThisPhone,
-  phonePush,
-  rememberPushFor,
-  startPushOnThisPhone,
-  type PhonePush,
-} from '../features/push/thisPhone'
-import {
-  pushChoices,
-  removePushSubscription,
-  savePushChoices,
-  savePushSubscription,
-  type PushChoices,
-} from '../lib/api/push'
+import { turnPushOff, turnPushOn, usePushHealth } from '../features/push/pushHealth'
+import { phonePush, type PhonePush } from '../features/push/thisPhone'
+import { pushChoices, savePushChoices, type PushChoices } from '../lib/api/push'
 import { useOnline } from '../pwa/useOnline'
 import '../features/rideOut/RideOut.css'
 
@@ -51,6 +39,8 @@ function Choices({ riderId }: { riderId: string }) {
   const toast = useToast()
   const online = useOnline()
   const [phone, setPhone] = useState<PhonePush | null>(null)
+  // The browser may hold a registration the database doesn't have: that isn't on.
+  const lost = usePushHealth() === 'lost'
   const [choices, setChoices] = useState<PushChoices | null>(null)
   // Groups gets its switch once groups are open to the rider (the tester list until the beta).
   const groupsOpen = useGroupsOpen(true) === true
@@ -80,18 +70,11 @@ function Choices({ riderId }: { riderId: string }) {
     setBusy(true)
     try {
       if (on) {
-        const subscription = await startPushOnThisPhone()
+        const result = await turnPushOn(riderId, i18n.language)
         // They said no to the phone's question: the switch stays off, or shows how to allow it.
-        if (subscription) {
-          const saved = await savePushSubscription(subscription, i18n.language)
-          if (saved) rememberPushFor(riderId)
-          else await endPushOnThisPhone()
-          say(saved)
-        }
+        if (result !== 'refused') say(result === 'on')
       } else {
-        const subscription = await currentSubscription()
-        await endPushOnThisPhone()
-        if (subscription) await removePushSubscription(subscription.endpoint)
+        await turnPushOff()
         say(true)
       }
     } catch {
@@ -125,7 +108,7 @@ function Choices({ riderId }: { riderId: string }) {
             <SwitchRow
               label={t('settings.notifications.onPhone')}
               hint={why ?? t('settings.notifications.onPhoneHint')}
-              checked={phone === 'on'}
+              checked={phone === 'on' && !lost}
               disabled={busy || !online || why !== null}
               onChange={(on) => void turnPhone(on)}
             />

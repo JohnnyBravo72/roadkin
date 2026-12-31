@@ -8,7 +8,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(35);
+select plan(42);
 
 -- ---------- structure ----------
 select ok(
@@ -167,6 +167,24 @@ select is(
 );
 select public.push_result('https://fcm.googleapis.com/fcm/send/g-phone', true);
 select is_empty('select 1 from public.push_subscriptions', 'A browser that is gone is forgotten');
+select throws_ok($$ select pg_temp.subscribe('g-phone') $$, '22023', 'push.gone',
+  'The address it called gone is refused, so the app gets a new one');
+select is_empty('select 1 from public.push_subscriptions', '...and isn''t kept');
+select lives_ok($$ select pg_temp.subscribe('g-phone-new') $$, 'The new one is saved');
+select lives_ok($$ select pg_temp.subscribe('g-phone-new') $$, '...again at the next start');
+select is(
+  (select array_agg(fingerprint) from private.gone_push_addresses),
+  array[encode(sha256('https://fcm.googleapis.com/fcm/send/g-phone'), 'hex')],
+  'Only a fingerprint of the gone one is kept'
+);
+update private.gone_push_addresses set gone_on = current_date - 366;
+select public.push_result('https://fcm.googleapis.com/fcm/send/g-phone-new', true);
+select is((select count(*)::int from private.gone_push_addresses), 1, '...for a year');
+select ok(
+  not has_table_privilege('authenticated', 'private.gone_push_addresses', 'select')
+  and not has_table_privilege('anon', 'private.gone_push_addresses', 'select'),
+  '...which no rider can read'
+);
 
 select pg_temp.subscribe('h-' || n) from generate_series(1, 11) n;
 select is((select count(*)::int from public.push_subscriptions), 10, 'At most ten phones a rider');

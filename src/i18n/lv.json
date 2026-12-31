@@ -2775,6 +2775,15 @@
     "ok": "Esmu kārtībā",
     "okConfirm": "Pieskaries vēlreiz: paziņot visiem"
   },
+  "pushWarning": {
+    "title": "Paziņojumi šajā telefonā nedarbojas",
+    "lost": "Šeit tie bija ieslēgti, bet šī telefona reģistrācija ir beigusies. Kad RoadKin ir aizvērts, drauga SOS šajā telefonā nesaņemsi.",
+    "blocked": "Šeit tie bija ieslēgti, bet telefona iestatījumi tos bloķē. Kad RoadKin ir aizvērts, drauga SOS šajā telefonā nesaņemsi.",
+    "turnOn": "Ieslēgt atkal",
+    "how": "Kā tos atļaut",
+    "keepOff": "Atstāt izslēgtus",
+    "on": "Paziņojumi atkal ir ieslēgti."
+  },
   "sosNudge": {
     "title": "Kas saņems tavu SOS?",
     "text": "Vēl neviens. Izvēlies draugus, kam jāzina, kad tev vajag palīdzību.",
