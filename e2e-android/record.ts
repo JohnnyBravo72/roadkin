@@ -41,17 +41,20 @@ adb('logcat', '-c')
 place()
 openLink(`${PKG}://ride`)
 
-const [device] = await _android.devices()
-device.setDefaultTimeout(60_000)
+let [device] = await _android.devices()
 async function thePage(): Promise<Page> {
+  device.setDefaultTimeout(60_000)
   const page = await (await device.webView({ pkg: PKG })).page()
   page.setDefaultTimeout(30_000)
   return page
 }
+/** Once its page or the whole app was killed: connected anew, as the old page stays closed. */
 async function openApp(): Promise<Page> {
+  await device.close()
   shell('input keyevent KEYCODE_WAKEUP')
   shell('wm dismiss-keyguard')
   shell(`am start -W -n ${PKG}/lv.roadkin.app.MainActivity`)
+  ;[device] = await _android.devices()
   return thePage()
 }
 const kmOf = async (page: Page) => Number(await page.locator('.record__km b').textContent())
@@ -164,4 +167,6 @@ check(!recorderRuns(), 'Stop ends the recorder')
 for (let i = 0; i < 20 && files().includes('ride-'); i++) await sleep(250)
 check(!files().includes('ride-'), "the recorder's file is gone once the ride is kept")
 await device.screenshot({ path: `${OUT}/record-5-kept.png` })
+const inLog = ask("logcat -d | grep -c '56\\.50[0-9][0-9][0-9][0-9]' || true").trim()
+check(inLog === '0', `no position in the phone's log (${inLog} lines)`)
 await device.close()
