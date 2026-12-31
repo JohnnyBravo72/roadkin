@@ -30,6 +30,10 @@ const phone = vi.hoisted(() => ({
   endPushOnThisPhone: vi.fn(),
   rememberPushFor: vi.fn(),
   renewPushOnThisPhone: vi.fn(),
+  replacePushOnThisPhone: vi.fn(),
+  forgetPushChoice: vi.fn(),
+  pushChosenFor: vi.fn(),
+  workerReady: vi.fn(),
 }))
 vi.mock('../features/push/thisPhone', () => phone)
 const groups = vi.hoisted(() => ({ groupsOpenToMe: vi.fn() }))
@@ -63,7 +67,7 @@ beforeEach(() => {
   })
   groups.groupsOpenToMe.mockReset().mockResolvedValue({ ok: true, value: false })
   api.savePushChoices.mockReset().mockResolvedValue({ ok: true, value: null })
-  api.savePushSubscription.mockReset().mockResolvedValue(true)
+  api.savePushSubscription.mockReset().mockResolvedValue('saved')
   api.removePushSubscription.mockReset().mockResolvedValue(true)
   phone.phonePush.mockReset().mockResolvedValue('off')
   phone.currentSubscription.mockReset().mockResolvedValue(null)
@@ -71,6 +75,10 @@ beforeEach(() => {
   phone.endPushOnThisPhone.mockReset().mockResolvedValue(undefined)
   phone.rememberPushFor.mockReset()
   phone.renewPushOnThisPhone.mockReset().mockResolvedValue(null)
+  phone.replacePushOnThisPhone.mockReset().mockResolvedValue(null)
+  phone.pushChosenFor.mockReset().mockReturnValue(null)
+  phone.workerReady.mockReset().mockResolvedValue(undefined)
+  phone.forgetPushChoice.mockReset()
 })
 
 describe('this phone', () => {
@@ -90,7 +98,7 @@ describe('this phone', () => {
   })
 
   it('does not stay on when the database could not save it', async () => {
-    api.savePushSubscription.mockResolvedValue(false)
+    api.savePushSubscription.mockResolvedValue('failed')
     open()
     fireEvent.click(await toggle('Notifications on this phone'))
     await waitFor(() => expect(toast()).toHaveTextContent("That didn't work. Try again."))
@@ -109,6 +117,8 @@ describe('this phone', () => {
       expect(api.removePushSubscription).toHaveBeenCalledWith(SUBSCRIPTION.endpoint),
     )
     expect(phone.endPushOnThisPhone).toHaveBeenCalled()
+    // Their own choice: the phone never registers again by itself.
+    expect(phone.forgetPushChoice).toHaveBeenCalled()
     await waitFor(() => expect(onPhone).not.toBeChecked())
   })
 

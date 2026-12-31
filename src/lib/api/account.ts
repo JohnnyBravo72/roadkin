@@ -1,4 +1,5 @@
 import { FunctionsFetchError, FunctionsHttpError, FunctionsRelayError } from '@supabase/supabase-js'
+import { forgetPushChoice } from '../../features/push/thisPhone'
 import { supabase } from '../supabase'
 import { signOut } from './auth'
 import { forgetAllAvatars } from './profile'
@@ -68,8 +69,9 @@ function statusOf(error: FunctionsHttpError): number | null {
   return typeof status === 'number' ? status : null
 }
 
-/** Signs this device out (works offline) and drops the photos kept for this visit. */
+/** Signs this device out (works offline) and drops the photos kept for this visit, and whose phone it was. */
 async function forgetThisDevice() {
+  forgetPushChoice()
   await signOut('local')
   forgetAllAvatars()
 }

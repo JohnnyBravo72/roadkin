@@ -1,19 +1,20 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
-import { savePushSubscription } from '../../lib/api/push'
 import { inNativeApp } from '../../lib/nativeApp'
 import { useAuth } from '../auth/authContext'
 import { openedFromNotification } from './appPhone'
-import { currentSubscription, rememberPushFor, renewPushOnThisPhone } from './thisPhone'
+import { checkPush, setPushHealth } from './pushHealth'
+
+/** Coming back to the app asks again after this long, or at once while something is wrong. */
+const AGAIN_MS = 60_000
 
 /**
  * Keeps push in step with the app (RK-206): a tapped notification opens its screen in the running
- * app, without a reload; and at every start, sign-in and change of language this phone's
- * subscription is saved again, since browsers renew it by themselves. When the browser lost it but
- * still allows notifications the rider turned on here, the phone registers again (at start and
- * whenever the app comes back to the screen), so pushes, staff's report pushes too, don't stop
- * unnoticed. Draws nothing.
+ * app, without a reload; and at every start, sign-in, change of language and return to the screen it
+ * checks that this phone is still registered (pushHealth.ts): saved again, since browsers renew it by
+ * themselves, and registered anew when it was lost. What it can't put right, Home says
+ * (PushWarning). Draws nothing.
  */
 export function PushWatcher() {
   const { status, user } = useAuth()
@@ -22,33 +23,41 @@ export function PushWatcher() {
   const riderId = status === 'signedIn' ? (user?.id ?? null) : null
   const language = i18n.language
 
+  const signedInAs = useRef(riderId)
+
   useEffect(() => {
-    if (!riderId) return
+    signedInAs.current = riderId
+    if (!riderId) {
+      if (status === 'signedOut') setPushHealth('unknown')
+      return
+    }
     const rider = riderId
     let current = true
-    void currentSubscription().then((subscription) => {
-      if (!current) return
-      if (subscription) {
-        // On here, for this rider: remembered, so a lost registration can come back.
-        rememberPushFor(rider)
-        void savePushSubscription(subscription, language)
-      } else {
-        void renew()
-      }
-    })
-    async function renew() {
-      const renewed = await renewPushOnThisPhone(rider)
-      if (renewed && current) void savePushSubscription(renewed, language)
+    let busy = false
+    let fineAt = 0
+    async function check() {
+      if (busy || Date.now() - fineAt < AGAIN_MS) return
+      busy = true
+      const health = await checkPush(rider, language, () => signedInAs.current === rider).catch(
+        () => 'lost' as const,
+      )
+      busy = false
+      if (!current || !health) return
+      if (health === 'ok' || health === 'off') fineAt = Date.now()
+      setPushHealth(health)
     }
-    const onVisible = () => {
-      if (document.visibilityState === 'visible') void renew()
+    const look = () => {
+      if (document.visibilityState === 'visible') void check()
     }
-    document.addEventListener('visibilitychange', onVisible)
+    void check()
+    document.addEventListener('visibilitychange', look)
+    window.addEventListener('online', look)
     return () => {
       current = false
-      document.removeEventListener('visibilitychange', onVisible)
+      document.removeEventListener('visibilitychange', look)
+      window.removeEventListener('online', look)
     }
-  }, [riderId, language])
+  }, [riderId, status, language])
 
   useEffect(() => {
     if (!inNativeApp()) return

@@ -1091,3 +1091,13 @@ Version 0.9.57 or later (test app) · your Android phone and a second phone with
 3. Start a recording and lock the phone. A chat message from the friend stays quiet; an SOS comes through. After you stop, one summary.
 4. Leave the phone lying still and locked for an hour, then get another SOS: it still comes at once.
 5. Turn notifications off, or sign out: nothing comes to the app any more.
+
+### 104. Notifications that stopped: back by themselves, or a warning on Home
+Proven by `pushCheck.spec` (web and Android app, with a stand-in for the phone), `push.test.sql`, `app_push.test.sql` and, on an emulator, `e2e-android/push.ts`.
+
+Version 0.9.59 · your Android phone, web app and test app, one after the other
+
+1. Settings › Notifications: turn them on. Sign out, and sign in again with the same account: they are on without asking, and no warning shows on Home.
+2. In the phone's own settings, block notifications for it, then open it: Home says they don't work on this phone. How to allow them leads to Settings › Notifications.
+3. Allow them again in the phone's settings and come back: the warning goes by itself (the web app may need Turn on again).
+4. Turn them off in Settings › Notifications: no warning, also after a restart.

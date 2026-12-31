@@ -12,6 +12,9 @@ import { adb, ask, check, OUT, PKG, shell, until } from './phone.ts'
 
 type Call = { sealed?: string }
 type Bridge = { nativePromise: (p: string, m: string, o?: Call) => Promise<Phone> }
+type StateBridge = {
+  nativePromise: (p: string, m: string) => Promise<{ on: boolean; allowed: string }>
+}
 type Phone = { p256dh: string; auth: string }
 
 adb('install', '-r', process.argv[2])
@@ -67,4 +70,18 @@ const [left, top, right, bottom] = at.slice(1).map(Number)
 shell(`input tap ${(left + right) / 2} ${(top + bottom) / 2}`)
 await page.waitForURL((url) => url.pathname === '/settings/about')
 check(true, 'a tap opens its screen in the running app')
+
+// Blocked in the phone's settings, the app must know: Home then warns (PushWarning.tsx). Android
+// closes the app when that happens.
 await device.close()
+shell(`pm revoke ${PKG} android.permission.POST_NOTIFICATIONS`)
+shell(`am start -W -n ${PKG}/lv.roadkin.app.MainActivity`)
+const [again] = await _android.devices()
+again.setDefaultTimeout(60_000)
+const reopened = await (await again.webView({ pkg: PKG })).page()
+await reopened.locator('h1').first().waitFor()
+const state = await reopened.evaluate(() =>
+  (window as unknown as { Capacitor: StateBridge }).Capacitor.nativePromise('RoadKinPush', 'state'),
+)
+check(state.on && state.allowed !== 'granted', 'the app knows when the phone blocks notifications')
+await again.close()

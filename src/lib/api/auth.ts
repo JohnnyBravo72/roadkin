@@ -4,6 +4,7 @@ import {
   type AuthError,
   type User,
 } from '@supabase/supabase-js'
+import { currentSubscription } from '../../features/push/thisPhone'
 import { inNativeApp, nativeAddress } from '../nativeApp'
 import i18n from '../../i18n'
 import { DEFAULT_LANGUAGE } from '../../i18n/languages'
@@ -273,6 +274,16 @@ export function signInWithGoogle(): Promise<AuthResult> {
   )
 }
 
+/** At most this long: signing out matters more than telling the server which phone it was. */
+const FORGET_PHONE_MS = 2000
+
+/** This phone's row goes with the session, so nobody counts on a phone that hears nothing. */
+async function forgetThisPhone() {
+  if (!navigator.onLine) return
+  const endpoint = (await currentSubscription())?.endpoint
+  if (endpoint) await supabase().rpc('remove_push_subscription', { endpoint })
+}
+
 /**
  * 'local' signs out this device, even offline (the session is removed before the server is
  * told). 'global' also ends every other session, which needs the network, and first forgets every
@@ -286,6 +297,11 @@ export async function signOut(scope: SignOutScope): Promise<AuthResult> {
     } catch {
       // Signing out matters more, and needs the same network.
     }
+  } else {
+    await Promise.race([
+      forgetThisPhone().catch(() => undefined),
+      new Promise((resolve) => setTimeout(resolve, FORGET_PHONE_MS)),
+    ])
   }
   return run(() => supabase().auth.signOut({ scope }))
 }

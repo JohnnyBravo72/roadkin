@@ -5,7 +5,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(13);
+select plan(14);
 
 create function pg_temp.rider(n text) returns uuid language sql immutable as $$
   select ('00000000-0000-4000-8000-00000000' || n)::uuid
@@ -51,6 +51,12 @@ set local role authenticated;
 select pg_temp.act_as('6702');
 select ok(public.remove_push_subscription('fcm-app:made-up_token:AAAA-0123456789'),
   'Turned off, it is gone');
+reset role;
+select public.push_result('fcm-app:made-up_token:AAAA-0123456789', true);
+set local role authenticated;
+select pg_temp.act_as('6702');
+select throws_ok($$ select pg_temp.save('made-up_token:AAAA-0123456789') $$, '22023', 'push.gone',
+  'Once Google called the app gone, its old token is refused');
 reset role;
 
 select * from finish();

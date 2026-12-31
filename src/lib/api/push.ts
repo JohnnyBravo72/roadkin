@@ -1,6 +1,6 @@
 import { APP_ADDRESS, type PhoneSubscription } from '../../features/push/appPhone'
 import { supabase } from '../supabase'
-import { call, type KinApiResult } from './kin'
+import { call, failure, type KinApiResult } from './kin'
 
 /** Push in the database (RK-206, RK-122; supabase/migrations/*_push.sql, ARCHITECTURE.md §4). */
 
@@ -16,20 +16,30 @@ export interface PushChoices {
   onlySafetyWhileRiding: boolean
 }
 
+/** 'gone': the push service had called this address gone, so nothing would arrive there. */
+export type PushSaved = 'saved' | 'gone' | 'offline' | 'failed'
+
 /** Saves this phone for the signed-in rider, with the language its notifications come in. */
 export async function savePushSubscription(
   subscription: PhoneSubscription,
   language: string,
-): Promise<boolean> {
+): Promise<PushSaved> {
   const { endpoint, keys } = subscription.toJSON()
-  if (!endpoint || !keys?.p256dh || !keys.auth) return false
+  if (!endpoint || !keys?.p256dh || !keys.auth) return 'failed'
   const phone = { p256dh: keys.p256dh, auth: keys.auth, language }
-  if (endpoint.startsWith(APP_ADDRESS)) {
-    const token = endpoint.slice(APP_ADDRESS.length)
-    return (await call(() => supabase().rpc('save_app_push', { token, ...phone }))).ok
+  try {
+    const { error } = endpoint.startsWith(APP_ADDRESS)
+      ? await supabase().rpc('save_app_push', {
+          token: endpoint.slice(APP_ADDRESS.length),
+          ...phone,
+        })
+      : await supabase().rpc('save_push_subscription', { endpoint, ...phone })
+    if (!error) return 'saved'
+    if (error.message === 'push.gone') return 'gone'
+    return failure(error).error === 'network' ? 'offline' : 'failed'
+  } catch (error) {
+    return failure(error).error === 'network' ? 'offline' : 'failed'
   }
-  const args = { endpoint, ...phone }
-  return (await call(() => supabase().rpc('save_push_subscription', args))).ok
 }
 
 /** How many phones get the signed-in rider's notifications (for staff: whether reports reach them). */
