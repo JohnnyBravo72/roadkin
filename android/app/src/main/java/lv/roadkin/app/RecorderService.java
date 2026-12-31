@@ -10,7 +10,12 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.ServiceInfo;
+import android.hardware.Sensor;
+import android.hardware.SensorManager;
+import android.hardware.TriggerEvent;
+import android.hardware.TriggerEventListener;
 import android.location.GnssStatus;
 import android.location.Location;
 import android.location.LocationListener;
@@ -30,6 +35,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.Scanner;
 
 /**
  * Records a ride while the phone is locked (docs/NATIVE_APP_PLAN.md, N3): a foreground service,
@@ -48,6 +54,9 @@ import java.util.Locale;
  * A ride has a file of its own, named after the ride, so it can never be taken for another one; the
  * recording test has one too. They are kept out of backups, and deleted once the page has the ride
  * safe, or clears the recording.
+ * A ride rests at a long stop (D97; src/features/recording/rest.ts): GPS only now and then, and every
+ * second again for a while when the phone feels that it is moved or a reading is somewhere else. Past
+ * MOVED_ON_M the ride goes on; after REST_MS it ends. The recording test ends at a long stop instead.
  * No speed is read or written (RK-150).
  */
 public class RecorderService extends Service implements LocationListener {
@@ -62,17 +71,37 @@ public class RecorderService extends Service implements LocationListener {
     /** No reading for this long: the ride is over (rideLog.ts, quietMs). */
     private static final long QUIET_MS = 3 * 60 * 60_000L;
     private static final long DAY_MS = 24 * 60 * 60_000L;
+    /** So long after getting to a stop the ride is over. */
+    private static final long REST_MS = 3 * 60 * 60_000L;
+    /** This far from the stop the rider has moved on. */
+    private static final float MOVED_ON_M = 300;
+    /** So many readings in a row beyond it: one alone may be a jump. */
+    private static final int MOVED_ON_READINGS = 3;
+    /** This far from where it last settled it looks closer. */
+    private static final float LOOK_M = 100;
+    /** How long it looks closer before it settles again. */
+    private static final long LOOK_MS = 3 * 60_000L;
+    /** How often it reads GPS while resting; more often on a phone that can't feel it is moved. */
+    private static final long REST_EVERY_MS = 120_000;
+    private static final long REST_EVERY_NO_SENSOR_MS = 60_000;
+    private static final long REST_GPS_EVERY_MS = 60_000;
+
     /** Which recording, and how long without moving ends it: the rider's setting. */
     static final String NAME = "name";
     static final String STILL_MINUTES = "stillMinutes";
+    /** Resting when it was shut down: since when (the clock's time) and where. */
+    static final String REST_SINCE = "restSince";
+    static final String REST_LAT = "restLat";
+    static final String REST_LON = "restLon";
+    /** The notification's buttons. */
+    private static final String END = "lv.roadkin.app.END";
+    static final String KEEP = "lv.roadkin.app.KEEP";
     private static final int ENDED = 2;
     private static final long BATTERY_EVERY_MS = 5 * 60_000L;
     private static final long GPS_EVERY_MS = 10_000;
 
     /** The recording that runs, or null. */
     private static volatile String running = null;
-    /** The rider said "Keep recording": standing still counts from then. */
-    private static volatile long movingAt = 0;
     /** Its file was deleted while it ran: it writes no more. */
     private static volatile boolean dropped = false;
     private static final Object FILES = new Object();
@@ -85,6 +114,26 @@ public class RecorderService extends Service implements LocationListener {
     private PowerManager.WakeLock awake;
     private Location anchor;
     private long anchorAt;
+    /** The rider said "Keep recording": standing still counts from then. */
+    private long movingAt;
+    /** The last reading good enough to say where the rider is. */
+    private Location good;
+    /** Since then no GPS was allowed: no readings says nothing about standing still. */
+    private boolean blind;
+    private boolean resting;
+    private long restSince;
+    private Location spot;
+    /** Looking closer until then; 0: not. */
+    private long lookUntil;
+    private Location settled;
+    private int beyond;
+    /** When it last had a reading away from the stop. */
+    private long awayAt;
+    private long gpsAt;
+    /** Test builds on an emulator: how many times faster the waiting goes. Otherwise 1. */
+    private long pace = 1;
+    private SensorManager sensors;
+    private Sensor motion;
     private long batteryAt;
     private PowerManager power;
     private String saver;
@@ -128,13 +177,32 @@ public class RecorderService extends Service implements LocationListener {
     private final Runnable everyTenSeconds = new Runnable() {
         @Override
         public void run() {
-            gps();
             long now = SystemClock.elapsedRealtime();
-            if (now - lastReadingAt > QUIET_MS || now - beganAt > DAY_MS) {
+            if (!resting || now - gpsAt >= REST_GPS_EVERY_MS) gps();
+            if ((!resting && now - lastReadingAt > QUIET_MS) || now - beganAt > DAY_MS) {
                 stopSelf();
                 return;
             }
             later.postDelayed(this, GPS_EVERY_MS);
+        }
+    };
+
+    /** Looks at the time also when no reading comes, indoors for one. */
+    private final Runnable everySecond = new Runnable() {
+        @Override
+        public void run() {
+            stillThere(SystemClock.elapsedRealtime());
+            later.postDelayed(this, 1000);
+        }
+    };
+
+    /** The phone was moved, by a ride or by hand. It tells once, then must be asked again. */
+    private final TriggerEventListener moved = new TriggerEventListener() {
+        @Override
+        public void onTrigger(TriggerEvent told) {
+            if (!resting) return;
+            if (!blind) event("moved", null);
+            look();
         }
     };
 
@@ -165,10 +233,6 @@ public class RecorderService extends Service implements LocationListener {
         return name.equals(running);
     }
 
-    static void keepGoing() {
-        movingAt = SystemClock.elapsedRealtime();
-    }
-
     static File file(Context context, String name) {
         return new File(context.getNoBackupFilesDir(), name + ".csv");
     }
@@ -188,6 +252,13 @@ public class RecorderService extends Service implements LocationListener {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        String button = intent == null ? null : intent.getAction();
+        if (END.equals(button) || KEEP.equals(button)) {
+            if (!isRunning()) stopSelf();
+            else if (END.equals(button)) finish("endedByRider", R.string.recording_ended_by_rider);
+            else keepOn();
+            return START_NOT_STICKY;
+        }
         if (isRunning()) return START_NOT_STICKY;
         if (intent != null && intent.getStringExtra(NAME) != null) name = intent.getStringExtra(NAME);
         if (intent != null) stillMs = intent.getIntExtra(STILL_MINUTES, 60) * 60_000L;
@@ -199,7 +270,7 @@ public class RecorderService extends Service implements LocationListener {
                 notification(),
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ? ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION : 0
             );
-            begin();
+            begin(intent);
         } catch (SecurityException | IllegalStateException | IllegalArgumentException refused) {
             event("refused", refused.getClass().getSimpleName());
             stopSelf();
@@ -210,9 +281,12 @@ public class RecorderService extends Service implements LocationListener {
 
     // The plugin asks for the permission first; without it this throws, and is caught above.
     @SuppressLint("MissingPermission")
-    private void begin() {
+    private void begin(Intent intent) {
+        pace = pace();
+        sensors = (SensorManager) getSystemService(SENSOR_SERVICE);
+        motion = sensors.getDefaultSensor(Sensor.TYPE_SIGNIFICANT_MOTION);
         locations = (LocationManager) getSystemService(LOCATION_SERVICE);
-        locations.requestLocationUpdates(LocationManager.GPS_PROVIDER, EVERY_MS, 0, this, Looper.getMainLooper());
+        listen(EVERY_MS);
         locations.registerGnssStatusCallback(satellites, later);
         power = (PowerManager) getSystemService(POWER_SERVICE);
         // The processor stays on to write each reading; the screen doesn't.
@@ -235,6 +309,110 @@ public class RecorderService extends Service implements LocationListener {
         battery();
         lastReadingAt = SystemClock.elapsedRealtime();
         later.postDelayed(everyTenSeconds, GPS_EVERY_MS);
+        later.postDelayed(everySecond, 1000);
+        if (intent != null && intent.hasExtra(REST_SINCE)) {
+            good = new Location(LocationManager.GPS_PROVIDER);
+            good.setLatitude(intent.getDoubleExtra(REST_LAT, 0));
+            good.setLongitude(intent.getDoubleExtra(REST_LON, 0));
+            long since = System.currentTimeMillis() - intent.getLongExtra(REST_SINCE, 0);
+            rest(beganAt - Math.max(0, since));
+            // Shut down meanwhile: the rider may be far away already.
+            look();
+        }
+    }
+
+    /** How often GPS is read from now on. */
+    @SuppressLint("MissingPermission")
+    private void listen(long everyMs) {
+        locations.requestLocationUpdates(LocationManager.GPS_PROVIDER, everyMs, 0, this, Looper.getMainLooper());
+    }
+
+    /** Only a rider's ride rests. */
+    private boolean isRide() {
+        return name.startsWith(PhoneRecorderPlugin.RIDE);
+    }
+
+    /** What the time alone decides: a long stop begins, or it ends the ride. */
+    private void stillThere(long now) {
+        if (stopsWithScreenOff(power) || !locations.isProviderEnabled(LocationManager.GPS_PROVIDER)) blind = true;
+        if (resting) {
+            if (lookUntil != 0 && now > lookUntil) settle();
+            boolean leaving = awayAt != 0 && now - awayAt < LOOK_MS / pace;
+            if (now - restSince > REST_MS / pace && !leaving) finish("stoodStill", R.string.recording_ended_text);
+            return;
+        }
+        // Without readings, as indoors, it is where the last one was, unless the phone held GPS back.
+        if (isRide() && good != null && !blind) standing(now);
+    }
+
+    /** At one spot, as far as is known: for long enough, a ride rests and the recording test ends. */
+    private void standing(long now) {
+        long since = Math.max(anchorAt, movingAt);
+        if (now - since <= stillMs / pace) return;
+        if (isRide()) rest(since);
+        else finish("stoodStill", R.string.recording_ended_text);
+    }
+
+    private void rest(long since) {
+        resting = true;
+        restSince = since;
+        spot = good;
+        awayAt = 0;
+        beyond = 0;
+        long now = SystemClock.elapsedRealtime();
+        event("resting", String.valueOf(System.currentTimeMillis() - (now - since)));
+        settle();
+        showNotification();
+    }
+
+    /** GPS only now and then, until something moves. */
+    private void settle() {
+        lookUntil = 0;
+        settled = good;
+        long every = motion == null ? REST_EVERY_NO_SENSOR_MS : REST_EVERY_MS;
+        listen(Math.max(5000, every / pace));
+        if (motion != null) sensors.requestTriggerSensor(moved, motion);
+    }
+
+    /** Something moved: GPS every second for a while. */
+    private void look() {
+        if (lookUntil != 0) return;
+        lookUntil = SystemClock.elapsedRealtime() + Math.max(20_000, LOOK_MS / pace);
+        listen(EVERY_MS);
+    }
+
+    private void restOver(String how) {
+        event(how, null);
+        resting = false;
+        lookUntil = 0;
+        if (motion != null) sensors.cancelTriggerSensor(moved, motion);
+        listen(EVERY_MS);
+        showNotification();
+    }
+
+    /** "Keep recording": as before, and standing still is counted anew. */
+    private void keepOn() {
+        movingAt = SystemClock.elapsedRealtime();
+        if (resting) restOver("keepOn");
+    }
+
+    private void finish(String how, int text) {
+        event(how, null);
+        later.removeCallbacks(everySecond);
+        tellEnded(text);
+        stopSelf();
+    }
+
+    /** debug.roadkin.pace, which only a computer connected to the phone can set. */
+    private long pace() {
+        if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) == 0) return 1;
+        try (
+            Scanner answer = new Scanner(Runtime.getRuntime().exec(new String[] { "getprop", "debug.roadkin.pace" }).getInputStream())
+        ) {
+            return answer.hasNextInt() ? Math.max(1, answer.nextInt()) : 1;
+        } catch (IOException none) {
+            return 1;
+        }
     }
 
     @Override
@@ -255,13 +433,28 @@ public class RecorderService extends Service implements LocationListener {
         );
         if (now - batteryAt > BATTERY_EVERY_MS) battery();
         if (!location.hasAccuracy() || location.getAccuracy() > STILL_ACCURACY_M) return;
-        if (anchor == null || anchor.distanceTo(location) > STILL_M) {
+        blind = false;
+        good = location;
+        if (resting) {
+            whileResting(location, now);
+        } else if (anchor == null || anchor.distanceTo(location) > STILL_M) {
             anchor = location;
             anchorAt = now;
-        } else if (now - Math.max(anchorAt, movingAt) > stillMs) {
-            event("stoodStill", null);
-            tellEnded();
-            stopSelf();
+        } else {
+            standing(now);
+        }
+    }
+
+    private void whileResting(Location location, long now) {
+        float away = spot.distanceTo(location);
+        awayAt = away > LOOK_M ? now : 0;
+        beyond = away > MOVED_ON_M ? beyond + 1 : 0;
+        if (beyond >= MOVED_ON_READINGS) {
+            anchor = location;
+            anchorAt = now;
+            restOver("movingOn");
+        } else if (beyond > 0 || settled.distanceTo(location) > LOOK_M) {
+            look();
         }
     }
 
@@ -282,6 +475,7 @@ public class RecorderService extends Service implements LocationListener {
             locations.unregisterGnssStatusCallback(satellites);
             unregisterReceiver(screen);
             later.removeCallbacksAndMessages(null);
+            if (motion != null) sensors.cancelTriggerSensor(moved, motion);
             saving();
             if (awake.isHeld()) awake.release();
             battery();
@@ -307,7 +501,7 @@ public class RecorderService extends Service implements LocationListener {
         boolean nowWarned = stopsWithScreenOff(power);
         if (nowWarned == warned) return;
         warned = nowWarned;
-        ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(NOTIFICATION, notification());
+        showNotification();
     }
 
     /**
@@ -330,6 +524,7 @@ public class RecorderService extends Service implements LocationListener {
     @SuppressLint("MissingPermission")
     private void gps() {
         long now = SystemClock.elapsedRealtime();
+        gpsAt = now;
         Location last = locations.getLastKnownLocation(LocationManager.GPS_PROVIDER);
         write(
             String.format(
@@ -371,15 +566,15 @@ public class RecorderService extends Service implements LocationListener {
     }
 
     /** It ended by itself, maybe with the phone locked: said without a sound, gone when tapped. */
-    private void tellEnded() {
+    private void tellEnded(int text) {
         NotificationManager manager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         manager.notify(
             ENDED,
             new NotificationCompat.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_recording)
                 .setContentTitle(getString(R.string.recording_ended_title))
-                .setContentText(getString(R.string.recording_ended_text))
-                .setStyle(new NotificationCompat.BigTextStyle().bigText(getString(R.string.recording_ended_text)))
+                .setContentText(getString(text))
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(getString(text)))
                 .setContentIntent(openApp())
                 .setAutoCancel(true)
                 .setSilent(true)
@@ -392,25 +587,36 @@ public class RecorderService extends Service implements LocationListener {
         return PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE);
     }
 
+    private void showNotification() {
+        ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(NOTIFICATION, notification());
+    }
+
+    private PendingIntent button(String action) {
+        Intent pressed = new Intent(this, RecorderService.class).setAction(action);
+        return PendingIntent.getService(this, 0, pressed, PendingIntent.FLAG_IMMUTABLE);
+    }
+
     private Notification notification() {
         NotificationManager manager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         manager.createNotificationChannel(
             new NotificationChannel(CHANNEL, getString(R.string.recording_channel), NotificationManager.IMPORTANCE_LOW)
         );
-        return new NotificationCompat.Builder(this, CHANNEL)
+        int title = resting ? R.string.recording_resting_title : warned ? R.string.recording_saver_title : R.string.recording_title;
+        int text = warned ? R.string.recording_saver_text : resting ? R.string.recording_resting_text : R.string.recording_text;
+        NotificationCompat.Builder shown = new NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_recording)
-            .setContentTitle(getString(warned ? R.string.recording_saver_title : R.string.recording_title))
-            .setContentText(getString(warned ? R.string.recording_saver_text : R.string.recording_text))
-            .setStyle(
-                new NotificationCompat.BigTextStyle().bigText(
-                    getString(warned ? R.string.recording_saver_text : R.string.recording_text)
-                )
-            )
+            .setContentTitle(getString(title))
+            .setContentText(getString(text))
+            .setStyle(new NotificationCompat.BigTextStyle().bigText(getString(text)))
             .setContentIntent(openApp())
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setOngoing(true)
             .setSilent(true)
-            .setOnlyAlertOnce(true)
-            .build();
+            .setOnlyAlertOnce(true);
+        if (resting) {
+            shown.addAction(0, getString(R.string.recording_end), button(END));
+            shown.addAction(0, getString(R.string.recording_keep), button(KEEP));
+        }
+        return shown.build();
     }
 }

@@ -43,6 +43,12 @@ export type TestEventKind =
   | 'recorderRefused'
   /** An hour without moving: it ended the run itself. */
   | 'stoodStill'
+  // Only in a ride (rest.ts):
+  | 'resting'
+  | 'moved'
+  | 'movingOn'
+  | 'keepOn'
+  | 'endedByRider'
   | 'screenOff'
   | 'screenOn'
   | 'gpsOff'

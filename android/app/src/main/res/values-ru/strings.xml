@@ -7,6 +7,11 @@
     <string name="recording_saver_text">С выключенным экраном эта поездка не записывается. Чтобы она записалась, выключи энергосбережение.</string>
     <string name="recording_ended_title">Запись остановлена</string>
     <string name="recording_ended_text">Какое-то время движения не было. Чтобы сохранить поездку, открой RoadKin.</string>
+    <string name="recording_resting_title">Перерыв</string>
+    <string name="recording_resting_text">Поезжай дальше, и та же поездка продолжится.</string>
+    <string name="recording_end">Закончить поездку</string>
+    <string name="recording_keep">Продолжить запись</string>
+    <string name="recording_ended_by_rider">Чтобы сохранить поездку, открой RoadKin.</string>
     <!-- The two kinds of notifications, in the phone's settings. -->
     <string name="push_sos">SOS</string>
     <string name="push_other">Другие уведомления</string>

@@ -65,6 +65,20 @@ export async function keepRide<R extends Kept>(ride: R, newPoints: readonly unkn
   })
 }
 
+/** Keeps the ride with only these points: what it had besides is deleted. */
+export async function rewriteRide<R extends Kept>(ride: R, itsPoints: readonly unknown[]) {
+  await run('readwrite', (rides, points) => {
+    rides.put(ride)
+    const cursor = points.index('ride').openKeyCursor(ride.id)
+    cursor.onsuccess = () => {
+      if (cursor.result) {
+        points.delete(cursor.result.primaryKey)
+        cursor.result.continue()
+      } else points.add({ ride: ride.id, batch: itsPoints })
+    }
+  })
+}
+
 export async function keptRides<R>(): Promise<R[]> {
   return ((await run('readonly', (rides) => rides.getAll())) ?? []) as R[]
 }

@@ -148,18 +148,134 @@ test('a closed app loses nothing, and one the phone shut down carries on with a 
   await expect(km(page)).toHaveText('6.1')
 })
 
+const S = (seconds: number) => began + seconds * 1000
+
+test('a lunch stop rests, and the same ride carries on by itself', async ({ page }) => {
+  const { server, phone } = await start(page)
+  await startRecording(page, phone)
+  rides(phone, 1, 100)
+  rides(phone, 101, 1900, () => 2000)
+  phone.write(`E,${S(1900)},resting,${S(100)}`)
+  await at(page, 1900)
+  const resting = page.getByRole('status').filter({ hasText: 'Resting' })
+  await expect(resting).toContainText('After 3 hours it ends where you stopped.')
+  // The time stands still, and nothing warns of missing GPS.
+  await page.clock.runFor(120_000)
+  await expect(page.locator('.record__time')).toHaveText('0:01')
+  await expect(page.getByText('Waiting for GPS')).toHaveCount(0)
+  await expect(page.getByText('Still riding?')).toHaveCount(0)
+  await expect(km(page)).toHaveText('2.0')
+
+  // The phone shuts down and is opened again: it goes on resting.
+  await page.goto('about:blank')
+  phone.running = null
+  await page.clock.setSystemTime(S(2900))
+  await page.goto('/ride')
+  await expect(resting).toBeVisible()
+  await at(page, 2900)
+  await expect.poll(() => phone.running).not.toBeNull()
+  expect(phone.starts.at(-1)!.rest).toMatchObject({ since: S(100) })
+
+  rides(phone, 2990, 3095, () => 2000)
+  rides(phone, 3096, 3200, (s) => 2000 + (s - 3095) * 20)
+  phone.write(`E,${S(3200)},movingOn`)
+  await at(page, 3200)
+  await expect(resting).toHaveCount(0)
+  await expect(km(page)).toHaveText('4.1')
+  await expect(page.getByText('Not recorded')).toHaveCount(0)
+  await stop(page)
+  // Offered, but the ride went on: saved as it is.
+  await expect(page.getByText('A long stop: 50 min')).toBeVisible()
+  await page.getByRole('button', { name: 'Save ride' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ride saved')
+  const [saved] = server.finished
+  expect(saved.segments).toHaveLength(1)
+  expect(saved.gaps).toEqual([])
+})
+
+test('Keep recording ends the rest', async ({ page }) => {
+  const { phone } = await start(page)
+  await startRecording(page, phone)
+  rides(phone, 1, 100)
+  rides(phone, 101, 1900, () => 2000)
+  phone.write(`E,${S(1900)},resting,${S(100)}`)
+  await at(page, 1900)
+  await expect(page.getByText('Resting')).toBeVisible()
+  await page.getByRole('button', { name: 'Keep recording' }).click()
+  await expect(page.getByText('Resting')).toHaveCount(0)
+  expect(phone.keptGoing).toBe(1)
+})
+
+test('End ride in the notification stops at the stop, and asks before saving', async ({ page }) => {
+  const { server, phone } = await start(page)
+  await startRecording(page, phone)
+  await setHidden(page, true)
+  rides(phone, 1, 100)
+  rides(phone, 101, 1900, () => 2000)
+  phone.write(`E,${S(1900)},resting,${S(100)}`)
+  phone.write(`E,${S(2500)},endedByRider`)
+  phone.running = null
+  await page.clock.setSystemTime(S(2600))
+  await setHidden(page, false)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ride stopped')
+  await expect(page.locator('.record__time')).toHaveText('0:01')
+  await expect(page.getByText('A long stop')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Save ride' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ride saved')
+  expect(server.finished[0].ended_by).toBe('rider')
+})
+
+test('rode home and later took the car: the ride can end at home', async ({ page }) => {
+  const { server, phone } = await start(page)
+  await startRecording(page, phone)
+  await setHidden(page, true)
+  rides(phone, 1, 100)
+  rides(phone, 101, 1900, () => 2000)
+  phone.write(`E,${S(1900)},resting,${S(100)}`)
+  rides(phone, 5000, 5200, (s) => 2000 + (s - 5000) * 20)
+  phone.write(`E,${S(5200)},movingOn`)
+  rides(phone, 5201, 7100, () => 6000)
+  phone.write(`E,${S(7100)},resting,${S(5200)}`)
+  phone.write(`E,${S(16_100)},stoodStill`)
+  phone.running = null
+  await page.clock.setSystemTime(S(20_000))
+  await setHidden(page, false)
+
+  // It ended by itself, but isn't saved before the rider has seen the choice.
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ride stopped')
+  await expect(page.getByText('It ended by itself after 3 hours without moving.')).toBeVisible()
+  await expect(km(page)).toHaveText('6.0')
+  expect(server.finished).toEqual([])
+  await page.getByRole('button', { name: 'End the ride here' }).click()
+  await expect(km(page)).toHaveText('6.0')
+  await page.getByRole('button', { name: 'Tap again to delete what came after' }).click()
+  await expect(km(page)).toHaveText('2.0')
+  await expect.poll(() => phone.files.size).toBe(0)
+
+  // Gone from the phone too, not only from the screen.
+  await page.reload()
+  await expect(km(page)).toHaveText('2.0')
+  await expect(page.getByText('A long stop')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Save ride' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ride saved')
+  const [saved] = server.finished
+  const last = saved.segments.at(-1)!.at(-1)!
+  expect(last[2]).toBeLessThanOrEqual(S(101) / 1000)
+})
+
 test('the phone ends it after a long stop, locked, and it saves by itself', async ({ page }) => {
   const { server, phone } = await start(page)
   await startRecording(page, phone)
   await setHidden(page, true)
   rides(phone, 1, 100)
   rides(phone, 101, 1900, () => 2000)
-  phone.write(`E,${began + 1_900_000},stoodStill`)
+  phone.write(`E,${S(1900)},resting,${S(100)}`)
+  phone.write(`E,${S(10_900)},stoodStill`)
   phone.running = null
-  await page.clock.setSystemTime(began + 5_000_000)
+  await page.clock.setSystemTime(S(12_000))
   await setHidden(page, false)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ride saved')
-  await expect(page.getByText('after 30 min without moving')).toBeVisible()
+  await expect(page.getByText('after 3 hours without moving')).toBeVisible()
   const [saved] = server.finished
   expect(saved.ended_by).toBe('standing')
   expect(saved.gaps).toEqual([])

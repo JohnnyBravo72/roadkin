@@ -9,13 +9,21 @@ import {
   keepRide,
   keptPoints,
   keptRides,
+  rewriteRide,
   type Kept,
 } from '../../lib/rideStore'
 import { holdUpdatePrompt } from '../../pwa/updateHold'
 import { useAuth } from '../auth/authContext'
 import { chime } from './chime'
 import { phoneRecorder } from './phoneRecorder'
-import { countLines, phoneStart, readOn, type PhonePlace } from './phoneRide'
+import {
+  asksFirst,
+  countLines,
+  phoneRideOver,
+  phoneStart,
+  readOn,
+  type PhonePlace,
+} from './phoneRide'
 import {
   RecordingContext,
   type EndedRide,
@@ -23,6 +31,7 @@ import {
   type RecordingState,
 } from './recordingContext'
 import { recordingSettings } from './recordingSettings'
+import { endAt, endRest, longStops, restedMs } from './rest'
 import {
   addFix,
   emptyLog,
@@ -352,21 +361,40 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
   // ---------- recording ----------
   const running = ride?.phase === 'recording'
 
-  const checkOver = useCallback(() => {
-    const now = current.current
-    if (!now || now.phase !== 'recording') return false
-    const over = overByItself(
-      now.log,
-      points.current,
-      now.startedAt,
-      Date.now(),
-      // In the app the phone's recorder decides about a long stop: it is awake when this isn't.
-      now.phone ? Infinity : now.stopAfterMin * 60_000,
-    )
-    // Saved, never lost or discarded silently (D69).
-    if (over) void store({ ...now, ...over, endedAt: Math.max(over.endedAt, now.startedAt + 1) })
-    return over !== null
-  }, [store])
+  /**
+   * The ride ended without the rider in RoadKin: saved, never lost or discarded silently (D69). In the
+   * app they choose first if they ended it in the notification, or had a long stop on the way (D97).
+   */
+  const finish = useCallback(
+    (one: KeptRide, over: { endedAt: number; endedBy: EndedBy }) => {
+      const done = { ...one, ...over, endedAt: Math.max(over.endedAt, one.startedAt + 1) }
+      if (!one.phone || !asksFirst(one.log, over.endedBy)) return void store(done)
+      quietly(phoneRecorder(one.id)?.stop())
+      change({ ...done, phase: 'stopped' })
+      keep()
+    },
+    [change, keep, store],
+  )
+
+  const checkOver = useCallback(
+    (recorderRuns = false) => {
+      const now = current.current
+      if (!now || now.phase !== 'recording') return false
+      const over = now.phone
+        ? // The phone's recorder decides about a long stop: it is awake when this isn't.
+          phoneRideOver(now.log, now.startedAt, Date.now(), recorderRuns)
+        : overByItself(
+            now.log,
+            points.current,
+            now.startedAt,
+            Date.now(),
+            now.stopAfterMin * 60_000,
+          )
+      if (over) finish(now, over)
+      return over !== null
+    },
+    [finish],
+  )
 
   const signal = useCallback(async () => {
     const now = current.current
@@ -411,15 +439,13 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
       }
       const after = { ...now, log: counted.log, phone: { next, restarted: counted.restarted } }
       change(after)
-      if (counted.over && now.phase === 'recording') {
-        const endedAt = Math.max(counted.over.endedAt, now.startedAt + 1)
-        void store({ ...after, ...counted.over, endedAt })
-      } else if (Date.now() - keptAt.current > KEEP_MS) keep()
+      if (counted.over && now.phase === 'recording') finish(after, counted.over)
+      else if (Date.now() - keptAt.current > KEEP_MS) keep()
       return runs
     }
     counting.current ??= count().finally(() => (counting.current = null))
     return counting.current
-  }, [change, keep, store])
+  }, [change, finish, keep])
 
   // ---------- in the Android app ----------
   useEffect(() => {
@@ -439,7 +465,7 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
         await lastLines.current
         const runs = await countPhone()
         // Only once everything written is counted: before, the last reading looks hours old.
-        if (over || current.current?.phase !== 'recording' || checkOver()) return
+        if (over || current.current?.phase !== 'recording' || checkOver(runs)) return
         if (runs) {
           starts = 0
           setPhoneProblem(null)
@@ -448,10 +474,12 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
           // Not started yet, or the phone ended it (a crash, an empty battery): carry on.
           const asks = mayAsk.current
           mayAsk.current = false
+          const rest = current.current.log.rest
           await recorder.start({
             resume: true,
             quietly: !asks,
-            stillMinutes: current.current?.stopAfterMin,
+            stillMinutes: current.current.stopAfterMin,
+            ...(rest ? { rest: { since: rest.since, ...rest.spot } } : {}),
           })
           phoneAskedAt.current = Date.now()
           setGpsBlocked(false)
@@ -574,8 +602,11 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
   const stopped = ride?.phase === 'stopped'
   useEffect(() => (stopped ? holdUpdatePrompt() : undefined), [stopped])
 
+  // In the app the ride rests instead (D97).
   const askStill =
-    running && (ride?.log.still?.ms ?? 0) >= (ride?.stopAfterMin ?? 0) * 60_000 - ASK_BEFORE_MS
+    running &&
+    !ride?.phone &&
+    (ride?.log.still?.ms ?? 0) >= (ride?.stopAfterMin ?? 0) * 60_000 - ASK_BEFORE_MS
   useEffect(() => {
     // Never a sound from a pocket.
     if (askStill && !chimed.current && document.visibilityState !== 'hidden') chime()
@@ -623,7 +654,9 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
   const stop = useCallback(() => {
     const now = current.current
     if (!now || now.phase !== 'recording') return
-    change({ ...now, phase: 'stopped', endedAt: Date.now(), endedBy: 'rider' })
+    // Resting: it ended where the rider stopped.
+    const endedAt = Math.max(now.log.rest?.from ?? Date.now(), now.startedAt + 1)
+    change({ ...now, phase: 'stopped', endedAt, endedBy: 'rider' })
     keep()
     const recorder = now.phone && phoneRecorder(now.id)
     if (!recorder) return
@@ -646,22 +679,59 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
   const keepRecording = useCallback(() => {
     const now = current.current
     if (!now) return
-    if (now.phone) quietly(phoneRecorder(now.id)?.keepGoing())
+    if (now.phone && now.phase === 'recording') {
+      // Its answer comes the way of its readings.
+      quietly(phoneRecorder(now.id)?.keepGoing().then(countPhone))
+      return
+    }
     if (now.phase === 'stopped') {
       // From Stop until now nothing was recorded.
       interrupted.current = true
       mayAsk.current = true
       phoneAskedAt.current = 0
+      const rested = endRest(now.log, 0)
+      const lastT = points.current.at(-1)?.[3] ?? 0
+      for (const point of rested.points)
+        if (point[3] > lastT) {
+          points.current.push(point)
+          unkept.current.push(point)
+        }
       change({
         ...now,
         phase: 'recording',
         endedAt: null,
         endedBy: null,
-        log: stillRiding(now.log),
+        log: stillRiding(rested.log),
       })
     } else change({ ...now, log: stillRiding(now.log) })
     keep()
-  }, [change, keep])
+  }, [change, countPhone, keep])
+
+  /** The ride ended at this long stop: what came after it is deleted, on the phone too. */
+  const endHere = useCallback(
+    async (from: number) => {
+      await lastLines.current
+      const now = current.current
+      if (now?.phase !== 'stopped') return
+      const cut = endAt(now.log, points.current, from)
+      points.current = cut.points
+      unkept.current = []
+      // Its lines are all counted; nothing may count the deleted part again.
+      const next: KeptRide = {
+        ...now,
+        log: cut.log,
+        endedAt: Math.max(from, now.startedAt + 1),
+        endedBy: 'rider',
+        phone: phoneStart,
+      }
+      change(next)
+      await phoneRecorder(now.id)
+        ?.clear()
+        .catch(() => {})
+      quietly(rewriteRide(next, cut.points))
+    },
+    [change],
+  )
 
   const save = useCallback(() => {
     const saveNow = () => {
@@ -701,6 +771,10 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
       endedAt: ride.endedAt,
       distanceM: ride.log.distanceM,
       gaps: ride.log.gaps,
+      restingSince: ride.log.rest?.from ?? null,
+      restedMs: (until) => restedMs(ride.log, until),
+      longStops: ride.phase === 'stopped' ? longStops(ride.log) : [],
+      endedBy: ride.endedBy,
       heardAt: ride.log.last?.t ?? null,
       askStill,
       gpsBlocked: gpsBlocked || (!ride.phone && !('geolocation' in navigator)),
@@ -718,6 +792,7 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
       stop,
       save,
       keepRecording,
+      endHere,
       discard,
       seen,
       dropRefused,
@@ -736,6 +811,7 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
     stop,
     save,
     keepRecording,
+    endHere,
     discard,
     seen,
     dropRefused,

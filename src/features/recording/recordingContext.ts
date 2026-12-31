@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react'
+import type { LongStop } from './rest'
 import type { EndedBy } from './rideLog'
 
 /** The recording as its screen shows it. Never a speed (RK-150). */
@@ -10,6 +11,13 @@ export interface Recording {
   distanceM: number
   /** When nothing was recorded, in ms. */
   gaps: readonly (readonly [from: number, to: number])[]
+  /** In the app: resting at a long stop since then (rest.ts), or null. */
+  restingSince: number | null
+  /** How long was stood at long stops up to a moment: never counted. */
+  restedMs: (until: number) => number
+  /** After Stop: long stops where the ride may really have ended. */
+  longStops: readonly LongStop[]
+  endedBy: EndedBy | null
   /** The last reading used, or null before the first one. */
   heardAt: number | null
   /** Standing still soon ends it: "Still riding?" */
@@ -47,6 +55,8 @@ export interface RecordingState {
   /** After Stop; `ended` then says what became of it. */
   save: () => void
   keepRecording: () => void
+  /** After Stop: the ride ended at this long stop, and what came after it is deleted. */
+  endHere: (from: number) => Promise<void>
   discard: () => Promise<void>
   /** The rider has seen `ended`. */
   seen: () => void
@@ -70,6 +80,7 @@ export const RecordingContext = createContext<RecordingState>({
   stop: nothing,
   save: nothing,
   keepRecording: nothing,
+  endHere: () => Promise.resolve(),
   discard: () => Promise.resolve(),
   seen: nothing,
   dropRefused: () => Promise.resolve(),

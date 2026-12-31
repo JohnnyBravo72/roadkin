@@ -1173,7 +1173,9 @@
       "after": "Pēc {{minutes}} min bez kustības",
       "stopNote": "Divas minūtes pirms tam RoadKin pajautā, vai vēl brauc. Ieraksts vienmēr beidzas, tāpēc aizmirsts ieraksts neturpinās.",
       "pause": "Automātiska pauze stāvot",
-      "pauseHint": "Stāvēšana, kas ilgst vairāk par minūti, netiek ieskaitīta braukšanas laikā."
+      "pauseHint": "Stāvēšana, kas ilgst vairāk par minūti, netiek ieskaitīta braukšanas laikā.",
+      "rest": "Pauze pēc stāvēšanas",
+      "restNote": "Tad RoadKin tikai šad tad pārbauda, vai brauc tālāk, un taupa akumulatoru. Brauciens turpinās pats vai beidzas pēc 3 stundām bez kustības."
     }
   },
   "pwa": {
@@ -1812,11 +1814,20 @@
     "phone": {
       "recordText": "Arī ar bloķētu telefonu kabatā.",
       "justText": "Nekas netiek ierakstīts.",
-      "note": "Nobloķē telefonu un brauc. Kur nav GPS signāla, šī daļa redzama kā neierakstīta un netiek skaitīta.",
+      "note": "Nobloķē telefonu un brauc. Posms, kurā nav GPS signāla, tiek rādīts kā neierakstīts un netiek skaitīts.",
       "gapsNote": "Tobrīd nekas netika ierakstīts, piemēram, nebija GPS signāla. Šie kilometri netiek skaitīti.",
       "gpsOff": "Šajā telefonā ir izslēgta atrašanās vieta, tāpēc nekas netiek ierakstīts. Ieslēdz to telefona iestatījumos.",
       "busy": "Notiek ieraksta tests, tāpēc šis brauciens netiek ierakstīts. Vispirms apturi testu.",
       "failed": "Telefons nesāka ierakstu. Kamēr RoadKin ir atvērts, tas mēģina vēlreiz."
+    },
+    "rest": {
+      "title": "Pauze",
+      "text": "Kad brauksi tālāk, šis brauciens turpināsies pats. Stāvēšanas laiks netiek skaitīts. Pēc 3 stundām tas beigsies vietā, kur apstājies.",
+      "stop": "Ilga apstāšanās: {{time}}",
+      "ask": "Vai brauciens beidzās tur? Tad viss, kas bija pēc tam, tiek dzēsts.",
+      "end": "Beigt braucienu šeit",
+      "endSure": "Pieskaries vēlreiz, lai dzēstu to, kas bija pēc tam",
+      "ended": "Brauciens beidzās pats pēc 3 stundām bez kustības. Stāvēšanas laiks netiek skaitīts."
     }
   },
   "rides": {

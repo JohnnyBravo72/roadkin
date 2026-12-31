@@ -13,7 +13,7 @@ export interface FakePhone {
   /** Why it won't start. */
   refuses: 'denied' | 'gpsOff' | null
   saverStops: boolean
-  starts: { ride: string; quietly?: boolean; stillMinutes?: number }[]
+  starts: { ride: string; quietly?: boolean; stillMinutes?: number; rest?: object }[]
   keptGoing: number
   write: (line: string) => void
 }
@@ -59,8 +59,10 @@ export async function mockPhoneRecorder(page: Page): Promise<FakePhone> {
           if (phone.running === id) phone.running = null
           phone.files.delete(id)
         }
-    } else if (method === 'keepGoing') phone.keptGoing++
-    else if (method === 'saver') return { stops: phone.saverStops }
+    } else if (method === 'keepGoing') {
+      phone.keptGoing++
+      phone.write(`E,${now},keepOn`)
+    } else if (method === 'saver') return { stops: phone.saverStops }
     else if (method === 'read') {
       const text = phone.files.get(ride) ?? ''
       return { running: phone.running === ride, text: text.slice(options.from), next: text.length }
