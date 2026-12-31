@@ -49,9 +49,18 @@ check(/channel=sos/.test(ask(shown)), 'an SOS has a channel of its own')
 
 shell('input keyevent KEYCODE_HOME')
 shell('cmd statusbar expand-notifications')
-await device.wait({ text: /asks for help/ })
+/** Where on the screen the notification is, by Android's own account of what is on it. */
+let at: RegExpExecArray | null = null
+for (let i = 0; i < 20 && !at; i++) {
+  ask('uiautomator dump /sdcard/screen.xml')
+  at = /text="[^"]*asks for help[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(
+    ask('cat /sdcard/screen.xml'),
+  )
+}
 await device.screenshot({ path: `${OUT}/push-1-shown.png` })
-await device.tap({ text: /asks for help/ })
+if (!at) throw new Error("The notification isn't on the screen")
+const [left, top, right, bottom] = at.slice(1).map(Number)
+shell(`input tap ${(left + right) / 2} ${(top + bottom) / 2}`)
 await page.waitForURL((url) => url.pathname === '/settings/about')
 check(true, 'a tap opens its screen in the running app')
 await device.close()
