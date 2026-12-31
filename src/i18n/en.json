@@ -2749,6 +2749,15 @@
     "ok": "I'm OK",
     "okConfirm": "Tap again: tell everyone I'm OK"
   },
+  "pushWarning": {
+    "title": "Notifications don't work on this phone",
+    "lost": "You turned them on here, but this phone's registration has ended. With RoadKin closed, a friend's SOS won't reach you here.",
+    "blocked": "You turned them on here, but the phone's settings block them. With RoadKin closed, a friend's SOS won't reach you here.",
+    "turnOn": "Turn on again",
+    "how": "How to allow them",
+    "keepOff": "Keep them off",
+    "on": "Notifications are on again."
+  },
   "sosNudge": {
     "title": "Who gets your SOS?",
     "text": "Nobody does yet. Pick the friends who should know when you need help.",

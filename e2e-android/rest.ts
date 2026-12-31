@@ -68,9 +68,12 @@ async function ridesOn() {
 }
 async function noStandingGap(page: Awaited<ReturnType<typeof openApp>>) {
   const gaps = await page.locator('.record-gaps li').allTextContents()
-  // "12:30–12:31 · 45 s": at most the first moments of riding on.
+  // "12:30–12:31 · 45 s": at most the first moments of riding on, until the next look. In real time an
+  // emulator, which feels nothing, looks every 63 s or so ("1 min"); ridden() limits the same in km.
   check(
-    pace > 1 ? gaps.length === 0 : gaps.length <= 1 && gaps.every((gap) => /\b\d+ s$/.test(gap)),
+    pace > 1
+      ? gaps.length === 0
+      : gaps.length <= 1 && gaps.every((gap) => /\b(\d+ s|1 min)$/.test(gap)),
     `standing is no gap (${gaps.join('; ') || 'none'})`,
   )
 }

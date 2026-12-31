@@ -1072,7 +1072,7 @@ Version 0.9.54 · **Passed, 30 Dec 2026** (project owner, on the live project): 
 ### 102. Record in the Android app
 **Waiting, session 9 and your next drive.** The rest is proven by `recordInApp.spec`, `phoneRide.test` and, on an emulator, `e2e-android/record.ts` (locked, the page closed by Android, the app killed) and `rest.ts` (long stops).
 
-Version 0.9.58 (test app) · your Android phone, on an account that is an admin or on the tester list
+Version 0.9.60 (test app) · your Android phone, on an account that is an admin or on the tester list
 
 1. Ride › Start ride › Record this ride: nothing about a holder, a charger or a lit screen. Tap Start recording and lock the phone.
 2. Drive with one stop of 10 minutes or more, the phone locked all the time. Note the odometer before and after.
@@ -1084,12 +1084,22 @@ Version 0.9.58 (test app) · your Android phone, on an account that is an admin 
 8. At Stop, the long stop is shown with End the ride here. Leave it, unless the ride really ended there.
 
 ### 103. Notifications in the Android app
-**Step 1 passed on 31 Dec 2026 (0.9.58)**: a friend's message arrived with the app closed and the phone locked, the tap opened the chat, and the server recorded that Google accepted it. **Next: the SOS, step 2.** Proven on an emulator before: a message sealed as the server does opens on an emulator, shows as an SOS and opens its screen (`e2e-android/push.ts`), and the rules about who gets what (`app_push.test.sql`, `notify`'s tests).
+**Step 1 passed on 31 Dec 2026 (0.9.58)**: a friend's message arrived with the app closed and the phone locked, the tap opened the chat, and the server recorded that Google accepted it. **Step 2, the SOS, passed the same day**: sent and arrived at 14:18 with the app closed and the phone locked, three long vibrations, the tap opened the request with the position, the answer reached the friend, and "I'm OK" ended it. **Next: steps 3 to 5.** Proven on an emulator before: a message sealed as the server does opens on an emulator, shows as an SOS and opens its screen (`e2e-android/push.ts`), and the rules about who gets what (`app_push.test.sql`, `notify`'s tests).
 
-Version 0.9.58 (test app) · your Android phone and a second phone with a friend's account
+Version 0.9.60 (test app) · your Android phone and a second phone with a friend's account
 
-1. Settings › Notifications: turn them on. The phone asks once. Keep the web app's on too for now.
+1. Settings › Notifications: turn them on. The phone asks once. Keep the web app's off on the same phone, or everything comes twice.
 2. Lock the phone with RoadKin closed. The friend sends an SOS (Breakdown): the app's notification comes within seconds, with its own vibration. A tap opens the request.
 3. Start a recording and lock the phone. A chat message from the friend stays quiet; an SOS comes through. After you stop, one summary.
 4. Leave the phone lying still and locked for an hour, then get another SOS: it still comes at once.
 5. Turn notifications off, or sign out: nothing comes to the app any more.
+
+### 104. Notifications that stopped: back by themselves, or a warning on Home
+Proven by `pushCheck.spec` (web and Android app, with a stand-in for the phone), `push.test.sql`, `app_push.test.sql` and, on an emulator, `e2e-android/push.ts`.
+
+Version 0.9.60 · your Android phone, the test app (the web app's stay off on this phone; its side is proven by `pushCheck.spec`)
+
+1. Settings › Notifications: turn them on. Sign out, and sign in again with the same account: they are on without asking, and no warning shows on Home.
+2. In the phone's own settings, block notifications for it, then open it: Home says they don't work on this phone. How to allow them leads to Settings › Notifications.
+3. Allow them again in the phone's settings and come back: the warning goes by itself (if it doesn't, tap Turn on again).
+4. Turn them off in Settings › Notifications: no warning, also after a restart.

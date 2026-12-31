@@ -3,6 +3,7 @@ import {
   appPushState,
   appSubscription,
   endAppPush,
+  renewAppPush,
   startAppPush,
   type PhoneSubscription,
 } from './appPhone'
@@ -37,6 +38,16 @@ async function registration(): Promise<ServiceWorkerRegistration | undefined> {
   return navigator.serviceWorker.getRegistration()
 }
 
+/** Waits, at most 10 seconds, for a service worker that is only starting (the app's first moments). */
+export async function workerReady(): Promise<void> {
+  if (inNativeApp() || !('serviceWorker' in navigator)) return
+  if (await registration().catch(() => undefined)) return
+  await Promise.race([
+    navigator.serviceWorker.ready,
+    new Promise((resolve) => setTimeout(resolve, 10_000)),
+  ])
+}
+
 /** This phone's subscription, or null. */
 export async function currentSubscription(): Promise<PhoneSubscription | null> {
   try {
@@ -63,9 +74,10 @@ export async function phonePush(): Promise<PhonePush> {
 }
 
 /**
- * The rider who turned notifications on on this phone, until they turn them off or sign out. With
- * it the phone can register again by itself when the browser lost its registration but still
- * allows notifications (renewPushOnThisPhone). Only an account id, and only on this phone.
+ * The rider who turned notifications on on this phone, until they turn them off (or delete the
+ * account). With it the phone can register again by itself when the browser lost its registration but
+ * still allows notifications, and when the same rider signs in again (renewPushOnThisPhone). Only an
+ * account id, and only on this phone.
  */
 const CHOSEN_KEY = 'roadkin.pushFor'
 
@@ -85,7 +97,7 @@ export function rememberPushFor(riderId: string): void {
   }
 }
 
-function forgetPushChoice(): void {
+export function forgetPushChoice(): void {
   try {
     localStorage.removeItem(CHOSEN_KEY)
   } catch {
@@ -119,6 +131,22 @@ export async function renewPushOnThisPhone(riderId: string): Promise<PhoneSubscr
   }
 }
 
+/**
+ * A new address in place of one the push service calls gone, which the browser may go on holding.
+ * Null when the phone can't get one.
+ */
+export async function replacePushOnThisPhone(): Promise<PhoneSubscription | null> {
+  try {
+    if (inNativeApp()) return await renewAppPush()
+    const manager = (await registration())?.pushManager
+    if (!manager) return null
+    await (await manager.getSubscription())?.unsubscribe()
+    return await manager.subscribe({ userVisibleOnly: true, applicationServerKey: pushKey() })
+  } catch {
+    return null
+  }
+}
+
 /** Asks the rider (the phone's own question) and subscribes. Null when they said no. */
 export async function startPushOnThisPhone(): Promise<PhoneSubscription | null> {
   if (inNativeApp()) return startAppPush()
@@ -130,11 +158,10 @@ export async function startPushOnThisPhone(): Promise<PhoneSubscription | null> 
 
 /**
  * Ends it in the browser, also without a network or a session: the push service then refuses what
- * is still sent, and the database forgets the phone. The phone forgets whose choice it was, so it
- * never registers again by itself.
+ * is still sent, and the database forgets the phone. After signing out the choice stays, for when
+ * that rider signs in here again; turnPushOff (pushHealth.ts) forgets it too.
  */
 export async function endPushOnThisPhone(): Promise<void> {
-  forgetPushChoice()
   try {
     if (inNativeApp()) return void (await endAppPush())
     await (await (await registration())?.pushManager?.getSubscription())?.unsubscribe()
