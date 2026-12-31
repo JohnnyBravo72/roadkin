@@ -1070,9 +1070,9 @@ Version 0.9.54 · **Passed, 30 Dec 2026** (project owner, on the live project): 
 **Waiting, session 5:** whether they land in spam. The test used a temporary inbox; the project owner repeats it with real Gmail, Outlook and inbox.lv addresses.
 
 ### 102. Record in the Android app
-**Waiting, session 9 and your next drive.** The rest is proven by `recordInApp.spec`, `phoneRide.test` and, on an emulator, `e2e-android/record.ts` (locked, the page closed by Android, the app killed).
+**Waiting, session 9 and your next drive.** The rest is proven by `recordInApp.spec`, `phoneRide.test` and, on an emulator, `e2e-android/record.ts` (locked, the page closed by Android, the app killed) and `rest.ts` (long stops).
 
-Version 0.9.56 (test app) · your Android phone, on an account that is an admin or on the tester list
+Version 0.9.58 (test app) · your Android phone, on an account that is an admin or on the tester list
 
 1. Ride › Start ride › Record this ride: nothing about a holder, a charger or a lit screen. Tap Start recording and lock the phone.
 2. Drive with one stop of 10 minutes or more, the phone locked all the time. Note the odometer before and after.
@@ -1080,6 +1080,8 @@ Version 0.9.56 (test app) · your Android phone, on an account that is an admin 
 4. Open the ride in Your rides: the map shows the whole way. Progress counts the km.
 5. On another short ride: close RoadKin from the list of open apps while it records. Open it again a few minutes later: nothing is missing.
 6. In a browser, on an account that is only a tester: Start ride offers no recording.
+7. **A lunch stop** of 40 minutes or more, with 30 minutes set in Settings › Ride and recording: the notification says Resting, without a sound. Note the battery when it starts resting and when you leave. Ride on without touching the phone: the notification says Recording your ride again, and the ride has no gap for the stop.
+8. At Stop, the long stop is shown with End the ride here. Leave it, unless the ride really ended there.
 
 ### 103. Notifications in the Android app
 **Waiting for the Firebase project**, then a new test app file. Proven without it: a message sealed as the server does opens on an emulator, shows as an SOS and opens its screen (`e2e-android/push.ts`), and the rules about who gets what (`app_push.test.sql`, `notify`'s tests).

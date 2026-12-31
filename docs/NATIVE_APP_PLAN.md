@@ -26,7 +26,7 @@ The web app stays either way: same code, and it remains the way in for new rider
 ## How it works
 - Capacitor puts the same React build inside an Android and an iPhone app. Screens, database and rules stay as they are.
 - A background location plugin reads GPS while the phone is locked. First choice: `@capacitor-community/background-geolocation` (MIT licence, free, updated 20 Dec 2026, Capacitor 9). Its known limit: in the background it hands each point to the web page, which the phone may slow down. **So points must be written to the phone's storage by native code**, and N3 tests that. If the plugin isn't reliable enough, the choice is our own small native part or Transistorsoft's paid plugin, which needs a licence for release builds (price not confirmed; ask before buying).
-- The rules stay: only a ride the rider started, stops by itself after 30–60 minutes without moving, gaps shown as gaps, no speed anywhere.
+- The rules stay: only a ride the rider started, rests after 30–60 minutes without moving and ends by itself after 3 hours, gaps shown as gaps, no speed anywhere.
 
 ### As built for the locked-phone test (0.9.41, 29 Dec 2026)
 Only what the test needs; the rest of N1 and N2 waits until it passes.
@@ -90,7 +90,9 @@ Still open, and holding nothing up: the distance against a reference, and a stop
 - **Start ride in the app** records with the phone's own recorder, from the live screen to history, map and rings. Admins and the tester list only; the web stays admin-only.
 - **A locked phone is not a gap.** Only missing readings are, and the time the recorder itself was off.
 - **Each reading goes into the ride's own file on the phone first.** A closed page, a crash or an empty battery loses nothing already recorded. Opened again, the app carries on by itself and shows the time in between as a gap.
-- **It stops by itself** after the 30 or 60 minutes the rider set, also with the phone locked. A notification without sound then says to open RoadKin, which saves the ride. Riding on after such a stop needs a new Start ride.
+- **It rests at a long stop** (0.9.58, D97 as changed on 31 Dec 2026): after the 30 or 60 minutes the rider set, GPS is read every 2 minutes, and every second for 3 minutes when the phone feels that it is moved (Android's significant motion sensor) or a reading is over 100 m away. A phone without that sensor reads GPS every minute, so there up to a minute of riding on can show as not recorded. Three readings over 300 m from the stop carry on with the same ride. After 3 hours it ends where the rider arrived, and a notification without sound says to open RoadKin. A phone shut down while resting goes on resting when RoadKin is opened. If the phone held GPS back (battery saver), a time without readings is a gap, never a rest. The processor stays on while resting; what that costs in battery isn't measured yet.
+- **A ride with a long stop and riding after it isn't saved by itself**: the rider first sees Save and "End the ride here"; the same after End ride in the notification.
+- `e2e-android/rest.ts` tests it on every push with the waiting 60 times faster, and in real time when the workflow is started by hand with `real_time`.
 - **Start ride asks for no holder and no lit screen**; that text stays on the web. The battery saver warning comes first where the phone would stop GPS.
 - How it works: ARCHITECTURE.md, Record. `e2e-android/record.ts` tests it on the emulator.
 

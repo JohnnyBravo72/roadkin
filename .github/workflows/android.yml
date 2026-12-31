@@ -5,6 +5,11 @@ name: Android
 
 on:
   workflow_dispatch:
+    inputs:
+      real_time:
+        description: Also test long stops in real time (over 3 hours)
+        type: boolean
+        default: false
   push:
     paths:
       - 'android/**'
@@ -29,7 +34,7 @@ jobs:
   apk:
     name: Build and test the APK
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
         with:
@@ -105,7 +110,7 @@ jobs:
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           disable-animations: true
-          script: node e2e-android/app.ts "$RUNNER_TEMP/roadkin-test.apk"; APP=$?; adb logcat -d > android-test-results/logcat-app.txt; adb shell am force-stop lv.roadkin.app.test; node e2e-android/locked-phone.ts "$RUNNER_TEMP/roadkin-test.apk"; STATUS=$?; adb logcat -d > android-test-results/logcat.txt; node e2e-android/record.ts "$RUNNER_TEMP/roadkin-test.apk"; RECORD=$?; adb logcat -d > android-test-results/logcat-record.txt; node e2e-android/push.ts "$RUNNER_TEMP/roadkin-test.apk"; PUSH=$?; adb logcat -d > android-test-results/logcat-push.txt; exit $((APP + STATUS + RECORD + PUSH))
+          script: node e2e-android/app.ts "$RUNNER_TEMP/roadkin-test.apk"; APP=$?; adb logcat -d > android-test-results/logcat-app.txt; adb shell am force-stop lv.roadkin.app.test; node e2e-android/locked-phone.ts "$RUNNER_TEMP/roadkin-test.apk"; STATUS=$?; adb logcat -d > android-test-results/logcat.txt; node e2e-android/record.ts "$RUNNER_TEMP/roadkin-test.apk"; RECORD=$?; adb logcat -d > android-test-results/logcat-record.txt; node e2e-android/rest.ts "$RUNNER_TEMP/roadkin-test.apk" 60; REST=$?; adb logcat -d > android-test-results/logcat-rest.txt; node e2e-android/push.ts "$RUNNER_TEMP/roadkin-test.apk"; PUSH=$?; adb logcat -d > android-test-results/logcat-push.txt; exit $((APP + STATUS + RECORD + REST + PUSH))
         env:
           # Only for the name the made-up session is kept under; the test runs offline.
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
@@ -114,6 +119,60 @@ jobs:
         if: ${{ !cancelled() && steps.locked.outcome != 'skipped' }}
         with:
           name: android-test-results
+          path: android-test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # The same long stops as above, but every minute is a minute. By hand only.
+  real_time:
+    name: Long stops in real time (${{ matrix.stop }})
+    if: inputs.real_time
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        stop: [lunch, killed, long]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: roadkin-test-apk
+
+      - name: Let the emulator use the runner's processor
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Rests at a long stop
+        id: rest
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          disable-animations: true
+          script: node e2e-android/rest.ts roadkin-test.apk 1 ${{ matrix.stop }}; STATUS=$?; adb logcat -d > android-test-results/logcat-rest.txt; exit $STATUS
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && steps.rest.outcome != 'skipped' }}
+        with:
+          name: rest-results-${{ matrix.stop }}
           path: android-test-results/
           retention-days: 7
           if-no-files-found: ignore

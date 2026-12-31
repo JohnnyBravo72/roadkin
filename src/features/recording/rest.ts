@@ -40,7 +40,11 @@ export function startRest(
   // Never from before a gap: nobody knows what happened in it.
   let from = Math.max(arrivedAt(points) ?? at, log.gaps.at(-1)?.[1] ?? 0)
   let rests = log.rests ?? []
-  let metres = log.distanceM - totals(points.filter((point) => point[3] >= from)).distanceM
+  const { last } = log
+  // Wandering round the stop isn't ridden: only the way from there to where it stands.
+  const after = points.filter((point) => point[3] >= from)
+  const way = after[0] ? distanceM({ lon: after[0][1], lat: after[0][2] }, last) : 0
+  let metres = log.distanceM - totals(after).distanceM + way
   const before = rests.at(-1)
   if (before && before.to >= from) {
     // "Keep recording", and still at the same spot: one stop.
@@ -48,7 +52,6 @@ export function startRest(
     metres = before.metres
     rests = rests.slice(0, -1)
   }
-  const { last } = log
   return {
     ...log,
     distanceM: Math.max(0, metres),
@@ -84,6 +87,8 @@ export function endRest(log: RideLog, to: number): { log: RideLog; points: RideP
   return {
     log: {
       ...log,
+      // Its first metres away are at the stop still.
+      distanceM: log.distanceM + distanceM(rest.spot, at),
       rest: null,
       rests: [...(log.rests ?? []), { from: rest.from, to: at.t, metres: log.distanceM }],
       last: at,
@@ -152,7 +157,7 @@ export function endAt(
   return {
     points: kept,
     log: {
-      distanceM: stop.metres,
+      distanceM: totals(kept).distanceM,
       piece: end?.[0] ?? -1,
       gaps: log.gaps.filter(([, to]) => to <= from),
       last,

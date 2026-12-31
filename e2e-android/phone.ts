@@ -39,3 +39,25 @@ export async function until(command: string, answer: RegExp, what: string) {
 /** Opens a link in the app, as a tap on it elsewhere does. */
 export const openLink = (link: string) =>
   shell(`am start -W -a android.intent.action.VIEW -d '${link}' -p ${PKG}`)
+
+/** Taps a text (or a button's description) wherever it is on the screen, in any app. */
+export async function tapOnScreen(what: RegExp, shot?: () => Promise<unknown>) {
+  for (let i = 0; i < 20; i++) {
+    // While the screen still moves there is nothing to read yet: then again.
+    await sleep(1000)
+    const screen = ask(
+      'rm -f /sdcard/s.xml; uiautomator dump /sdcard/s.xml >/dev/null 2>&1; cat /sdcard/s.xml || true',
+    )
+    for (const [node] of screen.matchAll(/<node [^>]*>/g)) {
+      const texts = [...node.matchAll(/ (?:text|content-desc)="([^"]*)"/g)].map((found) => found[1])
+      const at = /bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(node)
+      if (!at || !texts.some((text) => what.test(text))) continue
+      await shot?.()
+      const [left, top, right, bottom] = at.slice(1).map(Number)
+      shell(`input tap ${(left + right) / 2} ${(top + bottom) / 2}`)
+      return
+    }
+  }
+  await shot?.()
+  throw new Error(`Not on the screen: ${what}`)
+}

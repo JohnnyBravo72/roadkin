@@ -248,13 +248,14 @@ test('rode home and later took the car: the ride can end at home', async ({ page
   expect(server.finished).toEqual([])
   await page.getByRole('button', { name: 'End the ride here' }).click()
   await expect(km(page)).toHaveText('6.0')
+  // It ends on getting there, within 50 m of the spot, as any long stop.
   await page.getByRole('button', { name: 'Tap again to delete what came after' }).click()
-  await expect(km(page)).toHaveText('2.0')
+  await expect(km(page)).toHaveText('1.9')
   await expect.poll(() => phone.files.size).toBe(0)
 
   // Gone from the phone too, not only from the screen.
   await page.reload()
-  await expect(km(page)).toHaveText('2.0')
+  await expect(km(page)).toHaveText('1.9')
   await expect(page.getByText('A long stop')).toHaveCount(0)
   await page.getByRole('button', { name: 'Save ride' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ride saved')

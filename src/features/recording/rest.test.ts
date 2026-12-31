@@ -5,7 +5,6 @@ import { emptyLog, finishRide, type RideLog, type RidePoint } from './rideLog'
 
 /** A ride in the Android app that rests at a long stop (D97), from the recorder's own lines. */
 const T = Date.UTC(2026, 11, 31, 10)
-const MIN = 60
 const p = (s: number, metres: number, acc = 5) =>
   `P,${T + s * 1000},${(56.95 + metres / 111_195).toFixed(6)},24.100000,${acc}\n`
 const e = (s: number, kind: string, detail = '') =>
