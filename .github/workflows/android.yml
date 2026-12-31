@@ -27,7 +27,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-${{ github.ref }}
+  # The run in real time takes hours: a push doesn't cancel it.
+  group: android-${{ github.ref }}${{ inputs.real_time && '-real-time' || '' }}
   cancel-in-progress: true
 
 jobs:
