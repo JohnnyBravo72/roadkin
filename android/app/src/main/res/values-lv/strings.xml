@@ -8,7 +8,7 @@
     <string name="recording_ended_title">Ieraksts apstājies</string>
     <string name="recording_ended_text">Kādu laiku nebija kustības. Lai saglabātu braucienu, atver RoadKin.</string>
     <string name="recording_resting_title">Pauze</string>
-    <string name="recording_resting_text">Brauc tālāk, un tas pats brauciens turpināsies.</string>
+    <string name="recording_resting_text">Brauc tālāk, un šis pats brauciens turpināsies.</string>
     <string name="recording_end">Beigt braucienu</string>
     <string name="recording_keep">Turpināt ierakstu</string>
     <string name="recording_ended_by_rider">Lai saglabātu braucienu, atver RoadKin.</string>

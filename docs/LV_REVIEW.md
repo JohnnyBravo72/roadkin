@@ -1,6 +1,6 @@
 # Latvian texts to read
 
-**All 151 are read and approved** by the project owner, 29 Dec 2026, with twelve corrections, which are in the table. **152 to 188 are approved too** (30 Dec 2026, corrected: 161, 168, 176, 184). **189 to 197 are approved too** (31 Dec 2026, 191 corrected). **198 onwards are waiting.**
+**All 151 are read and approved** by the project owner, 29 Dec 2026, with twelve corrections, which are in the table. **152 to 188 are approved too** (30 Dec 2026, corrected: 161, 168, 176, 184). **189 to 197 are approved too** (31 Dec 2026, 191 corrected). **198 to 210 too** (31 Dec 2026, corrected: 205, 206, 208).
 
 Everything new in Latvian since the approval of 28 December 2026. New texts to read go at the end, with the next number.
 
@@ -284,9 +284,9 @@ Everything new in Latvian since the approval of 28 December 2026. New texts to r
 | 202 | The same, the button | End the ride here | Beigt braucienu šeit |
 | 203 | The same, the button after one tap | Tap again to delete what came after | Pieskaries vēlreiz, lai dzēstu to, kas bija pēc tam |
 | 204 | Android app › a ride that ended by itself | It ended by itself after 3 hours without moving. The time you stood isn't counted. | Brauciens beidzās pats pēc 3 stundām bez kustības. Stāvēšanas laiks netiek skaitīts. |
-| 205 | Settings › Ride and recording in the app, above "After 30 min without moving" | Rest when you stop for | Pauze pēc stāvēšanas |
-| 206 | The same, below the choice | RoadKin then checks only now and then whether you ride on, which saves battery. The ride carries on by itself, or ends after 3 hours without moving. | Tad RoadKin tikai šad tad pārbauda, vai brauc tālāk, un taupa akumulatoru. Brauciens turpinās pats vai beidzas pēc 3 stundām bez kustības. |
+| 205 | Settings › Ride and recording in the app, above "After 30 min without moving" | Rest when you stop for | Sākt pauzi |
+| 206 | The same, below the choice | RoadKin then checks only now and then whether you ride on, which saves battery. The ride carries on by itself, or ends after 3 hours without moving. | RoadKin tad tikai laiku pa laikam pārbauda, vai brauc tālāk, tā taupot akumulatoru. Brauciens turpinās pats vai beidzas pēc 3 stundām bez kustības. |
 | 207 | Android's notification while resting: title | Resting | Pauze |
-| 208 | The same, the text | Ride on and the same ride carries on. | Brauc tālāk, un tas pats brauciens turpināsies. |
+| 208 | The same, the text | Ride on and the same ride carries on. | Brauc tālāk, un šis pats brauciens turpināsies. |
 | 209 | The same, its buttons | End ride · Keep recording | Beigt braucienu · Turpināt ierakstu |
 | 210 | Android's notification after End ride | Open RoadKin to save the ride. | Lai saglabātu braucienu, atver RoadKin. |

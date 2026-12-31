@@ -1174,8 +1174,8 @@
       "stopNote": "Divas minūtes pirms tam RoadKin pajautā, vai vēl brauc. Ieraksts vienmēr beidzas, tāpēc aizmirsts ieraksts neturpinās.",
       "pause": "Automātiska pauze stāvot",
       "pauseHint": "Stāvēšana, kas ilgst vairāk par minūti, netiek ieskaitīta braukšanas laikā.",
-      "rest": "Pauze pēc stāvēšanas",
-      "restNote": "Tad RoadKin tikai šad tad pārbauda, vai brauc tālāk, un taupa akumulatoru. Brauciens turpinās pats vai beidzas pēc 3 stundām bez kustības."
+      "rest": "Sākt pauzi",
+      "restNote": "RoadKin tad tikai laiku pa laikam pārbauda, vai brauc tālāk, tā taupot akumulatoru. Brauciens turpinās pats vai beidzas pēc 3 stundām bez kustības."
     }
   },
   "pwa": {
