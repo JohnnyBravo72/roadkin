@@ -1084,9 +1084,9 @@ Version 0.9.58 (test app) · your Android phone, on an account that is an admin 
 8. At Stop, the long stop is shown with End the ride here. Leave it, unless the ride really ended there.
 
 ### 103. Notifications in the Android app
-**Waiting for the Firebase project**, then a new test app file. Proven without it: a message sealed as the server does opens on an emulator, shows as an SOS and opens its screen (`e2e-android/push.ts`), and the rules about who gets what (`app_push.test.sql`, `notify`'s tests).
+**Step 1 passed on 31 Dec 2026 (0.9.58)**: a friend's message arrived with the app closed and the phone locked, the tap opened the chat, and the server recorded that Google accepted it. **Next: the SOS, step 2.** Proven on an emulator before: a message sealed as the server does opens on an emulator, shows as an SOS and opens its screen (`e2e-android/push.ts`), and the rules about who gets what (`app_push.test.sql`, `notify`'s tests).
 
-Version 0.9.57 or later (test app) · your Android phone and a second phone with a friend's account
+Version 0.9.58 (test app) · your Android phone and a second phone with a friend's account
 
 1. Settings › Notifications: turn them on. The phone asks once. Keep the web app's on too for now.
 2. Lock the phone with RoadKin closed. The friend sends an SOS (Breakdown): the app's notification comes within seconds, with its own vibration. A tap opens the request.
