@@ -50,6 +50,8 @@ check(/channel=sos/.test(ask(shown)), 'an SOS has a channel of its own')
 shell('input keyevent KEYCODE_HOME')
 shell('cmd statusbar expand-notifications')
 await tapOnScreen(/asks for help/, {
+  // The list opens again if the home screen closed it.
+  inside: /asks for help/,
   shot: () => device.screenshot({ path: `${OUT}/push-1-shown.png` }),
 })
 await page.waitForURL((url) => url.pathname === '/settings/about')
