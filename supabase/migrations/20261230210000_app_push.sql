@@ -22,7 +22,10 @@ declare
   me uuid := private.current_rider();
   address text := 'fcm-app:' || save_app_push.token;
 begin
-  if save_app_push.token is null or save_app_push.token !~ '^[A-Za-z0-9_:-]{20,900}$' then
+  -- The length apart: a pattern in Postgres counts to 255 at most.
+  if save_app_push.token is null
+    or length(save_app_push.token) not between 20 and 900
+    or save_app_push.token !~ '^[A-Za-z0-9_:-]+$' then
     raise exception 'push.endpoint' using errcode = '22023';
   end if;
 

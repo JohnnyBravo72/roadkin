@@ -7,6 +7,7 @@
  */
 import { _android } from '@playwright/test'
 import { encryptMessage } from '../supabase/functions/notify/webPush.ts'
+import { setTimeout as sleep } from 'node:timers/promises'
 import { adb, ask, check, OUT, PKG, shell, until } from './phone.ts'
 
 type Call = { sealed?: string }
@@ -52,9 +53,12 @@ shell('cmd statusbar expand-notifications')
 /** Where on the screen the notification is, by Android's own account of what is on it. */
 let at: RegExpExecArray | null = null
 for (let i = 0; i < 20 && !at; i++) {
-  ask('uiautomator dump /sdcard/screen.xml')
+  // While the screen still moves there is nothing to read yet: then again.
+  await sleep(1000)
   at = /text="[^"]*asks for help[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(
-    ask('cat /sdcard/screen.xml'),
+    ask(
+      'rm -f /sdcard/s.xml; uiautomator dump /sdcard/s.xml >/dev/null 2>&1; cat /sdcard/s.xml || true',
+    ),
   )
 }
 await device.screenshot({ path: `${OUT}/push-1-shown.png` })

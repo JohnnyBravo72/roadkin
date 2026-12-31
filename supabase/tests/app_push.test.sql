@@ -5,7 +5,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(12);
+select plan(13);
 
 create function pg_temp.rider(n text) returns uuid language sql immutable as $$
   select ('00000000-0000-4000-8000-00000000' || n)::uuid
@@ -33,6 +33,7 @@ select is(public.my_push_phones(), 1, '...still one');
 select throws_ok($$ select pg_temp.save('https://example.test/somewhere-else') $$, '22023',
   'push.endpoint', 'Not an address, only a token');
 select throws_ok($$ select pg_temp.save('short') $$, '22023', 'push.endpoint', '...of a token''s length');
+select throws_ok($$ select pg_temp.save(repeat('a', 901)) $$, '22023', 'push.endpoint', '...nor longer');
 select throws_ok($$ select pg_temp.save(null) $$, '22023', 'push.endpoint', '...and there');
 
 select pg_temp.act_as('6702');
