@@ -7,7 +7,15 @@ export const PKG = 'lv.roadkin.app.test'
 export const OUT = 'android-test-results'
 mkdirSync(OUT, { recursive: true })
 
-export const adb = (...args: string[]) => execFileSync('adb', args, { encoding: 'utf8' })
+/** A phone that doesn't answer fails the test, naming what was asked, instead of hanging it. */
+export function adb(...args: string[]) {
+  try {
+    return execFileSync('adb', args, { encoding: 'utf8', timeout: 180_000 })
+  } catch (error) {
+    if ((error as { code?: string }).code !== 'ETIMEDOUT') throw error
+    throw new Error(`The phone never answered: adb ${args.join(' ')}`, { cause: error })
+  }
+}
 export const shell = (command: string) => adb('shell', command)
 
 /** Asks the phone something. adb's connection can drop halfway through an answer: then once more. */
