@@ -49,7 +49,9 @@ check(/channel=sos/.test(ask(shown)), 'an SOS has a channel of its own')
 
 shell('input keyevent KEYCODE_HOME')
 shell('cmd statusbar expand-notifications')
-await tapOnScreen(/asks for help/, () => device.screenshot({ path: `${OUT}/push-1-shown.png` }))
+await tapOnScreen(/asks for help/, {
+  shot: () => device.screenshot({ path: `${OUT}/push-1-shown.png` }),
+})
 await page.waitForURL((url) => url.pathname === '/settings/about')
 check(true, 'a tap opens its screen in the running app')
 await device.close()

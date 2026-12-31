@@ -40,24 +40,47 @@ export async function until(command: string, answer: RegExp, what: string) {
 export const openLink = (link: string) =>
   shell(`am start -W -a android.intent.action.VIEW -d '${link}' -p ${PKG}`)
 
-/** Taps a text (or a button's description) wherever it is on the screen, in any app. */
-export async function tapOnScreen(what: RegExp, shot?: () => Promise<unknown>) {
+/** What Android itself shows now, in any app: each thing's words and its middle. */
+function onScreen() {
+  const screen = ask(
+    'rm -f /sdcard/s.xml; uiautomator dump /sdcard/s.xml >/dev/null 2>&1; cat /sdcard/s.xml || true',
+  )
+  return [...screen.matchAll(/<node [^>]*>/g)].flatMap(([node]) => {
+    const words = [...node.matchAll(/ (?:text|content-desc)="([^"]+)"/g)].map((found) => found[1])
+    const at = /bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(node)
+    if (!at || !words.length) return []
+    const [left, top, right, bottom] = at.slice(1).map(Number)
+    return [{ words, x: (left + right) / 2, y: (top + bottom) / 2 }]
+  })
+}
+
+/**
+ * Taps these words wherever they are on the screen. `inside`: a button of the notification with this
+ * title, which is unfolded first if the button doesn't show.
+ */
+export async function tapOnScreen(
+  what: RegExp,
+  { shot, inside }: { shot?: () => Promise<unknown>; inside?: RegExp } = {},
+) {
+  let seen: ReturnType<typeof onScreen> = []
   for (let i = 0; i < 20; i++) {
     // While the screen still moves there is nothing to read yet: then again.
     await sleep(1000)
-    const screen = ask(
-      'rm -f /sdcard/s.xml; uiautomator dump /sdcard/s.xml >/dev/null 2>&1; cat /sdcard/s.xml || true',
-    )
-    for (const [node] of screen.matchAll(/<node [^>]*>/g)) {
-      const texts = [...node.matchAll(/ (?:text|content-desc)="([^"]*)"/g)].map((found) => found[1])
-      const at = /bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(node)
-      if (!at || !texts.some((text) => what.test(text))) continue
+    seen = onScreen()
+    const find = (words: RegExp) => seen.filter((one) => one.words.some((text) => words.test(text)))
+    const [found] = find(what)
+    if (found) {
       await shot?.()
-      const [left, top, right, bottom] = at.slice(1).map(Number)
-      shell(`input tap ${(left + right) / 2} ${(top + bottom) / 2}`)
+      shell(`input tap ${found.x} ${found.y}`)
       return
     }
+    const [title] = inside ? find(inside) : []
+    const [unfold] = title
+      ? find(/^Expand$/).sort((a, b) => Math.abs(a.y - title.y) - Math.abs(b.y - title.y))
+      : []
+    if (unfold) shell(`input tap ${unfold.x} ${unfold.y}`)
   }
   await shot?.()
-  throw new Error(`Not on the screen: ${what}`)
+  const texts = seen.map((one) => one.words.join(' / ')).join('\n  ')
+  throw new Error(`Not on the screen: ${what}. There was:\n  ${texts}`)
 }

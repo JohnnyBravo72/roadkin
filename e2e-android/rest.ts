@@ -106,6 +106,22 @@ if (cases.includes('lunch')) {
   await device.close()
 }
 
+if (cases.includes('long')) {
+  const from = await rideAndStop('A stop of over 3 hours')
+  await rests(32)
+  await stand(minutes(145))
+  check(recorderRuns(), 'after 2 h 57 min it still rests')
+  await stand(minutes(8))
+  check(!recorderRuns(), 'after 3 hours it ended by itself')
+  check(/You stayed in one place/.test(ask(NOTES)), 'and a notification says so')
+  const page = await openApp()
+  await page.getByRole('heading', { name: 'Ride kept on this phone' }).waitFor()
+  await page.getByText('It ended by itself after 3 hours without moving.').waitFor()
+  await ridden(page, metres - from, 'saved up to the stop')
+  await shot('5-over')
+  await device.close()
+}
+
 if (cases.includes('killed')) {
   const from = await rideAndStop('Shut down while resting')
   await rests(32)
@@ -134,7 +150,7 @@ if (cases.includes('killed')) {
   shell('wm dismiss-keyguard')
   shell('input keyevent KEYCODE_HOME')
   shell('cmd statusbar expand-notifications')
-  await tapOnScreen(/^End ride$/)
+  await tapOnScreen(/^End ride$/i, { inside: /^Resting$/ })
   await until(NOTES, /Open RoadKin to save the ride\./, 'the ride is over')
   for (let i = 0; i < 20 && recorderRuns(); i++) await sleep(250)
   check(!recorderRuns(), 'End ride in the notification ends it')
@@ -142,22 +158,6 @@ if (cases.includes('killed')) {
   await page.getByRole('heading', { name: 'Ride stopped' }).waitFor()
   await ridden(page, arrived - from, 'to choose: Save ride', EVERY_S * 15)
   await shot('4-ended')
-  await device.close()
-}
-
-if (cases.includes('long')) {
-  const from = await rideAndStop('A stop of over 3 hours')
-  await rests(32)
-  await stand(minutes(145))
-  check(recorderRuns(), 'after 2 h 57 min it still rests')
-  await stand(minutes(8))
-  check(!recorderRuns(), 'after 3 hours it ended by itself')
-  check(/You stayed in one place/.test(ask(NOTES)), 'and a notification says so')
-  const page = await openApp()
-  await page.getByRole('heading', { name: 'Ride kept on this phone' }).waitFor()
-  await page.getByText('It ended by itself after 3 hours without moving.').waitFor()
-  await ridden(page, metres - from, 'saved up to the stop')
-  await shot('5-over')
   await device.close()
 }
 
