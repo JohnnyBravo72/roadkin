@@ -8,6 +8,9 @@ const config: CapacitorConfig = {
   appId: 'lv.roadkin.app',
   appName: 'RoadKin',
   webDir: 'dist-android',
+  // Also in test builds nothing the page and the app tell each other reaches the phone's log: it
+  // holds positions.
+  loggingBehavior: 'none',
   // Light clock and icons over our dark screens, whatever theme the phone has.
   plugins: { SystemBars: { style: 'DARK' } },
 }

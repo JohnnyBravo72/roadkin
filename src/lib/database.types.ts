@@ -3525,6 +3525,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      record_open_in_app: { Args: Record<PropertyKey, never>; Returns: boolean }
       record_open_to_me: { Args: Record<PropertyKey, never>; Returns: boolean }
       remove_emergency_contact: { Args: { contact: string }; Returns: boolean }
       remove_from_group: {

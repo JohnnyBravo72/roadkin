@@ -1,6 +1,6 @@
 # RoadKin as an Android and iPhone app: the plan
 
-Written 29 Dec 2026 at the project owner's request. **Decided the same day: N1 to N3 (Android), only what the locked-phone test needs first, as an APK file; no accounts and no iPhone work until N3 passes.** The rest is a plan. Prices and store rules were read on that day from the pages listed at the end; check them again before paying.
+Written 29 Dec 2026 at the project owner's request. **Decided the same day: N1 to N3 (Android), only what the locked-phone test needs first, as an APK file; no accounts and no iPhone work until N3 passes.** **N3 passed on 30 Dec 2026.** Next: N6 on Google's free plan. The iPhone (N4, N5) isn't decided: the project owner decides in January, because of the yearly fee and whose name the account is in. The rest is a plan. Prices and store rules were read on that day from the pages listed at the end; check them again before paying.
 
 ## Recommendation
 **Yes, wrap RoadKin with Capacitor, Android first, for testers only, and keep the April beta on the web app.** The beta doesn't wait for it. Task N1–N3 (Android) answer the main question, whether a ride records with the phone locked in a pocket, before the larger iPhone part starts.
@@ -57,7 +57,7 @@ Same phone, unlocked only at the start and the end.
 
 **Built** (0.9.47): the warning below, and an explanation under each gap in the report. The recorder notes every 10 s whether GPS is on, satellites in view and used, the strongest signal, how old Android's own last GPS position is, and deep sleep; no position in it. The report then names the likely cause: weak GPS, a GPS the phone paused, positions Android kept to itself, or a recorder that was asleep.
 
-**N3 isn't passed yet**, but good enough to go on with N2 (project owner). One more drive of 30 minutes or longer, with a long stop, decides it. The app's battery limits stay as they are; "Unrestricted" is tested only if that drive has gaps while moving. A locked phone is not a gap by itself in the app: only missing readings are.
+**N3 wasn't passed yet**, but good enough to go on with N2 (project owner). One more drive of 30 minutes or longer, with a long stop, decides it. The app's battery limits stay as they are; "Unrestricted" is tested only if that drive has gaps while moving. A locked phone is not a gap by itself in the app: only missing readings are.
 
 **The warning** (project owner, 29 Dec 2026; built):
 1. **Warn by the phone's rule, not by battery saver alone.** Battery saver on and a rule that stops or holds back GPS with the screen off (1, 2 or 4): warn. A rule that leaves a recorder like ours alone (0 or 3): don't. Also warn where the rule can't be read (Android 8; agreed the same day).
@@ -72,6 +72,28 @@ Same phone, unlocked only at the start and the end.
 3. **If it comes on during a ride** (also by itself at a low battery): the recording's notification says so, without sound, and changes back when it is off.
 4. **The app's own battery limits**: the same two, only if a drive shows they matter.
 
+### The drive that decided it (30 Dec 2026): N3 passed
+Decided by the project owner. Samsung, Android 17, app 0.9.47, battery saver off, the app's battery limits left on.
+
+| | |
+|---|---|
+| Time | 50 minutes, 17 of them with the screen off |
+| Readings | One a second throughout: 2957, of them 1025 with the screen off |
+| Longest wait with the screen off | 1 s |
+| Gaps over a minute | None |
+| Distance | 28.31 km |
+| Battery | 67 to 62 % |
+
+Still open, and holding nothing up: the distance against a reference, and a stop of 10 minutes or more with the phone locked.
+
+### Record uses it (0.9.56, 30 Dec 2026)
+- **Start ride in the app** records with the phone's own recorder, from the live screen to history, map and rings. Admins and the tester list only; the web stays admin-only.
+- **A locked phone is not a gap.** Only missing readings are, and the time the recorder itself was off.
+- **Each reading goes into the ride's own file on the phone first.** A closed page, a crash or an empty battery loses nothing already recorded. Opened again, the app carries on by itself and shows the time in between as a gap.
+- **It stops by itself** after the 30 or 60 minutes the rider set, also with the phone locked. A notification without sound then says to open RoadKin, which saves the ride. Riding on after such a stop needs a new Start ride.
+- **Start ride asks for no holder and no lit screen**; that text stays on the web. The battery saver warning comes first where the phone would stop GPS.
+- How it works: ARCHITECTURE.md, Record. `e2e-android/record.ts` tests it on the emulator.
+
 ### N2: the app as a real app (built 29 Dec 2026, 0.9.49)
 - **Opens at its own first screen**, no longer on the recording test (Settings › About, five taps on the version).
 - **Sign-in**: with email it works as on the web. Google opens in the phone's own browser, which is the only place Google allows it, and comes back by the app's own address, `lv.roadkin.app://sign-in` (test builds `lv.roadkin.app.test://`). Supabase allows the test builds' address since 29 Dec 2026; the final one has to be added with the final app id. The code in it is useless to any other app (PKCE).
@@ -80,7 +102,7 @@ Same phone, unlocked only at the start and the end.
 - **Share and save**: Android's own share sheet and "save as". Only the one shared file can be read by the app the rider picks.
 - **Camera**: for check-ins and QR, asked for when first needed.
 - **Updates**: the app reads `public/android-app.json` from the web address and says when a newer app file is out, never during a ride. **Raise the version in that file only when testers are given a new app file.**
-- **Not there yet**: notifications (N6). Settings › Notifications says so, and to keep the web app, which is where an SOS arrives. Record inside the app still uses the web recorder, for admins only, until N3 is decided.
+- **Not there yet**: notifications (N6). Settings › Notifications says so, and to keep the web app, which is where an SOS arrives.
 - **Edge Functions**: `delete-account` and `reported-photo` accept the app's pages (`https://localhost`) once deployed.
 - `e2e-android/app.ts` checks all this on the emulator, except signing in.
 

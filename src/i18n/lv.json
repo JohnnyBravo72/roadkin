@@ -1808,6 +1808,15 @@
       "text": "Ieslēgts enerģijas taupīšanas režīms. Ar izslēgtu ekrānu šis brauciens netiks ierakstīts.",
       "turnOff": "Izslēgt",
       "start": "Sākt tik un tā"
+    },
+    "phone": {
+      "recordText": "Arī ar bloķētu telefonu kabatā.",
+      "justText": "Nekas netiek ierakstīts.",
+      "note": "Nobloķē telefonu un brauc. Kur nav GPS signāla, šī daļa redzama kā neierakstīta un netiek skaitīta.",
+      "gapsNote": "Tobrīd nekas netika ierakstīts, piemēram, nebija GPS signāla. Šie kilometri netiek skaitīti.",
+      "gpsOff": "Šajā telefonā ir izslēgta atrašanās vieta, tāpēc nekas netiek ierakstīts. Ieslēdz to telefona iestatījumos.",
+      "busy": "Notiek ieraksta tests, tāpēc šis brauciens netiek ierakstīts. Vispirms apturi testu.",
+      "failed": "Telefons nesāka ierakstu. Kamēr RoadKin ir atvērts, tas mēģina vēlreiz."
     }
   },
   "rides": {

@@ -13,6 +13,7 @@ on:
       - 'src/features/recording/**'
       - 'src/lib/nativeApp.ts'
       - 'src/screens/RecordingTestScreen.*'
+      - 'src/screens/RecordScreen.tsx'
       - '.github/workflows/android.yml'
 
 permissions:
@@ -87,7 +88,10 @@ jobs:
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           disable-animations: true
-          script: node e2e-android/app.ts "$RUNNER_TEMP/roadkin-test.apk"; APP=$?; adb logcat -d > android-test-results/logcat-app.txt; adb shell am force-stop lv.roadkin.app.test; node e2e-android/locked-phone.ts "$RUNNER_TEMP/roadkin-test.apk"; STATUS=$?; adb logcat -d > android-test-results/logcat.txt; exit $((APP + STATUS))
+          script: node e2e-android/app.ts "$RUNNER_TEMP/roadkin-test.apk"; APP=$?; adb logcat -d > android-test-results/logcat-app.txt; adb shell am force-stop lv.roadkin.app.test; node e2e-android/locked-phone.ts "$RUNNER_TEMP/roadkin-test.apk"; STATUS=$?; adb logcat -d > android-test-results/logcat.txt; node e2e-android/record.ts "$RUNNER_TEMP/roadkin-test.apk"; RECORD=$?; adb logcat -d > android-test-results/logcat-record.txt; exit $((APP + STATUS + RECORD))
+        env:
+          # Only for the name the made-up session is kept under; the test runs offline.
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
 
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() && steps.locked.outcome != 'skipped' }}

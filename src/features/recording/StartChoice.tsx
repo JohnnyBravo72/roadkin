@@ -5,10 +5,13 @@ import { paths } from '../../app/paths'
 import { Icon } from '../../components/icons/Icon'
 import { useSheet } from '../../components/sheet/sheetContext'
 import { bikeLabel, listMyBikes, type Bike } from '../../lib/api/garage'
+import { inNativeApp } from '../../lib/nativeApp'
 import { useOnline } from '../../pwa/useOnline'
 import { useAuth } from '../auth/authContext'
 import { useRecording } from './recordingContext'
 import { OdometerCheck } from './OdometerCheck'
+import { SaverWarning } from './SaverWarning'
+import { useSaverWarning } from './useSaverWarning'
 import './Recording.css'
 
 const CHOICE_KEY = 'roadkin.startRide'
@@ -19,7 +22,8 @@ type WithBattery = Navigator & { getBattery?: () => Promise<{ charging: boolean 
 /**
  * Start ride's sheet (D69): Record this ride or Just ride, the last choice marked, with what pauses
  * a recording always in view; then which bike, for a rider with more than one (D41), and
- * its odometer when that needs a reading.
+ * its odometer when that needs a reading. The Android app records with the phone locked, so there it
+ * asks for no holder and no charger, only about battery saver, which can stop it.
  */
 export function StartChoice({ onJustRide }: { onJustRide: () => void }) {
   const { t } = useTranslation()
@@ -32,6 +36,7 @@ export function StartChoice({ onJustRide }: { onJustRide: () => void }) {
   const [bikes, setBikes] = useState<Bike[]>([])
   const [chosen, setChosen] = useState<string | null>(null)
   const [charging, setCharging] = useState(true)
+  const inApp = inNativeApp()
   const riderId = user?.id ?? null
 
   useEffect(() => {
@@ -53,14 +58,15 @@ export function StartChoice({ onJustRide }: { onJustRide: () => void }) {
 
   const bikeId = chosen ?? bikes.find((bike) => bike.isMain)?.id ?? null
 
+  const saver = useSaverWarning(() => {
+    start(bikeId)
+    // The recording takes the sheet's place in history.
+    void navigate(paths.record, { replace: true })
+  })
+
   function go() {
     localStorage.setItem(CHOICE_KEY, record ? 'record' : 'just')
-    if (record) {
-      start(bikeId)
-      // The recording takes the sheet's place in history.
-      void navigate(paths.record, { replace: true })
-      return
-    }
+    if (record) return saver.ask()
     sheet.close()
     onJustRide()
   }
@@ -77,7 +83,7 @@ export function StartChoice({ onJustRide }: { onJustRide: () => void }) {
         <Icon name="locate" />
         <span>
           <b>{t('record.sheet.record')}</b>
-          <small>{t('record.sheet.recordText')}</small>
+          <small>{t(inApp ? 'record.phone.recordText' : 'record.sheet.recordText')}</small>
         </span>
       </button>
       <button
@@ -89,13 +95,15 @@ export function StartChoice({ onJustRide }: { onJustRide: () => void }) {
         <Icon name="helmet" />
         <span>
           <b>{t('record.sheet.just')}</b>
-          <small>{t('record.sheet.justText')}</small>
+          <small>{t(inApp ? 'record.phone.justText' : 'record.sheet.justText')}</small>
         </span>
       </button>
       {record ? (
         <>
-          <p className="start-choice__note">{t('record.sheet.note')}</p>
-          {!charging ? (
+          <p className="start-choice__note">
+            {t(inApp ? 'record.phone.note' : 'record.sheet.note')}
+          </p>
+          {!inApp && !charging ? (
             <p className="form-msg">
               <Icon name="bolt" />
               {t('record.sheet.charging')}
@@ -124,9 +132,18 @@ export function StartChoice({ onJustRide }: { onJustRide: () => void }) {
           {bikeId ? <OdometerCheck key={bikeId} bikeId={bikeId} /> : null}
         </>
       ) : null}
-      <button type="button" className="btn btn-primary" disabled={!record && !online} onClick={go}>
-        {t(record ? 'record.sheet.go' : 'riding.start')}
-      </button>
+      {record && saver.warning ? (
+        <SaverWarning onTurnOff={saver.turnOff} onStart={saver.startAnyway} />
+      ) : (
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={!record && !online}
+          onClick={go}
+        >
+          {t(record ? 'record.sheet.go' : 'riding.start')}
+        </button>
+      )}
     </div>
   )
 }

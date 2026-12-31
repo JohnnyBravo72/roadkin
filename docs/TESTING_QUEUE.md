@@ -27,12 +27,12 @@ A and B are two accounts that are friends, each on its own phone. Never dial 112
 | 6 | **Offline** | One phone, with RoadKin closed for over an hour before | Flight mode, then open RoadKin: Home, not Sign in; SOS opens; Quest and Pitstop show what they had. Flight mode off: your data is back within a minute | 4, 92, 90 |
 | 7 | **Notifications and riding mode** | Two phones, one of them an iPhone if you can | A friend request and a chat message arrive with RoadKin closed. After Start ride nothing does, then one summary after End ride. After signing out, nothing. Last: add a service that is overdue, and look for its push at about 08:10 the next morning | 1, 2, 3, 18, 19, 30 |
 | 8 | **A quest on the spot** | One phone, outdoors, with a test quest whose stops are near you | Take the photo too far away, then walk in. Is 50 m enough where you stand? Both cameras, the marks in sunlight. Share the quest card. On the way, one Gravel report, ended with Gone | 46, 61, 69, 78, 48, 67 |
-| 9 | **The Android app** | One phone, at home, after the drive (95) has passed | Sign in, also with Google; Back; sharing; saving a GPX file; scanning a QR; the dialler; opening a link in the app | 96 |
+| 9 | **The Android app** | One phone, at home, with the new test app | Sign in, also with Google; Back; sharing; saving a GPX file; scanning a QR; the dialler; opening a link in the app. Then Record on your next drive | 96, 102 |
 | 10 | **Reading and reach** | One phone, a few minutes of it in sunlight | Large text, swiping between tabs, the map moving with every layer on, dots and place pages in sunlight, and TalkBack over Home, Ride and Map | 93, 54, 66, 72, 88 |
 
 Sessions 1 to 7 come before the first real riders. 8 to 10 can follow in their first weeks.
 
-Not in the plan: the drive that decides N3 (95), which is under way; Record (81, 83, 84), which is open to admins only and gets its own drive before it opens; and chat photos (45, steps 3 to 5), which wait for Supabase Pro.
+Not in the plan: the two things left open by the drive (95); Record on the web (81, 83, 84), which is open to admins only and gets its own drive before it opens; and chat photos (45, steps 3 to 5), which wait for Supabase Pro.
 
 ## Entries
 
@@ -1005,9 +1005,9 @@ Version 0.9.46 · either phone, outdoors in daylight if you can
 2. The clip still looks like a ride and not just a dark screen. If it is too dark for your taste, say so.
 
 ### 95. The drive that decides N3
-**Waiting, the drive itself:** not a session of its own: the owner is doing it.
+Version 0.9.47 (test app) · **Passed, 30 Dec 2026** (project owner): 50 minutes, 17 of them locked, one reading a second throughout, no gaps, 28.31 km. N3 is decided.
 
-Version 0.9.47 (test app) · your Android phone, 30 minutes or longer
+**Still open, and holding nothing up:** the distance against a reference (step 4), and a stop of 10 minutes or more with the phone locked (step 3). Both can be done with Record itself, entry 102.
 
 1. Turn battery saver on and tap Start recording: RoadKin says that this ride won't be recorded with the screen off. "Turn it off" opens the phone's settings. Turn it off there and go back: the warning is gone.
 2. Tap Start recording, lock the phone and put it away, not charging. Leave the app's battery settings as they are.
@@ -1016,9 +1016,9 @@ Version 0.9.47 (test app) · your Android phone, 30 minutes or longer
 5. If you like, at home: start a recording and turn battery saver on. The notification says that the ride isn't recorded with the screen off, without a sound, and changes back when you turn it off.
 
 ### 96. The Android app as a real app
-**Waiting, session 9:** after entry 95 passes.
+**Waiting, session 9.**
 
-Version 0.9.49 (test app) · your Android phone. Do 95 first: this file replaces the app you drive with
+Version 0.9.56 (test app) · your Android phone
 
 Keep RoadKin from the browser installed too: the app has no notifications yet, so an SOS from a friend reaches you only there.
 
@@ -1068,3 +1068,15 @@ Version 0.9.54 · signed out, or a private window
 Version 0.9.54 · **Passed, 30 Dec 2026** (project owner, on the live project): the sign-up and sign-in emails arrive with the right subject and text, the sign-in one with "pierakstīties", and both codes work. The password reset email arrives, its code works, and the new password signs in.
 
 **Waiting, session 5:** whether they land in spam. The test used a temporary inbox; the project owner repeats it with real Gmail, Outlook and inbox.lv addresses.
+
+### 102. Record in the Android app
+**Waiting, session 9 and your next drive.** The rest is proven by `recordInApp.spec`, `phoneRide.test` and, on an emulator, `e2e-android/record.ts` (locked, the page closed by Android, the app killed).
+
+Version 0.9.56 (test app) · your Android phone, on an account that is an admin or on the tester list
+
+1. Ride › Start ride › Record this ride: nothing about a holder, a charger or a lit screen. Tap Start recording and lock the phone.
+2. Drive with one stop of 10 minutes or more, the phone locked all the time. Note the odometer before and after.
+3. Unlock and open RoadKin: the km are there and nothing says "Not recorded", unless there was no GPS signal. Stop, save, and compare the km with the odometer.
+4. Open the ride in Your rides: the map shows the whole way. Progress counts the km.
+5. On another short ride: close RoadKin from the list of open apps while it records. Open it again a few minutes later: nothing is missing.
+6. In a browser, on an account that is only a tester: Start ride offers no recording.

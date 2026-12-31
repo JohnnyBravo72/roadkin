@@ -9,7 +9,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(61);
+select plan(67);
 
 create function pg_temp.act_as(suffix text, level text default 'aal1') returns void language sql as $$
   select set_config('request.jwt.claims',
@@ -84,7 +84,7 @@ select ok(
 select ok(
   not exists (
     select 1 from unnest(array[
-      'public.record_open_to_me()', 'public.record_for_everyone()',
+      'public.record_open_to_me()', 'public.record_open_in_app()', 'public.record_for_everyone()',
       'public.set_record_for_everyone(boolean)', 'public.start_ride(uuid, uuid, timestamptz)',
       'public.still_recording(uuid)', 'public.discard_ride(uuid)', 'public.ride_track(uuid)',
       'public.finish_ride(uuid, uuid, timestamptz, timestamptz, jsonb, jsonb, integer, text)'
@@ -101,6 +101,7 @@ select ok(
 set local role authenticated;
 select pg_temp.act_as('6602');
 select ok(not public.record_open_to_me(), 'Record is closed to a rider at first');
+select ok(not public.record_open_in_app(), '...in the Android app too');
 select throws_ok($$ select public.start_ride(pg_temp.ride(1), null, now()) $$, '42501', 'ride.not_open',
   '...and refused');
 select throws_ok($$ select pg_temp.finish(1, jsonb_build_array(pg_temp.piece(0, 20, 0))) $$,
@@ -108,9 +109,14 @@ select throws_ok($$ select pg_temp.finish(1, jsonb_build_array(pg_temp.piece(0, 
 select throws_ok($$ select public.set_record_for_everyone(true) $$, '42501', 'admin.forbidden',
   'A rider doesn''t open it');
 select pg_temp.act_as('6603');
-select ok(not public.record_open_to_me(), 'The tester list for groups doesn''t open it either');
+select ok(not public.record_open_to_me(), 'The tester list doesn''t open it on the web');
+select ok(public.record_open_in_app(), '...but does in the Android app');
+select lives_ok($$ select public.start_ride(pg_temp.ride(90), null, now()) $$, '...where a tester starts one');
+select ok(public.still_recording(pg_temp.ride(90)), '...and it runs');
+select lives_ok($$ select public.discard_ride(pg_temp.ride(90)) $$, '...and goes again');
 select pg_temp.act_as('6601');
 select ok(public.record_open_to_me(), 'An admin can try it out');
+select ok(public.record_open_in_app(), '...in both');
 select throws_ok($$ select public.set_record_for_everyone(true) $$, '42501', 'admin.forbidden',
   '...but opens it to everyone only with the second factor');
 select pg_temp.act_as('6601', 'aal2');

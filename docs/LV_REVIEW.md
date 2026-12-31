@@ -1,6 +1,6 @@
 # Latvian texts to read
 
-**All 151 are read and approved** by the project owner, 29 Dec 2026, with twelve corrections, which are in the table. **152 to 188 are approved too** (30 Dec 2026, corrected: 161, 168, 176, 184). Nothing is waiting.
+**All 151 are read and approved** by the project owner, 29 Dec 2026, with twelve corrections, which are in the table. **152 to 188 are approved too** (30 Dec 2026, corrected: 161, 168, 176, 184). **189 to 197 are waiting.**
 
 Everything new in Latvian since the approval of 28 December 2026. New texts to read go at the end, with the next number.
 
@@ -258,3 +258,17 @@ Everything new in Latvian since the approval of 28 December 2026. New texts to r
 | 186 | Help › common questions | How do I get a copy of my data? | Kā saņemt savu datu kopiju? |
 | 187 | The same, the answer | Write to {{email}} from the email address of your RoadKin account and say that you want a copy of your data. We answer within a month. Your medical info is only on your phone, so we don't have it. | Raksti uz {{email}} no sava RoadKin konta e-pasta adreses, ka vēlies savu datu kopiju. Atbildēsim mēneša laikā. Tava medicīniskā informācija ir tikai tavā telefonā, tāpēc mums tās nav. |
 | 188 | Admin › a quest theme, under Only for testers | Other riders don't see the theme's name. Quests in it that are for everyone stay visible. | Citi braucēji neredz tēmas nosaukumu. Tās misijas, kas ir visiem, paliek redzamas. |
+
+## Record in the Android app (0.9.56, 30 Dec 2026)
+
+| # | Place | English | Latvian |
+|---|---|---|---|
+| 189 | Android app › Start ride, under Record this ride | Also with the phone locked, in your pocket. | Arī ar bloķētu telefonu kabatā. |
+| 190 | The same, under Just ride | Nothing is recorded. | Nekas netiek ierakstīts. |
+| 191 | The same, above the button | Lock the phone and ride. Where there is no GPS signal, that part shows as not recorded and isn't counted. | Nobloķē telefonu un brauc. Kur nav GPS signāla, šī daļa redzama kā neierakstīta un netiek skaitīta. |
+| 192 | Android app › a ride, under Not recorded | Nothing was recorded then, for example because there was no GPS signal. Those km aren't counted. | Tobrīd nekas netika ierakstīts, piemēram, nebija GPS signāla. Šie kilometri netiek skaitīti. |
+| 193 | Android app › recording, with the phone's location off | Location is off on this phone, so nothing is recorded. Turn it on in the phone settings. | Šajā telefonā ir izslēgta atrašanās vieta, tāpēc nekas netiek ierakstīts. Ieslēdz to telefona iestatījumos. |
+| 194 | The same, while the recording test runs (team only) | The recording test is running, so this ride isn't recorded. Stop the test first. | Notiek ieraksta tests, tāpēc šis brauciens netiek ierakstīts. Vispirms apturi testu. |
+| 195 | The same, when the phone didn't start it | The phone didn't start recording. RoadKin keeps trying while it is open. | Telefons nesāka ierakstu. Kamēr RoadKin ir atvērts, tas mēģina vēlreiz. |
+| 196 | Android's notification after a long stop: title | Recording stopped | Ieraksts apstājies |
+| 197 | The same, the text | You stayed in one place for a while. Open RoadKin to save the ride. | Kādu laiku nebija kustības. Lai saglabātu braucienu, atver RoadKin. |

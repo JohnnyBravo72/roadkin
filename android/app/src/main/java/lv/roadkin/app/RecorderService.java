@@ -45,7 +45,9 @@ import java.util.Locale;
  *                               can be explained. No position.
  * Battery saver and the phone's rule for location (PowerManager.getLocationPowerSaveMode, its
  * number) are written at the start and whenever either changes.
- * The file is kept out of backups, and is deleted when the page clears the recording.
+ * A ride has a file of its own, named after the ride, so it can never be taken for another one; the
+ * recording test has one too. They are kept out of backups, and deleted once the page has the ride
+ * safe, or clears the recording.
  * No speed is read or written (RK-150).
  */
 public class RecorderService extends Service implements LocationListener {
@@ -53,13 +55,31 @@ public class RecorderService extends Service implements LocationListener {
     private static final String CHANNEL = "recording";
     private static final int NOTIFICATION = 1;
     private static final long EVERY_MS = 1000;
-    /** Standing this long within this many metres ends it by itself: a parked, forgotten phone. */
-    private static final long STILL_MS = 60 * 60_000L;
-    private static final float STILL_M = 100;
+    /** Staying this close to one spot is standing still (as in rideLog.ts). */
+    private static final float STILL_M = 200;
+    /** A reading less accurate than this says nothing about standing still. */
+    private static final float STILL_ACCURACY_M = 50;
+    /** No reading for this long: the ride is over (rideLog.ts, quietMs). */
+    private static final long QUIET_MS = 3 * 60 * 60_000L;
+    private static final long DAY_MS = 24 * 60 * 60_000L;
+    /** Which recording, and how long without moving ends it: the rider's setting. */
+    static final String NAME = "name";
+    static final String STILL_MINUTES = "stillMinutes";
+    private static final int ENDED = 2;
     private static final long BATTERY_EVERY_MS = 5 * 60_000L;
     private static final long GPS_EVERY_MS = 10_000;
 
-    private static volatile boolean running = false;
+    /** The recording that runs, or null. */
+    private static volatile String running = null;
+    /** The rider said "Keep recording": standing still counts from then. */
+    private static volatile long movingAt = 0;
+    /** Its file was deleted while it ran: it writes no more. */
+    private static volatile boolean dropped = false;
+    private static final Object FILES = new Object();
+
+    private String name = "";
+    private long stillMs = 60 * 60_000L;
+    private long beganAt;
 
     private LocationManager locations;
     private PowerManager.WakeLock awake;
@@ -109,6 +129,11 @@ public class RecorderService extends Service implements LocationListener {
         @Override
         public void run() {
             gps();
+            long now = SystemClock.elapsedRealtime();
+            if (now - lastReadingAt > QUIET_MS || now - beganAt > DAY_MS) {
+                stopSelf();
+                return;
+            }
             later.postDelayed(this, GPS_EVERY_MS);
         }
     };
@@ -133,16 +158,40 @@ public class RecorderService extends Service implements LocationListener {
     };
 
     static boolean isRunning() {
-        return running;
+        return running != null;
     }
 
-    static File file(Context context) {
-        return new File(context.getNoBackupFilesDir(), "recording.csv");
+    static boolean isRunning(String name) {
+        return name.equals(running);
+    }
+
+    static void keepGoing() {
+        movingAt = SystemClock.elapsedRealtime();
+    }
+
+    static File file(Context context, String name) {
+        return new File(context.getNoBackupFilesDir(), name + ".csv");
+    }
+
+    /** Stops this recording if it runs, and deletes what it wrote: the page has it, or it goes. */
+    static boolean delete(Context context, String name) {
+        ((NotificationManager) context.getSystemService(NOTIFICATION_SERVICE)).cancel(ENDED);
+        synchronized (FILES) {
+            if (isRunning(name)) {
+                dropped = true;
+                context.stopService(new Intent(context, RecorderService.class));
+            }
+            File file = file(context, name);
+            return !file.exists() || file.delete();
+        }
     }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        if (running) return START_NOT_STICKY;
+        if (isRunning()) return START_NOT_STICKY;
+        if (intent != null && intent.getStringExtra(NAME) != null) name = intent.getStringExtra(NAME);
+        if (intent != null) stillMs = intent.getIntExtra(STILL_MINUTES, 60) * 60_000L;
+        dropped = false;
         try {
             ServiceCompat.startForeground(
                 this,
@@ -168,14 +217,18 @@ public class RecorderService extends Service implements LocationListener {
         power = (PowerManager) getSystemService(POWER_SERVICE);
         // The processor stays on to write each reading; the screen doesn't.
         awake = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "roadkin:recording");
-        awake.acquire(12 * 60 * 60_000L);
+        awake.acquire(DAY_MS + 60 * 60_000L);
         IntentFilter filter = new IntentFilter(Intent.ACTION_SCREEN_OFF);
         filter.addAction(Intent.ACTION_SCREEN_ON);
         filter.addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED);
         filter.addAction(PowerManager.ACTION_DEVICE_IDLE_MODE_CHANGED);
         ContextCompat.registerReceiver(this, screen, filter, ContextCompat.RECEIVER_NOT_EXPORTED);
-        running = true;
-        anchorAt = SystemClock.elapsedRealtime();
+        running = name;
+        beganAt = SystemClock.elapsedRealtime();
+        anchorAt = beganAt;
+        movingAt = beganAt;
+        // What the last one said is over with this one.
+        ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(ENDED);
         event("started", Build.MANUFACTURER + " Android " + Build.VERSION.RELEASE);
         saving();
         event("batteryLimits", power.isIgnoringBatteryOptimizations(getPackageName()) ? "off" : "on");
@@ -201,11 +254,13 @@ public class RecorderService extends Service implements LocationListener {
             )
         );
         if (now - batteryAt > BATTERY_EVERY_MS) battery();
+        if (!location.hasAccuracy() || location.getAccuracy() > STILL_ACCURACY_M) return;
         if (anchor == null || anchor.distanceTo(location) > STILL_M) {
             anchor = location;
             anchorAt = now;
-        } else if (now - anchorAt > STILL_MS) {
+        } else if (now - Math.max(anchorAt, movingAt) > stillMs) {
             event("stoodStill", null);
+            tellEnded();
             stopSelf();
         }
     }
@@ -222,7 +277,7 @@ public class RecorderService extends Service implements LocationListener {
 
     @Override
     public void onDestroy() {
-        if (running) {
+        if (isRunning()) {
             locations.removeUpdates(this);
             locations.unregisterGnssStatusCallback(satellites);
             unregisterReceiver(screen);
@@ -231,7 +286,7 @@ public class RecorderService extends Service implements LocationListener {
             if (awake.isHeld()) awake.release();
             battery();
             event("stopped", null);
-            running = false;
+            running = null;
         }
         super.onDestroy();
     }
@@ -304,12 +359,37 @@ public class RecorderService extends Service implements LocationListener {
         write("E," + System.currentTimeMillis() + "," + kind + (detail == null ? "" : "," + detail.replaceAll("[,\\n]", " ")) + "\n");
     }
 
-    private synchronized void write(String line) {
-        try (FileOutputStream out = new FileOutputStream(file(this), true)) {
-            out.write(line.getBytes(StandardCharsets.UTF_8));
-        } catch (IOException full) {
-            // Nothing more to do: the missing readings show as a gap.
+    private void write(String line) {
+        synchronized (FILES) {
+            if (dropped) return;
+            try (FileOutputStream out = new FileOutputStream(file(this, name), true)) {
+                out.write(line.getBytes(StandardCharsets.UTF_8));
+            } catch (IOException full) {
+                // Nothing more to do: the missing readings show as a gap.
+            }
         }
+    }
+
+    /** It ended by itself, maybe with the phone locked: said without a sound, gone when tapped. */
+    private void tellEnded() {
+        NotificationManager manager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        manager.notify(
+            ENDED,
+            new NotificationCompat.Builder(this, CHANNEL)
+                .setSmallIcon(R.drawable.ic_recording)
+                .setContentTitle(getString(R.string.recording_ended_title))
+                .setContentText(getString(R.string.recording_ended_text))
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(getString(R.string.recording_ended_text)))
+                .setContentIntent(openApp())
+                .setAutoCancel(true)
+                .setSilent(true)
+                .build()
+        );
+    }
+
+    private PendingIntent openApp() {
+        Intent open = new Intent(this, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        return PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE);
     }
 
     private Notification notification() {
@@ -317,7 +397,6 @@ public class RecorderService extends Service implements LocationListener {
         manager.createNotificationChannel(
             new NotificationChannel(CHANNEL, getString(R.string.recording_channel), NotificationManager.IMPORTANCE_LOW)
         );
-        Intent open = new Intent(this, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         return new NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_recording)
             .setContentTitle(getString(warned ? R.string.recording_saver_title : R.string.recording_title))
@@ -327,7 +406,7 @@ public class RecorderService extends Service implements LocationListener {
                     getString(warned ? R.string.recording_saver_text : R.string.recording_text)
                 )
             )
-            .setContentIntent(PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE))
+            .setContentIntent(openApp())
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setOngoing(true)
             .setSilent(true)

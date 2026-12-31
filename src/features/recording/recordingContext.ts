@@ -15,7 +15,10 @@ export interface Recording {
   /** Standing still soon ends it: "Still riding?" */
   askStill: boolean
   gpsBlocked: boolean
-  screenOn: boolean
+  /** The Android app's recorder can't run: location is off, or another recording runs. */
+  phoneProblem: 'gpsOff' | 'busy' | 'failed' | null
+  /** Recording needs the screen on, and it may go off. Never so in the Android app. */
+  screenMayGoOff: boolean
 }
 
 /** What became of the last ride, until the rider has seen it. */

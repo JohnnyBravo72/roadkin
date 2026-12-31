@@ -5,4 +5,6 @@
     <string name="recording_text">Arī ar bloķētu telefonu. Lai apturētu, atver RoadKin.</string>
     <string name="recording_saver_title">Ieslēgts enerģijas taupīšanas režīms</string>
     <string name="recording_saver_text">Ar izslēgtu ekrānu šis brauciens netiek ierakstīts. Lai ierakstītu, izslēdz taupīšanas režīmu.</string>
+    <string name="recording_ended_title">Ieraksts apstājies</string>
+    <string name="recording_ended_text">Kādu laiku nebija kustības. Lai saglabātu braucienu, atver RoadKin.</string>
 </resources>

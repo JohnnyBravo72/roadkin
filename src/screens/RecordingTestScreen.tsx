@@ -57,6 +57,7 @@ const PHONE_TEXT = {
   gpsBlocked:
     'RoadKin needs your precise location. In the phone settings, allow Location for RoadKin test: "While using the app", with "Use precise location" on. Then try again.',
   gpsOff: "The phone's location is turned off. Turn it on, then try again.",
+  busy: 'Record is recording a ride. Stop that first.',
   failed: "The recorder couldn't start. Close RoadKin test, open it again and retry.",
   notice: 'Android shows "Recording your ride" for as long as it records.',
   referenceHint: 'From the odometer, or another app that recorded the same ride.',
@@ -127,7 +128,11 @@ export function RecordingTestScreen() {
         ) : null}
         {test.problem ? (
           <p className="form-msg" role="alert">
-            {test.problem === 'gpsOff' ? PHONE_TEXT.gpsOff : PHONE_TEXT.failed}
+            {
+              PHONE_TEXT[
+                test.problem === 'gpsOff' || test.problem === 'busy' ? test.problem : 'failed'
+              ]
+            }
           </p>
         ) : null}
 

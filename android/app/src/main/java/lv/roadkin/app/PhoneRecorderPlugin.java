@@ -9,6 +9,7 @@ import android.os.Build;
 import android.os.PowerManager;
 import android.provider.Settings;
 import androidx.core.content.ContextCompat;
+import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
@@ -21,6 +22,8 @@ import java.io.File;
 import java.io.IOException;
 import java.io.RandomAccessFile;
 import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
+import java.util.Set;
 
 /** What the page may ask of the recorder (src/features/recording/phoneRecorder.ts). */
 @CapacitorPlugin(
@@ -38,10 +41,30 @@ public class PhoneRecorderPlugin extends Plugin {
     /** The most one answer carries; the page asks again until it has everything. */
     private static final int CHUNK = 256 * 1024;
 
-    /** A new recording: the old file goes, unless resume. Asks for the permissions it needs. */
+    /** A ride's files start with this; the recording test's doesn't. */
+    private static final String RIDE = "ride-";
+    private static final String TEST = "recording";
+
+    /** Which recording the page means: the test's, or a ride's by its id. Null: no such name. */
+    private String name(PluginCall call) {
+        String ride = call.getString("ride");
+        if (ride == null) return TEST;
+        if (ride.matches("[A-Za-z0-9-]{1,64}")) return RIDE + ride;
+        call.reject("Not a ride's id", "file");
+        return null;
+    }
+
+    /**
+     * A new recording: the old file goes, unless resume. Asks for the permissions it needs, unless
+     * quietly: carrying on by itself never puts a question on the screen.
+     */
     @PluginMethod
     public void start(PluginCall call) {
         if (getPermissionState("location") != PermissionState.GRANTED) {
+            if (call.getBoolean("quietly", false)) {
+                call.reject("Location refused", "denied");
+                return;
+            }
             requestPermissionForAlias("location", call, "afterLocation");
         } else {
             askForNotifications(call);
@@ -59,7 +82,7 @@ public class PhoneRecorderPlugin extends Plugin {
 
     private void askForNotifications(PluginCall call) {
         boolean asks = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU;
-        if (asks && getPermissionState("notifications") == PermissionState.PROMPT) {
+        if (asks && !call.getBoolean("quietly", false) && getPermissionState("notifications") == PermissionState.PROMPT) {
             requestPermissionForAlias("notifications", call, "afterNotifications");
         } else {
             begin(call);
@@ -74,18 +97,30 @@ public class PhoneRecorderPlugin extends Plugin {
 
     private void begin(PluginCall call) {
         Context context = getContext();
+        String name = name(call);
+        if (name == null) return;
+        if (RecorderService.isRunning(name)) {
+            call.resolve();
+            return;
+        }
+        if (RecorderService.isRunning()) {
+            call.reject("Another recording runs", "busy");
+            return;
+        }
         LocationManager locations = (LocationManager) context.getSystemService(Context.LOCATION_SERVICE);
         if (!locations.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
             call.reject("GPS is off", "gpsOff");
             return;
         }
-        File file = RecorderService.file(context);
-        if (!call.getBoolean("resume", false) && !RecorderService.isRunning() && file.exists() && !file.delete()) {
+        if (!call.getBoolean("resume", false) && !RecorderService.delete(context, name)) {
             call.reject("The last recording can't be deleted", "file");
             return;
         }
         try {
-            ContextCompat.startForegroundService(context, new Intent(context, RecorderService.class));
+            Intent recorder = new Intent(context, RecorderService.class)
+                .putExtra(RecorderService.NAME, name)
+                .putExtra(RecorderService.STILL_MINUTES, call.getInt("stillMinutes", 60));
+            ContextCompat.startForegroundService(context, recorder);
             call.resolve();
         } catch (RuntimeException refused) {
             call.reject(refused.getClass().getSimpleName(), "refused");
@@ -121,7 +156,36 @@ public class PhoneRecorderPlugin extends Plugin {
 
     @PluginMethod
     public void stop(PluginCall call) {
-        getContext().stopService(new Intent(getContext(), RecorderService.class));
+        String name = name(call);
+        if (name == null) return;
+        if (RecorderService.isRunning(name)) getContext().stopService(new Intent(getContext(), RecorderService.class));
+        call.resolve();
+    }
+
+    /** The rider said "Keep recording": standing still is counted from now. */
+    @PluginMethod
+    public void keepGoing(PluginCall call) {
+        RecorderService.keepGoing();
+        call.resolve();
+    }
+
+    /** Deletes the files of every ride but these, and stops one that still records. */
+    @PluginMethod
+    public void tidy(PluginCall call) {
+        JSArray keep = call.getArray("keep");
+        File[] files = getContext().getNoBackupFilesDir().listFiles();
+        if (keep == null || files == null) {
+            call.reject("Nothing to tidy", "file");
+            return;
+        }
+        Set<String> kept = new HashSet<>();
+        for (int i = 0; i < keep.length(); i++) kept.add(RIDE + keep.optString(i));
+        for (File file : files) {
+            String found = file.getName();
+            if (!found.startsWith(RIDE) || !found.endsWith(".csv")) continue;
+            String name = found.substring(0, found.length() - ".csv".length());
+            if (!kept.contains(name)) RecorderService.delete(getContext(), name);
+        }
         call.resolve();
     }
 
@@ -129,11 +193,14 @@ public class PhoneRecorderPlugin extends Plugin {
     @PluginMethod
     public void read(PluginCall call) {
         long from = call.getInt("from", 0);
+        String name = name(call);
+        if (name == null) return;
         JSObject answer = new JSObject();
-        answer.put("running", RecorderService.isRunning());
+        // Asked before reading: once it isn't running, everything it wrote is in the answer.
+        answer.put("running", RecorderService.isRunning(name));
         String text = "";
         long next = from;
-        File file = RecorderService.file(getContext());
+        File file = RecorderService.file(getContext(), name);
         if (file.exists()) {
             try (RandomAccessFile in = new RandomAccessFile(file, "r")) {
                 long left = in.length() - from;
@@ -158,9 +225,9 @@ public class PhoneRecorderPlugin extends Plugin {
 
     @PluginMethod
     public void clear(PluginCall call) {
-        getContext().stopService(new Intent(getContext(), RecorderService.class));
-        File file = RecorderService.file(getContext());
-        if (file.exists() && !file.delete()) {
+        String name = name(call);
+        if (name == null) return;
+        if (!RecorderService.delete(getContext(), name)) {
             call.reject("The recording can't be deleted", "file");
             return;
         }

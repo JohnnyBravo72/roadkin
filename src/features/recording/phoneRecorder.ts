@@ -16,28 +16,45 @@ export interface RecorderLines {
 }
 
 export interface PhoneRecorder {
-  /** Rejects with `code`: denied (no location permission), gpsOff, refused, file. */
-  start: (options: { resume: boolean }) => Promise<unknown>
+  /**
+   * Rejects with `code`: denied (no location permission), gpsOff, busy (another recording runs),
+   * refused, file. `quietly`: never asks for a permission. `stillMinutes`: how long without moving
+   * ends it.
+   */
+  start: (options: {
+    resume: boolean
+    quietly?: boolean
+    stillMinutes?: number
+  }) => Promise<unknown>
   stop: () => Promise<unknown>
+  /** The rider said "Keep recording": standing still is counted from now. */
+  keepGoing: () => Promise<unknown>
   read: (from: number) => Promise<RecorderLines>
   clear: () => Promise<unknown>
+  /** Deletes the readings of every ride but these, and stops a recording that isn't one of them. */
+  tidy: (keep: string[]) => Promise<unknown>
   /** Battery saver is on, and this phone then stops GPS once the screen is off. */
   saverStops: () => Promise<boolean>
   /** Opens the phone's own battery saver page. */
   openSaver: () => Promise<unknown>
 }
 
-/** The recorder of the Android app, or null in a browser. */
-export function phoneRecorder(): PhoneRecorder | null {
+/**
+ * The recorder of the Android app, or null in a browser. Each ride has a file of its own on the
+ * phone; without `ride` it is the recording test's.
+ */
+export function phoneRecorder(ride?: string): PhoneRecorder | null {
   const bridge = nativeBridge()
   if (!bridge) return null
   const call = (method: string, options?: object) =>
-    bridge.nativePromise('PhoneRecorder', method, options)
+    bridge.nativePromise('PhoneRecorder', method, ride ? { ...options, ride } : options)
   return {
     start: (options) => call('start', options),
     stop: () => call('stop'),
+    keepGoing: () => call('keepGoing'),
     read: (from) => call('read', { from }) as Promise<RecorderLines>,
     clear: () => call('clear'),
+    tidy: (keep) => call('tidy', { keep }),
     saverStops: async () => ((await call('saver')) as { stops: boolean }).stops,
     openSaver: () => call('openSaver'),
   }
