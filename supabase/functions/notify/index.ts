@@ -2,6 +2,7 @@
 // Deploy: npx supabase functions deploy notify --remote --no-verify-jwt --use-api
 // (the database calls it with a shared secret, which the handler checks; see supabase/config.jsonc).
 import { adminClient } from './admin.ts'
+import { createAppPush, serviceAccount } from './appPush.ts'
 import { createHandler } from './handler.ts'
 
 function setting(name: string): string {
@@ -9,6 +10,9 @@ function setting(name: string): string {
   if (!value) throw new Error(`${name} is missing`)
   return value
 }
+
+// The Android app's phones (N6). Until the secret is there, browsers get theirs as before.
+const firebase = serviceAccount(Deno.env.get('FIREBASE_SERVICE_ACCOUNT'))
 
 Deno.serve(
   createHandler({
@@ -21,5 +25,6 @@ Deno.serve(
       privateKey: setting('VAPID_PRIVATE_KEY'),
       subject: 'https://johnnybravo72.github.io/roadkin/',
     },
+    app: firebase && createAppPush(firebase, fetch),
   }),
 )

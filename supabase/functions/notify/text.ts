@@ -194,6 +194,8 @@ export interface PushMessage {
   path: string
   /** The same news again replaces the notification on the phone instead of adding one. */
   tag: string
+  /** Someone asks for help: the Android app shows and sounds it apart from the rest (N6). */
+  sos?: true
 }
 
 /** Null for a kind this version doesn't know. */
@@ -205,6 +207,7 @@ export function pushMessage(row: PushRow): PushMessage | null {
     body: line(row.display_name ?? A_RIDER[language], row.destination_name ?? ''),
     path: pathOf(row),
     tag: `${row.kind}:${row.ride_out_id ?? row.group_id ?? row.sos_id ?? row.quest_id ?? ''}:${row.rider_id ?? ''}`,
+    ...(row.kind === 'sos_urgent' || row.kind === 'sos_help' ? { sos: true as const } : {}),
   }
 }
 

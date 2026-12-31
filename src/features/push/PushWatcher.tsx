@@ -2,7 +2,9 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { savePushSubscription } from '../../lib/api/push'
+import { inNativeApp } from '../../lib/nativeApp'
 import { useAuth } from '../auth/authContext'
+import { openedFromNotification } from './appPhone'
 import { currentSubscription, rememberPushFor, renewPushOnThisPhone } from './thisPhone'
 
 /**
@@ -47,6 +49,17 @@ export function PushWatcher() {
       document.removeEventListener('visibilitychange', onVisible)
     }
   }, [riderId, language])
+
+  useEffect(() => {
+    if (!inNativeApp()) return
+    const open = () =>
+      void openedFromNotification().then((path) => {
+        if (path !== null) void navigate(`/${path}`)
+      })
+    open()
+    window.addEventListener('notificationOpened', open)
+    return () => window.removeEventListener('notificationOpened', open)
+  }, [navigate])
 
   useEffect(() => {
     const worker = navigator.serviceWorker as ServiceWorkerContainer | undefined

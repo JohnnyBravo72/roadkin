@@ -148,6 +148,9 @@ describe('the text of a push', () => {
       tag: 'sos_urgent:s1:a1',
     })
     expect(pushMessage(row({ ...sos, kind: 'sos_help' }))?.body).toBe('Anna asks for help')
+    // Only a call for help sounds as one: not its answers, nor its end.
+    const kinds = Object.keys(KEYS).filter((kind) => pushMessage(row({ ...sos, kind }))?.sos)
+    expect(kinds.sort()).toEqual(['sos_help', 'sos_urgent'])
     expect(pushMessage(row({ ...sos, kind: 'sos_ok' }))?.path).toBe('help/s1')
     expect(pushMessage(row({ kind: 'safety_friend_added' }))?.path).toBe('settings/sos/alerted-by')
     expect(pushMessage(row({ kind: 'safety_friend_opted_out' }))?.path).toBe('settings/sos/friends')

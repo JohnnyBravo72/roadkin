@@ -12,6 +12,7 @@
  *
  * No Deno or Supabase imports: unit tests run it with fakes (handler.test.ts).
  */
+import { APP_ADDRESS, type AppPush } from './appPush.ts'
 import {
   chatMessage,
   pushMessage,
@@ -55,6 +56,8 @@ export interface HandlerOptions {
   admin: AdminClient
   secret: string
   vapid: VapidKeys
+  /** To RoadKin's own app; null while Firebase isn't set up. */
+  app?: AppPush | null
   /** Sends one request to a push service. */
   send?: (url: string, init: RequestInit) => Promise<Response>
   log?: (message: string) => void
@@ -68,6 +71,7 @@ export function createHandler({
   admin,
   secret,
   vapid,
+  app = null,
   send = fetch,
   log = (message) => console.error(message),
 }: HandlerOptions): (request: Request) => Promise<Response> {
@@ -97,6 +101,7 @@ export function createHandler({
   ): Promise<'sent' | 'gone' | 'failed'> {
     if (!message) return 'failed'
     try {
+      if (row.endpoint.startsWith(APP_ADDRESS)) return await deliverToApp(row, message)
       const response = await send(row.endpoint, {
         method: 'POST',
         headers: {
@@ -123,6 +128,27 @@ export function createHandler({
       log('notify: a phone could not be reached')
       return 'failed'
     }
+  }
+
+  async function deliverToApp(
+    row: PushTarget,
+    message: PushMessage,
+  ): Promise<'sent' | 'gone' | 'failed'> {
+    if (!app) {
+      log("notify: the app's notifications aren't set up")
+      return 'failed'
+    }
+    const answer = await app(
+      row.endpoint.slice(APP_ADDRESS.length),
+      await encryptMessage(JSON.stringify(message), row),
+      KEEP_TRYING_S,
+    )
+    if (typeof answer === 'number') {
+      log(`notify: Firebase answered ${answer}`)
+      return 'failed'
+    }
+    await admin.rpc('push_result', { endpoint: row.endpoint, gone: answer === 'gone' })
+    return answer
   }
 
   return async (request) => {

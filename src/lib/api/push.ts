@@ -1,3 +1,4 @@
+import { APP_ADDRESS, type PhoneSubscription } from '../../features/push/appPhone'
 import { supabase } from '../supabase'
 import { call, type KinApiResult } from './kin'
 
@@ -17,12 +18,17 @@ export interface PushChoices {
 
 /** Saves this phone for the signed-in rider, with the language its notifications come in. */
 export async function savePushSubscription(
-  subscription: PushSubscription,
+  subscription: PhoneSubscription,
   language: string,
 ): Promise<boolean> {
   const { endpoint, keys } = subscription.toJSON()
   if (!endpoint || !keys?.p256dh || !keys.auth) return false
-  const args = { endpoint, p256dh: keys.p256dh, auth: keys.auth, language }
+  const phone = { p256dh: keys.p256dh, auth: keys.auth, language }
+  if (endpoint.startsWith(APP_ADDRESS)) {
+    const token = endpoint.slice(APP_ADDRESS.length)
+    return (await call(() => supabase().rpc('save_app_push', { token, ...phone }))).ok
+  }
+  const args = { endpoint, ...phone }
   return (await call(() => supabase().rpc('save_push_subscription', args))).ok
 }
 

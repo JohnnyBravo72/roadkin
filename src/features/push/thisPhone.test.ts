@@ -83,8 +83,11 @@ describe('a phone that lost its registration (RK-206)', () => {
   })
 })
 
-it('the Android app has no notifications yet, whatever its page could do', async () => {
+it('an Android app file that knows nothing of notifications offers none', async () => {
   phone()
-  vi.stubGlobal('Capacitor', { isNativePlatform: () => true, nativePromise: vi.fn() })
+  vi.stubGlobal('Capacitor', {
+    isNativePlatform: () => true,
+    nativePromise: () => Promise.resolve(),
+  })
   expect(await phonePush()).toBe('app')
 })

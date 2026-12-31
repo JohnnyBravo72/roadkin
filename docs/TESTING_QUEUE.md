@@ -1080,3 +1080,14 @@ Version 0.9.56 (test app) · your Android phone, on an account that is an admin 
 4. Open the ride in Your rides: the map shows the whole way. Progress counts the km.
 5. On another short ride: close RoadKin from the list of open apps while it records. Open it again a few minutes later: nothing is missing.
 6. In a browser, on an account that is only a tester: Start ride offers no recording.
+
+### 103. Notifications in the Android app
+**Waiting for the Firebase project**, then a new test app file. Proven without it: a message sealed as the server does opens on an emulator, shows as an SOS and opens its screen (`e2e-android/push.ts`), and the rules about who gets what (`app_push.test.sql`, `notify`'s tests).
+
+Version 0.9.57 or later (test app) · your Android phone and a second phone with a friend's account
+
+1. Settings › Notifications: turn them on. The phone asks once. Keep the web app's on too for now.
+2. Lock the phone with RoadKin closed. The friend sends an SOS (Breakdown): the app's notification comes within seconds, with its own vibration. A tap opens the request.
+3. Start a recording and lock the phone. A chat message from the friend stays quiet; an SOS comes through. After you stop, one summary.
+4. Leave the phone lying still and locked for an hour, then get another SOS: it still comes at once.
+5. Turn notifications off, or sign out: nothing comes to the app any more.
