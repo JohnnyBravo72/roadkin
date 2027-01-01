@@ -30,11 +30,13 @@ export const REST_RULES = {
   trailM: 20,
   /** Someone who comes back to a place after at least this far went off on foot. */
   roundM: 100,
-  /** A walk is steady, between these paces nearly all the way; a queue stops and goes. */
-  paceOverM: 25,
-  walkFromMps: 0.8,
-  walkToMps: 2,
-  walkShare: 0.8,
+  /** A walk is steady: in every ten seconds of a minute or more between these. A queue stops and goes. */
+  paceOverMs: 10_000,
+  walkFromMps: 0.6,
+  walkToMps: 2.4,
+  steadyMs: 60_000,
+  /** So much of the way steadily on foot: it was a walk. */
+  walkShare: 0.6,
   /** Standing this long in a queue is a rest in it. */
   standMs: 15 * 60_000,
   /** What the server takes for a hole: so long without a reading, and so far. */
@@ -61,9 +63,13 @@ export interface Rest {
   offUntil?: number
   /** Where the phone went while resting, before the readings held: a place every 20 m. */
   trail?: Fix[]
+  /** And when it moved as steadily as someone on foot. */
+  walks?: Walk[]
   /** As they were before the rest: the piece, the gaps, and the rest this one goes on from. */
   was?: { piece: number; gaps: RideLog['gaps']; rest: PastRest | null }
 }
+
+type Walk = readonly [from: number, to: number]
 
 export type PastRest = NonNullable<RideLog['rests']>[number]
 
@@ -72,10 +78,13 @@ const place = (point: RidePoint): Place => ({ lon: point[1], lat: point[2] })
 
 /** When the rider got off: nothing after `rodeAt` was ridden, but the last metres may have been slow. */
 function gotOff(points: readonly RidePoint[], rodeAt: number): RidePoint | null {
-  for (let i = 0; i < points.length; i++) {
-    const next = points[i + 1]
-    if (next && next[3] <= rodeAt) continue
-    if (!next || next[3] - points[i][3] > REST_RULES.gotOffMs) return points[i]
+  const first = points.findIndex((_, i) => !(points[i + 1]?.[3] <= rodeAt))
+  const since = points.slice(Math.max(0, first))
+  // GPS that wanders while the rider gets off hides the pause, but not the walk after it.
+  const walk = walksAmong(since).at(0)
+  for (const [i, point] of since.entries()) {
+    const next = since[i + 1]
+    if (!next || next[3] - point[3] > REST_RULES.gotOffMs || point[3] === walk?.[0]) return point
   }
   return null
 }
@@ -140,6 +149,7 @@ export function startRest(
       away: [],
       movedAt: null,
       trail: [],
+      walks: [],
       was: { piece: log.piece, gaps: log.gaps, rest: goesOn ? before : null },
     },
   }
@@ -155,7 +165,8 @@ export function restFix(log: RideLog, fix: Fix): RideLog {
   const trail = further(rest.trail?.at(-1), rest.near)
     ? [...(rest.trail ?? []), rest.near]
     : rest.trail
-  return { ...log, rest: { ...rest, near: away.shift()!, away, trail } }
+  const walks = onFootFrom([rest.near, ...away], 0, REST_RULES.paceOverMs, rest.walks ?? [])
+  return { ...log, rest: { ...rest, near: away.shift()!, away, trail, walks } }
 }
 
 /** What a recorder that starts again must know of the rest: since when, and the last reading. */
@@ -172,6 +183,37 @@ export function endRest(log: RideLog, points: readonly RidePoint[], to: number) 
   const now = held.at(-1)!
   return crept(log, points, held, to) ?? goOn(log, now, to)
 }
+
+/**
+ * Adds the time from this reading to the next one if it was steadily on foot, judged by the first
+ * reading at least `overMs` later. Steps in a row make one walk; those too short to tell go.
+ */
+function onFootFrom(
+  readings: readonly (Place & { t: number })[],
+  i: number,
+  overMs: number,
+  walks: readonly Walk[],
+): Walk[] {
+  const all = [...walks]
+  const [at, next] = [readings[i], readings[i + 1]]
+  let later = i + 1
+  while (later < readings.length && readings[later].t - at.t < overMs) later++
+  const then = readings[later]
+  if (!next || !then) return all
+  const pace = (distanceM(at, then) / (then.t - at.t)) * 1000
+  if (pace < REST_RULES.walkFromMps || pace > REST_RULES.walkToMps) return all
+  const last = all.at(-1)
+  if (last?.[1] === at.t) return [...all.slice(0, -1), [last[0], next.t]]
+  return [...(last && !isWalk(last) ? all.slice(0, -1) : all), [at.t, next.t]]
+}
+/** The walks these kept points tell of: they lie 10 m apart or more. */
+function walksAmong(points: readonly RidePoint[]): Walk[] {
+  const places = points.map((point) => ({ ...place(point), t: point[3] }))
+  let walks: Walk[] = []
+  for (let i = 0; i < places.length; i++) walks = onFootFrom(places, i, 0, walks)
+  return walks.filter(isWalk)
+}
+const isWalk = ([from, to]: Walk) => to - from >= REST_RULES.steadyMs
 
 /** Far enough from the last place for a new one, as sure as GPS is. */
 const further = (last: Place | undefined, fix: Fix) =>
@@ -225,13 +267,15 @@ function crept(
     way.push({ ...next, metres })
   }
 
+  // Steadily on foot: before it rested as far as the kept points tell (10 m apart), then by every reading.
+  let walks = [...walksAmong(kept), ...(rest.walks ?? [])]
+  for (let i = 0; i < held.length; i++) walks = onFootFrom(held, i, REST_RULES.paceOverMs, walks)
+  walks = walks.filter(isWalk)
   let walked = 0
-  for (let a = 0, b = 1; b < way.length; b++) {
-    const metres = way[b].metres - way[a].metres
-    if (metres < REST_RULES.paceOverM) continue
-    const pace = (metres / (way[b].t - way[a].t)) * 1000
-    if (pace >= REST_RULES.walkFromMps && pace <= REST_RULES.walkToMps) walked += metres
-    a = b
+  for (let i = 1; i < way.length; i++) {
+    const middle = (way[i - 1].t + way[i].t) / 2
+    if (walks.some(([a, b]) => middle >= a && middle <= b))
+      walked += way[i].metres - way[i - 1].metres
   }
   if (walked >= way.at(-1)!.metres * REST_RULES.walkShare) return null
 

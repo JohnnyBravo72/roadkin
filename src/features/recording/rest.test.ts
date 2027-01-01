@@ -379,6 +379,30 @@ describe('a slow queue', () => {
     close(log.distanceM, saved.distanceM, 5)
   })
 
+  it('tells a quick queue from a walk, though both get as far in a minute', () => {
+    // 30 m in ten seconds and ten seconds' standing; and someone on foot, GPS wandering 2 m.
+    const quick = (from: number, to: number, metres: number) => queue(from, to, metres, 10, 20, 3)
+    const onFoot = (from: number, to: number, metres: number) =>
+      each(from, to, 1, (s) => p(s, metres + (s - from) * 1.5 + Math.sin(s) * 2))
+    for (const [move, adds] of [
+      [quick, 3090],
+      [onFoot, 0],
+    ] as const) {
+      const text =
+        riding(0, 100, 0) +
+        stood(101, 130, 2000) +
+        move(131, 1000, 2000) +
+        resting(1000, 100) +
+        move(1001, 2200, 2000 + 1305) +
+        riding(2201, 2230, 5100) +
+        on(2230, 2201)
+      const { log, saved } = count(text, 2230)
+      expect(saved.gaps).toEqual([])
+      close(saved.distanceM, 2000 + adds + 580, 110)
+      close(log.distanceM, saved.distanceM, 5)
+    }
+  })
+
   it('a walk from the queue and back adds nothing to it', () => {
     const text =
       riding(0, 100, 0) +
