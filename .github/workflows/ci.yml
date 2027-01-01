@@ -1,5 +1,5 @@
-# CI on every push and pull request (app checks, and database tests on a throwaway Postgres);
-# deploy to GitHub Pages from main only, after both pass.
+# CI on every push and pull request (app checks, browser tests in four parts, and database tests on a
+# throwaway Postgres); deploy to GitHub Pages from main only, after all of them pass.
 # Site: https://johnnybravo72.github.io/roadkin/
 name: CI
 
@@ -19,9 +19,7 @@ jobs:
   ci:
     name: Lint, test, build
     runs-on: ubuntu-latest
-    # The e2e suite takes 12 to 18 minutes on a busy runner (19 Dec 2026); 20 cut one off. By 23 Dec
-    # (about 580 tests) about 20 minutes, and over 30 on a busy runner: 30 cut off three runs.
-    timeout-minutes: 45
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
         with:
@@ -71,6 +69,49 @@ jobs:
       - name: Email templates render in every language
         run: go run supabase/templates/check_templates.go
 
+      - name: Build for GitHub Pages
+        run: npm run build:pages
+        env:
+          # Repository variables (public values; Row Level Security protects the data).
+          # Never a secret or service-role key.
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_VAPID_PUBLIC_KEY: ${{ vars.VITE_VAPID_PUBLIC_KEY }}
+
+      - name: Check for secrets
+        run: npm run check:secrets
+
+      - name: Upload site
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  e2e:
+    # The browser tests in four parts that run side by side. In one piece they took 28 to 42 minutes
+    # (868 tests, 1 Jan 2027), and a slow runner hit the job's limit, which also stopped the deploy.
+    name: Browser tests (${{ matrix.part }} of 4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      # Every part runs to its end, so one push shows every failing test.
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The whole history, for the build stamp (see above): the PWA tests build the app.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
       - name: Playwright version
         id: playwright
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
@@ -92,7 +133,7 @@ jobs:
 
       - name: End-to-end tests
         id: e2e
-        run: npm run e2e
+        run: npm run e2e -- --shard=${{ matrix.part }}/4
 
       # The trace, screenshot and error context of every failed attempt (playwright.config.ts),
       # uploaded when e2e failed and also when a retry passed (a flaky test, the job stays green),
@@ -103,31 +144,13 @@ jobs:
         if: ${{ !cancelled() && steps.e2e.outcome != 'skipped' }}
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-results
+          name: playwright-results-${{ matrix.part }}
           path: |
             test-results/**/trace.zip
             test-results/**/test-failed-*.png
             test-results/**/error-context.md
           retention-days: 7
           if-no-files-found: ignore
-
-      - name: Build for GitHub Pages
-        run: npm run build:pages
-        env:
-          # Repository variables (public values; Row Level Security protects the data).
-          # Never a secret or service-role key.
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
-          VITE_VAPID_PUBLIC_KEY: ${{ vars.VITE_VAPID_PUBLIC_KEY }}
-
-      - name: Check for secrets
-        run: npm run check:secrets
-
-      - name: Upload site
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: dist
 
   database:
     # Applies supabase/migrations to a throwaway local Postgres (Docker on the runner) and runs
@@ -169,7 +192,7 @@ jobs:
 
   deploy:
     name: Deploy to GitHub Pages
-    needs: [ci, database]
+    needs: [ci, e2e, database]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
