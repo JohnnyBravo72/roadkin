@@ -118,8 +118,7 @@ public class PhoneRecorderPlugin extends Plugin {
         }
         try {
             Intent recorder = new Intent(context, RecorderService.class)
-                .putExtra(RecorderService.NAME, name)
-                .putExtra(RecorderService.STILL_MINUTES, call.getInt("stillMinutes", 60));
+                .putExtra(RecorderService.NAME, name);
             JSObject rest = call.getObject("rest");
             if (rest != null) {
                 recorder

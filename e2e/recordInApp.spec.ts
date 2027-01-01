@@ -86,7 +86,9 @@ test('locked in a pocket, it records every km, and the ride saves without a gap'
   const errors = collectErrors(page)
   const { server, phone } = await start(page)
   await startRecording(page, phone)
-  expect(phone.starts[0]).toMatchObject({ stillMinutes: 30, quietly: false })
+  expect(phone.starts[0]).toMatchObject({ quietly: false })
+  // For everyone 15 minutes, in the recorder itself (D97).
+  expect(phone.starts[0]).not.toHaveProperty('stillMinutes')
   await expect(page.getByText('switch its screen off')).toHaveCount(0)
   rides(phone, 1, 30)
   await at(page, 30)

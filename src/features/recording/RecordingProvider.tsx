@@ -64,8 +64,7 @@ interface KeptRide extends Kept {
   bikeId: string | null
   endedBy: EndedBy | null
   log: RideLog
-  /** The rider's settings when it started (RK-213). Without moving for so long the ride is over. */
-  stopAfterMin: number
+  /** The rider's setting when it started (RK-213). */
   autoPause: boolean
   /** recording, stopped (Save or Discard to choose), waiting (to be sent), refused by the server. */
   phase: 'recording' | 'stopped' | 'waiting' | 'refused'
@@ -194,19 +193,19 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
       points.current = []
       unkept.current = []
       change(null)
-      const { id, stopAfterMin } = over
+      const { id } = over
       const endedBy = over.endedBy!
       const { distanceM } = finishRide(over.log, itsPoints, over.startedAt, over.endedAt!)
       if (distanceM < RIDE_RULES.minRideM) {
         // Nothing to save. The rider never gets here with Save; a ride that ended by itself does.
-        setEnded({ id, stopAfterMin, status: 'tooShort', distanceM, endedBy })
+        setEnded({ id, status: 'tooShort', distanceM, endedBy })
         quietly(dropRide(over.id))
         clearPhone(over.id)
         void discardRide(over.id).then(() => setTold((n) => n + 1))
         return
       }
       const waiting: KeptRide = { ...over, phase: 'waiting' }
-      setEnded({ id, stopAfterMin, status: 'saving', distanceM, endedBy })
+      setEnded({ id, status: 'saving', distanceM, endedBy })
       if (over.phone) quietly(phoneRecorder(id)?.stop())
       await keepRide(waiting, batch).then(
         () => clearPhone(id),
@@ -218,7 +217,6 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
       if (rider.current !== waiting.riderId) return
       setEnded({
         id,
-        stopAfterMin,
         status: answer.status,
         distanceM: answer.status === 'saved' ? answer.distanceM : distanceM,
         endedBy,
@@ -383,13 +381,7 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
       const over = now.phone
         ? // The phone's recorder decides about a long stop: it is awake when this isn't.
           phoneRideOver(now.log, now.startedAt, Date.now(), recorderRuns)
-        : overByItself(
-            now.log,
-            points.current,
-            now.startedAt,
-            Date.now(),
-            now.stopAfterMin * 60_000,
-          )
+        : overByItself(now.log, points.current, now.startedAt, Date.now())
       if (over) finish(now, over)
       return over !== null
     },
@@ -478,7 +470,6 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
           await recorder.start({
             resume: true,
             quietly: !asks,
-            stillMinutes: current.current.stopAfterMin,
             ...(rest ? { rest: lastHeard(rest) } : {}),
           })
           phoneAskedAt.current = Date.now()
@@ -604,9 +595,7 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
 
   // In the app the ride rests instead (D97).
   const askStill =
-    running &&
-    !ride?.phone &&
-    (ride?.log.still?.ms ?? 0) >= (ride?.stopAfterMin ?? 0) * 60_000 - ASK_BEFORE_MS
+    running && !ride?.phone && (ride?.log.still?.ms ?? 0) >= RIDE_RULES.standMs - ASK_BEFORE_MS
   useEffect(() => {
     // Never a sound from a pocket.
     if (askStill && !chimed.current && document.visibilityState !== 'hidden') chime()
@@ -689,7 +678,7 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
       interrupted.current = true
       mayAsk.current = true
       phoneAskedAt.current = 0
-      const rested = endRest(now.log, 0)
+      const rested = endRest(now.log, points.current, 0)
       const lastT = points.current.at(-1)?.[3] ?? 0
       for (const point of rested.points)
         if (point[3] > lastT) {

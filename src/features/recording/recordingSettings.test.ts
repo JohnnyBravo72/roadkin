@@ -4,16 +4,18 @@ import { recordingSettings, saveRecordingSettings } from './recordingSettings'
 beforeEach(() => localStorage.clear())
 
 describe('Ride and recording settings', () => {
-  it('start with 30 minutes and auto-pause, and keep what the rider chose', () => {
-    expect(recordingSettings()).toEqual({ stopAfterMin: 30, autoPause: true })
-    saveRecordingSettings({ stopAfterMin: 60, autoPause: false })
-    expect(recordingSettings()).toEqual({ stopAfterMin: 60, autoPause: false })
+  it('start with auto-pause, and keep what the rider chose', () => {
+    expect(recordingSettings()).toEqual({ autoPause: true })
+    saveRecordingSettings({ autoPause: false })
+    expect(recordingSettings()).toEqual({ autoPause: false })
   })
 
-  it('never let a recording run without an end (D64)', () => {
-    for (const kept of ['{"stopAfterMin":0}', '{"stopAfterMin":100000}', 'null', 'nonsense']) {
+  it('ignore how long a stop may last, as older versions kept it, and anything unreadable', () => {
+    localStorage.setItem('roadkin.recording', '{"stopAfterMin":60,"autoPause":false}')
+    expect(recordingSettings()).toEqual({ autoPause: false })
+    for (const kept of ['{"stopAfterMin":30}', 'null', 'nonsense']) {
       localStorage.setItem('roadkin.recording', kept)
-      expect(recordingSettings().stopAfterMin).toBe(30)
+      expect(recordingSettings()).toEqual({ autoPause: true })
     }
   })
 })

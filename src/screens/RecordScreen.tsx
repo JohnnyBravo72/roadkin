@@ -152,13 +152,13 @@ function Stopped({ ride }: { ride: Recording }) {
 }
 
 /** Why it ended by itself; in the app a long stop ends it only after 3 hours (D97). */
-function EndedWhy({ by, minutes }: { by: Exclude<EndedBy, 'rider'>; minutes?: number }) {
+function EndedWhy({ by }: { by: Exclude<EndedBy, 'rider'> }) {
   const { t } = useTranslation()
   return (
     <p className="record__say">
       {by === 'standing' && inNativeApp()
         ? t('record.rest.ended')
-        : t(`record.end.${by}`, { minutes })}
+        : t(`record.end.${by}`, { minutes: RIDE_RULES.standMs / 60_000 })}
     </p>
   )
 }
@@ -202,7 +202,7 @@ function Ended({ ride }: { ride: EndedRide }) {
         {status === 'later' || status === 'refused' || status === 'tooShort' ? (
           <p className="record__say">{t(`record.end.${status}Text`)}</p>
         ) : null}
-        {endedBy !== 'rider' ? <EndedWhy by={endedBy} minutes={ride.stopAfterMin} /> : null}
+        {endedBy !== 'rider' ? <EndedWhy by={endedBy} /> : null}
       </div>
       <div className="record__actions">
         <button

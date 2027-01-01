@@ -13,7 +13,6 @@ import {
 
 const START = Date.UTC(2026, 11, 28, 14, 0)
 const M_PER_DEG = 111_195
-const HALF_HOUR = 30 * 60_000
 
 /** A made-up ride north: each step is a reading `s` seconds after the start, `m` metres on. */
 function record(steps: { s: number; m: number; hidden?: boolean; acc?: number }[]) {
@@ -133,7 +132,7 @@ describe('a recording that ends by itself', () => {
 
   it('after half an hour in one place, at the moment the rider got there', () => {
     const { log, points } = record([...ride(0, 0, 100), ...parked(100, 31)])
-    const over = overByItself(log, points, START, START + 1_970_000, HALF_HOUR)
+    const over = overByItself(log, points, START, START + 1_970_000)
     expect(over?.endedBy).toBe('standing')
     expect(over!.endedAt - START).toBeLessThanOrEqual(100_000)
     expect(over!.endedAt - START).toBeGreaterThan(95_000)
@@ -143,13 +142,13 @@ describe('a recording that ends by itself', () => {
 
   it('not when the rider said they are still riding', () => {
     const { log, points } = record([...ride(0, 0, 100), ...parked(100, 31)])
-    expect(overByItself(stillRiding(log), points, START, START + 1_970_000, HALF_HOUR)).toBeNull()
+    expect(overByItself(stillRiding(log), points, START, START + 1_970_000)).toBeNull()
   })
 
   it('a phone locked for an hour never ends it; three hours without a reading do', () => {
     const { log, points } = record([...ride(0, 0, 100), { s: 3700, m: 2000, hidden: true }])
-    expect(overByItself(log, points, START, START + 3_701_000, HALF_HOUR)).toBeNull()
-    expect(overByItself(log, points, START, START + 15_000_000, HALF_HOUR)).toEqual({
+    expect(overByItself(log, points, START, START + 3_701_000)).toBeNull()
+    expect(overByItself(log, points, START, START + 15_000_000)).toEqual({
       endedAt: START + 3_700_000,
       endedBy: 'no_readings',
     })
@@ -157,6 +156,6 @@ describe('a recording that ends by itself', () => {
 
   it('after 24 hours at the latest', () => {
     const { log, points } = record(ride(0, 0, 10))
-    expect(overByItself(log, points, START, START + 86_400_000, HALF_HOUR)?.endedBy).toBe('day')
+    expect(overByItself(log, points, START, START + 86_400_000)?.endedBy).toBe('day')
   })
 })

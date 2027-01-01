@@ -20,6 +20,8 @@ export const RIDE_RULES = {
   hiddenGapMs: 5_000,
   /** "Still riding?": standing still means staying this close to one spot. */
   stillM: 200,
+  /** On the web the ride is over after this long there. In the Android app it rests (rest.ts). */
+  standMs: 30 * 60_000,
   /** Without a reading for this long the ride is over: it ended at the last one. */
   quietMs: 3 * 3_600_000,
   /** The longest ride. */
@@ -164,13 +166,12 @@ export function overByItself(
   points: readonly RidePoint[],
   startedAt: number,
   now: number,
-  stopAfterMs: number,
 ): { endedAt: number; endedBy: EndedBy } | null {
   if (now - startedAt >= RIDE_RULES.dayMs)
     return { endedAt: startedAt + RIDE_RULES.dayMs, endedBy: 'day' }
   if (log.last && now - log.last.t >= RIDE_RULES.quietMs)
     return { endedAt: log.last.t, endedBy: 'no_readings' }
-  if (log.still && log.still.ms >= stopAfterMs)
+  if (log.still && log.still.ms >= RIDE_RULES.standMs)
     return { endedAt: arrivedAt(points) ?? now, endedBy: 'standing' }
   return null
 }

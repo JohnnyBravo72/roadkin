@@ -144,11 +144,10 @@ test('nobody without Record sees any of it; the settings are kept on the phone',
   server.open = true
   await page.goto('/settings')
   await page.getByRole('link', { name: 'Ride and recording' }).click()
-  await expect(page.getByRole('radio', { name: /30 min/ })).toBeChecked()
-  await page.getByRole('radio', { name: /60 min/ }).check({ force: true })
+  await expect(page.getByText('After 30 minutes without moving')).toBeVisible()
+  await expect(page.getByRole('radio')).toHaveCount(0)
   await page.getByRole('switch', { name: 'Auto-pause when stopped' }).click()
   await page.reload()
-  await expect(page.getByRole('radio', { name: /60 min/ })).toBeChecked()
   await expect(page.getByRole('switch', { name: 'Auto-pause when stopped' })).not.toBeChecked()
 
   await page.goto('/ride/history')
