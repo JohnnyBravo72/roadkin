@@ -1159,13 +1159,10 @@
     "recording": {
       "title": "Ride and recording",
       "intro": "For this phone, from your next ride on.",
-      "stop": "Stop recording by itself",
-      "after": "After {{minutes}} min without moving",
-      "stopNote": "Two minutes before, RoadKin asks if you are still riding. A recording always ends, so a forgotten one never runs on.",
+      "stopNote": "After 30 minutes without moving, the recording ends by itself. Two minutes before, RoadKin asks if you are still riding.",
       "pause": "Auto-pause when stopped",
       "pauseHint": "Stops longer than a minute aren't counted as riding time.",
-      "rest": "Rest when you stop for",
-      "restNote": "RoadKin then checks only now and then whether you ride on, which saves battery. The ride carries on by itself, or ends after 3 hours without moving."
+      "restNote": "When you stop for 15 minutes, the ride rests, which saves battery. It carries on by itself when you ride on, or ends after 3 hours."
     }
   },
   "pwa": {

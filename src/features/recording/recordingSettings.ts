@@ -1,6 +1,8 @@
-/** Settings › Ride and recording (RK-213), kept on this phone. A recording always ends (D64). */
+/**
+ * Settings › Ride and recording (RK-213), kept on this phone. How long a stop may last isn't one
+ * (D97, 1 Jan 2027): a `stopAfterMin` kept by an older version is ignored.
+ */
 export interface RecordingSettings {
-  stopAfterMin: 30 | 60
   autoPause: boolean
 }
 
@@ -13,7 +15,7 @@ export function recordingSettings(): RecordingSettings {
   } catch {
     // Not ours: the defaults.
   }
-  return { stopAfterMin: kept.stopAfterMin === 60 ? 60 : 30, autoPause: kept.autoPause !== false }
+  return { autoPause: kept.autoPause !== false }
 }
 
 export function saveRecordingSettings(settings: RecordingSettings): void {

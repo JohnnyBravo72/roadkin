@@ -13,7 +13,7 @@ export interface FakePhone {
   /** Why it won't start. */
   refuses: 'denied' | 'gpsOff' | null
   saverStops: boolean
-  starts: { ride: string; quietly?: boolean; stillMinutes?: number; rest?: object }[]
+  starts: { ride: string; quietly?: boolean; rest?: object }[]
   keptGoing: number
   write: (line: string) => void
 }
@@ -37,7 +37,6 @@ export async function mockPhoneRecorder(page: Page): Promise<FakePhone> {
     keep?: string[]
     now: number
     quietly?: boolean
-    stillMinutes?: number
   }
   await page.exposeFunction('phoneRecorderCall', (method: string, options: Options) => {
     const { ride, now } = options

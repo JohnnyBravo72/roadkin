@@ -321,6 +321,154 @@ describe('a walk during a stop', () => {
   })
 })
 
+/** Traffic jams, ferries, level crossings: after 15 minutes without riding it rests, but no km are lost. */
+describe('a slow queue', () => {
+  /** Forward by a few cars every so often: `move` s at `pace`, then standing, over and over. */
+  const queue = (from: number, to: number, metres: number, move = 8, every = 40, pace = 2.5) =>
+    each(from, to, 1, (s) => {
+      const on = s - from
+      return p(s, metres + (Math.floor(on / every) * move + Math.min(on % every, move)) * pace)
+    })
+  const resting = (at: number, rode: number) =>
+    e(at, 'resting', `${T + rode * 1000} ${T + rode * 1000}`)
+  const on = (at: number, began: number) => e(at, 'movingOn', String(T + began * 1000))
+  const walking = (from: number, to: number, metres: number, pace: number) =>
+    each(from, to, 1, (s) => p(s, metres + (s - from) * pace))
+  const count = (text: string, until: number) => {
+    const { log, points } = countLines(text, ride, [])
+    return { log, saved: finishRide(log, points, T, T + until * 1000) }
+  }
+
+  it('creeping forward for 50 minutes and then riding on costs no km and is no gap', () => {
+    // 2 km, 75 times 20 m, and on: it rested after the first 15 minutes of it.
+    const text =
+      riding(0, 100, 0) +
+      queue(101, 1000, 2000) +
+      resting(1000, 100) +
+      queue(1001, 3100, 2000 + 450 + 10) +
+      riding(3101, 3200, 3520) +
+      on(3125, 3101)
+    // The line that ends the rest comes while riding on.
+    const lines = text.split('\n')
+    const moved = lines.pop() || lines.pop()!
+    lines.splice(
+      lines.findIndex((line) => line.startsWith(`P,${T + 3_126_000}`)),
+      0,
+      moved,
+    )
+    const { log, saved } = count(lines.join('\n') + '\n', 3200)
+    expect(log.rest).toBeNull()
+    expect(saved.gaps).toEqual([])
+    expect(saved.segments).toHaveLength(1)
+    close(saved.distanceM, 3520 + 1980, 110)
+    close(log.distanceM, saved.distanceM, 5)
+    // It never stood for long, so nothing is asked when saving.
+    expect(longStops(log)).toEqual([])
+  })
+
+  it('also when GPS was read only once a minute', () => {
+    const slow = riding(0, 100, 0) + stood(101, 1000, 2000) + resting(1000, 100)
+    const minutes = each(1060, 2980, 60, (s) => p(s, 2000 + (s - 1000) * 0.5))
+    const { log, saved } = count(
+      slow + minutes + riding(3000, 3030, 3000) + on(3030, 3000) + riding(3031, 3100, 3620),
+      3100,
+    )
+    expect(saved.gaps).toEqual([])
+    expect(saved.segments).toHaveLength(1)
+    close(saved.distanceM, 5000, 110)
+    close(log.distanceM, saved.distanceM, 5)
+  })
+
+  it('tells a quick queue from a walk, though both get as far in a minute', () => {
+    // 30 m in ten seconds and ten seconds' standing; and someone on foot, GPS wandering 2 m.
+    const quick = (from: number, to: number, metres: number) => queue(from, to, metres, 10, 20, 3)
+    const onFoot = (from: number, to: number, metres: number) =>
+      each(from, to, 1, (s) => p(s, metres + (s - from) * 1.5 + Math.sin(s) * 2))
+    for (const [move, adds] of [
+      [quick, 3090],
+      [onFoot, 0],
+    ] as const) {
+      const text =
+        riding(0, 100, 0) +
+        stood(101, 130, 2000) +
+        move(131, 1000, 2000) +
+        resting(1000, 100) +
+        move(1001, 2200, 2000 + 1305) +
+        riding(2201, 2230, 5100) +
+        on(2230, 2201)
+      const { log, saved } = count(text, 2230)
+      expect(saved.gaps).toEqual([])
+      close(saved.distanceM, 2000 + adds + 580, 110)
+      close(log.distanceM, saved.distanceM, 5)
+    }
+  })
+
+  it('a walk from the queue and back adds nothing to it', () => {
+    const text =
+      riding(0, 100, 0) +
+      queue(101, 1000, 2000) +
+      resting(1000, 100) +
+      // At 2460 m: to the kiosk 400 m off and back, then the queue moves again.
+      walking(1001, 1300, 2460, 1.4) +
+      walking(1301, 1600, 2880, -1.4) +
+      queue(1601, 2400, 2460) +
+      riding(2401, 2430, 2860) +
+      on(2430, 2401)
+    const { log, saved } = count(text, 2430)
+    expect(saved.gaps).toEqual([])
+    close(saved.distanceM, 2860 + 580, 110)
+    close(log.distanceM, saved.distanceM, 5)
+  })
+
+  it('a ferry or a closed level crossing: on from the same spot, or from the other side', () => {
+    const before = riding(0, 100, 0) + stood(101, 1000, 2000) + resting(1000, 100)
+    const crossing = count(
+      before + stood(1060, 1500, 2000, 60) + riding(1501, 1530, 2010) + on(1530, 1501),
+      1530,
+    )
+    expect(crossing.saved.segments).toHaveLength(1)
+    close(crossing.saved.distanceM, 2590, 60)
+    expect(longStops(crossing.log)).toEqual([])
+
+    // 900 m across at 3 m a second, too slow to be taken for riding.
+    const ferry = count(
+      before + walking(1060, 1360, 2000, 3) + riding(1400, 1440, 2900) + on(1440, 1400),
+      1440,
+    )
+    expect(ferry.saved.gaps).toEqual([])
+    close(ferry.saved.distanceM, 2900 + 800, 110)
+  })
+
+  it('standing for long in the middle of it is a rest, and Keep recording loses nothing', () => {
+    const text =
+      riding(0, 100, 0) +
+      queue(101, 1000, 2000) +
+      resting(1000, 100) +
+      queue(1001, 1400, 2460) +
+      stood(1460, 4000, 2660, 60) +
+      riding(4001, 4040, 2670) +
+      on(4040, 4001)
+    const { log, saved } = count(text, 4040)
+    close(saved.distanceM, 2670 + 780, 110)
+    close(log.distanceM, saved.distanceM, 5)
+    expect(log.rests).toHaveLength(1)
+    expect(longStops(log)).toHaveLength(1)
+    close(restedMs(log, T + 4_040_000) / 1000, 2600, 70)
+
+    const kept = count(
+      riding(0, 100, 0) +
+        queue(101, 1000, 2000) +
+        resting(1000, 100) +
+        queue(1001, 1400, 2460) +
+        e(1400, 'keepOn') +
+        queue(1401, 1800, 2660),
+      1800,
+    )
+    expect(kept.saved.segments).toHaveLength(1)
+    close(kept.saved.distanceM, 2860, 110)
+  })
+})
+
 describe('phoneRideOver', () => {
   const { log } = countLines(rests, ride, [])
   const { from } = log.rest!
@@ -350,6 +498,17 @@ describe('End the ride here', () => {
     close(saved.distanceM, 2000, 60)
     close(cut.log.distanceM, saved.distanceM, 20)
     expect(saved.gaps).toEqual([])
+
+    // A coffee stop, under half an hour: nothing is asked.
+    const coffee = (until: number) =>
+      riding(0, 100, 0) +
+      stood(101, 1000, 2000) +
+      e(1000, 'resting', `${T + 100_000} ${T + 100_000}`) +
+      stood(1060, until, 2000, 60) +
+      riding(until + 1, until + 40, 2010) +
+      e(until + 40, 'movingOn', String(T + (until + 1) * 1000))
+    expect(longStops(countLines(coffee(1840), ride, []).log)).toEqual([])
+    expect(longStops(countLines(coffee(1980), ride, []).log)).toHaveLength(1)
 
     // Still resting, or under 500 m before it: nothing to offer.
     expect(longStops(countLines(rests, ride, []).log)).toEqual([])

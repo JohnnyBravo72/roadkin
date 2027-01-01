@@ -72,6 +72,10 @@ public class RecorderService extends Service implements LocationListener {
     private static final float STILL_ACCURACY_M = 50;
     /** No reading for this long: the ride is over (rideLog.ts, quietMs). */
     private static final long QUIET_MS = 3 * 60 * 60_000L;
+    /** A ride rests after so long without riding, for everyone (D97). */
+    private static final long STILL_MS = 15 * 60_000L;
+    /** The recording test ends after so long at one spot. */
+    private static final long TEST_STILL_MS = 60 * 60_000L;
     private static final long DAY_MS = 24 * 60 * 60_000L;
     /** So long after getting to a stop the ride is over. */
     private static final long REST_MS = 3 * 60 * 60_000L;
@@ -85,9 +89,8 @@ public class RecorderService extends Service implements LocationListener {
     private static final int FEEL_EVERY_US = 200_000;
     private static final long REST_GPS_EVERY_MS = 60_000;
 
-    /** Which recording, and how long without moving ends it: the rider's setting. */
+    /** Which recording. */
     static final String NAME = "name";
-    static final String STILL_MINUTES = "stillMinutes";
     /** Resting when it was shut down: since when (the clock's time) and where. */
     static final String REST_SINCE = "restSince";
     static final String REST_LAT = "restLat";
@@ -108,7 +111,6 @@ public class RecorderService extends Service implements LocationListener {
     private static final Object FILES = new Object();
 
     private String name = "";
-    private long stillMs = 60 * 60_000L;
     private long beganAt;
 
     private LocationManager locations;
@@ -283,7 +285,6 @@ public class RecorderService extends Service implements LocationListener {
         }
         if (isRunning()) return START_NOT_STICKY;
         if (intent != null && intent.getStringExtra(NAME) != null) name = intent.getStringExtra(NAME);
-        if (intent != null) stillMs = intent.getIntExtra(STILL_MINUTES, 60) * 60_000L;
         dropped = false;
         try {
             ServiceCompat.startForeground(
@@ -378,7 +379,7 @@ public class RecorderService extends Service implements LocationListener {
      */
     private void standing(long now) {
         long since = Math.max(isRide() ? Math.min(anchorAt, rodeAt) : anchorAt, movingAt);
-        if (now - since <= stillMs / pace) return;
+        if (now - since <= (isRide() ? STILL_MS : TEST_STILL_MS) / pace) return;
         if (isRide()) rest(since);
         else finish("stoodStill", R.string.recording_ended_text);
     }

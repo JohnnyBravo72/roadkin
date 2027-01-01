@@ -64,9 +64,9 @@ export function countLines(
       } else if (event.kind === 'moved' && log.rest)
         log = { ...log, rest: { ...log.rest, movedAt: event.t } }
       else if (event.kind === 'movingOn' && log.rest) {
-        take(rideOn(log, ride.startedAt, restarted, Number(event.detail) || null))
+        take(rideOn(log, all(), ride.startedAt, restarted, Number(event.detail) || null))
         restarted = false
-      } else if (event.kind === 'keepOn') take(endRest(log, event.t))
+      } else if (event.kind === 'keepOn') take(endRest(log, all(), event.t))
       else if (event.kind === 'stoodStill' && ride.until === null) {
         const endedAt = log.rest?.from ?? arrivedAt(all()) ?? event.t
         return { log, points, restarted, over: { endedAt, endedBy: 'standing' } }

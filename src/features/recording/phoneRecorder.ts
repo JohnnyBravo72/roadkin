@@ -18,13 +18,12 @@ export interface RecorderLines {
 export interface PhoneRecorder {
   /**
    * Rejects with `code`: denied (no location permission), gpsOff, busy (another recording runs),
-   * refused, file. `quietly`: never asks for a permission. `stillMinutes`: after how long without
-   * moving a ride rests, and the recording test ends. `rest`: it was resting when it was shut down; `heard`: its last reading.
+   * refused, file. `quietly`: never asks for a permission. `rest`: it was resting when it was shut
+   * down; `heard`: its last reading.
    */
   start: (options: {
     resume: boolean
     quietly?: boolean
-    stillMinutes?: number
     rest?: { since: number; heard: number; lat: number; lon: number }
   }) => Promise<unknown>
   stop: () => Promise<unknown>
