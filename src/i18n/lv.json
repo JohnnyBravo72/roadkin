@@ -1169,7 +1169,7 @@
     "recording": {
       "title": "Brauciens un ieraksts",
       "intro": "Šim telefonam, sākot ar nākamo braucienu.",
-      "stopNote": "Pēc 30 minūtēm bez kustības ieraksts beidzas pats. Divas minūtes pirms tam RoadKin pajautā, vai vēl brauc.",
+      "stopNote": "Pēc 30 minūtēm bez kustības ieraksts apstājas pats. Divas minūtes pirms tam RoadKin pajautā, vai vēl brauc.",
       "pause": "Automātiska pauze stāvot",
       "pauseHint": "Stāvēšana, kas ilgst vairāk par minūti, netiek ieskaitīta braukšanas laikā.",
       "restNote": "Pēc 15 minūtēm bez kustības sākas pauze, kas taupa akumulatoru. Kad brauksi tālāk, brauciens turpināsies pats. Pēc 3 stundām tas beigsies."

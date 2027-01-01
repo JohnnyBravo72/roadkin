@@ -303,9 +303,9 @@ Everything new in Latvian since the approval of 28 December 2026. New texts to r
 | 216 | The same, second button | Keep them off | Atstāt izslēgtus |
 | 217 | After the main button worked | Notifications are on again. | Paziņojumi atkal ir ieslēgti. |
 
-## Rests after 15 minutes, no setting any more (0.9.62, 1 Jan 2027)
+## Rests after 15 minutes, no setting any more (0.9.62, 1 Jan 2027), approved the same day
 
 | # | Place | English | Latvian |
 |---|---|---|---|
 | 218 | Settings › Ride and recording in the app, instead of 205 and 206 | When you stop for 15 minutes, the ride rests, which saves battery. It carries on by itself when you ride on, or ends after 3 hours. | Pēc 15 minūtēm bez kustības sākas pauze, kas taupa akumulatoru. Kad brauksi tālāk, brauciens turpināsies pats. Pēc 3 stundām tas beigsies. |
-| 219 | The same, on the web, instead of 84 to 86 | After 30 minutes without moving, the recording ends by itself. Two minutes before, RoadKin asks if you are still riding. | Pēc 30 minūtēm bez kustības ieraksts beidzas pats. Divas minūtes pirms tam RoadKin pajautā, vai vēl brauc. |
+| 219 | The same, on the web, instead of 84 to 86 | After 30 minutes without moving, the recording ends by itself. Two minutes before, RoadKin asks if you are still riding. | Pēc 30 minūtēm bez kustības ieraksts apstājas pats. Divas minūtes pirms tam RoadKin pajautā, vai vēl brauc. |
