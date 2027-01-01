@@ -124,6 +124,7 @@ public class PhoneRecorderPlugin extends Plugin {
             if (rest != null) {
                 recorder
                     .putExtra(RecorderService.REST_SINCE, rest.optLong("since"))
+                    .putExtra(RecorderService.REST_HEARD, rest.optLong("heard"))
                     .putExtra(RecorderService.REST_LAT, rest.optDouble("lat"))
                     .putExtra(RecorderService.REST_LON, rest.optDouble("lon"));
             }

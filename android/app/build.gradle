@@ -76,6 +76,7 @@ dependencies {
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
     implementation "com.google.firebase:firebase-messaging:$rootProject.ext.firebaseMessagingVersion"
+    testImplementation "junit:junit:$rootProject.ext.junitVersion"
 }
 
 apply from: 'capacitor.build.gradle'

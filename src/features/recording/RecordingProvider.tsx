@@ -31,7 +31,7 @@ import {
   type RecordingState,
 } from './recordingContext'
 import { recordingSettings } from './recordingSettings'
-import { endAt, endRest, longStops, restedMs } from './rest'
+import { endAt, endRest, lastHeard, longStops, restedMs } from './rest'
 import {
   addFix,
   emptyLog,
@@ -479,7 +479,7 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
             resume: true,
             quietly: !asks,
             stillMinutes: current.current.stopAfterMin,
-            ...(rest ? { rest: { since: rest.since, ...rest.spot } } : {}),
+            ...(rest ? { rest: lastHeard(rest) } : {}),
           })
           phoneAskedAt.current = Date.now()
           setGpsBlocked(false)

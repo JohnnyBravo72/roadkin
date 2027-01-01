@@ -1072,7 +1072,9 @@ Version 0.9.54 · **Passed, 30 Dec 2026** (project owner, on the live project): 
 ### 102. Record in the Android app
 **Waiting, session 9 and your next drive.** The rest is proven by `recordInApp.spec`, `phoneRide.test` and, on an emulator, `e2e-android/record.ts` (locked, the page closed by Android, the app killed) and `rest.ts` (long stops).
 
-Version 0.9.60 (test app) · your Android phone, on an account that is an admin or on the tester list
+**Long stop, 1 Jan 2027 (0.9.60, Samsung): failed in two points, fixed in 0.9.61.** One ride, 10.2 km, and it carried on by itself. But a walk during the stop carried on with the ride, added km and showed as not recorded; and driving off was noticed only after two minutes. The odometer, the battery and what the notification said are still to come. **Next: steps 7 and 8 again, with 0.9.61.**
+
+Version 0.9.61 (test app) · your Android phone, on an account that is an admin or on the tester list
 
 1. Ride › Start ride › Record this ride: nothing about a holder, a charger or a lit screen. Tap Start recording and lock the phone.
 2. Drive with one stop of 10 minutes or more, the phone locked all the time. Note the odometer before and after.
@@ -1080,7 +1082,7 @@ Version 0.9.60 (test app) · your Android phone, on an account that is an admin 
 4. Open the ride in Your rides: the map shows the whole way. Progress counts the km.
 5. On another short ride: close RoadKin from the list of open apps while it records. Open it again a few minutes later: nothing is missing.
 6. In a browser, on an account that is only a tester: Start ride offers no recording.
-7. **A lunch stop** of 40 minutes or more, with 30 minutes set in Settings › Ride and recording: the notification says Resting, without a sound. Note the battery when it starts resting and when you leave. Ride on without touching the phone: the notification says Recording your ride again, and the ride has no gap for the stop.
+7. **A lunch stop** of 40 minutes or more, with 30 minutes set in Settings › Ride and recording: the notification says Resting, without a sound. Note the battery when it starts resting and when you leave. Walk more than 300 m with the phone during the stop, and back: the notification still says Resting. Ride on without touching the phone: within half a minute of riding the notification says Recording your ride again. In the ride, the walk added no km, and nothing says "Not recorded" for the stop, the walk or driving off.
 8. At Stop, the long stop is shown with End the ride here. Leave it, unless the ride really ended there.
 
 ### 103. Notifications in the Android app

@@ -164,7 +164,8 @@ test('a lunch stop rests, and the same ride carries on by itself', async ({ page
   await expect(page.locator('.record__time')).toHaveText('0:01')
   await expect(page.getByText('Waiting for GPS')).toHaveCount(0)
   await expect(page.getByText('Still riding?')).toHaveCount(0)
-  await expect(km(page)).toHaveText('2.0')
+  // Up to getting there, within 50 m of the spot: what would be saved.
+  await expect(km(page)).toHaveText('1.9')
 
   // The phone shuts down and is opened again: it goes on resting.
   await page.goto('about:blank')
@@ -174,7 +175,7 @@ test('a lunch stop rests, and the same ride carries on by itself', async ({ page
   await expect(resting).toBeVisible()
   await at(page, 2900)
   await expect.poll(() => phone.running).not.toBeNull()
-  expect(phone.starts.at(-1)!.rest).toMatchObject({ since: S(100) })
+  expect(phone.starts.at(-1)!.rest).toMatchObject({ since: S(100), heard: S(1900) })
 
   rides(phone, 2990, 3095, () => 2000)
   rides(phone, 3096, 3200, (s) => 2000 + (s - 3095) * 20)
@@ -244,10 +245,10 @@ test('rode home and later took the car: the ride can end at home', async ({ page
   // It ended by itself, but isn't saved before the rider has seen the choice.
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ride stopped')
   await expect(page.getByText('It ended by itself after 3 hours without moving.')).toBeVisible()
-  await expect(km(page)).toHaveText('6.0')
+  await expect(km(page)).toHaveText('5.9')
   expect(server.finished).toEqual([])
   await page.getByRole('button', { name: 'End the ride here' }).click()
-  await expect(km(page)).toHaveText('6.0')
+  await expect(km(page)).toHaveText('5.9')
   // It ends on getting there, within 50 m of the spot, as any long stop.
   await page.getByRole('button', { name: 'Tap again to delete what came after' }).click()
   await expect(km(page)).toHaveText('1.9')
