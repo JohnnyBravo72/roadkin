@@ -13,6 +13,8 @@ import android.content.IntentFilter;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.ServiceInfo;
 import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
 import android.hardware.TriggerEvent;
 import android.hardware.TriggerEventListener;
@@ -55,9 +57,9 @@ import java.util.Scanner;
  * recording test has one too. They are kept out of backups, and deleted once the page has the ride
  * safe, or clears the recording.
  * A ride rests at a long stop (D97; src/features/recording/rest.ts): GPS only now and then, and every
- * second again for a while when the phone feels that it is moved or a reading is somewhere else. Past
- * MOVED_ON_M the ride goes on; after REST_MS it ends. The recording test ends at a long stop instead.
- * No speed is read or written (RK-150).
+ * second again for a while when the phone feels that it is moved or a reading is somewhere else. Only
+ * clearly riding carries on with the ride, never a walk (Riding.java); after REST_MS it ends. The
+ * recording test ends at a long stop instead. No speed is ever written down (RK-150).
  */
 public class RecorderService extends Service implements LocationListener {
 
@@ -73,17 +75,14 @@ public class RecorderService extends Service implements LocationListener {
     private static final long DAY_MS = 24 * 60 * 60_000L;
     /** So long after getting to a stop the ride is over. */
     private static final long REST_MS = 3 * 60 * 60_000L;
-    /** This far from the stop the rider has moved on. */
-    private static final float MOVED_ON_M = 300;
-    /** So many readings in a row beyond it: one alone may be a jump. */
-    private static final int MOVED_ON_READINGS = 3;
     /** This far from where it last settled it looks closer. */
-    private static final float LOOK_M = 100;
+    private static final float LOOK_M = 50;
     /** How long it looks closer before it settles again. */
     private static final long LOOK_MS = 3 * 60_000L;
-    /** How often it reads GPS while resting; more often on a phone that can't feel it is moved. */
-    private static final long REST_EVERY_MS = 120_000;
-    private static final long REST_EVERY_NO_SENSOR_MS = 60_000;
+    /** How often it reads GPS while resting, in case the phone doesn't feel that it is moved. */
+    private static final long REST_EVERY_MS = 60_000;
+    /** How often it feels for movement while resting. */
+    private static final int FEEL_EVERY_US = 200_000;
     private static final long REST_GPS_EVERY_MS = 60_000;
 
     /** Which recording, and how long without moving ends it: the rider's setting. */
@@ -93,6 +92,8 @@ public class RecorderService extends Service implements LocationListener {
     static final String REST_SINCE = "restSince";
     static final String REST_LAT = "restLat";
     static final String REST_LON = "restLon";
+    /** When it last heard of the rider there (the clock's time). */
+    static final String REST_HEARD = "restHeard";
     /** The notification's buttons. */
     private static final String END = "lv.roadkin.app.END";
     static final String KEEP = "lv.roadkin.app.KEEP";
@@ -122,18 +123,20 @@ public class RecorderService extends Service implements LocationListener {
     private boolean blind;
     private boolean resting;
     private long restSince;
-    private Location spot;
     /** Looking closer until then; 0: not. */
     private long lookUntil;
     private Location settled;
-    private int beyond;
-    /** When it last had a reading away from the stop. */
-    private long awayAt;
+    private final Riding riding = new Riding();
+    /** When someone was last faster than walking; at first when it began. */
+    private long rodeAt;
+    private Stir stir = new Stir();
+    private boolean stirred;
     private long gpsAt;
     /** Test builds on an emulator: how many times faster the waiting goes. Otherwise 1. */
     private long pace = 1;
     private SensorManager sensors;
     private Sensor motion;
+    private Sensor shaking;
     private long batteryAt;
     private PowerManager power;
     private String saver;
@@ -201,9 +204,28 @@ public class RecorderService extends Service implements LocationListener {
         @Override
         public void onTrigger(TriggerEvent told) {
             if (!resting) return;
-            if (!blind) event("moved", null);
+            if (!blind) event("moved", "significantMotion");
             look();
         }
+    };
+
+    /**
+     * Felt all the time while resting: the trigger above may stay silent on some phones, as it seems
+     * to have on 1 Jan 2027 both on a walk and when driving off. The processor is on anyway.
+     */
+    private final SensorEventListener feeling = new SensorEventListener() {
+        @Override
+        public void onSensorChanged(SensorEvent felt) {
+            if (!resting) return;
+            boolean was = stirred;
+            stirred = stir.add(SystemClock.elapsedRealtime(), felt.values[0], felt.values[1], felt.values[2]);
+            if (!stirred) return;
+            if (!was && !blind) event("moved", "accelerometer");
+            look();
+        }
+
+        @Override
+        public void onAccuracyChanged(Sensor sensor, int accuracy) {}
     };
 
     private final BroadcastReceiver screen = new BroadcastReceiver() {
@@ -285,6 +307,7 @@ public class RecorderService extends Service implements LocationListener {
         pace = pace();
         sensors = (SensorManager) getSystemService(SENSOR_SERVICE);
         motion = sensors.getDefaultSensor(Sensor.TYPE_SIGNIFICANT_MOTION);
+        shaking = sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
         locations = (LocationManager) getSystemService(LOCATION_SERVICE);
         listen(EVERY_MS);
         locations.registerGnssStatusCallback(satellites, later);
@@ -301,6 +324,7 @@ public class RecorderService extends Service implements LocationListener {
         beganAt = SystemClock.elapsedRealtime();
         anchorAt = beganAt;
         movingAt = beganAt;
+        rodeAt = beganAt;
         // What the last one said is over with this one.
         ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(ENDED);
         event("started", Build.MANUFACTURER + " Android " + Build.VERSION.RELEASE);
@@ -314,7 +338,10 @@ public class RecorderService extends Service implements LocationListener {
             good = new Location(LocationManager.GPS_PROVIDER);
             good.setLatitude(intent.getDoubleExtra(REST_LAT, 0));
             good.setLongitude(intent.getDoubleExtra(REST_LON, 0));
-            long since = System.currentTimeMillis() - intent.getLongExtra(REST_SINCE, 0);
+            long clock = System.currentTimeMillis();
+            long since = clock - intent.getLongExtra(REST_SINCE, 0);
+            long heard = intent.getLongExtra(REST_HEARD, 0);
+            if (heard > 0 && heard < clock) riding.add(heard, good.getLatitude(), good.getLongitude(), 0);
             rest(beganAt - Math.max(0, since));
             // Shut down meanwhile: the rider may be far away already.
             look();
@@ -337,7 +364,7 @@ public class RecorderService extends Service implements LocationListener {
         if (stopsWithScreenOff(power) || !locations.isProviderEnabled(LocationManager.GPS_PROVIDER)) blind = true;
         if (resting) {
             if (lookUntil != 0 && now > lookUntil) settle();
-            boolean leaving = awayAt != 0 && now - awayAt < LOOK_MS / pace;
+            boolean leaving = now - rodeAt < LOOK_MS / pace;
             if (now - restSince > REST_MS / pace && !leaving) finish("stoodStill", R.string.recording_ended_text);
             return;
         }
@@ -345,9 +372,12 @@ public class RecorderService extends Service implements LocationListener {
         if (isRide() && good != null && !blind) standing(now);
     }
 
-    /** At one spot, as far as is known: for long enough, a ride rests and the recording test ends. */
+    /**
+     * At one spot, as far as is known, or only on foot: for long enough, a ride rests and the
+     * recording test ends.
+     */
     private void standing(long now) {
-        long since = Math.max(anchorAt, movingAt);
+        long since = Math.max(isRide() ? Math.min(anchorAt, rodeAt) : anchorAt, movingAt);
         if (now - since <= stillMs / pace) return;
         if (isRide()) rest(since);
         else finish("stoodStill", R.string.recording_ended_text);
@@ -356,11 +386,13 @@ public class RecorderService extends Service implements LocationListener {
     private void rest(long since) {
         resting = true;
         restSince = since;
-        spot = good;
-        awayAt = 0;
-        beyond = 0;
         long now = SystemClock.elapsedRealtime();
-        event("resting", String.valueOf(System.currentTimeMillis() - (now - since)));
+        long clock = System.currentTimeMillis();
+        // Since when, and when the rider last rode: what came after that was on foot.
+        event("resting", (clock - (now - since)) + " " + (clock - (now - rodeAt)));
+        stir = new Stir();
+        stirred = false;
+        if (shaking != null) sensors.registerListener(feeling, shaking, FEEL_EVERY_US, later);
         settle();
         showNotification();
     }
@@ -369,31 +401,35 @@ public class RecorderService extends Service implements LocationListener {
     private void settle() {
         lookUntil = 0;
         settled = good;
-        long every = motion == null ? REST_EVERY_NO_SENSOR_MS : REST_EVERY_MS;
-        listen(Math.max(5000, every / pace));
+        listen(Math.max(5000, REST_EVERY_MS / pace));
         if (motion != null) sensors.requestTriggerSensor(moved, motion);
     }
 
-    /** Something moved: GPS every second for a while. */
+    /** Something moved: GPS every second from now on, and for a while after. */
     private void look() {
-        if (lookUntil != 0) return;
+        boolean already = lookUntil != 0;
         lookUntil = SystemClock.elapsedRealtime() + Math.max(20_000, LOOK_MS / pace);
-        listen(EVERY_MS);
+        if (!already) listen(EVERY_MS);
     }
 
-    private void restOver(String how) {
-        event(how, null);
+    private void restOver(String how, String detail) {
+        event(how, detail);
         resting = false;
         lookUntil = 0;
-        if (motion != null) sensors.cancelTriggerSensor(moved, motion);
+        feelNoMore();
         listen(EVERY_MS);
         showNotification();
+    }
+
+    private void feelNoMore() {
+        if (motion != null) sensors.cancelTriggerSensor(moved, motion);
+        sensors.unregisterListener(feeling);
     }
 
     /** "Keep recording": as before, and standing still is counted anew. */
     private void keepOn() {
         movingAt = SystemClock.elapsedRealtime();
-        if (resting) restOver("keepOn");
+        if (resting) restOver("keepOn", null);
     }
 
     private void finish(String how, int text) {
@@ -435,8 +471,12 @@ public class RecorderService extends Service implements LocationListener {
         if (!location.hasAccuracy() || location.getAccuracy() > STILL_ACCURACY_M) return;
         blind = false;
         good = location;
+        long rodeBefore = riding.fastAt();
+        boolean rides = riding.add(at, location.getLatitude(), location.getLongitude(), location.getAccuracy());
+        boolean fast = riding.fastAt() != rodeBefore;
+        if (fast) rodeAt = now;
         if (resting) {
-            whileResting(location, now);
+            whileResting(location, now, rides, fast);
         } else if (anchor == null || anchor.distanceTo(location) > STILL_M) {
             anchor = location;
             anchorAt = now;
@@ -445,15 +485,12 @@ public class RecorderService extends Service implements LocationListener {
         }
     }
 
-    private void whileResting(Location location, long now) {
-        float away = spot.distanceTo(location);
-        awayAt = away > LOOK_M ? now : 0;
-        beyond = away > MOVED_ON_M ? beyond + 1 : 0;
-        if (beyond >= MOVED_ON_READINGS) {
+    private void whileResting(Location location, long now, boolean rides, boolean fast) {
+        if (rides) {
             anchor = location;
             anchorAt = now;
-            restOver("movingOn");
-        } else if (beyond > 0 || settled.distanceTo(location) > LOOK_M) {
+            restOver("movingOn", String.valueOf(riding.began()));
+        } else if (fast || (lookUntil == 0 && settled.distanceTo(location) > LOOK_M + location.getAccuracy())) {
             look();
         }
     }
@@ -475,7 +512,7 @@ public class RecorderService extends Service implements LocationListener {
             locations.unregisterGnssStatusCallback(satellites);
             unregisterReceiver(screen);
             later.removeCallbacksAndMessages(null);
-            if (motion != null) sensors.cancelTriggerSensor(moved, motion);
+            feelNoMore();
             saving();
             if (awake.isHeld()) awake.release();
             battery();

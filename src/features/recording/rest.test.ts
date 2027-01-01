@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { asksFirst, countLines, phoneRideOver } from './phoneRide'
-import { endAt, longStops, restedMs } from './rest'
+import { endAt, lastHeard, longStops, restedMs } from './rest'
 import { emptyLog, finishRide, type RideLog, type RidePoint } from './rideLog'
 
 /** A ride in the Android app that rests at a long stop (D97), from the recorder's own lines. */
@@ -101,8 +101,7 @@ describe('a long stop', () => {
   it('is still one stop after a walk or a jump', () => {
     const walk = rests + each(2000, 2200, 1, (s) => p(s, 2000 + (s - 2000))) + p(2400, 2000)
     const { log } = countLines(walk, ride, [])
-    expect(log.rest?.away).toEqual([])
-    expect(log.rest?.near.t).toBe(T + 2_400_000)
+    expect(lastHeard(log.rest!)).toMatchObject({ since: T + 100_000, heard: T + 2_400_000 })
     expect(restedMs(log, T + 2_500_000)).toBe(T + 2_500_000 - log.rest!.from)
     close(log.distanceM, 2000, 60)
   })
@@ -168,6 +167,157 @@ describe('a long stop', () => {
     const until = log.rest!.from
     const after = countLines(e(2000, 'keepOn') + p(2001, 2000), { ...ride, log, until }, [])
     expect(after.log).toEqual(log)
+  })
+})
+
+/**
+ * As the recorder of 0.9.61 tells it: when the rider last rode, and when the riding began again. How
+ * it knows: RidingTest.java.
+ */
+describe('a walk during a stop', () => {
+  /** On foot, 1.4 m a second from `metres` on; back with a negative `pace`. */
+  const walking = (from: number, to: number, metres: number, pace = 1.4, step = 1) =>
+    each(from, to, step, (s) => p(s, metres + (s - from) * pace))
+  const resting = (at: number, rode: number) =>
+    e(at, 'resting', `${T + rode * 1000} ${T + rode * 1000}`)
+  const count = (text: string, until: number) => {
+    const { log, points } = countLines(text, ride, [])
+    // Ended while resting, a ride ends at the stop (RecordingProvider.tsx).
+    return { log, points, saved: finishRide(log, points, T, log.rest?.from ?? T + until * 1000) }
+  }
+  /** What the server would take for a hole. */
+  const holes = ({ segments }: ReturnType<typeof finishRide>) =>
+    segments.flatMap((segment) =>
+      segment.filter(
+        ([, lat, t], i) =>
+          i > 0 && t - segment[i - 1][2] > 15 && Math.abs(lat - segment[i - 1][1]) * 111_195 > 300,
+      ),
+    )
+
+  /** 2 km, off the vehicle, and on foot at once: 30 minutes along the beach, heard all the way. */
+  const beach = riding(0, 100, 0) + stood(101, 160, 2000) + walking(161, 1901, 2000)
+  const farOff = 2000 + 1740 * 1.4
+
+  it('counts no metre of it and no gap, there and back, however far', () => {
+    const back =
+      beach +
+      resting(1901, 101) +
+      // Heard only now and then, then every second, then not at all for a while.
+      walking(1960, 2200, farOff + 80, 1.4, 60) +
+      walking(2201, 2500, farOff + 420) +
+      walking(2900, 5200, farOff + 840, -1.4, 1) +
+      stood(5201, 5400, 2000, 60)
+    const home = count(back, 5400)
+    expect(home.log.rest).not.toBeNull()
+    close(home.log.distanceM, 2000, 40)
+    // GPS wanders while getting off: up to 20 s of that.
+    close((home.log.rest!.from - T) / 1000, 100, 24)
+    expect(home.saved.gaps).toEqual([])
+    close(home.saved.distanceM, 2000, 40)
+
+    // And back at the vehicle, riding on: one piece, as after any stop.
+    const on = count(
+      back + riding(5401, 5430, 2010) + e(5430, 'movingOn', String(T + 5_401_000)),
+      5430,
+    )
+    expect(on.log.gaps).toEqual([])
+    expect(on.saved.segments).toHaveLength(1)
+    close(on.saved.distanceM, 2000 + 590, 50)
+    close(on.log.distanceM, on.saved.distanceM, 5)
+    close(on.saved.movingS, 130, 24)
+  })
+
+  it('a walk with no GPS for a while is no gap either, a ride nobody heard is', () => {
+    const indoors =
+      riding(0, 100, 0) +
+      stood(101, 160, 2000) +
+      walking(161, 400, 2000) +
+      walking(700, 1901, 2400) +
+      resting(1901, 101)
+    const walked = count(indoors, 2000)
+    expect(walked.log.gaps).toEqual([])
+    close(walked.saved.distanceM, 2000, 40)
+    expect(walked.saved.segments).toHaveLength(1)
+
+    const away = riding(0, 100, 0) + stood(101, 160, 2000) + stood(700, 2500, 9000)
+    const ridden = count(away + resting(2500, 700), 2600)
+    expect(ridden.log.gaps).toHaveLength(1)
+    expect(ridden.log.rest!.from).toBe(T + 700_000)
+  })
+
+  it('a walk and then riding on: counted from where the riding began, without the way there', () => {
+    // Another vehicle, over 2 km from the first.
+    const text =
+      beach +
+      resting(1901, 101) +
+      walking(1902, 2000, farOff) +
+      stood(2001, 2030, farOff + 137) +
+      riding(2031, 2130, farOff + 137) +
+      e(2130, 'movingOn', String(T + 2_029_000))
+    const { log, saved } = count(text, 2130)
+    expect(log.gaps).toEqual([])
+    expect(saved.gaps).toEqual([])
+    expect(saved.segments).toHaveLength(2)
+    expect(holes(saved)).toEqual([])
+    close(saved.distanceM, 2000 + 1980, 60)
+    close(log.distanceM, saved.distanceM, 5)
+    close(saved.movingS, 200, 30)
+  })
+
+  it('slow riding in town after a stop counts from the vehicle on, lights and all', () => {
+    const text =
+      arrived +
+      resting(1900, 101) +
+      stood(1960, 2980, 2000, 60) +
+      e(2990, 'moved', 'accelerometer') +
+      stood(2995, 3000, 2000) +
+      // Out of a car park at walking pace, 90 m; a street, a red light, and on.
+      walking(3001, 3060, 2000, 1.5) +
+      walking(3061, 3080, 2090, 5) +
+      stood(3081, 3140, 2190) +
+      walking(3141, 3200, 2190, 5)
+    const { log, saved } = count(text + e(3200, 'movingOn', String(T + 3_058_000)), 3200)
+    expect(log.gaps).toEqual([])
+    expect(saved.segments).toHaveLength(1)
+    close(saved.distanceM, 2000 + 90 + 100 + 295, 60)
+    close(log.distanceM, saved.distanceM, 5)
+  })
+
+  it('driving off past the stop is one piece, also when heard a little late', () => {
+    // It counts up to 2 km less 50 m, the vehicle stands at 2 km, and is first heard 40 m on.
+    const text = arrived + resting(1900, 101) + stood(1960, 3000, 2000, 60)
+    const { saved } = count(
+      text + riding(3001, 3100, 2040) + e(3100, 'movingOn', String(T + 3_001_000)),
+      3100,
+    )
+    expect(saved.segments).toHaveLength(1)
+    close(saved.distanceM, 2040 + 1980, 40)
+  })
+
+  it('marks only what nobody heard of driving off', () => {
+    const before = arrived + resting(1900, 101) + stood(1960, 3000, 2000, 60)
+    const heard = riding(3060, 3080, 2600) + e(3080, 'movingOn', String(T + 2_980_000))
+    // Felt 20 s before GPS was there, or not at all.
+    const felt = count(before + e(3040, 'moved', 'accelerometer') + heard, 3080)
+    expect(felt.log.gaps).toEqual([[T + 3_040_000, T + 3_060_000]])
+    const silent = count(before + heard, 3080)
+    expect(silent.log.gaps).toEqual([[T + 2_980_000, T + 3_060_000]])
+    close(silent.saved.distanceM, 2000 + 400, 40)
+  })
+
+  it('on foot after Keep recording is still the same stop', () => {
+    const kept = count(
+      beach + resting(1901, 101) + e(2000, 'keepOn') + walking(2001, 3800, farOff),
+      3800,
+    )
+    expect(kept.log.rest).toBeNull()
+    const again = countLines(
+      e(3800, 'resting', `${T + 2_000_000} ${T + 101_000}`),
+      { ...ride, log: kept.log },
+      kept.points,
+    )
+    expect(again.log.rests).toEqual([])
+    close(again.log.distanceM, 2000, 40)
   })
 })
 

@@ -76,7 +76,10 @@ select results_eq(
   'The quest is complete, and pays its 150 points'
 );
 select results_eq($$ select balance, earned, season from public.my_points() $$,
-  $$ values (650, 650, 650) $$, 'A''s balance, earned and this year''s points');
+  -- On 1 January yesterday's 500 are last year's.
+  $$ values (650, 650, case when extract(year from now() at time zone 'Europe/Riga')
+    = extract(year from (now() - interval '1 day') at time zone 'Europe/Riga') then 650 else 150 end) $$,
+  'A''s balance, earned and this year''s points');
 select results_eq(
   $$ select amount, kind, quest_title ->> 'en' from public.my_points_history() $$,
   $$ values (150, 'quest'::text, 'One stop'::text), (500, 'badge'::text, null::text) $$,

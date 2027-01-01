@@ -1,11 +1,12 @@
 /**
  * A long stop in the Android app (D97; docs/NATIVE_APP_PLAN.md) on an emulator, locked and on its
- * battery: a 50-minute stop, a phone shut down while resting, and a stop of over 3 hours.
+ * battery: a 50-minute stop, a phone shut down while resting, a stop of over 3 hours, and a long walk
+ * during a stop, then slowly on through town.
  *
  * With a pace of 60 the recorder's waiting goes 60 times faster (a minute is a second): on every push.
  * With 1 it is real time: the workflow "Android" started by hand with "real_time".
  *
- * VITE_SUPABASE_URL=… node e2e-android/rest.ts <the APK> <pace> [lunch] [killed] [long]
+ * VITE_SUPABASE_URL=… node e2e-android/rest.ts <the APK> <pace> [lunch] [killed] [long] [walk]
  */
 import { setTimeout as sleep } from 'node:timers/promises'
 import { ask, check, OUT, PKG, shell, tapOnScreen, until } from './phone.ts'
@@ -13,6 +14,7 @@ import {
   device,
   files,
   freshApp,
+  go,
   metres,
   openApp,
   recorderRuns,
@@ -25,7 +27,7 @@ import {
 
 const [apk, paceText, ...asked] = process.argv.slice(2)
 const pace = Number(paceText)
-const cases = asked.length ? asked : ['lunch', 'killed', 'long']
+const cases = asked.length ? asked : ['lunch', 'killed', 'long', 'walk']
 const minutes = (n: number) => (n * 60) / pace
 /** An emulator can't feel that it is moved: GPS is read this often while resting, in seconds. */
 const EVERY_S = Math.max(5, 60 / pace)
@@ -41,6 +43,9 @@ const shot = (name: string) => device.screenshot({ path: `${OUT}/rest-${name}.pn
 
 shell(`setprop debug.roadkin.pace ${pace}`)
 shell('dumpsys battery unplug')
+
+const recorderSaid = (what: string) =>
+  ask(`run-as ${PKG} sh -c 'cat no_backup/ride-*.csv'`).match(new RegExp(`,${what}.*`, 'g')) ?? []
 
 /** 45 s of riding, then locked and standing still. */
 async function rideAndStop(name: string) {
@@ -161,6 +166,35 @@ if (cases.includes('killed')) {
   await page.getByRole('heading', { name: 'Ride stopped' }).waitFor()
   await ridden(page, arrived - from, 'to choose: Save ride', EVERY_S * 15)
   await shot('4-ended')
+  await device.close()
+}
+
+if (cases.includes('walk')) {
+  // Nobody walks 60 times faster, and the 3 hours must last for it: a pace of 12, or its own.
+  const slower = Math.min(pace, 12)
+  shell(`setprop debug.roadkin.pace ${slower}`)
+  const from = await rideAndStop('A long walk during a stop')
+  const stopped = metres
+  await stand((32 * 60) / slower)
+  await until(NOTES, /android.title=String \(Resting\)/, 'Resting in the notification')
+  await go(190, 2)
+  check(metres - stopped > 300, `walked ${metres - stopped} m from the stop`)
+  check(recorderSaid('movingOn').length === 0, 'it still rests: no ride')
+  await go(190, -2)
+  await stand(20)
+  check(recorderSaid('movingOn').length === 0, 'back at the vehicle it still rests')
+  // Slowly through town, with a red light.
+  await go(30, 6)
+  await stand(20)
+  await go(40, 6)
+  await until(NOTES, /android.title=String \(Recording your ride\)/, 'recording again')
+  const page = await openApp()
+  await page.getByRole('button', { name: 'Hold to stop recording' }).waitFor()
+  await ridden(page, metres - from, 'the ride, without the walk')
+  const gaps = await page.locator('.record-gaps li').allTextContents()
+  check(gaps.length === 0, `the walk is no gap (${gaps.join('; ') || 'none'})`)
+  await shot('6-walked')
+  await stopRecording(page)
   await device.close()
 }
 

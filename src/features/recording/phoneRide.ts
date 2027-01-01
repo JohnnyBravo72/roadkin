@@ -55,16 +55,17 @@ export function countLines(
     const [event] = events
     if (event?.kind === 'recorderStarted') {
       restarted = log.last !== null
-      if (log.rest) log = { ...log, rest: { ...log.rest, movedAt: null } }
+      if (log.rest) log = { ...log, rest: { ...log.rest, movedAt: null, offUntil: event.t } }
     } else if (event && event.t <= lastMoment) {
-      if (event.kind === 'resting')
-        log = startRest(log, all(), event.t, Number(event.detail) || event.t)
-      else if (event.kind === 'moved' && log.rest)
+      if (event.kind === 'resting') {
+        // Since when, and when the rider last rode.
+        const [since, rodeAt] = (event.detail ?? '').split(' ').map(Number)
+        log = startRest(log, all(), event.t, since || event.t, rodeAt || null)
+      } else if (event.kind === 'moved' && log.rest)
         log = { ...log, rest: { ...log.rest, movedAt: event.t } }
       else if (event.kind === 'movingOn' && log.rest) {
-        const { away } = log.rest
-        take(rideOn(log, ride.startedAt, restarted))
-        if (away.length) restarted = false
+        take(rideOn(log, ride.startedAt, restarted, Number(event.detail) || null))
+        restarted = false
       } else if (event.kind === 'keepOn') take(endRest(log, event.t))
       else if (event.kind === 'stoodStill' && ride.until === null) {
         const endedAt = log.rest?.from ?? arrivedAt(all()) ?? event.t
@@ -78,8 +79,8 @@ export function countLines(
     if (!fix || fix.t > lastMoment) continue
     if (log.rest) {
       const rested = restFix(log, fix)
-      // Heard at the stop again: the recorder being off meanwhile made no difference.
-      if (rested.rest?.near === fix) restarted = false
+      // Heard again: the rest itself knows until when the recorder was off.
+      if (rested !== log) restarted = false
       log = rested
       continue
     }

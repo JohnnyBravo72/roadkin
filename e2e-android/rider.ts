@@ -24,6 +24,8 @@ async function goOn(seconds: number, step: number) {
   }
 }
 export const ride = (seconds: number) => goOn(seconds, METRES_PER_S)
+/** So many metres a second: on foot, or slowly through town. */
+export const go = goOn
 /** Standing still: GPS goes on saying the same place. */
 export const stand = (seconds: number) => goOn(seconds, 0)
 
